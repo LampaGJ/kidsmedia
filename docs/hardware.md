@@ -26,8 +26,32 @@ badly rather than one that obviously does not work.
 ## Wiring
 
 Connect the switch between **`GPIO3` (header pin 5)** and **`GND` (header pin 6)**.
-They are physically adjacent, so a two-pin jumper cannot be off-by-one in a way
-that matters.
+They sit directly across from each other, so a two-pin jumper cannot be
+off-by-one in a way that matters.
+
+```
+ Raspberry Pi 40-pin header, pins 1-10
+ (pin 1 is the SQUARE pad; every other pad is round)
+
+        3V3  ▣ 1  ○ 2   5V
+      GPIO2  ○ 3  ○ 4   5V
+      GPIO3  ○ 5  ○ 6   GND     <-- the button goes here
+      GPIO4  ○ 7  ○ 8   GPIO14
+        GND  ○ 9  ○ 10  GPIO15
+```
+
+Switch and capacitor go **in parallel** across those two pins:
+
+```
+   pin 5  (GPIO3) ─────┬──────────────┬─────
+                       │              │
+                    ┌──┴──┐      ┌────┴────┐
+                    │100nF│      │  SWITCH │   momentary,
+                    │ cap │      │   o  o  │   normally-open
+                    └──┬──┘      └────┬────┘
+                       │              │
+   pin 6  (GND)   ─────┴──────────────┴─────
+```
 
 No resistor is needed. `GPIO3` carries a 1.8 kΩ pull-up on the board, and the
 overlay enables the internal pull-up as well.

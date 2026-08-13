@@ -52,14 +52,18 @@ if ssh "${SSH_OPTS[@]}" "$HOST" 'findmnt -no VFS-OPTIONS / | grep -qE "(^|,)ro(,
 fi
 
 echo "==> syncing $HERE -> $HOST:$DEST"
-# --chown=root:root is required. Plain `-a` implies -o/-g, which preserves the
-# LOCAL uid/gid (501:staff on macOS) onto the Pi's files.
-ssh "${SSH_OPTS[@]}" "$HOST" "sudo mkdir -p $DEST && sudo chown \$(id -u):\$(id -g) $DEST"
-rsync -a --delete --chown=root:root \
-  --exclude 'baseline/' \
+# Run rsync as root on the far side. Chowning the destination to the login user
+# instead would work exactly once: the run leaves it owned by root, so the next
+# one cannot write into it.
+#
+# --chown=root:root is also required. Plain `-a` implies -o/-g, which preserves
+# the LOCAL uid/gid (501:staff on macOS) onto the Pi's files.
+ssh "${SSH_OPTS[@]}" "$HOST" "sudo mkdir -p $DEST"
+rsync -a --delete --chown=root:root --rsync-path="sudo rsync" \
+  --exclude 'baseline/' --exclude '.git/' --exclude 'deploy.conf' \
   -e "ssh ${SSH_OPTS[*]}" \
   "$HERE/" "$HOST:$DEST/"
-ssh "${SSH_OPTS[@]}" "$HOST" "sudo chown -R root:root $DEST && sudo chmod +x $DEST/provision.sh $DEST/verify/check-all.sh"
+ssh "${SSH_OPTS[@]}" "$HOST" "sudo chmod +x $DEST/provision.sh $DEST/verify/check-all.sh"
 echo "==> synced"
 
 if [ "$VERIFY" -eq 1 ]; then

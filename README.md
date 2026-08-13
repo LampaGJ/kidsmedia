@@ -35,6 +35,69 @@ the unsafe one. Pressing a satisfying button beats yanking a cable.
   [docs/hardware.md](docs/hardware.md).
 - Any USB power source. A battery bank works and makes the box portable.
 
+## Wiring the shutdown button
+
+The button connects **`GPIO3` (physical pin 5)** to **`GND` (physical pin 6)**.
+They sit directly across from each other at the end of the header, so a two-pin
+jumper cannot be off by one in a way that matters.
+
+```
+ Raspberry Pi 40-pin header, pins 1-10
+ (pin 1 is the SQUARE pad; every other pad is round)
+
+        3V3  ▣ 1  ○ 2   5V
+      GPIO2  ○ 3  ○ 4   5V
+      GPIO3  ○ 5  ○ 6   GND     <-- the button goes here
+      GPIO4  ○ 7  ○ 8   GPIO14
+        GND  ○ 9  ○ 10  GPIO15
+```
+
+Wire the switch and the capacitor **in parallel** across those two pins:
+
+```
+   pin 5  (GPIO3) ─────┬──────────────┬─────
+                       │              │
+                    ┌──┴──┐      ┌────┴────┐
+                    │100nF│      │  SWITCH │   momentary,
+                    │ cap │      │   o  o  │   normally-open
+                    └──┬──┘      └────┬────┘
+                       │              │
+   pin 6  (GND)   ─────┴──────────────┴─────
+```
+
+**No resistor.** `GPIO3` already has a 1.8 kΩ pull-up on the board, and the
+device-tree overlay enables the internal pull-up as well.
+
+**The capacitor is not optional.** That 1.8 kΩ pull-up makes a high-impedance
+node, and the wire to the button is an antenna. Without filtering, induced noise
+can pull the line low enough to register as a press — shutting down the one
+machine whose entire purpose is not shutting down unexpectedly. Keep the run
+under a metre and twist the pair as well.
+
+**Why `GPIO3` and not another pin:** on most Pi models it also *wakes* the board
+from halt, so one button does both shutdown and power-on. Verify that on your own
+board rather than assuming it. The tradeoff is that `GPIO3` is also I2C `SCL`, so
+it collides with any HAT that needs I2C.
+
+### Soldering to a headerless Zero W
+
+A plain Zero W ships with no header. You can fit a solderless hammer header, but
+two wires soldered straight to the pads are neater if you are mounting the button
+in an enclosure anyway.
+
+1. **Confirm the pads before committing solder.** Pin 6 is ground and reads
+   continuity to the HDMI shell and the USB connector shells. That check beats
+   counting pads twice.
+2. **Pin 6 sinks heat.** It ties into the ground pour, so a small iron at 300 °C
+   heats the whole plane without the joint flowing — and holding it there longer
+   is how pads lift. Use a chisel tip at 350–370 °C, in and out in two to three
+   seconds. Pin 5 is an ordinary signal pad and behaves normally.
+3. **Use stranded 26–28 AWG**, and hot-glue both joints once continuity checks
+   out. A wire that tears loose takes the pad with it.
+
+Full detail, including verification commands, is in
+[docs/hardware.md](docs/hardware.md).
+
 ## Quick start
 
 On a stock Raspberry Pi OS install with the drive attached:
