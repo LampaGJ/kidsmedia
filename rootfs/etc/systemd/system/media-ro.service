@@ -1,0 +1,6 @@
+[Unit]
+Description=Return the kidsmedia library to read-only
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/media-ro

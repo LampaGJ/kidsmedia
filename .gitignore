@@ -1,0 +1,5 @@
+# Local, host-specific, never published
+deploy.conf
+baseline/
+cmdline-pre-overlay.txt
+*.local

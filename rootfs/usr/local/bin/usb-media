@@ -1,0 +1,161 @@
+#!/bin/bash
+# usb-media add|remove <kernelname>   (e.g. "add sda2")
+#
+# Mounts USB filesystems for media serving, hardened against power loss:
+#   - every filesystem is repaired before it is mounted, so a drive returning
+#     dirty from another machine is fixed rather than mounted dirty;
+#   - the state partition (label kidsstate) routes to /srv/state, deliberately
+#     OUTSIDE /srv/media so minidlna never indexes its own database;
+#   - media filesystems mount READ-ONLY. exFAT has no journal, so a write
+#     interrupted by a yank can corrupt it. Use media-rw for loading sessions.
+# minidlna is started only once both the library and the state partition are
+# present, and restarted after any change so it rescans.
+set -u
+
+ACTION=${1:-}
+NAME=${2:-}
+DEV=/dev/$NAME
+MEDIA_ROOT=/srv/media
+STATE_MOUNT=/srv/state
+STATE_LABEL=kidsstate
+# THE library drive mounts AT the media root, so DLNA and web clients see its
+# top-level folders (TV Shows, Movies) as the first thing they browse. Mounting
+# it at /srv/media/usb-<label> would bury the content one pointless level down.
+LIBRARY_LABEL=KidsMedia
+PROBE=/run/usb-media-probe-$NAME
+
+# Partitions below this never hold a media library; skipping them keeps stray
+# boot/recovery volumes out of the served tree even on unpartitioned oddities.
+MIN_MEDIA_BYTES=$((4 * 1024 * 1024 * 1024))
+
+log() { logger -t usb-media "$*"; }
+
+# GPT type GUIDs (and MBR type bytes) that are firmware/system, never media.
+is_system_partition() {
+    case "$(printf '%s' "${1:-}" | tr 'A-Z' 'a-z')" in
+        c12a7328-f81f-11d2-ba4b-00a0c93ec93b) return 0 ;;  # EFI System
+        e3c9e316-0b5c-4db8-817d-f92df00215ae) return 0 ;;  # Microsoft Reserved
+        de94bba4-06d1-4d40-a16a-bfd50179d6ac) return 0 ;;  # Windows Recovery
+        21686148-6449-6e6f-744e-656564454649) return 0 ;;  # BIOS boot
+        426f6f74-0000-11aa-aa11-00306543ecac) return 0 ;;  # Apple Boot / Recovery HD
+        0657fd6d-a4ab-43c4-84e5-0933c84b4f4f) return 0 ;;  # Linux swap
+        0xef|0xee|0x82|0x27)                  return 0 ;;  # MBR: ESP, protective, swap, recovery
+        *)                                    return 1 ;;
+    esac
+}
+
+# Repair before mounting. A dirty filesystem mounted dirty is how corruption
+# compounds; exFAT in particular has no journal to recover on its own.
+repair() {
+    local dev=$1 type=$2 rc
+    case "$type" in
+        exfat)
+            fsck.exfat -y "$dev" >/dev/null 2>&1; rc=$?
+            if [ $rc -eq 0 ]; then log "fsck.exfat clean on $dev"
+            else log "fsck.exfat returned $rc on $dev"; fi
+            ;;
+        ext2|ext3|ext4)
+            e2fsck -p "$dev" >/dev/null 2>&1; rc=$?
+            # 0 = clean, 1 = errors corrected. Both are fine to mount.
+            if [ $rc -le 1 ]; then log "e2fsck ok ($rc) on $dev"
+            else log "e2fsck returned $rc on $dev"; fi
+            ;;
+        vfat)
+            fsck.vfat -a "$dev" >/dev/null 2>&1 || true
+            ;;
+    esac
+}
+
+# minidlna needs BOTH the library and its database. udev fires per-partition in
+# arbitrary order, so start it only when both are actually present.
+sync_dlna() {
+    if mountpoint -q "$STATE_MOUNT" && mountpoint -q "$MEDIA_ROOT"; then
+        systemctl restart minidlna 2>/dev/null || true
+        log "minidlna restarted (library and state both present)"
+    else
+        systemctl stop minidlna 2>/dev/null || true
+        log "minidlna stopped (library or state missing)"
+    fi
+}
+
+case "$ACTION" in
+add)
+    eval "$(blkid -o export "$DEV" 2>/dev/null)" || true
+    if [ -z "${TYPE:-}" ]; then
+        log "$DEV has no filesystem; ignoring"
+        exit 0
+    fi
+
+    PART_TYPE=$(udevadm info --query=property --name="$DEV" 2>/dev/null \
+                | sed -n 's/^ID_PART_ENTRY_TYPE=//p')
+    if is_system_partition "$PART_TYPE"; then
+        log "$DEV is a system partition (type $PART_TYPE); skipping"
+        exit 0
+    fi
+
+    repair "$DEV" "$TYPE"
+    # Re-read properties: a repair can restore a label that was unreadable.
+    eval "$(blkid -o export "$DEV" 2>/dev/null)" || true
+
+    # The state partition routes outside the served tree. Checked BEFORE the
+    # size floor so it can never be treated as a media volume.
+    if [ "${LABEL:-}" = "$STATE_LABEL" ]; then
+        mkdir -p "$STATE_MOUNT"
+        if mount -o rw,noatime "$DEV" "$STATE_MOUNT"; then
+            log "mounted state $DEV at $STATE_MOUNT"
+            mkdir -p "$STATE_MOUNT/minidlna"
+            chown minidlna:minidlna "$STATE_MOUNT/minidlna" 2>/dev/null \
+                || log "warning: could not chown $STATE_MOUNT/minidlna"
+        else
+            log "state mount of $DEV failed"
+        fi
+        sync_dlna
+        exit 0
+    fi
+
+    SIZE=$(lsblk -bdno SIZE "$DEV" 2>/dev/null || echo 0)
+    if [ "${SIZE:-0}" -lt "$MIN_MEDIA_BYTES" ]; then
+        log "$DEV is ${SIZE} bytes, below the ${MIN_MEDIA_BYTES}-byte media floor; skipping"
+        exit 0
+    fi
+
+    # READ-ONLY. media-rw lifts this temporarily for loading sessions.
+    case "$TYPE" in
+        vfat)       OPTS="ro,noatime,uid=kidsmedia,gid=kidsmedia,utf8" ;;
+        exfat)      OPTS="ro,noatime,uid=kidsmedia,gid=kidsmedia,iocharset=utf8" ;;
+        ntfs|ntfs3) OPTS="ro,noatime,uid=kidsmedia,gid=kidsmedia" ;;
+        *)          OPTS="ro,noatime" ;;
+    esac
+
+    # The library drive becomes the media root itself. Any other USB volume
+    # hangs off it, but only while the root is still free - once the library is
+    # mounted the root is read-only and no subdirectory can be created there.
+    if [ "${LABEL:-}" = "$LIBRARY_LABEL" ]; then
+        TARGET="$MEDIA_ROOT"
+        mkdir -p "$TARGET"
+    elif mountpoint -q "$MEDIA_ROOT"; then
+        log "$DEV: media root is occupied by the library; skipping"
+        exit 0
+    else
+        TARGET="$MEDIA_ROOT/usb-${LABEL:-$NAME}"
+        mkdir -p "$TARGET"
+    fi
+    if mount -o "$OPTS" "$DEV" "$TARGET"; then
+        log "mounted $DEV ($TYPE, label '${LABEL:-}') READ-ONLY at $TARGET"
+        sync_dlna
+    else
+        log "mount of $DEV at $TARGET failed"
+        rmdir "$TARGET" 2>/dev/null || true
+    fi
+    ;;
+remove)
+    # Device node is already gone; find and lazy-unmount whatever it backed.
+    TARGETS=$(awk -v d="$DEV" '$1==d {print $2}' /proc/mounts)
+    for t in $TARGETS; do
+        umount -l "$t" && log "unmounted $t"
+        case "$t" in "$MEDIA_ROOT"/usb-*) rmdir "$t" 2>/dev/null || true ;; esac
+    done
+    [ -n "$TARGETS" ] && sync_dlna
+    ;;
+esac
+exit 0

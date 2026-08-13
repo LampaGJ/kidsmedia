@@ -1,0 +1,14 @@
+# Installed to /etc/kidsmedia/wifi.conf by provision.sh on first run.
+# Never overwritten afterwards, so local edits are safe.
+#
+# HOME_SSID  the network to prefer when it is in range
+# HOME_CON   the NetworkManager connection name for it. NetworkManager on
+#            Raspberry Pi OS names netplan-managed wifi connections
+#            "netplan-wlan0-<SSID>". Check yours with: nmcli connection show
+# HOTSPOT_CON the NetworkManager connection to fall back to. Create it with:
+#            nmcli device wifi hotspot ifname wlan0 con-name KidsMedia-Hotspot \
+#                  ssid KidsMedia password 'choose-a-password'
+
+HOME_SSID="YourHomeNetwork"
+HOME_CON="netplan-wlan0-YourHomeNetwork"
+HOTSPOT_CON="KidsMedia-Hotspot"

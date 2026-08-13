@@ -1,0 +1,9 @@
+# Copy to deploy.conf and edit. deploy.conf is gitignored.
+#
+# Where the appliance lives. mDNS is unreliable on a box that roams between a
+# home network and its own hotspot, so an IP is usually more dependable.
+KIDSMEDIA_HOST="kidsmedia@192.168.1.50"
+
+# Optional: the Pi's wifi MAC, printed in the error message when the host is
+# unreachable so you can find it after a DHCP move (arp -an | grep <mac>).
+KIDSMEDIA_MAC=""

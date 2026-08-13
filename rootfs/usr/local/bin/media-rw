@@ -1,0 +1,17 @@
+#!/bin/bash
+# Temporarily remount the media library read-write for a loading session.
+# exFAT has no journal, so the writable window is deliberately short-lived:
+# media-ro.timer reverts it automatically.
+set -euo pipefail
+SUDO=""; [ "$(id -u)" -ne 0 ] && SUDO=sudo
+
+MP=$(findmnt -rno TARGET /dev/disk/by-label/KidsMedia 2>/dev/null || true)
+if [ -z "$MP" ]; then
+    echo "KidsMedia is not mounted. Is the T7 plugged in?" >&2
+    exit 1
+fi
+
+$SUDO mount -o remount,rw "$MP"
+$SUDO systemctl start media-ro.timer
+echo "$MP is now READ-WRITE."
+echo "It reverts automatically in 15 minutes. Run 'media-ro' to revert now."

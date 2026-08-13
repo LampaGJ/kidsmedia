@@ -1,0 +1,8 @@
+[Unit]
+Description=Expire the kidsmedia read-write window
+
+[Timer]
+# Started on demand by media-rw, never enabled at boot.
+OnActiveSec=15min
+AccuracySec=30s
+RemainAfterElapse=no

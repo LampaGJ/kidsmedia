@@ -1,0 +1,4 @@
+# Any USB block device (whole disk or partition) that carries a filesystem
+# gets systemd-managed auto-mounting for media serving. BindsTo in the unit
+# guarantees clean teardown when the drive is yanked.
+ACTION=="add", SUBSYSTEM=="block", KERNEL=="sd*", SUBSYSTEMS=="usb", ENV{ID_FS_TYPE}!="", TAG+="systemd", ENV{SYSTEMD_WANTS}+="usb-media@%k.service"

@@ -1,0 +1,296 @@
+#!/usr/bin/env bash
+#
+# kidsmedia provisioner — turns a stock Raspberry Pi OS install on a Pi Zero W
+# into the hardened media appliance described in
+# docs/superpowers/specs/2026-08-13-kidsmedia-power-loss-hardening-design.md
+#
+# Runs ON the Pi. Idempotent: re-running is a no-op for anything already done,
+# so it is safe to run repeatedly and safe to resume after a failure.
+#
+#   sudo /opt/kidsmedia/provision.sh                  # everything non-destructive
+#   sudo /opt/kidsmedia/provision.sh --wipe-drive     # also repartition the T7
+#   sudo /opt/kidsmedia/provision.sh --with-overlay   # also freeze the root fs
+#   sudo /opt/kidsmedia/provision.sh --verify-only    # change nothing, just check
+#
+# The two dangerous phases are opt-in by design:
+#   --wipe-drive   destroys all data on the USB drive
+#   --with-overlay makes the root filesystem read-only, after which config
+#                  changes require disable_overlayfs and two reboots
+#
+set -euo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+LIBRARY_LABEL=KidsMedia
+STATE_LABEL=kidsstate
+MEDIA_ROOT=/srv/media
+STATE_MOUNT=/srv/state
+DISK=/dev/sda
+
+# Exact geometry. Derived once from a 931.5GiB Samsung T7 and asserted below,
+# because a different disk size would silently produce a different layout.
+EXPECT_DISK_SECTORS=1953525168
+P2_START=411648
+P2_SIZE=1919557632      # 915.3 GiB library
+P3_START=1919969280
+P3_SIZE=33554432        # 16 GiB state
+
+WIPE_DRIVE=0
+WITH_OVERLAY=0
+VERIFY_ONLY=0
+for a in "$@"; do
+    case "$a" in
+        --wipe-drive)   WIPE_DRIVE=1 ;;
+        --with-overlay) WITH_OVERLAY=1 ;;
+        --verify-only)  VERIFY_ONLY=1 ;;
+        -h|--help)      sed -n '2,26p' "$0"; exit 0 ;;
+        *) echo "unknown argument: $a" >&2; exit 2 ;;
+    esac
+done
+
+[ "$(id -u)" -eq 0 ] || { echo "must run as root (use sudo)" >&2; exit 1; }
+
+say()  { printf '\n\033[1m== %s\033[0m\n' "$*"; }
+info() { printf '   %s\n' "$*"; }
+skip() { printf '   (already done) %s\n' "$*"; }
+die()  { printf '\nFATAL: %s\n' "$*" >&2; exit 1; }
+
+# ---------------------------------------------------------------- preflight --
+preflight() {
+    say "Preflight"
+    local model; model=$(tr -d '\0' < /proc/device-tree/model 2>/dev/null || echo unknown)
+    info "board: $model"
+    case "$model" in
+        *"Zero W"*) : ;;
+        *) info "WARNING: expected a Pi Zero W; continuing anyway" ;;
+    esac
+
+    for t in sfdisk mkfs.exfat mkfs.ext4 fsck.exfat e2fsck rsync raspi-config; do
+        command -v "$t" >/dev/null || die "missing required tool: $t"
+    done
+    info "all required tools present"
+
+    [ -d "$HERE/rootfs" ] || die "no rootfs/ next to this script (expected $HERE/rootfs)"
+    info "payload found at $HERE/rootfs"
+
+    if [ ! -b "$DISK" ]; then
+        info "WARNING: $DISK is absent — drive phases will be skipped"
+    fi
+
+    if findmnt -no VFS-OPTIONS / | grep -qE '(^|,)ro(,|$)'; then
+        die "root is read-only. Disable the overlay first:
+    sudo raspi-config nonint disable_overlayfs && sudo raspi-config nonint disable_bootro && sudo reboot"
+    fi
+    info "root is writable — provisioning can proceed"
+}
+
+# ------------------------------------------------------------ 1. partitions --
+phase_partitions() {
+    say "1. Partition the drive"
+    [ -b "$DISK" ] || { info "no $DISK; skipping"; return 0; }
+
+    if lsblk -no LABEL "$DISK" | grep -qx "$STATE_LABEL" \
+       && lsblk -no LABEL "$DISK" | grep -qx "$LIBRARY_LABEL"; then
+        skip "both $LIBRARY_LABEL and $STATE_LABEL already exist"
+        return 0
+    fi
+
+    if [ "$WIPE_DRIVE" -ne 1 ]; then
+        info "drive is not partitioned as expected, but --wipe-drive was not given."
+        info "Re-run with --wipe-drive to DESTROY ALL DATA on $DISK and lay it out."
+        return 0
+    fi
+
+    local sectors; sectors=$(blockdev --getsz "$DISK")
+    [ "$sectors" -eq "$EXPECT_DISK_SECTORS" ] \
+        || die "disk is $sectors sectors, layout assumes $EXPECT_DISK_SECTORS. Refusing to guess."
+
+    info "unmounting anything on $DISK"
+    awk -v d="$DISK" '$1 ~ "^"d {print $2}' /proc/mounts | while read -r mp; do
+        umount -l "$mp" || true
+    done
+    systemctl stop minidlna 2>/dev/null || true
+
+    info "writing partition table"
+    sfdisk --force "$DISK" <<EOF
+label: gpt
+unit: sectors
+first-lba: 34
+
+${DISK}1 : start=40, size=409600, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, name="EFI System Partition"
+${DISK}2 : start=$P2_START, size=$P2_SIZE, type=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7, name="$LIBRARY_LABEL"
+${DISK}3 : start=$P3_START, size=$P3_SIZE, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4, name="$STATE_LABEL"
+EOF
+    partprobe "$DISK" || blockdev --rereadpt "$DISK"
+    sleep 3
+
+    info "creating filesystems"
+    mkfs.exfat -L "$LIBRARY_LABEL" "${DISK}2"
+    mkfs.ext4 -F -L "$STATE_LABEL" -m 1 "${DISK}3" >/dev/null
+    info "done: $(lsblk -no NAME,SIZE,FSTYPE,LABEL "$DISK" | tr '\n' ' ')"
+}
+
+# ----------------------------------------------------------------- 2. files --
+phase_files() {
+    say "2. Install config payload"
+    rsync -a --chown=root:root "$HERE/rootfs/" /
+    chmod 755 /usr/local/bin/usb-media /usr/local/bin/media-rw \
+              /usr/local/bin/media-ro /usr/local/bin/wifi-fallback.sh 2>/dev/null || true
+    info "payload installed"
+
+    # The local override that defeats volatile journald. Removing it is the
+    # point; see the comment in 99-kidsmedia-volatile.conf.
+    for stale in /etc/systemd/journald.conf.d/50-persistent.conf \
+                 /etc/systemd/journald.conf.d/10-volatile.conf; do
+        if [ -f "$stale" ]; then rm -f "$stale"; info "removed $stale"; fi
+    done
+
+    # First-run only. Never overwrite a configured file.
+    if [ -f /etc/kidsmedia/wifi.conf ]; then
+        skip "/etc/kidsmedia/wifi.conf already present"
+    elif [ -f "$HERE/config/wifi.conf.example" ]; then
+        install -d /etc/kidsmedia
+        install -m 600 "$HERE/config/wifi.conf.example" /etc/kidsmedia/wifi.conf
+        info "installed /etc/kidsmedia/wifi.conf from the example - EDIT IT"
+    fi
+
+    systemctl daemon-reload
+    udevadm control --reload-rules
+    info "systemd and udev reloaded"
+}
+
+# ------------------------------------------------------------- 3. boot conf --
+phase_bootconf() {
+    say "3. Boot configuration"
+    local cfg=/boot/firmware/config.txt
+    [ -f "$cfg" ] || cfg=/boot/config.txt
+    [ -f "$cfg" ] || die "cannot find config.txt"
+
+    if grep -q '^dtoverlay=gpio-shutdown' "$cfg"; then
+        skip "gpio-shutdown already in $cfg"
+    else
+        printf '\n# Clean-halt button: momentary NO switch, GPIO3 (pin 5) to GND (pin 6).\ndtoverlay=gpio-shutdown\n' >> "$cfg"
+        info "added gpio-shutdown to $cfg"
+    fi
+}
+
+# ---------------------------------------------------------------- 4. tuning --
+phase_tuning() {
+    say "4. Write reduction and boot tuning"
+
+    if [ -f /etc/cloud/cloud-init.disabled ]; then
+        skip "cloud-init already disabled"
+    else
+        touch /etc/cloud/cloud-init.disabled
+        info "disabled cloud-init"
+    fi
+    for u in cloud-init-local cloud-init-main cloud-init-network cloud-config cloud-final; do
+        systemctl mask "$u.service" >/dev/null 2>&1 || true
+    done
+
+    # netplan generate runs several times during NM startup and warns on every
+    # one; on this CPU each run costs ~13s.
+    for y in /lib/netplan/*.yaml; do
+        [ -e "$y" ] || continue
+        if [ "$(stat -c '%a' "$y")" = "600" ]; then skip "$y already 600"
+        else chmod 600 "$y"; info "tightened $y to 600"; fi
+    done
+
+    # nginx binds 0.0.0.0 and does not need an address to exist. Waiting on
+    # network-online chained it behind NetworkManager's ~70s startup.
+    if systemctl is-enabled NetworkManager-wait-online.service >/dev/null 2>&1; then
+        systemctl disable NetworkManager-wait-online.service >/dev/null 2>&1 || true
+        info "disabled NetworkManager-wait-online"
+    else
+        skip "NetworkManager-wait-online already disabled"
+    fi
+
+    systemctl restart systemd-journald
+    rm -rf /var/log/journal
+    info "journald restarted onto volatile storage"
+}
+
+# ---------------------------------------------------------------- 5. mounts --
+phase_mounts() {
+    say "5. Mount and populate"
+    [ -b "${DISK}2" ] || { info "no ${DISK}2; skipping"; return 0; }
+
+    findmnt -no TARGET "${DISK}2" >/dev/null 2>&1 && umount -l "$(findmnt -no TARGET "${DISK}2")" || true
+    findmnt -no TARGET "${DISK}3" >/dev/null 2>&1 && umount -l "$(findmnt -no TARGET "${DISK}3")" || true
+    rmdir "$MEDIA_ROOT/usb-$LIBRARY_LABEL" 2>/dev/null || true
+
+    /usr/local/bin/usb-media add "$(basename "${DISK}3")"
+    /usr/local/bin/usb-media add "$(basename "${DISK}2")"
+
+    mountpoint -q "$STATE_MOUNT" || die "state partition failed to mount at $STATE_MOUNT"
+    mountpoint -q "$MEDIA_ROOT"  || die "library failed to mount at $MEDIA_ROOT"
+    info "library at $MEDIA_ROOT ($(findmnt -no VFS-OPTIONS $MEDIA_ROOT))"
+    info "state   at $STATE_MOUNT ($(findmnt -no VFS-OPTIONS $STATE_MOUNT))"
+
+    # Top-level folders are what DLNA and web clients see first.
+    if [ -d "$MEDIA_ROOT/Movies" ] && [ -d "$MEDIA_ROOT/TV Shows" ]; then
+        skip "Movies and TV Shows already exist"
+    else
+        mount -o remount,rw "$MEDIA_ROOT"
+        mkdir -p "$MEDIA_ROOT/Movies" "$MEDIA_ROOT/TV Shows"
+        chown kidsmedia:kidsmedia "$MEDIA_ROOT/Movies" "$MEDIA_ROOT/TV Shows" 2>/dev/null || true
+        sync
+        mount -o remount,ro "$MEDIA_ROOT"
+        info "created Movies and TV Shows at the media root"
+    fi
+
+    install -d -o minidlna -g minidlna "$STATE_MOUNT/minidlna" 2>/dev/null \
+        || mkdir -p "$STATE_MOUNT/minidlna"
+    systemctl restart minidlna || true
+    info "minidlna: $(systemctl is-active minidlna)"
+}
+
+# --------------------------------------------------------------- 6. overlay --
+phase_overlay() {
+    say "6. Read-only overlay root"
+    local now; now=$(raspi-config nonint get_overlay_now || echo 1)
+    if [ "$now" = "0" ]; then skip "overlay already enabled"; return 0; fi
+
+    if [ "$WITH_OVERLAY" -ne 1 ]; then
+        info "not enabling. Re-run with --with-overlay once everything else verifies."
+        return 0
+    fi
+
+    cp -a /boot/firmware/cmdline.txt "$HERE/cmdline-pre-overlay.txt" 2>/dev/null || true
+    raspi-config nonint enable_overlayfs
+    raspi-config nonint enable_bootro
+    info "overlay enabled. REBOOT REQUIRED."
+    info "Recovery if it will not boot: mount the SD's FAT partition on any"
+    info "machine and delete the boot=overlay token from cmdline.txt."
+}
+
+# ---------------------------------------------------------------- 7. verify --
+phase_verify() {
+    say "7. Verify"
+    if [ -x "$HERE/verify/check-all.sh" ]; then
+        bash "$HERE/verify/check-all.sh" || return 1
+    else
+        info "no verify/check-all.sh found; skipping"
+    fi
+}
+
+# ------------------------------------------------------------------- main ----
+if [ "$VERIFY_ONLY" -eq 1 ]; then
+    phase_verify; exit $?
+fi
+
+preflight
+phase_partitions
+phase_files
+phase_bootconf
+phase_tuning
+phase_mounts
+phase_overlay
+
+say "Done"
+if phase_verify; then
+    info "Provisioning complete and verified."
+else
+    info "Provisioning ran, but verification reported failures (see above)."
+    info "The overlay checks are expected to fail until you run --with-overlay."
+fi

@@ -1,0 +1,8 @@
+[Unit]
+Description=KidsMedia WiFi failover (client vs hotspot)
+After=NetworkManager.service
+Wants=NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/wifi-fallback.sh

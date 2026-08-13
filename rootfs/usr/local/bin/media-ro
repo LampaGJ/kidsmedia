@@ -1,0 +1,21 @@
+#!/bin/bash
+# Return the media library to read-only. Safe to run when already read-only.
+set -euo pipefail
+SUDO=""; [ "$(id -u)" -ne 0 ] && SUDO=sudo
+
+MP=$(findmnt -rno TARGET /dev/disk/by-label/KidsMedia 2>/dev/null || true)
+if [ -z "$MP" ]; then
+    echo "KidsMedia is not mounted; nothing to do."
+    $SUDO systemctl stop media-ro.timer 2>/dev/null || true
+    exit 0
+fi
+
+sync
+if $SUDO mount -o remount,ro "$MP" 2>/dev/null; then
+    echo "$MP is now READ-ONLY."
+    $SUDO systemctl stop media-ro.timer 2>/dev/null || true
+else
+    echo "Could not remount $MP read-only - a process still holds it open:" >&2
+    $SUDO fuser -vm "$MP" 2>&1 | head -20 >&2
+    exit 1
+fi
