@@ -63,7 +63,9 @@ rsync -a --delete --chown=root:root --rsync-path="sudo rsync" \
   --exclude 'baseline/' --exclude '.git/' --exclude 'deploy.conf' \
   -e "ssh ${SSH_OPTS[*]}" \
   "$HERE/" "$HOST:$DEST/"
-ssh "${SSH_OPTS[@]}" "$HOST" "sudo chmod +x $DEST/provision.sh $DEST/verify/check-all.sh"
+# --exclude protects a file from --delete rather than removing it, so a copy
+# synced before the exclusion existed would linger forever. Clear it explicitly.
+ssh "${SSH_OPTS[@]}" "$HOST" "sudo rm -f $DEST/deploy.conf; sudo chmod +x $DEST/provision.sh $DEST/verify/check-all.sh"
 echo "==> synced"
 
 if [ "$VERIFY" -eq 1 ]; then
