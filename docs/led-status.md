@@ -72,9 +72,10 @@ or expect intermittent colour corruption that looks like a wiring fault.
 
 - **Blue** — joined the home network.
 - **Purple** — self-serving; running its own hotspot.
-- **OPEN:** what shows when neither is up? The failover script explicitly handles
-  a wedged radio, so it is a real state. Suggest **dim red**, distinguishable from
-  pixel 1's full red by position and brightness.
+- **Dim red** — neither. The radio is wedged or no network could be reached.
+  `wifi-fallback.sh` explicitly handles this by bouncing `nmcli radio`, so it is a
+  reachable state, not a theoretical one. Dim rather than full red so it reads
+  differently from pixel 1's storage fault at a glance.
 
 **Shutdown** — both pixels blink white, alternating with their current colours, for
 the duration of the shutdown sequence.
@@ -117,12 +118,47 @@ root and conflicts with onboard audio. Debian trixie is externally-managed
 (PEP 668), so either needs a venv or a distribution package — check what Raspberry
 Pi OS ships before committing.
 
+## Piezo buzzer (optional)
+
+The Zero W has **no analog audio**. Its only ALSA device is `vc4hdmi`, so sound
+goes to a TV over mini-HDMI or nowhere. `snd_bcm2835` loads but exposes no card
+because there is no jack to drive.
+
+None of that matters for a piezo, which needs a square wave rather than audio.
+One GPIO, clear of the LED's SPI pins.
+
+- **Active buzzer** — built-in oscillator, GPIO high means beep. Sufficient.
+- **Passive piezo** — you supply the waveform, so pitch is controllable.
+
+Check the buzzer's current draw. A GPIO sources 16 mA maximum; anything above
+about 8 mA wants a small transistor (2N3904, BS170) and a series resistor.
+
+### Sound is for events you initiate, never for status
+
+**This box lives near a nursery and a children's bedroom.** A status beep firing
+at 2am because the drive dropped is how the whole device ends up unplugged for
+good. The LED carries passive state; the buzzer only ever confirms an action you
+just took.
+
+Two sounds total:
+
+- **One short beep** the moment the shutdown button is pressed. Today a press
+  gives no feedback for about ten seconds, so a registered press is
+  indistinguishable from a bad solder joint.
+- **Two short beeps** as the last act before halt, pairing with the solid-white
+  LED as "safe to pull power".
+
+The `gpio-shutdown` overlay already emits `KEY_POWER` on `/dev/input/event0`. A
+listener watches for that and beeps, so the safety-critical shutdown path itself
+stays untouched.
+
 ## Open decisions
 
-1. Colour for "no network at all" — dim red suggested.
-2. Which LED library, and how it is installed given PEP 668.
-3. Whether the strip is worth a fourth pixel for a future state (minidlna
+1. Which LED library, and how it is installed given PEP 668.
+2. Whether the strip is worth a fourth pixel for a future state (minidlna
    scanning, overlay on/off). Pixels are cheap; the wiring is identical.
+3. Whether to fit the buzzer at all, given the nursery. The LED alone covers
+   every passive state; the buzzer only adds press confirmation.
 
 ## Not doing
 
