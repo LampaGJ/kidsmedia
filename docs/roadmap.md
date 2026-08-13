@@ -61,7 +61,10 @@ pixels on the header answer the important ones at a glance, and a solid-white
 final frame at halt gives the "safe to pull power" signal the project otherwise
 lacks.
 
-Spec, wiring and open decisions: [led-status.md](led-status.md).
+Spec, wiring and open decisions: [led-status.md](led-status.md). An optional
+[piezo](piezo.md) confirms the shutdown button registered, which today is
+indistinguishable from a bad solder joint for the ten seconds before the Pi
+goes quiet.
 
 ## Deferred: a UPS HAT
 
