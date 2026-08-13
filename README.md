@@ -120,6 +120,35 @@ sudo /opt/kidsmedia/provision.sh --wipe-drive --with-overlay
 time. Both dangerous phases are opt-in and refuse to act without their flag:
 `--wipe-drive` destroys the USB drive, `--with-overlay` freezes the root.
 
+### `--wipe-drive` only acts on an unprovisioned drive
+
+If both partition labels already exist, the partition phase skips regardless of
+the flag. You cannot destroy a loaded library by leaving `--wipe-drive` in a
+command you re-run. Verified by writing a canary file, running
+`--provision --wipe-drive`, and confirming the file came back byte-identical.
+
+To genuinely start over, clear a label first so the guard stops matching:
+
+```bash
+sudo wipefs -a /dev/sda2 /dev/sda3
+sudo ./provision.sh --wipe-drive
+```
+
+### Provisioning with a library already loaded is safe
+
+`--provision` never touches library contents. The only difference is time:
+it restarts minidlna, which rescans, and a real library on a USB 2.0 link takes
+a while. Nothing breaks; the DLNA index is just incomplete until it finishes.
+
+Bulk-load media with the drive plugged into a computer directly rather than
+through the Pi. That is roughly six times faster, and it is the reason the
+library stays exFAT rather than becoming ext4. Afterwards, force a full rescan,
+since a read-only mount generates no inotify events for changes made elsewhere:
+
+```bash
+sudo systemctl stop minidlna && sudo minidlnad -R && sudo systemctl start minidlna
+```
+
 Verify at any time:
 
 ```bash

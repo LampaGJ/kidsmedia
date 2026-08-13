@@ -13,9 +13,16 @@
 #   sudo /opt/kidsmedia/provision.sh --verify-only    # change nothing, just check
 #
 # The two dangerous phases are opt-in by design:
-#   --wipe-drive   destroys all data on the USB drive
+#   --wipe-drive   destroys all data on the USB drive, but ONLY if the drive is
+#                  not already provisioned. If both partition labels exist the
+#                  phase skips regardless of the flag, so re-running a command
+#                  that still carries --wipe-drive cannot eat a loaded library.
+#                  To genuinely start over: wipefs -a the partitions first.
 #   --with-overlay makes the root filesystem read-only, after which config
 #                  changes require disable_overlayfs and two reboots
+#
+# Running against an already-loaded library is safe. No phase touches library
+# contents. The only cost is that minidlna restarts and rescans.
 #
 set -euo pipefail
 
