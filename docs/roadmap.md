@@ -53,6 +53,16 @@ the `media-rw` flow that already exists.
 These are not exclusive. The drop-file suits a drive that travels; the portal
 suits arriving somewhere with only a phone.
 
+## Designed, not built: LED status indicator
+
+The box has no screen, so every question about it needs an SSH session, which
+needs the network — circular exactly when something is wrong. Three WS2812B
+pixels on the header answer the important ones at a glance, and a solid-white
+final frame at halt gives the "safe to pull power" signal the project otherwise
+lacks.
+
+Spec, wiring and open decisions: [led-status.md](led-status.md).
+
 ## Deferred: a UPS HAT
 
 An I2C fuel gauge is the only route to a genuinely graceful shutdown on power
