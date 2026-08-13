@@ -35,6 +35,14 @@ the unsafe one. Pressing a satisfying button beats yanking a cable.
   [docs/hardware.md](docs/hardware.md).
 - Any USB power source. A battery bank works and makes the box portable.
 
+Optional, and specced but not yet built:
+
+- **Three WS2812B pixels** as a status indicator — the box has no screen, so
+  every question about it otherwise needs an SSH session, which needs the network
+  to be working. See [docs/led-status.md](docs/led-status.md).
+- **A piezo buzzer** to confirm the shutdown button registered. See
+  [docs/piezo.md](docs/piezo.md).
+
 ## Wiring the shutdown button
 
 The button connects **`GPIO3` (physical pin 5)** to **`GND` (physical pin 6)**.
@@ -97,6 +105,25 @@ in an enclosure anyway.
 
 Full detail, including verification commands, is in
 [docs/hardware.md](docs/hardware.md).
+
+### GPIO assignments
+
+All three add-ons, so nothing collides as you add them:
+
+- **Shutdown button** — `GPIO3` (pin 5) and `GND` (pin 6). Required.
+- **LED strip** — `GPIO10`/SPI MOSI (pin 19), `GND` (pin 20), 5 V from pin 2.
+  Optional, [spec](docs/led-status.md).
+- **Piezo** — `GPIO18`/PWM0 (pin 12) and `GND` (pin 14). Optional,
+  [spec](docs/piezo.md).
+
+**Each one takes its own ground pin, and that is not cosmetic.** A switching load
+sharing a ground return with the button's high-impedance input causes phantom
+presses, and a phantom press on `GPIO3` shuts the machine down. Every pair listed
+above is physically adjacent on the header, so this costs nothing to get right.
+
+Note that `GPIO3` is also I2C `SCL`, so the button rules out any HAT needing I2C —
+including the UPS HAT that would be the only route to a genuinely graceful
+shutdown on power loss.
 
 ## Quick start — from a freshly flashed card
 
@@ -234,6 +261,22 @@ write into an overlay that is about to be discarded.
 - [docs/hardware.md](docs/hardware.md) — the button, wiring, and soldering
 - [docs/operations.md](docs/operations.md) — runbook, recovery, troubleshooting
 - [docs/roadmap.md](docs/roadmap.md) — known gaps and open decisions
+- [docs/led-status.md](docs/led-status.md) — status indicator design *(draft, not built)*
+- [docs/piezo.md](docs/piezo.md) — optional buzzer *(draft, not built)*
+- [firstboot/README.md](firstboot/README.md) — unattended first boot
+
+## Project status
+
+Provisioned and verified on real hardware. What is **not** yet done, so nobody
+mistakes the docs for a finished build:
+
+- The read-only overlay is specced, scripted, and **not yet enabled** on the
+  reference box. Everything else verifies green.
+- The shutdown button is **not yet fitted**. `GPIO3` is configured and the input
+  device registers; no switch is soldered.
+- **No power-cut testing has been run.** Hardening that has not been yank-tested
+  is not hardening, and this has not been.
+- The LED indicator and piezo are **designs, not code.**
 
 ## Repository layout
 
