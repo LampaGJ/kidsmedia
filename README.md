@@ -98,22 +98,45 @@ in an enclosure anyway.
 Full detail, including verification commands, is in
 [docs/hardware.md](docs/hardware.md).
 
-## Quick start
+## Quick start — from a freshly flashed card
 
-On a stock Raspberry Pi OS install with the drive attached:
+Flash Raspberry Pi OS with Raspberry Pi Imager, and use its customisation dialog
+to set the hostname, username, **wifi credentials**, and your SSH public key.
+Wifi matters: the bootstrap needs a network.
+
+Boot the Pi with the USB drive attached, then run one command:
 
 ```bash
-git clone <this-repo> kidsmedia && cd kidsmedia
-cp deploy.conf.example deploy.conf     # set KIDSMEDIA_HOST
-./deploy.sh --provision --wipe-drive   # DESTROYS all data on the USB drive
-# edit /etc/kidsmedia/wifi.conf on the Pi, then:
-./deploy.sh --provision --with-overlay # freezes the root filesystem
+ssh <user>@<hostname>.local
+curl -fsSL https://raw.githubusercontent.com/LampaGJ/kidsmedia/main/bootstrap.sh | sudo bash -s -- --wipe-drive
 ```
 
-Or run it directly on the Pi:
+That installs the prerequisites, clones this repository to `/opt/kidsmedia`, and
+provisions the machine. `--wipe-drive` partitions the USB drive and **destroys
+everything on it**; leave it off if the drive is already laid out.
+
+For a genuinely hands-off first boot — useful when imaging several boxes — see
+[firstboot/README.md](firstboot/README.md).
+
+**Neither path enables the read-only overlay.** That is deliberate. Freezing a
+box before you have verified it means any mistake — wrong wifi, no drive
+attached, a failed partition step — leaves a machine you cannot fix over the
+network, recoverable only by pulling the SD card. Verify first:
 
 ```bash
-sudo /opt/kidsmedia/provision.sh --wipe-drive --with-overlay
+sudo /opt/kidsmedia/provision.sh --verify-only
+sudo /opt/kidsmedia/provision.sh --with-overlay && sudo reboot
+```
+
+### Working from another machine instead
+
+Once the root is read-only you cannot author config on the Pi, so the usual
+workflow is to edit here and push:
+
+```bash
+git clone https://github.com/LampaGJ/kidsmedia.git && cd kidsmedia
+cp deploy.conf.example deploy.conf     # set KIDSMEDIA_HOST
+./deploy.sh --provision
 ```
 
 `provision.sh` is **idempotent** — running it twice changes nothing the second
@@ -214,8 +237,13 @@ write into an overlay that is about to be discarded.
 
 ## Repository layout
 
-- `provision.sh` — the idempotent provisioner. Runs on the Pi.
+- `bootstrap.sh` — one-command setup on a freshly flashed Pi. Clones, then provisions.
+- `provision.sh` — the idempotent provisioner. Runs on the Pi, as root, and
+  reads `rootfs/`, `config/` and `verify/` from beside itself, so the directory
+  is the unit rather than the file.
 - `deploy.sh` — syncs this directory to the Pi and invokes the provisioner.
+  Optional; the Pi can clone and provision itself.
+- `firstboot/` — systemd unit and instructions for an unattended first boot.
 - `rootfs/` — mirrors the Pi's filesystem; rsynced to `/` as root.
 - `config/` — templates installed on first run and never overwritten.
 - `verify/check-all.sh` — every invariant, one `PASS`/`FAIL` per line.

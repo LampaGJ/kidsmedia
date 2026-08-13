@@ -1,0 +1,27 @@
+# Unattended first-boot bootstrap.
+#
+# Install this plus its marker via Raspberry Pi Imager's firstrun.sh (see
+# firstboot/README.md). It runs once, after the network is genuinely up, then
+# disables itself.
+#
+# It runs from a systemd unit rather than directly from firstrun.sh because
+# firstrun.sh executes very early, before wifi has associated, so a git clone
+# there fails on most boots.
+[Unit]
+Description=kidsmedia first-boot bootstrap
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=!/opt/kidsmedia/.bootstrapped
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# No --with-overlay. Freezing an unverified box on its first boot is a trap.
+ExecStart=/bin/bash -c 'curl -fsSL https://raw.githubusercontent.com/LampaGJ/kidsmedia/main/bootstrap.sh | bash -s -- --wipe-drive'
+ExecStartPost=/usr/bin/touch /opt/kidsmedia/.bootstrapped
+ExecStartPost=/bin/systemctl disable kidsmedia-bootstrap.service
+TimeoutStartSec=1800
+StandardOutput=journal+console
+
+[Install]
+WantedBy=multi-user.target
