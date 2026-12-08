@@ -1,0 +1,32 @@
+{
+ "jobId": "pf672_s-bluey-s01e04_c06",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "0c78607a544bbf1e",
+ "system": "You are a precise visual analyst for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Bluey (2018). Episode 4: \"Daddy Robot\". Runtime 7 min.\nThe image is one candidate screenshot from this episode. Fill the JSON.\ncharacters: who is visible (name them if you recognise them, else a short visual description). setting: the place. onscreenText: exact visible words, or empty. action: one short phrase.\nScores are integers 0-10: unique = how strongly this frame shows something distinctive to THIS episode given its title (its villain, location, event), not generic to the show; clarity = sharp, well lit, subject easy to read; notCard = 10 for a real scene, 0 for a title card, credits, logo or blank frame; kidSafe = 10 if fine for young children, 0 if scary or violent.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 300,
+ "meta": {
+  "kind": "pf",
+  "size": 672,
+  "key": "s-bluey-s01e04",
+  "cid": "c06"
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v672/s-bluey-s01e04/c06.jpg"
+ ],
+ "imageHashes": [
+  "4c97a59ac91d5fbd"
+ ],
+ "output": "{\"characters\": \"Bluey\", \"setting\": \"Inside the Heeler family home, living room\", \"onscreenText\": \"\", \"action\": \"Bluey stands indoors with a surprised expression\", \"unique\": 3, \"clarity\": 9, \"notCard\": 10, \"kidSafe\": 10}",
+ "error": null,
+ "wallS": 1.4,
+ "promptTokens": 476,
+ "genTokens": 70,
+ "prefillTps": 944.2741059489564,
+ "decodeTps": 78.43419204938753,
+ "peakGB": 33.59,
+ "loadS": 11.0
+}

@@ -1,0 +1,32 @@
+{
+ "jobId": "pf896_s-batman-the-animated-series-s01e03_c04",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "12ee0f4fd9524086",
+ "system": "You are a precise visual analyst for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Batman: The Animated Series (2003). Episode 3: \"Nothing to Fear\". Runtime 22 min.\nThe image is one candidate screenshot from this episode. Fill the JSON.\ncharacters: who is visible (name them if you recognise them, else a short visual description). setting: the place. onscreenText: exact visible words, or empty. action: one short phrase.\nScores are integers 0-10: unique = how strongly this frame shows something distinctive to THIS episode given its title (its villain, location, event), not generic to the show; clarity = sharp, well lit, subject easy to read; notCard = 10 for a real scene, 0 for a title card, credits, logo or blank frame; kidSafe = 10 if fine for young children, 0 if scary or violent.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 300,
+ "meta": {
+  "kind": "pf",
+  "size": 896,
+  "key": "s-batman-the-animated-series-s01e03",
+  "cid": "c04"
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v896/s-batman-the-animated-series-s01e03/c04.jpg"
+ ],
+ "imageHashes": [
+  "8d994443a978348c"
+ ],
+ "output": "{\"characters\": \"Thomas Wayne, Martha Wayne\", \"setting\": \"Wayne Manor\", \"onscreenText\": \"\", \"action\": \"A hand holds a framed photograph of the Waynes\", \"unique\": 7, \"clarity\": 9, \"notCard\": 10, \"kidSafe\": 8}",
+ "error": null,
+ "wallS": 1.49,
+ "promptTokens": 602,
+ "genTokens": 68,
+ "prefillTps": 941.7711899924883,
+ "decodeTps": 80.74997335756431,
+ "peakGB": 33.78,
+ "loadS": 11.0
+}

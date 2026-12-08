@@ -1,0 +1,32 @@
+{
+ "jobId": "pf448_s-bluey-s01e10_c04",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "42f18c007f60362f",
+ "system": "You are a precise visual analyst for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Bluey (2018). Episode 10: \"Hotel\". Runtime 7 min.\nThe image is one candidate screenshot from this episode. Fill the JSON.\ncharacters: who is visible (name them if you recognise them, else a short visual description). setting: the place. onscreenText: exact visible words, or empty. action: one short phrase.\nScores are integers 0-10: unique = how strongly this frame shows something distinctive to THIS episode given its title (its villain, location, event), not generic to the show; clarity = sharp, well lit, subject easy to read; notCard = 10 for a real scene, 0 for a title card, credits, logo or blank frame; kidSafe = 10 if fine for young children, 0 if scary or violent.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 300,
+ "meta": {
+  "kind": "pf",
+  "size": 448,
+  "key": "s-bluey-s01e10",
+  "cid": "c04"
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e10/c04.jpg"
+ ],
+ "imageHashes": [
+  "10d7d96d28c90121"
+ ],
+ "output": "{\"characters\": \"Bluey (blue heeler puppy) and Bingo (red heeler puppy)\", \"setting\": \"Interior of a wooden house, on a staircase landing with green striped wallpaper\", \"onscreenText\": \"\", \"action\": \"Two heeler puppies playing on a wooden floor with a typewriter and a book\", \"unique\": 3, \"clarity\": 8, \"notCard\": 10, \"kidSafe\": 10}",
+ "error": null,
+ "wallS": 1.55,
+ "promptTokens": 335,
+ "genTokens": 96,
+ "prefillTps": 918.5006604099639,
+ "decodeTps": 81.10099959751882,
+ "peakGB": 33.41,
+ "loadS": 11.0
+}

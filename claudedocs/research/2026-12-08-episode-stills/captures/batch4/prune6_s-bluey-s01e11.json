@@ -1,0 +1,49 @@
+{
+ "jobId": "prune6_s-bluey-s01e11",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "8f4526a234065f9a",
+ "system": "You are a precise visual analyst for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Bluey (2018). Episode 11: \"Bike\". Runtime 7 min.\nThe 6 images are candidate screenshots from this one episode, in order: image 1 to image 6.\nPick the 3 best frames to represent this episode on a poster grid, best first. Prefer frames that show something unique to this episode given its title (its villain, location, event, props), that are sharp and well composed with a clear subject, and that are kid-friendly. Never pick title cards, credits, logos, blank or near-black frames. Reasons: at most 8 words. 'avoid' lists the image numbers that are cards, blank or unusable.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 300,
+ "meta": {
+  "kind": "list",
+  "n": 6,
+  "key": "s-bluey-s01e11",
+  "ids": [
+   "c04",
+   "c05",
+   "c06",
+   "c07",
+   "c08",
+   "c10"
+  ]
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e11/c04.jpg",
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e11/c05.jpg",
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e11/c06.jpg",
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e11/c07.jpg",
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e11/c08.jpg",
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e11/c10.jpg"
+ ],
+ "imageHashes": [
+  "b59b5d092095eb98",
+  "67f87a900e056870",
+  "d1d58df5b163f5b0",
+  "83bb2d07df618520",
+  "0c05a962cbb22c8e",
+  "95181fbfcce26f45"
+ ],
+ "output": "{\"top3\": [{\"image\": 2, \"reason\": \"clear character faces, iconic setting\"}, {\"image\": 4, \"reason\": \"playground scene, multiple characters\"}, {\"image\": 5, \"reason\": \"shows backpack prop, unique scene\"}], \"avoid\": [1, 3, 6]}",
+ "error": null,
+ "wallS": 1.77,
+ "promptTokens": 875,
+ "genTokens": 69,
+ "prefillTps": 972.9459859420627,
+ "decodeTps": 80.08081579619864,
+ "peakGB": 34.09,
+ "loadS": 10.8
+}

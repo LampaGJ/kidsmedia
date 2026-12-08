@@ -1,0 +1,32 @@
+{
+ "jobId": "pf448_s-bluey-s01e10_c10",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "42f18c007f60362f",
+ "system": "You are a precise visual analyst for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Bluey (2018). Episode 10: \"Hotel\". Runtime 7 min.\nThe image is one candidate screenshot from this episode. Fill the JSON.\ncharacters: who is visible (name them if you recognise them, else a short visual description). setting: the place. onscreenText: exact visible words, or empty. action: one short phrase.\nScores are integers 0-10: unique = how strongly this frame shows something distinctive to THIS episode given its title (its villain, location, event), not generic to the show; clarity = sharp, well lit, subject easy to read; notCard = 10 for a real scene, 0 for a title card, credits, logo or blank frame; kidSafe = 10 if fine for young children, 0 if scary or violent.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 300,
+ "meta": {
+  "kind": "pf",
+  "size": 448,
+  "key": "s-bluey-s01e10",
+  "cid": "c10"
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e10/c10.jpg"
+ ],
+ "imageHashes": [
+  "f6352b43b7ee7a76"
+ ],
+ "output": "{\"characters\": \"Bluey\", \"setting\": \"a bedroom\", \"onscreenText\": \"\", \"action\": \"Bluey looks worried while sitting on a bed\", \"unique\": 7, \"clarity\": 9, \"notCard\": 0, \"kidSafe\": 10}",
+ "error": null,
+ "wallS": 1.15,
+ "promptTokens": 335,
+ "genTokens": 63,
+ "prefillTps": 918.4036114231599,
+ "decodeTps": 81.07206006730082,
+ "peakGB": 33.41,
+ "loadS": 11.0
+}

@@ -1,0 +1,32 @@
+{
+ "jobId": "pf448_s-bluey-s01e06_c11",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "9821540c26a6b363",
+ "system": "You are a precise visual analyst for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Bluey (2018). Episode 6: \"The Weekend\". Runtime 7 min.\nThe image is one candidate screenshot from this episode. Fill the JSON.\ncharacters: who is visible (name them if you recognise them, else a short visual description). setting: the place. onscreenText: exact visible words, or empty. action: one short phrase.\nScores are integers 0-10: unique = how strongly this frame shows something distinctive to THIS episode given its title (its villain, location, event), not generic to the show; clarity = sharp, well lit, subject easy to read; notCard = 10 for a real scene, 0 for a title card, credits, logo or blank frame; kidSafe = 10 if fine for young children, 0 if scary or violent.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 300,
+ "meta": {
+  "kind": "pf",
+  "size": 448,
+  "key": "s-bluey-s01e06",
+  "cid": "c11"
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e06/c11.jpg"
+ ],
+ "imageHashes": [
+  "d8a03830d309aa81"
+ ],
+ "output": "{\"characters\": \"Bingo, Bluey\", \"setting\": \"a bedroom\", \"onscreenText\": \"\", \"action\": \"two young dogs in bed\", \"unique\": 7, \"clarity\": 10, \"notCard\": 10, \"kidSafe\": 10}",
+ "error": null,
+ "wallS": 1.15,
+ "promptTokens": 335,
+ "genTokens": 64,
+ "prefillTps": 921.0447021296411,
+ "decodeTps": 82.15818428077318,
+ "peakGB": 33.41,
+ "loadS": 11.0
+}

@@ -1,0 +1,153 @@
+{
+ "jobId": "set672_batman-the-animated-series",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "eab186fd27c9f1ff",
+ "system": "You are an art director choosing one thumbnail per episode for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Batman: The Animated Series (2003), season 1. Below are 10 episodes. For each episode you get 3 candidate screenshots (A, B, C).\nEpisodes:\nEP 1: \"On Leather Wings\"\nEP 2: \"Christmas With the Joker\"\nEP 3: \"Nothing to Fear\"\nEP 4: \"The Last Laugh\"\nEP 5: \"Pretty Poison\"\nEP 6: \"The Under-Dwellers\"\nEP 7: \"P.O.V.\"\nEP 8: \"Forgotten\"\nEP 9: \"Be a Clown\"\nEP 10: \"Two-Face, Pt. 2\"\nThe 30 images are in order: EP 1 A, B, C, then EP 2 A, B, C, and so on up to EP 10.\nChoose exactly ONE candidate per episode so that the finished set of 10 thumbnails is maximally differentiable: a viewer must be able to tell the 10 apart at a glance, so avoid picking frames that look alike (same character in the same pose, same room, same colour scheme) across episodes, and prefer the frame that shows what is unique to that episode given its title (distinct villain, location, event, props) over a generic hero shot. Never choose a title card, credits, or a blank or near-black frame. Keep each reason under 15 words.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 700,
+ "meta": {
+  "kind": "set",
+  "size": 672,
+  "show": "Batman: The Animated Series",
+  "keys": [
+   "s-batman-the-animated-series-s01e01",
+   "s-batman-the-animated-series-s01e02",
+   "s-batman-the-animated-series-s01e03",
+   "s-batman-the-animated-series-s01e04",
+   "s-batman-the-animated-series-s01e05",
+   "s-batman-the-animated-series-s01e06",
+   "s-batman-the-animated-series-s01e07",
+   "s-batman-the-animated-series-s01e08",
+   "s-batman-the-animated-series-s01e09",
+   "s-batman-the-animated-series-s01e11"
+  ],
+  "top3": {
+   "s-batman-the-animated-series-s01e01": [
+    "c11",
+    "c02",
+    "c08"
+   ],
+   "s-batman-the-animated-series-s01e02": [
+    "c03",
+    "c04",
+    "c05"
+   ],
+   "s-batman-the-animated-series-s01e03": [
+    "c08",
+    "c11",
+    "c02"
+   ],
+   "s-batman-the-animated-series-s01e04": [
+    "c08",
+    "c06",
+    "c02"
+   ],
+   "s-batman-the-animated-series-s01e05": [
+    "c04",
+    "c01",
+    "c07"
+   ],
+   "s-batman-the-animated-series-s01e06": [
+    "c06",
+    "c00",
+    "c05"
+   ],
+   "s-batman-the-animated-series-s01e07": [
+    "c00",
+    "c07",
+    "c10"
+   ],
+   "s-batman-the-animated-series-s01e08": [
+    "c00",
+    "c01",
+    "c02"
+   ],
+   "s-batman-the-animated-series-s01e09": [
+    "c04",
+    "c08",
+    "c02"
+   ],
+   "s-batman-the-animated-series-s01e11": [
+    "c06",
+    "c11",
+    "c00"
+   ]
+  }
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v672/s-batman-the-animated-series-s01e01/c11.jpg",
+  "/tmp/kidsmedia-stills/v672/s-batman-the-animated-series-s01e01/c02.jpg",
+  "/tmp/kidsmedia-stills/v672/s-batman-the-animated-series-s01e01/c08.jpg",
+  "/tmp/kidsmedia-stills/v672/s-batman-the-animated-series-s01e02/c03.jpg",
+  "/tmp/kidsmedia-stills/v672/s-batman-the-animated-series-s01e02/c04.jpg",
+  "/tmp/kidsmedia-stills/v672/s-batman-the-animated-series-s01e02/c05.jpg",
+  "/tmp/kidsmedia-stills/v672/s-batman-the-animated-series-s01e03/c08.jpg",
+  "/tmp/kidsmedia-stills/v672/s-batman-the-animated-series-s01e03/c11.jpg",
+  "/tmp/kidsmedia-stills/v672/s-batman-the-animated-series-s01e03/c02.jpg",
+  "/tmp/kidsmedia-stills/v672/s-batman-the-animated-series-s01e04/c08.jpg",
+  "/tmp/kidsmedia-stills/v672/s-batman-the-animated-series-s01e04/c06.jpg",
+  "/tmp/kidsmedia-stills/v672/s-batman-the-animated-series-s01e04/c02.jpg",
+  "/tmp/kidsmedia-stills/v672/s-batman-the-animated-series-s01e05/c04.jpg",
+  "/tmp/kidsmedia-stills/v672/s-batman-the-animated-series-s01e05/c01.jpg",
+  "/tmp/kidsmedia-stills/v672/s-batman-the-animated-series-s01e05/c07.jpg",
+  "/tmp/kidsmedia-stills/v672/s-batman-the-animated-series-s01e06/c06.jpg",
+  "/tmp/kidsmedia-stills/v672/s-batman-the-animated-series-s01e06/c00.jpg",
+  "/tmp/kidsmedia-stills/v672/s-batman-the-animated-series-s01e06/c05.jpg",
+  "/tmp/kidsmedia-stills/v672/s-batman-the-animated-series-s01e07/c00.jpg",
+  "/tmp/kidsmedia-stills/v672/s-batman-the-animated-series-s01e07/c07.jpg",
+  "/tmp/kidsmedia-stills/v672/s-batman-the-animated-series-s01e07/c10.jpg",
+  "/tmp/kidsmedia-stills/v672/s-batman-the-animated-series-s01e08/c00.jpg",
+  "/tmp/kidsmedia-stills/v672/s-batman-the-animated-series-s01e08/c01.jpg",
+  "/tmp/kidsmedia-stills/v672/s-batman-the-animated-series-s01e08/c02.jpg",
+  "/tmp/kidsmedia-stills/v672/s-batman-the-animated-series-s01e09/c04.jpg",
+  "/tmp/kidsmedia-stills/v672/s-batman-the-animated-series-s01e09/c08.jpg",
+  "/tmp/kidsmedia-stills/v672/s-batman-the-animated-series-s01e09/c02.jpg",
+  "/tmp/kidsmedia-stills/v672/s-batman-the-animated-series-s01e11/c06.jpg",
+  "/tmp/kidsmedia-stills/v672/s-batman-the-animated-series-s01e11/c11.jpg",
+  "/tmp/kidsmedia-stills/v672/s-batman-the-animated-series-s01e11/c00.jpg"
+ ],
+ "imageHashes": [
+  "56349a89bebde7d3",
+  "57ecce3c3585c645",
+  "bcbb3c9e5d187a27",
+  "c377696ba993fb55",
+  "1f235c92acfa3652",
+  "88600796a6e57c39",
+  "884161524ca47150",
+  "ce3bf68160d0a6ba",
+  "82a2f679e16f26b9",
+  "5e001a8c7ef39497",
+  "b70a104caac9de9b",
+  "44857f7147dfa8ea",
+  "471f8ba1d696b16e",
+  "f6eed0251df2abca",
+  "2a8492857852550b",
+  "cc9e546f6151a1a5",
+  "060512d2099d07e5",
+  "76de043c2c5b559e",
+  "61cc84fea2dd0096",
+  "d1a2f59d8bfa2f3b",
+  "d315dbb0a1d660aa",
+  "ab82f16ca3313612",
+  "29ae56b37ee68492",
+  "b78da690622514d8",
+  "8f0c41e2b7e412ce",
+  "f6da1275863320a6",
+  "ff368f463f080353",
+  "c8fc58fd044245d9",
+  "4998a1306dc87a78",
+  "c6815c794f4a9477"
+ ],
+ "output": "{\"picks\": [{\"episode\": 1, \"choice\": \"A\", \"reason\": \"Gargoyle-like creature with wings, unique monster design for the episode\"}, {\"episode\": 2, \"choice\": \"B\", \"reason\": \"Joker in Christmas sweater with candy cane, festive holiday theme unique to episode\"}, {\"episode\": 3, \"choice\": \"B\", \"reason\": \"Scarecrow's terrified victim in red/green, hints at fear toxin plot\"}, {\"episode\": 4, \"choice\": \"B\", \"reason\": \"Joker in purple suit with henchmen, distinctive villain introduction for episode\"}, {\"episode\": 5, \"choice\": \"B\", \"reason\": \"Poison Ivy with red hair and plant, unique villain and botanical theme\"}, {\"episode\": 6, \"choice\": \"B\", \"reason\": \"Underwater/underground elf character, unique creature from the Under-Dwellers\"}, {\"episode\": 7, \"choice\": \"B\", \"reason\": \"Batman swinging on grapple in dramatic action pose, shows multiple perspectives\"}, {\"episode\": 8, \"choice\": \"B\", \"reason\": \"Bearded man in robes, unique character from the ancient city storyline\"}, {\"episode\": 9, \"choice\": \"B\", \"reason\": \"Clown-faced villain with orange hair, unique antagonist for amusement park episode\"}, {\"episode\": 10, \"choice\": \"B\", \"reason\": \"Two-Face with red light and half-mask, iconic split-face villain for finale\"}]}",
+ "error": null,
+ "wallS": 16.31,
+ "promptTokens": 10437,
+ "genTokens": 323,
+ "prefillTps": 919.7732173394356,
+ "decodeTps": 66.50326298851076,
+ "peakGB": 35.34,
+ "loadS": 10.8
+}

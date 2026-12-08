@@ -1,0 +1,49 @@
+{
+ "jobId": "prune6_s-bluey-s01e08",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "bf92a7d154388d43",
+ "system": "You are a precise visual analyst for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Bluey (2018). Episode 8: \"Fruitbat\". Runtime 7 min.\nThe 6 images are candidate screenshots from this one episode, in order: image 1 to image 6.\nPick the 3 best frames to represent this episode on a poster grid, best first. Prefer frames that show something unique to this episode given its title (its villain, location, event, props), that are sharp and well composed with a clear subject, and that are kid-friendly. Never pick title cards, credits, logos, blank or near-black frames. Reasons: at most 8 words. 'avoid' lists the image numbers that are cards, blank or unusable.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 300,
+ "meta": {
+  "kind": "list",
+  "n": 6,
+  "key": "s-bluey-s01e08",
+  "ids": [
+   "c01",
+   "c03",
+   "c06",
+   "c08",
+   "c09",
+   "c11"
+  ]
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e08/c01.jpg",
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e08/c03.jpg",
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e08/c06.jpg",
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e08/c08.jpg",
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e08/c09.jpg",
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e08/c11.jpg"
+ ],
+ "imageHashes": [
+  "ec65d9bce3daa93d",
+  "9aee1eedd9582d64",
+  "e9dde73cc7add99b",
+  "793b97f02e48fb0e",
+  "f2b010af7b2d3c9c",
+  "4b0d259d257ae1bf"
+ ],
+ "output": "{\"top3\": [{\"image\": 2, \"reason\": \"Bluey and Blueberry in dramatic embrace\"}, {\"image\": 3, \"reason\": \"Bluey wearing fruit bat costume excitedly\"}, {\"image\": 5, \"reason\": \"Giant Blueberry doll towering over neighborhood\"}], \"avoid\": [6]}",
+ "error": null,
+ "wallS": 1.77,
+ "promptTokens": 875,
+ "genTokens": 69,
+ "prefillTps": 977.3860786476939,
+ "decodeTps": 79.88827997016755,
+ "peakGB": 34.09,
+ "loadS": 10.8
+}

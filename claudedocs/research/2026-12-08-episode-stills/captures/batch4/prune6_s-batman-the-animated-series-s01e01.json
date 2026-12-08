@@ -1,0 +1,49 @@
+{
+ "jobId": "prune6_s-batman-the-animated-series-s01e01",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "1142f8edbf10d3f0",
+ "system": "You are a precise visual analyst for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Batman: The Animated Series (2003). Episode 1: \"On Leather Wings\". Runtime 22 min.\nThe 6 images are candidate screenshots from this one episode, in order: image 1 to image 6.\nPick the 3 best frames to represent this episode on a poster grid, best first. Prefer frames that show something unique to this episode given its title (its villain, location, event, props), that are sharp and well composed with a clear subject, and that are kid-friendly. Never pick title cards, credits, logos, blank or near-black frames. Reasons: at most 8 words. 'avoid' lists the image numbers that are cards, blank or unusable.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 300,
+ "meta": {
+  "kind": "list",
+  "n": 6,
+  "key": "s-batman-the-animated-series-s01e01",
+  "ids": [
+   "c00",
+   "c04",
+   "c05",
+   "c06",
+   "c08",
+   "c11"
+  ]
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v448/s-batman-the-animated-series-s01e01/c00.jpg",
+  "/tmp/kidsmedia-stills/v448/s-batman-the-animated-series-s01e01/c04.jpg",
+  "/tmp/kidsmedia-stills/v448/s-batman-the-animated-series-s01e01/c05.jpg",
+  "/tmp/kidsmedia-stills/v448/s-batman-the-animated-series-s01e01/c06.jpg",
+  "/tmp/kidsmedia-stills/v448/s-batman-the-animated-series-s01e01/c08.jpg",
+  "/tmp/kidsmedia-stills/v448/s-batman-the-animated-series-s01e01/c11.jpg"
+ ],
+ "imageHashes": [
+  "5fbf7b013baed16d",
+  "37ab71c29d31008a",
+  "923adf61a773b4f8",
+  "6e947fb211289052",
+  "40f0f0d8b6a19833",
+  "4421c02bee982257"
+ ],
+ "output": "{\"top3\": [{\"image\": 6, \"reason\": \"iconic villain, unique episode-specific prop\"}, {\"image\": 4, \"reason\": \"key villain, dramatic expression, clear subject\"}, {\"image\": 1, \"reason\": \"classic series silhouette, atmospheric composition\"}], \"avoid\": []}",
+ "error": null,
+ "wallS": 1.97,
+ "promptTokens": 1047,
+ "genTokens": 66,
+ "prefillTps": 940.4094118447495,
+ "decodeTps": 78.28778679625505,
+ "peakGB": 34.17,
+ "loadS": 10.8
+}

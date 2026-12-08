@@ -1,0 +1,32 @@
+{
+ "jobId": "pfnoschema448_s-batman-the-animated-series-s01e03_c02",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "7bbcf5f96689e69b",
+ "system": "You are a precise visual analyst for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Batman: The Animated Series (2003). Episode 3: \"Nothing to Fear\". Runtime 22 min.\nThe image is one candidate screenshot from this episode. Fill the JSON.\ncharacters: who is visible (name them if you recognise them, else a short visual description). setting: the place. onscreenText: exact visible words, or empty. action: one short phrase.\nScores are integers 0-10: unique = how strongly this frame shows something distinctive to THIS episode given its title (its villain, location, event), not generic to the show; clarity = sharp, well lit, subject easy to read; notCard = 10 for a real scene, 0 for a title card, credits, logo or blank frame; kidSafe = 10 if fine for young children, 0 if scary or violent.\nReturn ONLY a JSON object with keys characters, setting, onscreenText, action, unique, clarity, notCard, kidSafe.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": false,
+ "max_tokens": 300,
+ "meta": {
+  "kind": "pf",
+  "size": 448,
+  "key": "s-batman-the-animated-series-s01e03",
+  "cid": "c02"
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v448/s-batman-the-animated-series-s01e03/c02.jpg"
+ ],
+ "imageHashes": [
+  "9a140445e9f724cb"
+ ],
+ "output": "```json\n{\n  \"characters\": [\n    \"Batman (silhouette, partially visible, reaching out toward flames)\"\n  ],\n  \"setting\": \"A burning building interior at night during heavy rain, with fire and smoke filling the scene\",\n  \"onscreenText\": \"\",\n  \"action\": \"Batman reaching out toward a massive fire\",\n  \"unique\": 7,\n  \"clarity\": 5,\n  \"notCard\": 10,\n  \"kidSafe\": 4\n}\n```",
+ "error": null,
+ "wallS": 1.91,
+ "promptTokens": 410,
+ "genTokens": 115,
+ "prefillTps": 941.4684127628499,
+ "decodeTps": 78.32095759954485,
+ "peakGB": 33.58,
+ "loadS": 11.0
+}

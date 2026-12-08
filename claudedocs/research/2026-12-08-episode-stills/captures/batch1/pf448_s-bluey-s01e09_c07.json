@@ -1,0 +1,32 @@
+{
+ "jobId": "pf448_s-bluey-s01e09_c07",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "10fa9ef5775b5a4a",
+ "system": "You are a precise visual analyst for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Bluey (2018). Episode 9: \"Horsey Ride\". Runtime 7 min.\nThe image is one candidate screenshot from this episode. Fill the JSON.\ncharacters: who is visible (name them if you recognise them, else a short visual description). setting: the place. onscreenText: exact visible words, or empty. action: one short phrase.\nScores are integers 0-10: unique = how strongly this frame shows something distinctive to THIS episode given its title (its villain, location, event), not generic to the show; clarity = sharp, well lit, subject easy to read; notCard = 10 for a real scene, 0 for a title card, credits, logo or blank frame; kidSafe = 10 if fine for young children, 0 if scary or violent.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 300,
+ "meta": {
+  "kind": "pf",
+  "size": 448,
+  "key": "s-bluey-s01e09",
+  "cid": "c07"
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e09/c07.jpg"
+ ],
+ "imageHashes": [
+  "6e1327b7850d39c3"
+ ],
+ "output": "{\"characters\": \"Bluey, Bingo\", \"setting\": \"Inside a house, likely a living room\", \"onscreenText\": \"\", \"action\": \"Bluey and Bingo are dressed up in costumes\", \"unique\": 7, \"clarity\": 9, \"notCard\": 0, \"kidSafe\": 10}",
+ "error": null,
+ "wallS": 1.3,
+ "promptTokens": 336,
+ "genTokens": 71,
+ "prefillTps": 914.0807189224221,
+ "decodeTps": 76.49324785652432,
+ "peakGB": 33.41,
+ "loadS": 11.0
+}

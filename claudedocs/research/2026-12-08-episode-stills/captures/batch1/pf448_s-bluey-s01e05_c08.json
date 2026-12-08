@@ -1,0 +1,32 @@
+{
+ "jobId": "pf448_s-bluey-s01e05_c08",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "af8c42891613e8a5",
+ "system": "You are a precise visual analyst for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Bluey (2018). Episode 5: \"Shadowlands\". Runtime 7 min.\nThe image is one candidate screenshot from this episode. Fill the JSON.\ncharacters: who is visible (name them if you recognise them, else a short visual description). setting: the place. onscreenText: exact visible words, or empty. action: one short phrase.\nScores are integers 0-10: unique = how strongly this frame shows something distinctive to THIS episode given its title (its villain, location, event), not generic to the show; clarity = sharp, well lit, subject easy to read; notCard = 10 for a real scene, 0 for a title card, credits, logo or blank frame; kidSafe = 10 if fine for young children, 0 if scary or violent.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 300,
+ "meta": {
+  "kind": "pf",
+  "size": 448,
+  "key": "s-bluey-s01e05",
+  "cid": "c08"
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e05/c08.jpg"
+ ],
+ "imageHashes": [
+  "ef3f8c57f8aca9d6"
+ ],
+ "output": "{\"characters\": \"pink-furred hand (character unknown)\", \"setting\": \"outdoors under a blue sky with clouds and sun\", \"onscreenText\": \"\", \"action\": \"a hand points upward toward the sun\", \"unique\": 3, \"clarity\": 8, \"notCard\": 10, \"kidSafe\": 10}",
+ "error": null,
+ "wallS": 1.33,
+ "promptTokens": 335,
+ "genTokens": 75,
+ "prefillTps": 915.0770901453046,
+ "decodeTps": 78.02419842676792,
+ "peakGB": 33.41,
+ "loadS": 11.0
+}

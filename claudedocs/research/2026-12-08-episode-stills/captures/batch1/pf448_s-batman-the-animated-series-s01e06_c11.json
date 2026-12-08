@@ -1,0 +1,32 @@
+{
+ "jobId": "pf448_s-batman-the-animated-series-s01e06_c11",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "cd1f9b633446763a",
+ "system": "You are a precise visual analyst for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Batman: The Animated Series (1992). Episode 6: \"The Under-Dwellers\". Runtime 22 min.\nThe image is one candidate screenshot from this episode. Fill the JSON.\ncharacters: who is visible (name them if you recognise them, else a short visual description). setting: the place. onscreenText: exact visible words, or empty. action: one short phrase.\nScores are integers 0-10: unique = how strongly this frame shows something distinctive to THIS episode given its title (its villain, location, event), not generic to the show; clarity = sharp, well lit, subject easy to read; notCard = 10 for a real scene, 0 for a title card, credits, logo or blank frame; kidSafe = 10 if fine for young children, 0 if scary or violent.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 300,
+ "meta": {
+  "kind": "pf",
+  "size": 448,
+  "key": "s-batman-the-animated-series-s01e06",
+  "cid": "c11"
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v448/s-batman-the-animated-series-s01e06/c11.jpg"
+ ],
+ "imageHashes": [
+  "7a62ce3fa8b468a6"
+ ],
+ "output": "{\"characters\": \"An unnamed adult man with a tired expression, an unnamed child with their head on the table, and an \", \"setting\": \"A dimly lit, grimy underground room\", \"onscreenText\": \"\", \"action\": \"People sitting at a table\", \"unique\": 8, \"clarity\": 7, \"notCard\": 10, \"kidSafe\": 4}",
+ "error": null,
+ "wallS": 1.54,
+ "promptTokens": 384,
+ "genTokens": 86,
+ "prefillTps": 921.6577894349153,
+ "decodeTps": 76.68893155231304,
+ "peakGB": 33.55,
+ "loadS": 11.0
+}

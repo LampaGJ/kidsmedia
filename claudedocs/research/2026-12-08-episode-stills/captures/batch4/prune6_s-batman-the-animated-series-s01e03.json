@@ -1,0 +1,49 @@
+{
+ "jobId": "prune6_s-batman-the-animated-series-s01e03",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "bfdf805656ea4f44",
+ "system": "You are a precise visual analyst for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Batman: The Animated Series (2003). Episode 3: \"Nothing to Fear\". Runtime 22 min.\nThe 6 images are candidate screenshots from this one episode, in order: image 1 to image 6.\nPick the 3 best frames to represent this episode on a poster grid, best first. Prefer frames that show something unique to this episode given its title (its villain, location, event, props), that are sharp and well composed with a clear subject, and that are kid-friendly. Never pick title cards, credits, logos, blank or near-black frames. Reasons: at most 8 words. 'avoid' lists the image numbers that are cards, blank or unusable.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 300,
+ "meta": {
+  "kind": "list",
+  "n": 6,
+  "key": "s-batman-the-animated-series-s01e03",
+  "ids": [
+   "c01",
+   "c03",
+   "c06",
+   "c08",
+   "c09",
+   "c10"
+  ]
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v448/s-batman-the-animated-series-s01e03/c01.jpg",
+  "/tmp/kidsmedia-stills/v448/s-batman-the-animated-series-s01e03/c03.jpg",
+  "/tmp/kidsmedia-stills/v448/s-batman-the-animated-series-s01e03/c06.jpg",
+  "/tmp/kidsmedia-stills/v448/s-batman-the-animated-series-s01e03/c08.jpg",
+  "/tmp/kidsmedia-stills/v448/s-batman-the-animated-series-s01e03/c09.jpg",
+  "/tmp/kidsmedia-stills/v448/s-batman-the-animated-series-s01e03/c10.jpg"
+ ],
+ "imageHashes": [
+  "79124e40923f9aba",
+  "1082845331ac6ea2",
+  "9384290ba0a01b6d",
+  "1770ca2f2f1eefc7",
+  "c7485901fd75b4f4",
+  "d79acaf8dea372cd"
+ ],
+ "output": "{\"top3\": [{\"image\": 4, \"reason\": \"Batman swings dynamically, iconic action shot\"}, {\"image\": 2, \"reason\": \"Shows Scarecrow on monitor, key villain\"}, {\"image\": 1, \"reason\": \"Hand reaching for money, clear subject\"}], \"avoid\": [3, 5, 6]}",
+ "error": null,
+ "wallS": 2.16,
+ "promptTokens": 1131,
+ "genTokens": 74,
+ "prefillTps": 944.0718796645465,
+ "decodeTps": 77.93568047474703,
+ "peakGB": 34.29,
+ "loadS": 10.8
+}

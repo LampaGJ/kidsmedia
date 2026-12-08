@@ -1,0 +1,153 @@
+{
+ "jobId": "set672_bluey",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "f2452bda50a3b83c",
+ "system": "You are an art director choosing one thumbnail per episode for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Bluey (2018), season 1. Below are 10 episodes. For each episode you get 3 candidate screenshots (A, B, C).\nEpisodes:\nEP 1: \"Hospital\"\nEP 2: \"Keepy Uppy\"\nEP 3: \"Daddy Robot\"\nEP 4: \"Shadowlands\"\nEP 5: \"The Weekend\"\nEP 6: \"BBQ\"\nEP 7: \"Fruitbat\"\nEP 8: \"Horsey Ride\"\nEP 9: \"Hotel\"\nEP 10: \"Bike\"\nThe 30 images are in order: EP 1 A, B, C, then EP 2 A, B, C, and so on up to EP 10.\nChoose exactly ONE candidate per episode so that the finished set of 10 thumbnails is maximally differentiable: a viewer must be able to tell the 10 apart at a glance, so avoid picking frames that look alike (same character in the same pose, same room, same colour scheme) across episodes, and prefer the frame that shows what is unique to that episode given its title (distinct villain, location, event, props) over a generic hero shot. Never choose a title card, credits, or a blank or near-black frame. Keep each reason under 15 words.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 700,
+ "meta": {
+  "kind": "set",
+  "size": 672,
+  "show": "Bluey",
+  "keys": [
+   "s-bluey-s01e02",
+   "s-bluey-s01e03",
+   "s-bluey-s01e04",
+   "s-bluey-s01e05",
+   "s-bluey-s01e06",
+   "s-bluey-s01e07",
+   "s-bluey-s01e08",
+   "s-bluey-s01e09",
+   "s-bluey-s01e10",
+   "s-bluey-s01e11"
+  ],
+  "top3": {
+   "s-bluey-s01e02": [
+    "c05",
+    "c01",
+    "c07"
+   ],
+   "s-bluey-s01e03": [
+    "c01",
+    "c02",
+    "c00"
+   ],
+   "s-bluey-s01e04": [
+    "c09",
+    "c10",
+    "c04"
+   ],
+   "s-bluey-s01e05": [
+    "c11",
+    "c01",
+    "c00"
+   ],
+   "s-bluey-s01e06": [
+    "c02",
+    "c05",
+    "c11"
+   ],
+   "s-bluey-s01e07": [
+    "c00",
+    "c11",
+    "c10"
+   ],
+   "s-bluey-s01e08": [
+    "c00",
+    "c09",
+    "c10"
+   ],
+   "s-bluey-s01e09": [
+    "c06",
+    "c02",
+    "c04"
+   ],
+   "s-bluey-s01e10": [
+    "c03",
+    "c02",
+    "c00"
+   ],
+   "s-bluey-s01e11": [
+    "c00",
+    "c05",
+    "c07"
+   ]
+  }
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v672/s-bluey-s01e02/c05.jpg",
+  "/tmp/kidsmedia-stills/v672/s-bluey-s01e02/c01.jpg",
+  "/tmp/kidsmedia-stills/v672/s-bluey-s01e02/c07.jpg",
+  "/tmp/kidsmedia-stills/v672/s-bluey-s01e03/c01.jpg",
+  "/tmp/kidsmedia-stills/v672/s-bluey-s01e03/c02.jpg",
+  "/tmp/kidsmedia-stills/v672/s-bluey-s01e03/c00.jpg",
+  "/tmp/kidsmedia-stills/v672/s-bluey-s01e04/c09.jpg",
+  "/tmp/kidsmedia-stills/v672/s-bluey-s01e04/c10.jpg",
+  "/tmp/kidsmedia-stills/v672/s-bluey-s01e04/c04.jpg",
+  "/tmp/kidsmedia-stills/v672/s-bluey-s01e05/c11.jpg",
+  "/tmp/kidsmedia-stills/v672/s-bluey-s01e05/c01.jpg",
+  "/tmp/kidsmedia-stills/v672/s-bluey-s01e05/c00.jpg",
+  "/tmp/kidsmedia-stills/v672/s-bluey-s01e06/c02.jpg",
+  "/tmp/kidsmedia-stills/v672/s-bluey-s01e06/c05.jpg",
+  "/tmp/kidsmedia-stills/v672/s-bluey-s01e06/c11.jpg",
+  "/tmp/kidsmedia-stills/v672/s-bluey-s01e07/c00.jpg",
+  "/tmp/kidsmedia-stills/v672/s-bluey-s01e07/c11.jpg",
+  "/tmp/kidsmedia-stills/v672/s-bluey-s01e07/c10.jpg",
+  "/tmp/kidsmedia-stills/v672/s-bluey-s01e08/c00.jpg",
+  "/tmp/kidsmedia-stills/v672/s-bluey-s01e08/c09.jpg",
+  "/tmp/kidsmedia-stills/v672/s-bluey-s01e08/c10.jpg",
+  "/tmp/kidsmedia-stills/v672/s-bluey-s01e09/c06.jpg",
+  "/tmp/kidsmedia-stills/v672/s-bluey-s01e09/c02.jpg",
+  "/tmp/kidsmedia-stills/v672/s-bluey-s01e09/c04.jpg",
+  "/tmp/kidsmedia-stills/v672/s-bluey-s01e10/c03.jpg",
+  "/tmp/kidsmedia-stills/v672/s-bluey-s01e10/c02.jpg",
+  "/tmp/kidsmedia-stills/v672/s-bluey-s01e10/c00.jpg",
+  "/tmp/kidsmedia-stills/v672/s-bluey-s01e11/c00.jpg",
+  "/tmp/kidsmedia-stills/v672/s-bluey-s01e11/c05.jpg",
+  "/tmp/kidsmedia-stills/v672/s-bluey-s01e11/c07.jpg"
+ ],
+ "imageHashes": [
+  "f5b412afb32cf115",
+  "4217a001a2350ff3",
+  "4d96b72527f01629",
+  "891577ea23ab0f31",
+  "dc73924060394d3b",
+  "a215b488d7e844f3",
+  "b298a79178dc514c",
+  "1b7d097a349bca8c",
+  "481871010156e6d4",
+  "1dd89c9e882305ac",
+  "1d64dfccdcada133",
+  "54e330764c83ea3a",
+  "353a467f70ef5f2d",
+  "862dbda0bde804d5",
+  "9fa6cab9e66df566",
+  "88e74e89b326917b",
+  "126697656fb41cb7",
+  "6e49432fe8f6d970",
+  "a1143f1ef5094432",
+  "17b7910b15d49fe4",
+  "c4d9c0cbc167da9d",
+  "18b9dc9c8bc81f04",
+  "9b974a9b45b54f2b",
+  "a89d6a252f30eb63",
+  "00e70d2897a167d1",
+  "cf3ab74f8c3de7f7",
+  "164602f1c5e0b028",
+  "10fbcece59dc1558",
+  "2617d0689076c19f",
+  "de938e306064a693"
+ ],
+ "output": "{\"picks\": [{\"episode\": 1, \"choice\": \"A\", \"reason\": \"Shows the red bag and clipboard, unique props for the hospital play.\"}, {\"episode\": 2, \"choice\": \"B\", \"reason\": \"Shows the red balloon being kept up, the central prop of the episode.\"}, {\"episode\": 3, \"choice\": \"C\", \"reason\": \"Shows the cardboard robot costume, unique to Daddy Robot's disguise.\"}, {\"episode\": 4, \"choice\": \"B\", \"reason\": \"Shows the dark Shadowland forest and magic door, unique to the episode.\"}, {\"episode\": 5, \"choice\": \"B\", \"reason\": \"Shows the family on a weekend picnic, unique outdoor setting.\"}, {\"episode\": 6, \"choice\": \"B\", \"reason\": \"Shows the BBQ sauce-covered character, unique to the BBQ episode.\"}, {\"episode\": 7, \"choice\": \"B\", \"reason\": \"Shows the pink poodle character, the unique villain of the episode.\"}, {\"episode\": 8, \"choice\": \"B\", \"reason\": \"Shows the bathroom scene with toilet paper, unique to Horsey Ride.\"}, {\"episode\": 9, \"choice\": \"B\", \"reason\": \"Shows the berry bush and tree, unique to the Hotel treehouse setting.\"}, {\"episode\": 10, \"choice\": \"B\", \"reason\": \"Shows the bike and basketball hoop, unique props for Bike episode.\"}]}",
+ "error": null,
+ "wallS": 13.18,
+ "promptTokens": 7964,
+ "genTokens": 315,
+ "prefillTps": 937.9052511534251,
+ "decodeTps": 68.29240901713732,
+ "peakGB": 35.14,
+ "loadS": 10.8
+}

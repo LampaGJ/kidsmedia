@@ -1,0 +1,32 @@
+{
+ "jobId": "pf448_s-batman-the-animated-series-s01e04_c03",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "3484e745d667cd28",
+ "system": "You are a precise visual analyst for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Batman: The Animated Series (2003). Episode 4: \"The Last Laugh\". Runtime 22 min.\nThe image is one candidate screenshot from this episode. Fill the JSON.\ncharacters: who is visible (name them if you recognise them, else a short visual description). setting: the place. onscreenText: exact visible words, or empty. action: one short phrase.\nScores are integers 0-10: unique = how strongly this frame shows something distinctive to THIS episode given its title (its villain, location, event), not generic to the show; clarity = sharp, well lit, subject easy to read; notCard = 10 for a real scene, 0 for a title card, credits, logo or blank frame; kidSafe = 10 if fine for young children, 0 if scary or violent.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 300,
+ "meta": {
+  "kind": "pf",
+  "size": 448,
+  "key": "s-batman-the-animated-series-s01e04",
+  "cid": "c03"
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v448/s-batman-the-animated-series-s01e04/c03.jpg"
+ ],
+ "imageHashes": [
+  "c0d178664f18eb32"
+ ],
+ "output": "{\"characters\": \"Bald man with a mustache, thick eyebrows, and a bandage on his head, shown in a close-up with a sly,\", \"setting\": \"dark, undefined background\", \"onscreenText\": \"\", \"action\": \"a man with a sly expression\", \"unique\": 3, \"clarity\": 8, \"notCard\": 8, \"kidSafe\": 7}",
+ "error": null,
+ "wallS": 1.59,
+ "promptTokens": 382,
+ "genTokens": 89,
+ "prefillTps": 914.695101384073,
+ "decodeTps": 76.20479026229958,
+ "peakGB": 33.54,
+ "loadS": 11.0
+}

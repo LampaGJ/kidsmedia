@@ -1,0 +1,49 @@
+{
+ "jobId": "prune6_s-bluey-s01e09",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "54940236cebcfe02",
+ "system": "You are a precise visual analyst for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Bluey (2018). Episode 9: \"Horsey Ride\". Runtime 7 min.\nThe 6 images are candidate screenshots from this one episode, in order: image 1 to image 6.\nPick the 3 best frames to represent this episode on a poster grid, best first. Prefer frames that show something unique to this episode given its title (its villain, location, event, props), that are sharp and well composed with a clear subject, and that are kid-friendly. Never pick title cards, credits, logos, blank or near-black frames. Reasons: at most 8 words. 'avoid' lists the image numbers that are cards, blank or unusable.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 300,
+ "meta": {
+  "kind": "list",
+  "n": 6,
+  "key": "s-bluey-s01e09",
+  "ids": [
+   "c00",
+   "c01",
+   "c05",
+   "c06",
+   "c08",
+   "c10"
+  ]
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e09/c00.jpg",
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e09/c01.jpg",
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e09/c05.jpg",
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e09/c06.jpg",
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e09/c08.jpg",
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e09/c10.jpg"
+ ],
+ "imageHashes": [
+  "88499f911a0adc14",
+  "79eed5dfa65c00ee",
+  "1dd6b694c54b43bd",
+  "0f97c8f1c64895c2",
+  "f6745eaf54a242d5",
+  "bc89c64661725cc4"
+ ],
+ "output": "{\"top3\": [{\"image\": 4, \"reason\": \"Bluey and Lila play keyboard together\"}, {\"image\": 2, \"reason\": \"Lila the cat character lies on floor\"}, {\"image\": 1, \"reason\": \"Bluey and Lila play in house\"}], \"avoid\": []}",
+ "error": null,
+ "wallS": 1.79,
+ "promptTokens": 875,
+ "genTokens": 68,
+ "prefillTps": 969.1194699510546,
+ "decodeTps": 78.10682463954282,
+ "peakGB": 34.09,
+ "loadS": 10.8
+}

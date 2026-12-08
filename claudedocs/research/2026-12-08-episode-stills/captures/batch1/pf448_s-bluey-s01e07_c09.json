@@ -1,0 +1,32 @@
+{
+ "jobId": "pf448_s-bluey-s01e07_c09",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "19a08902b3b8d77f",
+ "system": "You are a precise visual analyst for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Bluey (2018). Episode 7: \"BBQ\". Runtime 7 min.\nThe image is one candidate screenshot from this episode. Fill the JSON.\ncharacters: who is visible (name them if you recognise them, else a short visual description). setting: the place. onscreenText: exact visible words, or empty. action: one short phrase.\nScores are integers 0-10: unique = how strongly this frame shows something distinctive to THIS episode given its title (its villain, location, event), not generic to the show; clarity = sharp, well lit, subject easy to read; notCard = 10 for a real scene, 0 for a title card, credits, logo or blank frame; kidSafe = 10 if fine for young children, 0 if scary or violent.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 300,
+ "meta": {
+  "kind": "pf",
+  "size": 448,
+  "key": "s-bluey-s01e07",
+  "cid": "c09"
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e07/c09.jpg"
+ ],
+ "imageHashes": [
+  "0dbb689d416e7824"
+ ],
+ "output": "{\"characters\": \"Bluey, Bingo\", \"setting\": \"backyard balcony\", \"onscreenText\": \"\", \"action\": \"two blue heeler dogs looking over a balcony railing\", \"unique\": 3, \"clarity\": 9, \"notCard\": 10, \"kidSafe\": 10}",
+ "error": null,
+ "wallS": 1.21,
+ "promptTokens": 335,
+ "genTokens": 68,
+ "prefillTps": 913.9821197804292,
+ "decodeTps": 81.13035264733246,
+ "peakGB": 33.41,
+ "loadS": 11.0
+}

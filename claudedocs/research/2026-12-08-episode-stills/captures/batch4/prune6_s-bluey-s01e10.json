@@ -1,0 +1,49 @@
+{
+ "jobId": "prune6_s-bluey-s01e10",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "7587e266e4f954c5",
+ "system": "You are a precise visual analyst for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Bluey (2018). Episode 10: \"Hotel\". Runtime 7 min.\nThe 6 images are candidate screenshots from this one episode, in order: image 1 to image 6.\nPick the 3 best frames to represent this episode on a poster grid, best first. Prefer frames that show something unique to this episode given its title (its villain, location, event, props), that are sharp and well composed with a clear subject, and that are kid-friendly. Never pick title cards, credits, logos, blank or near-black frames. Reasons: at most 8 words. 'avoid' lists the image numbers that are cards, blank or unusable.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 300,
+ "meta": {
+  "kind": "list",
+  "n": 6,
+  "key": "s-bluey-s01e10",
+  "ids": [
+   "c00",
+   "c02",
+   "c04",
+   "c05",
+   "c06",
+   "c10"
+  ]
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e10/c00.jpg",
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e10/c02.jpg",
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e10/c04.jpg",
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e10/c05.jpg",
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e10/c06.jpg",
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e10/c10.jpg"
+ ],
+ "imageHashes": [
+  "58c61b5139c0f133",
+  "1c36414aeb7aaa52",
+  "10d7d96d28c90121",
+  "57c02cf60ed9b04a",
+  "68ef091a1dbd6891",
+  "f6352b43b7ee7a76"
+ ],
+ "output": "{\"top3\": [{\"image\": 2, \"reason\": \"Shows laundry, key hotel episode prop\"}, {\"image\": 3, \"reason\": \"Bluey and Bingo with laundry basket\"}, {\"image\": 1, \"reason\": \"Characters playing hotel on balcony\"}], \"avoid\": []}",
+ "error": null,
+ "wallS": 1.75,
+ "promptTokens": 874,
+ "genTokens": 63,
+ "prefillTps": 950.1186357557476,
+ "decodeTps": 77.36076980030849,
+ "peakGB": 34.08,
+ "loadS": 10.8
+}

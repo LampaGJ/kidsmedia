@@ -1,0 +1,32 @@
+{
+ "jobId": "pf448_s-batman-the-animated-series-s01e02_c05",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "10028b52743e1090",
+ "system": "You are a precise visual analyst for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Batman: The Animated Series (2003). Episode 2: \"Christmas With the Joker\". Runtime 22 min.\nThe image is one candidate screenshot from this episode. Fill the JSON.\ncharacters: who is visible (name them if you recognise them, else a short visual description). setting: the place. onscreenText: exact visible words, or empty. action: one short phrase.\nScores are integers 0-10: unique = how strongly this frame shows something distinctive to THIS episode given its title (its villain, location, event), not generic to the show; clarity = sharp, well lit, subject easy to read; notCard = 10 for a real scene, 0 for a title card, credits, logo or blank frame; kidSafe = 10 if fine for young children, 0 if scary or violent.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 300,
+ "meta": {
+  "kind": "pf",
+  "size": 448,
+  "key": "s-batman-the-animated-series-s01e02",
+  "cid": "c05"
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v448/s-batman-the-animated-series-s01e02/c05.jpg"
+ ],
+ "imageHashes": [
+  "b9202b9d46b71f79"
+ ],
+ "output": "{\"characters\": \"Gnomeo (a small animated gnome character with a green hat, red lips, and orange beard)\", \"setting\": \"Dark, undefined background\", \"onscreenText\": \"\", \"action\": \"A large hand with red lipstick holds the gnome character\", \"unique\": 7, \"clarity\": 8, \"notCard\": 8, \"kidSafe\": 8}",
+ "error": null,
+ "wallS": 1.45,
+ "promptTokens": 383,
+ "genTokens": 83,
+ "prefillTps": 920.6009712587412,
+ "decodeTps": 80.46210453163492,
+ "peakGB": 33.55,
+ "loadS": 11.0
+}

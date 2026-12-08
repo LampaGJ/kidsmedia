@@ -1,0 +1,95 @@
+{
+ "jobId": "setsheet_batman-the-animated-series",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "fa5c767f25f0d18c",
+ "system": "You are an art director choosing one thumbnail per episode for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Batman: The Animated Series (2003), season 1. Below are 10 episodes. For each episode you get 3 candidate screenshots (A, B, C).\nEpisodes:\nEP 1: \"On Leather Wings\"\nEP 2: \"Christmas With the Joker\"\nEP 3: \"Nothing to Fear\"\nEP 4: \"The Last Laugh\"\nEP 5: \"Pretty Poison\"\nEP 6: \"The Under-Dwellers\"\nEP 7: \"P.O.V.\"\nEP 8: \"Forgotten\"\nEP 9: \"Be a Clown\"\nEP 10: \"Two-Face, Pt. 2\"\nThe single image is a contact sheet: one row per episode (labelled EP n), columns A, B, C.\nChoose exactly ONE candidate per episode so that the finished set of 10 thumbnails is maximally differentiable: a viewer must be able to tell the 10 apart at a glance, so avoid picking frames that look alike (same character in the same pose, same room, same colour scheme) across episodes, and prefer the frame that shows what is unique to that episode given its title (distinct villain, location, event, props) over a generic hero shot. Never choose a title card, credits, or a blank or near-black frame. Keep each reason under 15 words.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 700,
+ "meta": {
+  "kind": "set",
+  "size": "sheet",
+  "show": "Batman: The Animated Series",
+  "keys": [
+   "s-batman-the-animated-series-s01e01",
+   "s-batman-the-animated-series-s01e02",
+   "s-batman-the-animated-series-s01e03",
+   "s-batman-the-animated-series-s01e04",
+   "s-batman-the-animated-series-s01e05",
+   "s-batman-the-animated-series-s01e06",
+   "s-batman-the-animated-series-s01e07",
+   "s-batman-the-animated-series-s01e08",
+   "s-batman-the-animated-series-s01e09",
+   "s-batman-the-animated-series-s01e11"
+  ],
+  "top3": {
+   "s-batman-the-animated-series-s01e01": [
+    "c11",
+    "c02",
+    "c08"
+   ],
+   "s-batman-the-animated-series-s01e02": [
+    "c03",
+    "c04",
+    "c05"
+   ],
+   "s-batman-the-animated-series-s01e03": [
+    "c08",
+    "c11",
+    "c02"
+   ],
+   "s-batman-the-animated-series-s01e04": [
+    "c08",
+    "c06",
+    "c02"
+   ],
+   "s-batman-the-animated-series-s01e05": [
+    "c04",
+    "c01",
+    "c07"
+   ],
+   "s-batman-the-animated-series-s01e06": [
+    "c06",
+    "c00",
+    "c05"
+   ],
+   "s-batman-the-animated-series-s01e07": [
+    "c00",
+    "c07",
+    "c10"
+   ],
+   "s-batman-the-animated-series-s01e08": [
+    "c00",
+    "c01",
+    "c02"
+   ],
+   "s-batman-the-animated-series-s01e09": [
+    "c04",
+    "c08",
+    "c02"
+   ],
+   "s-batman-the-animated-series-s01e11": [
+    "c06",
+    "c11",
+    "c00"
+   ]
+  }
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/sheet_batman-the-animated-series.jpg"
+ ],
+ "imageHashes": [
+  "d9e832115272caf2"
+ ],
+ "output": "{\"picks\": [{\"episode\": 1, \"choice\": \"A\", \"reason\": \"Shows the Man-Bat creature flying, unique to this episode's villain.\"}, {\"episode\": 2, \"choice\": \"B\", \"reason\": \"Joker in Christmas outfit with elf costars, unique holiday special scene.\"}, {\"episode\": 3, \"choice\": \"C\", \"reason\": \"Batman silhouette against fiery explosion, distinct from other dark frames.\"}, {\"episode\": 4, \"choice\": \"A\", \"reason\": \"LexCorp driver with Joker and Harley quinn, unique villain team-up.\"}, {\"episode\": 5, \"choice\": \"A\", \"reason\": \"Poison Ivy close-up with red hair, unique to her episode.\"}, {\"episode\": 6, \"choice\": \"A\", \"reason\": \"Manhole sign reading 'Beware the Sewer King', unique episode prop.\"}, {\"episode\": 7, \"choice\": \"C\", \"reason\": \"Courtroom scene with spotlight, unique setting for this P.O.V. episode.\"}, {\"episode\": 8, \"choice\": \"B\", \"reason\": \"Mister Freeze in winter coat, distinct character and episode.\"}, {\"episode\": 9, \"choice\": \"B\", \"reason\": \"Gotham Amusement neon sign, unique location for this episode.\"}, {\"episode\": 10, \"choice\": \"C\", \"reason\": \"Two-Face in white suit against red glow, unique villain close-up.\"}]}",
+ "error": null,
+ "wallS": 7.65,
+ "promptTokens": 2395,
+ "genTokens": 322,
+ "prefillTps": 757.5986134963847,
+ "decodeTps": 72.07442938342653,
+ "peakGB": 34.9,
+ "loadS": 10.8
+}

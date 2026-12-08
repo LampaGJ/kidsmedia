@@ -1,0 +1,49 @@
+{
+ "jobId": "prune6_s-bluey-s01e02",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "f3cba2c1e1ec7450",
+ "system": "You are a precise visual analyst for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Bluey (2018). Episode 2: \"Hospital\". Runtime 7 min.\nThe 6 images are candidate screenshots from this one episode, in order: image 1 to image 6.\nPick the 3 best frames to represent this episode on a poster grid, best first. Prefer frames that show something unique to this episode given its title (its villain, location, event, props), that are sharp and well composed with a clear subject, and that are kid-friendly. Never pick title cards, credits, logos, blank or near-black frames. Reasons: at most 8 words. 'avoid' lists the image numbers that are cards, blank or unusable.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 300,
+ "meta": {
+  "kind": "list",
+  "n": 6,
+  "key": "s-bluey-s01e02",
+  "ids": [
+   "c00",
+   "c02",
+   "c04",
+   "c08",
+   "c09",
+   "c11"
+  ]
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e02/c00.jpg",
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e02/c02.jpg",
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e02/c04.jpg",
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e02/c08.jpg",
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e02/c09.jpg",
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e02/c11.jpg"
+ ],
+ "imageHashes": [
+  "90e7d397309e495a",
+  "21f1e3e97c24b122",
+  "71c85518c8377fe6",
+  "b9ce328b695b69ad",
+  "0594fc57ad6febb2",
+  "6a53a365a18a31f4"
+ ],
+ "output": "{\"top3\": [{\"image\": 1, \"reason\": \"clear family characters, hospital play setting\"}, {\"image\": 3, \"reason\": \"shows Bandit in patient costume\"}, {\"image\": 5, \"reason\": \"shows siblings in hospital beds\"}], \"avoid\": [2, 4, 6]}",
+ "error": null,
+ "wallS": 1.81,
+ "promptTokens": 873,
+ "genTokens": 69,
+ "prefillTps": 935.3806526555519,
+ "decodeTps": 79.57104674008421,
+ "peakGB": 34.08,
+ "loadS": 10.8
+}

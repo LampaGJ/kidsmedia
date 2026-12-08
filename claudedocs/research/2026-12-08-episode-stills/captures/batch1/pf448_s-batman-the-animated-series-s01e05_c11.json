@@ -1,0 +1,32 @@
+{
+ "jobId": "pf448_s-batman-the-animated-series-s01e05_c11",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "dc77967d713bf314",
+ "system": "You are a precise visual analyst for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Batman: The Animated Series (2003). Episode 5: \"Pretty Poison\". Runtime 22 min.\nThe image is one candidate screenshot from this episode. Fill the JSON.\ncharacters: who is visible (name them if you recognise them, else a short visual description). setting: the place. onscreenText: exact visible words, or empty. action: one short phrase.\nScores are integers 0-10: unique = how strongly this frame shows something distinctive to THIS episode given its title (its villain, location, event), not generic to the show; clarity = sharp, well lit, subject easy to read; notCard = 10 for a real scene, 0 for a title card, credits, logo or blank frame; kidSafe = 10 if fine for young children, 0 if scary or violent.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 300,
+ "meta": {
+  "kind": "pf",
+  "size": 448,
+  "key": "s-batman-the-animated-series-s01e05",
+  "cid": "c11"
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v448/s-batman-the-animated-series-s01e05/c11.jpg"
+ ],
+ "imageHashes": [
+  "cb00970ea01246e2"
+ ],
+ "output": "{\"characters\": \"an unseen character shown from behind, wearing a light blue shirt\", \"setting\": \"indoor, dark background\", \"onscreenText\": \"\", \"action\": \"a character stands with their back to the camera\", \"unique\": 2, \"clarity\": 3, \"notCard\": 8, \"kidSafe\": 7}",
+ "error": null,
+ "wallS": 1.41,
+ "promptTokens": 381,
+ "genTokens": 75,
+ "prefillTps": 907.5226121118503,
+ "decodeTps": 76.13810933585764,
+ "peakGB": 33.52,
+ "loadS": 11.0
+}

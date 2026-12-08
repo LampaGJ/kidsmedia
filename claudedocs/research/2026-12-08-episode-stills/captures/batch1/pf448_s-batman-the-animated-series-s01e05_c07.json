@@ -1,0 +1,32 @@
+{
+ "jobId": "pf448_s-batman-the-animated-series-s01e05_c07",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "dc77967d713bf314",
+ "system": "You are a precise visual analyst for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Batman: The Animated Series (2003). Episode 5: \"Pretty Poison\". Runtime 22 min.\nThe image is one candidate screenshot from this episode. Fill the JSON.\ncharacters: who is visible (name them if you recognise them, else a short visual description). setting: the place. onscreenText: exact visible words, or empty. action: one short phrase.\nScores are integers 0-10: unique = how strongly this frame shows something distinctive to THIS episode given its title (its villain, location, event), not generic to the show; clarity = sharp, well lit, subject easy to read; notCard = 10 for a real scene, 0 for a title card, credits, logo or blank frame; kidSafe = 10 if fine for young children, 0 if scary or violent.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 300,
+ "meta": {
+  "kind": "pf",
+  "size": 448,
+  "key": "s-batman-the-animated-series-s01e05",
+  "cid": "c07"
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v448/s-batman-the-animated-series-s01e05/c07.jpg"
+ ],
+ "imageHashes": [
+  "a3172400bd7ad5c5"
+ ],
+ "output": "{\"characters\": \"an unconscious man in a suit on a hospital gurney, surrounded by medical staff\", \"setting\": \"hospital\", \"onscreenText\": \"\", \"action\": \"a man is being wheeled on a gurney while unconscious\", \"unique\": 7, \"clarity\": 8, \"notCard\": 10, \"kidSafe\": 4}",
+ "error": null,
+ "wallS": 1.5,
+ "promptTokens": 381,
+ "genTokens": 81,
+ "prefillTps": 925.6031278275716,
+ "decodeTps": 74.89929630186928,
+ "peakGB": 33.52,
+ "loadS": 11.0
+}

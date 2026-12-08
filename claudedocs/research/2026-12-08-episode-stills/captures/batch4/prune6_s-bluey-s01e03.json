@@ -1,0 +1,49 @@
+{
+ "jobId": "prune6_s-bluey-s01e03",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "06bd0f9530a58000",
+ "system": "You are a precise visual analyst for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Bluey (2018). Episode 3: \"Keepy Uppy\". Runtime 7 min.\nThe 6 images are candidate screenshots from this one episode, in order: image 1 to image 6.\nPick the 3 best frames to represent this episode on a poster grid, best first. Prefer frames that show something unique to this episode given its title (its villain, location, event, props), that are sharp and well composed with a clear subject, and that are kid-friendly. Never pick title cards, credits, logos, blank or near-black frames. Reasons: at most 8 words. 'avoid' lists the image numbers that are cards, blank or unusable.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 300,
+ "meta": {
+  "kind": "list",
+  "n": 6,
+  "key": "s-bluey-s01e03",
+  "ids": [
+   "c01",
+   "c02",
+   "c04",
+   "c08",
+   "c09",
+   "c10"
+  ]
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e03/c01.jpg",
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e03/c02.jpg",
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e03/c04.jpg",
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e03/c08.jpg",
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e03/c09.jpg",
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e03/c10.jpg"
+ ],
+ "imageHashes": [
+  "ce279dbc993145e3",
+  "044918847661b07e",
+  "2df7babd86bdbd8b",
+  "05732e95857d7e5d",
+  "700b17a20598232e",
+  "c1871cdf8c56a024"
+ ],
+ "output": "{\"top3\": [{\"image\": 2, \"reason\": \"Shows main characters and iconic red balloon.\"}, {\"image\": 4, \"reason\": \"Features Ludo the dog, key character.\"}, {\"image\": 6, \"reason\": \"Clear view of characters playing the game.\"}], \"avoid\": [1, 3, 5]}",
+ "error": null,
+ "wallS": 1.9,
+ "promptTokens": 876,
+ "genTokens": 75,
+ "prefillTps": 931.9691758712837,
+ "decodeTps": 79.4605721380004,
+ "peakGB": 34.09,
+ "loadS": 10.8
+}

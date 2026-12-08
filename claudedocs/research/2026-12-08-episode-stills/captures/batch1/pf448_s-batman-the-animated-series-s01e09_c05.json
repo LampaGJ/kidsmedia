@@ -1,0 +1,32 @@
+{
+ "jobId": "pf448_s-batman-the-animated-series-s01e09_c05",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "a94e983204ff2d4a",
+ "system": "You are a precise visual analyst for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Batman: The Animated Series (2003). Episode 9: \"Be a Clown\". Runtime 22 min.\nThe image is one candidate screenshot from this episode. Fill the JSON.\ncharacters: who is visible (name them if you recognise them, else a short visual description). setting: the place. onscreenText: exact visible words, or empty. action: one short phrase.\nScores are integers 0-10: unique = how strongly this frame shows something distinctive to THIS episode given its title (its villain, location, event), not generic to the show; clarity = sharp, well lit, subject easy to read; notCard = 10 for a real scene, 0 for a title card, credits, logo or blank frame; kidSafe = 10 if fine for young children, 0 if scary or violent.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 300,
+ "meta": {
+  "kind": "pf",
+  "size": 448,
+  "key": "s-batman-the-animated-series-s01e09",
+  "cid": "c05"
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v448/s-batman-the-animated-series-s01e09/c05.jpg"
+ ],
+ "imageHashes": [
+  "e0c9db2d68cb57fa"
+ ],
+ "output": "{\"characters\": \"none\", \"setting\": \"an amusement park at night\", \"onscreenText\": \"\", \"action\": \"a glowing blue audio waveform is displayed over a carnival scene\", \"unique\": 7, \"clarity\": 8, \"notCard\": 8, \"kidSafe\": 7}",
+ "error": null,
+ "wallS": 1.29,
+ "promptTokens": 382,
+ "genTokens": 66,
+ "prefillTps": 907.209164665922,
+ "decodeTps": 76.45268050948155,
+ "peakGB": 33.54,
+ "loadS": 11.0
+}

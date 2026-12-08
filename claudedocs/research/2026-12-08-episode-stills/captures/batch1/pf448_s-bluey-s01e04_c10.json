@@ -1,0 +1,32 @@
+{
+ "jobId": "pf448_s-bluey-s01e04_c10",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "0c78607a544bbf1e",
+ "system": "You are a precise visual analyst for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Bluey (2018). Episode 4: \"Daddy Robot\". Runtime 7 min.\nThe image is one candidate screenshot from this episode. Fill the JSON.\ncharacters: who is visible (name them if you recognise them, else a short visual description). setting: the place. onscreenText: exact visible words, or empty. action: one short phrase.\nScores are integers 0-10: unique = how strongly this frame shows something distinctive to THIS episode given its title (its villain, location, event), not generic to the show; clarity = sharp, well lit, subject easy to read; notCard = 10 for a real scene, 0 for a title card, credits, logo or blank frame; kidSafe = 10 if fine for young children, 0 if scary or violent.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 300,
+ "meta": {
+  "kind": "pf",
+  "size": 448,
+  "key": "s-bluey-s01e04",
+  "cid": "c10"
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e04/c10.jpg"
+ ],
+ "imageHashes": [
+  "aca8f732e042749b"
+ ],
+ "output": "{\"characters\": \"Bluey, Bingo, Bandit\", \"setting\": \"living room\", \"onscreenText\": \"\", \"action\": \"Bandit explains the rules of a game to Bluey and Bingo\", \"unique\": 8, \"clarity\": 9, \"notCard\": 10, \"kidSafe\": 10}",
+ "error": null,
+ "wallS": 1.27,
+ "promptTokens": 336,
+ "genTokens": 73,
+ "prefillTps": 911.6281434234304,
+ "decodeTps": 81.91709183055566,
+ "peakGB": 33.41,
+ "loadS": 11.0
+}

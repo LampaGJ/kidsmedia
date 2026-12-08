@@ -1,0 +1,32 @@
+{
+ "jobId": "pf672_s-batman-the-animated-series-s01e03_c10",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "12ee0f4fd9524086",
+ "system": "You are a precise visual analyst for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Batman: The Animated Series (2003). Episode 3: \"Nothing to Fear\". Runtime 22 min.\nThe image is one candidate screenshot from this episode. Fill the JSON.\ncharacters: who is visible (name them if you recognise them, else a short visual description). setting: the place. onscreenText: exact visible words, or empty. action: one short phrase.\nScores are integers 0-10: unique = how strongly this frame shows something distinctive to THIS episode given its title (its villain, location, event), not generic to the show; clarity = sharp, well lit, subject easy to read; notCard = 10 for a real scene, 0 for a title card, credits, logo or blank frame; kidSafe = 10 if fine for young children, 0 if scary or violent.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 300,
+ "meta": {
+  "kind": "pf",
+  "size": 672,
+  "key": "s-batman-the-animated-series-s01e03",
+  "cid": "c10"
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v672/s-batman-the-animated-series-s01e03/c10.jpg"
+ ],
+ "imageHashes": [
+  "8b25facc255ab315"
+ ],
+ "output": "{\"characters\": \"\", \"setting\": \"Gotham City, inside a building or vehicle with a computer console\", \"onscreenText\": \"FORMER PROFESSOR O\", \"action\": \"a computer screen displays text\", \"unique\": 7, \"clarity\": 6, \"notCard\": 10, \"kidSafe\": 7}",
+ "error": null,
+ "wallS": 1.55,
+ "promptTokens": 564,
+ "genTokens": 74,
+ "prefillTps": 946.8680140622314,
+ "decodeTps": 78.19075403359857,
+ "peakGB": 33.72,
+ "loadS": 11.0
+}

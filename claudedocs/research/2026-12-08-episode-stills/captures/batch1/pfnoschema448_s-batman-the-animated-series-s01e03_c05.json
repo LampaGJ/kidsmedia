@@ -1,0 +1,32 @@
+{
+ "jobId": "pfnoschema448_s-batman-the-animated-series-s01e03_c05",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "7bbcf5f96689e69b",
+ "system": "You are a precise visual analyst for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Batman: The Animated Series (2003). Episode 3: \"Nothing to Fear\". Runtime 22 min.\nThe image is one candidate screenshot from this episode. Fill the JSON.\ncharacters: who is visible (name them if you recognise them, else a short visual description). setting: the place. onscreenText: exact visible words, or empty. action: one short phrase.\nScores are integers 0-10: unique = how strongly this frame shows something distinctive to THIS episode given its title (its villain, location, event), not generic to the show; clarity = sharp, well lit, subject easy to read; notCard = 10 for a real scene, 0 for a title card, credits, logo or blank frame; kidSafe = 10 if fine for young children, 0 if scary or violent.\nReturn ONLY a JSON object with keys characters, setting, onscreenText, action, unique, clarity, notCard, kidSafe.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": false,
+ "max_tokens": 300,
+ "meta": {
+  "kind": "pf",
+  "size": 448,
+  "key": "s-batman-the-animated-series-s01e03",
+  "cid": "c05"
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v448/s-batman-the-animated-series-s01e03/c05.jpg"
+ ],
+ "imageHashes": [
+  "d279222fb2aa2e43"
+ ],
+ "output": "```json\n{\n  \"characters\": [\n    \"Scarecrow\"\n  ],\n  \"setting\": \"Dark interior, likely a hideout\",\n  \"onscreenText\": \"\",\n  \"action\": \"A man in a blue robe holds a book with a worried expression\",\n  \"unique\": 7,\n  \"clarity\": 7,\n  \"notCard\": 10,\n  \"kidSafe\": 4\n}\n```",
+ "error": null,
+ "wallS": 1.72,
+ "promptTokens": 410,
+ "genTokens": 102,
+ "prefillTps": 949.4258055492103,
+ "decodeTps": 79.62417389865061,
+ "peakGB": 33.58,
+ "loadS": 11.0
+}

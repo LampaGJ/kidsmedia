@@ -1,0 +1,49 @@
+{
+ "jobId": "prune6_s-batman-the-animated-series-s01e08",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "ac432ccf868942b4",
+ "system": "You are a precise visual analyst for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Batman: The Animated Series (2003). Episode 8: \"Forgotten\". Runtime 22 min.\nThe 6 images are candidate screenshots from this one episode, in order: image 1 to image 6.\nPick the 3 best frames to represent this episode on a poster grid, best first. Prefer frames that show something unique to this episode given its title (its villain, location, event, props), that are sharp and well composed with a clear subject, and that are kid-friendly. Never pick title cards, credits, logos, blank or near-black frames. Reasons: at most 8 words. 'avoid' lists the image numbers that are cards, blank or unusable.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 300,
+ "meta": {
+  "kind": "list",
+  "n": 6,
+  "key": "s-batman-the-animated-series-s01e08",
+  "ids": [
+   "c00",
+   "c02",
+   "c05",
+   "c06",
+   "c08",
+   "c10"
+  ]
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v448/s-batman-the-animated-series-s01e08/c00.jpg",
+  "/tmp/kidsmedia-stills/v448/s-batman-the-animated-series-s01e08/c02.jpg",
+  "/tmp/kidsmedia-stills/v448/s-batman-the-animated-series-s01e08/c05.jpg",
+  "/tmp/kidsmedia-stills/v448/s-batman-the-animated-series-s01e08/c06.jpg",
+  "/tmp/kidsmedia-stills/v448/s-batman-the-animated-series-s01e08/c08.jpg",
+  "/tmp/kidsmedia-stills/v448/s-batman-the-animated-series-s01e08/c10.jpg"
+ ],
+ "imageHashes": [
+  "126e1fe1c660e0f9",
+  "0eb05c3c9a850879",
+  "a3146e3206a6abe9",
+  "a551b8c9b21176e7",
+  "9483d0605648ee8e",
+  "c575936e6795b830"
+ ],
+ "output": "{\"top3\": [{\"image\": 1, \"reason\": \"Clear subject, well composed, kid-friendly\"}, {\"image\": 3, \"reason\": \"Clear subject, well composed, kid-friendly\"}, {\"image\": 2, \"reason\": \"Clear subject, unique character, well composed\"}], \"avoid\": [4, 5, 6]}",
+ "error": null,
+ "wallS": 2.2,
+ "promptTokens": 1130,
+ "genTokens": 75,
+ "prefillTps": 947.7361275707228,
+ "decodeTps": 75.67490665581374,
+ "peakGB": 34.29,
+ "loadS": 10.8
+}

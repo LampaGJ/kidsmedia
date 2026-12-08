@@ -1,0 +1,32 @@
+{
+ "jobId": "pf448_s-bluey-s01e11_c03",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "dce35c6928277f52",
+ "system": "You are a precise visual analyst for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Bluey (2018). Episode 11: \"Bike\". Runtime 7 min.\nThe image is one candidate screenshot from this episode. Fill the JSON.\ncharacters: who is visible (name them if you recognise them, else a short visual description). setting: the place. onscreenText: exact visible words, or empty. action: one short phrase.\nScores are integers 0-10: unique = how strongly this frame shows something distinctive to THIS episode given its title (its villain, location, event), not generic to the show; clarity = sharp, well lit, subject easy to read; notCard = 10 for a real scene, 0 for a title card, credits, logo or blank frame; kidSafe = 10 if fine for young children, 0 if scary or violent.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 300,
+ "meta": {
+  "kind": "pf",
+  "size": 448,
+  "key": "s-bluey-s01e11",
+  "cid": "c03"
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v448/s-bluey-s01e11/c03.jpg"
+ ],
+ "imageHashes": [
+  "7fc7a73e74b29aed"
+ ],
+ "output": "{\"characters\": \"Muffin (a small orange and white cat character)\", \"setting\": \"an outdoor paved area with green hills and a large grey faucet\", \"onscreenText\": \"\", \"action\": \"a cat character drinks from a large water tap\", \"unique\": 8, \"clarity\": 9, \"notCard\": 10, \"kidSafe\": 10}",
+ "error": null,
+ "wallS": 1.43,
+ "promptTokens": 336,
+ "genTokens": 83,
+ "prefillTps": 905.8279334895873,
+ "decodeTps": 78.89970711819932,
+ "peakGB": 33.41,
+ "loadS": 11.0
+}

@@ -1,0 +1,32 @@
+{
+ "jobId": "pf448_s-batman-the-animated-series-s01e11_c09",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "1c5a70e0ca5168f1",
+ "system": "You are a precise visual analyst for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Batman: The Animated Series (2003). Episode 11: \"Two-Face, Pt. 2\". Runtime 22 min.\nThe image is one candidate screenshot from this episode. Fill the JSON.\ncharacters: who is visible (name them if you recognise them, else a short visual description). setting: the place. onscreenText: exact visible words, or empty. action: one short phrase.\nScores are integers 0-10: unique = how strongly this frame shows something distinctive to THIS episode given its title (its villain, location, event), not generic to the show; clarity = sharp, well lit, subject easy to read; notCard = 10 for a real scene, 0 for a title card, credits, logo or blank frame; kidSafe = 10 if fine for young children, 0 if scary or violent.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 300,
+ "meta": {
+  "kind": "pf",
+  "size": 448,
+  "key": "s-batman-the-animated-series-s01e11",
+  "cid": "c09"
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v448/s-batman-the-animated-series-s01e11/c09.jpg"
+ ],
+ "imageHashes": [
+  "b4d31f632cbef70d"
+ ],
+ "output": "{\"characters\": \"Batman\", \"setting\": \"Gotham City in heavy rain\", \"onscreenText\": \"\", \"action\": \"Batman clenches his fist in the rain\", \"unique\": 7, \"clarity\": 7, \"notCard\": 10, \"kidSafe\": 5}",
+ "error": null,
+ "wallS": 1.25,
+ "promptTokens": 388,
+ "genTokens": 66,
+ "prefillTps": 922.618177658777,
+ "decodeTps": 80.28066607469272,
+ "peakGB": 33.53,
+ "loadS": 11.0
+}

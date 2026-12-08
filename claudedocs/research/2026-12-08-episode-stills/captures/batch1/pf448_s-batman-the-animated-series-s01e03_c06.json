@@ -1,0 +1,32 @@
+{
+ "jobId": "pf448_s-batman-the-animated-series-s01e03_c06",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "12ee0f4fd9524086",
+ "system": "You are a precise visual analyst for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Batman: The Animated Series (2003). Episode 3: \"Nothing to Fear\". Runtime 22 min.\nThe image is one candidate screenshot from this episode. Fill the JSON.\ncharacters: who is visible (name them if you recognise them, else a short visual description). setting: the place. onscreenText: exact visible words, or empty. action: one short phrase.\nScores are integers 0-10: unique = how strongly this frame shows something distinctive to THIS episode given its title (its villain, location, event), not generic to the show; clarity = sharp, well lit, subject easy to read; notCard = 10 for a real scene, 0 for a title card, credits, logo or blank frame; kidSafe = 10 if fine for young children, 0 if scary or violent.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 300,
+ "meta": {
+  "kind": "pf",
+  "size": 448,
+  "key": "s-batman-the-animated-series-s01e03",
+  "cid": "c06"
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v448/s-batman-the-animated-series-s01e03/c06.jpg"
+ ],
+ "imageHashes": [
+  "9384290ba0a01b6d"
+ ],
+ "output": "{\"characters\": \"[close-up of an unidentified character's mouth]\", \"setting\": \"[indoor, character close-up]\", \"onscreenText\": \"\", \"action\": \"[character speaking]\", \"unique\": 3, \"clarity\": 8, \"notCard\": 10, \"kidSafe\": 7}",
+ "error": null,
+ "wallS": 1.36,
+ "promptTokens": 382,
+ "genTokens": 66,
+ "prefillTps": 872.2625358747242,
+ "decodeTps": 71.73886726157455,
+ "peakGB": 33.54,
+ "loadS": 11.0
+}

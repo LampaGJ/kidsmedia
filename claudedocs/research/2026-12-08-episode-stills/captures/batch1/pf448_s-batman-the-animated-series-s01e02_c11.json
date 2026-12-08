@@ -1,0 +1,32 @@
+{
+ "jobId": "pf448_s-batman-the-animated-series-s01e02_c11",
+ "model": "/Volumes/Models/mlx-models/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+ "promptHash": "10028b52743e1090",
+ "system": "You are a precise visual analyst for a children's TV library. Reply with JSON only.",
+ "prompt": "Show: Batman: The Animated Series (2003). Episode 2: \"Christmas With the Joker\". Runtime 22 min.\nThe image is one candidate screenshot from this episode. Fill the JSON.\ncharacters: who is visible (name them if you recognise them, else a short visual description). setting: the place. onscreenText: exact visible words, or empty. action: one short phrase.\nScores are integers 0-10: unique = how strongly this frame shows something distinctive to THIS episode given its title (its villain, location, event), not generic to the show; clarity = sharp, well lit, subject easy to read; notCard = 10 for a real scene, 0 for a title card, credits, logo or blank frame; kidSafe = 10 if fine for young children, 0 if scary or violent.",
+ "reasoning_effort": "off",
+ "temperature": 0.0,
+ "schema": true,
+ "max_tokens": 300,
+ "meta": {
+  "kind": "pf",
+  "size": 448,
+  "key": "s-batman-the-animated-series-s01e02",
+  "cid": "c11"
+ },
+ "images": [
+  "/tmp/kidsmedia-stills/v448/s-batman-the-animated-series-s01e02/c11.jpg"
+ ],
+ "imageHashes": [
+  "bd0d3373164cc4df"
+ ],
+ "output": "{\"characters\": \"Two figures in dark clothing seen from behind, standing near a large green curtain\", \"setting\": \"A dimly lit interior space, possibly a warehouse or building entrance, with large green curtains or\u5782\", \"onscreenText\": \"\", \"action\": \"Two figures stand near a large green curtain, partially obscured\", \"unique\": 3, \"clarity\": 4, \"notCard\": 7, \"kidSafe\": 5}",
+ "error": null,
+ "wallS": 1.62,
+ "promptTokens": 383,
+ "genTokens": 95,
+ "prefillTps": 929.6202991616414,
+ "decodeTps": 79.19544101152407,
+ "peakGB": 33.55,
+ "loadS": 11.0
+}
