@@ -33,7 +33,7 @@ Hand-written vanilla JS is deliberate. The app has to load fast over the Zero W'
 Wi-Fi, work with no internet, and need no build tooling on the Pi. A micro-library
 would add a vendored file and gain very little at this size.
 
-## The interface (v2.1)
+## The interface (v2.2)
 
 The v2 coverflow was retired on 2026-12-08 at the user's request (the grid is preferred). Its code and
 CSS are removed, not hidden: git history (`7c4c644`) has it, and no `#/coverflow` route exists.
@@ -80,6 +80,29 @@ CSS are removed, not hidden: git history (`7c4c644`) has it, and no `#/coverflow
 Tests: `node --test tests/lib.test.mjs` covers the pure helpers in `web/lib.js` (progress, bar fill, random pick
 with no immediate repeat, next unwatched, favourites toggle, recent list, storage-unavailable fallback, labels).
 
+### Sorting, season filters and scores (v2.2)
+
+- **Show page: one full episode list.** The season buttons beside the poster are **multi-select toggle
+  filters**. None on means every season. Tapping one switches it on (strong white ring, sun-yellow fill),
+  tapping it again switches it off, and several can be on at once. A small dashed "Show all" button appears
+  only while a filter is on. There is no per-season page and no hard segmentation. An old link
+  `#/show/<id>/<season index>` still works: it opens with that one season switched on.
+- **Sort row** (big pills, one row that scrolls sideways on a phone): **1-2-3** (season, then episode;
+  default), **A-Z** (title, ignoring "The"/"A"/"An" and case), **Year**, **Score**. Tapping another pill
+  starts at its default direction (1-2-3 and A-Z up, Year newest first, Score best first); tapping the active
+  pill flips the direction (the arrow shows which). The order is filter first, then sort. The sort is stable;
+  ties fall back to season, episode, then title; an episode with no year or no score is **always last**,
+  in both directions. The logic is pure functions in `web/lib.js` (`sortRows`, `nextSort`, `filterSeasons`,
+  `toggleSeason`, `showEpisodes`) with tests in `tests/lib.test.mjs`, including a 255-episode list.
+- **Home grid.** Same control with **A-Z** (default), **Year**, **Score**; under Year or Score each card
+  shows the value. The choice is remembered per view (all, TV, movies, show page) in the `km.v1.sort`
+  storage entry, in memory when storage is blocked.
+- **Score chips.** Episode tiles show `★ 8.4` under the title (clear of the tick, the play icon and the
+  Play-here button; no chip when the score is unknown). Show and movie pages show the same chip; movies also
+  show `🍅 92%` (Rotten Tomatoes percent) when known.
+- **Long lists.** The 255-episode Simpsons list builds each tile once and only re-orders them. Tiles use
+  `content-visibility: auto` and lazy images; no animation touches layout.
+
 ### Where the data is kept (read this before testing on two devices)
 
 There are no accounts, so "per user" means **per browser profile**. Favorites and what was played live in
@@ -123,7 +146,8 @@ python3 -I tools/build-site.py \
   --root /Volumes/Process/KidsMedia-overflow/Videos \
   --artwork /Volumes/Media/KidsMedia/artwork \
   --hires /Volumes/Media/KidsMedia/artwork-hires \
-  --ratings claudedocs/research/2026-12-08-web-ui-coverflow/ratings.json
+  --ratings claudedocs/research/2026-12-08-web-ui-coverflow/ratings.json \
+  --scores claudedocs/research/2026-12-08-web-ui-coverflow/scores.json
 # to put it on the drive instead:  --out /Volumes/KidsMedia/.kidsmedia
 ```
 
@@ -172,6 +196,39 @@ Measured, cold, on the Mac with both roots: 116 movies, 13 shows, 1273 episodes,
 126 big posters took about 14 s. Big posters: 21.4 MB in all, 170 KB on average, 249 KB at most.
 Cards: 4.0 MB, 31 KB on average.
 
+### Where the scores come from
+
+`claudedocs/research/2026-12-08-web-ui-coverflow/capture-scores.py` (`@pocTriage`, deterministic, never
+prints a key) writes `scores.json`; `build-site.py --scores` merges it into `library.json`.
+
+| Value | Source |
+|---|---|
+| Episode score (1097 of 1273 episodes) | IMDb average rating from the IMDb bulk datasets; where IMDb has no row, TVmaze `rating.average` (1 episode) |
+| Show score (12 of 13 shows) and movie score (116 of 116) | IMDb average rating of the title |
+| Movie `rt` (101 of 116) | The Rotten Tomatoes percent OMDb returns in its `Ratings` list |
+
+- **Rotten Tomatoes** has no public API and no per-episode scores, so episodes use IMDb (and TVmaze).
+- **Licence.** The IMDb datasets (`title.ratings.tsv.gz`, `title.episode.tsv.gz` from
+  https://datasets.imdbws.com/) are for **personal, non-commercial use only**
+  (https://developer.imdb.com/non-commercial-datasets/). This appliance is a family box, not a product. The
+  two files are downloaded to `/tmp/kidsmedia-imdb/` (not tracked); `imdb-files.json` records each file's
+  URL, size, sha256 and download date.
+- **Minimum votes.** An IMDb average with fewer than 20 votes counts as unrated. In this data none of
+  the 1722 episode ratings found is under 20 votes (2 are under 50, median 1857), so
+  the threshold never fires here; it guards future titles.
+- **Match method.** The library numbers episodes in aired order, but some shows were relabelled (Teen Titans,
+  Simpsons 3 and 9) and sources differ between production and air order (Batman TAS, Star Trek TAS). IMDb's
+  episode file has no titles, so TVmaze is the title check. (1) The IMDb row at the same (season, episode)
+  is accepted only if TVmaze's episode at that number has a similar title (normalised, similarity >= 0.75):
+  method `number`. (2) If the title disagrees, the show's TVmaze episodes are searched for the title, and
+  the IMDb rating of the number found is used: `title`. (3) With no IMDb rating, TVmaze's average is used:
+  `tvmaze`. (4) Otherwise no score: `none`. The method per episode is in `scores.json`.
+- **Match counts** (all shows): number 981, title 115, tvmaze 1, none 176, of 1273. Weakest shows:
+  Wile E. Coyote and Road Runner 0 of 50 (no IMDb id pinned, the umbrella series), DOUG 26 of 117
+  (TVmaze numbering differs; left unscored rather than guessed), Batman TAS 85 of 109, Star Wars Rebels 69
+  of 77, Pete & Pete 34 of 37. Everything else is complete (Bluey, Simpsons, Clone Wars, Teen Titans,
+  Dinosaurs, TNG, Star Trek TAS and Prodigy). Per-show counts: `scores.json` `matchCounts`.
+
 ### Where the ratings and years come from
 
 `capture-ratings.py` (same folder, `@pocTriage`, deterministic, no key printed) reads the ids that
@@ -196,7 +253,7 @@ changed.
 
 ### `library.json` schema (version 1)
 
-The UI adds only optional fields (`posterHi`, `color`, `rating`, `year`, episode `year`), so the version stays 1 and the
+The UI adds only optional fields (`posterHi`, `color`, `rating`, `year`, episode `year`, `score`, `scoreSource`, `votes`, movie `rt`), so the version stays 1 and the
 Shortcut, which ignores unknown fields, is unaffected (its test passes: 250 checks on the sample
 library with the new fields added, 247 on a library built by this script).
 
@@ -209,6 +266,8 @@ library with the new fields added, 247 on a library built by this script).
     "title": "Up",                    // folder name, "_ " -> ": ", trailing "_" -> ".", year removed
     "year": 2009,                     // from "(YYYY)" in the folder name, else the artwork manifest, else null
     "rating": "PG",                   // optional: US content rating; absent when unknown
+    "score": 7.0, "scoreSource": "imdb", "votes": 47818,   // optional: 0 to 10, one decimal; scoreSource imdb | tvmaze
+    "rt": 83,                         // optional (movies): Rotten Tomatoes percent
     "poster": "art/m-up.jpg",         // relative to /data/, or null
     "posterHi": "art/hi/m-up.jpg",    // optional: big poster, <= 1500 px tall, <= 250 KB; absent when the source is small
     "color": "#3a9bd6",               // optional: dominant colour of the poster, "#rrggbb"
