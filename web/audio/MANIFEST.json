@@ -1,5 +1,5 @@
 {
- "author": "macOS say + afconvert",
+ "author": "siri-tts-cli 2.0.0 (6e818c5) via Apple SiriTTSService; candidates below were rendered earlier with macOS say + afconvert",
  "candidates": {
   "junior": {
    "bytes": 20342,
@@ -14,12 +14,12 @@
    "sha256": "5c1a769c5cce634f2bca5921aa5d3169d0463c8990c9ced2d7c9501888fb235f"
   }
  },
- "default_voice": "Samantha",
- "rate_wpm": 160,
+ "default_voice": "Nora (Siri, natural)",
  "search_prompt": {
-  "bytes": 22829,
+  "bytes": 15549,
   "file": "search-prompt.m4a",
-  "sha256": "08c71a4562cc7ad809d591ce8b75c4ac1e41c447908d3e6e930960ea399fe7ce"
+  "sha256": "df4cae6f750d1852d326e84d874cc7f6d34fe9d945228fe6e65643dae2d11c44",
+  "source": "tools/make-prompt-audio-siri.sh, PROMPT_TEXT='What do you want to watch?' ONLY=siri-nora; aac 48 kHz mono 96 kbit/s, -16 LUFS, peak -2.4 dBFS"
  },
- "text": "Type letters, or tap microphone to ask"
+ "text": "What do you want to watch?"
 }
