@@ -42,4 +42,5 @@ not a portable tool.
   and `*.tmp.mp4` excluded. exFAT stores no permissions, and macOS writes `._*` stubs on it.
 - The T7 ends at 1,389 files (1,213 staged plus 176 TNG on the overflow volume), every one with an embedded poster.
 - exFAT leaves macOS `._*` stub files; `find /Volumes/KidsMedia -name '._*' -delete` clears them. One for a Bluey episode regenerates each time.
+- Poster fix, 2026-12-08: name search had matched 'Bluey' to a 1976 police drama and 'The Lion King' to the 2019 remake (the file is the 1994 film). Both are now pinned in `poster-overrides.py` (Bluey 353546, The Lion King 377) and `replace-art.sh` swaps the embedded art by stream copy. Staging is fixed and verified by hash (149 Bluey files and the Lion King); the T7 copy still carries the old art until the drive is back on the Mac and `ROOT=/Volumes/KidsMedia ./replace-art.sh "TV Shows/Bluey" "Movies/The Lion King"` runs.
 - Teen Titans labelling has its own folder: `../2026-12-07-teen-titans-labeling/`.

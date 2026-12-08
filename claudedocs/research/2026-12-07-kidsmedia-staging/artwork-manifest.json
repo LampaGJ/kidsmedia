@@ -1237,16 +1237,13 @@
  },
  "Movies/The Lion King": {
   "height": 1000,
-  "id": "5024",
-  "match": "exact",
-  "matched_name": "The Lion King",
-  "matched_year": "2019",
-  "query": "The Lion King",
-  "sha256": "748e752d4c60dec99adff1703d44b65683cddd7aa4f1722e7fa3ff487106f194",
-  "source": "tvdb",
-  "url": "https://artworks.thetvdb.com/banners/v4/movie/5024/posters/609c6ba2c4c7a.jpg",
-  "width": 680,
-  "year": null
+  "match": "override",
+  "name": "The Lion King",
+  "sha256": "1e09215935d11eaaf4f5fe89f3c4f16a4380bbb7b3efe226cc5c34e1129f885d",
+  "source": "tvdb-pinned",
+  "tvdb_id": 377,
+  "url": "https://artworks.thetvdb.com/banners/movies/377/posters/5efc13ef254d0.jpg",
+  "width": 680
  },
  "Movies/The Muppet Movie (1979)": {
   "height": 1000,
@@ -1510,16 +1507,13 @@
  },
  "TV Shows/Bluey": {
   "height": 1000,
-  "id": "303603",
-  "match": "exact",
-  "matched_name": "Bluey",
-  "matched_year": "1976",
-  "query": "Bluey",
-  "sha256": "60254bd5b0153466eace44bf083470c17e08c32d785b23a72a476e22d05267b6",
-  "source": "tvdb",
-  "url": "https://artworks.thetvdb.com/banners/v4/series/303603/posters/6144441f5298f.jpg",
-  "width": 680,
-  "year": null
+  "match": "override",
+  "name": "Bluey (2018)",
+  "sha256": "f48b28110a3e35f4ea8fedf29b0a457e56adae8ef48a5a5f301c28678d986edb",
+  "source": "tvdb-pinned",
+  "tvdb_id": 353546,
+  "url": "https://artworks.thetvdb.com/banners/v4/series/353546/posters/62f417bda9cdf.jpg",
+  "width": 680
  },
  "TV Shows/DOUG": {
   "height": 1000,

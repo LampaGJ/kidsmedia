@@ -6,7 +6,10 @@ and merges the record (source, id, url, sha256, size) into manifest.json. Secret
 Decisions (2026-12-07): 'Minions and Monsters (2026)' is TVDB movie 358273 titled 'Minions & Monsters';
 'Wile E. Coyote and Road Runner' has no TVDB series, so it uses the umbrella series 'Looney Tunes' (72514).
 Added 2026-12-08: the Dragons short is TVDB movie 2708 (the search image URL failed to download); Clone Wars Volumes 1 and 2 are the 2003 micro-series (72244).
-Usage: python3 -I poster-overrides.py
+Corrected 2026-12-08 after a user report: the name search matched the wrong titles. 'Bluey' returned the 1976 police
+drama (TVDB 303603), so it is pinned to 'Bluey (2018)', the Australian cartoon (353546). 'The Lion King' returned the 2019
+remake, but the file is the 1994 film (88 min, date tag 1994), so it is pinned to TVDB movie 377.
+Usage: python3 -I poster-overrides.py [key-substring ...]   (no argument pins every title; arguments pin only matching keys)
 """
 import hashlib, json, os, struct, sys, urllib.request
 from pathlib import Path
@@ -15,7 +18,11 @@ PINS = [("movie", "Movies/Minions and Monsters (2026)", 358273),
         ("series", "TV Shows/Wile E. Coyote and Road Runner", 72514),
         ("movie", "Movies/Dragons_ Dawn of the Dragon Racers", 2708),
         ("series", "Movies/Star Wars_ Clone Wars_ Volume 1", 72244),
-        ("series", "Movies/Star Wars_ Clone Wars_ Volume 2", 72244)]
+        ("series", "Movies/Star Wars_ Clone Wars_ Volume 2", 72244),
+        ("series", "TV Shows/Bluey", 353546),
+        ("movie", "Movies/The Lion King", 377)]
+ONLY = sys.argv[1:]
+if ONLY: PINS = [p for p in PINS if any(o in p[1] for o in ONLY)]
 def http(url, h=None, d=None):
     r = urllib.request.Request(url, data=d, headers={"User-Agent": "kidsmedia-art/1.0", **(h or {})})
     return urllib.request.urlopen(r, timeout=40).read()
