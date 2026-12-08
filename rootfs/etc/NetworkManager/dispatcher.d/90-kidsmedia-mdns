@@ -1,0 +1,79 @@
+#!/bin/bash
+# NetworkManager dispatcher: keep "kidsmedia.local" pointing at wlan0's current
+# address when the Pi changes network (home Wi-Fi <-> its own hotspot, a new
+# DHCP lease, connectivity change). avahi alone can keep announcing the old
+# address after such a switch, which is the "kidsmedia.local stopped working"
+# failure this exists to remove.
+#
+# NetworkManager calls:  90-kidsmedia-mdns <interface> <action>
+# Acts on up, down and dhcp4-change for wlan0, and on connectivity-change.
+# That covers a switch to or from the KidsMedia-Hotspot connection, because the
+# old connection goes down and the new one comes up on wlan0.
+#
+# A burst of events (down, up, dhcp4-change within a few seconds) restarts
+# avahi ONCE: every event stamps /run/kidsmedia-mdns.stamp, and one worker,
+# started as a transient systemd unit so NetworkManager's dispatcher service
+# cannot kill it, waits a 5 s window and restarts avahi after the last stamp.
+# An event that lands while the restart runs earns one more restart after 1 s.
+# Total sleeping is at most 6 s. A restart announces the current address.
+# Quiet: one logger line per restart, tag kidsmedia-mdns.
+set -u
+
+LOCK=/run/kidsmedia-mdns.lock
+STAMP=/run/kidsmedia-mdns.stamp
+UNIT=kidsmedia-mdns-refresh
+WINDOW=5
+
+log() { logger -t kidsmedia-mdns -- "$*"; }
+
+now_us() { printf '%s' "${EPOCHREALTIME//[.,]/}"; }   # microseconds, locale-proof
+
+stamp() { # stamp <text>: record the newest event, atomically
+    printf '%s %s\n' "$(now_us)" "$1" > "$STAMP.$$" && mv -f "$STAMP.$$" "$STAMP"
+}
+
+stamp_us() { local s; read -r s _ < "$STAMP" 2>/dev/null && printf '%s' "${s:-0}" || printf '0'; }
+
+restart_avahi() {
+    if systemctl restart avahi-daemon; then
+        log "avahi-daemon restarted ($(cut -d' ' -f2- "$STAMP" 2>/dev/null))"
+    else
+        log "avahi-daemon restart FAILED"
+    fi
+}
+
+worker() {
+    exec 9>"$LOCK"
+    flock -n 9 || exit 0        # another worker is already waiting or restarting
+    sleep "$WINDOW"             # let DHCP and the AP settle; later events join this restart
+    local began; began=$(now_us)
+    restart_avahi
+    # An event stamped after this restart began may carry a newer address.
+    if [ "$(stamp_us)" -gt "$began" ]; then
+        sleep 1
+        restart_avahi
+    fi
+}
+
+if [ "${1:-}" = "--worker" ]; then
+    worker
+    exit 0
+fi
+
+iface="${1:-}"
+action="${2:-}"
+case "$action" in
+    up|down|dhcp4-change)
+        [ "$iface" = wlan0 ] || exit 0 ;;
+    connectivity-change)
+        : ;;
+    *)
+        exit 0 ;;
+esac
+
+stamp "event=$action iface=${iface:-none} connection=${CONNECTION_ID:-none}"
+# A fixed unit name means a second event while a worker exists fails to start a
+# new one, which is right: the running worker reads the newer stamp.
+systemd-run --no-block --collect --quiet --unit="$UNIT" \
+    "$(readlink -f "$0")" --worker >/dev/null 2>&1 || true
+exit 0

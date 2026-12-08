@@ -1,0 +1,12 @@
+[Unit]
+Description=KidsMedia mDNS watchdog (is kidsmedia.local answering with the current address?)
+Documentation=file:///opt/kidsmedia/docs/one-address.md
+After=avahi-daemon.service NetworkManager.service
+Wants=avahi-daemon.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/mdns-watchdog
+# A failing check takes at most about 20 s (two probes, one restart, one probe).
+TimeoutStartSec=45
+Nice=10

@@ -1,0 +1,123 @@
+#!/bin/bash
+# mdns-watchdog: once a minute, check that this Pi is still answering
+# "kidsmedia.local" with its CURRENT wlan0 IPv4 address, and restart
+# avahi-daemon when it is not. Run by kidsmedia-mdns-watchdog.timer.
+#
+# What it does, in order:
+#   1. avahi-daemon not active          -> restart it.
+#   2. no IPv4 address on wlan0         -> status "idle", nothing to publish.
+#   3. send one mDNS query for the name to 224.0.0.251:5353 from the wlan0
+#      address (/usr/local/bin/mdns-probe, 2 s timeout) and require an A record
+#      equal to the address `ip -4 -o addr show wlan0` reports now.
+#   4. a miss is retried once after 2 s (a restart may be in progress).
+#   5. a second miss                    -> restart avahi-daemon, probe once more.
+#
+# Failures are counted in /run/kidsmedia-mdns.fails. After 3 in a row the box
+# is NOT rebooted (it never is); the watchdog keeps going but restarts avahi
+# only every 10th failing minute, so a fault it cannot fix does not make avahi
+# flap under the phones that do work. It logs every restart to the journal
+# (logger tag kidsmedia-mdns) and writes one status line, replaced atomically,
+# to /run/kidsmedia-mdns.status, for example:
+#   ts=1765190400 state=ok iface=wlan0 addr=192.168.68.54 fails=0 detail="answered=192.168.68.54"
+# states: ok | healed | idle | failing | restarted-failing | avahi-restarted
+#
+# HONEST LIMIT. The query is sent by this Pi to itself on its own interface.
+# A reply proves avahi-daemon is running, bound to wlan0, answering queries,
+# and holding the address wlan0 has now. That catches the real fault (avahi
+# still announcing an address from the previous network). It does NOT prove a
+# phone can hear it: access-point client isolation, a router that filters
+# multicast, a phone on a different network, or a Wi-Fi power-save sleeping
+# client all still pass this test. See docs/one-address.md.
+set -u
+
+IFACE=${KIDSMEDIA_MDNS_IFACE:-wlan0}
+NAME=${KIDSMEDIA_MDNS_NAME:-kidsmedia.local}
+RUN=${KIDSMEDIA_MDNS_RUN:-/run}
+PROBE=${KIDSMEDIA_MDNS_PROBE:-/usr/local/bin/mdns-probe}
+RETRY_PAUSE=${KIDSMEDIA_MDNS_RETRY_PAUSE:-2}
+SETTLE=${KIDSMEDIA_MDNS_SETTLE:-4}
+STATUS="$RUN/kidsmedia-mdns.status"
+FAILS="$RUN/kidsmedia-mdns.fails"
+LOCK="$RUN/kidsmedia-mdns-watchdog.lock"
+FLAP_AFTER=3     # consecutive failures before restarts thin out
+FLAP_EVERY=10    # then restart on every 10th failing run
+
+log() { logger -t kidsmedia-mdns -- "watchdog: $*"; }
+
+write_status() { # write_status <state> <addr> <fails> <detail>
+    local tmp="$STATUS.$$"
+    printf 'ts=%s state=%s iface=%s addr=%s fails=%s detail="%s"\n' \
+        "$(date +%s)" "$1" "$IFACE" "${2:-none}" "$3" "$4" > "$tmp" && mv -f "$tmp" "$STATUS"
+}
+
+current_addr() {
+    ip -4 -o addr show dev "$IFACE" scope global 2>/dev/null \
+        | awk '{ split($4, a, "/"); print a[1]; exit }'
+}
+
+probe_once() { # sets PROBE_OUT, returns the probe's exit code
+    PROBE_OUT=$("$PROBE" "$NAME" "$1" "$1" 2>&1)
+}
+
+avahi_view() { # what avahi itself thinks its host name is, for the log only
+    if command -v busctl >/dev/null 2>&1; then
+        timeout 3 busctl --system call org.freedesktop.Avahi / org.freedesktop.Avahi.Server \
+            GetHostNameFqdn 2>/dev/null | tr -d '"' | sed 's/^s //'
+    fi
+}
+
+restart_avahi() {
+    systemctl restart avahi-daemon
+    sleep "$SETTLE"        # probing and the first announcement take about 2 s
+}
+
+exec 8>"$LOCK"
+flock -n 8 || exit 0       # a previous run is still going
+
+fails=$(cat "$FAILS" 2>/dev/null)
+case "$fails" in ''|*[!0-9]*) fails=0 ;; esac
+pre=""
+
+if ! systemctl is-active --quiet avahi-daemon; then
+    log "avahi-daemon is not active; restarting"
+    restart_avahi
+    pre="avahi-restarted"
+fi
+
+addr=$(current_addr)
+if [ -z "$addr" ]; then
+    printf '0\n' > "$FAILS"
+    write_status idle "" 0 "no IPv4 address on $IFACE, nothing to publish"
+    exit 0
+fi
+
+if probe_once "$addr" || { sleep "$RETRY_PAUSE"; probe_once "$addr"; }; then
+    state=ok
+    [ -n "$pre" ] && state=healed
+    [ "$fails" -gt 0 ] && { log "recovered after $fails failing run(s): $PROBE_OUT"; state=healed; }
+    printf '0\n' > "$FAILS"
+    write_status "$state" "$addr" 0 "$PROBE_OUT"
+    exit 0
+fi
+
+fails=$((fails + 1))
+printf '%s\n' "$fails" > "$FAILS"
+log "check failed ($fails in a row): expected $NAME = $addr, got: $PROBE_OUT; avahi host name: $(avahi_view)"
+if [ "$fails" -ge "$FLAP_AFTER" ]; then
+    log "$fails consecutive failures; not rebooting (this box never reboots itself)"
+fi
+
+if [ "$fails" -le "$FLAP_AFTER" ] || [ $((fails % FLAP_EVERY)) -eq 0 ]; then
+    log "restarting avahi-daemon"
+    restart_avahi
+    if probe_once "$addr"; then
+        log "healed by the restart: $PROBE_OUT"
+        printf '0\n' > "$FAILS"
+        write_status healed "$addr" 0 "$PROBE_OUT"
+    else
+        write_status restarted-failing "$addr" "$fails" "$PROBE_OUT"
+    fi
+else
+    write_status failing "$addr" "$fails" "$PROBE_OUT"
+fi
+exit 0

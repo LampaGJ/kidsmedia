@@ -1,0 +1,133 @@
+#!/usr/bin/python3 -I
+"""Send one mDNS query for an A record and compare the answer with an address.
+
+    mdns-probe <name> <expected-ipv4> [<source-ipv4>]
+
+    exit 0  an A record for <name> came back and one of them equals <expected>
+    exit 1  A records came back but none equals <expected>   (prints them)
+    exit 2  no answer within 2 seconds, or the query could not be sent
+
+The query goes to 224.0.0.251:5353 from an ephemeral port bound to
+<source-ipv4> (the wlan0 address), so avahi-daemon treats it as a legacy
+unicast query and answers straight back to this socket. Standard library only.
+
+What this proves and what it does not: see docs/one-address.md. In short, an
+answer here shows that the avahi-daemon on THIS Pi receives a query on wlan0
+and answers it with the address we expect. It does not show that a phone on
+the same network can hear it (access-point client isolation, a multicast
+filter, a phone on the other network all pass this test).
+"""
+import random
+import socket
+import struct
+import sys
+import time
+
+MDNS_GROUP = ("224.0.0.251", 5353)
+TIMEOUT = 2.0
+
+
+def build_query(name: str, qid: int) -> bytes:
+    labels = [part.encode("ascii") for part in name.strip(".").split(".") if part]
+    qname = b"".join(bytes([len(label)]) + label for label in labels) + b"\x00"
+    return struct.pack("!HHHHHH", qid, 0, 1, 0, 0, 0) + qname + struct.pack("!HH", 1, 1)
+
+
+def _read_name(data: bytes, pos: int):
+    """Return (lowercased dotted name, position after the name), following compression."""
+    labels, end, hops = [], None, 0
+    while True:
+        if pos >= len(data):
+            raise ValueError("truncated name")
+        n = data[pos]
+        if n == 0:
+            pos += 1
+            break
+        if n & 0xC0 == 0xC0:
+            if pos + 1 >= len(data):
+                raise ValueError("truncated pointer")
+            if end is None:
+                end = pos + 2
+            pos = ((n & 0x3F) << 8) | data[pos + 1]
+            hops += 1
+            if hops > 16:
+                raise ValueError("pointer loop")
+            continue
+        labels.append(data[pos + 1:pos + 1 + n].decode("ascii", "replace").lower())
+        pos += 1 + n
+    return ".".join(labels), (end if end is not None else pos)
+
+
+def parse_a_records(data: bytes, name: str):
+    """All IPv4 addresses in A records for `name` in a DNS message (any section)."""
+    want = name.strip(".").lower()
+    if len(data) < 12:
+        return []
+    _, flags, qd, an, ns, ar = struct.unpack("!HHHHHH", data[:12])
+    pos, found = 12, []
+    for _ in range(qd):
+        _, pos = _read_name(data, pos)
+        pos += 4
+    for _ in range(an + ns + ar):
+        rname, pos = _read_name(data, pos)
+        if pos + 10 > len(data):
+            raise ValueError("truncated record")
+        rtype, _rclass, _ttl, rdlen = struct.unpack("!HHIH", data[pos:pos + 10])
+        pos += 10
+        rdata = data[pos:pos + rdlen]
+        pos += rdlen
+        if rtype == 1 and rdlen == 4 and rname == want:
+            found.append(socket.inet_ntoa(rdata))
+    return found
+
+
+def probe(name: str, expected: str, source: str = "", timeout: float = TIMEOUT, dest=MDNS_GROUP):
+    """Return (exit_code, [addresses seen])."""
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
+    try:
+        sock.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 255)
+        if source:
+            sock.bind((source, 0))
+            sock.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_IF, socket.inet_aton(source))
+        else:
+            sock.bind(("", 0))
+        qid = random.randint(1, 0xFFFF)
+        sock.sendto(build_query(name, qid), dest)
+        deadline = time.monotonic() + timeout
+        seen = []
+        while True:
+            left = deadline - time.monotonic()
+            if left <= 0:
+                break
+            sock.settimeout(left)
+            try:
+                data, _ = sock.recvfrom(9000)
+            except socket.timeout:
+                break
+            try:
+                addrs = parse_a_records(data, name)
+            except (ValueError, struct.error):
+                continue
+            for a in addrs:
+                if a not in seen:
+                    seen.append(a)
+            if expected in seen:
+                return 0, seen
+    except OSError:
+        return 2, []
+    finally:
+        sock.close()
+    return (1, seen) if seen else (2, [])
+
+
+def main(argv) -> int:
+    if len(argv) not in (3, 4):
+        print(__doc__.split("\n\n")[0], file=sys.stderr)
+        return 64
+    code, seen = probe(argv[1], argv[2], argv[3] if len(argv) == 4 else "")
+    print("answered=%s" % (",".join(seen) if seen else "none"))
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
