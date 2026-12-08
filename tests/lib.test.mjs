@@ -385,8 +385,8 @@ test('uncatalogued file: the title from the link, else the file name', () => {
 // ---------------------------------------------------------------- v2.7 profiles and sync --
 import {
   validValue, validEntry, canon, winner, mergeMaps, monotonicAt, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, KEY_RE,
-  favoritesOf, recentOf, sortsOf, playedMap, chunkEntries, applyMergeResponse, backoffMs, syncStatus, slugId, cleanName, validProfile,
-  pickerDecision, migrationEntries, createProfileState, GUEST, pkey, UI_KEY,
+  favoritesOf, recentOf, sortsOf, playedMap, chunkEntries, applyMergeResponse, backoffMs, syncStatus, validProfile,
+  deviceKind, deviceFingerprint, startProfile, readIdentity, identityDecision, DEVICE_KEY, migrationEntries, createProfileState, GUEST, pkey, UI_KEY,
 } from '../web/lib.js';
 
 const memStore = () => { const m = {}; return makeStore(() => ({ getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = v; }, raw: m })); };
@@ -478,28 +478,69 @@ test('sync: the status dot', () => {
   assert.equal(syncStatus({ pending: 0, lastOk: false }), 'offline'); assert.equal(syncStatus({ pending: 0, lastOk: null }), 'offline');
 });
 
-test('profiles: the id slug rule', () => {
-  assert.equal(slugId('Mia'), 'mia'); assert.equal(slugId('  Zoë & Max! '), 'zoe-max'); assert.equal(slugId('José'), 'jose');
-  assert.equal(slugId('X'.repeat(40)), 'x'.repeat(24)); assert.equal(slugId('---'), null); assert.equal(slugId('🦊'), null); assert.equal(slugId(''), null);
-  assert.equal(slugId('Mia', ['mia']), 'mia-2'); assert.equal(slugId('Mia', ['mia', 'mia-2']), 'mia-3'); assert.equal(slugId('Guest'), 'guest-2');
-  assert.equal(slugId('a'.repeat(24), ['a'.repeat(24)]), 'a'.repeat(22) + '-2');
-  for (const n of ['Mia', 'Zoë & Max!', 'a'.repeat(50), 'Tom Tom 3']) assert.match(slugId(n), /^[a-z0-9-]{1,24}$/);
-  assert.equal(cleanName('  Mia   Rose '), 'Mia Rose'); assert.equal(Array.from(cleanName('x'.repeat(40))).length, 24);
-  assert.ok(validProfile({ id: 'mia', name: 'Mia', emoji: '🦊', color: '#ffd23f' })); assert.ok(!validProfile({ id: 'Mia', name: 'Mia', emoji: '🦊', color: '#ffd23f' }));
-  assert.ok(!validProfile({ id: 'mia', name: '', emoji: '🦊', color: '#ffd23f' })); assert.ok(!validProfile({ id: 'mia', name: 'M', emoji: '🦊', color: 'red' }));
+const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15';
+const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const ipadEnv = { ua: IPAD_MAC_UA, maxTouchPoints: 5, screenWidth: 834, screenHeight: 1194, dpr: 2, cores: 8, colorDepth: 24, language: 'en-US' };
+
+test('fingerprint: an iPad that presents a Mac UA is an iPad, an iPhone is an iPhone, a Mac without touch is a Mac', () => {
+  assert.equal(deviceFingerprint(ipadEnv), 'iPad|834x1194@2|c8|t5|d24|en-US');
+  assert.equal(deviceFingerprint({ ua: IPHONE_UA, maxTouchPoints: 5, screenWidth: 393, screenHeight: 852, dpr: 3, cores: 6, colorDepth: 24, language: 'en-US' }), 'iPhone|393x852@3|c6|t5|d24|en-US');
+  assert.equal(deviceFingerprint({ ...ipadEnv, ua: IPAD_UA }).split('|')[0], 'iPad');                    // an honest iPad UA too
+  assert.equal(deviceFingerprint({ ua: IPAD_MAC_UA, maxTouchPoints: 0, screenWidth: 1728, screenHeight: 1117, dpr: 2, cores: 12, colorDepth: 30, language: 'en-US' }), 'Mac|1117x1728@2|c12|t0|d30|en-US');
+  assert.equal(deviceFingerprint({ ...ipadEnv, maxTouchPoints: 1 }).split('|')[0], 'Mac');                 // one touch point is not enough: the rule is > 1
+  assert.equal(deviceKind('Mozilla/5.0 (Linux; Android 15; Pixel 9) Chrome/130', 5), 'Android');
+  assert.equal(deviceKind('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130', 0), 'Windows');
+  assert.equal(deviceKind('curl/8', 0), 'Device'); assert.equal(deviceKind(undefined, undefined), 'Device');
 });
 
-test('profiles: the first-load decision, online and offline', () => {
-  const list = [{ id: 'mia' }, { id: 'sam' }];
-  assert.equal(pickerDecision({ active: 'mia', fetched: list, cached: null }), 'enter');
-  assert.equal(pickerDecision({ active: 'mia', fetched: null, cached: null }), 'enter');       // offline with a remembered profile: go in
-  assert.equal(pickerDecision({ active: GUEST, fetched: null, cached: null }), 'enter');
-  assert.equal(pickerDecision({ active: 'ghost', fetched: list, cached: null }), 'pick');      // the server does not know it
-  assert.equal(pickerDecision({ active: null, fetched: list, cached: null }), 'pick');
-  assert.equal(pickerDecision({ active: null, fetched: [], cached: null }), 'pick');           // an empty server still shows the + tile
-  assert.equal(pickerDecision({ active: null, fetched: null, cached: list }), 'pick');         // offline, but the list was seen before
-  assert.equal(pickerDecision({ active: null, fetched: null, cached: [] }), 'unreachable');
-  assert.equal(pickerDecision({ active: null, fetched: null, cached: null }), 'unreachable');
+test('fingerprint: rotation, the keyboard, the home-screen window and an OS update do not change it', () => {
+  const portrait = deviceFingerprint(ipadEnv), landscape = deviceFingerprint({ ...ipadEnv, screenWidth: 1194, screenHeight: 834 });
+  assert.equal(portrait, landscape);                                                                       // screen.width and height swap on rotation: min and max do not
+  const updated = deviceFingerprint({ ...ipadEnv, ua: IPAD_MAC_UA.replace('Version/26.0', 'Version/27.1').replace('10_15_7', '10_15_8') });
+  assert.equal(updated, portrait);                                                                         // no UA version string, no time zone
+  assert.ok(!/[^\x20-\x7e]/.test(portrait)); assert.ok(!portrait.includes(' '));                           // one canonical ASCII string
+  assert.equal(deviceFingerprint({ ...ipadEnv, dpr: 2.0000001 }), portrait); assert.equal(deviceFingerprint({ ...ipadEnv, dpr: 2.625 }).includes('@2.63|') || deviceFingerprint({ ...ipadEnv, dpr: 2.625 }).includes('@2.62|'), true);
+});
+
+test('fingerprint: missing fields become 0 or xx and never break the string', () => {
+  assert.equal(deviceFingerprint({}), 'Device|0x0@0|c0|t0|d0|xx');
+  assert.equal(deviceFingerprint(), 'Device|0x0@0|c0|t0|d0|xx');
+  assert.equal(deviceFingerprint({ ua: IPHONE_UA, language: 'en US!' }).split('|')[5], 'xx');             // not ASCII-safe: dropped
+  assert.equal(deviceFingerprint({ ua: IPHONE_UA, screenWidth: NaN, screenHeight: 'x', dpr: 'a', cores: null, colorDepth: undefined, maxTouchPoints: -3 }), 'iPhone|0x0@0|c0|t0|d0|xx');
+});
+
+test('identity: the profile to run on at once, the Pi answer, a failed answer, the guest migration trigger', () => {
+  assert.equal(startProfile('ipad'), 'ipad'); assert.equal(startProfile(null), GUEST); assert.equal(startProfile(undefined), GUEST);
+  assert.equal(startProfile('No Way!'), GUEST); assert.equal(startProfile(7), GUEST); assert.equal(startProfile(GUEST), GUEST);
+  const ok = readIdentity({ profile: { id: 'ipad', name: 'iPad', emoji: '📱', color: '#ffd23f' }, created: true });
+  assert.deepEqual(ok, { id: 'ipad', via: '', created: true });
+  for (const bad of [null, undefined, {}, { profile: null }, { profile: { id: 'IPAD', name: 'x', emoji: 'y', color: '#ffd23f' } }, { profile: { id: GUEST, name: 'x', emoji: 'y', color: '#ffd23f' } }, 'text'])
+    assert.equal(readIdentity(bad), null, JSON.stringify(bad));
+  // stored id present, the answer agrees: nothing changes, nothing migrates
+  assert.deepEqual(identityDecision({ active: 'ipad', stored: 'ipad', whoami: ok }), { id: 'ipad', switched: false, migrateGuest: false });
+  // stored id present, the Pi says another one (the fingerprint, not storage, is the identity): swap, no guest migration
+  assert.deepEqual(identityDecision({ active: 'ipad', stored: 'ipad', whoami: { id: 'ipad-2' } }), { id: 'ipad-2', switched: true, migrateGuest: false });
+  // no stored id: running as guest, the first answer swaps and migrates the guest data once
+  assert.deepEqual(identityDecision({ active: GUEST, stored: null, whoami: ok }), { id: 'ipad', switched: true, migrateGuest: true });
+  // the call failed: keep the stored id, else stay on guest; never migrate
+  assert.deepEqual(identityDecision({ active: 'ipad', stored: 'ipad', whoami: null }), { id: 'ipad', switched: false, migrateGuest: false });
+  assert.deepEqual(identityDecision({ active: GUEST, stored: null, whoami: null }), { id: GUEST, switched: false, migrateGuest: false });
+  assert.deepEqual(identityDecision({ active: GUEST, stored: 'ipad', whoami: null }), { id: 'ipad', switched: true, migrateGuest: false });
+  assert.equal(DEVICE_KEY, 'km.v1.device');
+});
+
+test('identity: nothing in web/ lets a person see, choose or manage a profile', async () => {
+  const fs = await import('node:fs'), path = await import('node:path'), url = await import('node:url');
+  const dir = path.join(path.dirname(url.fileURLToPath(import.meta.url)), '..', 'web');
+  const files = fs.readdirSync(dir).filter((f) => /\.(js|html|css)$/.test(f));
+  assert.ok(files.length >= 4);
+  for (const f of files) {
+    const text = fs.readFileSync(path.join(dir, f), 'utf8');
+    assert.ok(!/Who/.test(text), f + ' mentions Who');
+    assert.ok(!text.includes('profile-picker'), f + ' mentions profile-picker');
+    assert.ok(!/id="(who|meBtn)"|Add a new profile|without a profile|switchProfile|showPicker/.test(text), f + ' has profile UI');
+  }
 });
 
 test('migration: the five old stores become entries', () => {

@@ -6,8 +6,8 @@ import {
   makeStore, KEYS, favKey, toggleFavorite, progressOf, barRatio, pickRandomEpisode, nextUnwatched, allEpisodes,
   defaultSort, nextSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, episodeRows, nextScope, pressedTab, searchHits, hitMeta,
   GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry, stillOf, buildMediaIndex,
-  PROFILE_KEY, PROFILES_CACHE, GUEST, pkey, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, favoritesOf, recentOf, sortsOf, playedMap,
-  voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, backoffMs, slugId, cleanName, validProfile, pickerDecision, migrationEntries, createProfileState,
+  DEVICE_KEY, GUEST, deviceFingerprint, startProfile, readIdentity, identityDecision, pkey, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, favoritesOf, recentOf, sortsOf, playedMap,
+  voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, backoffMs, migrationEntries, createProfileState,
 } from './lib.js';
 
 const $ = (s) => document.querySelector(s);
@@ -29,7 +29,7 @@ const icon = (name) => {
   return s;
 };
 
-const S = { ps: null, profiles: [], media: new Map(), under: null, playing: false, cb: null, lib: null, v: '', movies: [], shows: [], items: [], byKey: new Map(), cards: new Map(), scope: 'all', cur: null, i: null, homeY: 0 };
+const S = { ps: null, media: new Map(), under: null, playing: false, cb: null, lib: null, v: '', movies: [], shows: [], items: [], byKey: new Map(), cards: new Map(), scope: 'all', cur: null, i: null, homeY: 0 };
 const art = (p) => artUrl(p, S.v);        // library.json urls carry ?v=<file hash>; old ones get the library version
 const setColor = (c) => document.body.style.setProperty('--c', c || DEFAULT_C);
 // Reads are synchronous on the profile's cached state (S.ps); every write is also queued for the Pi.
@@ -524,147 +524,60 @@ function showDetail(kind, rec, seasonIdx, scrollToNext) {
   if (kind === 'movie') openMovie(rec); else openShow(rec, seasonIdx, scrollToNext);
 }
 
-// --------------------------------------------------------------- profiles --
-// Who is watching: a profile lives on the Pi, the id of the active one is remembered per origin. The picker is a full
-// screen of big round avatars. Without the server (offline first load) the child gets a friendly card, with a
-// local-only 'guest' profile as the way in.
-const EMOJIS = ['🦊', '🐼', '🐸', '🦁', '🐙', '🦄', '🐯', '🐵', '🐰', '🐧', '🐶', '🐱'];
-const COLORS = ['#ffd23f', '#ff6b6b', '#4ee6c0', '#9b6bff', '#4dabf7', '#ff9f43', '#f78fb3', '#7bd389'];
-const GUEST_PROFILE = { id: GUEST, name: 'Guest', emoji: '🙂', color: '#9aa0a6' };
-
+// --------------------------------------------------------------- identity --
+// Every device is a user, and nobody chooses or creates anything. The device fingerprint (lib.js deviceFingerprint) goes to
+// /state/v1/whoami and the Pi answers with this device's profile id, creating it the first time. The id is mirrored in
+// localStorage for offline use only: the fingerprint, not storage, is the identity (so it survives cleared storage, the
+// home-screen app and every address). Until the Pi answers the page runs from the cache, or on the local-only `guest`
+// namespace on the very first launch, which moves into the first profile the Pi returns.
+const ID = { fails: 0, timer: null, busy: false };
 /** fetch with a time limit; a hung connection must never hang the app. */
 async function fetchT(url, init = {}, ms = 8000) {
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
   try { return await fetch(url, { ...init, signal: ctl.signal }); } finally { clearTimeout(t); }
 }
-/** The server's profile list, or null when it cannot be reached. */
-async function fetchProfiles() {
+const myFingerprint = () => deviceFingerprint({
+  ua: navigator.userAgent, maxTouchPoints: navigator.maxTouchPoints, screenWidth: screen.width, screenHeight: screen.height,
+  dpr: devicePixelRatio, cores: navigator.hardwareConcurrency, colorDepth: screen.colorDepth, language: navigator.language,
+});
+const storedDevice = () => { const v = store.get(DEVICE_KEY, null); return typeof v === 'string' ? v : null; };
+const newProfileState = (id) => createProfileState({ store, id, io: { fetchFn: (u, i) => fetchT(u, i, 10000), onChange: refreshFromState, onDirty: () => { if (SYNC.kick) SYNC.kick(); } } });
+
+/** Ask the Pi who this device is. Resolves with readIdentity()'s result, or null when it cannot be reached. */
+async function whoami() {
   try {
-    const r = await fetchT('/state/v1/profiles', { cache: 'no-store' }, 6000);
-    if (!r.ok) return null;
-    const j = await r.json();
-    return Array.isArray(j.profiles) ? j.profiles.filter(validProfile) : null;
+    const r = await fetchT('/state/v1/whoami?fp=' + encodeURIComponent(myFingerprint()), { cache: 'no-store' }, 6000);
+    return r.ok ? readIdentity(await r.json()) : null;
   } catch { return null; }
 }
-const guestSession = () => { try { return sessionStorage.getItem('km.v1.guest') === '1'; } catch { return false; } };
-const profileOf = (id) => (id === GUEST ? GUEST_PROFILE : S.profiles.find((p) => p.id === id)) || null;
-
-function avatar(p, cls = '') {
-  return h('span', { class: 'av ' + cls, style: `--pc:${p.color}`, 'aria-hidden': 'true' }, h('span', { class: 'ave' }, p.emoji));
-}
-
-/** The full-screen picker. Resolves with a profile id, or null when cancelled (only when `cancelable`). */
-function showPicker({ cancelable, current }) {
-  return new Promise((resolve) => {
-    const box = $('#who');
-    const done = (id) => { box.hidden = true; box.replaceChildren(); document.body.classList.remove('whoopen'); resolve(id); };
-    const grid = () => {
-      const tiles = S.profiles.map((p) => h('button', { class: 'wtile', 'aria-label': p.name, 'aria-current': String(p.id === current), onclick: () => done(p.id) },
-        avatar(p, 'big'), h('span', { class: 'wname' }, p.name)));
-      tiles.push(h('button', { class: 'wtile add', 'aria-label': 'Add a new profile', onclick: addForm },
-        h('span', { class: 'av big plus', 'aria-hidden': 'true' }, h('span', { class: 'ave' }, '+')), h('span', { class: 'wname' }, 'New')));
-      box.replaceChildren(...[cancelable ? h('button', { class: 'round wclose', 'aria-label': 'Close', onclick: () => done(null) }, icon('close')) : null,
-        h('h1', {}, "Who's watching?"), h('div', { class: 'wgrid' }, tiles)].filter(Boolean));
-      box.scrollTop = 0;
-    };
-    const addForm = () => {
-      let emoji = EMOJIS[0], color = COLORS[0];
-      const name = h('input', { id: 'wname', type: 'text', maxlength: '24', placeholder: 'Your name', autocomplete: 'off', autocapitalize: 'words', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'done', 'aria-label': 'Your name' });
-      const prev = h('span', { class: 'wprev' });
-      const msg = h('p', { class: 'wmsg', role: 'status' });
-      const paintPrev = () => prev.replaceChildren(avatar({ emoji, color }, 'big'));
-      const pick = (list, get, set, label) => h('div', { class: label === 'emoji' ? 'wpick emo' : 'wpick col', role: 'radiogroup', 'aria-label': label === 'emoji' ? 'Pick a picture' : 'Pick a colour' },
-        ...list.map((x) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(get() === x), 'aria-label': label === 'emoji' ? x : 'Colour ' + x, style: label === 'emoji' ? null : `--pc:${x}`,
-          onclick: (e) => { set(x); for (const b of e.currentTarget.parentNode.children) b.setAttribute('aria-checked', String(b === e.currentTarget)); paintPrev(); } }, label === 'emoji' ? x : '')));
-      const save = h('button', { class: 'big', type: 'submit' }, 'Save');
-      const form = h('form', { class: 'wform', onsubmit: async (e) => {
-        e.preventDefault();
-        const nm = cleanName(name.value), id = slugId(nm, S.profiles.map((p) => p.id));
-        if (!nm || !id) { msg.textContent = 'Type a name with letters or numbers'; name.focus(); return; }
-        save.disabled = true; msg.textContent = '';
-        try {
-          const rec = { name: nm, emoji, color };
-          const r = await fetchT('/state/v1/profiles/' + id, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(rec) });
-          if (!r.ok) throw new Error(r.status);
-          S.profiles = [...S.profiles.filter((p) => p.id !== id), { id, ...rec }];
-          store.set(PROFILES_CACHE, S.profiles);
-          done(id);
-        } catch { save.disabled = false; msg.textContent = "Can't save right now. Try again!"; }
-      } }, prev, name, pick(EMOJIS, () => emoji, (x) => { emoji = x; }, 'emoji'), pick(COLORS, () => color, (x) => { color = x; }, 'color'), msg,
-        h('div', { class: 'wbtns' }, save, h('button', { class: 'link big2', type: 'button', onclick: grid }, 'Back')));
-      box.replaceChildren(h('h1', {}, 'New profile'), form);
-      paintPrev(); box.scrollTop = 0;
-    };
-    box.hidden = false; document.body.classList.add('whoopen');
-    grid();
-  });
-}
-
-/** The 'Can't reach KidsMedia' card. Resolves 'retry' or 'guest'. */
-function showUnreachable() {
-  return new Promise((resolve) => {
-    const box = $('#who');
-    const go = (v) => { box.hidden = true; box.replaceChildren(); document.body.classList.remove('whoopen'); resolve(v); };
-    box.replaceChildren(h('div', { class: 'wcard' }, h('div', { class: 'wsad', 'aria-hidden': 'true' }, '😴'),
-      h('h1', {}, "Can't reach KidsMedia"), h('p', {}, 'Is the box on? Is this the right Wi-Fi?'),
-      h('button', { class: 'big', onclick: () => go('retry') }, 'Try again'),
-      h('button', { class: 'link big2', onclick: () => go('guest') }, 'Use without a profile')));
-    box.hidden = false; document.body.classList.add('whoopen');
-  });
-}
-
-/** Decide who is watching: the stored profile, a pick, or a guest. Resolves with the profile id. */
-async function chooseProfile() {
-  let active = store.get(PROFILE_KEY, null);
-  if (typeof active !== 'string') active = null;
-  if (!active && guestSession()) return GUEST;
-  const cached = store.get(PROFILES_CACHE, null);
-  S.profiles = Array.isArray(cached) ? cached.filter(validProfile) : [];
-  for (;;) {
-    // With a remembered profile the app starts at once and the list is refreshed behind it; without one the list is awaited.
-    const fetched = active ? null : await fetchProfiles();
-    if (fetched) { S.profiles = fetched; store.set(PROFILES_CACHE, fetched); }
-    const d = pickerDecision({ active, fetched, cached: S.profiles });
-    if (d === 'enter') { refreshProfilesLater(active); return active; }
-    if (d === 'pick') {
-      const id = await showPicker({ cancelable: false, current: null });
-      store.set(PROFILE_KEY, id); return id;
-    }
-    if ((await showUnreachable()) === 'guest') { try { sessionStorage.setItem('km.v1.guest', '1'); } catch { /* memory only */ } return GUEST; }
-  }
-}
-/** Behind a running app: re-read the list; if the server does not know the stored id (a wiped Pi), ask who is watching. */
-async function refreshProfilesLater(active) {
-  if (active === GUEST) return;
-  const list = await fetchProfiles();
-  if (!list) return;
-  S.profiles = list; store.set(PROFILES_CACHE, list); paintMe();
-  if (pickerDecision({ active, fetched: list, cached: list }) === 'pick') await switchProfile(false);
-}
-/** Open the picker over the running app; a different choice reloads the page on that profile (the safest way to swap every cache). */
-async function switchProfile(cancelable = true) {
-  const now = S.ps ? S.ps.id : null;
-  const list = await fetchProfiles(); if (list) { S.profiles = list; store.set(PROFILES_CACHE, list); }
-  const id = await showPicker({ cancelable, current: now });
-  if (!id || id === now) return;
-  store.set(PROFILE_KEY, id); try { sessionStorage.removeItem('km.v1.guest'); } catch { /* ignore */ }
-  history.replaceState(null, '', location.pathname + location.search); location.reload();
+/** Find out who this device is (single flight). A failure keeps what runs and tries again with the back-off; never blocks the UI. */
+async function identify() {
+  if (ID.busy) return;
+  ID.busy = true; clearTimeout(ID.timer);
+  try {
+    const d = identityDecision({ active: S.ps.id, stored: storedDevice(), whoami: await whoami() });
+    const known = d.id !== GUEST;
+    if (known) store.set(DEVICE_KEY, d.id);
+    if (d.switched) { S.ps = newProfileState(d.id); SYNC.fails = 0; if (known) migrateOnce(d.id); }
+    if (d.migrateGuest) migrateGuest(d.id);
+    if (d.switched) { refreshFromState(); }
+    if (known) { ID.fails = 0; paintMe(); runSync(); }
+    else { ID.fails++; ID.timer = setTimeout(() => { if (!document.hidden) identify(); }, backoffMs(ID.fails)); }
+  } finally { ID.busy = false; }
 }
 
 // ------------------------------------------------------------------- sync --
 const SYNC = { fails: 0, timer: null, deb: null };
-const SYNC_TEXT = { synced: 'saved on the box', pending: 'waiting to save', offline: 'not connected' };
+const SYNC_TEXT = { synced: 'Saved on the box', pending: 'Waiting to save', offline: 'Not connected to the box' };
+/** The 10 px sync dot at the far right inside the footer pill: green saved, amber waiting, grey not connected. */
 function paintMe() {
-  const b = $('#meBtn'); if (!b || !S.ps) return;
-  const p = profileOf(S.ps.id) || { name: S.ps.id, emoji: (S.ps.id[0] || '?').toUpperCase(), color: GUEST_PROFILE.color };
+  const d = $('#syncDot'); if (!d || !S.ps) return;
   const st = S.ps.status();
-  b.style.setProperty('--pc', p.color);
-  b.querySelector('.ave').textContent = p.emoji;
-  b.dataset.sync = st;
-  b.setAttribute('aria-label', `${p.name}. ${SYNC_TEXT[st]}. Tap to change who is watching`);
+  d.dataset.sync = st; d.setAttribute('aria-label', SYNC_TEXT[st]);
 }
 async function runSync() {
-  if (!S.ps || S.ps.guest) return;
+  if (!S.ps) return;
+  if (S.ps.guest) { identify(); return; }                    // not yet known: ask the Pi again instead of syncing
   clearTimeout(SYNC.timer);
   const r = await S.ps.cycle();
   if (r.ok) SYNC.fails = 0;
@@ -694,15 +607,22 @@ function refreshFromState() {
     if (on && !mark) shot.append(h('span', { class: 'seen-mark', 'aria-label': 'Watched' }, '✓')); else if (!on && mark) mark.remove();
   }
 }
-/** One time: the old per-browser stores become entries of the first profile chosen on this origin. They stay in place as a backup. */
+/** One time per profile: the old per-browser stores become entries of it. They stay in place as a backup. */
 function migrateOnce(id) {
-  const flag = pkey(id, 'migrated'), origin = 'km.v1.migrated-origin';
+  const flag = pkey(id, 'migrated');
   if (store.get(flag, false)) return;
   store.set(flag, true);
-  if (store.get(origin, null)) return;                       // another profile already took the old data: a new child starts clean
-  store.set(origin, id);
   const old = { favorites: store.get(KEYS.favorites, null), played: store.get(KEYS.played, null), recent: store.get(KEYS.recent, null), sort: store.get(KEYS.sort, null), prefs: store.get(KEYS.prefs, null) };
   S.ps.putMany(migrationEntries(old));
+}
+/** One time: what was done on the local-only guest namespace (before the Pi had answered) goes into the first real profile, at = 1. */
+function migrateGuest(toId) {
+  const flag = 'km.v1.guest.migrated';
+  if (store.get(flag, null)) return;
+  store.set(flag, toId);
+  const g = store.get(pkey(GUEST, 'state'), {}), out = {};
+  for (const [k, e] of Object.entries(g || {})) if (e && e.v !== null && e.v !== undefined) out[k] = { v: e.v, at: 1 };
+  S.ps.putMany(out);
 }
 
 // ------------------------------------------------------------------- boot --
@@ -731,12 +651,10 @@ async function boot() {
   const libP = (async () => {
     try { const r = await fetch('/data/library.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return await r.json(); } catch { return null; }
   })();
-  const id = await chooseProfile();
-  S.ps = createProfileState({ store, id, io: { fetchFn: (u, i) => fetchT(u, i, 10000), onChange: refreshFromState, onDirty: () => { if (SYNC.kick) SYNC.kick(); } } });
-  migrateOnce(id);
-  $('#meBtn').addEventListener('click', () => switchProfile(true));
+  S.ps = newProfileState(startProfile(storedDevice()));      // the cache of the last known profile, or the guest namespace: no waiting
+  if (!S.ps.guest) migrateOnce(S.ps.id);
   const lib = await libP;
-  if (!lib) { $('#loading').hidden = true; $('#error').hidden = false; paintMe(); startSync(); return; }
+  if (!lib) { $('#loading').hidden = true; $('#error').hidden = false; paintMe(); startSync(); identify(); return; }
   S.lib = lib; S.v = encodeURIComponent(lib.generated);
   const by = (a, b) => (sortKey(a.title) < sortKey(b.title) ? -1 : 1);
   S.movies = [...lib.movies]; S.shows = [...lib.shows];
@@ -750,6 +668,7 @@ async function boot() {
   applyScope();
   initSearch();
   route();
-  paintMe(); startSync();
+  paintMe();
+  startSync(); identify();                                   // behind the running app: who is this device, then sync
 }
 boot();

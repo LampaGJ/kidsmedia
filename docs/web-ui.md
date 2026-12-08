@@ -144,26 +144,34 @@ with no immediate repeat, next unwatched, favourites toggle, recent list, storag
 - **Long lists.** The 255-episode Simpsons list builds each tile once and only re-orders them. Tiles use
   `content-visibility: auto` and lazy images; no animation touches layout.
 
-### Profiles and where the data is kept (v2.7)
+### Who is using it, and where the data is kept (v2.7)
 
-State belongs to a **profile** and lives on the Pi, so it is the same on every address and every device
-(`http://192.168.68.54`, `http://10.42.0.1`, `http://kidsmedia.local`, a second iPad). Each page talks to its own
-origin's `/state/v1/` (contract: `docs/state-api.md`). `localStorage` is only the instant cache.
+Every **device** is a user and nobody chooses, creates or manages anything: there is no profile screen, no avatar and no
+switching in the UI. State lives on the Pi per profile, so a device sees the same favorites, Continue row and sorts on every
+address (`http://192.168.68.54`, `http://10.42.0.1`, `http://kidsmedia.local`, the home-screen app). `localStorage` is only
+the instant cache. Each page talks to its own origin's `/state/v1/` (contract: `docs/state-api.md`).
 
-- **Who is watching.** The first launch on an origin (no `km.v1.profile`) shows a full screen of big round avatars,
-  2 across on a phone and 3 from 700 px; the last tile (+) adds a profile (a big name field, 12 emoji, 8 colours;
-  the id is the name as `[a-z0-9-]`, at most 24 characters, numbered when taken: `slugId` in `web/lib.js`). The
-  chosen id is remembered per origin. The round avatar at the right end of the footer pill (at least 68 px) reopens
-  the picker; a different choice reloads the page on that profile. Profiles cannot be deleted.
-- **Sync dot** on the avatar: green saved on the box, amber changes waiting, grey not connected (the aria-label
-  says it in words).
+- **Fingerprint.** `deviceFingerprint` in `web/lib.js` builds one canonical ASCII string:
+  `<kind>|<min>x<max>@<dpr>|c<cores>|t<touch>|d<depth>|<language>`, for example `iPad|834x1194@2|c8|t5|d24|en-US`. The kind is
+  `iPad` when the UA says iPad or says Macintosh with more than one touch point (iPadOS Safari presents a Mac UA), `iPhone`,
+  `Mac` (Macintosh without touch), `Android`, `Windows`, else `Device`. The screen (`screen.width`/`height`, not the window)
+  gives min and max, so rotation, the keyboard and the home-screen window do not change it. No time zone and no UA version
+  (an OS update or a trip must not make a new person). It is therefore the same in a Safari tab, in the home-screen app and on
+  every address. Two identical devices (the same model, language and settings) share one profile: that is the accepted cost
+  of the "obvious and easy" fingerprint.
+- **Startup.** The page renders at once from the cache of the last known profile (`km.v1.device`, the mirrored id) or, on the
+  very first launch, from the local-only `guest` namespace. Behind it, `GET /state/v1/whoami?fp=<fingerprint>` returns this
+  device's profile (created the first time, named after the device kind). The returned id is mirrored in `km.v1.device` for
+  offline use only: the fingerprint, not storage, is the identity (clear the storage and the same profile comes back, and its
+  state is pulled again). If whoami fails the page keeps the mirrored id, or stays on `guest`, and asks again with the back-off.
+- **Sync dot.** A 10 px dot inside the footer pill at its far right edge (it does not touch the buttons): green saved, amber
+  waiting to save, grey not connected; its aria-label says it in words.
 - **What is stored where.** On the Pi, per profile, as entries `key -> { v, at }`: `fav:<show|movie>:<id>`
   (true, or null when removed), `played:<file path>` (true; a path outside printable ASCII is percent-encoded),
   `recent:<show|movie>:<id>` (`{ "t": unix seconds }`; the Continue row is the newest 20 by `t`),
   `pref:sort:<view>` (`{ key, dir }`), `pref:ui`. Per profile in `localStorage` as `km.v1.p.<id>.<name>`: `state`
   (the cache the page reads), `outbox` (changes not yet acknowledged), `migrated`, `lastpick` (the last random
-  episode, which stays on this device). Per origin: `km.v1.profile` (active id), `km.v1.profiles` (the last list the
-  server gave, so the picker works offline).
+  episode, which stays on this device). Per origin: `km.v1.device` (the mirrored profile id).
 - **Sync.** Every change is written to the cache and the outbox at once (the UI never waits). A cycle POSTs the
   outbox to `/merge` (in chunks under the 64 KB cap), replaces the cache with the merged state it gets back, and
   clears only the outbox entries the server acknowledged (a newer change to the same key stays). The greater `at`
@@ -171,16 +179,16 @@ origin's `/state/v1/` (contract: `docs/state-api.md`). `localStorage` is only th
   when the page becomes visible, on `online`, 800 ms after a change, and every 30 s while visible; the screen
   redraws only when something differs. Another tab of the same profile is told by the `storage` event.
 - **Offline.** A failed cycle (network error or a non-2xx answer) keeps the outbox, retries after 2 s, 4 s ... 60 s
-  with jitter, and never shows an error or blocks the UI. A remembered profile starts the app at once from its
-  cache. With no remembered profile and no way to reach the Pi, a "Can't reach KidsMedia" card offers Try again and
-  Use without a profile: the local-only `guest` profile (cached data, never pushed, not remembered).
-- **Migration.** The old per-browser stores (`km.v1.favorites|played|recent|sort|prefs`) become entries of the first
-  profile chosen on an origin, once (`km.v1.p.<id>.migrated`; favorites and sorts at `at = 1`, so anything the server
-  already holds wins; played and recent keep their own times). A profile created later starts clean, so one child's
-  history is not copied to the others. The old keys are never deleted: they stay as a backup.
+  with jitter, and never shows an error or blocks the UI. The `guest` namespace never pushes; on the first successful
+  whoami its entries move into the returned profile once, at `at = 1` (so anything the Pi already holds wins), flag
+  `km.v1.guest.migrated`.
+- **Migration.** The old per-browser stores (`km.v1.favorites|played|recent|sort|prefs`) become entries of the profile the Pi
+  returned, once (`km.v1.p.<id>.migrated`; favorites and sorts at `at = 1`, so anything the server already holds wins; played
+  and recent keep their own times). The old keys are never deleted: they stay as a backup.
 - **Clocks.** Last writer wins by device clock. A device whose clock is far behind loses ties to others; the server
-  clamps a clock that is ahead by more than 60 s. Two devices changing the same key within the same second is rare
-  and harmless (a favorite toggled twice).
+  clamps a clock that is ahead by more than 60 s.
+- **Origins.** The identity does not depend on the origin, so `http://localhost:8099` and `http://127.0.0.1:8099` (or the Pi's
+  IP and `kidsmedia.local`) are the same user; only the localStorage cache is per origin and it refills from the Pi.
 
 ### Home-screen app (PWA)
 

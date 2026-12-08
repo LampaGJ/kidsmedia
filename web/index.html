@@ -21,7 +21,7 @@
   <div class="toggle" id="tabs" role="group" aria-label="TV or movies">
     <button data-tab="shows" aria-pressed="false"><span class="e" aria-hidden="true">📺</span> TV</button>
     <button data-tab="movies" aria-pressed="false"><span class="e" aria-hidden="true">🍿</span> Movies</button>
-    <button id="meBtn" class="me" type="button" aria-label="Who is watching? Tap to change" data-sync="offline"><span class="ave" aria-hidden="true">🙂</span><i class="sdot" aria-hidden="true"></i></button>
+    <span id="syncDot" class="sdot" role="img" aria-label="Not connected to the box" data-sync="offline"></span>
   </div>
 </nav>
 
@@ -65,7 +65,6 @@
 
 <main id="movie" class="page" hidden></main>
 <main id="show" class="page" hidden></main>
-<div id="who" class="who" role="dialog" aria-modal="true" aria-label="Who's watching?" hidden></div>
 <div id="player" class="player" role="dialog" aria-modal="true" aria-label="Video" hidden></div>
 <noscript><p class="state">KidsMedia needs JavaScript.</p></noscript>
 <script type="module" src="app.js"></script>

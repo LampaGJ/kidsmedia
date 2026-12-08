@@ -369,9 +369,8 @@ export function buildMediaIndex(movies, shows) {
 // and writes it synchronously, every change also goes into an outbox, and a sync cycle POSTs the outbox to /merge and
 // replaces the cache with what the server returns. Everything below is pure (or takes its io as an argument) so node
 // can test it. The wiring (timers, events, fetch) is in app.js.
-export const PROFILE_KEY = 'km.v1.profile';          // the active profile id on this origin
-export const PROFILES_CACHE = 'km.v1.profiles';      // the last profile list the server gave this origin
-export const GUEST = 'guest';                         // local-only profile: cached data, never pushed
+export const DEVICE_KEY = 'km.v1.device';            // the profile id the Pi gave this browser (mirrored from /state/v1/whoami)
+export const GUEST = 'guest';                         // local-only namespace until the Pi has said who this device is: never pushed
 export const pkey = (id, name) => `km.v1.p.${id}.${name}`;   // per-profile local keys: state, outbox, migrated, lastpick
 export const KEY_RE = /^[a-z]+:[ -~]{1,200}$/;        // the server's key rule
 export const ID_RE = /^[a-z0-9-]{1,24}$/;
@@ -496,36 +495,52 @@ export function syncStatus({ guest, pending, lastOk }) {
   return lastOk === true ? 'synced' : 'offline';
 }
 
-// ---- profiles
-/** A profile id from a name: lowercase a-z0-9 and '-', at most 24 characters, unique among `taken`. Null when the name has no letters or digits. */
-export function slugId(name, taken = []) {
-  const base = String(name || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24).replace(/-+$/g, '');
-  if (!base) return null;
-  const set = new Set(taken);
-  if (!set.has(base) && base !== GUEST) return base;
-  for (let i = 2; i < 1000; i++) {
-    const sfx = '-' + i, id = base.slice(0, 24 - sfx.length).replace(/-+$/g, '') + sfx;
-    if (!set.has(id)) return id;
-  }
-  return null;
-}
-export const cleanName = (s) => Array.from(String(s || '').trim().replace(/\s+/g, ' ')).slice(0, 24).join('');
+// ---- identity: every device is a user, nobody chooses anything
 export const validProfile = (p) => !!p && ID_RE.test(p.id || '') && typeof p.name === 'string' && p.name.length >= 1 && p.name.length <= 24 && /^#[0-9a-fA-F]{6}$/.test(p.color || '') && typeof p.emoji === 'string' && p.emoji.length > 0 && p.emoji.length <= 16;
+/** The profile to run on at once, before the Pi has answered: the stored device id, else the local-only guest namespace. */
+export const startProfile = (stored) => (typeof stored === 'string' && ID_RE.test(stored) && stored !== GUEST ? stored : GUEST);
+/** The kind of device from the user agent: iPadOS Safari presents a Mac UA, a Mac with touch points is an iPad. */
+export function deviceKind(ua, maxTouchPoints) {
+  const u = String(ua || '');
+  if (/iPad/.test(u) || (/Macintosh/.test(u) && Number(maxTouchPoints) > 1)) return 'iPad';
+  if (/iPhone/.test(u)) return 'iPhone';
+  if (/Macintosh/.test(u)) return 'Mac';
+  if (/Android/.test(u)) return 'Android';
+  if (/Windows/.test(u)) return 'Windows';
+  return 'Device';
+}
 /**
- * What the first screen does. active = the stored profile id (or null), fetched = the list the server just returned
- * (or null when it could not be reached), cached = the last list this origin saw (or null).
- *   'enter'       go straight in with the active profile
- *   'pick'        show Who's watching (with fetched, else cached, profiles)
- *   'unreachable' nothing to show: offer Try again and Use without a profile
+ * The device fingerprint, one canonical ASCII string: `<kind>|<min>x<max>@<dpr>|c<cores>|t<touch>|d<depth>|<language>`.
+ * The screen (not the window) sets min and max, so rotation, the keyboard and the home-screen window do not change it.
+ * Nothing that moves with an OS update or with travel goes in (no time zone, no UA version). The same device gives the same
+ * string in a Safari tab, in the home-screen app and on every address, which is the point. Missing parts become 0 or xx.
  */
-export function pickerDecision({ active, fetched, cached }) {
-  if (active === GUEST) return 'enter';
-  if (active) {
-    if (fetched && !fetched.some((p) => p.id === active)) return 'pick';   // the server does not know this id (never created here)
-    return 'enter';
-  }
-  return fetched || (cached && cached.length) ? 'pick' : 'unreachable';
+export function deviceFingerprint({ ua, maxTouchPoints, screenWidth, screenHeight, dpr, cores, colorDepth, language } = {}) {
+  const int = (x) => (Number.isFinite(Number(x)) && Number(x) > 0 ? Math.round(Number(x)) : 0);
+  const w = int(screenWidth), h = int(screenHeight);
+  const ratio = Number.isFinite(Number(dpr)) && Number(dpr) > 0 ? Math.round(Number(dpr) * 100) / 100 : 0;
+  const lang = typeof language === 'string' && /^[A-Za-z0-9_-]{1,16}$/.test(language) ? language : 'xx';
+  const touch = Number.isFinite(Number(maxTouchPoints)) && Number(maxTouchPoints) > 0 ? Math.round(Number(maxTouchPoints)) : 0;
+  return `${deviceKind(ua, touch)}|${Math.min(w, h)}x${Math.max(w, h)}@${ratio}|c${int(cores)}|t${touch}|d${int(colorDepth)}|${lang}`;
+}
+/** A /state/v1/whoami answer as { id, via, created } when it is usable, else null. */
+export function readIdentity(body) {
+  const p = body && typeof body === 'object' ? body.profile : null;
+  if (!validProfile(p) || p.id === GUEST) return null;
+  return { id: p.id, via: typeof body.via === 'string' ? body.via : '', created: body.created === true };
+}
+/**
+ * What an identity answer means. active = the profile id running now, stored = the id kept in localStorage, whoami =
+ * readIdentity() of the answer or null when the call failed.
+ *   id            the profile to use from now on
+ *   switched      it differs from the one running now (the page swaps to it in place)
+ *   migrateGuest  the running profile was the local-only guest: push its data into `id`, once
+ * A failed call keeps the stored id, or the guest namespace when there is none.
+ */
+export function identityDecision({ active, stored, whoami }) {
+  if (whoami) return { id: whoami.id, switched: whoami.id !== active, migrateGuest: active === GUEST };
+  const id = startProfile(stored);
+  return { id, switched: id !== active, migrateGuest: false };
 }
 
 /**
