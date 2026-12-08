@@ -19,25 +19,35 @@ is restored, so a power cut never produces a crash loop.
 from __future__ import annotations
 
 import argparse
+import copy
+import hashlib
+import ipaddress
 import json
 import math
 import os
 import re
 import shutil
 import signal
+import socket
+import struct
 import sys
 import threading
 import time
 import traceback
 import unicodedata
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 VERSION = 1
 MAX_BODY = 64 * 1024
 MAX_DRAIN = 256 * 1024
 MAX_ENTRIES = 5000
-MAX_PROFILES = 50
+MAX_PROFILES = 200
+IDLE_DAYS = 400
+SEEN_REFRESH_S = 3600
+MAX_MACS = 6
+MAX_FPS = 6
+MAC_MAX_IPS = 3
 MAX_INT = 2 ** 53
 TOMBSTONE_MS = 90 * 24 * 3600 * 1000
 CLAMP_MS = 60 * 1000
@@ -48,6 +58,16 @@ KEY_RE = re.compile(r"[a-z]+:[ -~]{1,200}")
 MEMBER_RE = re.compile(r"[A-Za-z0-9_.-]{1,32}")
 COLOR_RE = re.compile(r"#[0-9a-fA-F]{6}")
 DAY_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+FP_RE = re.compile(r"[ -~]{1,200}")
+FP_HASH_RE = re.compile(r"[0-9a-f]{16}")
+MAC_RE = re.compile(r"(?:[0-9a-f]{2}:){5}[0-9a-f]{2}")
+
+# Device profiles get a look from the fingerprint hash, so the same device always
+# gets the same face. Fixed lists: changing them would change every device's look.
+DEVICE_EMOJI = ["\U0001F98A", "\U0001F43C", "\U0001F438", "\U0001F981", "\U0001F42F", "\U0001F419",
+                "\U0001F984", "\U0001F422", "\U0001F427", "\U0001F428", "\U0001F989", "\U0001F433"]
+DEVICE_COLORS = ["#ffd23f", "#ff6b6b", "#4ecdc4", "#5b8def", "#a06cd5", "#ff9f1c", "#2ec4b6", "#e76f51"]
+DEVICE_KINDS = {"ipad": "iPad", "iphone": "iPhone", "mac": "Mac", "android": "Android", "windows": "Windows"}
 
 
 class ValidationError(ValueError):
@@ -194,20 +214,142 @@ def validate_state_doc(doc) -> dict:
     return doc
 
 
+def validate_fp(fp) -> str:
+    if not isinstance(fp, str) or not FP_RE.fullmatch(fp) or not fp.strip():
+        raise ValidationError("fp must be 1 to 200 printable ASCII characters")
+    return fp
+
+
+def _int_field(v) -> None:
+    if isinstance(v, bool) or not isinstance(v, int) or not 0 <= v <= MAX_INT:
+        raise ValidationError("bad number in a profile record")
+
+
 def validate_profiles_doc(doc) -> dict:
     if (not isinstance(doc, dict) or doc.get("version") != VERSION
             or not isinstance(doc.get("profiles"), list) or len(doc["profiles"]) > MAX_PROFILES):
         raise ValidationError("not a profiles document")
+    required = {"id", "name", "emoji", "color"}
+    optional = {"kind", "fp_hash", "fps", "macs", "created", "seen"}
     seen = set()
     for p in doc["profiles"]:
-        if not isinstance(p, dict) or set(p) != {"id", "name", "emoji", "color"}:
+        if not isinstance(p, dict) or not required <= set(p) <= required | optional:
             raise ValidationError("bad profile record")
         validate_profile_id(p["id"])
         validate_profile_body({k: p[k] for k in ("name", "emoji", "color")})
+        if p.get("kind", "shared") not in ("device", "shared"):
+            raise ValidationError("bad profile kind")
+        if "fp_hash" in p and not (isinstance(p["fp_hash"], str) and FP_HASH_RE.fullmatch(p["fp_hash"])):
+            raise ValidationError("bad fp_hash")
+        fps = p.get("fps", [])
+        if not isinstance(fps, list) or len(fps) > MAX_FPS:
+            raise ValidationError("bad fps")
+        for f in fps:
+            validate_fp(f)
+        macs = p.get("macs", {})
+        if not isinstance(macs, dict) or len(macs) > MAX_MACS:
+            raise ValidationError("bad macs")
+        for m, ts in macs.items():
+            if not isinstance(m, str) or not MAC_RE.fullmatch(m):
+                raise ValidationError("bad mac")
+            _int_field(ts)
+        _int_field(p.get("created", 0))
+        _int_field(p.get("seen", 0))
         if p["id"] in seen:
             raise ValidationError("duplicate profile")
         seen.add(p["id"])
+    aliases = doc.get("aliases", {})
+    if not isinstance(aliases, dict) or len(aliases) > 10 * MAX_PROFILES:
+        raise ValidationError("bad aliases")
+    for k, v in aliases.items():
+        validate_profile_id(k)
+        validate_profile_id(v)
     return doc
+
+
+def public_profile(p: dict) -> dict:
+    """What the API shows: id, name, emoji, colour. kind, fingerprints and MACs stay on the Pi."""
+    return {k: p[k] for k in ("id", "name", "emoji", "color")}
+
+
+# ------------------------------------------------------------- who is calling --
+
+def trusted_client_ip(peer: str, header: str | None):
+    """The client address nginx saw (X-Real-IP), trusted only when nginx itself is the peer."""
+    if peer not in ("127.0.0.1", "::1") or not header:
+        return None
+    try:
+        ip = ipaddress.ip_address(header.strip())
+    except ValueError:
+        return None
+    return str(ip) if ip.version == 4 else None   # ARP only knows IPv4
+
+
+def _arp_rows(arp_text: str):
+    rows = []
+    for line in arp_text.splitlines()[1:]:   # first line is the column header
+        f = line.split()
+        if len(f) < 4:
+            continue
+        try:
+            flags = int(f[2], 16)
+        except ValueError:
+            continue
+        mac = f[3].lower()
+        if not (flags & 0x2) or not MAC_RE.fullmatch(mac) or mac == "00:00:00:00:00:00":
+            continue
+        rows.append((f[0], mac))
+    return rows
+
+
+def _gateway_ips(route_text: str):
+    out = set()
+    for line in route_text.splitlines()[1:]:
+        f = line.split()
+        if len(f) >= 4 and f[1] == "00000000":
+            try:
+                out.add(socket.inet_ntoa(struct.pack("<L", int(f[2], 16))))
+            except (ValueError, struct.error):
+                pass
+    return out
+
+
+def live_macs(arp_text: str) -> set:
+    """Every MAC with a complete ARP row right now: the devices visible on this network."""
+    return {mac for _, mac in _arp_rows(arp_text)}
+
+
+def mac_for_ip(ip, arp_text: str, route_text: str):
+    """The MAC of a directly attached client, or None when it cannot be trusted as one device.
+
+    None when: there is no complete ARP row for the address (a routed client has none), the
+    MAC is zero or broadcast, belongs to the default gateway, or shows up for more than 3
+    different addresses (a router or a proxy-ARP device standing in for others).
+    """
+    if not ip:
+        return None
+    rows = _arp_rows(arp_text)
+    mac = next((m for a, m in rows if a == ip), None)
+    if mac is None or mac == "ff:ff:ff:ff:ff:ff" or int(mac[:2], 16) & 1:
+        return None
+    gateways = _gateway_ips(route_text)
+    if any(m == mac for a, m in rows if a in gateways):
+        return None
+    if len({a for a, m in rows if m == mac}) > MAC_MAX_IPS:
+        return None
+    return mac
+
+
+def read_net_tables():
+    """(arp table text, route table text) from /proc; empty strings when unreadable."""
+    out = []
+    for path in ("/proc/net/arp", "/proc/net/route"):
+        try:
+            with open(path, encoding="ascii", errors="replace") as f:
+                out.append(f.read())
+        except OSError:
+            out.append("")
+    return tuple(out)
 
 
 # ----------------------------------------------------------------------- merge --
@@ -287,23 +429,26 @@ def _default_log(msg: str) -> None:
 class Store:
     """All state, one lock. Every public method is safe to call from any thread."""
 
-    def __init__(self, root: str, clock_ms=None, log=None):
+    def __init__(self, root: str, clock_ms=None, log=None, net_tables=None):
         if not os.path.isdir(root):
             raise FileNotFoundError("state dir missing: " + root)
         self.root = root
         self.clock_ms = clock_ms or (lambda: int(time.time() * 1000))
         self.log = log or _default_log
+        self.net_tables = net_tables or read_net_tables
         self.lock = threading.Lock()
         self.profiles_path = os.path.join(root, "profiles.json")
         self.pdir = os.path.join(root, "profiles")
         self.sdir = os.path.join(root, "snapshots")
         os.makedirs(self.pdir, exist_ok=True)
         os.makedirs(self.sdir, exist_ok=True)
+        os.makedirs(os.path.join(root, "archived"), exist_ok=True)
         self._snap_day = None
         self._clean_tmp()
         doc = self._load(self.profiles_path, "profiles.json", validate_profiles_doc,
-                         {"version": VERSION, "profiles": []})
+                         {"version": VERSION, "profiles": [], "aliases": {}})
         self._profiles = doc["profiles"]
+        self._aliases = doc.get("aliases", {})
         self._states = {}
         self._floor = 0       # newest time this service has seen, from its own files
         self._behind = None   # (monotonic, floor) while the wall clock is behind the floor
@@ -431,6 +576,91 @@ class Store:
     def _dump(doc) -> bytes:
         return json.dumps(doc, sort_keys=True, separators=(",", ":")).encode("ascii")
 
+    # -- profiles, aliases and the archive --
+    @staticmethod
+    def _follow(pid, profiles, aliases):
+        """The live profile id that `pid` stands for (itself, or via adopt aliases), else None."""
+        live = {p["id"] for p in profiles}
+        for _ in range(5):
+            if pid in live:
+                return pid
+            pid = aliases.get(pid)
+            if pid is None:
+                return None
+        return None
+
+    def _last_activity(self, p) -> int:
+        st = self._states.get(p["id"])
+        return max(p.get("created", 0), p.get("seen", 0), (st["wall"] // 1000) if st else 0)
+
+    def _archive_files(self, p, now_s) -> None:
+        """Copy a profile's record and state into archived/. Nothing is ever deleted."""
+        adir = os.path.join(self.root, "archived")
+        base = p["id"]
+        if os.path.exists(os.path.join(adir, base + ".profile.json")):
+            base = "%s.%d" % (p["id"], now_s)
+        atomic_write(os.path.join(adir, base + ".profile.json"), self._dump(p))
+        src = os.path.join(self.pdir, p["id"] + ".json")
+        if os.path.isfile(src):
+            with open(src, "rb") as f:
+                atomic_write(os.path.join(adir, base + ".json"), f.read())
+
+    def _save_profiles(self, profiles, aliases, archived=()) -> None:
+        """Commit profiles.json, then drop the live copies of archived profiles."""
+        self._commit(self.profiles_path,
+                     self._dump({"version": VERSION, "profiles": profiles, "aliases": aliases}))
+        self._profiles = profiles
+        self._aliases = aliases
+        for pid in archived:
+            self._states.pop(pid, None)
+            for suffix in ("", ".prev"):
+                try:
+                    os.unlink(os.path.join(self.pdir, pid + ".json" + suffix))
+                except OSError:
+                    pass
+
+    def _make_room(self, profiles, archived, now_s) -> None:
+        """At the cap, archive the device profile with the oldest activity (never a shared one)."""
+        while len(profiles) >= MAX_PROFILES:
+            devices = [p for p in profiles if p.get("kind") == "device"]
+            if not devices:
+                raise ApiError(409, "profile limit reached (%d)" % MAX_PROFILES)
+            oldest = min(devices, key=lambda p: (self._last_activity(p), p["id"]))
+            self._archive_files(oldest, now_s)
+            profiles.remove(oldest)
+            archived.append(oldest["id"])
+            self.log("state: archived device profile %s (profile cap)" % oldest["id"])
+
+    @staticmethod
+    def _unique_name(base, profiles) -> str:
+        taken = {p["name"].lower() for p in profiles}
+        name, n = base, 1
+        while name.lower() in taken:
+            n += 1
+            name = "%s %d" % (base, n)
+        return name
+
+    @staticmethod
+    def _learn(p, fp, mac, now_s) -> bool:
+        """Record a fingerprint and a MAC on a device profile; True when the record changed."""
+        changed = False
+        fps = p.setdefault("fps", [])
+        if fp not in fps:
+            fps.append(fp)
+            del fps[:-MAX_FPS]                       # drop the oldest
+            changed = True
+        if mac:
+            macs = p.setdefault("macs", {})
+            if mac not in macs or now_s - macs[mac] >= SEEN_REFRESH_S:
+                macs[mac] = now_s
+                changed = True
+            while len(macs) > MAX_MACS:              # drop the oldest
+                del macs[min(macs, key=lambda m: (macs[m], m))]
+        if now_s - p.get("seen", 0) >= SEEN_REFRESH_S:
+            p["seen"] = now_s
+            changed = True
+        return changed
+
     # -- operations --
     def health(self) -> dict:
         with self.lock:
@@ -438,55 +668,151 @@ class Store:
 
     def list_profiles(self) -> dict:
         with self.lock:
-            return {"profiles": [dict(p) for p in self._profiles]}
+            return {"profiles": [public_profile(p) for p in self._profiles]}
 
     def put_profile(self, pid: str, body) -> dict:
         validate_profile_id(pid)
-        record = dict(id=pid, **validate_profile_body(body))
+        fields = validate_profile_body(body)
         with self.lock:
-            profiles = [dict(p) for p in self._profiles]
+            now_s = self._now() // 1000
+            profiles = copy.deepcopy(self._profiles)
+            archived = []
             for i, p in enumerate(profiles):
                 if p["id"] == pid:
-                    if p == record:
-                        return record
+                    record = dict(p, **fields)
+                    if record == p:
+                        return public_profile(p)
                     profiles[i] = record
                     break
             else:
-                if len(profiles) >= MAX_PROFILES:
-                    raise ApiError(409, "profile limit reached (%d)" % MAX_PROFILES)
+                if pid in self._aliases:
+                    raise ApiError(409, "that id is an alias of an adopted profile")
+                self._make_room(profiles, archived, now_s)
+                record = dict(id=pid, kind="shared", created=now_s, **fields)
                 profiles.append(record)
-            self._commit(self.profiles_path, self._dump({"version": VERSION, "profiles": profiles}))
-            self._profiles = profiles
+            self._save_profiles(profiles, dict(self._aliases), archived)
             self._states.setdefault(pid, {"rev": 0, "wall": 0, "entries": {}})
-            return record
+            return public_profile(record)
 
-    def _state_of(self, pid: str) -> dict:
+    def whoami(self, fp: str, ip=None) -> dict:
+        """Which profile is this device? MAC first, then fingerprint, else a new device profile."""
+        validate_fp(fp)
+        digest = hashlib.sha256(fp.encode("ascii")).hexdigest()
+        fp_hash = digest[:16]
+        arp_text, route_text = self.net_tables()
+        mac = mac_for_ip(ip, arp_text, route_text)
+        visible = live_macs(arp_text)
+        with self.lock:
+            now_s = self._now() // 1000
+            profiles = copy.deepcopy(self._profiles)
+            aliases = dict(self._aliases)
+            archived = []
+            found = via = None
+            if mac:
+                found = next((p for p in profiles if mac in p.get("macs", {})), None)
+                via = "mac"
+            if found is None:
+                cands = [p for p in profiles if p.get("fp_hash") == fp_hash or fp in p.get("fps", [])]
+                target = self._follow("d-" + digest[:10], profiles, aliases)  # an adopted fingerprint
+                cands += [p for p in profiles if p["id"] == target and p not in cands]
+                for p in cands:
+                    # A profile whose device is visible on this network under another MAC belongs
+                    # to a different device (a twin); the same device cannot be here twice.
+                    if mac and (set(p.get("macs", {})) & (visible - {mac})):
+                        continue
+                    found, via = p, "fp"
+                    break
+            changed = False
+            for p in [p for p in profiles if p.get("kind") == "device" and p is not found
+                      and self._last_activity(p) < now_s - IDLE_DAYS * 86400]:
+                self._archive_files(p, now_s)       # lazy 400-day archive, never the caller
+                profiles.remove(p)
+                archived.append(p["id"])
+                changed = True
+                self.log("state: archived device profile %s (idle %d days)" % (p["id"], IDLE_DAYS))
+            created = found is None
+            if created:
+                self._make_room(profiles, archived, now_s)
+                taken = {p["id"] for p in profiles}
+                pid, n = "d-" + digest[:10], 0
+                while pid in taken:                 # a twin: same fingerprint, so mix in its MAC
+                    n += 1
+                    pid = "d-" + hashlib.sha256(("%s|%s|%d" % (fp, mac or "", n)).encode("ascii")).hexdigest()[:10]
+                aliases.pop(pid, None)
+                base = DEVICE_KINDS.get((re.match(r"[A-Za-z]+", fp) or [""])[0].lower(), "Device")
+                look = hashlib.sha256(pid.encode("ascii")).digest()
+                found = {"id": pid, "name": self._unique_name(base, profiles),
+                         "emoji": DEVICE_EMOJI[look[0] % len(DEVICE_EMOJI)],
+                         "color": DEVICE_COLORS[look[1] % len(DEVICE_COLORS)],
+                         "kind": "device", "fp_hash": fp_hash, "created": now_s}
+                profiles.append(found)
+                via = "new"
+            if found.get("kind") == "device":
+                changed = self._learn(found, fp, mac, now_s) or changed or created
+            if changed or archived:
+                self._save_profiles(profiles, aliases, archived)
+                self._states.setdefault(found["id"], {"rev": 0, "wall": 0, "entries": {}})
+            return {"profile": public_profile(found), "created": created, "via": via}
+
+    def _state_of(self, pid: str):
         validate_profile_id(pid)
-        st = self._states.get(pid)
+        rid = self._follow(pid, self._profiles, self._aliases)
+        st = self._states.get(rid) if rid else None
         if st is None:
             raise ApiError(404, "unknown profile")
-        return st
+        return rid, st
 
     def get_state(self, pid: str) -> dict:
         with self.lock:
-            st = self._state_of(pid)
+            _, st = self._state_of(pid)
             return {"rev": st["rev"], "entries": dict(st["entries"])}
+
+    def _write_state(self, pid, st, new, now) -> dict:
+        doc = {"rev": st["rev"] + 1, "wall": now, "entries": new}
+        self._commit(os.path.join(self.pdir, pid + ".json"), self._dump({"version": VERSION, **doc}))
+        self._states[pid] = doc
+        self._floor = max(self._floor, now)
+        return doc
 
     def merge(self, pid: str, body) -> dict:
         incoming = validate_merge_body(body)
         with self.lock:
-            st = self._state_of(pid)
+            pid, st = self._state_of(pid)
             now = self._now()
             new, changed, clamped = merge_entries(st["entries"], incoming, now)
             if len(new) > MAX_ENTRIES:
                 raise ApiError(409, "profile entry limit reached (%d)" % MAX_ENTRIES)
             if changed:
-                doc = {"rev": st["rev"] + 1, "wall": now, "entries": new}
-                path = os.path.join(self.pdir, pid + ".json")
-                self._commit(path, self._dump({"version": VERSION, **doc}))
-                self._states[pid] = st = doc
-                self._floor = max(self._floor, now)
+                st = self._write_state(pid, st, new, now)
             return {"rev": st["rev"], "entries": dict(st["entries"]), "clamped": clamped}
+
+    def adopt(self, to: str, body) -> dict:
+        """Merge profile `from` into `to`, alias `from` to `to`, archive `from` (adult tool)."""
+        validate_profile_id(to)
+        if not isinstance(body, dict) or set(body) != {"from"}:
+            raise ValidationError("body must be an object with exactly from")
+        frm = validate_profile_id(body["from"])
+        with self.lock:
+            to_id, st_to = self._state_of(to)
+            from_id, st_from = self._state_of(frm)
+            if to_id == from_id:
+                raise ValidationError("a profile cannot adopt itself")
+            now = self._now()
+            now_s = now // 1000
+            new, changed, clamped = merge_entries(st_to["entries"], st_from["entries"], now)
+            if len(new) > MAX_ENTRIES:
+                raise ApiError(409, "profile entry limit reached (%d)" % MAX_ENTRIES)
+            if changed:
+                st_to = self._write_state(to_id, st_to, new, now)
+            profiles = copy.deepcopy(self._profiles)
+            gone = next(p for p in profiles if p["id"] == from_id)
+            self._archive_files(gone, now_s)
+            profiles.remove(gone)
+            aliases = {k: (to_id if v == from_id else v) for k, v in self._aliases.items()}
+            aliases[from_id] = to_id
+            self._save_profiles(profiles, aliases, [from_id])
+            self.log("state: adopted %s into %s" % (from_id, to_id))
+            return {"rev": st_to["rev"], "entries": dict(st_to["entries"]), "clamped": clamped}
 
 
 # ------------------------------------------------------------------------ HTTP --
@@ -494,9 +820,11 @@ class Store:
 ROUTES = (
     (re.compile(r"/v1/health"), {"GET": "health"}),
     (re.compile(r"/v1/profiles"), {"GET": "profiles"}),
+    (re.compile(r"/v1/whoami"), {"GET": "whoami"}),
     (re.compile(r"/v1/profiles/([^/]*)"), {"PUT": "put_profile"}),
     (re.compile(r"/v1/profiles/([^/]*)/state"), {"GET": "state"}),
     (re.compile(r"/v1/profiles/([^/]*)/merge"), {"POST": "merge"}),
+    (re.compile(r"/v1/profiles/([^/]*)/adopt"), {"POST": "adopt"}),
 )
 
 
@@ -596,11 +924,26 @@ class Handler(BaseHTTPRequestHandler):
                 return self._reply(200, store.list_profiles())
             if action == "state":
                 return self._reply(200, store.get_state(pid))
+            if action == "whoami":
+                ip = trusted_client_ip(self.client_address[0], self.headers.get("X-Real-IP"))
+                return self._reply(200, store.whoami(self._fp_param(), ip))
             body = self._read_body()
             if action == "put_profile":
                 return self._reply(200, store.put_profile(pid, body))
+            if action == "adopt":
+                return self._reply(200, store.adopt(pid, body))
             return self._reply(200, store.merge(pid, body))
         raise ApiError(404, "not found")
+
+    def _fp_param(self) -> str:
+        """?fp=<percent-encoded fingerprint>, exactly once. A page on another site may not ask."""
+        if self.headers.get("Sec-Fetch-Site") == "cross-site":
+            raise ApiError(403, "cross-site request refused")
+        values = parse_qs(urlsplit(self.path).query, keep_blank_values=True,
+                          max_num_fields=10).get("fp", [])
+        if len(values) != 1:
+            raise ValidationError("fp is required, exactly once")
+        return values[0]
 
     def _handle(self) -> None:
         try:

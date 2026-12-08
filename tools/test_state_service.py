@@ -325,15 +325,17 @@ class Persistence(TempRoot):
 
 
 class Caps(TempRoot):
-    def test_profile_cap_is_50(self):
+    def test_profile_cap_is_200_and_shared_profiles_are_never_archived(self):
+        self.assertEqual(S.MAX_PROFILES, 200)
         st = self.store()
-        for i in range(50):
-            st.put_profile("p%d" % i, GOOD)
-        with self.assertRaises(S.ApiError) as cm:
-            st.put_profile("one-too-many", GOOD)
-        self.assertEqual(cm.exception.status, 409)
-        st.put_profile("p3", dict(GOOD, name="Renamed"))  # updating an existing one still works
-        self.assertEqual(st.health()["profiles"], 50)
+        with mock.patch.object(S, "MAX_PROFILES", 12):
+            for i in range(12):
+                st.put_profile("p%d" % i, GOOD)
+            with self.assertRaises(S.ApiError) as cm:
+                st.put_profile("one-too-many", GOOD)
+            self.assertEqual(cm.exception.status, 409)
+            st.put_profile("p3", dict(GOOD, name="Renamed"))  # updating an existing one still works
+            self.assertEqual(st.health()["profiles"], 12)
 
     def test_entry_cap_is_5000_and_a_refused_merge_changes_nothing(self):
         st = self.store()
@@ -524,6 +526,448 @@ class Http(TempRoot):
             th.join()
         self.assertEqual(results, [200] * 80)
         self.assertEqual(len(self.call("GET", "/state/v1/profiles/mia/state")[1]["entries"]), 80)
+
+
+# ---------------------------------------------------------------- who is calling --
+
+ARP_HEAD = "IP address       HW type     Flags       HW address            Mask     Device\n"
+ROUTE_HEAD = "Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\t\tMTU\tWindow\tIRTT\n"
+GW = "192.168.68.1"
+GW_MAC = "aa:aa:aa:00:00:01"
+M1, M2, M3 = "02:00:00:00:00:01", "02:00:00:00:00:02", "02:00:00:00:00:03"
+
+
+def arp(*rows):
+    """rows are (ip, mac) or (ip, mac, flags); the gateway row is always there."""
+    out = ARP_HEAD
+    for row in (((GW, GW_MAC),) + rows):
+        ip, mac, flags = (row + ("0x2",))[:3]
+        out += "%-16s 0x1         %-11s %-21s *        wlan0\n" % (ip, flags, mac)
+    return out
+
+
+def route(gw=GW):
+    packed = int.from_bytes(bytes(int(x) for x in gw.split("."))[::-1], "big")
+    return ROUTE_HEAD + "wlan0\t00000000\t%08X\t0003\t0\t0\t600\t00000000\t0\t0\t0\n" % packed
+
+
+class Net:
+    """Stands in for /proc/net/arp and /proc/net/route."""
+
+    def __init__(self, *rows):
+        self.set(*rows)
+
+    def set(self, *rows):
+        self.arp, self.route = arp(*rows), route()
+
+    def __call__(self):
+        return self.arp, self.route
+
+
+IP1, IP2, IP3 = "192.168.68.61", "192.168.68.62", "192.168.68.63"
+FP_IPAD = "iPad|iPadOS 18|820x1180|2x|en-GB|Europe/London"
+FP_IPHONE = "iPhone|iOS 18|390x844|3x|en-GB|Europe/London"
+
+
+def fp_id(fp):
+    import hashlib
+    return "d-" + hashlib.sha256(fp.encode("ascii")).hexdigest()[:10]
+
+
+class MacLookup(unittest.TestCase):
+    def mac(self, ip, *rows, **kw):
+        return S.mac_for_ip(ip, arp(*rows), kw.get("route", route()))
+
+    def test_a_directly_attached_client_has_its_mac(self):
+        self.assertEqual(self.mac(IP1, (IP1, M1)), M1)
+        self.assertEqual(self.mac(IP1, (IP1, "02:AB:CD:00:00:0A")), "02:ab:cd:00:00:0a")  # lowercase
+
+    def test_no_row_means_no_mac_a_routed_client(self):
+        self.assertIsNone(self.mac("10.9.9.9", (IP1, M1)))
+        self.assertIsNone(self.mac(None, (IP1, M1)))
+
+    def test_incomplete_and_zero_and_broadcast_and_multicast_are_ignored(self):
+        self.assertIsNone(self.mac(IP1, (IP1, M1, "0x0")))
+        self.assertIsNone(self.mac(IP1, (IP1, "00:00:00:00:00:00")))
+        self.assertIsNone(self.mac(IP1, (IP1, "ff:ff:ff:ff:ff:ff")))
+        self.assertIsNone(self.mac(IP1, (IP1, "01:00:5e:00:00:01")))
+        self.assertEqual(self.mac(IP1, (IP1, M1, "0x6")), M1)  # a permanent complete entry is complete
+
+    def test_the_gateways_mac_is_ignored(self):
+        self.assertIsNone(self.mac(IP1, (IP1, GW_MAC)))      # proxy-ARP: a client answering with the router's MAC
+        self.assertIsNone(self.mac(GW))                       # and the gateway itself
+
+    def test_a_mac_seen_for_more_than_3_addresses_is_ignored(self):
+        three = [("192.168.68.7%d" % i, M1) for i in range(3)]
+        self.assertEqual(self.mac("192.168.68.70", *three), M1)
+        four = three + [("192.168.68.73", M1)]
+        self.assertIsNone(self.mac("192.168.68.70", *four))
+
+    def test_x_real_ip_is_trusted_only_from_nginx_on_loopback(self):
+        self.assertEqual(S.trusted_client_ip("127.0.0.1", IP1), IP1)
+        self.assertEqual(S.trusted_client_ip("127.0.0.1", " %s " % IP1), IP1)
+        self.assertIsNone(S.trusted_client_ip("192.168.68.99", IP1))
+        self.assertIsNone(S.trusted_client_ip("10.42.0.7", IP1))
+        self.assertIsNone(S.trusted_client_ip("127.0.0.1", "not-an-ip"))
+        self.assertIsNone(S.trusted_client_ip("127.0.0.1", "2001:db8::1"))
+        self.assertIsNone(S.trusted_client_ip("127.0.0.1", None))
+
+
+class Whoami(TempRoot):
+    def setUp(self):
+        super().setUp()
+        self.net = Net((IP1, M1), (IP2, M2))
+
+    def store(self):
+        return S.Store(self.root, clock_ms=self.clock, log=quiet, net_tables=self.net)
+
+    def record(self, st, pid):
+        return next(p for p in st._profiles if p["id"] == pid)
+
+    def test_new_device_is_created_with_an_id_derived_from_its_fingerprint(self):
+        st = self.store()
+        r = st.whoami(FP_IPAD, IP1)
+        self.assertEqual((r["created"], r["via"]), (True, "new"))
+        self.assertEqual(r["profile"]["id"], fp_id(FP_IPAD))
+        self.assertEqual(sorted(r["profile"]), ["color", "emoji", "id", "name"])
+        self.assertEqual(r["profile"]["name"], "iPad")
+        rec = self.record(st, r["profile"]["id"])
+        self.assertEqual((rec["kind"], rec["macs"], rec["fps"]), ("device", {M1: NOW // 1000}, [FP_IPAD]))
+        # a lost state dir or a re-created Pi derives the same id
+        other = tempfile.mkdtemp(prefix="kidsstate-test-")
+        self.addCleanup(shutil.rmtree, other, True)
+        again = S.Store(other, clock_ms=self.clock, log=quiet, net_tables=self.net)
+        self.assertEqual(again.whoami(FP_IPAD, IP1)["profile"], r["profile"])  # same id, name, emoji, colour
+
+    def test_look_is_deterministic_and_comes_from_the_fixed_lists(self):
+        import hashlib
+        st = self.store()
+        p = st.whoami(FP_IPAD, IP1)["profile"]
+        look = hashlib.sha256(p["id"].encode()).digest()
+        self.assertEqual(p["emoji"], S.DEVICE_EMOJI[look[0] % 12])
+        self.assertEqual(p["color"], S.DEVICE_COLORS[look[1] % 8])
+        self.assertEqual((len(S.DEVICE_EMOJI), len(S.DEVICE_COLORS)), (12, 8))
+        for e in S.DEVICE_EMOJI:
+            self.assertTrue(S.valid_emoji(e), e)
+        for c in S.DEVICE_COLORS:
+            self.assertRegex(c, r"^#[0-9a-f]{6}$")
+        self.assertEqual(len(set(S.DEVICE_EMOJI)), 12)
+
+    def test_mac_hit_returns_the_profile_and_learns_a_new_fingerprint(self):
+        st = self.store()
+        first = st.whoami(FP_IPAD, IP1)["profile"]
+        r = st.whoami("iPad|iPadOS 19|820x1180|2x|en-GB|Europe/London", IP1)
+        self.assertEqual((r["profile"], r["created"], r["via"]), (first, False, "mac"))
+        self.assertEqual(len(self.record(st, first["id"])["fps"]), 2)
+        self.assertEqual(st.health()["profiles"], 1)
+
+    def test_mac_miss_then_fp_hit_learns_the_new_mac(self):
+        st = self.store()
+        first = st.whoami(FP_IPAD, IP1)["profile"]
+        # the same iPad on the hotspot: iOS Private Wi-Fi Address gives it another MAC
+        self.net.set((IP2, M2))
+        r = st.whoami(FP_IPAD, IP2)
+        self.assertEqual((r["profile"], r["created"], r["via"]), (first, False, "fp"))
+        self.assertEqual(sorted(self.record(st, first["id"])["macs"]), [M1, M2])
+        r = st.whoami("iPad|something else entirely", IP2)  # and now the MAC alone finds it
+        self.assertEqual((r["profile"], r["via"]), (first, "mac"))
+
+    def test_mac_hit_beats_a_fingerprint_that_belongs_to_another_profile(self):
+        st = self.store()
+        a = st.whoami(FP_IPAD, IP1)["profile"]
+        b = st.whoami(FP_IPHONE, IP2)["profile"]
+        self.assertNotEqual(a["id"], b["id"])
+        r = st.whoami(FP_IPHONE, IP1)   # device A's MAC, device B's fingerprint
+        self.assertEqual((r["profile"], r["via"]), (a, "mac"))
+        self.assertIn(FP_IPHONE, self.record(st, a["id"])["fps"])
+        self.assertNotIn(FP_IPHONE, self.record(st, b["id"])["fps"][1:])
+
+    def test_untrusted_macs_fall_back_to_the_fingerprint_only(self):
+        cases = {
+            "gateway mac": Net((IP1, GW_MAC)),
+            "four addresses": Net((IP1, M1), ("192.168.68.71", M1), ("192.168.68.72", M1), ("192.168.68.73", M1)),
+            "incomplete": Net((IP1, M1, "0x0")),
+            "zero": Net((IP1, "00:00:00:00:00:00")),
+            "no row": Net((IP2, M2)),
+        }
+        for name, net in cases.items():
+            root = tempfile.mkdtemp(prefix="kidsstate-test-")
+            self.addCleanup(shutil.rmtree, root, True)
+            st = S.Store(root, clock_ms=self.clock, log=quiet, net_tables=net)
+            r = st.whoami(FP_IPAD, IP1)
+            self.assertEqual((r["via"], self.record(st, r["profile"]["id"]).get("macs", {})), ("new", {}), name)
+            r = st.whoami(FP_IPAD, IP1)
+            self.assertEqual((r["via"], r["created"]), ("fp", False), name)
+
+    def test_no_client_ip_means_fingerprint_only(self):
+        st = self.store()
+        a = st.whoami(FP_IPAD)["profile"]
+        self.assertEqual(st.whoami(FP_IPAD)["profile"], a)
+        self.assertEqual(st.health()["profiles"], 1)
+
+    def test_twins_with_the_same_fingerprint_get_separate_profiles_by_mac(self):
+        st = self.store()
+        a = st.whoami(FP_IPAD, IP1)
+        b = st.whoami(FP_IPAD, IP2)     # same fingerprint, MAC 2, and device 1 is visible on the network
+        self.assertEqual((a["via"], b["via"], b["created"]), ("new", "new", True))
+        self.assertNotEqual(a["profile"]["id"], b["profile"]["id"])
+        self.assertEqual((a["profile"]["name"], b["profile"]["name"]), ("iPad", "iPad 2"))
+        self.assertEqual(st.whoami(FP_IPAD, IP1)["profile"], a["profile"])
+        self.assertEqual(st.whoami(FP_IPAD, IP2)["profile"], b["profile"])
+        self.assertEqual(self.store().whoami(FP_IPAD, IP2)["profile"], b["profile"])  # and after a restart
+
+    def test_a_twin_first_seen_on_a_new_network_attaches_to_the_first_twin(self):
+        st = self.store()
+        a = st.whoami(FP_IPAD, IP1)["profile"]
+        self.net.set((IP3, M3))        # a new network: neither M1 nor M2 is visible, M3 is new
+        r = st.whoami(FP_IPAD, IP3)
+        self.assertEqual((r["profile"], r["via"]), (a, "fp"))   # documented limit; adopt or rename fixes it
+
+    def test_names_come_from_the_leading_token_and_stay_unique(self):
+        st = self.store()
+        self.net.set()
+        names = []
+        for fp in ["iPad|a", "iPad|b", "iPad|c", "iPhone|x", "Mac|x", "Android|x", "Windows|x", "Zorp|x", "ipad|lower", "|nothing"]:
+            names.append(st.whoami(fp)["profile"]["name"])
+        self.assertEqual(names, ["iPad", "iPad 2", "iPad 3", "iPhone", "Mac", "Android", "Windows", "Device",
+                                 "iPad 4", "Device 2"])
+
+    def test_mac_and_fingerprint_caps_drop_the_oldest(self):
+        st = self.store()
+        first = st.whoami(FP_IPAD, IP1)["profile"]
+        macs = ["02:00:00:00:01:%02x" % i for i in range(8)]
+        for i, m in enumerate(macs):
+            self.clock.ms += 10_000
+            self.net.set((IP2, m))
+            self.assertEqual(st.whoami(FP_IPAD, IP2)["profile"], first)
+        rec = self.record(st, first["id"])
+        self.assertEqual(len(rec["macs"]), 6)
+        self.assertEqual(sorted(rec["macs"]), sorted(macs[2:]))   # M1 and the two oldest went
+        for i in range(8):
+            self.assertEqual(st.whoami("iPad|variant %d" % i, IP2)["profile"], first)
+        rec = self.record(st, first["id"])
+        self.assertEqual(rec["fps"], ["iPad|variant %d" % i for i in range(2, 8)])
+
+    def test_a_profile_whose_fingerprint_fell_out_of_the_list_still_matches_by_fp_hash(self):
+        st = self.store()
+        first = st.whoami(FP_IPAD, IP1)["profile"]
+        for i in range(8):
+            st.whoami("iPad|variant %d" % i, IP1)
+        self.net.set((IP3, M3))
+        self.assertEqual(st.whoami(FP_IPAD, IP3)["profile"], first)
+
+    def test_records_survive_a_restart_and_a_legacy_profile_is_shared(self):
+        legacy = {"version": 1, "profiles": [{"id": "family", "name": "Family", "emoji": "\U0001F3E0", "color": "#ffd23f"}]}
+        with open(os.path.join(self.root, "profiles.json"), "w") as f:
+            json.dump(legacy, f)
+        st = self.store()
+        a = st.whoami(FP_IPAD, IP1)["profile"]
+        again = self.store()
+        self.assertEqual([p["id"] for p in again.list_profiles()["profiles"]], ["family", a["id"]])
+        self.assertEqual(again.whoami(FP_IPAD, IP1)["via"], "mac")
+        self.assertNotIn("kind", self.record(again, "family"))
+        with mock.patch.object(S, "MAX_PROFILES", 2):   # the legacy profile counts as shared: never archived
+            again.whoami("Mac|new", None)
+            self.assertEqual(sorted(p["id"] for p in again._profiles).count("family"), 1)
+
+    def test_8_threads_with_one_mac_and_fingerprint_create_one_profile(self):
+        st = self.store()
+        results = []
+
+        def work():
+            results.append(st.whoami(FP_IPAD, IP1))
+
+        threads = [threading.Thread(target=work) for _ in range(8)]
+        for th in threads:
+            th.start()
+        for th in threads:
+            th.join()
+        self.assertEqual(st.health()["profiles"], 1)
+        self.assertEqual(len({r["profile"]["id"] for r in results}), 1)
+        self.assertEqual(sorted(r["created"] for r in results), [False] * 7 + [True])
+
+    def test_at_the_cap_the_oldest_device_is_archived_not_deleted(self):
+        st = self.store()
+        self.net.set()
+        with mock.patch.object(S, "MAX_PROFILES", 5):
+            ids = []
+            for i in range(5):
+                self.clock.ms += 3600_000
+                ids.append(st.whoami("Mac|device %d" % i)["profile"]["id"])
+            st.merge(ids[0], {"entries": {"fav:Movies/Up": {"v": True, "at": self.clock.ms}}})
+            self.clock.ms += 3600_000
+            st.merge(ids[1], {"entries": {"fav:Movies/Cars": {"v": True, "at": self.clock.ms}}})  # ids[1] is now newer
+            self.clock.ms += 3600_000
+            r = st.whoami("Mac|device 5")
+            self.assertTrue(r["created"])
+            live = [p["id"] for p in st.list_profiles()["profiles"]]
+            self.assertEqual(len(live), 5)
+            oldest = ids[2]    # ids[0] and ids[1] were active after it
+            self.assertNotIn(oldest, live)
+            self.assertIn(ids[0], live)
+            adir = os.path.join(self.root, "archived")
+            self.assertTrue(os.path.isfile(os.path.join(adir, oldest + ".profile.json")))
+            self.clock.ms += 3600_000
+            st.whoami("Mac|device 6")        # archives ids[3]
+            # an archived profile's files are moved, not lost
+            self.assertTrue(any(n.startswith(ids[3]) for n in os.listdir(adir)))
+            self.assertEqual(self.store().health()["profiles"], 5)
+
+    def test_archived_state_file_is_moved_with_its_entries(self):
+        st = self.store()
+        self.net.set()
+        with mock.patch.object(S, "MAX_PROFILES", 2):
+            a = st.whoami("Mac|a")["profile"]["id"]
+            st.merge(a, {"entries": {"fav:Movies/Up": {"v": True, "at": self.clock.ms}}})
+            self.clock.ms += 1000
+            st.whoami("Mac|b")
+            self.clock.ms += 1000
+            st.whoami("Mac|c")     # a is the oldest by activity? b and c are newer than a's write
+        adir = os.path.join(self.root, "archived")
+        moved = os.path.join(adir, a + ".json")
+        self.assertTrue(os.path.isfile(moved))
+        with open(moved) as f:
+            self.assertIn("fav:Movies/Up", json.load(f)["entries"])
+        self.assertFalse(os.path.exists(os.path.join(self.root, "profiles", a + ".json")))
+
+    def test_idle_400_days_archives_but_the_returning_device_keeps_its_data(self):
+        st = self.store()
+        self.net.set()
+        a = st.whoami("Mac|a")["profile"]["id"]
+        b = st.whoami("Mac|b")["profile"]["id"]
+        st.merge(a, {"entries": {"fav:Movies/Up": {"v": True, "at": self.clock.ms}}})
+        self.clock.ms += 399 * DAY
+        st.whoami("Mac|c")
+        self.assertEqual(st.health()["profiles"], 3)          # 399 days: nobody archived
+        self.clock.ms += 2 * DAY                                # 401 days
+        r = st.whoami("Mac|a")                                  # a returns: kept, data intact
+        self.assertEqual((r["profile"]["id"], r["created"]), (a, False))
+        self.assertIn("fav:Movies/Up", st.get_state(a)["entries"])
+        live = [p["id"] for p in st.list_profiles()["profiles"]]
+        self.assertNotIn(b, live)                               # b idle 401 days: archived
+        self.assertTrue(os.path.isfile(os.path.join(self.root, "archived", b + ".profile.json")))
+        self.assertEqual(self.store().health()["profiles"], 2)
+
+    def adopt_setup(self):
+        st = self.store()
+        self.net.set()
+        a = st.whoami("Mac|a")["profile"]["id"]
+        b = st.whoami("Mac|b")["profile"]["id"]
+        st.merge(a, {"entries": {"fav:A": {"v": 1, "at": NOW}, "fav:both": {"v": "a", "at": NOW}}})
+        st.merge(b, {"entries": {"fav:B": {"v": 2, "at": NOW}, "fav:both": {"v": "b", "at": NOW + 10}}})
+        return st, a, b
+
+    def test_adopt_merges_aliases_and_archives(self):
+        st, a, b = self.adopt_setup()
+        r = st.adopt(a, {"from": b})
+        self.assertEqual(sorted(r["entries"]), ["fav:A", "fav:B", "fav:both"])
+        self.assertEqual(r["entries"]["fav:both"]["v"], "b")      # the normal merge rule: greater at wins
+        self.assertEqual([p["id"] for p in st.list_profiles()["profiles"]], [a])
+        adir = os.path.join(self.root, "archived")
+        self.assertTrue(os.path.isfile(os.path.join(adir, b + ".json")))
+        self.assertTrue(os.path.isfile(os.path.join(adir, b + ".profile.json")))
+        # b's fingerprint, and b's old id, now resolve to a
+        w = st.whoami("Mac|b")
+        self.assertEqual((w["profile"]["id"], w["created"], w["via"]), (a, False, "fp"))
+        self.assertEqual(st.get_state(b)["entries"], st.get_state(a)["entries"])
+        st.merge(b, {"entries": {"fav:C": {"v": 3, "at": NOW}}})   # a stale client still writing to b
+        self.assertIn("fav:C", st.get_state(a)["entries"])
+        again = self.store()                                         # aliases survive a restart
+        self.assertEqual(again.whoami("Mac|b")["profile"]["id"], a)
+        with self.assertRaises(S.ApiError) as cm:
+            again.put_profile(b, GOOD)
+        self.assertEqual(cm.exception.status, 409)
+
+    def test_adopt_chains_and_refusals(self):
+        st, a, b = self.adopt_setup()
+        c = st.whoami("Mac|c")["profile"]["id"]
+        st.adopt(b, {"from": c})
+        st.adopt(a, {"from": b})                                     # c -> b -> a collapses to c -> a
+        self.assertEqual(st._aliases, {b: a, c: a})
+        for body, status in [({"from": a}, 400), ({"from": "nobody"}, 404), ({}, 400), ({"from": a, "x": 1}, 400)]:
+            with self.assertRaises((S.ValidationError, S.ApiError)) as cm:
+                st.adopt(a, body)
+            self.assertEqual(getattr(cm.exception, "status", 400), status)
+        with self.assertRaises(S.ApiError) as cm:
+            st.adopt("nobody", {"from": a})
+        self.assertEqual(cm.exception.status, 404)
+
+    def test_adopt_is_all_or_nothing_when_the_target_would_overflow(self):
+        st, a, b = self.adopt_setup()
+        st.merge(a, {"entries": {"fav:%04d" % i: {"v": 1, "at": NOW} for i in range(S.MAX_ENTRIES - 2)}})
+        with self.assertRaises(S.ApiError) as cm:
+            st.adopt(a, {"from": b})
+        self.assertEqual(cm.exception.status, 409)
+        self.assertEqual(st.health()["profiles"], 2)
+        self.assertEqual(st._aliases, {})
+
+
+class WhoamiHttp(TempRoot):
+    def setUp(self):
+        super().setUp()
+        self.net = Net((IP1, M1))
+        self.st = S.Store(self.root, clock_ms=self.clock, log=quiet, net_tables=self.net)
+        self.server = S.make_server(self.st, "127.0.0.1", 0)
+        self.port = self.server.server_address[1]
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.addCleanup(self.stop)
+
+    def stop(self):
+        self.server.shutdown()
+        self.server.server_close()
+
+    def call(self, method, path, body=None, headers=None):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        c.request(method, path, body=None if body is None else json.dumps(body).encode(), headers=headers or {})
+        r = c.getresponse()
+        payload = json.loads(r.read().decode())
+        c.close()
+        return r.status, payload, r
+
+    def test_whoami_round_trip_and_headers(self):
+        from urllib.parse import quote
+        url = "/state/v1/whoami?fp=" + quote(FP_IPAD, safe="")
+        status, body, r = self.call("GET", url, headers={"X-Real-IP": IP1})
+        self.assertEqual(status, 200)
+        self.assertEqual(sorted(body), ["created", "profile", "via"])
+        self.assertEqual((body["created"], body["via"], body["profile"]["id"]), (True, "new", fp_id(FP_IPAD)))
+        self.assertEqual(r.getheader("Cache-Control"), "no-store")
+        self.assertIsNone(r.getheader("Set-Cookie"))
+        status, body, _ = self.call("GET", url, headers={"X-Real-IP": IP1})
+        self.assertEqual((body["created"], body["via"]), (False, "mac"))
+        self.assertEqual(self.call("GET", url.replace("/state", ""))[1]["via"], "fp")   # no X-Real-IP: fp only
+        self.assertEqual(self.call("GET", url, headers={"X-Real-IP": "garbage"})[1]["via"], "fp")
+        self.assertEqual(self.call("GET", "/state/v1/profiles")[1]["profiles"][0]["id"], fp_id(FP_IPAD))
+        self.assertEqual(self.call("GET", "/state/v1/health")[1]["profiles"], 1)
+
+    def test_bad_or_missing_fp_is_a_clean_400(self):
+        for q in ["", "?fp=", "?fp=%20%20", "?fp=%C3%A9", "?fp=a%0Ab", "?fp=" + "x" * 201,
+                  "?fp=a&fp=b", "?other=1", "?fp=%00"]:
+            status, body, _ = self.call("GET", "/state/v1/whoami" + q)
+            self.assertEqual((status, list(body)), (400, ["error"]), q)
+        self.assertEqual(self.call("GET", "/state/v1/whoami?fp=" + "x" * 200)[0], 200)
+        self.assertEqual(self.call("GET", "/state/v1/whoami?fp=a%20b%7Cc")[0], 200)
+        self.assertEqual(self.call("POST", "/state/v1/whoami", {})[0], 405)
+        self.assertEqual(self.st.health()["profiles"], 2)
+
+    def test_a_page_on_another_site_may_not_ask(self):
+        status, _, _ = self.call("GET", "/state/v1/whoami?fp=iPad", headers={"Sec-Fetch-Site": "cross-site"})
+        self.assertEqual(status, 403)
+        self.assertEqual(self.call("GET", "/state/v1/whoami?fp=iPad", headers={"Sec-Fetch-Site": "same-origin"})[0], 200)
+        self.assertEqual(self.st.health()["profiles"], 1)
+
+    def test_adopt_over_http_refuses_cross_origin(self):
+        a = self.call("GET", "/state/v1/whoami?fp=Mac%7Ca")[1]["profile"]["id"]
+        b = self.call("GET", "/state/v1/whoami?fp=Mac%7Cb")[1]["profile"]["id"]
+        self.call("POST", "/state/v1/profiles/%s/merge" % b, {"entries": {"fav:B": {"v": 1, "at": NOW}}})
+        status, _, _ = self.call("POST", "/state/v1/profiles/%s/adopt" % a, {"from": b},
+                                 headers={"Origin": "http://evil.example"})
+        self.assertEqual(status, 403)
+        status, body, _ = self.call("POST", "/state/v1/profiles/%s/adopt" % a, {"from": b})
+        self.assertEqual((status, list(body["entries"])), (200, ["fav:B"]))
+        self.assertEqual(self.call("GET", "/state/v1/profiles/%s/state" % b)[1]["entries"], body["entries"])
+        self.assertEqual(self.call("POST", "/state/v1/profiles/%s/adopt" % a, {"from": a})[0], 400)
+
 
 
 if __name__ == "__main__":
