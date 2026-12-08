@@ -4,7 +4,7 @@
 import {
   h, infuseUrl, mediaPath, fold, sortKey, runtime, isHeavy, epCode, metaLine,
   makeStore, KEYS, favKey, toggleFavorite, pushRecent, progressOf, barRatio, pickRandomEpisode, nextUnwatched, allEpisodes,
-  defaultSort, nextSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, episodeRows,
+  defaultSort, nextSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, episodeRows, nextScope, pressedTab, voicePath, voiceError,
 } from './lib.js';
 
 const $ = (s) => document.querySelector(s);
@@ -100,10 +100,15 @@ function buildGrid() {
   }
 }
 
+/** Footer: Home has neither tab pressed; a detail page presses the tab of its own kind. */
+function updateTabs() {
+  const on = pressedTab(document.body.dataset.view, S.scope);
+  for (const b of document.querySelectorAll('#tabs button')) b.setAttribute('aria-pressed', String(b.dataset.tab === on));
+}
+
 function applyScope() {
   document.body.dataset.scope = S.scope;
-  for (const b of document.querySelectorAll('#tabs button')) b.setAttribute('aria-pressed', String(b.dataset.tab === S.scope));
-  $('#brand').setAttribute('aria-pressed', String(S.scope === 'all'));
+  updateTabs();
   let shown = 0;
   for (const it of S.items) {
     const kind = kindOf(it);
@@ -130,7 +135,7 @@ function applySort() {
 }
 
 function setScope(scope) {
-  S.scope = scope; store.set(KEYS.prefs, { ...store.get(KEYS.prefs, {}), scope });
+  S.scope = scope;            // not stored: the box always starts on Home
   applyScope(); scrollTo(0, 0);
 }
 
@@ -292,22 +297,95 @@ function buildTile(rec, { ep, season }) {
 }
 
 // ----------------------------------------------------------------- search --
+// One fixed element (#finder). Closed it is the round corner button; open, CSS grows it leftward to the full width
+// (the magnifier is its first child, so it rides the left edge). The mic takes one of two paths, chosen on load:
+//   live     SpeechRecognition exists and the page is a secure context: recognise here, write words into the box.
+//   keyboard otherwise (plain http on the LAN): keep the keyboard open and point at its own dictation key, because a
+//            page cannot press that key.
+let closeSearch = () => {};
 function initSearch() {
-  const btn = $('#searchBtn'), box = $('#finder'), q = $('#q'), out = $('#found');
-  const toggle = (open) => {
-    box.hidden = !open; btn.setAttribute('aria-expanded', String(open));
-    if (open) { q.value = ''; out.replaceChildren(); q.focus(); }
+  const bar = $('#finder'), btn = $('#searchBtn'), q = $('#q'), out = $('#found'), res = $('#sresults');
+  const hint = $('#shint'), hintText = $('#shintText'), mic = $('#smic'), x = $('#sx');
+  const inner = [q, x, mic];
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let voice = voicePath({ SpeechRecognition: window.SpeechRecognition, webkitSpeechRecognition: window.webkitSpeechRecognition, isSecureContext: window.isSecureContext });
+  const setVoice = (v) => { voice = v; document.body.dataset.voice = v; mic.setAttribute('aria-label', v === 'live' ? 'Talk to search' : 'Search with the keyboard microphone'); };
+  setVoice(voice);
+  let rec = null, note = null;                      // note: {kind, text} shown in the hint box
+  const isOpen = () => bar.dataset.open === 'true';
+
+  const paint = () => {                             // hint box: a note, else the keyboard pointer while the box is empty
+    const show = isOpen() && !q.value && (note || voice === 'keyboard');
+    hint.hidden = !show;
+    if (show) {
+      const n = note || { kind: 'keyboard', text: 'Tap the little microphone on the keyboard' };
+      hint.dataset.kind = n.kind; hintText.textContent = n.text;
+      hint.querySelector('.arrow').textContent = n.kind === 'listening' ? '●' : n.kind === 'message' ? '!' : '⬇';
+    }
+    res.hidden = !isOpen() || (hint.hidden && !out.children.length);
   };
-  btn.addEventListener('click', () => toggle(box.hidden));
-  box.addEventListener('submit', (e) => { e.preventDefault(); q.blur(); });
-  box.addEventListener('click', (e) => { if (e.target.closest('a')) toggle(false); });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) toggle(false); });
-  q.addEventListener('input', () => {
+  const results = () => {
     const t = fold(q.value.trim());
     const hits = !t ? [] : S.items.filter((r) => fold(r.title).includes(t)).slice(0, 12);
     out.replaceChildren(...hits.map((r) => h('li', {}, h('a', { href: `#/${kindOf(r)}/${r.id}` },
       r.title, kindOf(r) === 'show' ? h('small', {}, 'TV') : null))));
+    paint();
+  };
+  const listening = (on) => { mic.dataset.listening = String(on); if (!on) rec = null; };
+
+  const stopVoice = () => { if (rec) { try { rec.stop(); } catch { /* already stopped */ } } };
+  const startVoice = () => {
+    note = null;
+    try {
+      rec = new Rec();
+      rec.continuous = false; rec.interimResults = true; rec.lang = navigator.language || 'en-US';
+      rec.onresult = (e) => { q.value = [...e.results].map((r) => r[0].transcript).join(' '); results(); };
+      rec.onerror = (e) => {
+        const v = voiceError(e.error);
+        if (v.text) note = { kind: 'message', text: v.text };
+        if (v.fallback) setVoice('keyboard');
+        listening(false); paint();
+      };
+      rec.onend = () => { listening(false); if (note && note.kind === 'listening') note = null; paint(); };
+      rec.start();
+      note = { kind: 'listening', text: 'I am listening...' };
+      listening(true); paint();
+    } catch {
+      rec = null; setVoice('keyboard'); listening(false); paint();
+    }
+  };
+
+  const open = () => {
+    if (isOpen()) return;
+    q.value = ''; out.replaceChildren(); note = null;
+    for (const el of inner) el.inert = false;       // before focus(): an inert box cannot take focus, and iOS wants it inside the tap
+    bar.dataset.open = 'true'; document.body.dataset.search = 'open';
+    btn.setAttribute('aria-expanded', 'true');
+    q.focus({ preventScroll: true });
+    paint();
+  };
+  closeSearch = () => {
+    if (!isOpen()) return;
+    stopVoice(); listening(false); note = null;
+    bar.dataset.open = 'false'; delete document.body.dataset.search;
+    btn.setAttribute('aria-expanded', 'false');
+    q.blur(); q.value = ''; out.replaceChildren();
+    for (const el of inner) el.inert = true;
+    paint();
+  };
+
+  btn.addEventListener('click', () => { if (!isOpen()) open(); else q.focus({ preventScroll: true }); });
+  x.addEventListener('click', () => closeSearch());
+  $('#sscrim').addEventListener('click', () => closeSearch());
+  for (const b of [x, mic]) b.addEventListener('pointerdown', (e) => e.preventDefault());   // keep the keyboard up
+  mic.addEventListener('click', () => {
+    if (voice === 'live') { if (rec) stopVoice(); else startVoice(); }
+    else { note = null; q.focus({ preventScroll: true }); paint(); hint.style.animation = 'none'; void hint.offsetWidth; hint.style.animation = ''; }
   });
+  bar.addEventListener('submit', (e) => { e.preventDefault(); q.blur(); });
+  res.addEventListener('click', (e) => { if (e.target.closest('a')) closeSearch(); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSearch(); });
+  q.addEventListener('input', () => { if (q.value) note = null; results(); });
 }
 
 // ----------------------------------------------------------------- router --
@@ -327,7 +405,7 @@ function route() {
   if (prev === 'home' && view !== 'home') S.homeY = scrollY;
   document.body.dataset.view = view;
   for (const [k, el] of Object.entries({ home: $('#home'), movie: $('#movie'), show: $('#show') })) el.hidden = k !== view;
-  if (!$('#finder').hidden) { $('#finder').hidden = true; $('#searchBtn').setAttribute('aria-expanded', 'false'); }
+  closeSearch(); updateTabs();
   if (view === 'home') { setColor(); renderRows(); scrollTo(0, prev === 'home' ? 0 : S.homeY); return; }
   scrollTo(0, 0); setColor(rec.color);
   if (view === 'movie') openMovie(rec);
@@ -340,10 +418,12 @@ function route() {
 
 // ------------------------------------------------------------------- boot --
 async function boot() {
-  $('#brand').addEventListener('click', () => { if (document.body.dataset.view !== 'home') location.hash = '#/'; setScope('all'); });
   $('#tabs').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    setScope(S.scope === b.dataset.tab ? 'all' : b.dataset.tab);
+    const onDetail = document.body.dataset.view !== 'home';
+    S.homeY = 0;
+    setScope(nextScope(S.scope, b.dataset.tab, onDetail));
+    if (onDetail) location.hash = '#/';
   });
   $('#clearRecent').addEventListener('click', () => { store.set(KEYS.recent, []); renderRows(); });
   $('#retry').addEventListener('click', () => location.reload());
@@ -351,8 +431,8 @@ async function boot() {
   addEventListener('popstate', route);
   addEventListener('pageshow', () => { if (S.lib) renderRows(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && S.lib) { renderRows(); updateBars(); } });
-  const bar = $('.top');                      // keep the page padding equal to the real nav bar height
-  new ResizeObserver(() => { if (bar.offsetHeight) document.documentElement.style.setProperty('--top', bar.offsetHeight + 'px'); }).observe(bar);
+  const dock = $('#dock');                    // keep the bottom padding equal to the real footer height, so nothing hides behind it
+  new ResizeObserver(() => { if (dock.offsetHeight) document.documentElement.style.setProperty('--dock', dock.offsetHeight + 'px'); }).observe(dock);
   let lib;
   try {
     const r = await fetch('/data/library.json', { cache: 'no-cache' });
@@ -367,8 +447,7 @@ async function boot() {
   S.items = [...S.movies, ...S.shows].sort(by);
   for (const m of S.movies) S.byKey.set('movie:' + m.id, m);
   for (const s of S.shows) S.byKey.set('show:' + s.id, s);
-  const sc = store.get(KEYS.prefs, {}).scope;
-  S.scope = sc === 'movies' || sc === 'shows' ? sc : 'all';
+  S.scope = 'all';                            // launch on Home: neither tab selected
   $('#loading').hidden = true;
   buildGrid();
   applyScope();

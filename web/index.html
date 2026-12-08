@@ -17,24 +17,30 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body data-view="home" data-scope="all">
-<header class="top">
-  <button class="brand" id="brand" aria-label="KidsMedia: show everything" aria-pressed="true">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#8a5cff"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#g)" stroke="none"/><path d="M12 9l12 7-12 7z" fill="#fff" stroke="none"/></svg>
-    <span>KidsMedia</span>
-  </button>
+<nav class="dock" id="dock" aria-label="TV or movies">
   <div class="toggle" id="tabs" role="group" aria-label="TV or movies">
     <button data-tab="shows" aria-pressed="false"><span class="e" aria-hidden="true">📺</span> TV</button>
     <button data-tab="movies" aria-pressed="false"><span class="e" aria-hidden="true">🍿</span> Movies</button>
   </div>
-  <button class="round" id="searchBtn" aria-label="Find a title" aria-expanded="false">
+</nav>
+
+<div class="sscrim" id="sscrim" aria-hidden="true"></div>
+<form class="sbar" id="finder" role="search" data-open="false">
+  <button type="button" class="s-go" id="searchBtn" aria-label="Find a title" aria-expanded="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5"/></svg>
   </button>
-</header>
-
-<form class="finder" id="finder" hidden role="search">
-  <input id="q" type="search" placeholder="Type a name" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Find a title">
-  <ul class="found" id="found"></ul>
+  <input id="q" type="search" placeholder="Find a show" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Find a title" inert>
+  <button type="button" class="s-x" id="sx" aria-label="Close search" inert>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+  </button>
+  <button type="button" class="s-mic" id="smic" aria-label="Talk to search" inert>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>
+  </button>
 </form>
+<div class="sresults" id="sresults" hidden>
+  <p class="shint" id="shint" role="status" hidden><span class="arrow" aria-hidden="true">&#x2B07;</span><span id="shintText"></span></p>
+  <ul class="found" id="found"></ul>
+</div>
 
 <main id="home">
   <section id="recent" hidden aria-labelledby="hRecent">

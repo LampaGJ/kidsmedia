@@ -198,3 +198,41 @@ test('score labels', () => {
   assert.equal(scoreText(8.4), '★ 8.4'); assert.equal(scoreText(9), '★ 9.0'); assert.equal(scoreText(undefined), ''); assert.equal(scoreText(11), '');
   assert.equal(rtText(92), '🍅 92%'); assert.equal(rtText(null), ''); assert.equal(rtText(0), '🍅 0%');
 });
+
+// ------------------------------------------------------------ footer tabs + voice --
+import { nextScope, pressedTab, voicePath, voiceError } from '../web/lib.js';
+
+test('footer: Home is the state with neither tab; tapping the selected tab again returns Home', () => {
+  assert.equal(nextScope('all', 'shows'), 'shows');
+  assert.equal(nextScope('shows', 'shows'), 'all');
+  assert.equal(nextScope('shows', 'movies'), 'movies');
+  assert.equal(nextScope('movies', 'movies'), 'all');
+  assert.equal(nextScope('all', 'junk'), 'all');
+});
+
+test('footer on a detail page: a tab tap always opens that tab grid', () => {
+  assert.equal(nextScope('shows', 'shows', true), 'shows');
+  assert.equal(nextScope('all', 'movies', true), 'movies');
+  assert.equal(pressedTab('home', 'all'), null);
+  assert.equal(pressedTab('home', 'movies'), 'movies');
+  assert.equal(pressedTab('show', 'all'), 'shows');
+  assert.equal(pressedTab('movie', 'shows'), 'movies');
+});
+
+test('voice path: live only with the API and a secure context', () => {
+  assert.equal(voicePath({ webkitSpeechRecognition: function () {}, isSecureContext: true }), 'live');
+  assert.equal(voicePath({ SpeechRecognition: function () {}, isSecureContext: true }), 'live');
+  assert.equal(voicePath({ webkitSpeechRecognition: function () {}, isSecureContext: false }), 'keyboard');
+  assert.equal(voicePath({ isSecureContext: true }), 'keyboard');
+  assert.equal(voicePath({}), 'keyboard');
+  assert.equal(voicePath(undefined), 'keyboard');
+});
+
+test('voice errors: permission errors fall back to the keyboard, others only talk', () => {
+  assert.equal(voiceError('not-allowed').fallback, true);
+  assert.equal(voiceError('service-not-allowed').fallback, true);
+  assert.equal(voiceError('no-speech').fallback, false);
+  assert.ok(voiceError('no-speech').text.length > 0);
+  assert.equal(voiceError('aborted').text, '');
+  assert.ok(voiceError('network').text.length > 0);
+});

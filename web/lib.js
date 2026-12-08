@@ -233,3 +233,35 @@ export const showEpisodes = (show, active, sort) => sortRows(filterSeasons(episo
 export const scoreText = (s) => (typeof s === 'number' && s >= 0 && s <= 10 ? '★ ' + s.toFixed(1) : '');
 /** '🍅 92%', or '' when unknown. */
 export const rtText = (p) => (typeof p === 'number' && p >= 0 && p <= 100 ? '🍅 ' + Math.round(p) + '%' : '');
+
+// ------------------------------------------------------------ footer tabs + voice --
+/**
+ * Footer tab state. scope is 'all' (Home: neither tab selected), 'shows' or 'movies'.
+ * On Home, tapping the selected tab again deselects it (back to Home). On a detail page the tap always leaves the
+ * page for that tab's grid, even when that tab was the selected one before.
+ */
+export function nextScope(scope, tab, onDetail = false) {
+  if (tab !== 'shows' && tab !== 'movies') return 'all';
+  return !onDetail && scope === tab ? 'all' : tab;
+}
+/** Which footer tab shows as pressed: Home pressed none; a detail page presses the tab of its own kind. */
+export function pressedTab(view, scope) {
+  return view === 'movie' ? 'movies' : view === 'show' ? 'shows' : scope === 'shows' || scope === 'movies' ? scope : null;
+}
+
+/**
+ * Which voice path the search bar takes. 'live': the page can run speech recognition itself (needs the API and a
+ * secure context: https or localhost). 'keyboard': it cannot, so the page keeps the keyboard open and points at the
+ * keyboard's own dictation key (a page cannot press that key).
+ */
+export function voicePath(env) {
+  const api = env && (env.SpeechRecognition || env.webkitSpeechRecognition);
+  return api && env.isSecureContext === true ? 'live' : 'keyboard';
+}
+/** Kid-friendly message for a speech-recognition error code; fallback true when the page should drop to the keyboard path. */
+export function voiceError(code) {
+  if (code === 'not-allowed' || code === 'service-not-allowed') return { text: 'The microphone is off. Tap the little microphone on the keyboard.', fallback: true };
+  if (code === 'no-speech') return { text: 'I did not hear anything. Tap the microphone and try again.', fallback: false };
+  if (code === 'aborted') return { text: '', fallback: false };
+  return { text: 'Hmm, that did not work. Try the microphone again.', fallback: false };
+}

@@ -13,13 +13,15 @@
   --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
   --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px);
   --padx: calc(max(var(--sal), var(--sar)) + 16px);        /* symmetric, so the nav pill stays centred on the screen */
-  --top: 176px;                                            /* nav bar height; app.js replaces it with the measured value */
+  --sb: clamp(72px, 9vw, 88px);                            /* the search button, and the height of the open search bar */
+  --sdur: 450ms;                                           /* search expand time (the test harness slows it down) */
+  --dock: 120px;                                           /* footer height; app.js replaces it with the measured value */
+  --top: calc(var(--sat) + var(--sb) + 20px);              /* clear zone under the corner search button */
   --fs-h1: clamp(40px, 8.4vw, 80px);
   --fs-big: clamp(26px, 5.2vw, 44px);
   --fs-body: clamp(22px, 3.4vw, 30px);
   --fs-small: clamp(20px, 2.6vw, 26px);
 }
-@media (orientation: landscape) and (min-width: 640px) { :root { --top: 104px; } }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
@@ -46,62 +48,85 @@ h1, h2, p, ul { margin: 0; }
 svg { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 svg.fill { fill: currentColor; stroke: none; }
 
-/* ------------------------------------------------------------------ top bar
-   Three columns, minmax(0,1fr) auto minmax(0,1fr): whatever sits in the side columns, the middle one is centred
-   on the screen. Portrait: brand left and search right on row 1, the pill on its own full-width row 2.
-   Landscape: one row, the pill about half the bar. */
-.top {
-  position: fixed; z-index: 20; top: 0; left: 0; right: 0;
-  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  grid-template-areas: "brand . search" "tabs tabs tabs"; align-items: center; gap: 10px 12px;
-  padding: calc(var(--sat) + 10px) var(--padx) 12px;
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
-  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+/* ------------------------------------------------------------------ footer + search
+   Footer: the TV / Movies pill is fixed to the bottom, centred, above the home indicator. Home is the state with
+   neither tab selected. Search: one bright round button fixed in the upper-right corner. Opening it grows the SAME
+   fixed element leftward (width only, right edge anchored) so the magnifier, which is its first child, rides the
+   left edge. Nothing below it is touched: a fixed element is out of flow. */
+.dock {
+  position: fixed; z-index: 18; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; pointer-events: none;
+  padding: 0 var(--padx) calc(var(--sab) + 12px);
 }
-body:not([data-view="home"]) .top, body:not([data-view="home"]) .finder { display: none; }
-.brand {
-  grid-area: brand; justify-self: start; min-width: 0; height: clamp(64px, 8vw, 84px); padding: 0 22px 0 12px; border-radius: 999px;
-  display: flex; align-items: center; gap: 12px; font-size: clamp(26px, 4.6vw, 38px); font-weight: 900;
-  background: rgba(255,255,255,.12); transition: transform .12s; max-width: 100%; overflow: hidden;
-}
-.brand[aria-pressed="true"] { background: rgba(255,255,255,.2); }
-.brand svg { width: clamp(40px, 5.4vw, 52px); height: clamp(40px, 5.4vw, 52px); flex: none; }
-.brand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.brand:active, .toggle button:active, .round:active { transform: scale(.94); }
 .toggle {
-  grid-area: tabs; justify-self: center; width: 100%; display: flex; padding: 6px; gap: 6px;
-  border-radius: 999px; background: rgba(255,255,255,.12);
+  pointer-events: auto; width: min(100%, 680px); display: flex; padding: 6px; gap: 6px; border-radius: 999px;
+  background: rgba(27,17,64,.9); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  box-shadow: 0 8px 28px rgba(0,0,0,.5), 0 0 0 2px rgba(255,255,255,.16);
 }
 .toggle button {
   flex: 1; min-height: clamp(68px, 9.5vw, 96px); border-radius: 999px; font-size: var(--fs-big); font-weight: 900; color: var(--muted);
   display: flex; align-items: center; justify-content: center; gap: .3em; transition: transform .15s;
 }
+.toggle button:active, .round:active { transform: scale(.94); }
 .toggle button[aria-pressed="true"] { background: var(--sun); color: #2b1a00; }
 .toggle .e { font-size: 1.1em; }
-.round {
-  grid-area: search; justify-self: end; flex: none; width: clamp(64px, 8vw, 84px); height: clamp(64px, 8vw, 84px); border-radius: 50%;
-  display: grid; place-items: center; background: rgba(255,255,255,.16); transition: transform .15s;
-}
+@media (max-height: 520px) { .toggle button { min-height: 64px; } }
+.round { flex: none; width: clamp(64px, 8vw, 84px); height: clamp(64px, 8vw, 84px); border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.16); transition: transform .15s; }
 .round svg { width: 44%; height: 44%; }
-@media (orientation: landscape) and (min-width: 640px) {
-  .top { grid-template-areas: "brand tabs search"; }
-  .toggle { width: 46vw; }                                 /* about half the bar; the side columns keep room for brand and search */
-  .brand { font-size: clamp(20px, 2.5vw, 36px); padding: 0 14px 0 8px; gap: 8px; }
-  .brand svg { width: clamp(34px, 4vw, 52px); height: clamp(34px, 4vw, 52px); }
-}
 
-/* search */
-.finder { position: fixed; z-index: 19; left: 0; right: 0; top: 0; padding: calc(var(--sat) + var(--top)) var(--padx) 16px; max-height: 100dvh; overflow: auto; background: color-mix(in srgb, var(--bg) 95%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
-.finder input { width: 100%; height: 76px; padding: 0 28px; border: 0; border-radius: 38px; background: rgba(255,255,255,.16); color: var(--text); font-size: var(--fs-big); outline: none; -webkit-appearance: none; appearance: none; }
-.finder input:focus-visible { outline: 5px solid var(--ring); }
-.finder input::placeholder { color: var(--muted); }
-.found { list-style: none; padding: 0; margin-top: 12px; display: grid; gap: 10px; }
-.found a { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 8px 20px; border-radius: 26px; background: rgba(255,255,255,.12); font-size: var(--fs-big); }
+.sscrim { position: fixed; inset: 0; z-index: 25; background: rgba(12,6,34,.6); opacity: 0; pointer-events: none; transition: opacity .25s; }
+body[data-search="open"] .sscrim { opacity: 1; pointer-events: auto; }
+.sbar {
+  position: fixed; z-index: 30; top: calc(var(--sat) + 12px); right: var(--padx); height: var(--sb); width: var(--sb);
+  display: flex; align-items: center; border-radius: 999px; background: var(--sun); color: #2b1a00; margin: 0;
+  overflow: hidden; overflow: clip;
+  box-shadow: 0 8px 22px rgba(0,0,0,.5), 0 0 0 3px rgba(255,255,255,.92);
+  transition: width var(--sdur, 450ms) cubic-bezier(.34, 1.2, .64, 1), background-color .25s;   /* slight overshoot, springs back */
+}
+.sbar[data-open="true"] { width: calc(100vw - 2 * var(--padx)); background: #fff7dc; }
+.sbar:focus-within { box-shadow: 0 8px 22px rgba(0,0,0,.5), 0 0 0 5px var(--violet); }
+.s-go { flex: none; width: var(--sb); height: var(--sb); display: grid; place-items: center; border-radius: 50%; color: #2b1a00; transition: transform .12s; }
+.s-go svg { width: 46%; height: 46%; stroke-width: 3.2; }
+.sbar:not([data-open="true"]) .s-go:active { transform: scale(.92); }
+.sbar input {
+  flex: 1; min-width: 0; height: 100%; padding: 0 6px 0 0; border: 0; background: transparent; color: #2b1a00; outline: none;
+  -webkit-appearance: none; appearance: none; font-size: clamp(32px, 6vw, 46px); font-weight: 900; letter-spacing: .01em;
+}
+.sbar input::placeholder { color: rgba(43,26,0,.5); opacity: 1; }
+.sbar input::-webkit-search-cancel-button, .sbar input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
+.s-x, .s-mic { flex: none; width: 64px; height: 64px; margin-right: 4px; border-radius: 50%; display: grid; place-items: center; position: relative; transition: transform .12s; }
+.s-x svg, .s-mic svg { width: 48%; height: 48%; stroke-width: 3.2; }
+.s-x { background: rgba(43,26,0,.12); }
+.s-mic { margin-right: calc((var(--sb) - 64px) / 2); background: var(--coral); color: #fff; }
+.s-x:active, .s-mic:active { transform: scale(.92); }
+body[data-voice="keyboard"] .s-mic { background: transparent; color: #2b1a00; box-shadow: inset 0 0 0 4px #2b1a00; }   /* no live dictation here: points at the keyboard's own mic */
+.s-mic::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 5px var(--coral); opacity: 0; pointer-events: none; }
+.s-mic[data-listening="true"]::after { animation: mic-pulse 1s ease-out infinite; }
+.s-mic[data-listening="true"] { background: #e8334a; }
+@keyframes mic-pulse { from { transform: scale(1); opacity: .9; } to { transform: scale(1.7); opacity: 0; } }
+/* the three inner controls fade in once the bar is wide; inert keeps them out of tab order and taps while collapsed */
+.sbar > input, .sbar > .s-x, .sbar > .s-mic { opacity: 0; transition: opacity .2s; }
+.sbar[data-open="true"] > input, .sbar[data-open="true"] > .s-x, .sbar[data-open="true"] > .s-mic { opacity: 1; transition: opacity .25s .2s; }
+
+.sresults { position: fixed; z-index: 29; left: var(--padx); right: var(--padx); top: calc(var(--sat) + 12px + var(--sb) + 14px); max-height: calc(100dvh - var(--sat) - var(--sb) - 40px); overflow: auto; overscroll-behavior: contain; }
+.shint { display: flex; align-items: center; gap: 14px; padding: 16px 22px; border-radius: 30px; background: var(--coral); color: #fff; font-size: var(--fs-big); line-height: 1.15; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+.shint .arrow { flex: none; font-size: 1.4em; animation: bounce .9s ease-in-out infinite; }
+.shint[data-kind="listening"] .arrow { animation: mic-pulse 1s ease-out infinite; }
+@keyframes bounce { 50% { transform: translateY(.35em); } }
+.found { list-style: none; padding: 0; display: grid; gap: 10px; }
+.shint:not([hidden]) + .found { margin-top: 12px; }
+.found a { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 8px 22px; border-radius: 26px; background: #2c1a6b; box-shadow: 0 0 0 2px rgba(255,255,255,.18); font-size: var(--fs-big); }
 .found a:active { transform: scale(.98); }
 .found small { color: var(--muted); font-size: var(--fs-small); }
+@media (prefers-reduced-motion: reduce) {
+  .sbar { transition: none; }
+  .sbar[data-open="true"] { animation: sfade .2s ease-out; }
+  .sbar > input, .sbar > .s-x, .sbar > .s-mic, .sscrim { transition: none; }
+  .shint .arrow { animation: none; }
+}
+@keyframes sfade { from { opacity: 0; } }
 
 /* ------------------------------------------------------------------ home */
-#home { max-width: 1400px; margin: 0 auto; padding: calc(var(--sat) + var(--top) + 8px) var(--padx) calc(var(--sab) + 48px); }
+#home { max-width: 1400px; margin: 0 auto; padding: var(--top) var(--padx) calc(var(--dock) + 32px); }
 .state { text-align: center; color: var(--muted); padding: 64px 24px; font-size: var(--fs-big); }
 .big { display: flex; align-items: center; justify-content: center; min-height: 80px; padding: 0 36px; margin: 24px auto 0; border-radius: 28px; background: var(--sun); color: #2b1a00; font-size: var(--fs-big); }
 .sechead { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 8px; }
@@ -154,13 +179,13 @@ body:not([data-view="home"]) .top, body:not([data-view="home"]) .finder { displa
 .note { margin-top: 14px; color: var(--sun); font-size: var(--fs-small); line-height: 1.25; }
 .round.back, .round.heart { position: fixed; z-index: 15; top: calc(var(--sat) + 12px); background: rgba(27,17,64,.72); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .round.back { left: var(--padx); }
-.round.heart { right: var(--padx); }
+.round.heart { right: calc(var(--padx) + var(--sb) + 14px); }   /* sits left of the corner search button */
 .round.heart svg { width: 54%; height: 54%; }
 .round.heart[aria-pressed="true"] { color: var(--coral); }
 .round.heart[aria-pressed="true"] svg { fill: currentColor; }
 
 /* ------------------------------------------------------------------ detail pages */
-.page { min-height: 100dvh; padding: calc(var(--sat) + clamp(92px, 12vw, 112px)) var(--padx) calc(var(--sab) + 40px); max-width: 1100px; margin: 0 auto; }
+.page { min-height: 100dvh; padding: calc(var(--sat) + clamp(92px, 12vw, 112px)) var(--padx) calc(var(--dock) + 32px); max-width: 1100px; margin: 0 auto; }
 #movie.page { max-width: 780px; }
 .hero {
   position: relative; margin: 0 auto 20px; aspect-ratio: 2 / 3; overflow: hidden; border-radius: clamp(20px, 4vw, 32px);
