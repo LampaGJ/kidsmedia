@@ -5,6 +5,7 @@ import {
   h, infuseUrl, mediaPath, fold, sortKey, runtime, isHeavy, epCode, metaLine,
   makeStore, KEYS, favKey, toggleFavorite, pushRecent, progressOf, barRatio, pickRandomEpisode, nextUnwatched, allEpisodes,
   defaultSort, nextSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, episodeRows, nextScope, pressedTab, searchHits, hitMeta,
+  GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl,
 } from './lib.js';
 
 const $ = (s) => document.querySelector(s);
@@ -16,6 +17,8 @@ const ICONS = {
   back: ['', 'M15 5l-7 7 7 7'],
   close: ['', 'M6 6l12 12M18 6L6 18'],
   screen: ['', 'M3 5h18v11H3zM8 20h8M12 16v4'],
+  arrow: ['', 'M12 19V5M5 12l7-7 7 7'],
+  caret: ['', 'M6 9l6 6 6-6'],
   heart: ['', 'M12 20.5s-8-4.9-8-11a4.5 4.5 0 018-2.8 4.5 4.5 0 018 2.8c0 6.1-8 11-8 11z'],
 };
 const icon = (name) => {
@@ -26,22 +29,50 @@ const icon = (name) => {
 };
 
 const S = { lib: null, v: '', movies: [], shows: [], items: [], byKey: new Map(), cards: new Map(), scope: 'all', cur: null, i: null, homeY: 0 };
-const art = (p) => `/data/${p}?v=${S.v}`;
+const art = (p) => artUrl(p, S.v);        // library.json urls carry ?v=<file hash>; old ones get the library version
 const setColor = (c) => document.body.style.setProperty('--c', c || DEFAULT_C);
 const played = () => store.get(KEYS.played, {});
 const favorites = () => store.get(KEYS.favorites, []);
 const recent = () => store.get(KEYS.recent, []);
-const sortOf = (view, dflt) => (store.get(KEYS.sort, {})[view]) || dflt;
+const sortOf = (view, allowed, dflt) => readSort(store.get(KEYS.sort, {}), view, allowed.map((x) => x[0]), dflt);
 const saveSort = (view, sort) => store.set(KEYS.sort, { ...store.get(KEYS.sort, {}), [view]: sort });
 
-/** A row of big sort pills. defs: [[key, label, aria]]. The active pill shows an arrow for the direction. */
-function sortPills(host, defs, cur, onPick) {
-  host.replaceChildren(...defs.map(([key, label, aria]) => {
-    const on = cur.key === key;
-    return h('button', { class: 'pill sort', 'aria-pressed': String(on), 'aria-label': aria || label, onclick: () => onPick(key) },
-      label, on ? h('span', { class: 'dir', 'aria-hidden': 'true' }, cur.dir === 'asc' ? '▲' : '▼') : null);
-  }));
+/**
+ * Segmented sort control: [ label v | arrow ] in one rounded pill. The label opens a springy menu of the keys; the
+ * arrow flips ascending (arrow up) and descending (arrow down). It only holds the view state; onChange(sort) is told.
+ * defs: [[key, label]]. Returns the element; el.paint(sort) re-draws it.
+ */
+const openMenus = new Set();
+function closeMenus(except) { for (const c of openMenus) if (c !== except) c.setOpen(false); }
+function sortControl(defs, cur, onChange, cls = '') {
+  const el = h('div', { class: 'sortseg ' + cls, 'data-open': 'false' });
+  const label = h('button', { type: 'button', class: 'seg-label', 'aria-haspopup': 'menu', 'aria-expanded': 'false' });
+  const arrow = h('button', { type: 'button', class: 'seg-arrow' }, icon('arrow'));
+  const menu = h('div', { class: 'smenu', role: 'menu', 'aria-label': 'Sort by' },
+    ...defs.map(([key, text]) => h('button', { type: 'button', role: 'menuitemradio', class: 'smitem', 'data-key': key,
+      onclick: () => { onChange(chooseSort(cur, key)); setOpen(false); } }, text)));
+  const setOpen = (o) => {
+    el.dataset.open = String(o); label.setAttribute('aria-expanded', String(o));
+    if (o) { closeMenus(ctl); openMenus.add(ctl); } else openMenus.delete(ctl);
+  };
+  const ctl = { el, setOpen };
+  label.addEventListener('click', () => setOpen(el.dataset.open !== 'true'));
+  arrow.addEventListener('click', () => onChange(flipSort(cur)));
+  el.paint = (sort) => {
+    cur = sort;
+    const text = defs.find((d) => d[0] === sort.key)[1];
+    label.replaceChildren(h('span', { class: 'seg-text' }, text.replace('/', '/\u200b')), icon('caret'));
+    label.setAttribute('aria-label', 'Sort by ' + text + '. Tap to choose');
+    arrow.dataset.dir = sort.dir;
+    arrow.setAttribute('aria-label', sort.dir === 'asc' ? 'Going up. Tap to go down' : 'Going down. Tap to go up');
+    for (const b of menu.children) b.setAttribute('aria-checked', String(b.dataset.key === sort.key));
+  };
+  el.append(label, h('span', { class: 'seg-bar', 'aria-hidden': 'true' }), arrow, menu);
+  el.paint(cur);
+  return el;
 }
+document.addEventListener('pointerdown', (e) => { for (const c of [...openMenus]) if (!c.el.contains(e.target)) c.setOpen(false); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenus(); });
 const chips = (rec) => [scoreText(rec.score) && h('span', { class: 'chip' }, scoreText(rec.score)),
   rtText(rec.rt) && h('span', { class: 'chip rt' }, rtText(rec.rt))].filter(Boolean);
 
@@ -72,7 +103,7 @@ function poster(rec, { bar = false, hi = false } = {}) {
   return wrap;
 }
 
-function hero(rec, bar) {
+function hero(rec) {
   const box = h('div', { class: 'hero' });
   if (rec.poster) {
     box.append(h('img', { src: art(rec.poster), alt: '', draggable: 'false' }));
@@ -82,7 +113,6 @@ function hero(rec, bar) {
       box.append(hi);
     }
   } else box.append(h('div', { class: 'tile' }, rec.title));
-  if (bar) box.append(h('span', { class: 'pbar', 'data-show': rec.id }));
   return box;
 }
 
@@ -93,7 +123,7 @@ function buildGrid() {
   const grid = $('#grid');
   for (const it of S.items) {
     const kind = kindOf(it);
-    const a = h('a', { class: 'card', href: `#/${kind}/${it.id}`, draggable: 'false' }, poster(it, { bar: kind === 'show' }),
+    const a = h('a', { class: 'card', href: `#/${kind}/${it.id}`, draggable: 'false' }, poster(it),
       h('span', { class: 't' }, it.title), h('span', { class: 'sub', hidden: true }));
     S.cards.set(kind + ':' + it.id, a);
     grid.append(a);
@@ -120,11 +150,15 @@ function applyScope() {
   renderRows();
 }
 
-/** Sort the home grid in place (Title, Year or Score), remembered per view. */
+/** Sort the main grid (Title, Year or Score), remembered per view. The corner control is built once and re-painted. */
+let gridSort = null;
 function applySort() {
-  const view = S.scope, sort = sortOf(view, defaultSort('title'));
-  sortPills($('#homeSort'), [['title', 'A-Z', 'Sort by title'], ['year', 'Year'], ['score', 'Score']], sort,
-    (key) => { saveSort(view, nextSort(sort, key)); applySort(); });
+  const view = S.scope, sort = sortOf(view, GRID_SORTS, defaultSort('title'));
+  if (!gridSort) {
+    gridSort = sortControl(GRID_SORTS, sort, (next) => { saveSort(S.scope, next); applySort(); }, 'corner');
+    $('#sortHost').append(gridSort);
+  }
+  gridSort.paint(sort);
   const sorted = sortRows(S.items, sort, titleGet);
   $('#grid').replaceChildren(...sorted.map((it) => {
     const a = S.cards.get(kindOf(it) + ':' + it.id), sub = a.querySelector('.sub');
@@ -139,10 +173,9 @@ function setScope(scope) {
   applyScope(); scrollTo(0, 0);
 }
 
-/** A small tile for the Continue and Favorites rows. */
-function smallCard(rec, href, sub, extra) {
-  const kind = kindOf(rec);
-  return h('a', { class: 'card small', href, draggable: 'false', ...extra }, poster(rec, { bar: kind === 'show' }),
+/** A small tile for the Continue and Favorites rows. Only the Continue row passes bar = true. */
+function smallCard(rec, href, sub, extra, bar = false) {
+  return h('a', { class: 'card small', href, draggable: 'false', ...extra }, poster(rec, { bar: bar && kindOf(rec) === 'show' }),
     h('span', { class: 't' }, rec.title), sub ? h('span', { class: 'sub' }, sub) : null);
 }
 
@@ -153,7 +186,7 @@ function renderRows() {
   $('#recentRow').replaceChildren(...rec.map((r) => {
     const it = S.byKey.get(r.kind + ':' + r.id);
     const sub = r.kind === 'show' ? (({ done, total }) => `${done} of ${total}`)(progressOf(it, p)) : '';
-    return smallCard(it, r.kind === 'show' ? `#/show/${it.id}/next` : `#/movie/${it.id}`, sub);
+    return smallCard(it, r.kind === 'show' ? `#/show/${it.id}/next` : `#/movie/${it.id}`, sub, undefined, true);   // the progress bar lives only here
   }));
   $('#recent').hidden = !all || !rec.length;
 
@@ -242,28 +275,27 @@ function openShow(rec, firstSeason, scrollToNext) {
   const n = rec.seasons.length;
   const eps = allEpisodes(rec).length;
   let active = firstSeason != null ? new Set([firstSeason]) : new Set();
-  let sort = sortOf('show', defaultSort('order'));
+  let sort = sortOf('show', SHOW_SORTS, defaultSort('order'));
   const tiles = new Map();                                   // episode path -> <li>
   for (const r of episodeRows(rec)) tiles.set(r.ep.path, buildTile(rec, r));
 
   const pills = h('div', { class: 'pills', role: 'group', 'aria-label': 'Seasons: tap to show only these' });
   const all = h('button', { class: 'pill clear', onclick: () => { active = new Set(); redraw(); } }, 'Show all');
-  const sorts = h('div', { class: 'sortrow', role: 'group', 'aria-label': 'Sort the episodes' });
+  const sorts = sortControl(SHOW_SORTS, sort, (next) => { sort = next; saveSort('show', sort); redraw(); }, 'inline');
   function redraw() {
     pills.replaceChildren(...rec.seasons.map((s, i) => h('button', {
       class: 'pill', 'aria-label': s.name, 'aria-pressed': String(active.has(i)),
       onclick: () => { active = toggleSeason(active, i); redraw(); },
     }, s.number === 0 ? '★' : s.number != null ? String(s.number) : s.name)), ...(active.size ? [all] : []));
-    sortPills(sorts, [['order', '1-2-3', 'Season and episode order'], ['title', 'A-Z', 'Title'], ['year', 'Year'], ['score', 'Score']], sort,
-      (key) => { sort = nextSort(sort, key); saveSort('show', sort); redraw(); });
+    sorts.paint(sort);
     list.replaceChildren(...showEpisodes(rec, active, sort).map((r) => tiles.get(r.ep.path)));
   }
   page.replaceChildren(backBtn(), heartBtn(rec),
-    h('div', { class: 'showhead' }, hero(rec, true),
+    h('div', { class: 'showhead' }, hero(rec),
       h('div', {}, h('h1', {}, rec.title),
         h('p', { class: 'meta' }, `${n} ${n === 1 ? 'season' : 'seasons'} - ${eps} ${eps === 1 ? 'episode' : 'episodes'}`),
-        h('div', { class: 'chips' }, chips(rec)), pills)),
-    sorts, list);
+        h('div', { class: 'chips' }, chips(rec)), pills, sorts)),
+    list);
   redraw();
   updateBars();
   if (scrollToNext) {
@@ -327,6 +359,7 @@ function initSearch() {
   };
   const open = () => {
     if (isOpen()) return;
+    closeMenus();
     q.value = ''; out.replaceChildren(); res.hidden = true;
     for (const el of inner) el.inert = false;       // before focus(): an inert box cannot take focus, and iOS wants it inside the tap
     bar.dataset.open = 'true'; document.body.dataset.search = 'open';
@@ -368,7 +401,7 @@ function route() {
   if (prev === 'home' && view !== 'home') S.homeY = scrollY;
   document.body.dataset.view = view;
   for (const [k, el] of Object.entries({ home: $('#home'), movie: $('#movie'), show: $('#show') })) el.hidden = k !== view;
-  closeSearch(); updateTabs();
+  closeSearch(); updateTabs(); closeMenus();
   if (view === 'home') { setColor(); renderRows(); scrollTo(0, prev === 'home' ? 0 : S.homeY); return; }
   scrollTo(0, 0); setColor(rec.color);
   if (view === 'movie') openMovie(rec);

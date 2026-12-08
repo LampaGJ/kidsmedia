@@ -232,3 +232,50 @@ test('search rows: matches fold case, accents and The; limited; meta line is typ
   assert.equal(hitMeta(items[0]), 'Movie - 2019');
   assert.equal(hitMeta(items[2]), 'Movie');
 });
+
+// ------------------------------------------------------------ sort control + art urls --
+import { readSort, chooseSort, flipSort, artUrl, GRID_SORTS, SHOW_SORTS, DEFAULT_DIR } from '../web/lib.js';
+import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+
+test('direction defaults: A-Z up, Year and Score down, Season/Episode up', () => {
+  assert.equal(DEFAULT_DIR.title, 'asc'); assert.equal(DEFAULT_DIR.year, 'desc');
+  assert.equal(DEFAULT_DIR.score, 'desc'); assert.equal(DEFAULT_DIR.order, 'asc');
+  assert.deepEqual(chooseSort({ key: 'title', dir: 'asc' }, 'year'), { key: 'year', dir: 'desc' });
+  assert.deepEqual(chooseSort({ key: 'year', dir: 'asc' }, 'score'), { key: 'score', dir: 'desc' });
+  assert.deepEqual(chooseSort({ key: 'year', dir: 'asc' }, 'year'), { key: 'year', dir: 'asc' }, 'same key keeps its direction');
+  assert.deepEqual(flipSort({ key: 'title', dir: 'asc' }), { key: 'title', dir: 'desc' });
+  assert.deepEqual(flipSort(flipSort({ key: 'score', dir: 'desc' })), { key: 'score', dir: 'desc' });
+  assert.deepEqual(GRID_SORTS.map((x) => x[1]), ['A-Z', 'Year', 'Score']);
+  assert.deepEqual(SHOW_SORTS.map((x) => x[1]), ['Season/Episode', 'A-Z', 'Year', 'Score']);
+});
+
+test('stored sort: the old shape still reads; junk falls back to the default', () => {
+  const keys = GRID_SORTS.map((x) => x[0]), d = { key: 'title', dir: 'asc' };
+  assert.deepEqual(readSort({ all: { key: 'year', dir: 'asc' } }, 'all', keys, d), { key: 'year', dir: 'asc' });     // v2.2 shape
+  assert.deepEqual(readSort({ shows: { key: 'score', dir: 'desc' } }, 'shows', keys, d), { key: 'score', dir: 'desc' });
+  assert.deepEqual(readSort({ all: { key: 'order', dir: 'asc' } }, 'all', keys, d), d, 'a key this screen does not offer');
+  assert.deepEqual(readSort({ all: { key: 'year', dir: 'sideways' } }, 'all', keys, d), { key: 'year', dir: 'desc' }, 'bad direction -> key default');
+  assert.deepEqual(readSort({ all: { key: 'year' } }, 'all', keys, d), { key: 'year', dir: 'desc' });
+  for (const junk of [null, undefined, 5, 'x', [], { all: null }, { all: 3 }, { movies: { key: 'year', dir: 'asc' } }])
+    assert.deepEqual(readSort(junk, 'all', keys, d), d);
+  assert.deepEqual(readSort({ show: { key: 'order', dir: 'desc' } }, 'show', SHOW_SORTS.map((x) => x[0]), { key: 'order', dir: 'asc' }), { key: 'order', dir: 'desc' });
+});
+
+test('art urls: a versioned url is used as is, an old one gets the library version, never two queries', () => {
+  assert.equal(artUrl('art/s-bluey.jpg?v=b01a575a', 'GEN'), '/data/art/s-bluey.jpg?v=b01a575a');
+  assert.equal(artUrl('art/x.jpg', 'GEN'), '/data/art/x.jpg?v=GEN');
+  assert.equal((artUrl('art/hi/x.jpg?v=0123abcd', 'GEN').match(/\?/g) || []).length, 1);
+});
+
+test('built library: every poster url carries ?v= equal to the first 8 hex of the file sha256', { skip: !existsSync('/tmp/kidsmedia-web-build/library.json') }, () => {
+  const root = '/tmp/kidsmedia-web-build/', lib = JSON.parse(readFileSync(root + 'library.json', 'utf8'));
+  let n = 0;
+  for (const r of [...lib.movies, ...lib.shows]) for (const k of ['poster', 'posterHi']) {
+    if (!r[k]) continue;
+    const [path, v] = r[k].split('?v=');
+    assert.equal(v, createHash('sha256').update(readFileSync(root + path)).digest('hex').slice(0, 8), r.id + ' ' + k);
+    n++;
+  }
+  assert.ok(n > 200, 'checked ' + n);
+});

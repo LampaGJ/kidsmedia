@@ -259,3 +259,28 @@ export function searchHits(items, text, limit = 12) {
 export function hitMeta(rec) {
   return [rec.seasons ? 'TV' : 'Movie', rec.year || null].filter(Boolean).join(' - ');
 }
+
+// ------------------------------------------------------------ sort control + art urls --
+/** Sort keys each screen offers, with the label the control shows. */
+export const GRID_SORTS = [['title', 'A-Z'], ['year', 'Year'], ['score', 'Score']];
+export const SHOW_SORTS = [['order', 'Season/Episode'], ['title', 'A-Z'], ['year', 'Year'], ['score', 'Score']];
+
+/**
+ * Read a stored sort for one view. km.v1.sort is { <view>: { key, dir } }. Anything that is not that shape, a key
+ * this screen does not offer, or a bad direction falls back to the default for the screen, never an error.
+ */
+export function readSort(stored, view, allowed, dflt) {
+  const raw = stored && typeof stored === 'object' ? stored[view] : null;
+  if (!raw || typeof raw !== 'object' || !allowed.includes(raw.key)) return dflt;
+  return { key: raw.key, dir: raw.dir === 'asc' || raw.dir === 'desc' ? raw.dir : DEFAULT_DIR[raw.key] };
+}
+/** Picking a key in the menu: the same key keeps its direction, another key starts at its default. */
+export const chooseSort = (cur, key) => (cur && cur.key === key ? cur : defaultSort(key));
+/** The arrow segment: flip ascending and descending, keep the key. */
+export const flipSort = (cur) => ({ key: cur.key, dir: cur.dir === 'asc' ? 'desc' : 'asc' });
+
+/**
+ * Art url. library.json from build-site.py already carries ?v=<sha256 of the file>; an older library has none, so the
+ * library's own version is appended then. Never two queries.
+ */
+export const artUrl = (p, fallbackV) => '/data/' + (p.includes('?') ? p : p + '?v=' + fallbackV);
