@@ -1,0 +1,1586 @@
+[
+ {
+  "file_id": "d1_B1_t02",
+  "disc": 1,
+  "track": 2,
+  "dur_min": 23.0,
+  "assigned": 64,
+  "argmax": 64,
+  "row_score": 0.8125459873832853,
+  "row_margin": 0.7428667000002221,
+  "col_margin": 0.7402558293516008,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s05e13",
+    "things change",
+    0.8125
+   ],
+   [
+    "s02e03",
+    "terra",
+    0.0697
+   ]
+  ]
+ },
+ {
+  "file_id": "d1_B1_t03",
+  "disc": 1,
+  "track": 3,
+  "dur_min": 23.0,
+  "assigned": 63,
+  "argmax": 63,
+  "row_score": 0.7781115918891014,
+  "row_margin": 0.7169640996166979,
+  "col_margin": 0.719179857559239,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s05e12",
+    "titans together",
+    0.7781
+   ],
+   [
+    "s03e12",
+    "titans east 1",
+    0.0611
+   ]
+  ]
+ },
+ {
+  "file_id": "d1_B1_t04",
+  "disc": 1,
+  "track": 4,
+  "dur_min": 22.9,
+  "assigned": 62,
+  "argmax": 62,
+  "row_score": 0.6909633990583968,
+  "row_margin": 0.6097101128534204,
+  "col_margin": 0.6032399321180416,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s05e11",
+    "calling all titans",
+    0.691
+   ],
+   [
+    "s05e03",
+    "trust",
+    0.0813
+   ]
+  ]
+ },
+ {
+  "file_id": "d1_B1_t05",
+  "disc": 1,
+  "track": 5,
+  "dur_min": 22.8,
+  "assigned": 61,
+  "argmax": 61,
+  "row_score": 0.821769443814791,
+  "row_margin": 0.7601276431008285,
+  "col_margin": 0.7419366928499234,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s05e10",
+    "go",
+    0.8218
+   ],
+   [
+    "s03e02",
+    "x",
+    0.0616
+   ]
+  ]
+ },
+ {
+  "file_id": "d1_B1_t06",
+  "disc": 1,
+  "track": 6,
+  "dur_min": 22.8,
+  "assigned": 60,
+  "argmax": 60,
+  "row_score": 0.7775345406219838,
+  "row_margin": 0.7253192995486503,
+  "col_margin": 0.7215389349688022,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s05e09",
+    "revved up",
+    0.7775
+   ],
+   [
+    "s03e01",
+    "deception",
+    0.0522
+   ]
+  ]
+ },
+ {
+  "file_id": "d1_B1_t07",
+  "disc": 1,
+  "track": 7,
+  "dur_min": 23.0,
+  "assigned": 59,
+  "argmax": 59,
+  "row_score": 0.8219530639877255,
+  "row_margin": 0.753931106711451,
+  "col_margin": 0.7489152920738533,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s05e08",
+    "lightspeed",
+    0.822
+   ],
+   [
+    "s03e02",
+    "x",
+    0.068
+   ]
+  ]
+ },
+ {
+  "file_id": "d1_B1_t08",
+  "disc": 1,
+  "track": 8,
+  "dur_min": 23.1,
+  "assigned": 58,
+  "argmax": 58,
+  "row_score": 0.8009398132050083,
+  "row_margin": 0.7513750477652188,
+  "col_margin": 0.7500444119319194,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s05e07",
+    "hide and seek",
+    0.8009
+   ],
+   [
+    "s05e03",
+    "trust",
+    0.0496
+   ]
+  ]
+ },
+ {
+  "file_id": "d1_B1_t09",
+  "disc": 1,
+  "track": 9,
+  "dur_min": 22.8,
+  "assigned": 57,
+  "argmax": 57,
+  "row_score": 0.7185373166546473,
+  "row_margin": 0.6716457142249109,
+  "col_margin": 0.6672608546348459,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s05e06",
+    "kole",
+    0.7185
+   ],
+   [
+    "s03e08",
+    "wavelength",
+    0.0469
+   ]
+  ]
+ },
+ {
+  "file_id": "d1_C1_t01",
+  "disc": 1,
+  "track": 1,
+  "dur_min": 25.3,
+  "assigned": null,
+  "argmax": 53,
+  "row_score": 0.09518887270810365,
+  "row_margin": 0.013386403739425248,
+  "col_margin": null,
+  "col_best_is_row": null,
+  "top2": [
+   [
+    "s05e02",
+    "homecoming 2",
+    0.0952
+   ],
+   [
+    "s05e04",
+    "for real",
+    0.0818
+   ]
+  ]
+ },
+ {
+  "file_id": "d2_B1_t01",
+  "disc": 2,
+  "track": 1,
+  "dur_min": 21.4,
+  "assigned": 10,
+  "argmax": 10,
+  "row_score": 0.6815510022336517,
+  "row_margin": 0.6255553965804701,
+  "col_margin": 0.632028195373284,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s01e11",
+    "car trouble",
+    0.6816
+   ],
+   [
+    "s05e09",
+    "revved up",
+    0.056
+   ]
+  ]
+ },
+ {
+  "file_id": "d2_B1_t02",
+  "disc": 2,
+  "track": 2,
+  "dur_min": 21.6,
+  "assigned": 9,
+  "argmax": 9,
+  "row_score": 0.6234557174710306,
+  "row_margin": 0.5368128742734622,
+  "col_margin": 0.559049664804749,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s01e10",
+    "mad mod",
+    0.6235
+   ],
+   [
+    "s03e07",
+    "revolution",
+    0.0866
+   ]
+  ]
+ },
+ {
+  "file_id": "d2_B1_t03",
+  "disc": 2,
+  "track": 3,
+  "dur_min": 21.6,
+  "assigned": 8,
+  "argmax": 8,
+  "row_score": 0.734599941032534,
+  "row_margin": 0.6792598116672182,
+  "col_margin": 0.689031239707355,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s01e09",
+    "masks",
+    0.7346
+   ],
+   [
+    "s02e08",
+    "titan rising",
+    0.0553
+   ]
+  ]
+ },
+ {
+  "file_id": "d2_B1_t04",
+  "disc": 2,
+  "track": 4,
+  "dur_min": 21.6,
+  "assigned": 7,
+  "argmax": 7,
+  "row_score": 0.6928430021450303,
+  "row_margin": 0.6374223168478885,
+  "col_margin": 0.647938847243632,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s01e08",
+    "deep six",
+    0.6928
+   ],
+   [
+    "s02e08",
+    "titan rising",
+    0.0554
+   ]
+  ]
+ },
+ {
+  "file_id": "d2_B1_t05",
+  "disc": 2,
+  "track": 5,
+  "dur_min": 21.6,
+  "assigned": 6,
+  "argmax": 6,
+  "row_score": 0.7536012002149375,
+  "row_margin": 0.6997648985595937,
+  "col_margin": 0.7097329517455991,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s01e07",
+    "switched",
+    0.7536
+   ],
+   [
+    "s03e06",
+    "spellbound",
+    0.0538
+   ]
+  ]
+ },
+ {
+  "file_id": "d2_B1_t06",
+  "disc": 2,
+  "track": 6,
+  "dur_min": 21.6,
+  "assigned": 5,
+  "argmax": 5,
+  "row_score": 0.6727363471813586,
+  "row_margin": 0.6191040205834741,
+  "col_margin": 0.6276899389468734,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s01e06",
+    "nevermore",
+    0.6727
+   ],
+   [
+    "s05e10",
+    "go",
+    0.0536
+   ]
+  ]
+ },
+ {
+  "file_id": "d2_B1_t07",
+  "disc": 2,
+  "track": 7,
+  "dur_min": 21.6,
+  "assigned": 4,
+  "argmax": 4,
+  "row_score": 0.719933226716544,
+  "row_margin": 0.6429567478715249,
+  "col_margin": 0.6428250107283517,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s01e05",
+    "the sum of his parts",
+    0.7199
+   ],
+   [
+    "s03e11",
+    "bunny raven or how to make a titananimal disappear",
+    0.077
+   ]
+  ]
+ },
+ {
+  "file_id": "d2_B1_t08",
+  "disc": 2,
+  "track": 8,
+  "dur_min": 21.7,
+  "assigned": 3,
+  "argmax": 3,
+  "row_score": 0.7384588117673179,
+  "row_margin": 0.6796236992380493,
+  "col_margin": 0.6944382103763236,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s01e04",
+    "forces of nature",
+    0.7385
+   ],
+   [
+    "s03e01",
+    "deception",
+    0.0588
+   ]
+  ]
+ },
+ {
+  "file_id": "d2_B1_t09",
+  "disc": 2,
+  "track": 9,
+  "dur_min": 21.7,
+  "assigned": 2,
+  "argmax": 2,
+  "row_score": 0.7158520047756548,
+  "row_margin": 0.6518537114313212,
+  "col_margin": 0.6647732918862782,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s01e03",
+    "final exam",
+    0.7159
+   ],
+   [
+    "s03e01",
+    "deception",
+    0.064
+   ]
+  ]
+ },
+ {
+  "file_id": "d2_B1_t10",
+  "disc": 2,
+  "track": 10,
+  "dur_min": 21.6,
+  "assigned": 1,
+  "argmax": 1,
+  "row_score": 0.8103367467800193,
+  "row_margin": 0.7337244651680821,
+  "col_margin": 0.7506371115302191,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s01e02",
+    "sisters",
+    0.8103
+   ],
+   [
+    "s03e03",
+    "betrothed",
+    0.0766
+   ]
+  ]
+ },
+ {
+  "file_id": "d2_B1_t11",
+  "disc": 2,
+  "track": 11,
+  "dur_min": 21.3,
+  "assigned": 0,
+  "argmax": 0,
+  "row_score": 0.7297218173475741,
+  "row_margin": 0.6731729144213151,
+  "col_margin": 0.6795632420013736,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s01e01",
+    "divide and conquer",
+    0.7297
+   ],
+   [
+    "s03e09",
+    "the beast within",
+    0.0565
+   ]
+  ]
+ },
+ {
+  "file_id": "d3_A10_t07",
+  "disc": 3,
+  "track": 7,
+  "dur_min": 21.6,
+  "assigned": 13,
+  "argmax": 13,
+  "row_score": 0.8622185773025518,
+  "row_margin": 0.8108387803935906,
+  "col_margin": 0.8161013436811873,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s02e01",
+    "how long is forever",
+    0.8622
+   ],
+   [
+    "s03e09",
+    "the beast within",
+    0.0514
+   ]
+  ]
+ },
+ {
+  "file_id": "d3_A16_t05",
+  "disc": 3,
+  "track": 5,
+  "dur_min": 21.7,
+  "assigned": 11,
+  "argmax": 11,
+  "row_score": 0.7067366376873041,
+  "row_margin": 0.6371672268146816,
+  "col_margin": 0.6414550692917848,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s01e12",
+    "apprentice 1",
+    0.7067
+   ],
+   [
+    "s03e05",
+    "haunted",
+    0.0696
+   ]
+  ]
+ },
+ {
+  "file_id": "d3_C1_t06",
+  "disc": 3,
+  "track": 6,
+  "dur_min": 21.6,
+  "assigned": 12,
+  "argmax": 12,
+  "row_score": 0.7309793023490435,
+  "row_margin": 0.657461724997971,
+  "col_margin": 0.668472087861064,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s01e13",
+    "apprentice 2",
+    0.731
+   ],
+   [
+    "s03e05",
+    "haunted",
+    0.0735
+   ]
+  ]
+ },
+ {
+  "file_id": "d3_D1_t08",
+  "disc": 3,
+  "track": 8,
+  "dur_min": 21.6,
+  "assigned": 14,
+  "argmax": 14,
+  "row_score": 0.8037647318919694,
+  "row_margin": 0.7477707822683264,
+  "col_margin": 0.7510039269294959,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s02e02",
+    "every dog has his day",
+    0.8038
+   ],
+   [
+    "s03e10",
+    "can i keep him",
+    0.056
+   ]
+  ]
+ },
+ {
+  "file_id": "d3_D1_t09",
+  "disc": 3,
+  "track": 9,
+  "dur_min": 21.6,
+  "assigned": 15,
+  "argmax": 15,
+  "row_score": 0.8451646878896935,
+  "row_margin": 0.7671856641556827,
+  "col_margin": 0.774646496310348,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s02e03",
+    "terra",
+    0.8452
+   ],
+   [
+    "s02e08",
+    "titan rising",
+    0.078
+   ]
+  ]
+ },
+ {
+  "file_id": "d3_D1_t10",
+  "disc": 3,
+  "track": 10,
+  "dur_min": 21.9,
+  "assigned": 16,
+  "argmax": 16,
+  "row_score": 0.7924221681589678,
+  "row_margin": 0.7436385285350237,
+  "col_margin": 0.7451594243940336,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s02e04",
+    "only human",
+    0.7924
+   ],
+   [
+    "s03e09",
+    "the beast within",
+    0.0488
+   ]
+  ]
+ },
+ {
+  "file_id": "d3_D1_t11",
+  "disc": 3,
+  "track": 11,
+  "dur_min": 21.9,
+  "assigned": 17,
+  "argmax": 17,
+  "row_score": 0.8108592621553621,
+  "row_margin": 0.7390317099276164,
+  "col_margin": 0.7472285399596614,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s02e05",
+    "fear itself",
+    0.8109
+   ],
+   [
+    "s04e01",
+    "don t touch that dial",
+    0.0718
+   ]
+  ]
+ },
+ {
+  "file_id": "d3_D1_t12",
+  "disc": 3,
+  "track": 12,
+  "dur_min": 21.6,
+  "assigned": 18,
+  "argmax": 18,
+  "row_score": 0.770878612217954,
+  "row_margin": 0.7090010474419914,
+  "col_margin": 0.7156042011093982,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s02e06",
+    "date with destiny",
+    0.7709
+   ],
+   [
+    "s03e10",
+    "can i keep him",
+    0.0619
+   ]
+  ]
+ },
+ {
+  "file_id": "d3_E3_t01",
+  "disc": 3,
+  "track": 1,
+  "dur_min": 21.9,
+  "assigned": null,
+  "argmax": 1,
+  "row_score": 0.056392935301611456,
+  "row_margin": 0.006234359955410919,
+  "col_margin": null,
+  "col_best_is_row": null,
+  "top2": [
+   [
+    "s01e02",
+    "sisters",
+    0.0564
+   ],
+   [
+    "s01e01",
+    "divide and conquer",
+    0.0502
+   ]
+  ]
+ },
+ {
+  "file_id": "d4_A11_t04",
+  "disc": 4,
+  "track": 4,
+  "dur_min": 23.0,
+  "assigned": 26,
+  "argmax": 26,
+  "row_score": 0.7594734205468904,
+  "row_margin": 0.6871277457257977,
+  "col_margin": 0.6778790442993808,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s03e01",
+    "deception",
+    0.7595
+   ],
+   [
+    "s03e08",
+    "wavelength",
+    0.0723
+   ]
+  ]
+ },
+ {
+  "file_id": "d4_A2_t11",
+  "disc": 4,
+  "track": 11,
+  "dur_min": 22.1,
+  "assigned": 19,
+  "argmax": 19,
+  "row_score": 0.8258230826875429,
+  "row_margin": 0.7665674294556144,
+  "col_margin": 0.779828564188895,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s02e07",
+    "transformation",
+    0.8258
+   ],
+   [
+    "s03e03",
+    "betrothed",
+    0.0593
+   ]
+  ]
+ },
+ {
+  "file_id": "d4_C1_t05",
+  "disc": 4,
+  "track": 5,
+  "dur_min": 22.0,
+  "assigned": 25,
+  "argmax": 25,
+  "row_score": 0.801186371574653,
+  "row_margin": 0.7344321392394136,
+  "col_margin": 0.7325607304714332,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s02e13",
+    "aftershock 2",
+    0.8012
+   ],
+   [
+    "s02e12",
+    "aftershock 1",
+    0.0668
+   ]
+  ]
+ },
+ {
+  "file_id": "d4_C1_t06",
+  "disc": 4,
+  "track": 6,
+  "dur_min": 22.0,
+  "assigned": 24,
+  "argmax": 24,
+  "row_score": 0.8450903497502117,
+  "row_margin": 0.7764647086469919,
+  "col_margin": 0.7751446371512533,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s02e12",
+    "aftershock 1",
+    0.8451
+   ],
+   [
+    "s02e13",
+    "aftershock 2",
+    0.0686
+   ]
+  ]
+ },
+ {
+  "file_id": "d4_C1_t07",
+  "disc": 4,
+  "track": 7,
+  "dur_min": 21.7,
+  "assigned": 23,
+  "argmax": 23,
+  "row_score": 0.7704934178122661,
+  "row_margin": 0.6931909966225341,
+  "col_margin": 0.7233885189052203,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s02e11",
+    "fractured",
+    0.7705
+   ],
+   [
+    "s03e07",
+    "revolution",
+    0.0773
+   ]
+  ]
+ },
+ {
+  "file_id": "d4_C1_t08",
+  "disc": 4,
+  "track": 8,
+  "dur_min": 22.4,
+  "assigned": 22,
+  "argmax": 22,
+  "row_score": 0.8640491420250417,
+  "row_margin": 0.7917589839933572,
+  "col_margin": 0.788945443131573,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s02e10",
+    "betrayal",
+    0.864
+   ],
+   [
+    "s05e13",
+    "things change",
+    0.0723
+   ]
+  ]
+ },
+ {
+  "file_id": "d4_C1_t09",
+  "disc": 4,
+  "track": 9,
+  "dur_min": 22.4,
+  "assigned": 21,
+  "argmax": 21,
+  "row_score": 0.8657046640376176,
+  "row_margin": 0.8186659118027271,
+  "col_margin": 0.814783020918924,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s02e09",
+    "winner take all",
+    0.8657
+   ],
+   [
+    "s03e09",
+    "the beast within",
+    0.047
+   ]
+  ]
+ },
+ {
+  "file_id": "d4_C1_t10",
+  "disc": 4,
+  "track": 10,
+  "dur_min": 21.9,
+  "assigned": 20,
+  "argmax": 20,
+  "row_score": 0.8367023753623053,
+  "row_margin": 0.768652192667308,
+  "col_margin": 0.7587233516282945,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s02e08",
+    "titan rising",
+    0.8367
+   ],
+   [
+    "s02e03",
+    "terra",
+    0.0681
+   ]
+  ]
+ },
+ {
+  "file_id": "d4_D3_t03",
+  "disc": 4,
+  "track": 3,
+  "dur_min": 22.9,
+  "assigned": 27,
+  "argmax": 27,
+  "row_score": 0.8556888762760018,
+  "row_margin": 0.7956761423984502,
+  "col_margin": 0.7876669189997273,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s03e02",
+    "x",
+    0.8557
+   ],
+   [
+    "s05e08",
+    "lightspeed",
+    0.06
+   ]
+  ]
+ },
+ {
+  "file_id": "d4_D4_t02",
+  "disc": 4,
+  "track": 2,
+  "dur_min": 23.1,
+  "assigned": 28,
+  "argmax": 28,
+  "row_score": 0.814641091271655,
+  "row_margin": 0.7549414560218547,
+  "col_margin": 0.7380288096597177,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s03e03",
+    "betrothed",
+    0.8146
+   ],
+   [
+    "s01e02",
+    "sisters",
+    0.0597
+   ]
+  ]
+ },
+ {
+  "file_id": "d5_B1_t02",
+  "disc": 5,
+  "track": 2,
+  "dur_min": 22.9,
+  "assigned": 31,
+  "argmax": 31,
+  "row_score": 0.7137269016197995,
+  "row_margin": 0.6694511929294049,
+  "col_margin": 0.656257033597835,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s03e06",
+    "spellbound",
+    0.7137
+   ],
+   [
+    "s05e13",
+    "things change",
+    0.0443
+   ]
+  ]
+ },
+ {
+  "file_id": "d5_B1_t03",
+  "disc": 5,
+  "track": 3,
+  "dur_min": 23.0,
+  "assigned": 32,
+  "argmax": 32,
+  "row_score": 0.7783996037193219,
+  "row_margin": 0.7139935510530404,
+  "col_margin": 0.6917567605217536,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s03e07",
+    "revolution",
+    0.7784
+   ],
+   [
+    "s01e10",
+    "mad mod",
+    0.0644
+   ]
+  ]
+ },
+ {
+  "file_id": "d5_B1_t04",
+  "disc": 5,
+  "track": 4,
+  "dur_min": 23.0,
+  "assigned": 33,
+  "argmax": 33,
+  "row_score": 0.8061472288156598,
+  "row_margin": 0.7125693745213861,
+  "col_margin": 0.719019186385232,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s03e08",
+    "wavelength",
+    0.8061
+   ],
+   [
+    "s03e12",
+    "titans east 1",
+    0.0936
+   ]
+  ]
+ },
+ {
+  "file_id": "d5_B1_t05",
+  "disc": 5,
+  "track": 5,
+  "dur_min": 23.1,
+  "assigned": 34,
+  "argmax": 34,
+  "row_score": 0.7958550277349025,
+  "row_margin": 0.7371432009941733,
+  "col_margin": 0.7312258190529122,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s03e09",
+    "the beast within",
+    0.7959
+   ],
+   [
+    "s03e02",
+    "x",
+    0.0587
+   ]
+  ]
+ },
+ {
+  "file_id": "d5_B1_t06",
+  "disc": 5,
+  "track": 6,
+  "dur_min": 23.1,
+  "assigned": 35,
+  "argmax": 35,
+  "row_score": 0.6785476827729028,
+  "row_margin": 0.623273271664347,
+  "col_margin": 0.6166701179969403,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s03e10",
+    "can i keep him",
+    0.6785
+   ],
+   [
+    "s02e06",
+    "date with destiny",
+    0.0553
+   ]
+  ]
+ },
+ {
+  "file_id": "d5_B1_t07",
+  "disc": 5,
+  "track": 7,
+  "dur_min": 23.1,
+  "assigned": 36,
+  "argmax": 36,
+  "row_score": 0.8457824694584923,
+  "row_margin": 0.7686742534703,
+  "col_margin": 0.7688059906134732,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s03e11",
+    "bunny raven or how to make a titananimal disappear",
+    0.8458
+   ],
+   [
+    "s01e05",
+    "the sum of his parts",
+    0.0771
+   ]
+  ]
+ },
+ {
+  "file_id": "d5_B1_t10",
+  "disc": 5,
+  "track": 10,
+  "dur_min": 22.9,
+  "assigned": 37,
+  "argmax": 37,
+  "row_score": 0.7593495867247703,
+  "row_margin": 0.662539997178468,
+  "col_margin": 0.6657717324304966,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s03e12",
+    "titans east 1",
+    0.7593
+   ],
+   [
+    "s03e13",
+    "titans east 2",
+    0.0968
+   ]
+  ]
+ },
+ {
+  "file_id": "d5_title_t00",
+  "disc": 5,
+  "track": 0,
+  "dur_min": 22.8,
+  "assigned": 29,
+  "argmax": 29,
+  "row_score": 0.7527525342709157,
+  "row_margin": 0.6964720699329855,
+  "col_margin": 0.6882155572330693,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s03e04",
+    "crash",
+    0.7528
+   ],
+   [
+    "s03e01",
+    "deception",
+    0.0563
+   ]
+  ]
+ },
+ {
+  "file_id": "d5_title_t01",
+  "disc": 5,
+  "track": 1,
+  "dur_min": 22.7,
+  "assigned": 30,
+  "argmax": 30,
+  "row_score": 0.8045323760045218,
+  "row_margin": 0.748377695853488,
+  "col_margin": 0.7310147986534492,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s03e05",
+    "haunted",
+    0.8045
+   ],
+   [
+    "s02e08",
+    "titan rising",
+    0.0562
+   ]
+  ]
+ },
+ {
+  "file_id": "d6_B1_t00",
+  "disc": 6,
+  "track": 0,
+  "dur_min": 23.1,
+  "assigned": 39,
+  "argmax": 39,
+  "row_score": 0.8162518056719109,
+  "row_margin": 0.7526210834762103,
+  "col_margin": 0.7444242534441652,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s04e01",
+    "don t touch that dial",
+    0.8163
+   ],
+   [
+    "s02e05",
+    "fear itself",
+    0.0636
+   ]
+  ]
+ },
+ {
+  "file_id": "d6_B1_t01",
+  "disc": 6,
+  "track": 1,
+  "dur_min": 23.0,
+  "assigned": 42,
+  "argmax": 42,
+  "row_score": 0.8740851232444742,
+  "row_margin": 0.8140042732237668,
+  "col_margin": 0.8231113161165489,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s04e04",
+    "the quest",
+    0.8741
+   ],
+   [
+    "s03e02",
+    "x",
+    0.0601
+   ]
+  ]
+ },
+ {
+  "file_id": "d6_B1_t02",
+  "disc": 6,
+  "track": 2,
+  "dur_min": 22.7,
+  "assigned": 41,
+  "argmax": 41,
+  "row_score": 0.8637428349996369,
+  "row_margin": 0.7864888752816164,
+  "col_margin": 0.7772444467278559,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s04e03",
+    "birthmark",
+    0.8637
+   ],
+   [
+    "s04e11",
+    "the end 1",
+    0.0773
+   ]
+  ]
+ },
+ {
+  "file_id": "d6_B1_t03",
+  "disc": 6,
+  "track": 3,
+  "dur_min": 22.9,
+  "assigned": 40,
+  "argmax": 40,
+  "row_score": 0.8687078953117869,
+  "row_margin": 0.8142335260473326,
+  "col_margin": 0.8209156290678717,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s04e02",
+    "cyborg the barbarian",
+    0.8687
+   ],
+   [
+    "s03e02",
+    "x",
+    0.0545
+   ]
+  ]
+ },
+ {
+  "file_id": "d6_B1_t05",
+  "disc": 6,
+  "track": 5,
+  "dur_min": 23.0,
+  "assigned": 43,
+  "argmax": 43,
+  "row_score": 0.7988129618648497,
+  "row_margin": 0.7473688189476984,
+  "col_margin": 0.747600899014105,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s04e05",
+    "employee of the month",
+    0.7988
+   ],
+   [
+    "s04e06",
+    "troq",
+    0.0514
+   ]
+  ]
+ },
+ {
+  "file_id": "d6_B1_t06",
+  "disc": 6,
+  "track": 6,
+  "dur_min": 23.0,
+  "assigned": 44,
+  "argmax": 44,
+  "row_score": 0.8420729205368124,
+  "row_margin": 0.7839204400711137,
+  "col_margin": 0.7868197325109829,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s04e06",
+    "troq",
+    0.8421
+   ],
+   [
+    "s02e08",
+    "titan rising",
+    0.0582
+   ]
+  ]
+ },
+ {
+  "file_id": "d6_B1_t07",
+  "disc": 6,
+  "track": 7,
+  "dur_min": 22.9,
+  "assigned": 45,
+  "argmax": 45,
+  "row_score": 0.8208735556203279,
+  "row_margin": 0.719910599846529,
+  "col_margin": 0.7113140056120862,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s04e07",
+    "the prophecy",
+    0.8209
+   ],
+   [
+    "s04e11",
+    "the end 1",
+    0.101
+   ]
+  ]
+ },
+ {
+  "file_id": "d6_B1_t08",
+  "disc": 6,
+  "track": 8,
+  "dur_min": 23.0,
+  "assigned": 46,
+  "argmax": 46,
+  "row_score": 0.7103379703544537,
+  "row_margin": 0.6676615541264429,
+  "col_margin": 0.6634173284266375,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s04e08",
+    "stranded",
+    0.7103
+   ],
+   [
+    "s05e10",
+    "go",
+    0.0427
+   ]
+  ]
+ },
+ {
+  "file_id": "d6_B1_t09",
+  "disc": 6,
+  "track": 9,
+  "dur_min": 23.0,
+  "assigned": 47,
+  "argmax": 47,
+  "row_score": 0.7833718227818636,
+  "row_margin": 0.7103340508679914,
+  "col_margin": 0.7245808035866573,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s04e09",
+    "overdrive",
+    0.7834
+   ],
+   [
+    "s05e08",
+    "lightspeed",
+    0.073
+   ]
+  ]
+ },
+ {
+  "file_id": "d7_A12_t05",
+  "disc": 7,
+  "track": 5,
+  "dur_min": 23.1,
+  "assigned": 52,
+  "argmax": 52,
+  "row_score": 0.8437671508367303,
+  "row_margin": 0.7146464005865919,
+  "col_margin": 0.7141944885517851,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s05e01",
+    "homecoming 1",
+    0.8438
+   ],
+   [
+    "s05e02",
+    "homecoming 2",
+    0.1291
+   ]
+  ]
+ },
+ {
+  "file_id": "d7_A2_t09",
+  "disc": 7,
+  "track": 9,
+  "dur_min": 22.7,
+  "assigned": 48,
+  "argmax": 48,
+  "row_score": 0.819615535470344,
+  "row_margin": 0.7672387933837831,
+  "col_margin": 0.7712864277763642,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s04e10",
+    "mother mae eye",
+    0.8196
+   ],
+   [
+    "s03e05",
+    "haunted",
+    0.0524
+   ]
+  ]
+ },
+ {
+  "file_id": "d7_C1_t06",
+  "disc": 7,
+  "track": 6,
+  "dur_min": 23.1,
+  "assigned": 51,
+  "argmax": 51,
+  "row_score": 0.8457225512840181,
+  "row_margin": 0.7553563783861267,
+  "col_margin": 0.7535632742587017,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s04e13",
+    "the end 3",
+    0.8457
+   ],
+   [
+    "s04e12",
+    "the end 2",
+    0.0904
+   ]
+  ]
+ },
+ {
+  "file_id": "d7_C1_t07",
+  "disc": 7,
+  "track": 7,
+  "dur_min": 23.0,
+  "assigned": 50,
+  "argmax": 50,
+  "row_score": 0.8672735161443711,
+  "row_margin": 0.7751142391190547,
+  "col_margin": 0.7769073432464797,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s04e12",
+    "the end 2",
+    0.8673
+   ],
+   [
+    "s04e13",
+    "the end 3",
+    0.0922
+   ]
+  ]
+ },
+ {
+  "file_id": "d7_C1_t08",
+  "disc": 7,
+  "track": 8,
+  "dur_min": 23.0,
+  "assigned": 49,
+  "argmax": 49,
+  "row_score": 0.8673234999769445,
+  "row_margin": 0.7577639499687028,
+  "col_margin": 0.7663605442031456,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s04e11",
+    "the end 1",
+    0.8673
+   ],
+   [
+    "s04e07",
+    "the prophecy",
+    0.1096
+   ]
+  ]
+ },
+ {
+  "file_id": "d7_D1_t04",
+  "disc": 7,
+  "track": 4,
+  "dur_min": 22.9,
+  "assigned": 53,
+  "argmax": 53,
+  "row_score": 0.8829467756796924,
+  "row_margin": 0.7533741133947472,
+  "col_margin": 0.753826025429554,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s05e02",
+    "homecoming 2",
+    0.8829
+   ],
+   [
+    "s05e01",
+    "homecoming 1",
+    0.1296
+   ]
+  ]
+ },
+ {
+  "file_id": "d7_D2_t03",
+  "disc": 7,
+  "track": 3,
+  "dur_min": 22.8,
+  "assigned": 54,
+  "argmax": 54,
+  "row_score": 0.8731869592601158,
+  "row_margin": 0.7854634923197606,
+  "col_margin": 0.7919336730551394,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s05e03",
+    "trust",
+    0.8732
+   ],
+   [
+    "s05e11",
+    "calling all titans",
+    0.0877
+   ]
+  ]
+ },
+ {
+  "file_id": "d7_D3_t02",
+  "disc": 7,
+  "track": 2,
+  "dur_min": 23.0,
+  "assigned": 55,
+  "argmax": 55,
+  "row_score": 0.7956803398290623,
+  "row_margin": 0.7292000014698169,
+  "col_margin": 0.7138778708603839,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s05e04",
+    "for real",
+    0.7957
+   ],
+   [
+    "s03e12",
+    "titans east 1",
+    0.0665
+   ]
+  ]
+ },
+ {
+  "file_id": "d7_D6_t01",
+  "disc": 7,
+  "track": 1,
+  "dur_min": 23.0,
+  "assigned": 56,
+  "argmax": 56,
+  "row_score": 0.9024303245593253,
+  "row_margin": 0.8499579088153437,
+  "col_margin": 0.8567581824940025,
+  "col_best_is_row": true,
+  "top2": [
+   [
+    "s05e05",
+    "snowblind",
+    0.9024
+   ],
+   [
+    "s03e02",
+    "x",
+    0.0525
+   ]
+  ]
+ }
+]

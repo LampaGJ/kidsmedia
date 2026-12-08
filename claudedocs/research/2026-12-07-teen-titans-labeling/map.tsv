@@ -1,0 +1,67 @@
+disc	track	file_id	dur_min	assigned	score	margin	argmax_agrees	flag
+1	1	d1_C1_t01	25.3	S05E01 Homecoming (1)	0.789	0.031	True	
+1	2	d1_B1_t02	23.0	S05E03 Trust	0.553	0.014	True	REVIEW
+1	3	d1_B1_t03	23.0	S04E12 The End (2)	0.778	0.046	True	
+1	4	d1_B1_t04	22.9	S05E11 Calling All Titans	0.722	-0.004	False	REVIEW
+1	5	d1_B1_t05	22.8	S04E06 Troq	0.717	0.007	True	REVIEW
+1	6	d1_B1_t06	22.8	S05E09 Revved Up	0.699	0.046	True	
+1	7	d1_B1_t07	23.0	S05E08 Lightspeed	0.624	-0.010	False	REVIEW
+1	8	d1_B1_t08	23.1	S05E07 Hide and Seek	0.683	-0.010	False	REVIEW
+1	9	d1_B1_t09	22.8	S05E06 Kole	0.705	-0.017	False	REVIEW
+2	1	d2_B1_t01	21.4	S01E11 Car Trouble	0.722	0.044	True	
+2	2	d2_B1_t02	21.6	S01E10 Mad Mod	0.617	-0.005	False	REVIEW
+2	3	d2_B1_t03	21.6	S02E12 Aftershock (1)	0.698	-0.031	False	REVIEW
+2	4	d2_B1_t04	21.6	S05E02 Homecoming (2)	0.558	-0.046	False	REVIEW
+2	5	d2_B1_t05	21.6	S01E07 Switched	0.745	-0.007	False	REVIEW
+2	6	d2_B1_t06	21.6	S03E06 Spellbound	0.614	-0.001	False	REVIEW
+2	7	d2_B1_t07	21.6	S02E02 Every Dog Has His Day	0.593	-0.023	False	REVIEW
+2	8	d2_B1_t08	21.7	S02E04 Only Human	0.706	-0.027	False	REVIEW
+2	9	d2_B1_t09	21.7	S01E03 Final Exam	0.761	0.040	True	
+2	10	d2_B1_t10	21.6	S02E07 Transformation	0.719	-0.010	False	REVIEW
+2	11	d2_B1_t11	21.3	S01E01 Divide and Conquer	0.625	0.004	True	REVIEW
+3	1	d3_E3_t01	21.9	S05E10 Go!	0.743	0.004	True	REVIEW
+3	5	d3_A16_t05	21.7	S01E12 Apprentice (1)	0.732	-0.013	False	REVIEW
+3	6	d3_C1_t06	21.6	S03E05 Haunted	0.826	0.035	True	
+3	7	d3_A10_t07	21.6	S04E02 Cyborg the Barbarian	0.605	-0.024	False	REVIEW
+3	8	d3_D1_t08	21.6	S04E05 Employee of the Month	0.756	0.019	True	REVIEW
+3	9	d3_D1_t09	21.6	S01E02 Sisters	0.619	-0.070	False	REVIEW
+3	10	d3_D1_t10	21.9	S03E13 Titans East (2)	0.679	-0.059	False	REVIEW
+3	11	d3_D1_t11	21.9	S02E01 How Long is Forever?	0.647	-0.036	False	REVIEW
+3	12	d3_D1_t12	21.6	S02E06 Date with Destiny	0.700	0.016	True	REVIEW
+4	2	d4_D4_t02	23.1	S03E03 Betrothed	0.750	0.008	True	REVIEW
+4	3	d4_D3_t03	22.9	S01E09 Masks	0.789	0.003	True	REVIEW
+4	4	d4_A11_t04	23.0	S03E01 Deception	0.638	-0.056	False	REVIEW
+4	5	d4_C1_t05	22.0	S02E10 Betrayal	0.614	-0.018	False	REVIEW
+4	6	d4_C1_t06	22.0	S05E13 Things Change	0.610	-0.026	False	REVIEW
+4	7	d4_C1_t07	21.7	S02E11 Fractured	0.647	0.000	True	REVIEW
+4	8	d4_C1_t08	22.4	S02E13 Aftershock (2)	0.702	-0.012	False	REVIEW
+4	9	d4_C1_t09	22.4	S02E09 Winner Take All	0.731	0.027	True	
+4	10	d4_C1_t10	21.9	S02E08 Titan Rising	0.727	-0.003	False	REVIEW
+4	11	d4_A2_t11	22.1	S05E05 Snowblind	0.693	-0.045	False	REVIEW
+5	0	d5_title_t00	22.8	S03E04 Crash	0.764	0.070	True	
+5	1	d5_title_t01	22.7	S01E13 Apprentice (2)	0.689	0.001	True	REVIEW
+5	2	d5_B1_t02	22.9	S01E06 Nevermore	0.739	-0.005	False	REVIEW
+5	3	d5_B1_t03	23.0	S03E07 Revolution	0.672	0.127	True	
+5	4	d5_B1_t04	23.0	S01E08 Deep Six	0.668	0.009	True	REVIEW
+5	5	d5_B1_t05	23.1	S03E09 The Beast Within	0.566	-0.026	False	REVIEW
+5	6	d5_B1_t06	23.1	S03E10 Can I Keep Him?	0.588	-0.024	False	REVIEW
+5	7	d5_B1_t07	23.1	S03E11 Bunny Raven...or...How to Make a Titananimal Disappear	0.643	0.046	True	
+5	10	d5_B1_t10	22.9	S03E12 Titans East (1)	0.675	-0.035	False	REVIEW
+6	0	d6_B1_t00	23.1	S04E01 Don't Touch That Dial	0.743	0.036	True	
+6	1	d6_B1_t01	23.0	S02E03 Terra	0.684	-0.035	False	REVIEW
+6	2	d6_B1_t02	22.7	S04E03 Birthmark	0.705	0.001	True	REVIEW
+6	3	d6_B1_t03	22.9	S04E09 Overdrive	0.629	-0.020	False	REVIEW
+6	5	d6_B1_t05	23.0	S01E05 The Sum of His Parts	0.723	-0.052	False	REVIEW
+6	6	d6_B1_t06	23.0	S03E02 X	0.633	-0.028	False	REVIEW
+6	7	d6_B1_t07	22.9	S02E05 Fear Itself	0.622	0.001	True	REVIEW
+6	8	d6_B1_t08	23.0	S04E08 Stranded	0.657	0.014	True	REVIEW
+6	9	d6_B1_t09	23.0	-	0.000	0.000	False	REVIEW
+7	1	d7_D6_t01	23.0	S04E13 The End (3)	0.692	-0.079	False	REVIEW
+7	2	d7_D3_t02	23.0	S05E04 For Real	0.740	0.013	True	REVIEW
+7	3	d7_D2_t03	22.8	S04E04 The Quest	0.619	-0.021	False	REVIEW
+7	4	d7_D1_t04	22.9	S05E12 Titans Together	0.712	0.023	True	
+7	5	d7_A12_t05	23.1	S03E08 Wavelength	0.695	0.007	True	REVIEW
+7	6	d7_C1_t06	23.1	S04E07 The Prophecy	0.759	-0.058	False	REVIEW
+7	7	d7_C1_t07	23.0	S01E04 Forces of Nature	0.588	0.010	True	REVIEW
+7	8	d7_C1_t08	23.0	S04E11 The End (1)	0.769	0.048	True	
+7	9	d7_A2_t09	22.7	S04E10 Mother Mae-Eye	0.580	0.027	True	
