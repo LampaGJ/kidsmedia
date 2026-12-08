@@ -1,0 +1,38 @@
+{
+ "version": 1,
+ "generated": "2026-12-07T12:00:00Z",
+ "movies": [
+  {"id": "m-bugs-life", "title": "A Bug's Life, Remastered", "year": null, "poster": "art/m-bugs-life.jpg",
+   "files": [{"path": "Movies/A Bug's Life/A Bug's Life, Remastered.mkv", "durationMin": 45, "bitrateMbps": 5.0}]},
+  {"id": "m-lion-king", "title": "The Lion King", "year": 2019, "poster": "art/m-lion-king.jpg",
+   "files": [{"path": "Movies/The Lion King/The Lion King (2019).mp4", "durationMin": 118, "bitrateMbps": 8.4}]},
+  {"id": "m-peabody", "title": "Mr. Peabody & Sherman", "year": 2014, "poster": "art/m-peabody.jpg",
+   "files": [
+    {"path": "Movies/Mr. Peabody & Sherman/Mr. Peabody & Sherman (1080p HD).mp4", "durationMin": 92, "bitrateMbps": 14.2},
+    {"path": "Movies/Mr. Peabody & Sherman/Mr. Peabody & Sherman (720p).mp4", "durationMin": 92, "bitrateMbps": 4.1}]}
+ ],
+ "shows": [
+  {"id": "s-bluey", "title": "Bluey", "poster": "art/s-bluey.jpg",
+   "seasons": [
+    {"number": 1, "name": "Season 1", "episodes": [
+     {"path": "TV/Bluey/Season 1/Bluey - S01E01 - Magic Xylophone.mp4", "title": "Magic Xylophone", "episode": 1, "durationMin": 8, "bitrateMbps": 3.2},
+     {"path": "TV/Bluey/Season 1/Bluey - S01E02 - Hospital.mp4", "title": "Hospital", "episode": 2, "durationMin": 7, "bitrateMbps": 3.1},
+     {"path": "TV/Bluey/Season 1/Bluey - S01E10 - Keepy Uppy.mp4", "title": "Keepy Uppy", "episode": 10, "durationMin": 7, "bitrateMbps": 3.3}]},
+    {"number": 2, "name": "Season 2", "episodes": [
+     {"path": "TV/Bluey/Season 2/Bluey - S02E01 - Dance Mode.mp4", "title": "Dance Mode", "episode": 1, "durationMin": 7, "bitrateMbps": 3.0},
+     {"path": "TV/Bluey/Season 2/Bluey - S02E05-E06 - Double Feature.mp4", "title": "Double Feature", "episode": 5, "episodeEnd": 6, "durationMin": 14, "bitrateMbps": 3.1},
+     {"path": "TV/Bluey/Season 2/Bluey - S02E09-E10 - Nine and Ten.mp4", "title": "Nine and Ten", "episode": 9, "episodeEnd": 10, "durationMin": 15, "bitrateMbps": 3.0},
+     {"path": "TV/Bluey/Season 2/Bluey - S02E12 - Bob Bilby, the Sequel.mp4", "title": "Bob Bilby, the Sequel", "episode": 12, "durationMin": 8, "bitrateMbps": 3.4}]}
+   ]},
+  {"id": "s-titans", "title": "Teen Titans", "poster": null,
+   "seasons": [
+    {"number": 1, "name": "Season 1", "episodes": [
+     {"path": "TV/Teen Titans/Season 1/Teen Titans - S01E01 - Sisters.mkv", "title": "Sisters", "episode": 1, "durationMin": 22, "bitrateMbps": 6.5}]},
+    {"number": 0, "name": "Specials", "episodes": [
+     {"path": "TV/Teen Titans/Specials/Teen Titans - S00E01 - Origins Special.mkv", "title": "Origins Special", "episode": 1, "durationMin": 44, "bitrateMbps": 13.1}]},
+    {"number": null, "name": "Extras", "episodes": [
+     {"path": "TV/Teen Titans/Extras/Behind the Scenes.mp4", "title": "Behind the Scenes", "episode": null, "durationMin": 12, "bitrateMbps": 2.0},
+     {"path": "TV/Teen Titans/Extras/Bonus Reel #5.mp4", "title": "Bonus Reel", "episode": 5, "durationMin": 10, "bitrateMbps": 2.2}]}
+   ]}
+ ]
+}
