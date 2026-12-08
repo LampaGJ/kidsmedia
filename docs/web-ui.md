@@ -33,7 +33,7 @@ Hand-written vanilla JS is deliberate. The app has to load fast over the Zero W'
 Wi-Fi, work with no internet, and need no build tooling on the Pi. A micro-library
 would add a vendored file and gain very little at this size.
 
-## The interface (v2.3)
+## The interface (v2.4)
 
 The v2 coverflow was retired on 2026-12-08 at the user's request (the grid is preferred). Its code and
 CSS are removed, not hidden: git history (`7c4c644`) has it, and no `#/coverflow` route exists.
@@ -62,23 +62,18 @@ CSS are removed, not hidden: git history (`7c4c644`) has it, and no `#/coverflow
   Measured in the iOS Simulator (iPhone 17 Pro, 402 px): width 112 px at 18 ms, 293 at 133 ms, 359 at
   233 ms, peak 373.7 at 333 ms, rest 370 px; the icon stays at offset 0 from the bar's left edge every frame;
   the content below moved 0 px and the page height changed 0 px.
-- **Microphone: two paths, chosen on load** (`voicePath` in `web/lib.js`, shown as `data-voice` on `<body>`).
-  A web page cannot press the iOS or iPadOS keyboard's own dictation key.
-  - `live`: `SpeechRecognition` or `webkitSpeechRecognition` exists **and** `window.isSecureContext` is true.
-    Tapping the mic starts recognition (`continuous` false, `interimResults` true, `lang` from
-    `navigator.language`), writes the words into the box as they arrive, pulses while listening, and stops on
-    a result, on the end event or on a second tap. `not-allowed` and `service-not-allowed` drop the page to the
-    keyboard path; `no-speech` and other errors show a short message. None of them break the page.
-  - `keyboard`: otherwise, the mic is drawn as an outline, tapping it keeps the keyboard open, and a big coral
-    hint with a bouncing arrow reads "Tap the little microphone on the keyboard" until something is typed.
-  The input carries `inputmode="search"`, `enterkeyhint="search"`, `autocomplete="off"`, `autocapitalize="off"`,
-  `autocorrect="off"` and `spellcheck="false"`.
-  **The Pi serves plain `http` on the LAN, which is not a secure context on a real iPad, so the keyboard path
-  is the one you will see until the box serves `https`.** (On the Mac, `http://127.0.0.1` counts as secure, so
-  the simulator on localhost takes the `live` path and on the LAN address takes the `keyboard` path.) The
-  shortest route to `https`, as a note only and not set up: `tailscale serve` with a Tailscale certificate
-  (`tailscale cert <name>.<tailnet>.ts.net`, then a TLS listener in nginx or `tailscale serve --https=443`),
-  or a certificate from a local CA that the iPad trusts.
+- **Search results.** Each result is one big row, and the whole row is the link: the card poster
+  (`art/<id>.jpg`, 96 to 120 px wide, rounded, lazy loaded, on a solid placeholder in the title's colour hint),
+  the bold title, and a second line with the type and year ("TV - 1989", "Movie - 2019") plus the score chip
+  when known. Matches are movies and shows, as before (case, accents and "The" ignored, at most 12;
+  `searchHits` and `hitMeta` in `web/lib.js`). No match shows "Hmm, nothing found. Try another name!". The
+  list scrolls inside a panel that ends above the footer. The input takes the whole bar apart from the X, and
+  carries `inputmode="search"`, `enterkeyhint="search"`, `autocomplete="off"`, `autocapitalize="off"`,
+  `autocorrect="off"` and `spellcheck="false"`. There is no microphone button; the iOS keyboard keeps its own
+  dictation key.
+- **HTTPS (not set up).** The Pi serves plain `http` on the LAN, which is not a secure context on a real iPad.
+  Offline use (a service worker) and any future speech feature would need `https`. The shortest route is
+  `tailscale serve` with a Tailscale certificate, or a certificate from a local CA that the iPad trusts.
 - **Home.** Continue row, Favorites row, then the grid of everything (movies and shows mixed, A to Z ignoring
   "The"). The rows appear only on Home, and only when they have something in them.
 - **Favorites.** A heart button on every detail page. Tapping a favourite **movie** opens its page. Tapping a
