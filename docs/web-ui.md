@@ -1,11 +1,10 @@
 # Web UI
 
-A small, offline coverflow site for young children, served by the Pi's nginx.
-Open it on an iPad or iPhone (iPad and iPhone Safari are the first-class targets).
-A big Movies / TV toggle sits on top. Swipe a row of large posters, tap the centred
-one. A movie opens a huge Play button. A show opens a row of season cards and a big
-episode list. Play opens the file in [Infuse](https://firecore.com/infuse), which
-streams it from the Pi. A smaller "Play here" button plays it in the page itself.
+A small, offline poster-grid site for young children, served by the Pi's nginx, and installable on
+the iPad or iPhone home screen. Home is a grid of big posters with a Continue row and a Favorites row
+on top. Tap a movie for a huge Play button. Tap a show for its seasons and a grid of episode tiles. Play
+opens the file in [Infuse](https://firecore.com/infuse), which streams it from the Pi. A smaller "Play
+here" button plays it in the page itself.
 
 There is no server-side code on the Pi. The page is static files, the library
 index is one JSON file, and nginx serves the video.
@@ -34,37 +33,84 @@ Hand-written vanilla JS is deliberate. The app has to load fast over the Zero W'
 Wi-Fi, work with no internet, and need no build tooling on the Pi. A micro-library
 would add a vendored file and gain very little at this size.
 
-## The interface (v2)
+## The interface (v2.1)
 
-- **Coverflow, no script in the scroll path.** Each row is a `scroll-snap-type: x mandatory`
-  flex row (`scroll-snap-stop: always`, cards `scroll-snap-align: center`). Every card defines a
-  named view timeline (`view-timeline: --it inline`) with `view-timeline-inset` chosen so the
-  neighbouring card sits at 0% / 100% and the centred card at 50%. The card animates `transform`
-  (`translateX`, `rotateY`, `scale`) and `opacity` only, which a browser can run on the
-  compositor; the title under the card fades with `opacity`. `perspective` is on the row.
-- **Fallback.** Wrapped in `@supports (animation-timeline: view())` and
-  `prefers-reduced-motion: no-preference`. Without them the row is a flat snap row, the centred
-  card is full size and the rest are scaled back (a `.on` class that `app.js` sets).
-- **What JavaScript does.** It builds the cards from `library.json`, routes between the screens
-  (`#/`, `#/movie/<id>`, `#/show/<id>[/<season index>]`), and when a swipe has **settled**
-  (`scrollend`; older Safari: 140 ms after the last `scroll` event) marks the centred card,
-  loads thumbnails for the centre +-6 cards and the big poster for the centre +-1 only, and
-  tints the page glow with the centred title's `color`. A tap on a side card first brings it to
-  the centre; a tap on the centred card opens it. In a show, the centred season card selects
-  the episode list below it.
-- **Looks.** `font-family: ui-rounded, system-ui` at weight 800 (no font download, so it works on
-  the box's own hotspot), dark theme, title 44 px or more, touch targets 64 px or more,
-  `100dvh` layout, safe-area insets, standalone (add to home screen) meta tags kept.
-  There are no `:hover` rules: touch has no hover, so every state is `:active` or `:focus-visible`.
-- **Wording for children.** A file above 12 Mbps says "Extra big movie. It might get jumpy on
-  Wi-Fi." (or "Extra big. It might get jumpy." on an episode). The browser player says "Oops!
-  This one won't play here. Try the big Play button."
-- **Search** is a small secondary round button in the top bar; the main path needs no typing.
+The v2 coverflow was retired on 2026-12-08 at the user's request (the grid is preferred). Its code and
+CSS are removed, not hidden: git history (`7c4c644`) has it, and no `#/coverflow` route exists.
 
-Bytes: the centre-card view fetches 3 big posters (centre and one neighbour each side) and 13
-thumbnails. Measured on the 116-movie build at card 40: about 494 KB of big posters plus 387 KB
-of thumbnails, 0.88 MB in all, about 0.25 s at the Pi Zero W's 3.6 MB/s. nginx already serves
-`/data/art/` (and so `/data/art/hi/`) with a long `immutable` cache; the app adds `?v=<generated>`.
+- **Nav bar.** Three columns, `minmax(0,1fr) auto minmax(0,1fr)`: the KidsMedia brand button on the left
+  (tapping it is Home, which shows everything), the search icon on the right, and the TV / Movies pill in
+  the middle column, so the pill is centred on the screen whatever sits in the side columns. Portrait: brand
+  and search on one row, the pill on its own full-width row. Landscape: one row, the pill 46% of the width.
+  The pill order is 📺 TV then 🍿 Movies (system emoji, no download). Tapping the active one returns to
+  everything. The page padding follows the measured bar height.
+- **Home.** Continue row, Favorites row, then the grid of everything (movies and shows mixed, A to Z ignoring
+  "The"). The rows appear only on the all view, and only when they have something in them.
+- **Favorites.** A heart button on every detail page. Tapping a favourite **movie** opens its page. Tapping a
+  favourite **show** launches a **random episode** of it at once: uniform over every episode of the show,
+  never the episode picked last time (`pickRandomEpisode` in `web/lib.js`). The tile is a real Infuse link,
+  chosen when the row is drawn, so the browser follows it inside the tap itself; the next pick is made
+  right after.
+- **Continue.** The titles played in this browser, newest first. A show opens at its next unwatched episode
+  (the first episode, in show order, not yet played; the page scrolls it to the middle). A movie opens its
+  page. A page cannot read Infuse's real playback position, so "played" means "the Play button or tile was
+  tapped here", not "finished". A show's progress is therefore episodes tapped / episodes in the show.
+- **Progress bar** on every show poster (grid, rows and the detail page): 10% of the poster height, the
+  poster width minus an even margin (6% of the width, 4% of the height) left, right and bottom so it sits
+  inside the rounded corners, `border-radius: 9999px`, track `rgba(0,0,0,.85)`, fill opaque white growing
+  from the left. Drawn with CSS and a `--p` custom property; nothing animates. Any progress shows at least 6%
+  of the bar so a first episode is visible. Movies have no bar.
+- **Show page.** Poster on the left; to its right the title, "n seasons - n episodes", and the season buttons
+  (big round numbers, one pressed). The episode tiles start below, full width. A big Back button, and Back
+  works with the browser history: every screen is a hash route (`#/`, `#/movie/<id>`,
+  `#/show/<id>[/<season index>|/next]`) so the iOS edge swipe and the on-screen button agree.
+  `history.state` carries a depth counter; Back goes back when there is somewhere to go, else home.
+- **Episode tiles.** The show's poster art on top (a 4:3 crop of the big poster; no invented per-episode
+  stills) with a big play icon in the middle, then "Title (S01E01)" and "22 min - 1991 - TV-G" (runtime, year,
+  rating; an unknown part is left out with no stray dash). The whole tile is the Play link. A small round
+  button in the corner plays in the page. A green check marks a played episode. A file above 12 Mbps gets an
+  "Extra big" badge. Grid: 2 columns in portrait, 3 in landscape, 1 below 380 px.
+- **Looks.** `ui-rounded, system-ui`, weight 800, dark theme, sizes from `clamp()` and `vw` so the type and
+  buttons fill the width. Touch targets 64 px or more, text 20 px or more. No `:hover` rules (touch has no
+  hover); states are `:active` and `:focus-visible`. Only `transform` and `opacity` are ever animated.
+- **Wording for children.** "Extra big movie. It might get jumpy on Wi-Fi." and "Oops! This one won't play
+  here. Try the big Play button."
+- **Search** is the round icon in the top right; it opens a type-a-name box with results below.
+
+Tests: `node --test tests/lib.test.mjs` covers the pure helpers in `web/lib.js` (progress, bar fill, random pick
+with no immediate repeat, next unwatched, favourites toggle, recent list, storage-unavailable fallback, labels).
+
+### Where the data is kept (read this before testing on two devices)
+
+There are no accounts, so "per user" means **per browser profile**. Favorites and what was played live in
+`localStorage`, one entry each for favorites, played, recent, lastpick and prefs, all named with the prefix
+`km.v1.` (the version is part of the name, so a later format can coexist). If storage is unavailable (private mode) the page keeps working, in memory, for that session.
+
+`localStorage` is per **origin** (scheme, host and port). `http://192.168.68.54` and `http://kidsmedia.local`
+are two separate stores, and the home-screen app has its own store, separate from Safari's. Pick one address,
+open it in Safari, and add that to the home screen; use the home-screen icon from then on. Favorites made in
+Safari before installing do not carry over.
+
+### Home-screen app (PWA)
+
+`web/manifest.webmanifest` (name and short name KidsMedia, `start_url` and `scope` `./`, standalone, any
+orientation, dark background and theme colour `#1b1140`), icons `icon-192.png`, `icon-512.png`,
+`icon-maskable-512.png` and the 180 px `apple-touch-icon.png` (all made by `tools/make-icon.py`), and the iOS
+meta tags (`apple-mobile-web-app-capable`, title, `black-translucent` status bar, `viewport-fit=cover`,
+`theme-color`). The page pads for every safe-area edge, uses `100dvh`, `overscroll-behavior: contain`,
+a transparent tap highlight, and turns off the long-press callout and text selection on controls. nginx
+serves `/manifest.webmanifest` as `application/manifest+json` (a `location` in the site file).
+
+**No service worker, on purpose.** Safari only registers a service worker in a secure context (HTTPS, or
+`localhost`), and the Pi is plain HTTP on the LAN, so one could never run. Without it the app needs the Pi to
+be reachable for the page, the data and the video; there is no offline cache. To get one later, put HTTPS in
+front of the Pi. The shortest routes are `tailscale serve --bg 80` on the Pi (a `https://<name>.<tailnet>.ts.net`
+address with a real certificate, reachable from devices on the tailnet), or a local CA: make a certificate for
+`kidsmedia.local` with `mkcert`, install the CA profile on the iPad, and add an `listen 443 ssl` server to
+nginx. Neither is done here. Localhost-style testing of a worker is possible on the Mac only.
+
+Bytes: grid cards use the small `art/<id>.jpg` (31 KB on average); a detail page loads the big poster
+(170 KB on average), and the episode tiles reuse that same file, so a show page costs one image.
 
 ## Rebuild the data
 
@@ -76,7 +122,8 @@ python3 -I tools/build-site.py \
   --root /Volumes/Media/KidsMedia/Videos \
   --root /Volumes/Process/KidsMedia-overflow/Videos \
   --artwork /Volumes/Media/KidsMedia/artwork \
-  --hires /Volumes/Media/KidsMedia/artwork-hires
+  --hires /Volumes/Media/KidsMedia/artwork-hires \
+  --ratings claudedocs/research/2026-12-08-web-ui-coverflow/ratings.json
 # to put it on the drive instead:  --out /Volumes/KidsMedia/.kidsmedia
 ```
 
@@ -95,6 +142,9 @@ Options:
 - `--hires DIR`: high-resolution posters in the same layout, written by
   `claudedocs/research/2026-12-08-web-ui-coverflow/capture-hires.py`. Preferred over `--artwork`
   for both tiers, so the card and the big poster always show the same art.
+- `--ratings FILE`: `ratings.json` from `capture-ratings.py`. Adds `rating` (movies and shows) and `year`
+  (shows; episodes use the file's `date` tag, else the show's first-air year). A value that is unknown is
+  left out, never guessed.
 - `--workers N`: parallel ffprobe/ffmpeg jobs, default 4.
 
 What it does, in order:
@@ -122,6 +172,15 @@ Measured, cold, on the Mac with both roots: 116 movies, 13 shows, 1273 episodes,
 126 big posters took about 14 s. Big posters: 21.4 MB in all, 170 KB on average, 249 KB at most.
 Cards: 4.0 MB, 31 KB on average.
 
+### Where the ratings and years come from
+
+`capture-ratings.py` (same folder, `@pocTriage`, deterministic, no key printed) reads the ids that
+`capture-hires.py` pinned and writes `ratings.json`. Shows take the TVDB content rating for country `usa`,
+else OMDb "Rated"; movies take OMDb "Rated", else TVDB. N/A, Not Rated and Unrated are dropped. Year is the
+TVDB first-air year (shows) or the folder-name / OMDb year (movies). One exception, written in the script:
+the Road Runner show is pinned to the umbrella "Looney Tunes" series (1929), so its year is omitted. Result:
+128 of 129 titles have a rating, 128 a year; 1223 of 1273 episodes carry a year.
+
 ### Where the big posters come from
 
 `capture-hires.py` keeps each title's identity from the artwork store (the pinned TVDB id, or the
@@ -137,7 +196,7 @@ changed.
 
 ### `library.json` schema (version 1)
 
-Version 2 of the UI adds only optional fields (`posterHi`, `color`), so the version stays 1 and the
+The UI adds only optional fields (`posterHi`, `color`, `rating`, `year`, episode `year`), so the version stays 1 and the
 Shortcut, which ignores unknown fields, is unaffected (its test passes: 250 checks on the sample
 library with the new fields added, 247 on a library built by this script).
 
@@ -149,6 +208,7 @@ library with the new fields added, 247 on a library built by this script).
     "id": "m-up",                     // "m-" + slug of the title, unique across movies and shows
     "title": "Up",                    // folder name, "_ " -> ": ", trailing "_" -> ".", year removed
     "year": 2009,                     // from "(YYYY)" in the folder name, else the artwork manifest, else null
+    "rating": "PG",                   // optional: US content rating; absent when unknown
     "poster": "art/m-up.jpg",         // relative to /data/, or null
     "posterHi": "art/hi/m-up.jpg",    // optional: big poster, <= 1500 px tall, <= 250 KB; absent when the source is small
     "color": "#3a9bd6",               // optional: dominant colour of the poster, "#rrggbb"
@@ -161,6 +221,8 @@ library with the new fields added, 247 on a library built by this script).
   "shows": [{
     "id": "s-bluey",                  // "s-" + slug
     "title": "Bluey",
+    "year": 2018,                     // optional: first-air year
+    "rating": "TV-G",                 // optional: US TV content rating
     "poster": "art/s-bluey.jpg",      // or null
     "posterHi": "art/hi/s-bluey.jpg", // optional, as for movies
     "color": "#7cc4d8",               // optional
@@ -171,6 +233,7 @@ library with the new fields added, 247 on a library built by this script).
         "path": "TV Shows/Bluey/Season 1/Bluey - S01E02 - Hospital.mp4",
         "title": "Hospital",
         "episode": 2,                 // integer or null
+        "year": 2018,                 // optional: the file's date tag, else the show's first-air year
         "episodeEnd": 3,              // optional: set on combined files such as "S02 E05-E06"
         "durationMin": 7,
         "bitrateMbps": 8.6
@@ -184,7 +247,7 @@ library with the new fields added, 247 on a library built by this script).
 `seasons` or `episodes`; a duplicate `id`; a `path` that is absolute, contains `..`
 or does not exist under the root; a negative or non-numeric duration or bitrate; a
 `poster` that is not `art/<id>.jpg`, is missing on disk, or is over 40 KB; a `posterHi` that is
-not `art/hi/<id>.jpg`, is missing or is over 300 KB; a `color` that is not `#rrggbb`.
+not `art/hi/<id>.jpg`, is missing or is over 300 KB; a `color` that is not `#rrggbb`; a `year` outside 1881 to 2199; an empty `rating`.
 
 Sorting: titles ignore a leading "The", "A" or "An" (so "A Close Shave" sorts under C).
 Seasons sort by number. Episodes sort by episode number, then by natural title order.
@@ -239,9 +302,8 @@ with AAC audio. Other codecs may not play there, which is what Infuse is for.
 
 A file with `bitrateMbps` above 12 shows "Extra big movie. It might get jumpy on Wi-Fi."
 
-The page remembers, in `localStorage` on that device, the chosen tab, the last centred card
-per tab (`km.pos.movies`, `km.pos.shows`) and the last season per show. The v1 "Continue"
-row is gone; the row simply reopens where the child left it.
+The page keeps favorites, what was played and the chosen view in `localStorage` (see "Where the data is
+kept" above).
 
 ## Deploy
 

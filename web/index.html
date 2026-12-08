@@ -10,15 +10,21 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="KidsMedia">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="app.css">
 </head>
-<body data-view="home">
+<body data-view="home" data-scope="all">
 <header class="top">
-  <div class="toggle" id="tabs" role="tablist" aria-label="Movies or TV">
-    <button role="tab" data-tab="movies" aria-selected="true"><span class="e" aria-hidden="true">🎬</span> Movies</button>
-    <button role="tab" data-tab="shows" aria-selected="false"><span class="e" aria-hidden="true">📺</span> TV</button>
+  <button class="brand" id="brand" aria-label="KidsMedia: show everything" aria-pressed="true">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#8a5cff"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#g)" stroke="none"/><path d="M12 9l12 7-12 7z" fill="#fff" stroke="none"/></svg>
+    <span>KidsMedia</span>
+  </button>
+  <div class="toggle" id="tabs" role="group" aria-label="TV or movies">
+    <button data-tab="shows" aria-pressed="false"><span class="e" aria-hidden="true">📺</span> TV</button>
+    <button data-tab="movies" aria-pressed="false"><span class="e" aria-hidden="true">🍿</span> Movies</button>
   </div>
   <button class="round" id="searchBtn" aria-label="Find a title" aria-expanded="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5"/></svg>
@@ -31,8 +37,16 @@
 </form>
 
 <main id="home">
-  <section class="flow-wrap" id="wrapMovies" aria-label="Movies"></section>
-  <section class="flow-wrap" id="wrapShows" aria-label="TV shows" hidden></section>
+  <section id="recent" hidden aria-labelledby="hRecent">
+    <div class="sechead"><h2 id="hRecent">Continue</h2><button id="clearRecent" class="link">Clear</button></div>
+    <div class="row" id="recentRow"></div>
+  </section>
+  <section id="favs" hidden aria-labelledby="hFavs">
+    <div class="sechead"><h2 id="hFavs">Favorites</h2></div>
+    <div class="row" id="favRow"></div>
+  </section>
+  <div class="grid" id="grid"></div>
+  <p id="empty" class="state" hidden></p>
   <p id="loading" class="state">Getting the shows ready...</p>
   <div id="error" class="state" hidden>
     <p>Oh no! The shows are asleep.<br>Is the drive plugged in?</p>

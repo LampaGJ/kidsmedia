@@ -1,116 +1,157 @@
 // @pocTriage: browser UI for the KidsMedia appliance (routing + rendering over library.json); not a data pipeline step.
-// No script runs while a finger swipes: the coverflow tilt is a CSS scroll-driven animation (app.css).
-// This file only (1) builds the cards, (2) when a swipe has SETTLED (scrollend) marks the centred card and
-// loads its big poster plus one neighbour each side, and (3) routes between the three screens.
-import { h, infuseUrl, mediaPath, fold, sortKey, runtime, isHeavy, epLabel, pref } from './lib.js';
+// A poster grid, a detail page per movie or show, episode tiles. State (favourites, what was played) is kept in
+// localStorage on this browser only: there are no accounts, so "per user" means per browser profile.
+import {
+  h, infuseUrl, mediaPath, fold, sortKey, runtime, isHeavy, epCode, metaLine,
+  makeStore, KEYS, favKey, toggleFavorite, pushRecent, progressOf, barRatio, pickRandomEpisode, nextUnwatched, allEpisodes,
+} from './lib.js';
 
 const $ = (s) => document.querySelector(s);
-const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store = makeStore();
 const DEFAULT_C = '#6b4bd8';
 const BIG_MOVIE = 'Extra big movie. It might get jumpy on Wi-Fi.';
-const BIG_EP = 'Extra big. It might get jumpy.';
 const ICONS = {
   play: ['fill', 'M7 4.5v15l13-7.5z'],
   back: ['', 'M15 5l-7 7 7 7'],
   close: ['', 'M6 6l12 12M18 6L6 18'],
   screen: ['', 'M3 5h18v11H3zM8 20h8M12 16v4'],
+  heart: ['', 'M12 20.5s-8-4.9-8-11a4.5 4.5 0 018-2.8 4.5 4.5 0 018 2.8c0 6.1-8 11-8 11z'],
 };
 const icon = (name) => {
   const [cls, d] = ICONS[name];
-  const s = h('span', { 'aria-hidden': 'true', style: 'display:inline-flex' });
+  const s = h('span', { 'aria-hidden': 'true', style: 'display:contents' });
   s.innerHTML = `<svg viewBox="0 0 24 24" class="${cls}" width="32" height="32"><path d="${d}"/></svg>`;
   return s;
 };
 
-const S = { lib: null, v: '', movies: [], shows: [], byKey: new Map(), tab: 'movies', flows: {}, cur: null, hops: 0, pos: {} };
-const setColor = (c) => document.body.style.setProperty('--c', c || DEFAULT_C);
+const S = { lib: null, v: '', movies: [], shows: [], items: [], byKey: new Map(), cards: new Map(), scope: 'all', cur: null, i: null, homeY: 0 };
 const art = (p) => `/data/${p}?v=${S.v}`;
+const setColor = (c) => document.body.style.setProperty('--c', c || DEFAULT_C);
+const played = () => store.get(KEYS.played, {});
+const favorites = () => store.get(KEYS.favorites, []);
+const recent = () => store.get(KEYS.recent, []);
 
-// ------------------------------------------------------------------ coverflow --
-/** One snap row of 2:3 cards. items: [{title, sub?, poster, posterHi, color, badge?, href?}].
- *  o: {label, cls, onSettle(i,item), onPick(i,item)} */
-function buildFlow(items, o) {
-  const el = h('div', { class: 'flow' + (o.cls ? ' ' + o.cls : ''), role: 'region', 'aria-label': o.label });
-  const nodes = items.map((it, i) => {
-    const card = h('div', { class: 'cf-card' });
-    if (!it.poster) card.append(h('div', { class: 'tile' }, it.title));
-    const thumb = h('img', { alt: '', decoding: 'async', draggable: 'false' });
-    const hi = it.posterHi && it.posterHi !== it.poster ? h('img', { class: 'hi', alt: '', decoding: 'async', draggable: 'false' }) : null;
-    if (hi) hi.addEventListener('load', () => hi.classList.add('in'));
-    card.append(...[it.poster ? thumb : null, hi, it.badge ? h('span', { class: 'badge' }, it.badge) : null].filter(Boolean));
-    const title = h('span', { class: 'cf-title' }, it.title, it.sub ? h('small', {}, it.sub) : null);
-    const attrs = { class: 'cf-item', style: it.color ? `--c:${it.color}` : null, 'aria-label': it.title };
-    const n = it.href ? h('a', { ...attrs, href: it.href, draggable: 'false' }, card, title) : h('button', { ...attrs, type: 'button' }, card, title);
-    n._thumb = thumb; n._hi = hi; n._it = it;
-    return n;
-  });
-  el.append(...nodes);
+// ---------------------------------------------------------------- state --
+function recordPlayed(rec, kind, path) {
+  const p = played(); p[path] = Date.now(); store.set(KEYS.played, p);
+  store.set(KEYS.recent, pushRecent(recent(), { kind, id: rec.id, ts: Date.now() }));
+  updateBars();
+}
+function updateBars() {
+  const p = played();
+  for (const bar of document.querySelectorAll('.pbar[data-show]')) {
+    const rec = S.byKey.get('show:' + bar.dataset.show);
+    if (rec) bar.style.setProperty('--p', String(barRatio(progressOf(rec, p))));
+  }
+}
 
-  const step = () => (nodes.length > 1 ? nodes[1].offsetLeft - nodes[0].offsetLeft : 0) || 1;
-  const index = () => Math.max(0, Math.min(nodes.length - 1, Math.round(el.scrollLeft / step())));
-  let cur = -1;
+// ---------------------------------------------------------------- posters --
+function poster(rec, { bar = false, hi = false } = {}) {
+  const wrap = h('div', { class: 'poster', style: rec.color ? `--pc:${rec.color}` : null });
+  if (rec.poster) {
+    const img = h('img', { src: art(rec.poster), alt: '', decoding: 'async', draggable: 'false', loading: 'lazy' });
+    img.addEventListener('load', () => img.classList.add('in'));
+    img.addEventListener('error', () => img.replaceWith(h('div', { class: 'tile' }, rec.title)));
+    wrap.append(img);
+  } else wrap.append(h('div', { class: 'tile' }, rec.title));
+  if (bar) wrap.append(h('span', { class: 'pbar', 'data-show': rec.id }));
+  return wrap;
+}
 
-  function load(c) {                         // thumbnails for +-6, big posters for the centre and +-1 only
-    for (let i = Math.max(0, c - 6); i <= Math.min(nodes.length - 1, c + 6); i++) {
-      const n = nodes[i];
-      if (n._thumb && !n._thumb.src && n._it.poster) n._thumb.src = art(n._it.poster);
-      if (n._hi && !n._hi.src && Math.abs(i - c) <= 1) n._hi.src = art(n._it.posterHi);
+function hero(rec, bar) {
+  const box = h('div', { class: 'hero' });
+  if (rec.poster) {
+    box.append(h('img', { src: art(rec.poster), alt: '', draggable: 'false' }));
+    if (rec.posterHi && rec.posterHi !== rec.poster) {
+      const hi = h('img', { class: 'hi', alt: '', draggable: 'false', src: art(rec.posterHi) });
+      hi.addEventListener('load', () => hi.classList.add('in'));
+      box.append(hi);
     }
-  }
-  function settle() {
-    const i = index();
-    if (cur >= 0 && nodes[cur]) nodes[cur].classList.remove('on');
-    cur = i;
-    if (nodes[i]) nodes[i].classList.add('on');
-    load(i);
-    if (o.onSettle) o.onSettle(i, items[i]);
-  }
-  function center(i, smooth) {
-    const left = Math.max(0, Math.min(nodes.length - 1, i)) * step();
-    if (smooth && !REDUCED) el.scrollTo({ left, behavior: 'smooth' });
-    else { el.scrollTo({ left, behavior: 'instant' }); settle(); }
-  }
-  if ('onscrollend' in window) el.addEventListener('scrollend', settle);
-  else {                                      // older Safari: settle after the scroll goes quiet
-    let t = 0;
-    el.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(settle, 140); }, { passive: true });
-  }
-  el.addEventListener('click', (e) => {
-    const n = e.target.closest('.cf-item'); if (!n) return;
-    const i = nodes.indexOf(n);
-    if (i !== index()) { e.preventDefault(); center(i, true); return; }   // first tap brings a side card to the centre
-    if (o.onPick) o.onPick(i, items[i], e);
-  });
-  return { el, nodes, items, index, center, settle };
+  } else box.append(h('div', { class: 'tile' }, rec.title));
+  if (bar) box.append(h('span', { class: 'pbar', 'data-show': rec.id }));
+  return box;
 }
 
 // ------------------------------------------------------------------- home --
-function flowFor(tab) {
-  if (S.flows[tab]) return S.flows[tab];
-  const list = tab === 'movies' ? S.movies : S.shows;
-  const kind = tab === 'movies' ? 'movie' : 'show';
-  const f = buildFlow(list.map((r) => ({ ...r, href: `#/${kind}/${r.id}` })), {
-    label: tab === 'movies' ? 'Movies' : 'TV shows',
-    onSettle: (i, it) => { if (S.tab === tab) setColor(it.color); pref.set('pos.' + tab, String(i)); },
-    onPick: (i) => { S.pos[tab] = i; },
-  });
-  S.flows[tab] = f;
-  $(tab === 'movies' ? '#wrapMovies' : '#wrapShows').append(f.el);
-  return f;
+const kindOf = (rec) => (rec.seasons ? 'show' : 'movie');
+
+function buildGrid() {
+  const grid = $('#grid');
+  for (const it of S.items) {
+    const kind = kindOf(it);
+    const a = h('a', { class: 'card', href: `#/${kind}/${it.id}`, draggable: 'false' }, poster(it, { bar: kind === 'show' }),
+      h('span', { class: 't' }, it.title));
+    S.cards.set(kind + ':' + it.id, a);
+    grid.append(a);
+  }
 }
 
-function showTab(tab, restore = true) {
-  S.tab = tab; pref.set('tab', tab);
-  for (const b of document.querySelectorAll('#tabs button')) b.setAttribute('aria-selected', String(b.dataset.tab === tab));
-  $('#wrapMovies').hidden = tab !== 'movies';
-  $('#wrapShows').hidden = tab !== 'shows';
-  const f = flowFor(tab);
-  const i = S.pos[tab] ?? Number(pref.get('pos.' + tab, '0'));
-  if (restore) f.center(Number.isFinite(i) ? i : 0, false);
+function applyScope() {
+  document.body.dataset.scope = S.scope;
+  for (const b of document.querySelectorAll('#tabs button')) b.setAttribute('aria-pressed', String(b.dataset.tab === S.scope));
+  $('#brand').setAttribute('aria-pressed', String(S.scope === 'all'));
+  let shown = 0;
+  for (const it of S.items) {
+    const kind = kindOf(it);
+    const ok = S.scope === 'all' || (S.scope === 'movies') === (kind === 'movie');
+    S.cards.get(kind + ':' + it.id).hidden = !ok; if (ok) shown++;
+  }
+  const empty = $('#empty'); empty.hidden = shown > 0; empty.textContent = 'Nothing here yet';
+  renderRows();
+}
+
+function setScope(scope) {
+  S.scope = scope; store.set(KEYS.prefs, { ...store.get(KEYS.prefs, {}), scope });
+  applyScope(); scrollTo(0, 0);
+}
+
+/** A small tile for the Continue and Favorites rows. */
+function smallCard(rec, href, sub, extra) {
+  const kind = kindOf(rec);
+  return h('a', { class: 'card small', href, draggable: 'false', ...extra }, poster(rec, { bar: kind === 'show' }),
+    h('span', { class: 't' }, rec.title), sub ? h('span', { class: 'sub' }, sub) : null);
+}
+
+function renderRows() {
+  const all = S.scope === 'all' && S.lib;
+  const p = played();
+  const rec = recent().filter((r) => S.byKey.has(r.kind + ':' + r.id));
+  $('#recentRow').replaceChildren(...rec.map((r) => {
+    const it = S.byKey.get(r.kind + ':' + r.id);
+    const sub = r.kind === 'show' ? (({ done, total }) => `${done} of ${total}`)(progressOf(it, p)) : '';
+    return smallCard(it, r.kind === 'show' ? `#/show/${it.id}/next` : `#/movie/${it.id}`, sub);
+  }));
+  $('#recent').hidden = !all || !rec.length;
+
+  const last = store.get(KEYS.lastPick, {});
+  const favs = favorites().filter((k) => S.byKey.has(k));
+  $('#favRow').replaceChildren(...favs.map((k) => {
+    const it = S.byKey.get(k);
+    if (kindOf(it) === 'movie') return smallCard(it, `#/movie/${it.id}`, '');
+    // A favourite show launches a random episode straight from the tap: the link is a real Infuse link,
+    // so the browser follows it inside the tap itself. The next pick is made after the tap.
+    const ep = pickRandomEpisode(it, last[it.id]);
+    const a = smallCard(it, infuseUrl(ep.path), 'Surprise me!', { 'data-path': ep.path });
+    a.addEventListener('click', () => {
+      recordPlayed(it, 'show', a.dataset.path);
+      store.set(KEYS.lastPick, { ...store.get(KEYS.lastPick, {}), [it.id]: a.dataset.path });
+      setTimeout(renderRows, 0);
+    });
+    return a;
+  }));
+  $('#favs').hidden = !all || !favs.length;
+  updateBars();
+}
+
+/** The facts line as nowrap pieces, each carrying its trailing ' -', so a narrow tile wraps between pieces and
+ *  never starts a line with a dash. Same text as metaLine(). */
+function metaSpans(parts) {
+  const ps = parts.filter((x) => x !== null && x !== undefined && x !== '' && x !== 0);
+  return h('span', { class: 'epmeta' }, ps.flatMap((x, i) => [h('span', { class: 'nw' }, i < ps.length - 1 ? x + ' -' : String(x)), i < ps.length - 1 ? ' ' : null]));
 }
 
 // ------------------------------------------------------------------ play --
-function openPlayer(path, title) {
+function openPlayer(path, title, onPlay) {
   const box = $('#player');
   const video = h('video', { controls: true, playsinline: true, autoplay: true, preload: 'metadata', src: mediaPath(path) });
   const msg = h('p', { class: 'perr', hidden: true }, "Oops! This one won't play here. Try the big Play button.");
@@ -122,77 +163,89 @@ function openPlayer(path, title) {
   };
   const onKey = (e) => { if (e.key === 'Escape') close(); };
   document.addEventListener('keydown', onKey);
-  box.replaceChildren(h('div', { class: 'pbar' }, h('b', {}, title),
+  box.replaceChildren(h('div', { class: 'pbar-top' }, h('b', {}, title),
     h('button', { class: 'round', 'aria-label': 'Close the player', onclick: close }, icon('close'))), video, msg);
   box.hidden = false;
+  if (onPlay) onPlay();
 }
 
 const backBtn = () => h('button', { class: 'round back', 'aria-label': 'Go back', onclick: goBack }, icon('back'));
-function goBack() { if (S.hops > 0) { S.hops--; history.back(); } else location.hash = '#/'; }
+function goBack() { if (S.i > 0) history.back(); else location.hash = '#/'; }
 
-function hero(rec) {
-  const box = h('div', { class: 'hero' });
-  if (rec.poster) {
-    box.append(h('img', { src: art(rec.poster), alt: '' }));
-    if (rec.posterHi && rec.posterHi !== rec.poster) {
-      const hi = h('img', { class: 'hi', alt: '', src: art(rec.posterHi) });
-      hi.addEventListener('load', () => hi.classList.add('in'));
-      box.append(hi);
-    }
-  } else box.append(h('div', { class: 'tile' }, rec.title));
-  return box;
+function heartBtn(rec) {
+  const key = favKey(kindOf(rec), rec.id);
+  const b = h('button', { class: 'round heart', 'aria-label': 'Favorite', 'aria-pressed': String(favorites().includes(key)) }, icon('heart'));
+  b.addEventListener('click', () => {
+    const next = toggleFavorite(favorites(), key); store.set(KEYS.favorites, next);
+    b.setAttribute('aria-pressed', String(next.includes(key)));
+  });
+  return b;
 }
 
 // ------------------------------------------------------------------ movie --
 function openMovie(rec) {
   const page = $('#movie');
   const [f0, ...more] = rec.files;
-  const heavy = isHeavy(f0.bitrateMbps);
-  page.replaceChildren(backBtn(), hero(rec), h('h1', {}, rec.title),
-    h('p', { class: 'meta' }, [rec.year, runtime(f0.durationMin)].filter(Boolean).join(' · ')),
-    h('a', { class: 'play', href: infuseUrl(f0.path) }, icon('play'), 'Play'),
-    h('button', { class: 'alt', onclick: () => openPlayer(f0.path, rec.title) }, icon('screen'), 'Play here'),
-    heavy ? h('p', { class: 'note' }, BIG_MOVIE) : null,
+  const mark = (f) => () => recordPlayed(rec, 'movie', f.path);
+  page.replaceChildren(backBtn(), heartBtn(rec), hero(rec), h('h1', {}, rec.title),
+    h('p', { class: 'meta' }, metaLine([rec.year, runtime(f0.durationMin), rec.rating])),
+    h('a', { class: 'play', href: infuseUrl(f0.path), onclick: mark(f0) }, icon('play'), 'Play'),
+    h('button', { class: 'alt', onclick: () => openPlayer(f0.path, rec.title, mark(f0)) }, icon('screen'), 'Play here'),
+    isHeavy(f0.bitrateMbps) ? h('p', { class: 'note' }, BIG_MOVIE) : null,
     ...more.map((f) => h('div', {},
       h('p', { class: 'fname' }, f.path.split('/').pop().replace(/\.[^.]+$/, '')),
-      h('a', { class: 'alt', href: infuseUrl(f.path) }, icon('play'), 'Play this one'),
+      h('a', { class: 'alt', href: infuseUrl(f.path), onclick: mark(f) }, icon('play'), 'Play this one'),
       isHeavy(f.bitrateMbps) ? h('p', { class: 'note' }, BIG_MOVIE) : null)));
 }
 
 // ------------------------------------------------------------------- show --
-function openShow(rec, seasonIdx) {
+function openShow(rec, seasonIdx, scrollToNext) {
   const page = $('#show');
-  const list = h('ul', { class: 'eps' });
-  const items = rec.seasons.map((s) => ({
-    title: s.name, poster: rec.poster, posterHi: rec.posterHi, color: rec.color,
-    badge: s.number === 0 ? '★' : s.number != null ? String(s.number) : '•',
-  }));
-  const flow = buildFlow(items, {
-    label: 'Seasons', cls: 'seasons',
-    onSettle: (i) => {
-      renderEpisodes(rec, i, list);
-      pref.set('season.' + rec.id, String(i));
-      history.replaceState(null, '', `#/show/${rec.id}/${i}`); S.cur = location.hash;
+  const tiles = h('ul', { class: 'tiles' });
+  const eps = allEpisodes(rec).length;
+  const n = rec.seasons.length;
+  let idx = seasonIdx;
+  let nextEp = -1;
+  if (scrollToNext) { const nx = nextUnwatched(rec, played()); idx = nx.season; nextEp = nx.ep; }
+  const pills = h('div', { class: 'pills', role: 'group', 'aria-label': 'Seasons' }, rec.seasons.map((s, i) => h('button', {
+    class: 'pill', 'aria-label': s.name, 'aria-pressed': String(i === idx),
+    onclick: () => {
+      for (const [j, b] of [...pills.children].entries()) b.setAttribute('aria-pressed', String(j === i));
+      history.replaceState(history.state, '', `#/show/${rec.id}/${i}`); S.cur = location.hash;
+      renderTiles(rec, i, tiles, -1);
     },
-  });
-  const total = rec.seasons.reduce((n, s) => n + s.episodes.length, 0);
-  page.replaceChildren(backBtn(), h('div', { class: 'pagehead' }, h('h1', {}, rec.title),
-    h('p', { class: 'meta' }, `${total} ${total === 1 ? 'show' : 'shows'}`)), flow.el, list);
-  S.showFlow = flow;
-  return flow;
+  }, s.number === 0 ? '★' : s.number != null ? String(s.number) : s.name)));
+  page.replaceChildren(backBtn(), heartBtn(rec),
+    h('div', { class: 'showhead' }, hero(rec, true),
+      h('div', {}, h('h1', {}, rec.title),
+        h('p', { class: 'meta' }, `${n} ${n === 1 ? 'season' : 'seasons'} - ${eps} ${eps === 1 ? 'episode' : 'episodes'}`), pills)),
+    tiles);
+  renderTiles(rec, idx, tiles, nextEp);
+  updateBars();
 }
 
-function renderEpisodes(rec, idx, list) {
+function renderTiles(rec, idx, list, scrollEp) {
   const season = rec.seasons[idx];
-  list.replaceChildren(...season.episodes.map((ep) => {
-    const label = epLabel(ep);
-    return h('li', { class: 'ep' },
-      h('a', { class: 'epmain', href: infuseUrl(ep.path) },
-        h('span', { class: 'num' }, label || '•'),
-        h('span', { class: 'etext' }, h('b', {}, ep.title), h('small', {}, runtime(ep.durationMin)),
-          isHeavy(ep.bitrateMbps) ? h('small', { class: 'warn' }, BIG_EP) : null),
-        h('span', { class: 'go', 'aria-hidden': 'true' }, icon('play'))),
-      h('button', { class: 'here', 'aria-label': 'Play here: ' + ep.title, onclick: () => openPlayer(ep.path, ep.title) }, icon('screen')));
+  const p = played();
+  const art2 = rec.posterHi || rec.poster;
+  list.replaceChildren(...season.episodes.map((ep, i) => {
+    const code = epCode(season.number, ep);
+    const title = code ? `${ep.title} (${code})` : ep.title;
+    const li = h('li', { class: 'ep', 'data-i': String(i) });
+    const link = h('a', { class: 'eplink', href: infuseUrl(ep.path), draggable: 'false' },
+      h('div', { class: 'shot' }, art2 ? h('img', { src: art(art2), alt: '', draggable: 'false', decoding: 'async' }) : null,
+        h('span', { class: 'playicon', 'aria-hidden': 'true' }, icon('play')),
+        p[ep.path] ? h('span', { class: 'seen-mark', 'aria-label': 'Watched' }, '✓') : null,
+        isHeavy(ep.bitrateMbps) ? h('span', { class: 'badge' }, 'Extra big') : null),
+      h('div', { class: 'eptext' }, h('b', { class: 'eptitle' }, title),
+        metaSpans([runtime(ep.durationMin), ep.year || rec.year, rec.rating])));
+    link.addEventListener('click', () => { recordPlayed(rec, 'show', ep.path); li.querySelector('.shot').append(h('span', { class: 'seen-mark' }, '✓')); });
+    li.append(link, h('button', { class: 'here', 'aria-label': 'Play here: ' + ep.title,
+      onclick: () => openPlayer(ep.path, ep.title, () => recordPlayed(rec, 'show', ep.path)) }, icon('screen')));
+    return li;
+  }));
+  if (scrollEp >= 0) requestAnimationFrame(() => requestAnimationFrame(() => {
+    const t = list.children[scrollEp]; if (t) t.scrollIntoView({ block: 'center' });
   }));
 }
 
@@ -209,49 +262,55 @@ function initSearch() {
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) toggle(false); });
   q.addEventListener('input', () => {
     const t = fold(q.value.trim());
-    const hits = !t ? [] : [...S.movies.map((r) => ({ ...r, kind: 'movie' })), ...S.shows.map((r) => ({ ...r, kind: 'show' }))]
-      .filter((r) => fold(r.title).includes(t)).slice(0, 12);
-    out.replaceChildren(...hits.map((r) => h('li', {}, h('a', { href: `#/${r.kind}/${r.id}` },
-      r.title, r.kind === 'show' ? h('small', {}, 'TV') : null))));
+    const hits = !t ? [] : S.items.filter((r) => fold(r.title).includes(t)).slice(0, 12);
+    out.replaceChildren(...hits.map((r) => h('li', {}, h('a', { href: `#/${kindOf(r)}/${r.id}` },
+      r.title, kindOf(r) === 'show' ? h('small', {}, 'TV') : null))));
   });
 }
 
 // ----------------------------------------------------------------- router --
+// Hash routes: #/ (home), #/movie/<id>, #/show/<id>[/<season index>|/next]. Every navigation is a real history
+// entry, so the browser Back button, the iOS edge swipe and the on-screen Back button all agree. history.state
+// carries a depth counter: Back goes back when there is somewhere to go, else home.
 function route() {
+  const st = history.state;
+  if (st && typeof st.i === 'number') S.i = st.i;
+  else { S.i = S.i == null ? 0 : S.i + 1; history.replaceState({ i: S.i }, '', location.href); }
   if (location.hash === S.cur) return;
-  if (S.cur !== null) S.hops++;
+  const prev = document.body.dataset.view;
   S.cur = location.hash;
   const [kind, id, n] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
   const rec = (kind === 'movie' || kind === 'show') ? S.byKey.get(kind + ':' + id) : null;
-  const views = { home: $('#home'), movie: $('#movie'), show: $('#show') };
   const view = rec ? kind : 'home';
+  if (prev === 'home' && view !== 'home') S.homeY = scrollY;
   document.body.dataset.view = view;
-  for (const [k, el] of Object.entries(views)) el.hidden = k !== view;
+  for (const [k, el] of Object.entries({ home: $('#home'), movie: $('#movie'), show: $('#show') })) el.hidden = k !== view;
   if (!$('#finder').hidden) { $('#finder').hidden = true; $('#searchBtn').setAttribute('aria-expanded', 'false'); }
-  scrollTo(0, 0);
-  if (view === 'movie') { setColor(rec.color); openMovie(rec); }
-  else if (view === 'show') {
-    setColor(rec.color);
-    const saved = Number(pref.get('season.' + rec.id, '0'));
-    const i = Math.min(Math.max(n != null ? Number(n) : saved, 0), rec.seasons.length - 1) || 0;
-    openShow(rec, i).center(i, false);
-  } else showTab(S.tab);
+  if (view === 'home') { setColor(); renderRows(); scrollTo(0, prev === 'home' ? 0 : S.homeY); return; }
+  scrollTo(0, 0); setColor(rec.color);
+  if (view === 'movie') openMovie(rec);
+  else {
+    const next = n === 'next';
+    const i = Math.min(Math.max(Number(n) || 0, 0), rec.seasons.length - 1);
+    openShow(rec, i, next);
+  }
 }
 
 // ------------------------------------------------------------------- boot --
 async function boot() {
+  $('#brand').addEventListener('click', () => { if (document.body.dataset.view !== 'home') location.hash = '#/'; setScope('all'); });
   $('#tabs').addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (b) showTab(b.dataset.tab);
+    const b = e.target.closest('button'); if (!b) return;
+    setScope(S.scope === b.dataset.tab ? 'all' : b.dataset.tab);
   });
+  $('#clearRecent').addEventListener('click', () => { store.set(KEYS.recent, []); renderRows(); });
   $('#retry').addEventListener('click', () => location.reload());
   addEventListener('hashchange', route);
   addEventListener('popstate', route);
-  addEventListener('keydown', (e) => {         // keyboard: arrows move the centred card
-    const f = S.flows[S.tab];
-    if (document.body.dataset.view !== 'home' || !f || e.target.closest('input')) return;
-    if (e.key === 'ArrowRight') f.center(f.index() + 1, true);
-    if (e.key === 'ArrowLeft') f.center(f.index() - 1, true);
-  });
+  addEventListener('pageshow', () => { if (S.lib) renderRows(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.lib) { renderRows(); updateBars(); } });
+  const bar = $('.top');                      // keep the page padding equal to the real nav bar height
+  new ResizeObserver(() => { if (bar.offsetHeight) document.documentElement.style.setProperty('--top', bar.offsetHeight + 'px'); }).observe(bar);
   let lib;
   try {
     const r = await fetch('/data/library.json', { cache: 'no-cache' });
@@ -262,12 +321,15 @@ async function boot() {
   }
   S.lib = lib; S.v = encodeURIComponent(lib.generated);
   const by = (a, b) => (sortKey(a.title) < sortKey(b.title) ? -1 : 1);
-  S.movies = [...lib.movies].sort(by); S.shows = [...lib.shows].sort(by);
+  S.movies = [...lib.movies]; S.shows = [...lib.shows];
+  S.items = [...S.movies, ...S.shows].sort(by);
   for (const m of S.movies) S.byKey.set('movie:' + m.id, m);
   for (const s of S.shows) S.byKey.set('show:' + s.id, s);
-  const t = pref.get('tab', 'movies');
-  S.tab = t === 'shows' ? 'shows' : 'movies';
+  const sc = store.get(KEYS.prefs, {}).scope;
+  S.scope = sc === 'movies' || sc === 'shows' ? sc : 'all';
   $('#loading').hidden = true;
+  buildGrid();
+  applyScope();
   initSearch();
   route();
 }
