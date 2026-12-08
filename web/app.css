@@ -20,6 +20,9 @@
   --sdur: 450ms;                                           /* search expand time (the test harness slows it down) */
   --dock: 120px;                                           /* footer height; app.js replaces it with the measured value */
   --top: calc(var(--sat) + var(--ctop) + var(--sb) + 8px); /* clear zone under the corner buttons */
+  /* z-index scale: one place, in paint order. A fixed layer takes its number from here, never a literal. */
+  --z-glow: -1; --z-under: -1; --z-grid: 1; --z-back: 15; --z-dock: 18; --z-strip: 20; --z-scrim: 25; --z-results: 29; --z-controls: 30; --z-search: 31;
+  --z-pop: 5; --z-menu-scrim: 59; --z-menu: 60; --z-player: 100;
   --fs-h1: clamp(40px, 8.4vw, 80px);
   --fs-big: clamp(26px, 5.2vw, 44px);
   --fs-body: clamp(22px, 3.4vw, 30px);
@@ -36,7 +39,7 @@ body {
   --c: #6b4bd8; transition: --c .6s ease;
 }
 body::before {                                              /* soft glow in the title's colour */
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  content: ""; position: fixed; inset: 0; z-index: var(--z-glow); pointer-events: none;
   background:
     radial-gradient(90% 45% at 50% 22%, color-mix(in srgb, var(--c) 55%, transparent), transparent 72%),
     linear-gradient(180deg, var(--bg), var(--bg2));
@@ -57,11 +60,11 @@ svg.fill { fill: currentColor; stroke: none; }
    fixed element leftward (width only, right edge anchored) so the magnifier, which is its first child, rides the
    left edge. Nothing below it is touched: a fixed element is out of flow. */
 .dock {
-  position: fixed; z-index: 18; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; pointer-events: none;
+  position: fixed; z-index: var(--z-dock); left: 0; right: 0; bottom: 0; display: flex; justify-content: center; pointer-events: none;
   padding: 0 var(--padx) calc(var(--sab) + 12px);
 }
 .toggle {
-  pointer-events: auto; width: min(100%, 680px); display: flex; padding: 6px; gap: 6px; border-radius: 999px;
+  pointer-events: auto; isolation: isolate; width: min(100%, 680px); display: flex; padding: 6px; gap: 6px; border-radius: 999px;
   background: rgba(27,17,64,.9); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
   box-shadow: 0 8px 28px rgba(0,0,0,.5), 0 0 0 2px rgba(255,255,255,.16);
 }
@@ -76,10 +79,10 @@ svg.fill { fill: currentColor; stroke: none; }
 .round { flex: none; width: clamp(64px, 8vw, 84px); height: clamp(64px, 8vw, 84px); border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.16); transition: transform .15s; }
 .round svg { width: 44%; height: 44%; }
 
-.sscrim { position: fixed; inset: 0; z-index: 25; background: rgba(12,6,34,.6); opacity: 0; pointer-events: none; transition: opacity .25s; }
+.sscrim { position: fixed; inset: 0; z-index: var(--z-scrim); background: rgba(12,6,34,.6); opacity: 0; pointer-events: none; transition: opacity .25s; }
 body[data-search="open"] .sscrim { opacity: 1; pointer-events: auto; }
 .sbar {
-  position: fixed; z-index: 30; top: calc(var(--sat) + var(--ctop)); right: var(--edgeR); height: var(--sb); width: var(--sb);
+  position: fixed; z-index: var(--z-controls); top: calc(var(--sat) + var(--ctop)); right: var(--edgeR); height: var(--sb); width: var(--sb);
   display: flex; align-items: center; border-radius: 999px; background: #fff; color: var(--bg); margin: 0;
   overflow: hidden; overflow: clip;
   box-shadow: 0 8px 22px rgba(0,0,0,.5), 0 0 0 3px rgba(255,255,255,.92);
@@ -105,18 +108,31 @@ body[data-search="open"] .sscrim { opacity: 1; pointer-events: auto; }
 .sbar > input, .sbar > .s-x { opacity: 0; transition: opacity .2s; }
 .sbar[data-open="true"] > input, .sbar[data-open="true"] > .s-x { opacity: 1; transition: opacity .25s .2s; }
 
-.sresults { position: fixed; z-index: 29; left: var(--edgeL); right: var(--edgeR); top: calc(var(--sat) + var(--ctop) + var(--sb) + 14px); max-height: calc(100dvh - var(--sat) - var(--sb) - var(--dock) - 56px); overflow: auto; overscroll-behavior: contain; }
+/* The results scroller. A scroller clips to its padding box on both axes, so anything a row paints outside itself (a ring, a
+   shadow) is cut along the sides and the top. Rules: the ring is painted INSIDE the row (inset), and the scroller carries
+   padding equal to the shadow's extent (18 px blur: 18 at the sides, 12 at the top after the 6 px offset, 24 at the bottom) and is
+   pulled back by the same amount, so the rows keep their alignment and the shadow fades out inside the scroller. The end of the
+   list fades with a mask instead of a hard cut. */
+.sresults {
+  --sh-x: 18px; --sh-t: 12px; --sh-b: 24px; --fade: 36px;
+  position: fixed; z-index: var(--z-results); left: calc(var(--edgeL) - var(--sh-x)); right: calc(var(--edgeR) - var(--sh-x));
+  top: calc(var(--sat) + var(--ctop) + var(--sb) + 14px - var(--sh-t)); padding: var(--sh-t) var(--sh-x) var(--sh-b);
+  max-height: calc(100dvh - var(--sat) - var(--sb) - var(--dock) - 56px + var(--sh-t) + var(--sh-b)); overflow: auto; overscroll-behavior: contain;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 calc(var(--sh-t) - 6px), #000 calc(100% - var(--fade)), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 calc(var(--sh-t) - 6px), #000 calc(100% - var(--fade)), transparent 100%);
+}
 .found { list-style: none; padding: 0; display: grid; gap: 12px; }
-.hit { display: flex; align-items: center; gap: 18px; min-height: 96px; padding: 10px 20px 10px 10px; border-radius: 28px; background: #2c1a6b; box-shadow: 0 0 0 2px rgba(255,255,255,.18), 0 6px 18px rgba(0,0,0,.35); }
-.hit:active { transform: scale(.98); }
-.hit .thumb { flex: none; width: clamp(96px, 26vw, 120px); aspect-ratio: 2 / 3; border-radius: 18px; overflow: hidden; background: var(--pc, #6b4bd8); }
-.hit .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .2s; }
+.hit { display: flex; align-items: center; gap: 18px; min-height: 96px; padding: 10px 20px 10px 10px; border-radius: 28px; background: #2c1a6b; box-shadow: inset 0 0 0 2px rgba(255,255,255,.18), 0 6px 18px rgba(0,0,0,.35); }
+.hit:active { background: #3a2488; }                          /* press = a lighter fill: a scaled element would blur its ring */
+.hit .thumb { position: relative; isolation: isolate; flex: none; width: clamp(96px, 26vw, 120px); aspect-ratio: 2 / 3; border-radius: 18px; overflow: hidden; }
+.hit .thumb::before { content: ""; position: absolute; inset: .5px; z-index: var(--z-under); border-radius: 17.5px; background: var(--pc, #6b4bd8); }   /* fill 0.5 px inside the clip: no coloured hairline at the corners */
+.hit .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; opacity: 0; transition: opacity .2s; }
 .hit .thumb img.in { opacity: 1; }
 .hit .htext { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .hit .ht { font-size: var(--fs-big); line-height: 1.1; font-weight: 900; overflow-wrap: anywhere; }
 .hit .hm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: var(--muted); font-size: var(--fs-small); }
 .hit .hm .chip { font-size: var(--fs-small); }
-.snone { padding: 28px 24px; border-radius: 28px; background: #2c1a6b; box-shadow: 0 0 0 2px rgba(255,255,255,.18); text-align: center; font-size: var(--fs-big); line-height: 1.15; }
+.snone { padding: 28px 24px; border-radius: 28px; background: #2c1a6b; box-shadow: inset 0 0 0 2px rgba(255,255,255,.18); text-align: center; font-size: var(--fs-big); line-height: 1.15; }
 @media (prefers-reduced-motion: reduce) {
   .sbar { transition: none; }
   .sbar[data-open="true"] { animation: sfade .2s ease-out; }
@@ -134,26 +150,26 @@ body[data-search="open"] .sscrim { opacity: 1; pointer-events: auto; }
 .sechead h2 { font-size: clamp(30px, 5vw, 44px); }
 .link { color: var(--muted); padding: 0 16px; min-height: 64px; font-size: var(--fs-small); }
 #favs { margin-bottom: 18px; }
-.row { display: flex; gap: var(--gap); overflow-x: auto; padding: 4px 0 10px; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.row { --rx: 24px; display: flex; gap: var(--gap); overflow-x: auto; padding: 14px var(--rx) 34px; margin: -10px calc(var(--rx) * -1) -24px; scroll-padding-inline: var(--rx); scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 .row::-webkit-scrollbar { display: none; }
 .card.small { flex: 0 0 calc((100% - (var(--n) - 1) * var(--gap)) / var(--n)); scroll-snap-align: start; scroll-snap-stop: always; }   /* exactly --n cards across; the row scrolls on */
 .grid { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 30px var(--gap); padding-top: 6px; }
 .card { position: relative; display: block; min-width: 0; color: inherit; }
 .card:active .poster { transform: scale(.96); }
 .poster {
-  position: relative; aspect-ratio: 2 / 3; overflow: hidden; border-radius: clamp(12px, 2.4vw, 22px);
-  background: linear-gradient(160deg, color-mix(in srgb, var(--pc, #6b4bd8) 80%, #fff 8%), color-mix(in srgb, var(--pc, #6b4bd8) 45%, #000));
+  position: relative; isolation: isolate; aspect-ratio: 2 / 3; overflow: hidden; border-radius: clamp(12px, 2.4vw, 22px);
   box-shadow: 0 8px 22px rgba(0,0,0,.4); transition: transform .15s;
 }
-.poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity .3s; }
+.poster::before, .hero::before, .shot::before { content: ""; position: absolute; inset: .5px; z-index: var(--z-under); border-radius: inherit; background: linear-gradient(160deg, color-mix(in srgb, var(--pc, var(--c)) 80%, #fff 8%), color-mix(in srgb, var(--pc, var(--c)) 45%, #000)); }   /* the fill sits 0.5 px inside the clip, so no hairline of it shows at a rounded corner */
+.poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; opacity: 0; transition: opacity .3s; }
 .poster img.in { opacity: 1; }
 .poster img.hi { transition: opacity .4s; }
 .tile { position: absolute; inset: 0; display: grid; place-items: center; padding: 8%; text-align: center; color: #fff; font-size: clamp(22px, 4vw, 34px); line-height: 1.05; overflow-wrap: anywhere; }
 /* Poster captions never break inside a word (app.js fitCaptions shrinks a long word to fit, 0.5 px steps, floor 16 px, and cuts a
    long title after a whole word). The 2-line clamp stays only as a safety net. */
-.t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 8px; font-size: clamp(20px, 2.8vw, 28px); font-weight: 800; line-height: 1.12; overflow-wrap: normal; word-break: normal; hyphens: manual;
+.t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 8px; padding-bottom: .16em; margin-bottom: -.16em; font-size: clamp(20px, 2.8vw, 28px); font-weight: 800; line-height: 1.12; overflow-wrap: normal; word-break: normal; hyphens: manual;
   margin-right: calc(var(--gap) * -.75); }   /* the caption may reach 3/4 of the column gap to the right (never the next caption), which fits a long word in a narrow card */
-.sub { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; color: var(--muted); font-size: 20px; line-height: 1.1; overflow-wrap: anywhere; }
+.sub { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding-bottom: .16em; margin-top: 2px; color: var(--muted); font-size: 20px; line-height: 1.1; overflow-wrap: anywhere; }
 
 /* ------------------------------------------------------------------ buttons */
 .play {
@@ -170,7 +186,7 @@ body[data-search="open"] .sscrim { opacity: 1; pointer-events: auto; }
 }
 .alt:active { transform: scale(.97); }
 .alt svg { width: 1em; height: 1em; }
-.round.back { position: fixed; z-index: 15; top: calc(var(--sat) + var(--ctop)); width: var(--sb); height: var(--sb); background: rgba(27,17,64,.72); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.round.back { position: fixed; z-index: var(--z-back); top: calc(var(--sat) + var(--ctop)); width: var(--sb); height: var(--sb); background: rgba(27,17,64,.72); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .round.back { left: var(--edgeL); }
 /* The favorite heart sits at the END of the title, inside a nowrap span with the last word, so it never wraps alone. Inactive:
    a bare outline (no circle, no background) in the pale secondary-text lavender. Active: filled pink with a soft glow.
@@ -193,11 +209,11 @@ body[data-search="open"] .sscrim { opacity: 1; pointer-events: auto; }
 .page { min-height: 100dvh; padding: calc(var(--top) + 10px) var(--padx) calc(var(--dock) + 32px); max-width: 1100px; margin: 0 auto; }
 #movie.page { max-width: 780px; }
 .hero {
-  position: relative; margin: 0 auto 20px; aspect-ratio: 2 / 3; overflow: hidden; border-radius: clamp(20px, 4vw, 32px);
-  height: min(40dvh, 112vw); background: linear-gradient(160deg, color-mix(in srgb, var(--c) 80%, #fff 8%), color-mix(in srgb, var(--c) 45%, #000));
+  position: relative; isolation: isolate; margin: 0 auto 20px; aspect-ratio: 2 / 3; overflow: hidden; border-radius: clamp(20px, 4vw, 32px);
+  height: min(40dvh, 112vw);
   box-shadow: 0 24px 60px -10px rgba(0,0,0,.6), 0 0 90px -20px var(--c); animation: pop .35s ease-out;
 }
-.hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .hero img.hi { opacity: 0; transition: opacity .4s; }
 .hero img.hi.in { opacity: 1; }
 @keyframes pop { from { transform: scale(.92); opacity: 0; } }
@@ -233,11 +249,11 @@ body[data-search="open"] .sscrim { opacity: 1; pointer-events: auto; }
 @media (min-width: 380px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (orientation: landscape) and (min-width: 640px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .ep { position: relative; min-width: 0; content-visibility: auto; contain-intrinsic-size: auto 300px; }   /* 255-episode lists stay smooth */
-.eplink { display: flex; flex-direction: column; height: 100%; border-radius: clamp(20px, 3.4vw, 28px); background: rgba(255,255,255,.13); overflow: hidden; color: inherit; transition: transform .12s; }
+.eplink { --rep: clamp(20px, 3.4vw, 28px); position: relative; isolation: isolate; display: flex; flex-direction: column; height: 100%; border-radius: var(--rep); background: rgba(255,255,255,.13); overflow: hidden; color: inherit; transition: transform .12s; }
 .eplink:active { transform: scale(.97); }
-.shot { position: relative; aspect-ratio: 16 / 9;   /* one ratio for every tile: a still where there is one, the show poster cropped to fill where not */
-   overflow: hidden; background: linear-gradient(160deg, color-mix(in srgb, var(--c) 80%, #fff 8%), color-mix(in srgb, var(--c) 45%, #000)); }
-.shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.shot { position: relative; isolation: isolate; border-radius: var(--rep) var(--rep) 0 0; aspect-ratio: 16 / 9;   /* one ratio for every tile: a still where there is one, the show poster cropped to fill where not */
+   overflow: hidden; }
+.shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; border-radius: inherit; }
 .shot.still img { object-position: 50% 50%; }
 .playicon {
   position: absolute; left: 50%; top: 50%; width: clamp(60px, 14vw, 100px); height: clamp(60px, 14vw, 100px); margin: calc(clamp(60px, 14vw, 100px) / -2) 0 0 calc(clamp(60px, 14vw, 100px) / -2);
@@ -245,7 +261,7 @@ body[data-search="open"] .sscrim { opacity: 1; pointer-events: auto; }
 }
 .playicon svg { width: 52%; height: 52%; margin-left: 6%; }
 .eptext { padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 4px; }
-.eptitle { font-size: clamp(24px, 3.6vw, 34px); line-height: 1.1; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.eptitle { padding-bottom: .16em; font-size: clamp(24px, 3.6vw, 34px); line-height: 1.1; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .epmeta { color: var(--muted); font-size: var(--fs-small); }
 .nw { white-space: nowrap; }
 .badge { position: absolute; left: 10px; bottom: 10px; padding: 4px 14px; border-radius: 999px; background: rgba(27,17,64,.82); color: var(--sun); font-size: 20px; }
@@ -253,14 +269,14 @@ body[data-search="open"] .sscrim { opacity: 1; pointer-events: auto; }
 
 /* player: the one way to play. Full-screen overlay, close button top-left, big title, the video fills the rest. */
 .player {
-  position: fixed; inset: 0; z-index: 100; background: #000; color: #fff; overscroll-behavior: contain;
+  position: fixed; inset: 0; z-index: var(--z-player); background: #000; color: #fff; overscroll-behavior: contain;
   display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto minmax(0, 1fr); column-gap: 14px;
   padding: calc(var(--sat) + 10px) var(--padx) calc(var(--sab) + 10px);
 }
 .player .round.close { position: static; grid-column: 1; grid-row: 1; width: 72px; height: 72px; background: rgba(255,255,255,.18); }
 .player .round.close svg { width: 46%; height: 46%; stroke-width: 3.4; }
 .ptitle { grid-column: 2; grid-row: 1; align-self: center; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.ptitle b { font-size: var(--fs-big); line-height: 1.08; font-weight: 900; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.ptitle b { padding-bottom: .16em; font-size: var(--fs-big); line-height: 1.08; font-weight: 900; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .ptitle span { color: var(--muted); font-size: var(--fs-small); font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pstage { grid-column: 1 / -1; grid-row: 2; position: relative; min-height: 0; margin-top: 10px; display: grid; place-items: center; }
 .pstage video { width: 100%; height: 100%; background: #000; object-fit: contain; border-radius: 18px; }
@@ -284,7 +300,7 @@ body[data-search="open"] .sscrim { opacity: 1; pointer-events: auto; }
    One segmented pill: [label v | arrow]. In the upper-left corner on the home screens it mirrors the search button
    (same height, same distance from the top and from its side edge). On a show page the same component sits inline in
    the info column. The menu pops with a spring; the arrow turns with a spring. Transform and opacity only. */
-.sortfix { position: fixed; z-index: 30; top: calc(var(--sat) + var(--ctop)); left: var(--edgeL); transition: opacity .2s; }
+.sortfix { position: fixed; z-index: var(--z-controls); top: calc(var(--sat) + var(--ctop)); left: var(--edgeL); transition: opacity .2s; }
 body:not([data-view="home"]) .sortfix, body[data-search="open"] .sortfix { opacity: 0; visibility: hidden; pointer-events: none; }
 .sortseg {
   position: relative; display: inline-flex; align-items: stretch; height: var(--sb); border-radius: 999px; background: var(--mint); color: #2b1a00;
@@ -301,7 +317,7 @@ body:not([data-view="home"]) .sortfix, body[data-search="open"] .sortfix { opaci
 .seg-label svg { transition: transform .3s cubic-bezier(.34, 1.56, .64, 1); }
 .sortseg[data-open="true"] .seg-label svg { transform: rotate(180deg); }
 .smenu {
-  position: absolute; top: calc(100% + 12px); left: 0; z-index: 5; min-width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 8px;
+  position: absolute; top: calc(100% + 12px); left: 0; z-index: var(--z-pop); min-width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 8px;
   border-radius: 44px; background: #fff7dc; box-shadow: 0 12px 30px rgba(0,0,0,.55), 0 0 0 3px rgba(255,255,255,.92);
   transform-origin: 40px 0; transform: scale(.5) translateY(-10px); opacity: 0; visibility: hidden;
   transition: transform .38s cubic-bezier(.34, 1.56, .64, 1), opacity .15s, visibility 0s .38s;
@@ -331,7 +347,7 @@ body:not([data-view="home"]) .sortfix, body[data-search="open"] .sortfix { opaci
 /* ------------------------------------------------------------------ spoken search prompt switch (v2.9)
    A quiet speaker button under the open search bar, at its right end, only while the field is empty. The glyph is 44 px, the
    tap box 64 px. Filled cone with sound waves = the spoken hint is on; outline cone with a slash = off. */
-.vbtn { position: fixed; z-index: 31; right: var(--edgeR); top: calc(var(--sat) + var(--ctop) + var(--sb) + 14px); width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; color: var(--muted); transition: transform .12s; }
+.vbtn { position: fixed; z-index: var(--z-search); right: var(--edgeR); top: calc(var(--sat) + var(--ctop) + var(--sb) + 14px); width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; color: var(--muted); transition: transform .12s; }
 .vbtn:active { transform: scale(.92); }
 .vbtn svg { width: 44px; height: 44px; stroke-width: 2.4; }
 .vbtn .cone { fill: none; }
@@ -345,18 +361,18 @@ body:not([data-view="home"]) .sortfix, body[data-search="open"] .sortfix { opaci
    Hold feedback: the tile shrinks to .94 over the 450 ms while a pink-white ring fills clockwise (a conic gradient, CSS
    only); at the trigger it pops to 1.06. No :hover. Callout, selection and image drag are off so a hold is only a hold. */
 @property --ring { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
-.strip { position: fixed; z-index: 29; display: flex; align-items: center; pointer-events: none; transition: opacity .2s; }
+.strip { position: fixed; z-index: var(--z-strip); display: flex; align-items: center; pointer-events: none; transition: opacity .2s; }
 /* Too narrow a gap for 2 tiles (phones in portrait): the strip is its own row, first in the page, 12 px under the corner
    controls (the page's top clearance is 20 px under the 12 px offset of the controls, hence +4) and 12 px above what follows; same page margins as the grid. */
 .strip[data-mode="row"] { position: static; z-index: auto; margin: 4px calc(var(--edgeR) - var(--padx)) 12px calc(var(--edgeL) - var(--padx)); }   /* same side margins as the controls (8 px), whatever the page margin */
 body:not([data-view="home"]) .strip, body[data-search="open"] .strip { opacity: 0; visibility: hidden; }
 .mini {
-  position: relative; flex: none; display: block; pointer-events: auto; overflow: visible; border-radius: clamp(10px, 1.6vw, 14px);
-  background: linear-gradient(160deg, color-mix(in srgb, var(--pc, #6b4bd8) 80%, #fff 8%), color-mix(in srgb, var(--pc, #6b4bd8) 45%, #000));
+  position: relative; isolation: isolate; flex: none; display: block; pointer-events: auto; overflow: visible; border-radius: clamp(10px, 1.6vw, 14px);
   box-shadow: 0 0 0 1px rgba(255,255,255,.18);
   -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; touch-action: manipulation;
   transition: transform .45s linear;
 }
+.mini::before { content: ""; position: absolute; inset: .5px; z-index: var(--z-under); border-radius: inherit; background: linear-gradient(160deg, color-mix(in srgb, var(--pc, #6b4bd8) 80%, #fff 8%), color-mix(in srgb, var(--pc, #6b4bd8) 45%, #000)); }
 .mini img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; border-radius: inherit; -webkit-user-drag: none; pointer-events: none; }
 .mini .ministub { display: block; width: 100%; height: 100%; border-radius: inherit; }
 .mini::after {                                              /* the ring: a conic gradient shown only on the 3 px edge */
@@ -371,10 +387,11 @@ body:not([data-view="home"]) .strip, body[data-search="open"] .strip { opacity: 
 @keyframes minipop { 0% { transform: scale(.94); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
 .mini:focus-visible { outline: 4px solid var(--ring-color, #fff); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .mini { transition: none; } .mini.fired { animation: none; } }
-/* the episode that was played, lit briefly when a strip tile opens its show page */
-.ep.flash .shot { animation: epflash 1.8s ease-out; }
-@keyframes epflash { 0%, 55% { box-shadow: 0 0 0 5px #fff, 0 0 34px 8px rgba(255,122,184,.85); } 100% { box-shadow: 0 0 0 0 transparent, 0 0 0 0 transparent; } }
-@media (prefers-reduced-motion: reduce) { .ep.flash .shot { animation: none; box-shadow: 0 0 0 5px #fff; } }
+/* the episode that was played, lit briefly: an inset ring inside the tile's own clip (an outer glow would be cut by it) */
+.eplink::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 0 #fff; }
+.ep.flash .eplink::after { animation: epflash 1.8s ease-out; }
+@keyframes epflash { 0%, 55% { box-shadow: inset 0 0 0 6px #fff; } 100% { box-shadow: inset 0 0 0 0 #fff; } }
+@media (prefers-reduced-motion: reduce) { .ep.flash .eplink::after { animation: none; box-shadow: inset 0 0 0 6px #fff; } }
 
 /* ------------------------------------------------------------------ playback bar on a strip tile (v4.0)
    Only here. 12% of the tile height, 6 px in from the sides and the bottom so it sits inside the rounded corners, fully rounded
@@ -385,9 +402,9 @@ body:not([data-view="home"]) .strip, body[data-search="open"] .strip { opacity: 
 /* ------------------------------------------------------------------ long-press menu on a strip tile (v4.0)
    Anchored under the tile (above it near the bottom), kept 8 px inside the viewport; the page is dimmed 40% and does not scroll. */
 body.menu-open { overflow: hidden; }
-.tscrim { position: fixed; inset: 0; z-index: 59; background: rgba(0,0,0,.4); touch-action: none; overscroll-behavior: contain; }
+.tscrim { position: fixed; inset: 0; z-index: var(--z-menu-scrim); background: rgba(0,0,0,.4); touch-action: none; overscroll-behavior: contain; }
 .tmenu {
-  position: fixed; z-index: 60; display: flex; flex-direction: column; gap: 6px; padding: 8px; min-width: 260px; border-radius: 24px;
+  position: fixed; z-index: var(--z-menu); display: flex; flex-direction: column; gap: 6px; padding: 8px; min-width: 260px; border-radius: 24px;
   background: #fff7dc; color: #2b1a00; box-shadow: 0 16px 40px rgba(0,0,0,.6), 0 0 0 3px rgba(255,255,255,.92);
   transform: scale(.6); opacity: 0;
   transition: transform .38s cubic-bezier(.34, 1.56, .64, 1), opacity .15s;
