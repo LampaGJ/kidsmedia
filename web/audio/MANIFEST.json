@@ -1,0 +1,25 @@
+{
+ "author": "macOS say + afconvert",
+ "candidates": {
+  "junior": {
+   "bytes": 20342,
+   "sha256": "cb74ae7c936cb191a89788d3977aaf55220691fd009c12699f6cdc06b1735f7c"
+  },
+  "samantha": {
+   "bytes": 22829,
+   "sha256": "08c71a4562cc7ad809d591ce8b75c4ac1e41c447908d3e6e930960ea399fe7ce"
+  },
+  "sandy": {
+   "bytes": 22829,
+   "sha256": "5c1a769c5cce634f2bca5921aa5d3169d0463c8990c9ced2d7c9501888fb235f"
+  }
+ },
+ "default_voice": "Samantha",
+ "rate_wpm": 160,
+ "search_prompt": {
+  "bytes": 22829,
+  "file": "search-prompt.m4a",
+  "sha256": "08c71a4562cc7ad809d591ce8b75c4ac1e41c447908d3e6e930960ea399fe7ce"
+ },
+ "text": "Type letters, or tap microphone to ask"
+}
