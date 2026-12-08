@@ -50,6 +50,12 @@ server {
         add_header Cache-Control "no-cache";
     }
 
+    # The PWA manifest needs its own type (older nginx mime.types lack .webmanifest).
+    location = /manifest.webmanifest {
+        default_type application/manifest+json;
+        add_header Cache-Control "no-cache";
+    }
+
     # Library index: tiny, and must reflect a rebuild at once.
     location = /data/library.json {
         alias /srv/media/.kidsmedia/library.json;

@@ -27,6 +27,7 @@ mimetypes.add_type("video/mp4", ".mp4")
 mimetypes.add_type("video/x-m4v", ".m4v")
 mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("image/svg+xml", ".svg")
+mimetypes.add_type("application/manifest+json", ".webmanifest")
 CHUNK = 256 * 1024
 PROGRESS = "reports/.progress/dev-server.json"  # pollable heartbeat: requests served
 HITS = {"n": 0, "t": 0.0}
