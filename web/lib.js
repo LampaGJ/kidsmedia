@@ -68,6 +68,7 @@ export const KEYS = {
   recent: 'km.v1.recent',         // [{ kind, id, ts }] newest first, one per title
   lastPick: 'km.v1.lastpick',     // { "<show id>": "<file path>" } last random pick, to avoid a repeat
   prefs: 'km.v1.prefs',           // { scope, ... }
+  sort: 'km.v1.sort',             // { all|movies|shows|show: { key, dir } }
 };
 export const RECENT_MAX = 20;
 
@@ -141,3 +142,94 @@ export function epCode(season, ep) {
 
 /** '22 min - 1991 - TV-G'; unknown parts are left out with no dangling separator. */
 export const metaLine = (parts) => parts.filter((p) => p !== null && p !== undefined && p !== '' && p !== 0).join(' - ');
+
+// ------------------------------------------------------------- sort + filter --
+// Sort keys: 'order' (season, then episode: 1-2-3), 'title' (A-Z), 'year', 'score'.
+// Default direction per key: order and title ascending, year and score descending (newest / best first).
+export const SORT_KEYS = ['order', 'title', 'year', 'score'];
+export const DEFAULT_DIR = { order: 'asc', title: 'asc', year: 'desc', score: 'desc' };
+export const defaultSort = (key) => ({ key, dir: DEFAULT_DIR[key] || 'asc' });
+
+/** Tap on a sort pill: a different key starts at its default direction; the same key flips direction. */
+export function nextSort(cur, key) {
+  if (!cur || cur.key !== key) return defaultSort(key);
+  return { key, dir: cur.dir === 'asc' ? 'desc' : 'asc' };
+}
+
+const missing = (v) => v === null || v === undefined || v === '' || (typeof v === 'number' && Number.isNaN(v));
+function cmpVal(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
+/** Compare tuples element by element; a missing element sorts after a present one. */
+function cmpTuple(a, b) {
+  for (let i = 0; i < a.length; i++) {
+    const ma = missing(a[i]), mb = missing(b[i]);
+    if (ma && mb) continue;
+    if (ma) return 1;
+    if (mb) return -1;
+    const c = cmpVal(a[i], b[i]);
+    if (c) return c;
+  }
+  return 0;
+}
+
+/**
+ * Stable sort of rows. get = { order(r) -> [season, episode], title(r) -> string, year(r), score(r), tie(r) -> tuple }.
+ * Rows whose value for the chosen key is missing (null, undefined, '') always come last, in either direction.
+ * Ties are broken by get.tie (season then episode for episodes, title for titles), then by the original position.
+ * Returns a new array.
+ */
+export function sortRows(rows, { key, dir }, get) {
+  const sign = dir === 'desc' ? -1 : 1;
+  const dec = rows.map((r, i) => ({ r, i, v: key === 'order' ? get.order(r) : get[key](r), t: get.tie(r) }));
+  dec.sort((x, y) => {
+    let c = 0;
+    if (key === 'order') c = sign * cmpTuple(x.v, y.v);
+    else {
+      const mx = missing(x.v), my = missing(y.v);
+      if (mx !== my) return mx ? 1 : -1;               // missing last, whatever the direction
+      if (!mx) c = sign * cmpVal(x.v, y.v);
+    }
+    return c || cmpTuple(x.t, y.t) || x.i - y.i;
+  });
+  return dec.map((d) => d.r);
+}
+
+/** Episode rows of a show: one flat list. */
+export function episodeRows(show) {
+  return show.seasons.flatMap((s, si) => s.episodes.map((ep) => ({ ep, season: s.number, seasonIdx: si })));
+}
+
+/** Season filter semantics: an empty set (nothing active) keeps every row; otherwise only rows of an active season. */
+export function filterSeasons(rows, active) {
+  return active && active.size ? rows.filter((r) => active.has(r.seasonIdx)) : rows;
+}
+
+/** Toggle a season index in/out of the active set; returns a new Set. */
+export function toggleSeason(active, idx) {
+  const n = new Set(active);
+  if (n.has(idx)) n.delete(idx); else n.add(idx);
+  return n;
+}
+
+export const foldTitle = (t) => sortKey(String(t || ''));
+export const episodeGet = {
+  order: (r) => [r.season, r.ep.episode],
+  title: (r) => foldTitle(r.ep.title),
+  year: (r) => r.ep.year,
+  score: (r) => r.ep.score,
+  tie: (r) => [r.season, r.ep.episode, foldTitle(r.ep.title)],
+};
+export const titleGet = {                                  // movies and shows on the home grid
+  order: (r) => [foldTitle(r.title)],
+  title: (r) => foldTitle(r.title),
+  year: (r) => r.year,
+  score: (r) => r.score,
+  tie: (r) => [foldTitle(r.title)],
+};
+
+/** Filter first, then sort. */
+export const showEpisodes = (show, active, sort) => sortRows(filterSeasons(episodeRows(show), active), sort, episodeGet);
+
+/** '★ 8.4' (one decimal), or '' when unknown. */
+export const scoreText = (s) => (typeof s === 'number' && s >= 0 && s <= 10 ? '★ ' + s.toFixed(1) : '');
+/** '🍅 92%', or '' when unknown. */
+export const rtText = (p) => (typeof p === 'number' && p >= 0 && p <= 100 ? '🍅 ' + Math.round(p) + '%' : '');

@@ -4,6 +4,7 @@
 import {
   h, infuseUrl, mediaPath, fold, sortKey, runtime, isHeavy, epCode, metaLine,
   makeStore, KEYS, favKey, toggleFavorite, pushRecent, progressOf, barRatio, pickRandomEpisode, nextUnwatched, allEpisodes,
+  defaultSort, nextSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, episodeRows,
 } from './lib.js';
 
 const $ = (s) => document.querySelector(s);
@@ -30,6 +31,19 @@ const setColor = (c) => document.body.style.setProperty('--c', c || DEFAULT_C);
 const played = () => store.get(KEYS.played, {});
 const favorites = () => store.get(KEYS.favorites, []);
 const recent = () => store.get(KEYS.recent, []);
+const sortOf = (view, dflt) => (store.get(KEYS.sort, {})[view]) || dflt;
+const saveSort = (view, sort) => store.set(KEYS.sort, { ...store.get(KEYS.sort, {}), [view]: sort });
+
+/** A row of big sort pills. defs: [[key, label, aria]]. The active pill shows an arrow for the direction. */
+function sortPills(host, defs, cur, onPick) {
+  host.replaceChildren(...defs.map(([key, label, aria]) => {
+    const on = cur.key === key;
+    return h('button', { class: 'pill sort', 'aria-pressed': String(on), 'aria-label': aria || label, onclick: () => onPick(key) },
+      label, on ? h('span', { class: 'dir', 'aria-hidden': 'true' }, cur.dir === 'asc' ? '▲' : '▼') : null);
+  }));
+}
+const chips = (rec) => [scoreText(rec.score) && h('span', { class: 'chip' }, scoreText(rec.score)),
+  rtText(rec.rt) && h('span', { class: 'chip rt' }, rtText(rec.rt))].filter(Boolean);
 
 // ---------------------------------------------------------------- state --
 function recordPlayed(rec, kind, path) {
@@ -80,7 +94,7 @@ function buildGrid() {
   for (const it of S.items) {
     const kind = kindOf(it);
     const a = h('a', { class: 'card', href: `#/${kind}/${it.id}`, draggable: 'false' }, poster(it, { bar: kind === 'show' }),
-      h('span', { class: 't' }, it.title));
+      h('span', { class: 't' }, it.title), h('span', { class: 'sub', hidden: true }));
     S.cards.set(kind + ':' + it.id, a);
     grid.append(a);
   }
@@ -97,7 +111,22 @@ function applyScope() {
     S.cards.get(kind + ':' + it.id).hidden = !ok; if (ok) shown++;
   }
   const empty = $('#empty'); empty.hidden = shown > 0; empty.textContent = 'Nothing here yet';
+  applySort();
   renderRows();
+}
+
+/** Sort the home grid in place (Title, Year or Score), remembered per view. */
+function applySort() {
+  const view = S.scope, sort = sortOf(view, defaultSort('title'));
+  sortPills($('#homeSort'), [['title', 'A-Z', 'Sort by title'], ['year', 'Year'], ['score', 'Score']], sort,
+    (key) => { saveSort(view, nextSort(sort, key)); applySort(); });
+  const sorted = sortRows(S.items, sort, titleGet);
+  $('#grid').replaceChildren(...sorted.map((it) => {
+    const a = S.cards.get(kindOf(it) + ':' + it.id), sub = a.querySelector('.sub');
+    const text = sort.key === 'year' ? (it.year ? String(it.year) : '') : sort.key === 'score' ? [scoreText(it.score), rtText(it.rt)].filter(Boolean).join('  ') : '';
+    sub.textContent = text; sub.hidden = !text;
+    return a;
+  }));
 }
 
 function setScope(scope) {
@@ -187,66 +216,79 @@ function openMovie(rec) {
   const page = $('#movie');
   const [f0, ...more] = rec.files;
   const mark = (f) => () => recordPlayed(rec, 'movie', f.path);
-  page.replaceChildren(backBtn(), heartBtn(rec), hero(rec), h('h1', {}, rec.title),
+  page.replaceChildren(...[backBtn(), heartBtn(rec), hero(rec), h('h1', {}, rec.title),
     h('p', { class: 'meta' }, metaLine([rec.year, runtime(f0.durationMin), rec.rating])),
+    chips(rec).length ? h('div', { class: 'chips center' }, chips(rec)) : null,
     h('a', { class: 'play', href: infuseUrl(f0.path), onclick: mark(f0) }, icon('play'), 'Play'),
     h('button', { class: 'alt', onclick: () => openPlayer(f0.path, rec.title, mark(f0)) }, icon('screen'), 'Play here'),
     isHeavy(f0.bitrateMbps) ? h('p', { class: 'note' }, BIG_MOVIE) : null,
     ...more.map((f) => h('div', {},
       h('p', { class: 'fname' }, f.path.split('/').pop().replace(/\.[^.]+$/, '')),
       h('a', { class: 'alt', href: infuseUrl(f.path), onclick: mark(f) }, icon('play'), 'Play this one'),
-      isHeavy(f.bitrateMbps) ? h('p', { class: 'note' }, BIG_MOVIE) : null)));
+      isHeavy(f.bitrateMbps) ? h('p', { class: 'note' }, BIG_MOVIE) : null))].filter(Boolean));
 }
 
 // ------------------------------------------------------------------- show --
-function openShow(rec, seasonIdx, scrollToNext) {
+// One full episode list. The season buttons are multi-select filters (none active = every season), the sort row
+// orders what is left (filter first, then sort). The tiles are built once per show and only re-ordered.
+function openShow(rec, firstSeason, scrollToNext) {
   const page = $('#show');
-  const tiles = h('ul', { class: 'tiles' });
-  const eps = allEpisodes(rec).length;
+  const list = h('ul', { class: 'tiles' });
   const n = rec.seasons.length;
-  let idx = seasonIdx;
-  let nextEp = -1;
-  if (scrollToNext) { const nx = nextUnwatched(rec, played()); idx = nx.season; nextEp = nx.ep; }
-  const pills = h('div', { class: 'pills', role: 'group', 'aria-label': 'Seasons' }, rec.seasons.map((s, i) => h('button', {
-    class: 'pill', 'aria-label': s.name, 'aria-pressed': String(i === idx),
-    onclick: () => {
-      for (const [j, b] of [...pills.children].entries()) b.setAttribute('aria-pressed', String(j === i));
-      history.replaceState(history.state, '', `#/show/${rec.id}/${i}`); S.cur = location.hash;
-      renderTiles(rec, i, tiles, -1);
-    },
-  }, s.number === 0 ? '★' : s.number != null ? String(s.number) : s.name)));
+  const eps = allEpisodes(rec).length;
+  let active = firstSeason != null ? new Set([firstSeason]) : new Set();
+  let sort = sortOf('show', defaultSort('order'));
+  const tiles = new Map();                                   // episode path -> <li>
+  for (const r of episodeRows(rec)) tiles.set(r.ep.path, buildTile(rec, r));
+
+  const pills = h('div', { class: 'pills', role: 'group', 'aria-label': 'Seasons: tap to show only these' });
+  const all = h('button', { class: 'pill clear', onclick: () => { active = new Set(); redraw(); } }, 'Show all');
+  const sorts = h('div', { class: 'sortrow', role: 'group', 'aria-label': 'Sort the episodes' });
+  function redraw() {
+    pills.replaceChildren(...rec.seasons.map((s, i) => h('button', {
+      class: 'pill', 'aria-label': s.name, 'aria-pressed': String(active.has(i)),
+      onclick: () => { active = toggleSeason(active, i); redraw(); },
+    }, s.number === 0 ? '★' : s.number != null ? String(s.number) : s.name)), ...(active.size ? [all] : []));
+    sortPills(sorts, [['order', '1-2-3', 'Season and episode order'], ['title', 'A-Z', 'Title'], ['year', 'Year'], ['score', 'Score']], sort,
+      (key) => { sort = nextSort(sort, key); saveSort('show', sort); redraw(); });
+    list.replaceChildren(...showEpisodes(rec, active, sort).map((r) => tiles.get(r.ep.path)));
+  }
   page.replaceChildren(backBtn(), heartBtn(rec),
     h('div', { class: 'showhead' }, hero(rec, true),
       h('div', {}, h('h1', {}, rec.title),
-        h('p', { class: 'meta' }, `${n} ${n === 1 ? 'season' : 'seasons'} - ${eps} ${eps === 1 ? 'episode' : 'episodes'}`), pills)),
-    tiles);
-  renderTiles(rec, idx, tiles, nextEp);
+        h('p', { class: 'meta' }, `${n} ${n === 1 ? 'season' : 'seasons'} - ${eps} ${eps === 1 ? 'episode' : 'episodes'}`),
+        h('div', { class: 'chips' }, chips(rec)), pills)),
+    sorts, list);
+  redraw();
   updateBars();
+  if (scrollToNext) {
+    const nx = nextUnwatched(rec, played());
+    const li = tiles.get(rec.seasons[nx.season].episodes[nx.ep].path);
+    requestAnimationFrame(() => requestAnimationFrame(() => li.scrollIntoView({ block: 'center' })));
+  }
 }
 
-function renderTiles(rec, idx, list, scrollEp) {
-  const season = rec.seasons[idx];
+function buildTile(rec, { ep, season }) {
   const p = played();
   const art2 = rec.posterHi || rec.poster;
-  list.replaceChildren(...season.episodes.map((ep, i) => {
-    const code = epCode(season.number, ep);
-    const title = code ? `${ep.title} (${code})` : ep.title;
-    const li = h('li', { class: 'ep', 'data-i': String(i) });
-    const link = h('a', { class: 'eplink', href: infuseUrl(ep.path), draggable: 'false' },
-      h('div', { class: 'shot' }, art2 ? h('img', { src: art(art2), alt: '', draggable: 'false', decoding: 'async' }) : null,
-        h('span', { class: 'playicon', 'aria-hidden': 'true' }, icon('play')),
-        p[ep.path] ? h('span', { class: 'seen-mark', 'aria-label': 'Watched' }, '✓') : null,
-        isHeavy(ep.bitrateMbps) ? h('span', { class: 'badge' }, 'Extra big') : null),
-      h('div', { class: 'eptext' }, h('b', { class: 'eptitle' }, title),
-        metaSpans([runtime(ep.durationMin), ep.year || rec.year, rec.rating])));
-    link.addEventListener('click', () => { recordPlayed(rec, 'show', ep.path); li.querySelector('.shot').append(h('span', { class: 'seen-mark' }, '✓')); });
-    li.append(link, h('button', { class: 'here', 'aria-label': 'Play here: ' + ep.title,
-      onclick: () => openPlayer(ep.path, ep.title, () => recordPlayed(rec, 'show', ep.path)) }, icon('screen')));
-    return li;
-  }));
-  if (scrollEp >= 0) requestAnimationFrame(() => requestAnimationFrame(() => {
-    const t = list.children[scrollEp]; if (t) t.scrollIntoView({ block: 'center' });
-  }));
+  const code = epCode(season, ep);
+  const title = code ? `${ep.title} (${code})` : ep.title;
+  const li = h('li', { class: 'ep' });
+  const link = h('a', { class: 'eplink', href: infuseUrl(ep.path), draggable: 'false' },
+    h('div', { class: 'shot' }, art2 ? h('img', { src: art(art2), alt: '', draggable: 'false', decoding: 'async', loading: 'lazy' }) : null,
+      h('span', { class: 'playicon', 'aria-hidden': 'true' }, icon('play')),
+      p[ep.path] ? h('span', { class: 'seen-mark', 'aria-label': 'Watched' }, '✓') : null),
+    h('div', { class: 'eptext' }, h('b', { class: 'eptitle' }, title),
+      scoreText(ep.score) ? h('span', { class: 'chip', 'aria-label': 'Score ' + ep.score.toFixed(1) + ' out of 10' }, scoreText(ep.score)) : null,
+      metaSpans([runtime(ep.durationMin), ep.year || rec.year, rec.rating]),
+      isHeavy(ep.bitrateMbps) ? h('span', { class: 'bignote' }, 'Extra big file') : null));
+  link.addEventListener('click', () => {
+    recordPlayed(rec, 'show', ep.path);
+    if (!li.querySelector('.seen-mark')) li.querySelector('.shot').append(h('span', { class: 'seen-mark' }, '✓'));
+  });
+  li.append(link, h('button', { class: 'here', 'aria-label': 'Play here: ' + ep.title,
+    onclick: () => openPlayer(ep.path, ep.title, () => recordPlayed(rec, 'show', ep.path)) }, icon('screen')));
+  return li;
 }
 
 // ----------------------------------------------------------------- search --
@@ -291,7 +333,7 @@ function route() {
   if (view === 'movie') openMovie(rec);
   else {
     const next = n === 'next';
-    const i = Math.min(Math.max(Number(n) || 0, 0), rec.seasons.length - 1);
+    const i = n != null && !next && Number.isFinite(Number(n)) ? Math.min(Math.max(Number(n), 0), rec.seasons.length - 1) : null;
     openShow(rec, i, next);
   }
 }

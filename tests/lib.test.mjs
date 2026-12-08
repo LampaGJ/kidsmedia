@@ -104,3 +104,97 @@ test('labels: episode code and meta line without dangling separators', () => {
   assert.equal(metaLine([runtime(22), 1991, undefined]), '22 min - 1991');
   assert.equal(metaLine([undefined, null]), '');
 });
+
+// ------------------------------------------------------------ sort + filter --
+import {
+  nextSort, defaultSort, sortRows, episodeRows, filterSeasons, toggleSeason, showEpisodes, episodeGet, titleGet,
+  scoreText, rtText,
+} from '../web/lib.js';
+
+const mk = (title, season, episode, year, score) => ({ title, episode, year, score });
+const sshow = {
+  seasons: [
+    { number: 1, name: 'Season 1', episodes: [mk('Charlie', 1, 1, 1991, 7.5), mk('alpha', 1, 2, 1990, undefined), mk('Bravo', 1, 3, undefined, 9.1)] },
+    { number: 2, name: 'Season 2', episodes: [mk('Delta', 2, 1, 1992, 7.5), mk('The Echo', 2, 2, 1992, 6.0), mk('Foxtrot', 2, 3, 1989, 8.0)] },
+    { number: 3, name: 'Season 3', episodes: [mk('Golf', 3, 1, null, null)] },
+  ],
+};
+const titles = (rows) => rows.map((r) => r.ep.title);
+
+test('nextSort: new key starts at its default direction, same key flips', () => {
+  assert.deepEqual(nextSort(null, 'score'), { key: 'score', dir: 'desc' });
+  assert.deepEqual(nextSort({ key: 'order', dir: 'asc' }, 'year'), { key: 'year', dir: 'desc' });
+  assert.deepEqual(nextSort({ key: 'year', dir: 'desc' }, 'year'), { key: 'year', dir: 'asc' });
+  assert.deepEqual(nextSort({ key: 'year', dir: 'asc' }, 'year'), { key: 'year', dir: 'desc' });
+  assert.deepEqual(defaultSort('title'), { key: 'title', dir: 'asc' });
+});
+
+test('sort: season/episode order, title A-Z ignoring The and case', () => {
+  const rows = episodeRows(sshow);
+  assert.deepEqual(titles(sortRows(rows, defaultSort('order'), episodeGet)), ['Charlie', 'alpha', 'Bravo', 'Delta', 'The Echo', 'Foxtrot', 'Golf']);
+  assert.deepEqual(titles(sortRows(rows, defaultSort('title'), episodeGet)), ['alpha', 'Bravo', 'Charlie', 'Delta', 'The Echo', 'Foxtrot', 'Golf']);
+  assert.deepEqual(titles(sortRows(rows, { key: 'title', dir: 'desc' }, episodeGet)), ['Golf', 'Foxtrot', 'The Echo', 'Delta', 'Charlie', 'Bravo', 'alpha']);
+  assert.deepEqual(titles(sortRows(rows, { key: 'order', dir: 'desc' }, episodeGet)), ['Golf', 'Foxtrot', 'The Echo', 'Delta', 'Bravo', 'alpha', 'Charlie']);
+});
+
+test('sort: missing values always last, in both directions; ties by season then episode (stable)', () => {
+  const rows = episodeRows(sshow);
+  // score desc: 9.1, 8.0, then the two 7.5 (Charlie S1E1 before Delta S2E1), 6.0, then missing (alpha S1E2, Golf S3E1)
+  assert.deepEqual(titles(sortRows(rows, defaultSort('score'), episodeGet)), ['Bravo', 'Foxtrot', 'Charlie', 'Delta', 'The Echo', 'alpha', 'Golf']);
+  assert.deepEqual(titles(sortRows(rows, { key: 'score', dir: 'asc' }, episodeGet)), ['The Echo', 'Charlie', 'Delta', 'Foxtrot', 'Bravo', 'alpha', 'Golf']);
+  // year desc: 1992 (Delta S2E1, Echo S2E2), 1991, 1990, 1989, missing (Bravo, Golf)
+  assert.deepEqual(titles(sortRows(rows, defaultSort('year'), episodeGet)), ['Delta', 'The Echo', 'Charlie', 'alpha', 'Foxtrot', 'Bravo', 'Golf']);
+  assert.deepEqual(titles(sortRows(rows, { key: 'year', dir: 'asc' }, episodeGet)), ['Foxtrot', 'alpha', 'Charlie', 'Delta', 'The Echo', 'Bravo', 'Golf']);
+  // a score of 0 is a value, not missing
+  const z = [{ ep: { title: 'z', score: 0 }, season: 1 }, { ep: { title: 'n' }, season: 1 }];
+  assert.deepEqual(z.length && sortRows(z, defaultSort('score'), episodeGet).map((r) => r.ep.title), ['z', 'n']);
+});
+
+test('sort does not mutate its input and is stable for equal rows', () => {
+  const rows = episodeRows(sshow); const copy = [...rows];
+  sortRows(rows, defaultSort('score'), episodeGet);
+  assert.deepEqual(rows, copy);
+  const same = [1, 2, 3, 4].map((i) => ({ title: 'same', score: 5, tag: i }));
+  assert.deepEqual(sortRows(same, defaultSort('score'), { ...titleGet }).map((r) => r.tag), [1, 2, 3, 4]);
+});
+
+test('filter: none active = all; several active = union; toggling twice undoes', () => {
+  const rows = episodeRows(sshow);
+  assert.equal(filterSeasons(rows, new Set()).length, 7);
+  assert.equal(filterSeasons(rows, undefined).length, 7);
+  assert.deepEqual(filterSeasons(rows, new Set([0])).map((r) => r.season), [1, 1, 1]);
+  assert.deepEqual([...new Set(filterSeasons(rows, new Set([0, 2])).map((r) => r.season))], [1, 3]);
+  let a = new Set(); a = toggleSeason(a, 1); a = toggleSeason(a, 2);
+  assert.deepEqual([...a].sort(), [1, 2]);
+  assert.deepEqual([...toggleSeason(a, 1)], [2]); assert.equal(a.size, 2, 'input not mutated');
+  assert.equal(toggleSeason(new Set([1]), 1).size, 0);
+});
+
+test('filter then sort combine: only active seasons are ranked', () => {
+  const r = showEpisodes(sshow, new Set([0, 1]), defaultSort('score'));
+  assert.deepEqual(titles(r), ['Bravo', 'Foxtrot', 'Charlie', 'Delta', 'The Echo', 'alpha']);
+  assert.deepEqual(titles(showEpisodes(sshow, new Set([2]), defaultSort('order'))), ['Golf']);
+  assert.equal(showEpisodes(sshow, new Set(), defaultSort('order')).length, 7);
+});
+
+test('home grid sort: Title default, Year and Score with missing last', () => {
+  const items = [{ title: 'The Zed', year: 2001, score: 6 }, { title: 'Alpha', year: 1999 }, { title: 'Mid', score: 8.2 }, { title: 'A Beta', year: 2001, score: 6 }];
+  assert.deepEqual(sortRows(items, defaultSort('title'), titleGet).map((r) => r.title), ['Alpha', 'A Beta', 'Mid', 'The Zed']);
+  assert.deepEqual(sortRows(items, defaultSort('year'), titleGet).map((r) => r.title), ['A Beta', 'The Zed', 'Alpha', 'Mid']);
+  assert.deepEqual(sortRows(items, defaultSort('score'), titleGet).map((r) => r.title), ['Mid', 'A Beta', 'The Zed', 'Alpha']);
+});
+
+test('performance: a 255-episode show filters and sorts fast', () => {
+  const eps = Array.from({ length: 255 }, (_, i) => ({ title: 'Ep ' + ((i * 37) % 255), episode: (i % 25) + 1, year: 1989 + (i % 30), score: i % 7 ? 5 + (i % 50) / 10 : undefined }));
+  const big = { seasons: Array.from({ length: 10 }, (_, s) => ({ number: s + 1, episodes: eps.slice(s * 25, s * 25 + 25 + (s === 9 ? 5 : 0)) })) };
+  assert.equal(episodeRows(big).length, 255);
+  const t0 = performance.now();
+  for (let i = 0; i < 200; i++) for (const k of ['order', 'title', 'year', 'score']) showEpisodes(big, new Set([1, 3, 5]), defaultSort(k));
+  const ms = performance.now() - t0;
+  assert.ok(ms < 1500, `800 filter+sort passes took ${ms.toFixed(0)} ms`);
+});
+
+test('score labels', () => {
+  assert.equal(scoreText(8.4), '★ 8.4'); assert.equal(scoreText(9), '★ 9.0'); assert.equal(scoreText(undefined), ''); assert.equal(scoreText(11), '');
+  assert.equal(rtText(92), '🍅 92%'); assert.equal(rtText(null), ''); assert.equal(rtText(0), '🍅 0%');
+});
