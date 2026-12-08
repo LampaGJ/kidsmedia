@@ -1,0 +1,39 @@
+[Unit]
+Description=KidsMedia state service (profiles, favourites, recently played)
+Documentation=file:///opt/kidsmedia/docs/state-api.md
+After=local-fs.target
+# The state lives on the T7's state partition, which usb-media mounts when the
+# drive appears. Until it is there the pre-check fails and systemd retries every
+# 2 s; the retries never stop (no start limit), so the service always comes up.
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=kidsmediastate
+Group=kidsmediastate
+Environment=PYTHONUNBUFFERED=1
+ExecStartPre=/usr/bin/mountpoint -q /srv/state
+ExecStart=/usr/bin/python3 -I /opt/kidsmedia/tools/state_service.py --state-dir /srv/state/kidsmedia --host 127.0.0.1 --port 8081
+Restart=always
+RestartSec=2
+TimeoutStopSec=10
+UMask=0027
+
+# Hardening: the process can write one directory and nothing else.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/srv/state/kidsmedia
+PrivateTmp=yes
+ProtectHome=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=yes
+LockPersonality=yes
+# A Zero W has 426 MB; the service needs a few MB.
+MemoryMax=96M
+
+[Install]
+WantedBy=multi-user.target

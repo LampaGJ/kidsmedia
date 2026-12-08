@@ -5,6 +5,8 @@
 #             into the T7 at .kidsmedia/ (mounted read-only at /srv/media)
 #   /media/   the library itself, served with Range requests for seeking
 #   /healthz  200 "ok", for check-all.sh and the LED/status tooling
+#   /state/   per-profile state (favourites, recently played, prefs), proxied
+#             to tools/state_service.py on 127.0.0.1:8081 (docs/state-api.md)
 #
 # Sized for a Pi Zero W (1 core, 512 MB): no buffering of video through RAM
 # (sendfile), no per-request logging (under the read-only overlay logs live in
@@ -77,5 +79,40 @@ server {
     location /media/ {
         alias /srv/media/;
         add_header Cache-Control "no-cache";
+    }
+
+    # Per-profile state service (kidsmedia-state.service, loopback only). The
+    # trailing slash on proxy_pass strips /state/, so the service sees /v1/...
+    # Nothing here is ever cached: no proxy_cache, and the reply is no-store so
+    # a browser or a proxy can never show a stale recently-played list.
+    location /state/ {
+        proxy_pass http://127.0.0.1:8081/;
+        proxy_http_version 1.1;
+        proxy_set_header Connection close;
+        proxy_set_header Host $http_host;   # the service compares it with Origin
+        proxy_cache off;
+        proxy_buffering off;
+        gzip off;
+        client_max_body_size 128k;
+        proxy_connect_timeout 2s;
+        proxy_send_timeout 10s;
+        proxy_read_timeout 15s;
+        proxy_hide_header Cache-Control;
+        add_header Cache-Control "no-store" always;
+        error_page 413 = @state_too_big;
+        error_page 502 503 504 = @state_down;
+    }
+
+    # Clean JSON when the service is restarting (systemd brings it back in 2 s)
+    # or a body is over the 128k nginx cap, so the web client never parses HTML.
+    location @state_down {
+        default_type application/json;
+        add_header Cache-Control "no-store" always;
+        return 503 '{"error":"state service unavailable"}';
+    }
+    location @state_too_big {
+        default_type application/json;
+        add_header Cache-Control "no-store" always;
+        return 413 '{"error":"body too large"}';
     }
 }
