@@ -33,19 +33,54 @@ Hand-written vanilla JS is deliberate. The app has to load fast over the Zero W'
 Wi-Fi, work with no internet, and need no build tooling on the Pi. A micro-library
 would add a vendored file and gain very little at this size.
 
-## The interface (v2.2)
+## The interface (v2.3)
 
 The v2 coverflow was retired on 2026-12-08 at the user's request (the grid is preferred). Its code and
 CSS are removed, not hidden: git history (`7c4c644`) has it, and no `#/coverflow` route exists.
 
-- **Nav bar.** Three columns, `minmax(0,1fr) auto minmax(0,1fr)`: the KidsMedia brand button on the left
-  (tapping it is Home, which shows everything), the search icon on the right, and the TV / Movies pill in
-  the middle column, so the pill is centred on the screen whatever sits in the side columns. Portrait: brand
-  and search on one row, the pill on its own full-width row. Landscape: one row, the pill 46% of the width.
-  The pill order is 📺 TV then 🍿 Movies (system emoji, no download). Tapping the active one returns to
-  everything. The page padding follows the measured bar height.
+- **Footer.** The 📺 TV / 🍿 Movies pill is fixed to the bottom of the screen: centred, at most 680 px
+  wide, padded by `env(safe-area-inset-bottom)`, 64 px or taller targets (68 px on iPhone portrait, 79 px on
+  iPad). It has its own dark pill background and no full-width strip. Every page keeps bottom padding equal to
+  the measured footer height (`--dock`), so the last row is never hidden behind it. On a detail page the
+  footer stays and shows the tab of that page's kind (a show presses TV); tapping a tab leaves the page for
+  that tab's grid.
+- **Home is "neither tab selected".** The brand button is gone. Home (Continue, Favorites, then everything) is
+  the state with neither tab pressed, and it is where the app opens on every launch (the tab is no longer
+  remembered). Tapping the pressed tab again deselects it and returns Home. That replaces the KidsMedia
+  button. Logic: `nextScope` and `pressedTab` in `web/lib.js`.
+- **No header.** Nothing sits at the top but the search button: no strip, no blur, no border. The home page
+  keeps a clear zone under it so no row heading or link slides beneath the button; on detail pages the heart
+  sits to the left of the search button.
+- **Search button and bar.** A round 72 to 88 px sun-yellow button floats in the upper-right corner
+  (`position: fixed`, `env(safe-area-inset-top)` and the right inset, soft shadow, white ring). Tapping it
+  grows the same fixed element leftward to the full width minus the page margin: a `width` transition,
+  450 ms, `cubic-bezier(.34, 1.2, .64, 1)` (overshoots about 1%, then springs back). The magnifier is the
+  element's first child, so it rides the left edge. The open bar is cream with a bold 32 to 46 px dark input,
+  an X (closes; so do tapping the dimmed page and Escape) and a 64 px microphone on the right. The input
+  takes focus inside the tap so the keyboard opens at once. With `prefers-reduced-motion` the bar appears
+  with a plain fade. Results list over the dimmed page, as before.
+  Measured in the iOS Simulator (iPhone 17 Pro, 402 px): width 112 px at 18 ms, 293 at 133 ms, 359 at
+  233 ms, peak 373.7 at 333 ms, rest 370 px; the icon stays at offset 0 from the bar's left edge every frame;
+  the content below moved 0 px and the page height changed 0 px.
+- **Microphone: two paths, chosen on load** (`voicePath` in `web/lib.js`, shown as `data-voice` on `<body>`).
+  A web page cannot press the iOS or iPadOS keyboard's own dictation key.
+  - `live`: `SpeechRecognition` or `webkitSpeechRecognition` exists **and** `window.isSecureContext` is true.
+    Tapping the mic starts recognition (`continuous` false, `interimResults` true, `lang` from
+    `navigator.language`), writes the words into the box as they arrive, pulses while listening, and stops on
+    a result, on the end event or on a second tap. `not-allowed` and `service-not-allowed` drop the page to the
+    keyboard path; `no-speech` and other errors show a short message. None of them break the page.
+  - `keyboard`: otherwise, the mic is drawn as an outline, tapping it keeps the keyboard open, and a big coral
+    hint with a bouncing arrow reads "Tap the little microphone on the keyboard" until something is typed.
+  The input carries `inputmode="search"`, `enterkeyhint="search"`, `autocomplete="off"`, `autocapitalize="off"`,
+  `autocorrect="off"` and `spellcheck="false"`.
+  **The Pi serves plain `http` on the LAN, which is not a secure context on a real iPad, so the keyboard path
+  is the one you will see until the box serves `https`.** (On the Mac, `http://127.0.0.1` counts as secure, so
+  the simulator on localhost takes the `live` path and on the LAN address takes the `keyboard` path.) The
+  shortest route to `https`, as a note only and not set up: `tailscale serve` with a Tailscale certificate
+  (`tailscale cert <name>.<tailnet>.ts.net`, then a TLS listener in nginx or `tailscale serve --https=443`),
+  or a certificate from a local CA that the iPad trusts.
 - **Home.** Continue row, Favorites row, then the grid of everything (movies and shows mixed, A to Z ignoring
-  "The"). The rows appear only on the all view, and only when they have something in them.
+  "The"). The rows appear only on Home, and only when they have something in them.
 - **Favorites.** A heart button on every detail page. Tapping a favourite **movie** opens its page. Tapping a
   favourite **show** launches a **random episode** of it at once: uniform over every episode of the show,
   never the episode picked last time (`pickRandomEpisode` in `web/lib.js`). The tile is a real Infuse link,
