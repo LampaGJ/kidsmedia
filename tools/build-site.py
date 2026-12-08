@@ -5,7 +5,7 @@
 (in: library tree(s) + optional artwork dirs; out: library.json + art/ + art/hi/).
 
     python3 -I tools/build-site.py [ROOT] [--root DIR ...] [--artwork DIR] [--hires DIR]
-                                   [--out DIR] [--workers N]
+                                   [--ratings FILE] [--out DIR] [--workers N]
 
 ROOT, --root  library root laid out as Movies/<Title>/<file> and
          TV Shows/<Show>/[Season N/]<episode>. --root may repeat: the library is the
@@ -18,6 +18,9 @@ ROOT, --root  library root laid out as Movies/<Title>/<file> and
 --hires  optional dir of high-resolution posters, same layout as --artwork (written by
          claudedocs/research/2026-12-08-web-ui-coverflow/capture-hires.py). Preferred over
          --artwork for both tiers, so the card and the big poster show the same art.
+
+--ratings  optional ratings.json (capture-ratings.py): adds rating (movies, shows) and year
+         (shows; episodes fall back to it when the file has no date tag). Omitted when unknown.
 
 Writes OUT/library.json, OUT/art/<id>.jpg (300 px card), OUT/art/hi/<id>.jpg (up to 1500 px
 tall, progressive, aimed at <= 250 KB) and OUT/cache.json. Deterministic: the same trees
@@ -166,7 +169,7 @@ def run(cmd, timeout=120):
 def probe(path):
     """ffprobe one file -> dict, or None when unreadable/unfinished."""
     r = run(["ffprobe", "-v", "error", "-print_format", "json", "-show_entries",
-             "format=duration,bit_rate,size:format_tags=title,season_number,episode_sort"
+             "format=duration,bit_rate,size:format_tags=title,season_number,episode_sort,date"
              ":stream=index,codec_type:stream_disposition=attached_pic", path])
     if r.returncode != 0:
         return None
@@ -186,7 +189,9 @@ def probe(path):
         if s.get("codec_type") == "video" and (s.get("disposition") or {}).get("attached_pic"):
             pic = s["index"]
             break
-    return {"duration": dur, "bitrate": br, "title": tags.get("title"),
+    ym = re.match(r"(\d{4})", str(tags.get("date") or ""))
+    year = int(ym.group(1)) if ym and 1880 < int(ym.group(1)) < 2200 else None
+    return {"duration": dur, "bitrate": br, "title": tags.get("title"), "year": year,
             "season": to_int(tags.get("season_number")),
             "episode": to_int(tags.get("episode_sort")), "pic": pic}
 
@@ -360,7 +365,7 @@ def scan(roots):
 
 
 # -------------------------------------------------------------------- build
-def episode_record(it, season_hint):
+def episode_record(it, season_hint, show_year=None):
     """Compute (season_number, episode dict) for one probed item."""
     stem = os.path.splitext(os.path.basename(it.rel))[0]
     fs, fe, fe_end, ftitle = parse_filename(stem)
@@ -377,6 +382,9 @@ def episode_record(it, season_hint):
     ep = {"path": it.rel, "title": title, "episode": number,
           "durationMin": max(1, round(info["duration"] / 60)),
           "bitrateMbps": round(info["bitrate"] / 1e6, 1)}
+    year = info.get("year") or show_year       # file date tag, else the show's first-air year
+    if year:
+        ep["year"] = year
     if fe_end and number is not None and fe_end != number:
         ep["episodeEnd"] = fe_end
     return season, ep
@@ -391,7 +399,7 @@ def season_from_folder(name):
     return None, name
 
 
-def build_library(roots, artwork, hires, out, workers, prog):
+def build_library(roots, artwork, hires, ratings, out, workers, prog):
     movies_src, shows_src = scan(roots)
     all_items = [i for _, fs in movies_src for i in fs] + \
                 [i for _, gs in shows_src for _, fs in gs for i in fs]
@@ -413,7 +421,7 @@ def build_library(roots, artwork, hires, out, workers, prog):
     def do_probe(it):
         key = "%s|%d|%d" % (it.rel, it.size, it.mtime)
         hit = pcache.get(it.rel)
-        if hit and hit.get("key") == key:
+        if hit and hit.get("key") == key and "year" in hit["info"]:   # older caches lack the date tag
             return it, hit["info"], key
         return it, probe(it.abs), key
 
@@ -441,6 +449,13 @@ def build_library(roots, artwork, hires, out, workers, prog):
         except (OSError, json.JSONDecodeError):
             pass
 
+    rat = {}                      # "Movies/<folder>" -> {rating, year}; from capture-ratings.py
+    if ratings:
+        try:
+            rat = json.load(open(ratings))
+        except (OSError, json.JSONDecodeError):
+            print("note: could not read " + ratings, file=sys.stderr)
+
     used_ids = set()
 
     def make_id(prefix, name):
@@ -467,9 +482,12 @@ def build_library(roots, artwork, hires, out, workers, prog):
         movies.append({"id": mid, "title": title, "year": year, "poster": None,
                        "files": [{"path": f.rel, "durationMin": max(1, round(f.info["duration"] / 60)),
                                   "bitrateMbps": round(f.info["bitrate"] / 1e6, 1)} for f in files]})
+        if rat.get("Movies/" + name, {}).get("rating"):
+            movies[-1]["rating"] = rat["Movies/" + name]["rating"]
         thumb_jobs.append((mid, "Movies", name, files))
 
     for name, groups in shows_src:
+        srec = rat.get("TV Shows/" + name, {})
         by_season = {}  # key (number, name) -> [episode]
         pic_items = []
         for folder, files in groups:
@@ -477,7 +495,7 @@ def build_library(roots, artwork, hires, out, workers, prog):
             for it in files:
                 if not it.info:
                     continue
-                season, ep = episode_record(it, num)
+                season, ep = episode_record(it, num, srec.get("year"))
                 key = (season, sname) if (season is not None or sname) else (None, "Episodes")
                 by_season.setdefault(key, []).append(ep)
                 pic_items.append(it)
@@ -494,7 +512,12 @@ def build_library(roots, artwork, hires, out, workers, prog):
         seasons = sorted(seasons, key=lambda s: (s["number"] is None, s["number"] or 0, natkey(s["name"])))
         title, _ = display_title(name)
         sid = make_id("s-", name)
-        shows.append({"id": sid, "title": title, "poster": None, "seasons": seasons})
+        show = {"id": sid, "title": title, "poster": None, "seasons": seasons}
+        if srec.get("year"):
+            show["year"] = srec["year"]
+        if srec.get("rating"):
+            show["rating"] = srec["rating"]
+        shows.append(show)
         thumb_jobs.append((sid, "TV Shows", name, sorted(pic_items, key=lambda f: natkey(f.rel))))
 
     movies = sorted(movies, key=lambda m: sort_title_key(m["title"]))
@@ -633,9 +656,13 @@ def validate(lib, roots, out):
                 check_path(e["path"], w)
                 need(isinstance(e["title"], str) and e["title"], w + ": episode title")
                 need(e["episode"] is None or isinstance(e["episode"], int), w + ": episode number")
+                need(e.get("year") is None or (isinstance(e["year"], int) and 1880 < e["year"] < 2200), w + ": episode year")
                 check_num(e["durationMin"], w + " durationMin")
                 check_num(e["bitrateMbps"], w + " bitrateMbps")
     for rec in lib["movies"] + lib["shows"]:
+        need(rec.get("rating") is None or (isinstance(rec["rating"], str) and rec["rating"]), "%s: rating" % rec["id"])
+        if "year" in rec and rec["year"] is not None:
+            need(isinstance(rec["year"], int) and 1880 < rec["year"] < 2200, "%s: year" % rec["id"])
         p = rec["poster"]
         if p is not None:
             full = os.path.join(out, p)
@@ -668,6 +695,7 @@ def main():
     ap.add_argument("--root", dest="roots", action="append", default=[], help="library root; repeatable")
     ap.add_argument("--artwork", default=None)
     ap.add_argument("--hires", default=None)
+    ap.add_argument("--ratings", default=None, help="ratings.json from capture-ratings.py (optional)")
     ap.add_argument("--out", default=DEFAULT_OUT)
     ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
@@ -680,7 +708,7 @@ def main():
     if not JPEGTRAN:
         print("note: jpegtran not found; big posters are baseline JPEG, not progressive", file=sys.stderr)
     prog = Progress()
-    lib, cache, skipped = build_library(roots, a.artwork, a.hires, out, max(1, a.workers), prog)
+    lib, cache, skipped = build_library(roots, a.artwork, a.hires, a.ratings, out, max(1, a.workers), prog)
     validate(lib, roots, out)
     write_json(os.path.join(out, "library.json"), lib)
     write_json(os.path.join(out, "cache.json"), cache)

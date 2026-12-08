@@ -1,0 +1,902 @@
+{
+ "Movies/A Close Shave": {
+  "imdbId": "tt0112691",
+  "rating": "TV-PG",
+  "ratingSource": "omdb",
+  "tvdbId": 2434,
+  "year": 1995
+ },
+ "Movies/A Grand Day Out": {
+  "imdbId": "tt0104361",
+  "tvdbId": 5297,
+  "year": 1990
+ },
+ "Movies/A Matter of Loaf and Death": {
+  "imdbId": "tt1118511",
+  "rating": "TV-PG",
+  "ratingSource": "omdb",
+  "tvdbId": 2307,
+  "year": 2010
+ },
+ "Movies/Abominable": {
+  "imdbId": "tt6324278",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 12176,
+  "year": 2019
+ },
+ "Movies/Aladdin (1992)": {
+  "imdbId": "tt0103639",
+  "rating": "G",
+  "ratingSource": "omdb",
+  "tvdbId": 285,
+  "year": 1992
+ },
+ "Movies/Antz": {
+  "imdbId": "tt0120587",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 1112,
+  "year": 1998
+ },
+ "Movies/Back to the Future (1985)": {
+  "imdbId": "tt0088763",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 299,
+  "year": 1985
+ },
+ "Movies/Bee Movie": {
+  "imdbId": "tt0389790",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 845,
+  "year": 2007
+ },
+ "Movies/Biggles_ Adventures in Time": {
+  "imdbId": "tt0090729",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 31149,
+  "year": 1986
+ },
+ "Movies/Book of Dragons": {
+  "imdbId": "tt2113625",
+  "rating": "TV-PG",
+  "ratingSource": "omdb",
+  "tvdbId": 8203,
+  "year": 2011
+ },
+ "Movies/Charlie and the Chocolate Factory": {
+  "imdbId": "tt0367594",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 564,
+  "year": 2005
+ },
+ "Movies/Chicken Run": {
+  "imdbId": "tt0120630",
+  "rating": "G",
+  "ratingSource": "omdb",
+  "tvdbId": 1247,
+  "year": 2000
+ },
+ "Movies/Children of Heaven (1997)": {
+  "imdbId": "tt0118849",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 10183,
+  "year": 1999
+ },
+ "Movies/Cinderella (1950)": {
+  "imdbId": "tt0042332",
+  "rating": "G",
+  "ratingSource": "omdb",
+  "tvdbId": 369,
+  "year": 1950
+ },
+ "Movies/Coco (2017)": {
+  "imdbId": "tt2380307",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 321,
+  "year": 2017
+ },
+ "Movies/Coyote vs. Acme (2026)": {
+  "imdbId": "tt1756855",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 365739,
+  "year": 2026
+ },
+ "Movies/DOUG's 1st Movie (1999)": {
+  "imdbId": "tt0187819",
+  "rating": "G",
+  "ratingSource": "omdb",
+  "tvdbId": 17870,
+  "year": 1999
+ },
+ "Movies/Dragons_ Dawn of the Dragon Racers": {
+  "imdbId": "tt4191768",
+  "rating": "TV-PG",
+  "ratingSource": "omdb",
+  "tvdbId": 2708,
+  "year": 2014
+ },
+ "Movies/Dragons_ Gift of the Night Fury": {
+  "imdbId": "tt2065968",
+  "rating": "TV-G",
+  "ratingSource": "omdb",
+  "tvdbId": 3970,
+  "year": 2011
+ },
+ "Movies/Dumbo (1941)": {
+  "imdbId": "tt0033563",
+  "rating": "G",
+  "ratingSource": "omdb",
+  "tvdbId": 1172,
+  "year": 1941
+ },
+ "Movies/Fantastic Mr. Fox": {
+  "imdbId": "tt0432283",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 1309,
+  "year": 2009
+ },
+ "Movies/FernGully The Last Rainforest (1992)": {
+  "imdbId": "tt0104254",
+  "rating": "G",
+  "ratingSource": "omdb",
+  "tvdbId": 5492,
+  "year": 1992
+ },
+ "Movies/Finding Nemo": {
+  "imdbId": "tt0266543",
+  "rating": "G",
+  "ratingSource": "omdb",
+  "tvdbId": 256,
+  "year": 2003
+ },
+ "Movies/Flushed Away": {
+  "imdbId": "tt0424095",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 1090,
+  "year": 2006
+ },
+ "Movies/Frozen (2013)": {
+  "imdbId": "tt2294629",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 89,
+  "year": 2013
+ },
+ "Movies/Frozen II (2019)": {
+  "imdbId": "tt4520988",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 9436,
+  "year": 2019
+ },
+ "Movies/Hachi_ A Dog's Tale": {
+  "imdbId": "tt1028532",
+  "rating": "G",
+  "ratingSource": "omdb",
+  "tvdbId": 1490,
+  "year": 2010
+ },
+ "Movies/Home": {
+  "imdbId": "tt2224026",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 2372,
+  "year": 2015
+ },
+ "Movies/How to Train Your Dragon 2": {
+  "imdbId": "tt1646971",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 149,
+  "year": 2014
+ },
+ "Movies/How to Train Your Dragon The Hidden World (2019)": {
+  "imdbId": "tt2386490",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": null,
+  "year": 2019
+ },
+ "Movies/Howl's Moving Castle": {
+  "imdbId": "tt0347149",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 573,
+  "year": 2005
+ },
+ "Movies/Ice Age": {
+  "imdbId": "tt0268380",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 458,
+  "year": 2002
+ },
+ "Movies/Inside Out": {
+  "imdbId": "tt2096673",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 159,
+  "year": 2015
+ },
+ "Movies/It's a Wonderful Life (1946)": {
+  "imdbId": "tt0038650",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 771,
+  "year": 1947
+ },
+ "Movies/KPop Demon Hunters (2025)": {
+  "imdbId": "tt14205554",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 344262,
+  "year": 2025
+ },
+ "Movies/Klaus": {
+  "imdbId": "tt4729430",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 25921,
+  "year": 2019
+ },
+ "Movies/Kung Fu Panda": {
+  "imdbId": "tt0441773",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 362,
+  "year": 2008
+ },
+ "Movies/Kung Fu Panda 2": {
+  "imdbId": "tt1302011",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 769,
+  "year": 2011
+ },
+ "Movies/Kung Fu Panda 3": {
+  "imdbId": "tt2267968",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 872,
+  "year": 2016
+ },
+ "Movies/Kung Fu Panda 4": {
+  "imdbId": "tt21692408",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 339249,
+  "year": 2024
+ },
+ "Movies/Lady and the Tramp": {
+  "imdbId": "tt0048280",
+  "rating": "G",
+  "ratingSource": "omdb",
+  "tvdbId": 600,
+  "year": 1955
+ },
+ "Movies/Legend of the BoneKnapper Dragon": {
+  "imdbId": "tt1744776",
+  "rating": "TV-PG",
+  "ratingSource": "omdb",
+  "tvdbId": 3205,
+  "year": 2013
+ },
+ "Movies/Lightyear (2022)": {
+  "imdbId": "tt10298810",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 144721,
+  "year": 2022
+ },
+ "Movies/Like Stars on Earth (2007)": {
+  "imdbId": "tt0986264",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 7880,
+  "year": 2007
+ },
+ "Movies/Lilo & Stitch (2025)": {
+  "imdbId": "tt11655566",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 345428,
+  "year": 2025
+ },
+ "Movies/Madagascar": {
+  "imdbId": "tt0351283",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 633,
+  "year": 2005
+ },
+ "Movies/Madagascar 3_ Europe's Most Wanted": {
+  "imdbId": "tt1277953",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 787,
+  "year": 2012
+ },
+ "Movies/Madagascar_ Escape 2 Africa": {
+  "imdbId": "tt0479952",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 448,
+  "year": 2008
+ },
+ "Movies/Megamind": {
+  "imdbId": "tt1001526",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 957,
+  "year": 2010
+ },
+ "Movies/Mickey and the Beanstalk": {
+  "imdbId": "tt0168071",
+  "rating": "G",
+  "ratingSource": "omdb",
+  "tvdbId": 7351,
+  "year": 1947
+ },
+ "Movies/Minions and Monsters (2026)": {
+  "imdbId": "tt32890033",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 358273,
+  "year": 2026
+ },
+ "Movies/Moana (2026)": {
+  "imdbId": "tt27419466",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 345498,
+  "year": 2026
+ },
+ "Movies/Moana 2": {
+  "imdbId": "tt13622970",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 353754,
+  "year": 2024
+ },
+ "Movies/Monsters vs Aliens": {
+  "imdbId": "tt0892782",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 946,
+  "year": 2009
+ },
+ "Movies/Monsters, Inc_": {
+  "imdbId": "tt0198781",
+  "rating": "G",
+  "ratingSource": "omdb",
+  "tvdbId": 331,
+  "year": 2001
+ },
+ "Movies/Mr. Peabody & Sherman": {
+  "imdbId": "tt0864835",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 2891,
+  "year": 2014
+ },
+ "Movies/My Neighbor Totoro": {
+  "imdbId": "tt0096283",
+  "rating": "G",
+  "ratingSource": "omdb",
+  "tvdbId": 339,
+  "year": 1990
+ },
+ "Movies/Orion and the Dark": {
+  "imdbId": "tt28066777",
+  "rating": "TV-Y7",
+  "ratingSource": "omdb",
+  "tvdbId": 351421,
+  "year": 2024
+ },
+ "Movies/Over the Hedge": {
+  "imdbId": "tt0327084",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 820,
+  "year": 2006
+ },
+ "Movies/Penguins of Madagascar": {
+  "imdbId": "tt1911658",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 372,
+  "year": 2014
+ },
+ "Movies/Puss in Boots": {
+  "imdbId": "tt0448694",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 3514,
+  "year": 2011
+ },
+ "Movies/Puss in Boots_ The Last Wish": {
+  "imdbId": "tt3915174",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 68362,
+  "year": 2022
+ },
+ "Movies/Ratatouille (2007)": {
+  "imdbId": "tt0382932",
+  "rating": "G",
+  "ratingSource": "omdb",
+  "tvdbId": 534,
+  "year": 2007
+ },
+ "Movies/Rise of the Guardians": {
+  "imdbId": "tt1446192",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 1118,
+  "year": 2012
+ },
+ "Movies/Robin Hood": {
+  "imdbId": "tt0070608",
+  "rating": "G",
+  "ratingSource": "omdb",
+  "tvdbId": 2144,
+  "year": 1973
+ },
+ "Movies/Ruby Gillman, Teenage Kraken": {
+  "imdbId": "tt27155038",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 345013,
+  "year": 2023
+ },
+ "Movies/Shark Tale": {
+  "imdbId": "tt0307453",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 763,
+  "year": 2004
+ },
+ "Movies/Shrek": {
+  "imdbId": "tt0126029",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 325,
+  "year": 2001
+ },
+ "Movies/Shrek 2": {
+  "imdbId": "tt0298148",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 402,
+  "year": 2004
+ },
+ "Movies/Shrek Forever After": {
+  "imdbId": "tt0892791",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 1220,
+  "year": 2010
+ },
+ "Movies/Shrek the Third": {
+  "imdbId": "tt0413267",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 1014,
+  "year": 2007
+ },
+ "Movies/Sinbad_ Legend of the Seven Seas": {
+  "imdbId": "tt0165982",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 1604,
+  "year": 2003
+ },
+ "Movies/Singin' in the Rain (1952)": {
+  "imdbId": "tt0045152",
+  "rating": "G",
+  "ratingSource": "omdb",
+  "tvdbId": 3958,
+  "year": 1952
+ },
+ "Movies/Spider-Man_ Across the Spider-Verse": {
+  "imdbId": "tt9362722",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": null,
+  "year": 2023
+ },
+ "Movies/Spider-Man_ Into the Spider-Verse": {
+  "imdbId": "tt4633694",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 33,
+  "year": 2018
+ },
+ "Movies/Spirit Untamed": {
+  "imdbId": "tt11084896",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 148180,
+  "year": 2021
+ },
+ "Movies/Spirit_ Stallion of the Cimarron": {
+  "imdbId": "tt0166813",
+  "rating": "G",
+  "ratingSource": "omdb",
+  "tvdbId": 1068,
+  "year": 2002
+ },
+ "Movies/Spirited Away (2001)": {
+  "imdbId": "tt0245429",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 276,
+  "year": 2003
+ },
+ "Movies/Star Wars_ Clone Wars_ Volume 1": {
+  "imdbId": "tt0361243",
+  "rating": "TV-Y7",
+  "ratingSource": "tvdb",
+  "tvdbId": 72244,
+  "year": 2003
+ },
+ "Movies/Star Wars_ Clone Wars_ Volume 2": {
+  "imdbId": "tt0361243",
+  "rating": "TV-Y7",
+  "ratingSource": "tvdb",
+  "tvdbId": 72244,
+  "year": 2003
+ },
+ "Movies/Star Wars_ Episode I - The Phantom Menace": {
+  "imdbId": "tt0120915",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": null,
+  "year": 1999
+ },
+ "Movies/Star Wars_ Episode II - Attack of the Clones": {
+  "imdbId": "tt0121765",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": null,
+  "year": 2002
+ },
+ "Movies/Star Wars_ Episode III - Revenge of the Sith": {
+  "imdbId": "tt0121766",
+  "rating": "PG-13",
+  "ratingSource": "omdb",
+  "tvdbId": null,
+  "year": 2005
+ },
+ "Movies/Star Wars_ Episode IV - A New Hope (Despecialized)": {
+  "imdbId": "tt0076759",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 71,
+  "year": 1977
+ },
+ "Movies/Star Wars_ Episode V - The Empire Strikes Back (Despecialized)": {
+  "imdbId": "tt0080684",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": null,
+  "year": 1980
+ },
+ "Movies/Star Wars_ Episode VI - Return of the Jedi (Despecialized)": {
+  "imdbId": "tt0086190",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": null,
+  "year": 1983
+ },
+ "Movies/The Bad Guys_ Haunted Heist": {
+  "imdbId": "tt33130902",
+  "rating": "TV-Y7",
+  "ratingSource": "omdb",
+  "tvdbId": 360184,
+  "year": 2024
+ },
+ "Movies/The Boss Baby_ Family Business": {
+  "imdbId": "tt6932874",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 10017,
+  "year": 2021
+ },
+ "Movies/The Care Bears Movie": {
+  "imdbId": "tt0088885",
+  "rating": "G",
+  "ratingSource": "omdb",
+  "tvdbId": 13098,
+  "year": 1985
+ },
+ "Movies/The Chronicles of Narnia_ Prince Caspian": {
+  "imdbId": "tt0499448",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 483,
+  "year": 2008
+ },
+ "Movies/The Chronicles of Narnia_ The Lion, the Witch and the Wardrobe": {
+  "imdbId": "tt0363771",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 232,
+  "year": 2005
+ },
+ "Movies/The Croods": {
+  "imdbId": "tt0481499",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 1460,
+  "year": 2013
+ },
+ "Movies/The Goonies": {
+  "imdbId": "tt0089218",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 1205,
+  "year": 1985
+ },
+ "Movies/The Incredibles (2004)": {
+  "imdbId": "tt0317705",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 263,
+  "year": 2004
+ },
+ "Movies/The Iron Giant (Theatrical Cut)": {
+  "imdbId": "tt0129167",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 1289,
+  "year": 1999
+ },
+ "Movies/The Legend of Ochi (2025)": {
+  "imdbId": "tt8866456",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 359542,
+  "year": 2025
+ },
+ "Movies/The Lion King": {
+  "imdbId": "tt0110357",
+  "rating": "G",
+  "ratingSource": "omdb",
+  "tvdbId": 377,
+  "year": 1994
+ },
+ "Movies/The Muppet Movie (1979)": {
+  "imdbId": "tt0079588",
+  "rating": "G",
+  "ratingSource": "omdb",
+  "tvdbId": 5790,
+  "year": 1979
+ },
+ "Movies/The NeverEnding Story": {
+  "imdbId": "tt0088323",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 1056,
+  "year": 1984
+ },
+ "Movies/The Prince of Egypt": {
+  "imdbId": "tt0120794",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 1353,
+  "year": 1998
+ },
+ "Movies/The Princess Bride": {
+  "imdbId": "tt0093779",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 2578,
+  "year": 1987
+ },
+ "Movies/The Road to El Dorado": {
+  "imdbId": "tt0138749",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 1241,
+  "year": 2000
+ },
+ "Movies/The Super Mario Galaxy Movie (2026)": {
+  "imdbId": "tt28650488",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 354713,
+  "year": 2026
+ },
+ "Movies/The Wild Robot": {
+  "imdbId": "tt29623480",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 353646,
+  "year": 2024
+ },
+ "Movies/The Wizard of Oz (1939)": {
+  "imdbId": "tt0032138",
+  "rating": "G",
+  "ratingSource": "omdb",
+  "tvdbId": 1093,
+  "year": 1939
+ },
+ "Movies/The Wrong Trousers": {
+  "imdbId": "tt0108598",
+  "rating": "TV-PG",
+  "ratingSource": "omdb",
+  "tvdbId": 4998,
+  "year": 1993
+ },
+ "Movies/Toy Story": {
+  "imdbId": "tt0114709",
+  "rating": "G",
+  "ratingSource": "omdb",
+  "tvdbId": 318,
+  "year": 1995
+ },
+ "Movies/Toy Story 3": {
+  "imdbId": "tt0435761",
+  "rating": "G",
+  "ratingSource": "omdb",
+  "tvdbId": 329,
+  "year": 2010
+ },
+ "Movies/Treasure Planet": {
+  "imdbId": "tt0133240",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 655,
+  "year": 2002
+ },
+ "Movies/Trolls World Tour": {
+  "imdbId": "tt6587640",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 27407,
+  "year": 2020
+ },
+ "Movies/Turbo": {
+  "imdbId": "tt1860353",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 2156,
+  "year": 2013
+ },
+ "Movies/Up": {
+  "imdbId": "tt1049413",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 315,
+  "year": 2009
+ },
+ "Movies/WALL\u00b7E": {
+  "imdbId": "tt0910970",
+  "rating": "G",
+  "ratingSource": "omdb",
+  "tvdbId": 516,
+  "year": 2008
+ },
+ "Movies/Wallace & Gromit_ Vengeance Most Fowl": {
+  "imdbId": "tt17163970",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 345355,
+  "year": 2025
+ },
+ "Movies/Who Framed Roger Rabbit": {
+  "imdbId": "tt0096438",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 1259,
+  "year": 1988
+ },
+ "Movies/Zootopia 2 (2025)": {
+  "imdbId": "tt26443597",
+  "rating": "PG",
+  "ratingSource": "omdb",
+  "tvdbId": 344109,
+  "year": 2025
+ },
+ "TV Shows/Batman_ The Animated Series": {
+  "imdbId": "tt0103359",
+  "rating": "TV-PG",
+  "ratingSource": "tvdb",
+  "tvdbId": 76168,
+  "year": 1992
+ },
+ "TV Shows/Bluey": {
+  "imdbId": "tt7678620",
+  "rating": "TV-G",
+  "ratingSource": "tvdb",
+  "tvdbId": 353546,
+  "year": 2018
+ },
+ "TV Shows/DOUG": {
+  "imdbId": "tt0101084",
+  "rating": "TV-Y",
+  "ratingSource": "tvdb",
+  "tvdbId": 72210,
+  "year": 1991
+ },
+ "TV Shows/Dinosaurs": {
+  "imdbId": "tt0101081",
+  "rating": "TV-Y7",
+  "ratingSource": "tvdb",
+  "tvdbId": 76461,
+  "year": 1991
+ },
+ "TV Shows/Star Trek_ Prodigy": {
+  "imdbId": "tt9795876",
+  "rating": "TV-Y7",
+  "ratingSource": "tvdb",
+  "tvdbId": 385811,
+  "year": 2021
+ },
+ "TV Shows/Star Trek_ The Animated Series": {
+  "imdbId": "tt0069637",
+  "rating": "TV-Y",
+  "ratingSource": "tvdb",
+  "tvdbId": 73566,
+  "year": 1973
+ },
+ "TV Shows/Star Trek_ The Next Generation": {
+  "imdbId": "tt0092455",
+  "rating": "TV-PG",
+  "ratingSource": "tvdb",
+  "tvdbId": 71470,
+  "year": 1987
+ },
+ "TV Shows/Star Wars Rebels": {
+  "imdbId": "tt2930604",
+  "rating": "TV-Y7",
+  "ratingSource": "tvdb",
+  "tvdbId": 283468,
+  "year": 2014
+ },
+ "TV Shows/Star Wars The Clone Wars": {
+  "imdbId": "tt0458290",
+  "rating": "TV-PG",
+  "ratingSource": "tvdb",
+  "tvdbId": 83268,
+  "year": 2008
+ },
+ "TV Shows/Teen Titans": {
+  "imdbId": "tt0343314",
+  "rating": "TV-Y7",
+  "ratingSource": "tvdb",
+  "tvdbId": 71503,
+  "year": 2003
+ },
+ "TV Shows/The Adventures of Pete & Pete": {
+  "imdbId": "tt0105933",
+  "rating": "TV-Y7",
+  "ratingSource": "tvdb",
+  "tvdbId": 74670,
+  "year": 1993
+ },
+ "TV Shows/The Simpsons": {
+  "imdbId": "tt0096697",
+  "rating": "TV-PG",
+  "ratingSource": "tvdb",
+  "tvdbId": 71663,
+  "year": 1989
+ },
+ "TV Shows/Wile E. Coyote and Road Runner": {
+  "imdbId": null,
+  "rating": "TV-Y7",
+  "ratingSource": "tvdb",
+  "tvdbId": 72514
+ }
+}
