@@ -1,28 +1,36 @@
 #!/usr/bin/env python3
-"""Build the KidsMedia web-UI data bundle from a library tree.
+"""Build the KidsMedia web-UI data bundle from one or more library trees.
 
 @pocTriage: this is the committed, deterministic data-bundle step for the web UI
-(in: library tree + optional artwork dir; out: .kidsmedia/library.json + art/).
+(in: library tree(s) + optional artwork dirs; out: library.json + art/ + art/hi/).
 
-    python3 -I tools/build-site.py [ROOT] [--artwork DIR] [--out DIR] [--workers N]
+    python3 -I tools/build-site.py [ROOT] [--root DIR ...] [--artwork DIR] [--hires DIR]
+                                   [--out DIR] [--workers N]
 
-ROOT     library root laid out as Movies/<Title>/<file> and
-         TV Shows/<Show>/[Season N/]<episode> (default /Volumes/KidsMedia).
---out    where the bundle goes (default ROOT/.kidsmedia). Use a /tmp path to
-         avoid writing onto the drive.
+ROOT, --root  library root laid out as Movies/<Title>/<file> and
+         TV Shows/<Show>/[Season N/]<episode>. --root may repeat: the library is the
+         union of all roots (same relative paths), so the bundle builds without the T7
+         mounted, from the Mac's copies. Default when none is given: /Volumes/KidsMedia.
+--out    where the bundle goes. Default /tmp/kidsmedia-web-build (never the drive unless
+         you say so: --out /Volumes/KidsMedia/.kidsmedia).
 --artwork  optional dir with <Movies|TV Shows>/<folder name>.jpg posters and an
          optional manifest.json (used only as a year fallback).
+--hires  optional dir of high-resolution posters, same layout as --artwork (written by
+         claudedocs/research/2026-12-08-web-ui-coverflow/capture-hires.py). Preferred over
+         --artwork for both tiers, so the card and the big poster show the same art.
 
-Writes OUT/library.json, OUT/art/<id>.jpg and OUT/cache.json. Deterministic:
-the same tree gives byte-identical library.json (the "generated" field is the
-newest video mtime, not the wall clock). Stdlib only; needs ffprobe and ffmpeg.
-Schema: docs/web-ui.md.
+Writes OUT/library.json, OUT/art/<id>.jpg (300 px card), OUT/art/hi/<id>.jpg (up to 1500 px
+tall, progressive, aimed at <= 250 KB) and OUT/cache.json. Deterministic: the same trees
+give byte-identical library.json (the "generated" field is the newest video mtime, not the
+wall clock). Stdlib only; needs ffprobe and ffmpeg, and uses jpegtran (progressive JPEG)
+when it is installed. Schema: docs/web-ui.md.
 """
 import argparse
 import concurrent.futures as cf
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -33,7 +41,14 @@ VIDEO_EXT = (".mp4", ".m4v")
 THUMB_W = 300
 THUMB_MAX = 40 * 1024
 JPEG_Q = (4, 6, 8, 10, 13, 16, 20, 25)  # ffmpeg -q:v ladder, best first
-ART_REV = "r1"  # bump to force thumbnails to regenerate
+ART_REV = "r2"  # bump to force thumbnails to regenerate
+HI_HEIGHTS = (1500, 1200, 1000)   # px tall, tried in order until the file fits HI_MAX
+HI_MAX = 250 * 1024               # aim; the validator hard-fails above HI_HARD
+HI_HARD = 300 * 1024
+HI_MIN_SRC_H = 600                # a poster shorter than this gets no hi tier (the card is enough)
+HI_Q = (3, 5, 7, 9, 12, 15, 19, 24)
+DEFAULT_OUT = "/tmp/kidsmedia-web-build"
+JPEGTRAN = shutil.which("jpegtran")
 PROGRESS_DIR = "reports/.progress"  # same contract as ~/.claude/lib/progress.mjs
 JOB = "build-site"
 
@@ -197,6 +212,89 @@ def make_thumb(src, out, stream=None):
     return False
 
 
+def dims(src, stream=None):
+    cmd = ["ffprobe", "-v", "error", "-select_streams", "v:0" if stream is None else str(stream),
+           "-show_entries", "stream=width,height", "-of", "csv=p=0", src]
+    r = run(cmd, 60)
+    try:
+        w, h = r.stdout.decode().strip().split("\n")[0].split(",")[:2]
+        return int(w), int(h)
+    except ValueError:
+        return 0, 0
+
+
+def make_hi(src, out, stream=None):
+    """Big poster: <= HI_HEIGHTS[0] px tall (never upscaled), progressive when jpegtran exists.
+    Steps quality, then height, until <= HI_MAX. Returns True on success."""
+    tmp, tmp2 = out + ".tmp", out + ".tmp2"
+    best = None
+    for hgt in HI_HEIGHTS:
+        for q in HI_Q:
+            cmd = ["ffmpeg", "-v", "error", "-y", "-i", src]
+            if stream is not None:
+                cmd += ["-map", "0:%d" % stream]
+            cmd += ["-frames:v", "1", "-vf", "scale=w=-2:h='min(%d,ih)':flags=lanczos,format=yuvj420p" % hgt,
+                    "-q:v", str(q), "-f", "image2", "-update", "1", tmp]
+            r = run(cmd, 180)
+            if r.returncode != 0 or not os.path.exists(tmp):
+                return False
+            cur = tmp
+            if JPEGTRAN:
+                r = run([JPEGTRAN, "-progressive", "-optimize", "-copy", "none", "-outfile", tmp2, tmp], 120)
+                if r.returncode == 0 and os.path.exists(tmp2):
+                    cur = tmp2
+            size = os.path.getsize(cur)
+            if best is None or size < best[0]:
+                best = (size, cur)
+                os.replace(cur, out + ".best")
+            if size <= HI_MAX:
+                os.replace(out + ".best", out)
+                for t in (tmp, tmp2):
+                    if os.path.exists(t):
+                        os.remove(t)
+                return True
+    # nothing fit: keep the smallest attempt if it is under the hard cap
+    ok = best is not None and best[0] <= HI_HARD
+    if ok:
+        os.replace(out + ".best", out)
+    for t in (tmp, tmp2, out + ".best"):
+        if os.path.exists(t):
+            os.remove(t)
+    return ok
+
+
+def dominant_color(path):
+    """Vivid dominant colour of a poster as '#rrggbb' (weighted hue histogram of an 8x12 downscale)."""
+    r = run(["ffmpeg", "-v", "error", "-i", path, "-vf", "scale=8:12:flags=area,format=rgb24",
+             "-frames:v", "1", "-f", "rawvideo", "pipe:1"], 60)
+    raw = r.stdout
+    if r.returncode != 0 or len(raw) != 8 * 12 * 3:
+        return None
+    bins = [[0.0, 0.0, 0.0, 0.0] for _ in range(12)]   # weight, r, g, b
+    tot = [0.0, 0.0, 0.0, 0.0]
+    for i in range(0, len(raw), 3):
+        rr, gg, bb = raw[i] / 255, raw[i + 1] / 255, raw[i + 2] / 255
+        mx, mn = max(rr, gg, bb), min(rr, gg, bb)
+        v, d = mx, mx - mn
+        sat = d / mx if mx else 0.0
+        if d == 0:
+            hh = 0.0
+        elif mx == rr:
+            hh = ((gg - bb) / d) % 6
+        elif mx == gg:
+            hh = (bb - rr) / d + 2
+        else:
+            hh = (rr - gg) / d + 4
+        w = sat * v * v + 1e-6
+        b = bins[int(hh * 2) % 12]
+        for k, val in enumerate((w, rr * w, gg * w, bb * w)):
+            b[k] += val
+            tot[k] += val
+    best = max(bins, key=lambda b: b[0])
+    src = best if best[0] > 0.05 * tot[0] else tot
+    return "#%02x%02x%02x" % tuple(int(round(255 * src[k] / src[0])) for k in (1, 2, 3))
+
+
 # --------------------------------------------------------------------- scan
 class Item:
     """One video file (cache key = relpath + size + mtime)."""
@@ -206,8 +304,8 @@ class Item:
         self.info = None
 
 
-def scan(root):
-    """Return (movie_dirs, show_dirs): [(name, [Item] | {season_folder: [Item]})]."""
+def scan_one(root):
+    """Return (movie_dirs, show_dirs): [(name, [Item] | {season_folder: [Item]})] for one root."""
     def items_in(folder_rel):
         out = []
         for e in list_dir(os.path.join(root, folder_rel)):
@@ -238,6 +336,27 @@ def scan(root):
         if groups:
             shows.append((e.name, groups))
     return movies, shows
+
+
+def scan(roots):
+    """Union of several roots. The same relative path in two roots counts once (first root wins);
+    a title present in several roots is merged."""
+    movies, shows, seen = {}, {}, set()
+    for root in roots:
+        ms, ss = scan_one(root)
+        for name, files in ms:
+            keep = [f for f in files if f.rel not in seen]
+            seen.update(f.rel for f in keep)
+            if keep:
+                movies.setdefault(name, []).extend(keep)
+        for name, groups in ss:
+            for folder, files in groups:
+                keep = [f for f in files if f.rel not in seen]
+                seen.update(f.rel for f in keep)
+                if keep:
+                    shows.setdefault(name, []).append((folder, keep))
+    key = lambda kv: natkey(kv[0])
+    return sorted(movies.items(), key=key), sorted(shows.items(), key=key)
 
 
 # -------------------------------------------------------------------- build
@@ -272,8 +391,8 @@ def season_from_folder(name):
     return None, name
 
 
-def build_library(root, artwork, out, workers, prog):
-    movies_src, shows_src = scan(root)
+def build_library(roots, artwork, hires, out, workers, prog):
+    movies_src, shows_src = scan(roots)
     all_items = [i for _, fs in movies_src for i in fs] + \
                 [i for _, gs in shows_src for _, fs in gs for i in fs]
     total = len(all_items)
@@ -381,59 +500,92 @@ def build_library(root, artwork, out, workers, prog):
     movies = sorted(movies, key=lambda m: sort_title_key(m["title"]))
     shows = sorted(shows, key=lambda s: sort_title_key(s["title"]))
 
-    # thumbnails
+    # thumbnails, big posters, colour hints
     art_dir = os.path.join(out, "art")
-    os.makedirs(art_dir, exist_ok=True)
-    poster_of = {}
-    new_acache = {}
+    hi_dir = os.path.join(art_dir, "hi")
+    os.makedirs(hi_dir, exist_ok=True)
+    poster_of, hi_of, color_of = {}, {}, {}
+    new_acache, new_hcache, new_ccache = {}, {}, {}
+    hcache, ccache = cache.get("hi", {}), cache.get("color", {})
 
     def do_thumb(job):
         jid, kind, dname, items = job
         dest = os.path.join(art_dir, jid + ".jpg")
+        hdest = os.path.join(hi_dir, jid + ".jpg")
+        src_hi = os.path.join(hires, kind, dname + ".jpg") if hires else None
         src_art = os.path.join(artwork, kind, dname + ".jpg") if artwork else None
-        if src_art and os.path.exists(src_art):
-            st = os.stat(src_art)
-            sig = "%s|art|%d|%d" % (ART_REV, st.st_size, int(st.st_mtime))
-            src, stream = src_art, None
+        for tag, cand in (("hires", src_hi), ("art", src_art)):
+            if cand and os.path.exists(cand):
+                st = os.stat(cand)
+                sig = "%s|%s|%d|%d" % (ART_REV, tag, st.st_size, int(st.st_mtime))
+                src, stream = cand, None
+                break
         else:
             pick = next((i for i in items if i.info and i.info["pic"] is not None), None)
             if not pick:
-                return jid, None, None
+                return jid, None, None, None, None
             sig = "%s|emb|%s|%d|%d|%d" % (ART_REV, pick.rel, pick.size, pick.mtime, pick.info["pic"])
             src, stream = pick.abs, pick.info["pic"]
         if os.path.exists(dest) and acache.get(jid) == sig:
-            return jid, sig, True
-        ok = make_thumb(src, dest, stream)
-        if not ok and os.path.exists(dest):
-            os.remove(dest)
-        return jid, sig if ok else None, ok
+            ok = True
+        else:
+            ok = make_thumb(src, dest, stream)
+            if not ok and os.path.exists(dest):
+                os.remove(dest)
+        if not ok:
+            return jid, None, False, None, None
+        hsig = sig + ("|prog" if JPEGTRAN else "|base")
+        hi_ok = False
+        if os.path.exists(hdest) and hcache.get(jid) == hsig:
+            hi_ok = True
+        else:
+            w, h = dims(src, stream)
+            if h >= HI_MIN_SRC_H:
+                hi_ok = make_hi(src, hdest, stream)
+            if not hi_ok and os.path.exists(hdest):
+                os.remove(hdest)
+        cc = ccache.get(jid)
+        if not (cc and cc.get("sig") == sig):
+            cc = {"sig": sig, "c": dominant_color(dest)}
+        return jid, sig, True, hsig if hi_ok else None, cc
 
     tdone = total
     with cf.ThreadPoolExecutor(max_workers=workers) as ex:
-        for jid, sig, ok in ex.map(do_thumb, thumb_jobs):
+        for jid, sig, ok, hsig, cc in ex.map(do_thumb, thumb_jobs):
             tdone += 1
             if ok:
                 poster_of[jid] = "art/%s.jpg" % jid
                 new_acache[jid] = sig
+                if hsig:
+                    hi_of[jid] = "art/hi/%s.jpg" % jid
+                    new_hcache[jid] = hsig
+                if cc and cc.get("c"):
+                    color_of[jid] = cc["c"]
+                    new_ccache[jid] = cc
             prog.tick(min(tdone, prog.total), phase="thumbs")
     for rec in movies + shows:
         rec["poster"] = poster_of.get(rec["id"])
+        if rec["id"] in hi_of:           # additive, optional fields (schema v1 readers ignore them)
+            rec["posterHi"] = hi_of[rec["id"]]
+        if rec["id"] in color_of:
+            rec["color"] = color_of[rec["id"]]
 
-    # drop thumbnails nobody references
-    keep = {os.path.basename(p) for p in poster_of.values()}
-    for fn in os.listdir(art_dir):
-        if fn not in keep:
-            os.remove(os.path.join(art_dir, fn))
+    # drop images nobody references
+    for d, keep in ((art_dir, {os.path.basename(p) for p in poster_of.values()}),
+                    (hi_dir, {os.path.basename(p) for p in hi_of.values()})):
+        for fn in os.listdir(d):
+            if fn not in keep and os.path.isfile(os.path.join(d, fn)):
+                os.remove(os.path.join(d, fn))
 
     newest = max([i.mtime for i in all_items if i.info] or [0])
     lib = {"version": VERSION,
            "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(newest)),
            "movies": movies, "shows": shows}
-    return lib, {"probe": new_pcache, "art": new_acache}, skipped
+    return lib, {"probe": new_pcache, "art": new_acache, "hi": new_hcache, "color": new_ccache}, skipped
 
 
 # ----------------------------------------------------------------- validate
-def validate(lib, root, out):
+def validate(lib, roots, out):
     """Raise ValueError on any schema violation (documented in docs/web-ui.md)."""
     errs = []
 
@@ -445,7 +597,7 @@ def validate(lib, root, out):
         need(isinstance(p, str) and p and not p.startswith("/") and ".." not in p.split("/"),
              "%s: bad path %r" % (where, p))
         if isinstance(p, str):
-            need(os.path.exists(os.path.join(root, p)), "%s: file missing %r" % (where, p))
+            need(any(os.path.exists(os.path.join(r, p)) for r in roots), "%s: file missing %r" % (where, p))
 
     def check_num(v, where):
         need(isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0,
@@ -490,6 +642,14 @@ def validate(lib, root, out):
             need(p == "art/%s.jpg" % rec["id"] and os.path.exists(full), "%s: poster missing" % rec["id"])
             if os.path.exists(full):
                 need(os.path.getsize(full) <= THUMB_MAX, "%s: poster too big" % rec["id"])
+        hi = rec.get("posterHi")
+        if hi is not None:
+            full = os.path.join(out, hi)
+            need(hi == "art/hi/%s.jpg" % rec["id"] and os.path.exists(full), "%s: posterHi missing" % rec["id"])
+            if os.path.exists(full):
+                need(os.path.getsize(full) <= HI_HARD, "%s: posterHi too big" % rec["id"])
+        col = rec.get("color")
+        need(col is None or (isinstance(col, str) and re.fullmatch(r"#[0-9a-f]{6}", col)), "%s: color" % rec["id"])
     if errs:
         raise ValueError("library.json failed validation:\n  " + "\n  ".join(errs[:20]))
 
@@ -504,31 +664,37 @@ def write_json(path, obj):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("root", nargs="?", default="/Volumes/KidsMedia")
+    ap.add_argument("root", nargs="?", default=None)
+    ap.add_argument("--root", dest="roots", action="append", default=[], help="library root; repeatable")
     ap.add_argument("--artwork", default=None)
-    ap.add_argument("--out", default=None)
+    ap.add_argument("--hires", default=None)
+    ap.add_argument("--out", default=DEFAULT_OUT)
     ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
-    root = os.path.abspath(a.root)
-    if not os.path.isdir(root):
-        sys.exit("no such library root: " + root)
-    out = os.path.abspath(a.out) if a.out else os.path.join(root, ".kidsmedia")
+    roots = [os.path.abspath(r) for r in ([a.root] if a.root else []) + a.roots] or ["/Volumes/KidsMedia"]
+    for r in roots:
+        if not os.path.isdir(r):
+            sys.exit("no such library root: " + r)
+    out = os.path.abspath(a.out)
     os.makedirs(out, exist_ok=True)
+    if not JPEGTRAN:
+        print("note: jpegtran not found; big posters are baseline JPEG, not progressive", file=sys.stderr)
     prog = Progress()
-    lib, cache, skipped = build_library(root, a.artwork, out, max(1, a.workers), prog)
-    validate(lib, root, out)
+    lib, cache, skipped = build_library(roots, a.artwork, a.hires, out, max(1, a.workers), prog)
+    validate(lib, roots, out)
     write_json(os.path.join(out, "library.json"), lib)
     write_json(os.path.join(out, "cache.json"), cache)
     n_ep = sum(len(se["episodes"]) for s in lib["shows"] for se in s["seasons"])
-    n_art = len(os.listdir(os.path.join(out, "art")))
+    n_art = len([f for f in os.listdir(os.path.join(out, "art")) if f.endswith(".jpg")])
+    n_hi = len(os.listdir(os.path.join(out, "art", "hi")))
     size = sum(os.path.getsize(os.path.join(dp, f)) for dp, _, fs in os.walk(out) for f in fs
                if f != "cache.json")
     prog.write(prog.total or 0, phase="done", movies=len(lib["movies"]), shows=len(lib["shows"]),
-               episodes=n_ep, art=n_art)
+               episodes=n_ep, art=n_art, hi=n_hi)
     for s in skipped:
         print("skipped (unreadable/unfinished): " + s, file=sys.stderr)
-    print("movies=%d shows=%d episodes=%d art=%d skipped=%d data_bytes=%d out=%s"
-          % (len(lib["movies"]), len(lib["shows"]), n_ep, n_art, len(skipped), size, out))
+    print("movies=%d shows=%d episodes=%d art=%d hi=%d skipped=%d data_bytes=%d out=%s"
+          % (len(lib["movies"]), len(lib["shows"]), n_ep, n_art, n_hi, len(skipped), size, out))
 
 
 if __name__ == "__main__":

@@ -1,9 +1,11 @@
 # Web UI
 
-A small, offline poster-grid site served by the Pi's nginx. Open it on an iPad,
-iPhone or computer, pick a movie or episode, tap Play. The Play button opens the
-file in [Infuse](https://firecore.com/infuse), which streams it from the Pi. A
-second button plays it in the page itself.
+A small, offline coverflow site for young children, served by the Pi's nginx.
+Open it on an iPad or iPhone (iPad and iPhone Safari are the first-class targets).
+A big Movies / TV toggle sits on top. Swipe a row of large posters, tap the centred
+one. A movie opens a huge Play button. A show opens a row of season cards and a big
+episode list. Play opens the file in [Infuse](https://firecore.com/infuse), which
+streams it from the Pi. A smaller "Play here" button plays it in the page itself.
 
 There is no server-side code on the Pi. The page is static files, the library
 index is one JSON file, and nginx serves the video.
@@ -22,7 +24,7 @@ web/  --deploy.sh-->  /opt/kidsmedia/web      v
 
 | Path | What it is |
 |---|---|
-| `web/index.html`, `web/app.css`, `web/app.js`, `web/lib.js` | The app. Vanilla JS, ES modules, no build step, no library. About 26 KB, 9.3 KB gzipped. |
+| `web/index.html`, `web/app.css`, `web/app.js`, `web/lib.js` | The app. Vanilla JS, ES modules, no build step, no library, no web font. |
 | `web/apple-touch-icon.png`, `web/favicon.svg` | Home-screen and tab icons. `tools/make-icon.py` renders the PNG. |
 | `tools/build-site.py` | Scans the library, writes the data bundle. |
 | `tools/dev-server.py` | Local stand-in for nginx, for testing on the Mac. |
@@ -32,51 +34,112 @@ Hand-written vanilla JS is deliberate. The app has to load fast over the Zero W'
 Wi-Fi, work with no internet, and need no build tooling on the Pi. A micro-library
 would add a vendored file and gain very little at this size.
 
+## The interface (v2)
+
+- **Coverflow, no script in the scroll path.** Each row is a `scroll-snap-type: x mandatory`
+  flex row (`scroll-snap-stop: always`, cards `scroll-snap-align: center`). Every card defines a
+  named view timeline (`view-timeline: --it inline`) with `view-timeline-inset` chosen so the
+  neighbouring card sits at 0% / 100% and the centred card at 50%. The card animates `transform`
+  (`translateX`, `rotateY`, `scale`) and `opacity` only, which a browser can run on the
+  compositor; the title under the card fades with `opacity`. `perspective` is on the row.
+- **Fallback.** Wrapped in `@supports (animation-timeline: view())` and
+  `prefers-reduced-motion: no-preference`. Without them the row is a flat snap row, the centred
+  card is full size and the rest are scaled back (a `.on` class that `app.js` sets).
+- **What JavaScript does.** It builds the cards from `library.json`, routes between the screens
+  (`#/`, `#/movie/<id>`, `#/show/<id>[/<season index>]`), and when a swipe has **settled**
+  (`scrollend`; older Safari: 140 ms after the last `scroll` event) marks the centred card,
+  loads thumbnails for the centre +-6 cards and the big poster for the centre +-1 only, and
+  tints the page glow with the centred title's `color`. A tap on a side card first brings it to
+  the centre; a tap on the centred card opens it. In a show, the centred season card selects
+  the episode list below it.
+- **Looks.** `font-family: ui-rounded, system-ui` at weight 800 (no font download, so it works on
+  the box's own hotspot), dark theme, title 44 px or more, touch targets 64 px or more,
+  `100dvh` layout, safe-area insets, standalone (add to home screen) meta tags kept.
+  There are no `:hover` rules: touch has no hover, so every state is `:active` or `:focus-visible`.
+- **Wording for children.** A file above 12 Mbps says "Extra big movie. It might get jumpy on
+  Wi-Fi." (or "Extra big. It might get jumpy." on an episode). The browser player says "Oops!
+  This one won't play here. Try the big Play button."
+- **Search** is a small secondary round button in the top bar; the main path needs no typing.
+
+Bytes: the centre-card view fetches 3 big posters (centre and one neighbour each side) and 13
+thumbnails. Measured on the 116-movie build at card 40: about 494 KB of big posters plus 387 KB
+of thumbnails, 0.88 MB in all, about 0.25 s at the Pi Zero W's 3.6 MB/s. nginx already serves
+`/data/art/` (and so `/data/art/hi/`) with a long `immutable` cache; the app adds `?v=<generated>`.
+
 ## Rebuild the data
 
-Do this on the Mac whenever the library changes. The drive must be plugged into
-the Mac, because the bundle is written onto it.
+The build runs on the Mac and no longer needs the T7. It reads any number of library roots
+and writes to a directory of your choice (default `/tmp/kidsmedia-web-build`).
 
 ```bash
-python3 -I tools/build-site.py /Volumes/KidsMedia --artwork /Volumes/Media/KidsMedia/artwork
+python3 -I tools/build-site.py \
+  --root /Volumes/Media/KidsMedia/Videos \
+  --root /Volumes/Process/KidsMedia-overflow/Videos \
+  --artwork /Volumes/Media/KidsMedia/artwork \
+  --hires /Volumes/Media/KidsMedia/artwork-hires
+# to put it on the drive instead:  --out /Volumes/KidsMedia/.kidsmedia
 ```
 
 Options:
 
-- `ROOT` (first argument): the library root, default `/Volumes/KidsMedia`.
-- `--artwork DIR`: poster source, laid out as `<Movies|TV Shows>/<folder name>.jpg`.
-  Used first. If a title has no file there, the poster embedded in the first video
-  (an `attached_pic` stream) is used. If neither exists, the title has no poster and
-  the app draws a coloured tile with the title. `DIR/manifest.json`, if present, also
-  supplies a year for movies whose folder name has none (only entries marked
-  `"match": "exact"`).
-- `--out DIR`: write the bundle somewhere else (default `ROOT/.kidsmedia`). Use
-  `/tmp/...` to test without touching the drive.
+- `ROOT` (first argument) and `--root DIR` (repeatable): library roots, laid out as
+  `Movies/<Title>/...` and `TV Shows/<Show>/...`. The library is the union of all roots. The
+  same relative path in two roots counts once. Default when none is given: `/Volumes/KidsMedia`.
+  Paths in `library.json` stay relative to the T7 root.
+- `--out DIR`: where the bundle goes. Default `/tmp/kidsmedia-web-build`. The old default (the
+  drive) is now opt-in.
+- `--artwork DIR`: poster source, laid out as `<Movies|TV Shows>/<folder name>.jpg`. If a title
+  has no file there, the poster embedded in the first video (an `attached_pic` stream) is used.
+  `DIR/manifest.json`, if present, supplies a year for movies whose folder name has none (only
+  entries marked `"match": "exact"`).
+- `--hires DIR`: high-resolution posters in the same layout, written by
+  `claudedocs/research/2026-12-08-web-ui-coverflow/capture-hires.py`. Preferred over `--artwork`
+  for both tiers, so the card and the big poster always show the same art.
 - `--workers N`: parallel ffprobe/ffmpeg jobs, default 4.
 
 What it does, in order:
 
-1. Walks `Movies/<Title>/` and `TV Shows/<Show>/[Season N/]`. It ignores dotfiles,
-   `._*`, `*.part.mp4` and any `*.tmp.*` file (such as `*.art.tmp.mp4`), keeps only `.mp4` and `.m4v`, and skips
-   folders with no finished video. A file that ffprobe cannot read is listed on stderr
-   and left out.
-2. Runs `ffprobe` on each file (duration, bitrate, tags). Results are cached in
-   `OUT/cache.json`, keyed by path, size and mtime, so a re-run only probes new files.
-3. Makes a 300 px wide JPEG per title in `OUT/art/<id>.jpg`, at most 40 KB (it steps
-   the JPEG quality down until it fits). Thumbnails whose source did not change are
-   kept. Thumbnails for titles that no longer exist are deleted.
-4. Validates the result (see the schema below) and writes `OUT/library.json`. A
-   validation failure stops the run before anything is written.
+1. Walks `Movies/<Title>/` and `TV Shows/<Show>/[Season N/]` in every root. It ignores dotfiles,
+   `._*`, `*.part.mp4` and any `*.tmp.*` file, keeps only `.mp4` and `.m4v`, and skips folders
+   with no finished video. A file that ffprobe cannot read is listed on stderr and left out.
+2. Runs `ffprobe` on each file. Results are cached in `OUT/cache.json`, keyed by path, size and
+   mtime.
+3. Makes two images per title: a 300 px wide card, `OUT/art/<id>.jpg`, at most 40 KB; and a big
+   poster, `OUT/art/hi/<id>.jpg`, at most 1500 px tall (never upscaled), progressive when
+   `jpegtran` is installed, stepping quality then height until it is 250 KB or less. A title
+   whose source is shorter than 600 px gets no big poster. Images for titles that no longer
+   exist are deleted.
+4. Computes `color`, a vivid dominant colour from the card (weighted hue histogram of an 8x12
+   downscale).
+5. Validates the result and writes `OUT/library.json`. A validation failure stops the run
+   before anything is written.
 
-The build is deterministic. The same tree gives a byte-identical `library.json`.
-`generated` is the newest video mtime, not the wall clock. Progress is written to
+The build is deterministic. The same trees give a byte-identical `library.json`. `generated`
+is the newest video mtime, not the wall clock. Progress goes to
 `reports/.progress/build-site.json` (and `.jsonl`) while it runs.
 
-Measured on the test corpus: 33 movies, 4 shows, 468 episodes took about 7 s cold on
-the partial T7 copy. The staging library, while it was still filling (100 movies, 6 shows, 596 episodes),
-took about 10 s.
+Measured, cold, on the Mac with both roots: 116 movies, 13 shows, 1273 episodes, 129 cards,
+126 big posters took about 14 s. Big posters: 21.4 MB in all, 170 KB on average, 249 KB at most.
+Cards: 4.0 MB, 31 KB on average.
+
+### Where the big posters come from
+
+`capture-hires.py` keeps each title's identity from the artwork store (the pinned TVDB id, or the
+IMDb id for the OMDb entries), so it cannot re-introduce a wrong-title match. TVDB posters top
+out at 680x1000 for every title probed. A larger image therefore comes from the OMDb Poster API
+for that title's IMDb id (up to 2000x3000, capped by IMDb's own file). Policy `prefer-large`
+(default) takes it when it is at least 1000 px tall, even when it is a different poster than the
+TVDB one; `--art-policy same-art` takes a bigger file only when it is the same artwork. The
+manifest marks every changed title `artChanged: true`, and
+`art-changed-before-after.jpg` shows the old and new poster side by side. The 13 shows stay at
+680x1000, because IMDb's TV posters are smaller. The embedded poster inside each video is not
+changed.
 
 ### `library.json` schema (version 1)
+
+Version 2 of the UI adds only optional fields (`posterHi`, `color`), so the version stays 1 and the
+Shortcut, which ignores unknown fields, is unaffected (its test passes: 250 checks on the sample
+library with the new fields added, 247 on a library built by this script).
 
 ```jsonc
 {
@@ -87,6 +150,8 @@ took about 10 s.
     "title": "Up",                    // folder name, "_ " -> ": ", trailing "_" -> ".", year removed
     "year": 2009,                     // from "(YYYY)" in the folder name, else the artwork manifest, else null
     "poster": "art/m-up.jpg",         // relative to /data/, or null
+    "posterHi": "art/hi/m-up.jpg",    // optional: big poster, <= 1500 px tall, <= 250 KB; absent when the source is small
+    "color": "#3a9bd6",               // optional: dominant colour of the poster, "#rrggbb"
     "files": [{
       "path": "Movies/Up/Up (1080p HD).mp4", // relative to the library root, no leading slash
       "durationMin": 97,              // whole minutes, at least 1
@@ -97,6 +162,8 @@ took about 10 s.
     "id": "s-bluey",                  // "s-" + slug
     "title": "Bluey",
     "poster": "art/s-bluey.jpg",      // or null
+    "posterHi": "art/hi/s-bluey.jpg", // optional, as for movies
+    "color": "#7cc4d8",               // optional
     "seasons": [{
       "number": 1,                    // integer, or null for a non-numbered folder or loose files
       "name": "Season 1",             // "Specials" for season 0; the folder name for other folders; "Episodes" for loose files
@@ -116,7 +183,8 @@ took about 10 s.
 `build-site.py` rejects: a wrong `version`; a missing or empty `title`, `files`,
 `seasons` or `episodes`; a duplicate `id`; a `path` that is absolute, contains `..`
 or does not exist under the root; a negative or non-numeric duration or bitrate; a
-`poster` that is not `art/<id>.jpg`, is missing on disk, or is over 40 KB.
+`poster` that is not `art/<id>.jpg`, is missing on disk, or is over 40 KB; a `posterHi` that is
+not `art/hi/<id>.jpg`, is missing or is over 300 KB; a `color` that is not `#rrggbb`.
 
 Sorting: titles ignore a leading "The", "A" or "An" (so "A Close Shave" sorts under C).
 Seasons sort by number. Episodes sort by episode number, then by natural title order.
@@ -169,11 +237,11 @@ The "Play in browser" button opens a full-screen `<video controls playsinline>` 
 `/media/...` (same origin). Closing it stops the download. Safari plays H.264 MP4/M4V
 with AAC audio. Other codecs may not play there, which is what Infuse is for.
 
-A file with `bitrateMbps` above 12 shows "High quality file; may stutter on Wi-Fi".
+A file with `bitrateMbps` above 12 shows "Extra big movie. It might get jumpy on Wi-Fi."
 
-"Continue" is the last 12 titles played, kept in `localStorage` on that device (key
-`km.recent`). It is a shortcut back to the title page, not a resume position. The
-chosen tab (All, Movies, TV Shows) is also remembered.
+The page remembers, in `localStorage` on that device, the chosen tab, the last centred card
+per tab (`km.pos.movies`, `km.pos.shows`) and the last season per show. The v1 "Continue"
+row is gone; the row simply reopens where the child left it.
 
 ## Deploy
 
@@ -190,8 +258,9 @@ also skips `reports/` and `.DS_Store`. Then:
 bad config never takes the running server down. `deploy.sh` refuses to run while the
 overlay is on, so app changes follow the same disable-overlay, deploy, re-enable
 routine as any other config change (see [operations.md](operations.md)). Rebuilding
-the data does not: `.kidsmedia/` lives on the T7, so plug the T7 into the Mac,
-rebuild, and put it back.
+the data does not: `.kidsmedia/` lives on the T7, so build into `/tmp/kidsmedia-web-build`
+on the Mac, then copy `library.json` and `art/` into the T7's `.kidsmedia/` (or plug the T7 into
+the Mac and pass `--out /Volumes/KidsMedia/.kidsmedia`).
 
 nginx routes (`rootfs/etc/nginx/sites-available/kidsmedia`):
 
