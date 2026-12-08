@@ -279,3 +279,39 @@ test('built library: every poster url carries ?v= equal to the first 8 hex of th
   }
   assert.ok(n > 200, 'checked ' + n);
 });
+
+// ------------------------------------------------------------ in-browser player --
+import { playHash, parsePlayHash, stillOf, buildMediaIndex } from '../web/lib.js';
+
+test('play route: any file path survives the round trip, and other hashes are not play routes', () => {
+  for (const p of ['Movies/Up/Up (1080p HD).mp4', "TV Shows/Batman_ The Animated Series/Season 1/01 On Leather Wings.m4v",
+    "Movies/Mr. Peabody & Sherman/Mr. Peabody & Sherman (720p).mp4", 'TV Shows/DOUG/Season 1/DOUG - S01E01 - 100%?#.mp4']) {
+    const h = playHash(p);
+    assert.ok(h.startsWith('#/play/') && !h.slice(7).includes('/'), h);
+    assert.equal(parsePlayHash(h), p);
+  }
+  assert.equal(parsePlayHash('#/show/s-x'), null);
+  assert.equal(parsePlayHash('#/play/'), null);
+  assert.equal(parsePlayHash('#/play/%E0%A4%A'), null, 'bad escape does not throw');
+  assert.equal(parsePlayHash(undefined), null);
+});
+
+test('episode picture: its own still, else the big poster, else the card poster', () => {
+  const s = { poster: 'art/p.jpg?v=1', posterHi: 'art/hi/p.jpg?v=2' };
+  assert.equal(stillOf(s, { still: 'art/ep/e.jpg?v=3' }), 'art/ep/e.jpg?v=3');
+  assert.equal(stillOf(s, {}), 'art/hi/p.jpg?v=2');
+  assert.equal(stillOf({ poster: 'art/p.jpg?v=1' }, {}), 'art/p.jpg?v=1');
+  assert.equal(stillOf({}, {}), null);
+});
+
+test('media index: every movie file and every episode is playable by path', () => {
+  const movies = [{ id: 'm-a', title: 'A', poster: 'p', files: [{ path: 'Movies/A/A.mp4', durationMin: 90 }] },
+    { id: 'm-b', title: 'B', files: [{ path: 'Movies/B/B (1080p).mp4' }, { path: 'Movies/B/B (720p).mp4' }] }];
+  const idx = buildMediaIndex(movies, [show]);
+  const eps = show.seasons.flatMap((s) => s.episodes);
+  assert.equal(idx.size, 3 + eps.length);
+  assert.equal(idx.get('Movies/A/A.mp4').code, '');
+  assert.equal(idx.get('Movies/B/B (720p).mp4').code, 'B (720p)');
+  const e = eps[0], got = idx.get(e.path);
+  assert.equal(got.kind, 'show'); assert.equal(got.title, e.title); assert.match(got.code, /^S\d\dE\d\d/);
+});

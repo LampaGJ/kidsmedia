@@ -23,16 +23,6 @@ const seg = (s) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => '%' + c.char
 /** 'Movies/Up/Up (1080p HD).mp4' -> '/media/Movies/Up/Up%20%281080p%20HD%29.mp4' (path only). */
 export const mediaPath = (path) => '/media/' + path.split('/').map(seg).join('/');
 
-/** Absolute URL of a media file, as Infuse must fetch it. */
-export const mediaUrl = (path, origin = location.origin) => origin + mediaPath(path);
-
-/** Firecore x-callback-url play link. Both url and filename are percent-encoded values. */
-export function infuseUrl(path, origin = location.origin) {
-  const name = path.split('/').pop();
-  return 'infuse://x-callback-url/play?url=' + encodeURIComponent(mediaUrl(path, origin)) +
-    '&filename=' + encodeURIComponent(name);
-}
-
 /** Lower-case, accent-free text for matching. */
 export const fold = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -43,9 +33,6 @@ export function runtime(min) {
   if (!min) return '';
   return min < 60 ? min + ' min' : Math.floor(min / 60) + ' h' + (min % 60 ? ' ' + (min % 60) + ' min' : '');
 }
-
-export const HIGH_BITRATE_MBPS = 12;
-export const isHeavy = (mbps) => mbps > HIGH_BITRATE_MBPS;
 
 /** Stable hue 0-359 for a title (fallback tile colour). */
 export function hue(title) {
@@ -284,3 +271,31 @@ export const flipSort = (cur) => ({ key: cur.key, dir: cur.dir === 'asc' ? 'desc
  * library's own version is appended then. Never two queries.
  */
 export const artUrl = (p, fallbackV) => '/data/' + (p.includes('?') ? p : p + '?v=' + fallbackV);
+
+// ------------------------------------------------------------ in-browser player --
+/** The play route for a media file: '#/play/<encoded path>' (the whole path is one encoded segment). */
+export const playHash = (path) => '#/play/' + encodeURIComponent(path);
+/** '#/play/<encoded path>' -> the path, or null when the hash is not a play route. */
+export function parsePlayHash(hash) {
+  const m = /^#\/play\/(.+)$/.exec(hash || '');
+  if (!m) return null;
+  try { return decodeURIComponent(m[1]); } catch { return null; }
+}
+/** The picture for an episode: its own still when it has one, else the show's poster. */
+export const stillOf = (show, ep) => ep.still || show.posterHi || show.poster || null;
+
+/**
+ * path -> what the player needs (kind, owning record, title, episode code, poster). Movies with several files get the
+ * file name as the code so the player says which one is playing.
+ */
+export function buildMediaIndex(movies, shows) {
+  const m = new Map();
+  for (const rec of movies) for (const [i, f] of rec.files.entries()) {
+    m.set(f.path, { kind: 'movie', rec, title: rec.title, code: rec.files.length > 1 ? f.path.split('/').pop().replace(/\.[^.]+$/, '') : '',
+      poster: rec.posterHi || rec.poster || null, durationMin: f.durationMin, n: i });
+  }
+  for (const rec of shows) for (const se of rec.seasons) for (const ep of se.episodes) {
+    m.set(ep.path, { kind: 'show', rec, ep, title: ep.title, code: epCode(se.number, ep), poster: stillOf(rec, ep), durationMin: ep.durationMin });
+  }
+  return m;
+}

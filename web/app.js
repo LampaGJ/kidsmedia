@@ -2,16 +2,15 @@
 // A poster grid, a detail page per movie or show, episode tiles. State (favourites, what was played) is kept in
 // localStorage on this browser only: there are no accounts, so "per user" means per browser profile.
 import {
-  h, infuseUrl, mediaPath, fold, sortKey, runtime, isHeavy, epCode, metaLine,
+  h, mediaPath, fold, sortKey, runtime, epCode, metaLine,
   makeStore, KEYS, favKey, toggleFavorite, pushRecent, progressOf, barRatio, pickRandomEpisode, nextUnwatched, allEpisodes,
   defaultSort, nextSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, episodeRows, nextScope, pressedTab, searchHits, hitMeta,
-  GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl,
+  GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, stillOf, buildMediaIndex,
 } from './lib.js';
 
 const $ = (s) => document.querySelector(s);
 const store = makeStore();
 const DEFAULT_C = '#6b4bd8';
-const BIG_MOVIE = 'Extra big movie. It might get jumpy on Wi-Fi.';
 const ICONS = {
   play: ['fill', 'M7 4.5v15l13-7.5z'],
   back: ['', 'M15 5l-7 7 7 7'],
@@ -28,7 +27,7 @@ const icon = (name) => {
   return s;
 };
 
-const S = { lib: null, v: '', movies: [], shows: [], items: [], byKey: new Map(), cards: new Map(), scope: 'all', cur: null, i: null, homeY: 0 };
+const S = { media: new Map(), under: null, playing: false, lib: null, v: '', movies: [], shows: [], items: [], byKey: new Map(), cards: new Map(), scope: 'all', cur: null, i: null, homeY: 0 };
 const art = (p) => artUrl(p, S.v);        // library.json urls carry ?v=<file hash>; old ones get the library version
 const setColor = (c) => document.body.style.setProperty('--c', c || DEFAULT_C);
 const played = () => store.get(KEYS.played, {});
@@ -80,6 +79,8 @@ const chips = (rec) => [scoreText(rec.score) && h('span', { class: 'chip' }, sco
 function recordPlayed(rec, kind, path) {
   const p = played(); p[path] = Date.now(); store.set(KEYS.played, p);
   store.set(KEYS.recent, pushRecent(recent(), { kind, id: rec.id, ts: Date.now() }));
+  const li = document.querySelector(`.ep[data-path="${CSS.escape(path)}"] .shot`);
+  if (li && !li.querySelector('.seen-mark')) li.append(h('span', { class: 'seen-mark', 'aria-label': 'Watched' }, '✓'));
   updateBars();
 }
 function updateBars() {
@@ -195,12 +196,11 @@ function renderRows() {
   $('#favRow').replaceChildren(...favs.map((k) => {
     const it = S.byKey.get(k);
     if (kindOf(it) === 'movie') return smallCard(it, `#/movie/${it.id}`, '');
-    // A favourite show launches a random episode straight from the tap: the link is a real Infuse link,
-    // so the browser follows it inside the tap itself. The next pick is made after the tap.
+    // A favourite show plays a random episode in the browser straight from the tap (the play link is handled
+    // inside the tap, see boot). The next pick is made after the tap.
     const ep = pickRandomEpisode(it, last[it.id]);
-    const a = smallCard(it, infuseUrl(ep.path), 'Surprise me!', { 'data-path': ep.path });
+    const a = smallCard(it, playHash(ep.path), 'Surprise me!', { 'data-path': ep.path });
     a.addEventListener('click', () => {
-      recordPlayed(it, 'show', a.dataset.path);
       store.set(KEYS.lastPick, { ...store.get(KEYS.lastPick, {}), [it.id]: a.dataset.path });
       setTimeout(renderRows, 0);
     });
@@ -218,26 +218,45 @@ function metaSpans(parts) {
 }
 
 // ------------------------------------------------------------------ play --
-function openPlayer(path, title, onPlay) {
+// The one way to play: a full-screen overlay with an HTML5 video. It is a history route (#/play/<path>), so Back and
+// the iOS edge swipe close it. The video src is the relative /media/ url (nginx serves Range). Tapping a play link
+// opens it synchronously inside the tap (see boot), which is what lets iOS start the video with sound.
+const SAD = "Oops, this one won't play here.";
+function openPlayer(m, path) {
   const box = $('#player');
-  const video = h('video', { controls: true, playsinline: true, autoplay: true, preload: 'metadata', src: mediaPath(path) });
-  const msg = h('p', { class: 'perr', hidden: true }, "Oops! This one won't play here. Try the big Play button.");
-  video.addEventListener('error', () => { msg.hidden = false; });
-  const close = () => {
-    video.pause(); video.removeAttribute('src'); video.load();
-    box.hidden = true; box.replaceChildren();
-    document.removeEventListener('keydown', onKey);
-  };
-  const onKey = (e) => { if (e.key === 'Escape') close(); };
-  document.addEventListener('keydown', onKey);
-  box.replaceChildren(h('div', { class: 'pbar-top' }, h('b', {}, title),
-    h('button', { class: 'round', 'aria-label': 'Close the player', onclick: close }, icon('close'))), video, msg);
-  box.hidden = false;
-  if (onPlay) onPlay();
+  const video = h('video', { controls: true, playsinline: true, autoplay: true, preload: 'metadata', 'aria-label': m.title });
+  // The picture (the episode still or the poster) is drawn over the video until it is really playing; the native poster
+  // attribute is not drawn reliably before the first frame, which can be black.
+  const pic = m.poster ? h('img', { class: 'pposter', src: art(m.poster), alt: '', draggable: 'false' }) : null;
+  const err = h('p', { class: 'perr', hidden: true }, SAD);
+  const big = h('button', { class: 'bigplay', hidden: true, 'aria-label': 'Play', onclick: () => { big.hidden = true; video.play().catch(fail); } }, icon('play'));
+  const fail = () => { big.hidden = true; err.hidden = false; };
+  let counted = false;
+  video.addEventListener('play', () => { if (!counted) { counted = true; recordPlayed(m.rec, m.kind, path); } });
+  video.addEventListener('playing', () => { big.hidden = true; err.hidden = true; if (pic) pic.hidden = true; });
+  video.addEventListener('error', fail);
+  box.replaceChildren(
+    h('button', { class: 'round close', 'aria-label': 'Close the player', onclick: goBack }, icon('close')),
+    h('div', { class: 'ptitle' }, h('b', {}, m.title), m.code ? h('span', {}, m.code) : null),
+    h('div', { class: 'pstage' }, video, pic, big, err));
+  box.hidden = false; S.playing = true;
+  video.src = mediaPath(path);
+  const pr = video.play();
+  if (pr && pr.catch) pr.catch((e) => { if (e && e.name === 'NotAllowedError') big.hidden = false; else if (!e || e.name !== 'AbortError') fail(); });
+}
+function closePlayer() {
+  const box = $('#player');
+  const video = box.querySelector('video');
+  if (video) { video.pause(); video.removeAttribute('src'); video.load(); }     // release the connection
+  box.hidden = true; box.replaceChildren(); S.playing = false;
 }
 
 const backBtn = () => h('button', { class: 'round back', 'aria-label': 'Go back', onclick: goBack }, icon('back'));
-function goBack() { if (S.i > 0) history.back(); else location.hash = '#/'; }
+function goBack() {
+  if (S.i > 0) { history.back(); return; }
+  const m = S.playing && S.media.get(parsePlayHash(location.hash));
+  location.hash = m ? `#/${m.kind}/${m.rec.id}` : '#/';
+}
 
 function heartBtn(rec) {
   const key = favKey(kindOf(rec), rec.id);
@@ -253,17 +272,13 @@ function heartBtn(rec) {
 function openMovie(rec) {
   const page = $('#movie');
   const [f0, ...more] = rec.files;
-  const mark = (f) => () => recordPlayed(rec, 'movie', f.path);
   page.replaceChildren(...[backBtn(), heartBtn(rec), hero(rec), h('h1', {}, rec.title),
     h('p', { class: 'meta' }, metaLine([rec.year, runtime(f0.durationMin), rec.rating])),
     chips(rec).length ? h('div', { class: 'chips center' }, chips(rec)) : null,
-    h('a', { class: 'play', href: infuseUrl(f0.path), onclick: mark(f0) }, icon('play'), 'Play'),
-    h('button', { class: 'alt', onclick: () => openPlayer(f0.path, rec.title, mark(f0)) }, icon('screen'), 'Play here'),
-    isHeavy(f0.bitrateMbps) ? h('p', { class: 'note' }, BIG_MOVIE) : null,
+    h('a', { class: 'play', href: playHash(f0.path) }, icon('play'), 'Play'),
     ...more.map((f) => h('div', {},
       h('p', { class: 'fname' }, f.path.split('/').pop().replace(/\.[^.]+$/, '')),
-      h('a', { class: 'alt', href: infuseUrl(f.path), onclick: mark(f) }, icon('play'), 'Play this one'),
-      isHeavy(f.bitrateMbps) ? h('p', { class: 'note' }, BIG_MOVIE) : null))].filter(Boolean));
+      h('a', { class: 'alt', href: playHash(f.path) }, icon('play'), 'Play this one')))].filter(Boolean));
 }
 
 // ------------------------------------------------------------------- show --
@@ -307,24 +322,18 @@ function openShow(rec, firstSeason, scrollToNext) {
 
 function buildTile(rec, { ep, season }) {
   const p = played();
-  const art2 = rec.posterHi || rec.poster;
+  const pic = stillOf(rec, ep);                              // its own still, else the show's poster, always cropped to 16:9
   const code = epCode(season, ep);
   const title = code ? `${ep.title} (${code})` : ep.title;
-  const li = h('li', { class: 'ep' });
-  const link = h('a', { class: 'eplink', href: infuseUrl(ep.path), draggable: 'false' },
-    h('div', { class: 'shot' }, art2 ? h('img', { src: art(art2), alt: '', draggable: 'false', decoding: 'async', loading: 'lazy' }) : null,
+  const li = h('li', { class: 'ep', 'data-path': ep.path });
+  li.append(h('a', { class: 'eplink', href: playHash(ep.path), draggable: 'false' },
+    h('div', { class: ep.still ? 'shot still' : 'shot', style: rec.color ? `--c:${rec.color}` : null },
+      pic ? h('img', { src: art(pic), alt: '', draggable: 'false', decoding: 'async', loading: 'lazy' }) : null,
       h('span', { class: 'playicon', 'aria-hidden': 'true' }, icon('play')),
       p[ep.path] ? h('span', { class: 'seen-mark', 'aria-label': 'Watched' }, '✓') : null),
     h('div', { class: 'eptext' }, h('b', { class: 'eptitle' }, title),
       scoreText(ep.score) ? h('span', { class: 'chip', 'aria-label': 'Score ' + ep.score.toFixed(1) + ' out of 10' }, scoreText(ep.score)) : null,
-      metaSpans([runtime(ep.durationMin), ep.year || rec.year, rec.rating]),
-      isHeavy(ep.bitrateMbps) ? h('span', { class: 'bignote' }, 'Extra big file') : null));
-  link.addEventListener('click', () => {
-    recordPlayed(rec, 'show', ep.path);
-    if (!li.querySelector('.seen-mark')) li.querySelector('.shot').append(h('span', { class: 'seen-mark' }, '✓'));
-  });
-  li.append(link, h('button', { class: 'here', 'aria-label': 'Play here: ' + ep.title,
-    onclick: () => openPlayer(ep.path, ep.title, () => recordPlayed(rec, 'show', ep.path)) }, icon('screen')));
+      metaSpans([runtime(ep.durationMin), ep.year || rec.year, rec.rating]))));
   return li;
 }
 
@@ -393,23 +402,40 @@ function route() {
   if (st && typeof st.i === 'number') S.i = st.i;
   else { S.i = S.i == null ? 0 : S.i + 1; history.replaceState({ i: S.i }, '', location.href); }
   if (location.hash === S.cur) return;
-  const prev = document.body.dataset.view;
+  const wasPlaying = S.playing;
   S.cur = location.hash;
+  closeSearch(); closeMenus();
+  const playPath = parsePlayHash(location.hash);
+  if (playPath !== null) {                                   // the player, drawn over the page of the title it belongs to
+    const m = S.media.get(playPath);
+    if (!m) { closePlayer(); location.replace('#/'); return; }
+    if (S.under !== m.kind + ':' + m.rec.id) showDetail(m.kind, m.rec, null);   // a reload or shared link: draw that page underneath
+    openPlayer(m, playPath);
+    return;
+  }
+  if (wasPlaying) closePlayer();
   const [kind, id, n] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
   const rec = (kind === 'movie' || kind === 'show') ? S.byKey.get(kind + ':' + id) : null;
-  const view = rec ? kind : 'home';
-  if (prev === 'home' && view !== 'home') S.homeY = scrollY;
-  document.body.dataset.view = view;
-  for (const [k, el] of Object.entries({ home: $('#home'), movie: $('#movie'), show: $('#show') })) el.hidden = k !== view;
-  closeSearch(); updateTabs(); closeMenus();
-  if (view === 'home') { setColor(); renderRows(); scrollTo(0, prev === 'home' ? 0 : S.homeY); return; }
-  scrollTo(0, 0); setColor(rec.color);
-  if (view === 'movie') openMovie(rec);
-  else {
-    const next = n === 'next';
-    const i = n != null && !next && Number.isFinite(Number(n)) ? Math.min(Math.max(Number(n), 0), rec.seasons.length - 1) : null;
-    openShow(rec, i, next);
+  if (wasPlaying && rec && S.under === kind + ':' + id) return;   // Back from the player: the page underneath is untouched
+  const prev = document.body.dataset.view;
+  if (!rec) {
+    document.body.dataset.view = 'home'; S.under = null;
+    for (const [k, el] of Object.entries({ home: $('#home'), movie: $('#movie'), show: $('#show') })) el.hidden = k !== 'home';
+    updateTabs(); setColor(); renderRows(); scrollTo(0, prev === 'home' ? 0 : S.homeY);
+    return;
   }
+  if (prev === 'home') S.homeY = scrollY;
+  const next = n === 'next';
+  const i = n != null && !next && Number.isFinite(Number(n)) && kind === 'show' ? Math.min(Math.max(Number(n), 0), rec.seasons.length - 1) : null;
+  showDetail(kind, rec, i, next);
+}
+
+/** Draw a movie or show page and make it the visible one. */
+function showDetail(kind, rec, seasonIdx, scrollToNext) {
+  document.body.dataset.view = kind; S.under = kind + ':' + rec.id;
+  for (const [k, el] of Object.entries({ home: $('#home'), movie: $('#movie'), show: $('#show') })) el.hidden = k !== kind;
+  updateTabs(); scrollTo(0, 0); setColor(rec.color);
+  if (kind === 'movie') openMovie(rec); else openShow(rec, seasonIdx, scrollToNext);
 }
 
 // ------------------------------------------------------------------- boot --
@@ -420,6 +446,12 @@ async function boot() {
     S.homeY = 0;
     setScope(nextScope(S.scope, b.dataset.tab, onDetail));
     if (onDetail) location.hash = '#/';
+  });
+  // Play links open the player synchronously inside the tap, so iOS lets the video start with sound.
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#/play/"]');
+    if (!a || e.defaultPrevented) return;
+    e.preventDefault(); location.hash = a.getAttribute('href'); route();
   });
   $('#clearRecent').addEventListener('click', () => { store.set(KEYS.recent, []); renderRows(); });
   $('#retry').addEventListener('click', () => location.reload());
@@ -440,6 +472,7 @@ async function boot() {
   S.lib = lib; S.v = encodeURIComponent(lib.generated);
   const by = (a, b) => (sortKey(a.title) < sortKey(b.title) ? -1 : 1);
   S.movies = [...lib.movies]; S.shows = [...lib.shows];
+  S.media = buildMediaIndex(S.movies, S.shows);
   S.items = [...S.movies, ...S.shows].sort(by);
   for (const m of S.movies) S.byKey.set('movie:' + m.id, m);
   for (const s of S.shows) S.byKey.set('show:' + s.id, s);
