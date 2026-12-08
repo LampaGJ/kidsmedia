@@ -57,6 +57,17 @@ done
 
 [ "$(id -u)" -eq 0 ] || { echo "must run as root (use sudo)" >&2; exit 1; }
 
+# Which installed files differ from the payload. phase_files sets these BEFORE it
+# copies anything over, so that avahi, the state service, the watchdog timer and
+# nginx are restarted only when their own file really changed.
+CHANGED_AVAHI=0
+CHANGED_STATE_UNIT=0
+CHANGED_WATCHDOG_UNITS=0
+CHANGED_NGINX_SITE=0
+changed() { # changed <path below rootfs/>: the payload copy differs from (or is missing at) /<path>
+    ! cmp -s "$HERE/rootfs/$1" "/$1" 2>/dev/null
+}
+
 say()  { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 info() { printf '   %s\n' "$*"; }
 skip() { printf '   (already done) %s\n' "$*"; }
@@ -140,9 +151,18 @@ EOF
 # ----------------------------------------------------------------- 2. files --
 phase_files() {
     say "2. Install config payload"
+    changed etc/avahi/avahi-daemon.conf && CHANGED_AVAHI=1
+    changed etc/systemd/system/kidsmedia-state.service && CHANGED_STATE_UNIT=1
+    changed etc/systemd/system/kidsmedia-mdns-watchdog.service && CHANGED_WATCHDOG_UNITS=1
+    changed etc/systemd/system/kidsmedia-mdns-watchdog.timer && CHANGED_WATCHDOG_UNITS=1
+    changed etc/nginx/sites-available/kidsmedia && CHANGED_NGINX_SITE=1
     rsync -a --chown=root:root "$HERE/rootfs/" /
     chmod 755 /usr/local/bin/usb-media /usr/local/bin/media-rw \
-              /usr/local/bin/media-ro /usr/local/bin/wifi-fallback.sh 2>/dev/null || true
+              /usr/local/bin/media-ro /usr/local/bin/wifi-fallback.sh \
+              /usr/local/bin/mdns-watchdog /usr/local/bin/mdns-probe 2>/dev/null || true
+    # NetworkManager runs a dispatcher script only if it is root-owned, executable
+    # and not writable by anyone else.
+    chmod 755 /etc/NetworkManager/dispatcher.d/90-kidsmedia-mdns 2>/dev/null || true
     info "payload installed"
 
     # The local override that defeats volatile journald. Removing it is the
@@ -177,8 +197,10 @@ phase_web() {
     fi
 
     # The stock page is replaced by the kidsmedia site.
+    local nginx_dirty=$CHANGED_NGINX_SITE
     if [ -e /etc/nginx/sites-enabled/default ] || [ -L /etc/nginx/sites-enabled/default ]; then
         rm -f /etc/nginx/sites-enabled/default
+        nginx_dirty=1
         info "removed the stock default site"
     else
         skip "stock default site already removed"
@@ -188,7 +210,13 @@ phase_web() {
         skip "kidsmedia site already enabled"
     else
         ln -sfn "$site" /etc/nginx/sites-enabled/kidsmedia
+        nginx_dirty=1
         info "enabled the kidsmedia site"
+    fi
+
+    if [ "$nginx_dirty" -eq 0 ] && systemctl is-active --quiet nginx; then
+        skip "nginx site unchanged; not reloading"
+        return 0
     fi
 
     # A bad config must never take nginx down: test first, reload only if it passes.
@@ -257,12 +285,19 @@ phase_mounts() {
     say "5. Mount and populate"
     [ -b "${DISK}2" ] || { info "no ${DISK}2; skipping"; return 0; }
 
-    findmnt -no TARGET "${DISK}2" >/dev/null 2>&1 && umount -l "$(findmnt -no TARGET "${DISK}2")" || true
-    findmnt -no TARGET "${DISK}3" >/dev/null 2>&1 && umount -l "$(findmnt -no TARGET "${DISK}3")" || true
-    rmdir "$MEDIA_ROOT/usb-$LIBRARY_LABEL" 2>/dev/null || true
+    if [ "$(findmnt -no SOURCE "$STATE_MOUNT" 2>/dev/null)" = "${DISK}3" ] \
+       && [ "$(findmnt -no SOURCE "$MEDIA_ROOT" 2>/dev/null)" = "${DISK}2" ]; then
+        # Remounting a drive that is already mounted right would interrupt
+        # playback and the state service for nothing.
+        skip "${DISK}2 and ${DISK}3 already mounted at $MEDIA_ROOT and $STATE_MOUNT"
+    else
+        findmnt -no TARGET "${DISK}2" >/dev/null 2>&1 && umount -l "$(findmnt -no TARGET "${DISK}2")" || true
+        findmnt -no TARGET "${DISK}3" >/dev/null 2>&1 && umount -l "$(findmnt -no TARGET "${DISK}3")" || true
+        rmdir "$MEDIA_ROOT/usb-$LIBRARY_LABEL" 2>/dev/null || true
 
-    /usr/local/bin/usb-media add "$(basename "${DISK}3")"
-    /usr/local/bin/usb-media add "$(basename "${DISK}2")"
+        /usr/local/bin/usb-media add "$(basename "${DISK}3")"
+        /usr/local/bin/usb-media add "$(basename "${DISK}2")"
+    fi
 
     mountpoint -q "$STATE_MOUNT" || die "state partition failed to mount at $STATE_MOUNT"
     mountpoint -q "$MEDIA_ROOT"  || die "library failed to mount at $MEDIA_ROOT"
@@ -283,8 +318,97 @@ phase_mounts() {
 
     install -d -o minidlna -g minidlna "$STATE_MOUNT/minidlna" 2>/dev/null \
         || mkdir -p "$STATE_MOUNT/minidlna"
-    systemctl restart minidlna || true
+    # A running minidlna is left alone: restarting it interrupts DLNA playback
+    # and triggers a rescan. It is only started when it is not running.
+    if systemctl is-active --quiet minidlna; then
+        skip "minidlna already running; not restarting it"
+    else
+        systemctl restart minidlna || true
+    fi
     info "minidlna: $(systemctl is-active minidlna)"
+}
+
+# ------------------------------------------------ 5b. state and one address --
+phase_state() {
+    say "5b. State service and one address (kidsmedia.local)"
+
+    if id -u kidsmediastate >/dev/null 2>&1; then
+        skip "user kidsmediastate exists"
+    else
+        useradd --system --user-group --no-create-home --home-dir /nonexistent \
+                --shell /usr/sbin/nologin kidsmediastate
+        info "created system user kidsmediastate"
+    fi
+
+    local state_dir="$STATE_MOUNT/kidsmedia" mounted=0
+    if mountpoint -q "$STATE_MOUNT"; then
+        mounted=1
+        install -d -o kidsmediastate -g kidsmediastate -m 0750 "$state_dir"
+        if [ -n "$(find "$state_dir" ! -user kidsmediastate -print -quit)" ]; then
+            chown -R kidsmediastate:kidsmediastate "$state_dir"
+            info "fixed ownership under $state_dir"
+        fi
+        info "state dir $state_dir ($(stat -c '%U:%G %a' "$state_dir"))"
+    else
+        info "WARNING: $STATE_MOUNT is not mounted; kidsmedia-state retries every 2 s until it is"
+    fi
+
+    # The unit file is the payload; the program itself is under /opt/kidsmedia/tools,
+    # synced by deploy.sh, so its hash decides whether the service must restart.
+    install -d /etc/kidsmedia
+    local want have
+    want=$(sha256sum "$HERE/tools/state_service.py" | cut -d' ' -f1)
+    have=$(cat /etc/kidsmedia/state-service.sha256 2>/dev/null || true)
+    systemctl is-enabled --quiet kidsmedia-state.service 2>/dev/null \
+        || { systemctl enable kidsmedia-state.service >/dev/null 2>&1; info "enabled kidsmedia-state"; }
+    if [ "$CHANGED_STATE_UNIT" -eq 1 ] || [ "$want" != "$have" ] \
+       || ! systemctl is-active --quiet kidsmedia-state.service; then
+        if [ "$mounted" -eq 1 ]; then
+            systemctl restart kidsmedia-state.service
+            printf '%s\n' "$want" > /etc/kidsmedia/state-service.sha256
+            for _ in 1 2 3 4 5 6 7 8 9 10; do
+                curl -fsS -m 2 http://127.0.0.1:8081/v1/health >/dev/null 2>&1 && break
+                sleep 1
+            done
+            info "kidsmedia-state restarted: $(systemctl is-active kidsmedia-state.service)"
+        else
+            systemctl start --no-block kidsmedia-state.service || true
+        fi
+    else
+        skip "kidsmedia-state unchanged and running"
+    fi
+
+    # avahi: restart only when its config file changed.
+    systemctl is-enabled --quiet avahi-daemon.service 2>/dev/null \
+        || systemctl enable avahi-daemon.service >/dev/null 2>&1 || true
+    if [ "$CHANGED_AVAHI" -eq 1 ]; then
+        systemctl restart avahi-daemon.service
+        info "avahi-daemon restarted (config changed): $(systemctl is-active avahi-daemon.service)"
+    elif ! systemctl is-active --quiet avahi-daemon.service; then
+        systemctl start avahi-daemon.service || true
+        info "avahi-daemon started: $(systemctl is-active avahi-daemon.service)"
+    else
+        skip "avahi-daemon config unchanged and running"
+    fi
+
+    if [ -x /etc/NetworkManager/dispatcher.d/90-kidsmedia-mdns ]; then
+        info "dispatcher 90-kidsmedia-mdns installed (NetworkManager runs it on the next wlan0 event)"
+    else
+        info "WARNING: /etc/NetworkManager/dispatcher.d/90-kidsmedia-mdns is not executable"
+    fi
+    info "hotspot DNS snippet installed; it takes effect the next time the hotspot comes up"
+
+    # The watchdog: enable the timer, and run it once so the status file exists.
+    systemctl is-enabled --quiet kidsmedia-mdns-watchdog.timer 2>/dev/null \
+        || { systemctl enable kidsmedia-mdns-watchdog.timer >/dev/null 2>&1; info "enabled the mDNS watchdog timer"; }
+    if [ "$CHANGED_WATCHDOG_UNITS" -eq 1 ] || ! systemctl is-active --quiet kidsmedia-mdns-watchdog.timer; then
+        systemctl restart kidsmedia-mdns-watchdog.timer
+    fi
+    local st=/run/kidsmedia-mdns.status
+    if [ ! -f "$st" ] || [ $(( $(date +%s) - $(stat -c %Y "$st") )) -gt 120 ] || [ "$CHANGED_AVAHI" -eq 1 ]; then
+        systemctl start kidsmedia-mdns-watchdog.service || true
+    fi
+    info "mDNS status: $(cat "$st" 2>/dev/null || echo 'not written yet')"
 }
 
 # --------------------------------------------------------------- 6. overlay --
@@ -328,6 +452,7 @@ phase_web
 phase_bootconf
 phase_tuning
 phase_mounts
+phase_state
 phase_overlay
 
 say "Done"

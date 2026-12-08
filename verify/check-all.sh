@@ -78,6 +78,21 @@ ck "/data/library.json is valid JSON"    library_json_ok
 ck "Range request to a media file is 206" media_range_ok
 ck "dotfiles are not served"             sh -c "[ \"\$(curl -s -m 5 -o /dev/null -w '%{http_code}' $WEB/media/.kidsmedia/library.json)\" = 404 ]"
 
+echo "--- state and one address (docs/state-api.md, docs/one-address.md) ---"
+mdns_status_fresh() { # the watchdog rewrites this file every 60 s; older than 180 s means it stopped
+  local f=/run/kidsmedia-mdns.status
+  [ -f "$f" ] && [ $(( $(date +%s) - $(stat -c %Y "$f") )) -lt 180 ]
+}
+ck "kidsmedia-state active"               systemctl is-active --quiet kidsmedia-state
+ck "/state/v1/health answers ok"          sh -c "curl -fsS -m 5 $WEB/state/v1/health | grep -q '\"ok\":true'"
+ck "state dir is owned by kidsmediastate" sh -c '[ "$(stat -c %U:%a /srv/state/kidsmedia)" = kidsmediastate:750 ]'
+ck "avahi-daemon active"                  systemctl is-active --quiet avahi-daemon
+ck "avahi host name is kidsmedia"         sh -c 'grep -q "^host-name=kidsmedia$" /etc/avahi/avahi-daemon.conf'
+ck "mDNS dispatcher script is executable" test -x /etc/NetworkManager/dispatcher.d/90-kidsmedia-mdns
+ck "mDNS watchdog timer active"           systemctl is-active --quiet kidsmedia-mdns-watchdog.timer
+ck "mDNS watchdog status is fresh (<180 s)" mdns_status_fresh
+ck "mDNS watchdog says ok or healed"      sh -c 'grep -Eq " state=(ok|healed) " /run/kidsmedia-mdns.status'
+
 echo "--- overlay (Task 9; expected to FAIL until then) ---"
 ck "root is read-only"          opt / ro
 ck "overlay active"             sh -c '[ "$(raspi-config nonint get_overlay_now)" = 0 ]'

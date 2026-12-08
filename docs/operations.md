@@ -58,6 +58,83 @@ sudo nmcli connection modify KidsMedia-Hotspot connection.autoconnect no
 The failover script runs every two minutes. It prefers the home network, falls
 back to the hotspot, and will not drop the hotspot while clients are connected.
 
+## State and one address
+
+Favourites, the recently played list, watched marks and each profile's
+preferences live **on the Pi**, per profile, so they are the same on every
+device and on every address. The browser only keeps a cache.
+Design and the full API: [state-api.md](state-api.md). The name and the
+address layers: [one-address.md](one-address.md).
+
+**Where the state lives.** `/srv/state/kidsmedia` on the ext4 state partition
+(the T7's third partition), owned by `kidsmediastate`, mode 0750:
+`profiles.json`, `profiles/<id>.json`, and `snapshots/<yyyy-mm-dd>/` (one copy
+a day, the last 14 kept). The program is `tools/state_service.py`, run by
+`kidsmedia-state.service` on `127.0.0.1:8081`; nginx serves it at `/state/`.
+
+```bash
+systemctl status kidsmedia-state
+journalctl -u kidsmedia-state -n 50      # one line per request, no query strings
+curl -s http://127.0.0.1/state/v1/health
+```
+
+**Back it up** (from your Mac, one command; it pulls a copy of the whole
+folder):
+
+```bash
+rsync -a --rsync-path="sudo rsync" pi@kidsmedia.local:/srv/state/kidsmedia/ ./kidsmedia-state-backup/
+```
+
+To restore, stop the service, rsync the folder back, fix the owner and start
+it again:
+
+```bash
+sudo systemctl stop kidsmedia-state
+sudo rsync -a ./kidsmedia-state-backup/ /srv/state/kidsmedia/
+sudo chown -R kidsmediastate:kidsmediastate /srv/state/kidsmedia
+sudo systemctl start kidsmedia-state
+```
+
+**Remove a profile by hand.** The app and the API have no delete, on purpose:
+a stray tap cannot remove a child's profile. An adult does it on the Pi.
+
+```bash
+sudo systemctl stop kidsmedia-state
+cd /srv/state/kidsmedia
+sudo cp -a . ../kidsmedia-before-removal      # a copy first
+sudo rm profiles/<id>.json profiles/<id>.json.prev
+# then delete that profile's object from profiles.json (one {"id": ...} entry):
+sudo -u kidsmediastate nano profiles.json
+sudo systemctl start kidsmedia-state
+```
+
+If `profiles.json` is edited into something invalid the service moves it aside
+as `profiles.json.corrupt-<time>` and restores the previous copy, so a typo
+costs the edit, not the data. Browsers that still hold that profile will show
+it until they next load the profile list.
+
+**A profile or its file looks wrong after a power cut.** The service checks
+every file at start. A damaged file is renamed `<name>.corrupt-<time>` and the
+previous copy (`<name>.prev`, then the newest daily snapshot) is put back; the
+journal says which. Nothing needs doing; the `.corrupt-*` file is kept for you
+to look at.
+
+**One address, three layers.** (1) The name: `http://kidsmedia.local`, found by
+multicast DNS (mDNS); avahi publishes it, and the watchdog and the
+NetworkManager dispatcher keep it on the Pi's current address when it moves
+between the home Wi-Fi and its own hotspot. (2) The IP address: always works,
+`http://10.42.0.1` on the hotspot, the router's lease at home. (3) The
+hotspot's own DNS answers `kidsmedia.local` and `kidsmedia` too, but iOS and
+macOS ask mDNS first for `.local`, so that is only a backstop.
+
+**`kidsmedia.local` does not resolve on the hotspot.** Open
+`http://10.42.0.1` instead; it is the same app and the same data. Then on the
+Pi: `cat /run/kidsmedia-mdns.status` (`state=ok` and a recent `ts=` mean the Pi
+is announcing correctly and the fault is between the phone and the Pi: turn the
+phone's Wi-Fi off and on), and `journalctl -t kidsmedia-mdns -n 30`. A
+successful status is a weak test, because the Pi checks itself; what it proves
+and what it does not is in [one-address.md](one-address.md).
+
 ## Changing configuration
 
 The root filesystem is read-only. Edits made on the box vanish at reboot.
@@ -170,6 +247,9 @@ arp -an | grep -i "<the pi's wifi mac>"
 
 Set `KIDSMEDIA_MAC` in `deploy.conf` and `deploy.sh` prints this hint for you
 when the host is unreachable.
+
+If the IP works but `kidsmedia.local` does not, see "State and one address"
+above.
 
 ### Checking for power problems
 
