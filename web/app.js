@@ -285,20 +285,28 @@ function goBack() {
 
 function heartBtn(rec) {
   const key = favKey(kindOf(rec), rec.id);
-  const b = h('button', { class: 'round heart', 'data-key': key, 'aria-label': 'Favorite', 'aria-pressed': String(favorites().includes(key)) }, icon('heart'));
+  const label = (on) => (on ? 'Remove from favorites' : 'Add to favorites');
+  const on0 = favorites().includes(key);
+  const b = h('button', { class: 'heart', type: 'button', 'data-key': key, 'aria-label': label(on0), 'aria-pressed': String(on0) }, icon('heart'));
   b.addEventListener('click', () => {
-    const next = toggleFavorite(favorites(), key);
-    S.ps.set(favEntryKey(key), next.includes(key) ? true : null);
-    b.setAttribute('aria-pressed', String(next.includes(key)));
+    const next = toggleFavorite(favorites(), key), on = next.includes(key);
+    S.ps.set(favEntryKey(key), on ? true : null);
+    b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', label(on));
+    b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');       // a quick springy pop (off under reduced motion, in CSS)
   });
   return b;
+}
+/** The title with the heart at its end: the last word and the button share a nowrap span, so the heart never sits alone on a line. */
+function titleWithHeart(rec) {
+  const words = rec.title.split(/\s+/).filter(Boolean), last = words.pop() || rec.title;
+  return h('h1', {}, ...(words.length ? [words.join(' ') + ' '] : []), h('span', { class: 'nw' }, last, heartBtn(rec)));
 }
 
 // ------------------------------------------------------------------ movie --
 function openMovie(rec) {
   const page = $('#movie');
   const [f0, ...more] = rec.files;
-  page.replaceChildren(...[backBtn(), heartBtn(rec), hero(rec), h('h1', {}, rec.title),
+  page.replaceChildren(...[backBtn(), hero(rec), titleWithHeart(rec),
     h('p', { class: 'meta' }, metaLine([rec.year, runtime(f0.durationMin), rec.rating])),
     chips(rec).length ? h('div', { class: 'chips center' }, chips(rec)) : null,
     h('a', { class: 'play', href: playHash(f0.path) }, icon('play'), 'Play'),
@@ -331,9 +339,9 @@ function openShow(rec, firstSeason, scrollToNext) {
     sorts.paint(sort);
     list.replaceChildren(...showEpisodes(rec, active, sort).map((r) => tiles.get(r.ep.path)));
   }
-  page.replaceChildren(backBtn(), heartBtn(rec),
+  page.replaceChildren(backBtn(),
     h('div', { class: 'showhead' }, hero(rec),
-      h('div', {}, h('h1', {}, rec.title),
+      h('div', {}, titleWithHeart(rec),
         h('p', { class: 'meta' }, `${n} ${n === 1 ? 'season' : 'seasons'} - ${eps} ${eps === 1 ? 'episode' : 'episodes'}`),
         h('div', { class: 'chips' }, chips(rec)), pills, sorts)),
     list);
@@ -639,7 +647,7 @@ function refreshFromState() {
   renderRows(); updateBars();
   if (gridSort && document.body.dataset.view === 'home') applySort();
   const p = played();
-  for (const b of document.querySelectorAll('.round.heart[data-key]')) b.setAttribute('aria-pressed', String(favorites().includes(b.dataset.key)));
+  for (const b of document.querySelectorAll('.heart[data-key]')) { const on = favorites().includes(b.dataset.key); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Remove from favorites' : 'Add to favorites'); }
   for (const shot of document.querySelectorAll('.ep[data-path] .shot')) {
     const on = !!p[shot.closest('.ep').dataset.path], mark = shot.querySelector('.seen-mark');
     if (on && !mark) shot.append(h('span', { class: 'seen-mark', 'aria-label': 'Watched' }, '✓')); else if (!on && mark) mark.remove();

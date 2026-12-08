@@ -48,13 +48,13 @@ CSS are removed, not hidden: git history (`7c4c644`) has it, and no `#/coverflow
   remembered). Tapping the pressed tab again deselects it and returns Home. That replaces the KidsMedia
   button. Logic: `nextScope` and `pressedTab` in `web/lib.js`.
 - **No header.** Nothing sits at the top but the search button: no strip, no blur, no border. The home page
-  keeps a clear zone under it so no row heading or link slides beneath the button; on detail pages the heart
-  sits to the left of the search button.
-- **Search button and bar.** A round 72 to 88 px sun-yellow button floats in the upper-right corner
+  keeps a clear zone under it so no row heading or link slides beneath the button. The search button stands alone
+  in its corner on every page (the favorite heart moved into the title, see Favorites).
+- **Search button and bar.** A round 72 to 88 px **white** button (solid white, the magnifier and the typed text in the deep purple `--bg`; no yellow in any state) floats in the upper-right corner
   (`position: fixed`, `env(safe-area-inset-top)` and the right inset, soft shadow, white ring). Tapping it
   grows the same fixed element leftward to the full width minus the page margin: a `width` transition,
   450 ms, `cubic-bezier(.34, 1.2, .64, 1)` (overshoots about 1%, then springs back). The magnifier is the
-  element's first child, so it rides the left edge. The open bar is cream with a bold 32 to 46 px dark input,
+  element's first child, so it rides the left edge. The open bar is white with a bold 32 to 46 px dark input,
   and an X on the right (closes; so do tapping the dimmed page and Escape). The input
   takes focus inside the tap so the keyboard opens at once. With `prefers-reduced-motion` the bar appears
   with a plain fade. Results list over the dimmed page, as before.
@@ -75,7 +75,7 @@ CSS are removed, not hidden: git history (`7c4c644`) has it, and no `#/coverflow
   `tailscale serve` with a Tailscale certificate, or a certificate from a local CA that the iPad trusts.
 - **Home.** Continue row, Favorites row, then the grid of everything (movies and shows mixed, A to Z ignoring
   "The"). The rows appear only on Home, and only when they have something in them.
-- **Favorites.** A heart button on every detail page. Tapping a favourite **movie** opens its page. Tapping a
+- **Favorites.** A heart sits at the END of the title on every show and movie page (`titleWithHeart` in `web/app.js`: the last word and the button share a `nowrap` span, so the heart never wraps alone). Inactive it is a bare 2.5 px outline in the pale secondary-text lavender (`--muted`, no circle, no background); active it is filled `--pink` (`#ff7ab8`) with a soft pink `drop-shadow` glow and a springy pop (the existing spring easing; off under `prefers-reduced-motion`). The glyph is .9em of the title, the tap box is at least 64 x 64 px (invisible padding), and the label reads 'Add to favorites' or 'Remove from favorites'. Contrast of `#ff7ab8` measured: 7.27:1 against `--bg` (#1b1140), 5.95:1 against `--bg2` (#2c1a6b), and 3.37:1 against the rendered background beside the heart on the Bluey page (pixel #444e75 sampled from the Simulator screenshot, where the title colour glow lightens the background). The first choice, `#ff5fa2`, gave 2.86:1 there, so it was lightened. A very bright title colour (for example a yellow hint) lightens that glow further; that case was not measured on screen. Movie pages use the same heart, so the position is the same everywhere. Tapping a favourite **movie** opens its page. Tapping a
   favourite **show** launches a **random episode** of it at once: uniform over every episode of the show,
   never the episode picked last time (`pickRandomEpisode` in `web/lib.js`). The tile is a play link chosen when
   the row is drawn, so the player opens inside the tap itself; the next pick is made right after.
@@ -88,6 +88,7 @@ CSS are removed, not hidden: git history (`7c4c644`) has it, and no `#/coverflow
   `rgba(0,0,0,.85)`, fill opaque white growing from the left. Drawn with CSS and a `--p` custom property;
   nothing animates. Any progress shows at least 6% of the bar so a first episode is visible. Movies have no
   bar. (The watched tick on an episode tile is a different thing and stays.)
+- **Spacing (v2.8).** Page side margin `--padx`: `clamp(24px, 5vw, 40px)` plus the safe-area inset (was 16 px): 24 px on an iPhone in portrait, 40 px on iPad and in landscape. Column gap `--gap` 18 px (21 px in landscape; was 12 and 14), grid row gap 30 px (was 20), episode tile gap `clamp(21px, 3.6vw, 33px)` (was `clamp(14px, 2.4vw, 22px)`). The rows share the grid's left edge (measured 0 px difference). The footer pill, the sort control and the search button use the same `--padx`.
 - **Poster size.** Posters across: **3 in portrait, 5 in landscape** (`--n` in `web/app.css`, set by
   `@media (orientation: landscape)`; no JavaScript). Each card is the row width minus the gutters, divided by
   `--n`, in the Continue row, the Favorites row and the main grid. The two rows scroll sideways beyond that
