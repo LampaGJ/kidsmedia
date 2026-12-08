@@ -185,6 +185,9 @@ def validate_state_doc(doc) -> dict:
             or isinstance(doc.get("rev"), bool) or not isinstance(doc.get("rev"), int)
             or doc["rev"] < 0 or not isinstance(doc.get("entries"), dict)):
         raise ValidationError("not a state document")
+    wall = doc.get("wall", 0)
+    if isinstance(wall, bool) or not isinstance(wall, int) or not 0 <= wall <= MAX_INT:
+        raise ValidationError("bad wall time")
     validate_entries(doc["entries"])
     if len(doc["entries"]) > MAX_ENTRIES:
         raise ValidationError("too many entries")
@@ -302,8 +305,11 @@ class Store:
                          {"version": VERSION, "profiles": []})
         self._profiles = doc["profiles"]
         self._states = {}
+        self._floor = 0       # newest time this service has seen, from its own files
+        self._behind = None   # (monotonic, floor) while the wall clock is behind the floor
         for p in self._profiles:
             self._states[p["id"]] = self._load_state(p["id"])
+            self._floor = max(self._floor, self._states[p["id"]]["wall"])
 
     # -- loading and recovery --
     def _clean_tmp(self) -> None:
@@ -361,7 +367,26 @@ class Store:
         cutoff = self.clock_ms() - TOMBSTONE_MS
         entries = {k: e for k, e in doc["entries"].items()
                    if not (e["v"] is None and e["at"] < cutoff)}
-        return {"rev": doc["rev"], "entries": entries}
+        return {"rev": doc["rev"], "wall": doc.get("wall", 0), "entries": entries}
+
+    def _now(self) -> int:
+        """Server time in ms for clamping and tombstone expiry, never behind the last write.
+
+        The Pi has no battery clock and no NTP on its own hotspot, so after a power
+        cut the wall clock can sit behind the last write. Clamping against it would
+        make new writes lose to older entries. While the wall clock is behind the
+        newest time recorded in the state files, time runs on from that floor by
+        the monotonic clock instead. Clients cannot move the floor: it only ever
+        holds this service's own earlier readings of the clock.
+        """
+        wall = self.clock_ms()
+        if wall >= self._floor:
+            self._behind = None
+            return wall
+        mono = time.monotonic()
+        if self._behind is None:
+            self._behind = (mono, self._floor)
+        return self._behind[1] + int((mono - self._behind[0]) * 1000)
 
     # -- writing --
     def _snapshot_if_new_day(self) -> None:
@@ -432,7 +457,7 @@ class Store:
                 profiles.append(record)
             self._commit(self.profiles_path, self._dump({"version": VERSION, "profiles": profiles}))
             self._profiles = profiles
-            self._states.setdefault(pid, {"rev": 0, "entries": {}})
+            self._states.setdefault(pid, {"rev": 0, "wall": 0, "entries": {}})
             return record
 
     def _state_of(self, pid: str) -> dict:
@@ -451,14 +476,16 @@ class Store:
         incoming = validate_merge_body(body)
         with self.lock:
             st = self._state_of(pid)
-            new, changed, clamped = merge_entries(st["entries"], incoming, self.clock_ms())
+            now = self._now()
+            new, changed, clamped = merge_entries(st["entries"], incoming, now)
             if len(new) > MAX_ENTRIES:
                 raise ApiError(409, "profile entry limit reached (%d)" % MAX_ENTRIES)
             if changed:
-                doc = {"rev": st["rev"] + 1, "entries": new}
+                doc = {"rev": st["rev"] + 1, "wall": now, "entries": new}
                 path = os.path.join(self.pdir, pid + ".json")
                 self._commit(path, self._dump({"version": VERSION, **doc}))
                 self._states[pid] = st = doc
+                self._floor = max(self._floor, now)
             return {"rev": st["rev"], "entries": dict(st["entries"]), "clamped": clamped}
 
 

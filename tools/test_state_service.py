@@ -287,6 +287,26 @@ class Persistence(TempRoot):
         self.assertNotIn("fav:Q", st.get_state("mia")["entries"])
         self.assertEqual(self.store().get_state("mia")["rev"], 2)
 
+    def test_a_stale_wall_clock_after_a_power_cut_does_not_make_new_writes_lose(self):
+        st = self.store()
+        st.put_profile("mia", GOOD)
+        st.merge("mia", {"entries": {"fav:A": {"v": "before", "at": NOW + 30_000}}})
+        # power cut, and the Pi boots with its clock a week behind (no NTP on the hotspot)
+        self.clock.ms = NOW - 7 * DAY
+        again = self.store()
+        r = again.merge("mia", {"entries": {"fav:A": {"v": "after", "at": NOW + 40_000}}})
+        # judged against the floor (NOW), not against the week-old wall clock: not clamped, and it wins
+        self.assertEqual(r["clamped"], 0)
+        self.assertEqual(r["entries"]["fav:A"], {"v": "after", "at": NOW + 40_000})
+        # a wrong-clock client still cannot jump far ahead while the clock is behind
+        r = again.merge("mia", {"entries": {"fav:B": {"v": 1, "at": NOW + 300 * DAY}}})
+        self.assertEqual(r["clamped"], 1)
+        self.assertLess(r["entries"]["fav:B"]["at"], NOW + 5 * 60_000)
+        # once NTP puts the wall clock right, it is used again
+        self.clock.ms = NOW + 3 * DAY
+        r = again.merge("mia", {"entries": {"fav:C": {"v": 1, "at": NOW + 3 * DAY + 1000}}})
+        self.assertEqual((r["clamped"], r["entries"]["fav:C"]["at"]), (0, NOW + 3 * DAY + 1000))
+
     def test_snapshots_taken_once_a_day_and_pruned_to_14(self):
         st = self.store()
         st.put_profile("mia", GOOD)
