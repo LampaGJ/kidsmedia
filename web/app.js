@@ -7,7 +7,7 @@ import {
   defaultSort, nextSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, episodeRows, nextScope, pressedTab, searchHits, hitMeta,
   GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry, stillOf, buildMediaIndex,
   DEVICE_KEY, GUEST, deviceFingerprint, startProfile, readIdentity, identityDecision, pkey, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, favoritesOf, recentOf, sortsOf, playedMap,
-  voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, STRIP_PAD, LONGPRESS_MS, backoffMs, migrationEntries, createProfileState,
+  voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPolygon, NOTCH_SLANT, NOTCH_PAD, NOTCH_PLAY, NOTCH_PLAY_GAP, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
   posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, shouldCloseMenu, MENU_LABEL,
 } from './lib.js';
 
@@ -75,7 +75,9 @@ function sortControl(defs, cur, onChange, cls = '') {
   el.paint = (sort) => {
     cur = sort;
     const text = defs.find((d) => d[0] === sort.key)[1];
-    label.replaceChildren(icon(SORT_ICON[sort.key]), h('span', { class: 'seg-text' }, text.replace('/', '/\u200b')));   // the mode's symbol and name; no chevron
+    // The mode's symbol and name; no chevron. Every name sits in one grid cell and only the current one shows, so the control is as wide as
+    // its widest name whichever mode is chosen and never changes size (#28).
+    label.replaceChildren(icon(SORT_ICON[sort.key]), h('span', { class: 'seg-stack' }, ...defs.map(([k, t]) => h('span', { class: k === sort.key ? 'cur' : '' }, t.replace('/', '/\u200b')))));
     label.setAttribute('aria-label', 'Sort by ' + text + '. Tap to choose');
     arrow.dataset.dir = sort.dir;
     arrow.setAttribute('aria-label', sort.dir === 'asc' ? 'Going up. Tap to go down' : 'Going down. Tap to go up');
@@ -482,8 +484,7 @@ function stripGeometry() {
   if (!sort || !bar || bar.dataset.open === 'true') return null;
   const sr = sort.getBoundingClientRect(), br = bar.getBoundingClientRect();
   if (!sr.width || !br.width) return null;
-  const left = sr.right + STRIP_PAD, right = br.left - STRIP_PAD;
-  return { left, w: Math.max(0, right - left), h: sr.height, top: sr.top, rowW: br.right - sr.left };   // rowW: edge to edge, as the controls
+  return notchGeometry(sr, br);                              // the notch between the sort control and the search button, and the fallback row
 }
 /** The file a strip tile stands for: the episode that was played, or the movie's file. */
 const tilePath = (row, rec) => (row.kind === 'movie' ? (S.media.get(row.p) ? row.p : rec.files[0].path) : row.p);
@@ -500,23 +501,39 @@ function miniTile(row, rec, h0) {
   return a;
 }
 let stripSig = '';
+// The mode of the last strip on this screen width is kept, so the first paint of the page already reserves the room (no jump when the
+// recents arrive): body[data-strip] is 'row', 'gap' or 'none'.
+const stripKey = () => 'km.v1.stripmode.' + innerWidth;
+try { document.body.dataset.strip = localStorage.getItem(stripKey()) || 'none'; } catch { document.body.dataset.strip = 'none'; }
 function renderStrip() {
   const box = $('#strip');
   if (!box || !S.ps || !S.lib) return;
   const g = stripGeometry();
   if (!g) return;                                           // the search bar is open or the controls are not laid out yet
   const rows = stripRows(S.ps.state(), (k) => S.byKey.has(k));
-  const { mode, n } = stripPlacement(rows.map((r) => r.kind), g.h, g.w, g.rowW);
+  const { mode, n } = stripPlacement(rows.map((r) => r.kind), g.tileH, g.gapRoom, g.rowRoom);
   const shown = rows.slice(0, n);
   const fr = shown.map((r) => { const rec = S.byKey.get(r.kind + ':' + r.id), pa = tilePath(r, rec); return pa ? progressOf(pa).frac : 0; });
-  const sig = [mode, Math.round(g.left), Math.round(g.w), Math.round(g.h), Math.round(g.rowW), ...shown.map((r, i) => `${r.kind}:${r.id}:${r.p || ''}:${fr[i].toFixed(3)}`)].join('|');
+  const sig = [mode, Math.round(g.left), Math.round(g.width), Math.round(g.height), Math.round(g.tileH), Math.round(g.rowWidth), ...shown.map((r, i) => `${r.kind}:${r.id}:${r.p || ''}:${fr[i].toFixed(3)}`)].join('|');
   if (sig === stripSig) return;                              // nothing changed: no DOM work, so a resize that changes nothing cannot flash
   stripSig = sig;
-  box.dataset.mode = mode;
-  box.style.cssText = mode === 'gap' ? `left:${g.left}px;width:${g.w}px;height:${g.h}px;top:${g.top}px;gap:${STRIP_GAP}px`
-    : `height:${g.h}px;gap:${STRIP_GAP}px;${n ? '' : 'display:none'}`;
-  box.replaceChildren(...shown.map((r) => miniTile(r, S.byKey.get(r.kind + ':' + r.id), g.h)));
-  box.dataset.count = String(n);
+  const kind = n ? mode : 'none';
+  document.body.dataset.strip = kind;
+  try { localStorage.setItem(stripKey(), kind); } catch { /* private mode: no reserve next time */ }
+  box.dataset.mode = mode; box.dataset.count = String(n);
+  if (!n) { box.replaceChildren(); box.style.cssText = 'display:none'; box.style.clipPath = ''; return; }
+  if (mode === 'gap') {                                      // a tab fitted to its content, attached to the top edge: slanted ends, flat rounded bottom
+    const tiles = shown.reduce((w, r, i) => w + tileWidth(r.kind, g.tileH) + (i ? STRIP_GAP : 0), 0);
+    const w = Math.round(2 * (NOTCH_SLANT + NOTCH_PAD) + NOTCH_PLAY + NOTCH_PLAY_GAP + tiles), hh = Math.round(g.height);
+    box.style.cssText = `left:${g.left}px;top:0;width:${w}px;height:${hh}px;gap:${STRIP_GAP}px;padding:0 ${NOTCH_SLANT + NOTCH_PAD}px ${NOTCH_BELOW}px;` +
+      `clip-path:polygon(${notchPolygon(w, hh).map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',')})`;
+    box.style.setProperty('-webkit-clip-path', box.style.clipPath);
+  } else {                                                   // phone portrait: the same notch as a full-width row under the controls
+    box.style.cssText = `height:${Math.round(g.tileH + 2 * NOTCH_BELOW)}px;gap:${STRIP_GAP}px`;
+  }
+  const first = shown[0], rec0 = S.byKey.get(first.kind + ':' + first.id);
+  const play = h('button', { type: 'button', class: 'stplay', 'aria-label': `Play ${rec0.title}, ${menuHint('play', first, rec0)}`, onclick: () => menuAction('play', first, rec0) }, icon('play'));
+  box.replaceChildren(play, ...shown.map((r) => miniTile(r, S.byKey.get(r.kind + ':' + r.id), g.tileH)));
 }
 
 // ---- the long-press menu: Play / Restart / Random

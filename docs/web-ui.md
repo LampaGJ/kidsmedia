@@ -747,3 +747,30 @@ after, iPhone 393x852 | iPad 834x1194 | iPad 1180x820 | iPhone 844x390:
 - Movie player, Star Wars Episode V: no width change (642 to 754 px, the poster column); balance removed: iPad portrait widest line 600 to 749 px.
 - Episode player, the longest episode title: 259/241/6 lines cut to 2 to 345/343/4 whole | 668/605/3 cut to 754/712/3 whole | 1014/937/2 same | 678/612/3 cut to 3 whole.
 Short titles (Up, Bluey, Hospital) are one line at every size.
+
+## The notch, a fixed sort control and more room under the controls (v4.6, #28)
+
+- **The notch.** The recents sit in a tab attached to the top edge between the sort and search buttons: wider at the top, each end
+  leaning in 22 px (`NOTCH_SLANT`) to a flat bottom with 26 px rounded corners (`NOTCH_RADIUS`). `app.js` computes the outline from the
+  tab's real size (`notchPolygon` in `web/lib.js`, a clip-path polygon in px) and fits the tab to its content, left-aligned 6 px from
+  the sort control. `.strip` is `rgba(0,0,0,.8)` with `backdrop-filter: blur(10px)` and the `-webkit-` spelling, its own stacking context
+  (`isolation: isolate`), the blur and the clip on the same element (stacking rules 6 and 8). Inside, left to right: a Play button
+  (a 64 px tap target, yellow disc, dark triangle) and the tiles, one per title, newest first (unchanged: tap opens the title,
+  hold opens the menu). The room for tiles is the flat bottom minus 8 px padding either side and the Play button (`notchGeometry`).
+  On an iPhone in portrait the tab is a full-width rounded row under the controls (as the fallback was), out of the page flow:
+  `body[data-strip]` (`row`, `gap` or `none`, kept in `localStorage` per screen width) makes the page reserve its room from the first
+  paint, so the first poster does not jump when the recents arrive.
+- **Play** resumes tile 1 exactly as the long-press menu's Play does (`menuAction('play', ...)`): a movie resumes or starts, a show
+  resumes its unfinished episode, else plays the next; `?resume=1` seeks to the saved position minus 3 s. Its label reads
+  "Play Bluey, continue at 4:30".
+- **Sort control size.** The label holds every mode's name in one grid cell and shows only the current one, so the control is as wide as
+  its widest name (226.9 x 80 px with Score) whichever mode is chosen. Before: 195.9 / 206.8 / 226.9 px for A-Z / Year / Score.
+- **Room under the controls.** The page content starts 24 px lower (`#home` padding), 32 px under the controls instead of 8; with the
+  phone row it is 36 px under the row instead of 12.
+- **Measured** (393x852 / 834x1194 / 1180x820 / 844x390): gap from the lowest control to the first poster 16 / 12 / 12 / 12 px before,
+  40 / 36 / 36 / 36 after; the sort control box is identical for A-Z, Year and Score on all four; the notch is `rgba(0, 0, 0, 0.8)` with
+  `blur(10px)`; tiles drawn 2 / 3 / 5 / 4 before, 2 / 2 / 5 / 2 after (the Play button and the slanted ends take room: the 834 px
+  iPad portrait and the 844 px phone on its side lose a tile).
+- **Test.** Play on the notch with a seeded `pos:` entry (Bluey, 270 s of 420): it opens `#/play/TV Shows/Bluey/Season 1/Bluey - S01E02 - Hospital.mp4?resume=1`,
+  the same file the menu's Play opens, and the seek target is 267 s. Node tests cover the geometry, the polygon, and the CSS
+  (background, both blur spellings, 64 px Play, the padding, the stacked label).

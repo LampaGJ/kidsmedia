@@ -660,6 +660,56 @@ export const withVoicePref = (ui, on) => ({ ...(ui && typeof ui === 'object' && 
 // as tall as the sort control, only as many as fully fit, one tile per show or movie, tap opens, hold plays.
 export const STRIP_GAP = 8;            // between tiles
 export const STRIP_PAD = 12;           // from the sort control and from the search button
+// The notch (v4.6, #28): the recents sit in a black 80% tab attached to the top edge between the sort and search buttons, wider at the
+// top (the slanted ends), flat bottom with rounded corners, a Play button at its left end, then the tiles.
+export const NOTCH_OUT = 6;            // from the sort control and from the search button, at the top edge of the notch
+export const NOTCH_SLANT = 22;         // how far each end leans in from the top edge to the flat bottom
+export const NOTCH_RADIUS = 26;        // the rounded bottom corners
+export const NOTCH_PAD = 8;            // inside the flat bottom, left and right
+export const NOTCH_BELOW = 8;          // from the bottom of the controls to the bottom of the notch
+export const NOTCH_PLAY = 64;          // the Play button (a 64 px tap target), then NOTCH_PLAY_GAP before the first tile
+export const NOTCH_PLAY_GAP = 10;
+/**
+ * Where the notch goes, from the sort control (sr) and the search button (br) rects: 'gap' is the tab between them, attached to the top
+ * edge; 'row' is the full-width fallback under the controls. room is the width the tiles may use in each case.
+ */
+export function notchGeometry(sr, br) {
+  const left = sr.right + NOTCH_OUT, right = br.left - NOTCH_OUT, w = Math.max(0, right - left);
+  const fixed = NOTCH_PAD * 2 + NOTCH_PLAY + NOTCH_PLAY_GAP;
+  return {
+    left, width: w, height: sr.bottom + NOTCH_BELOW, tileH: sr.bottom - sr.top,
+    gapRoom: Math.max(0, w - 2 * NOTCH_SLANT - fixed),
+    rowWidth: br.right - sr.left, rowRoom: Math.max(0, br.right - sr.left - fixed),
+  };
+}
+/**
+ * A polygon with its corners rounded: pts = [[x, y], ...] clockwise, radii = one radius per vertex (0 = sharp). Each rounded corner is a
+ * fillet sampled in `steps` segments. Returns the new point list (used as a clip-path polygon in px).
+ */
+export function roundedPolygon(pts, radii, steps = 10) {
+  const out = [], n = pts.length;
+  for (let i = 0; i < n; i++) {
+    const p = pts[i], r = radii[i] || 0;
+    if (!r) { out.push(p); continue; }
+    const a = pts[(i + n - 1) % n], b = pts[(i + 1) % n];
+    const v1 = [a[0] - p[0], a[1] - p[1]], v2 = [b[0] - p[0], b[1] - p[1]];
+    const l1 = Math.hypot(...v1), l2 = Math.hypot(...v2);
+    const u1 = [v1[0] / l1, v1[1] / l1], u2 = [v2[0] / l2, v2[1] / l2];
+    const cos = Math.max(-1, Math.min(1, u1[0] * u2[0] + u1[1] * u2[1])), ang = Math.acos(cos);   // the interior angle at p
+    const d = Math.min(r / Math.tan(ang / 2), l1 / 2, l2 / 2), rr = d * Math.tan(ang / 2);        // tangent distance, and the radius that fits
+    const t1 = [p[0] + u1[0] * d, p[1] + u1[1] * d], t2 = [p[0] + u2[0] * d, p[1] + u2[1] * d];
+    const bis = [u1[0] + u2[0], u1[1] + u2[1]], bl = Math.hypot(...bis);
+    const c = [p[0] + (bis[0] / bl) * (rr / Math.sin(ang / 2)), p[1] + (bis[1] / bl) * (rr / Math.sin(ang / 2))];   // the arc's centre
+    let s0 = Math.atan2(t1[1] - c[1], t1[0] - c[0]), s1 = Math.atan2(t2[1] - c[1], t2[0] - c[0]);
+    let da = s1 - s0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+    for (let k = 0; k <= steps; k++) { const t = s0 + (da * k) / steps; out.push([c[0] + rr * Math.cos(t), c[1] + rr * Math.sin(t)]); }
+  }
+  return out;
+}
+/** The notch outline for a box w x h: wide at the top edge, `slant` in from each side at the bottom, rounded bottom corners. */
+export function notchPolygon(w, h, slant = NOTCH_SLANT, radius = NOTCH_RADIUS) {
+  return roundedPolygon([[0, 0], [w, 0], [w - slant, h], [slant, h]], [0, 0, radius, radius]);
+}
 export const LONGPRESS_MS = 450;       // the hold that plays
 export const LONGPRESS_SLOP = 8;       // finger movement (px) that turns a hold into nothing
 /** A movie tile is the 2:3 poster, a TV tile is 16:9, both h tall. */

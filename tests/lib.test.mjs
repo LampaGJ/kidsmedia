@@ -1031,3 +1031,37 @@ test('detail titles (#27): no text-wrap balance, no page width cap on the movie 
   assert.ok(/max-height: 500px\) \{[^}]*\.moviehead h1, \.showinfo h1 \{ font-size: clamp\(44px, 5vw, 60px\)/s.test(CSS));
   assert.ok(/@media \(orientation: portrait\) \{\s*\.player \{ grid-template-rows: auto auto minmax\(0, 1fr\); \}\s*\.ptitle \{ grid-column: 1 \/ -1; grid-row: 2;/.test(CSS));
 });
+
+// ------------------------------------------------------------------ the notch (#28) --
+import { notchGeometry, roundedPolygon, notchPolygon, NOTCH_OUT, NOTCH_SLANT, NOTCH_RADIUS, NOTCH_PAD, NOTCH_BELOW, NOTCH_PLAY, NOTCH_PLAY_GAP } from '../web/lib.js';
+test('notch geometry: between the sort control and the search button, the tiles get what is left of the flat bottom after the Play button', () => {
+  const sr = { left: 4, right: 231, top: 10, bottom: 90 }, br = { left: 718, right: 798 };
+  const g = notchGeometry(sr, br);
+  assert.equal(g.left, 231 + NOTCH_OUT); assert.equal(g.width, 718 - NOTCH_OUT - (231 + NOTCH_OUT));
+  assert.equal(g.height, 90 + NOTCH_BELOW); assert.equal(g.tileH, 80);
+  assert.equal(g.gapRoom, g.width - 2 * NOTCH_SLANT - 2 * NOTCH_PAD - NOTCH_PLAY - NOTCH_PLAY_GAP);
+  assert.equal(g.rowWidth, 794); assert.equal(g.rowRoom, 794 - 2 * NOTCH_PAD - NOTCH_PLAY - NOTCH_PLAY_GAP);
+  assert.equal(notchGeometry({ left: 0, right: 500, top: 0, bottom: 80 }, { left: 510, right: 600 }).gapRoom, 0);   // never negative
+});
+test('notch polygon: wide at the top edge, narrower flat bottom, rounded bottom corners, inside its box', () => {
+  const p = notchPolygon(300, 98);
+  assert.deepEqual(p[0], [0, 0]); assert.deepEqual(p[1], [300, 0]);
+  const xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);
+  assert.equal(Math.min(...xs), 0); assert.equal(Math.max(...xs), 300); assert.equal(Math.min(...ys), 0); assert.ok(Math.abs(Math.max(...ys) - 98) < 1e-9);
+  const bottom = p.filter((q) => Math.abs(q[1] - 98) < 1e-6);            // the flat bottom: strictly inside the top width, by at least the slant
+  assert.ok(bottom.length >= 2 && Math.min(...bottom.map((q) => q[0])) >= NOTCH_SLANT && Math.max(...bottom.map((q) => q[0])) <= 300 - NOTCH_SLANT);
+  assert.ok(p.length > 20);                                              // the two corners are sampled arcs, not sharp points
+  assert.ok(p.every((q) => q[0] >= 0 && q[0] <= 300 && q[1] >= 0 && q[1] <= 98 + 1e-9));
+  assert.equal(roundedPolygon([[0, 0], [10, 0], [10, 10], [0, 10]], [0, 0, 0, 0]).length, 4);   // radius 0 keeps the vertices
+});
+test('css: the notch is 80% black with a 10 px blur (both spellings), its own stacking context, 64 px Play, and the page reserves room under it', () => {
+  const rule = (sel) => rulesOf(CSS).find((r) => r.sel === sel);
+  const st = rule('.strip');
+  assert.ok(/background:\s*rgba\(0,0,0,\.8\)/.test(st.body) && /-webkit-backdrop-filter:\s*blur\(10px\)/.test(st.body) && /(^|[^-])backdrop-filter:\s*blur\(10px\)/.test(st.body) && /isolation:\s*isolate/.test(st.body));
+  const pl = rule('.stplay');
+  assert.ok(new RegExp(`width:\\s*${NOTCH_PLAY}px;\\s*height:\\s*${NOTCH_PLAY}px`).test(pl.body));
+  assert.ok(/#home \{[^}]*padding:\s*calc\(var\(--top\) \+ 24px\)/.test(CSS));                       // 24 px more under the controls
+  assert.ok(/body\[data-strip="row"\] #home \{ padding-top: calc\(var\(--top\) \+ var\(--sb\) \+ 56px\); \}/.test(CSS));
+  assert.ok(/\.seg-stack \{ display: inline-grid; \}/.test(CSS) && /\.seg-stack > span \{ grid-area: 1 \/ 1; visibility: hidden; \}/.test(CSS));
+  assert.equal(NOTCH_RADIUS, 26); assert.equal(NOTCH_PLAY_GAP - 8, 2);                            // the 2 px margin-right on .stplay (the tile gap is 8)
+});
