@@ -646,3 +646,48 @@ returns 206, `/.DS_Store`, `/media/.DS_Store` and `/data/cache.json` return 404.
 - **Tests.** `tests/lib.test.mjs`: thresholds, write rules, progress status and bar fraction, start offset, clock text, the resume
   target (movie unfinished and finished, two unfinished episodes, none unfinished, never played), menu options and placement,
   the strip placement at the new size.
+
+
+## CSS stacking rules (v4.1)
+
+Do these; each has its reason. Rules marked (test) are checked by `tests/lib.test.mjs` against `web/app.css`.
+
+1. **Paint a ring INSIDE the element** (`box-shadow: inset 0 0 0 2px ...`) on anything that sits in a scroller. Why: a scroller clips
+   to its padding box on both axes, so an outer ring or shadow is cut along the sides and top, leaving only the corner arcs
+   (the v24 search rows). (test: `.hit`, `.snone`)
+2. **Give a scroller padding equal to the largest thing its children paint outside themselves, and pull it back with the same
+   negative margin** (or widen it by that amount). Why: the rows keep their alignment and the shadow fades out inside the scroller
+   instead of against its edge. `.sresults`: 18 px at the sides, 12 at the top, 24 at the bottom (an 18 px blur with a 6 px
+   offset); `.row`: 24 px at the sides, 14 at the top, 34 at the bottom (a 22 px blur with an 8 px offset), with
+   `scroll-padding-inline` so snapping still lines the first card up with the grid. (test)
+3. **End a clipped list with a mask fade, not a hard edge.** `mask-image: linear-gradient` with the `-webkit-` spelling next to it.
+   Why: a hard cut through a row looks like a rendering fault. (test)
+4. **Use a lighter fill, not `transform: scale()`, as the press state of a ringed element.** Why: a scaled 2 px ring is resampled and
+   blurs. (`.hit:active`.) Elements that only have a shadow, and the 450 ms hold on a strip tile (a 1 px ring, momentary), keep the scale.
+5. **Keep radii concentric: outer radius = inner radius + the padding between them.** `.hit` 28 = thumb 18 + 10; the sort menu 44 =
+   item 36 + 8; the long-press menu 24 = row 16 + 8; the hold ring on a strip tile is the tile radius + 4 at `inset: -4px`. Why:
+   unequal radii leave a gap that is thicker at the corner than on the sides.
+6. **Put the media element's radius on the media element too** (`border-radius: inherit` on every `img` inside a rounded
+   `overflow: hidden` box) and give the box `isolation: isolate`. Why: WebKit stops clipping a child to the parent's radius while
+   the child's opacity (the fade-in) or the parent's transform animates.
+7. **Do not put a coloured fill behind an opaque image at the same radius.** The fill is a `::before` inset 0.5 px with
+   `z-index: var(--z-under)` inside the isolated box. Why: the antialiased clip edge lets the fill show as a hairline at rounded corners.
+8. **Give a `backdrop-filter` surface its radius on the same element, its own stacking context (`isolation: isolate`), and always
+   write `-webkit-backdrop-filter` first.** Why: the blur is clipped to that element's box; a radius on a parent flashes square corners. (test: prefix)
+9. **Take every z-index from the token scale in `:root`** (`--z-grid`, `--z-strip`, `--z-controls`, `--z-menu`, `--z-search`,
+   `--z-player`, and the others next to them), never a literal number. Why: a literal in one rule silently reorders layers
+   against a literal in another. (test)
+10. **Give clamped text room for its descenders** (`padding-bottom: .16em` on the clamped box). Why: `overflow: hidden` cuts at the
+    line box and a bold rounded `g` or `y` on the last line loses its tail.
+11. **Apply a safe-area inset once.** The page margin `--padx` takes the larger of the left and right insets once; the top-bar
+    buttons use `--edgeL` and `--edgeR` (inset + 8 px) once; the menus read the controls' own positions. Why: an inset added twice
+    doubles the gap in landscape on a notch device, and an inset left out puts a control under the notch.
+12. **Do not use an outer glow on a child of a clipping box.** The "episode that was played" highlight on a show page is an inset ring
+    on the tile, because the tile clips (`overflow: hidden`, and `content-visibility: auto` implies paint containment on its cell).
+
+**Pixel check (search rows).** `tools/check-ring.py` (`python3.14 -I`, Pillow) finds the rows in a screenshot and samples the
+21 px band across each straight edge, reporting the share of samples that hold a ring. On the iPhone Simulator with the query
+"bl": before the fix, left 0%, right 0% on both rows and top 0% on the first row (the clipped look); after, 100% on top, left,
+right and bottom of both rows (iPad Simulator after: 100% on both). The captures and 3x crops of the corners (a poster, a favorite,
+a strip tile, an episode tile, the footer pill, the sort control and its menu, the long-press menu) are `v41-*` in
+`claudedocs/research/2026-12-08-web-ui-coverflow/screenshots/`.
