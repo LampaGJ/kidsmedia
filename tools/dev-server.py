@@ -8,6 +8,8 @@ Maps like rootfs/etc/nginx/sites-available/kidsmedia:
     /data/   -> --data  (the .kidsmedia bundle: library.json, art/)
     /media/  -> --media (the library root), with Range requests (206)
     /healthz -> "ok"
+    /state/  -> the per-profile state service (tools/state_service.py) on 127.0.0.1:--state-port, started here when that
+                file exists; when it is missing or down, a 503 JSON answer, so the web client's offline path is exercised
 Dotfile path segments return 404. Stdlib only. Not for production.
 
 @pocTriage: dev-only static file server, no data transformation.
@@ -16,7 +18,10 @@ import argparse
 import email.utils
 import mimetypes
 import os
+import http.client
+import json
 import re
+import subprocess
 import sys
 import time
 import urllib.parse
@@ -38,6 +43,7 @@ class Handler(BaseHTTPRequestHandler):
     server_version = "kidsmedia-dev"
     protocol_version = "HTTP/1.1"
     roots = {}
+    state_port = None
 
     def log_message(self, fmt, *args):
         if os.environ.get("DEV_QUIET") != "1":
@@ -67,7 +73,46 @@ class Handler(BaseHTTPRequestHandler):
         self.serve(head=True)
 
     def do_GET(self):
+        if self.path.startswith("/state/"):
+            return self.proxy_state()
         self.serve(head=False)
+
+    def do_POST(self):
+        self.proxy_state() if self.path.startswith("/state/") else self.send_plain(404, b"not found\n")
+
+    def do_PUT(self):
+        self.proxy_state() if self.path.startswith("/state/") else self.send_plain(404, b"not found\n")
+
+    def proxy_state(self):
+        """Forward /state/ to the local state service; any failure to reach it is a clear 503 JSON."""
+        self.beat()
+        n = int(self.headers.get("Content-Length") or 0)
+        body = self.rfile.read(n) if n else None
+        port = Handler.state_port
+        try:
+            if not port:
+                raise ConnectionError("no state service")
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+            hdrs = {k: v for k, v in self.headers.items() if k.lower() in ("content-type", "accept", "if-none-match")}
+            conn.request(self.command, self.path, body=body, headers=hdrs)
+            r = conn.getresponse()
+            data = r.read()
+            self.send_response(r.status)
+            for k, v in r.getheaders():
+                if k.lower() in ("content-type", "cache-control", "etag"):
+                    self.send_header(k, v)
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            conn.close()
+        except (OSError, http.client.HTTPException):
+            msg = json.dumps({"error": "state service unavailable"}).encode()
+            self.send_response(503)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Retry-After", "5")
+            self.send_header("Content-Length", str(len(msg)))
+            self.end_headers()
+            self.wfile.write(msg)
 
     def send_plain(self, code, body=b"", ctype="text/plain"):
         self.send_response(code)
@@ -146,14 +191,29 @@ def main():
     ap.add_argument("--web", default=WEB)
     ap.add_argument("--port", type=int, default=8099)
     ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--state-dir", default="/tmp/kidsmedia-state-dev", help="state service data dir (started here when tools/state_service.py exists)")
+    ap.add_argument("--state-port", type=int, default=8081)
+    ap.add_argument("--no-state", action="store_true", help="do not start the state service: /state/ answers 503")
     a = ap.parse_args()
     Handler.roots = {"web": os.path.abspath(a.web), "data": os.path.abspath(a.data), "media": os.path.abspath(a.media)}
+    svc = os.path.join(os.path.dirname(os.path.abspath(__file__)), "state_service.py")
+    child = None
+    Handler.state_port = a.state_port        # a state service started by someone else (for example to test an outage) is used too
+    if not a.no_state and os.path.isfile(svc):
+        os.makedirs(a.state_dir, exist_ok=True)
+        child = subprocess.Popen([sys.executable, "-I", svc, "--state-dir", a.state_dir, "--port", str(a.state_port)])
+        print("state service: pid %d on 127.0.0.1:%d, data in %s" % (child.pid, a.state_port, a.state_dir), flush=True)
+    elif not os.path.isfile(svc):
+        print("state service: tools/state_service.py not present, /state/ answers 503", flush=True)
     srv = ThreadingHTTPServer((a.host, a.port), Handler)
     print("http://%s:%d/  (Ctrl-C to stop)" % (a.host, a.port), flush=True)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
         pass
+    finally:
+        if child:
+            child.terminate()
 
 
 if __name__ == "__main__":

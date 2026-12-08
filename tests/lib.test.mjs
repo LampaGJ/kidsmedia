@@ -381,3 +381,219 @@ test('uncatalogued file: the title from the link, else the file name', () => {
   assert.deepEqual(fileEntry('Movies/X/Some Clip.mp4', null), { kind: 'file', rec: null, title: 'Some Clip', code: '', poster: null });
   assert.equal(fileEntry('a/b.mp4', 'Named').title, 'Named');
 });
+
+// ---------------------------------------------------------------- v2.7 profiles and sync --
+import {
+  validValue, validEntry, canon, winner, mergeMaps, monotonicAt, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, KEY_RE,
+  favoritesOf, recentOf, sortsOf, playedMap, chunkEntries, applyMergeResponse, backoffMs, syncStatus, slugId, cleanName, validProfile,
+  pickerDecision, migrationEntries, createProfileState, GUEST, pkey, UI_KEY,
+} from '../web/lib.js';
+
+const memStore = () => { const m = {}; return makeStore(() => ({ getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = v; }, raw: m })); };
+
+test('sync: key and value rules', () => {
+  for (const k of ['fav:show:s-bluey', 'played:TV Shows/Bluey/S01E01.mp4', 'recent:movie:m-up', 'pref:sort:all', 'pref:ui']) assert.ok(KEY_RE.test(k), k);
+  for (const k of ['fav', 'FAV:x', 'fav:', 'fav:é', 'played:' + 'x'.repeat(201), '1a:x']) assert.ok(!KEY_RE.test(k), k);
+  for (const v of [null, true, 5, 'x'.repeat(200), { t: 1 }, { a: 1, b: 'x', c: true, d: null, e: 1, f: 2, g: 3, h: 4 }]) assert.ok(validValue(v), JSON.stringify(v));
+  for (const v of [undefined, 'x'.repeat(201), [1], { a: [1] }, { a: { b: 1 } }, NaN, Infinity, { a: 1, b: 2, c: 3, d: 4, e: 5, f: 6, g: 7, h: 8, i: 9 }]) assert.ok(!validValue(v), String(v));
+  assert.ok(validEntry('fav:show:x', { v: true, at: 5 })); assert.ok(!validEntry('fav:show:x', { v: true })); assert.ok(!validEntry('bad', { v: true, at: 1 }));
+});
+
+test('sync: played keys are printable ASCII and stay within 200 characters', () => {
+  assert.equal(playedEntryKey('TV Shows/Bluey/a.mp4'), 'played:TV Shows/Bluey/a.mp4');
+  const odd = playedEntryKey('Movies/Pokémon 2000/Pokémon – The Movie.mp4');
+  assert.ok(KEY_RE.test(odd), odd); assert.ok(!odd.includes('é'));
+  const long = playedEntryKey('TV Shows/' + 'a'.repeat(300) + '.mp4'), long2 = playedEntryKey('TV Shows/' + 'a'.repeat(300) + '.mp5');
+  assert.ok(KEY_RE.test(long)); assert.notEqual(long, long2);
+  assert.equal(playedEntryKey('x/é.mp4'), playedEntryKey('x/é.mp4'));
+});
+
+test('sync: winner is the greater at, ties go to the greater canonical value, merge is idempotent', () => {
+  const a = { v: true, at: 5 }, b = { v: null, at: 6 };
+  assert.equal(winner(a, b), b); assert.equal(winner(b, a), b); assert.equal(winner(undefined, a), a);
+  assert.equal(winner({ v: 'a', at: 5 }, { v: 'b', at: 5 }).v, 'b');
+  assert.equal(canon({ b: 1, a: { d: 1, c: 2 } }), '{"a":{"c":2,"d":1},"b":1}');
+  const m1 = mergeMaps({ k: a }, { k: b, j: a });
+  assert.deepEqual(mergeMaps(m1, { k: b, j: a }), m1);
+});
+
+test('sync: at is monotonic per key, two quick toggles cannot tie', () => {
+  assert.equal(monotonicAt(undefined, 1000), 1000);
+  assert.equal(monotonicAt(1000, 1000), 1001);
+  assert.equal(monotonicAt(5000, 1000), 5001);          // the clock went back or the key came from a device with a faster clock
+  const st = createProfileState({ store: memStore(), id: 'mia', io: { now: () => 777, fetchFn: async () => { throw new Error('x'); } } });
+  const e1 = st.set('fav:show:s-x', true), e2 = st.set('fav:show:s-x', null), e3 = st.set('fav:show:s-x', true);
+  assert.deepEqual([e1.at, e2.at, e3.at], [777, 778, 779]);
+});
+
+test('sync: reading a state map (favorites, continue row, sorts, played)', () => {
+  const s = {
+    'fav:show:s-b': { v: true, at: 20 }, 'fav:movie:m-a': { v: true, at: 10 }, 'fav:movie:m-gone': { v: null, at: 30 },
+    'recent:show:s-b': { v: { t: 100 }, at: 1 }, 'recent:movie:m-a': { v: { t: 300 }, at: 1 }, 'recent:movie:m-old': { v: null, at: 9 },
+    'pref:sort:all': { v: { key: 'year', dir: 'asc' }, at: 1 }, [playedEntryKey('a/b.mp4')]: { v: true, at: 44 }, [playedEntryKey('a/c.mp4')]: { v: null, at: 45 },
+  };
+  assert.deepEqual(favoritesOf(s), ['movie:m-a', 'show:s-b']);
+  assert.deepEqual(recentOf(s), [{ kind: 'movie', id: 'm-a', ts: 300 }, { kind: 'show', id: 's-b', ts: 100 }]);
+  assert.deepEqual(sortsOf(s), { all: { key: 'year', dir: 'asc' } });
+  assert.deepEqual(playedMap(s, ['a/b.mp4', 'a/c.mp4', 'a/z.mp4']), { 'a/b.mp4': 44 });
+  const many = {}; for (let i = 0; i < 40; i++) many['recent:movie:m' + i] = { v: { t: i }, at: 1 };
+  const r = recentOf(many); assert.equal(r.length, 20); assert.equal(r[0].id, 'm39'); assert.equal(r[19].id, 'm20');
+});
+
+test('sync: a merge response replaces the mirror and clears exactly what was acknowledged', () => {
+  const outbox = { 'fav:show:a': { v: true, at: 10 }, 'fav:show:b': { v: true, at: 11 }, 'fav:show:c': { v: true, at: 12 } };
+  const sent = { 'fav:show:a': { v: true, at: 10 }, 'fav:show:b': { v: true, at: 11 } };
+  // b was changed again while the request was in flight; the server also knows a key we have never seen
+  const nowOut = { ...outbox, 'fav:show:b': { v: null, at: 15 } };
+  const server = { 'fav:show:a': { v: true, at: 10 }, 'fav:show:b': { v: true, at: 11 }, 'fav:show:z': { v: true, at: 7 } };
+  const r = applyMergeResponse(server, nowOut, sent);
+  assert.deepEqual(Object.keys(r.outbox).sort(), ['fav:show:b', 'fav:show:c']);          // a is acknowledged
+  assert.equal(r.state['fav:show:b'].v, null);                                             // the newer local change survives the response
+  assert.equal(r.state['fav:show:z'].v, true); assert.equal(r.state['fav:show:c'].v, true); assert.equal(r.state['fav:show:a'].at, 10);
+  const bad = applyMergeResponse({ 'BAD': { v: 1, at: 1 }, 'fav:x:y': { v: [1], at: 1 }, 'fav:show:ok': { v: true, at: 1 } }, {}, {});
+  assert.deepEqual(Object.keys(bad.state), ['fav:show:ok']);
+  const newer = applyMergeResponse({ 'fav:show:a': { v: null, at: 99 } }, { 'fav:show:a': { v: true, at: 10 } }, { 'fav:show:a': { v: true, at: 10 } });
+  assert.equal(newer.state['fav:show:a'].v, null);                                         // another device's later change wins
+});
+
+test('sync: a large outbox is split under the byte and entry caps', () => {
+  const m = {}; for (let i = 0; i < 1300; i++) m[playedEntryKey('TV Shows/Show/Season 1/Episode number ' + i + ' with a long name.mp4')] = { v: true, at: 1700000000000 + i };
+  const chunks = chunkEntries(m);
+  assert.ok(chunks.length > 3);
+  assert.equal(chunks.reduce((n, c) => n + Object.keys(c).length, 0), 1300);
+  for (const c of chunks) { assert.ok(JSON.stringify({ entries: c }).length < 48000); assert.ok(Object.keys(c).length <= 400); }
+  assert.deepEqual(chunkEntries({}), []);
+  assert.deepEqual(chunkEntries({ a: { v: 1, at: 1 } }), [{ a: { v: 1, at: 1 } }]);
+});
+
+test('sync: the back-off schedule is 2 s, 4 s ... 60 s with jitter, never over 60 s', () => {
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 20].map((n) => backoffMs(n, () => 0.5)), [2000, 4000, 8000, 16000, 32000, 60000, 60000, 60000]);
+  assert.equal(backoffMs(1, () => 0), 1600); assert.equal(backoffMs(1, () => 0.999), 2399); assert.equal(backoffMs(5, () => 0.999), 38387);
+  assert.equal(backoffMs(8, () => 0.999), 60000); assert.equal(backoffMs(0, () => 0.5), 2000);
+});
+
+test('sync: the status dot', () => {
+  assert.equal(syncStatus({ guest: true, pending: 3, lastOk: true }), 'offline');
+  assert.equal(syncStatus({ pending: 2, lastOk: false }), 'pending'); assert.equal(syncStatus({ pending: 0, lastOk: true }), 'synced');
+  assert.equal(syncStatus({ pending: 0, lastOk: false }), 'offline'); assert.equal(syncStatus({ pending: 0, lastOk: null }), 'offline');
+});
+
+test('profiles: the id slug rule', () => {
+  assert.equal(slugId('Mia'), 'mia'); assert.equal(slugId('  Zoë & Max! '), 'zoe-max'); assert.equal(slugId('José'), 'jose');
+  assert.equal(slugId('X'.repeat(40)), 'x'.repeat(24)); assert.equal(slugId('---'), null); assert.equal(slugId('🦊'), null); assert.equal(slugId(''), null);
+  assert.equal(slugId('Mia', ['mia']), 'mia-2'); assert.equal(slugId('Mia', ['mia', 'mia-2']), 'mia-3'); assert.equal(slugId('Guest'), 'guest-2');
+  assert.equal(slugId('a'.repeat(24), ['a'.repeat(24)]), 'a'.repeat(22) + '-2');
+  for (const n of ['Mia', 'Zoë & Max!', 'a'.repeat(50), 'Tom Tom 3']) assert.match(slugId(n), /^[a-z0-9-]{1,24}$/);
+  assert.equal(cleanName('  Mia   Rose '), 'Mia Rose'); assert.equal(Array.from(cleanName('x'.repeat(40))).length, 24);
+  assert.ok(validProfile({ id: 'mia', name: 'Mia', emoji: '🦊', color: '#ffd23f' })); assert.ok(!validProfile({ id: 'Mia', name: 'Mia', emoji: '🦊', color: '#ffd23f' }));
+  assert.ok(!validProfile({ id: 'mia', name: '', emoji: '🦊', color: '#ffd23f' })); assert.ok(!validProfile({ id: 'mia', name: 'M', emoji: '🦊', color: 'red' }));
+});
+
+test('profiles: the first-load decision, online and offline', () => {
+  const list = [{ id: 'mia' }, { id: 'sam' }];
+  assert.equal(pickerDecision({ active: 'mia', fetched: list, cached: null }), 'enter');
+  assert.equal(pickerDecision({ active: 'mia', fetched: null, cached: null }), 'enter');       // offline with a remembered profile: go in
+  assert.equal(pickerDecision({ active: GUEST, fetched: null, cached: null }), 'enter');
+  assert.equal(pickerDecision({ active: 'ghost', fetched: list, cached: null }), 'pick');      // the server does not know it
+  assert.equal(pickerDecision({ active: null, fetched: list, cached: null }), 'pick');
+  assert.equal(pickerDecision({ active: null, fetched: [], cached: null }), 'pick');           // an empty server still shows the + tile
+  assert.equal(pickerDecision({ active: null, fetched: null, cached: list }), 'pick');         // offline, but the list was seen before
+  assert.equal(pickerDecision({ active: null, fetched: null, cached: [] }), 'unreachable');
+  assert.equal(pickerDecision({ active: null, fetched: null, cached: null }), 'unreachable');
+});
+
+test('migration: the five old stores become entries', () => {
+  const old = {
+    favorites: ['show:s-bluey', 'movie:m-up', 'junk'],
+    played: { 'TV Shows/Bluey/a.mp4': 1700000000123, 'Movies/Up/Up.mp4': 'x' },
+    recent: [{ kind: 'show', id: 's-bluey', ts: 1700000005000 }, { kind: 'bad', id: 'x', ts: 1 }, { kind: 'movie', id: 'm-up' }],
+    sort: { all: { key: 'year', dir: 'desc' }, show: { key: 'order', dir: 'asc' }, bad: { key: 5 } },
+    prefs: { scope: 'all' },
+  };
+  const m = migrationEntries(old, 0);
+  assert.deepEqual(m['fav:show:s-bluey'], { v: true, at: 1 }); assert.deepEqual(m['fav:movie:m-up'], { v: true, at: 1 }); assert.ok(!('fav:junk' in m));
+  assert.deepEqual(m['played:TV Shows/Bluey/a.mp4'], { v: true, at: 1700000000123 }); assert.deepEqual(m['played:Movies/Up/Up.mp4'], { v: true, at: 1 });
+  assert.deepEqual(m['recent:show:s-bluey'], { v: { t: 1700000005 }, at: 1700000005000 }); assert.deepEqual(m['recent:movie:m-up'], { v: { t: 1 }, at: 1 });
+  assert.deepEqual(m['pref:sort:all'], { v: { key: 'year', dir: 'desc' }, at: 1 }); assert.ok(!('pref:sort:bad' in m));
+  assert.deepEqual(m[UI_KEY], { v: { scope: 'all' }, at: 1 });
+  for (const [k, e] of Object.entries(m)) assert.ok(validEntry(k, e), k);
+  assert.deepEqual(migrationEntries(null), {}); assert.deepEqual(migrationEntries({ favorites: 'no', played: [], recent: 5, sort: [], prefs: {} }), {});
+});
+
+test('profile state: migration entries lose to real server data, local changes persist across a reload', async () => {
+  const store = memStore();
+  const server = { entries: { 'fav:show:s-bluey': { v: null, at: 5000 } } };            // someone un-favourited it after the old store was written
+  const io = { now: () => 9000, fetchFn: async (url, init) => { const b = JSON.parse(init.body); for (const [k, e] of Object.entries(b.entries)) server.entries[k] = winner(server.entries[k], e); return { ok: true, status: 200, json: async () => ({ rev: 1, entries: server.entries, clamped: 0 }) }; } };
+  const a = createProfileState({ store, id: 'mia', io });
+  a.putMany(migrationEntries({ favorites: ['show:s-bluey', 'movie:m-up'] }));
+  assert.equal(a.pending(), 2);
+  const r = await a.cycle();
+  assert.ok(r.ok); assert.equal(a.pending(), 0); assert.equal(a.status(), 'synced');
+  assert.equal(a.get('fav:show:s-bluey'), undefined);                                    // the server's later tombstone won
+  assert.equal(a.get('fav:movie:m-up'), true);
+  const b = createProfileState({ store, id: 'mia', io });                                // a reload: same storage
+  assert.equal(b.get('fav:movie:m-up'), true);
+  const other = createProfileState({ store, id: 'sam', io });                            // another profile's cache is separate
+  assert.equal(other.get('fav:movie:m-up'), undefined);
+  assert.ok(pkey('mia', 'state') !== pkey('sam', 'state'));
+});
+
+test('profile state: a failed cycle keeps the outbox, a later one delivers it, onChange fires only on a difference', async () => {
+  const store = memStore(); let up = false, changes = 0, dirty = 0; const server = {};
+  const io = {
+    now: () => 5000, onChange: () => { changes++; }, onDirty: () => { dirty++; },
+    fetchFn: async (url, init) => {
+      if (!up) throw new TypeError('network');
+      for (const [k, e] of Object.entries(JSON.parse(init.body).entries)) server[k] = winner(server[k], e);
+      return { ok: true, status: 200, json: async () => ({ rev: 1, entries: server }) };
+    },
+  };
+  const s = createProfileState({ store, id: 'mia', io });
+  s.set('fav:show:s-x', true); s.set('recent:show:s-x', { t: 50 });
+  assert.equal(dirty, 2); assert.equal(s.status(), 'pending');
+  const bad = await s.cycle();
+  assert.ok(!bad.ok); assert.equal(s.pending(), 2); assert.equal(s.get('fav:show:s-x'), true); assert.equal(s.status(), 'pending');
+  const again = createProfileState({ store, id: 'mia', io });                           // the app was closed: the outbox is still there
+  assert.equal(again.pending(), 2);
+  up = true;
+  const ok = await again.cycle();
+  assert.ok(ok.ok); assert.equal(again.pending(), 0); assert.equal(again.status(), 'synced'); assert.equal(Object.keys(server).length, 2);
+  server['fav:movie:m-new'] = { v: true, at: 6000 };                                     // another device
+  const pull = await again.cycle();
+  assert.ok(pull.changed); assert.equal(again.get('fav:movie:m-new'), true); assert.equal(changes, 1);
+  const quiet = await again.cycle();
+  assert.ok(!quiet.changed); assert.equal(changes, 1);
+  up = false; const h500 = createProfileState({ store: memStore(), id: 'x', io: { ...io, fetchFn: async () => ({ ok: false, status: 503, json: async () => ({}) }) } });
+  h500.set('fav:show:q', true); assert.ok(!(await h500.cycle()).ok); assert.equal(h500.pending(), 1);
+});
+
+test('profile state: a guest never queues and never pushes; a damaged cache is dropped, not fatal', async () => {
+  let calls = 0; const io = { fetchFn: async () => { calls++; throw new Error('no'); } };
+  const g = createProfileState({ store: memStore(), id: GUEST, io });
+  g.set('fav:show:s-x', true);
+  assert.equal(g.get('fav:show:s-x'), true); assert.equal(g.pending(), 0); assert.equal((await g.cycle()).guest, true); assert.equal(calls, 0); assert.equal(g.status(), 'offline');
+  const store = memStore(); store.set(pkey('mia', 'state'), { 'fav:ok:x': { v: true, at: 1 }, 'BAD KEY': { v: true, at: 1 }, 'fav:v:bad': { v: [1], at: 1 } }); store.set(pkey('mia', 'outbox'), 'garbage');
+  const s = createProfileState({ store, id: 'mia', io });
+  assert.deepEqual(Object.keys(s.state()), ['fav:ok:x']); assert.equal(s.pending(), 0);
+});
+
+test('profile state: a change made while a request is in flight is not lost', async () => {
+  const store = memStore(); let release; const gate = new Promise((r) => { release = r; }); const server = {}; let n = 0;
+  const io = { now: () => 100 + n, fetchFn: async (url, init) => {
+    n++; if (n === 1) await gate;
+    for (const [k, e] of Object.entries(JSON.parse(init.body).entries)) server[k] = winner(server[k], e);
+    return { ok: true, status: 200, json: async () => ({ entries: { ...server } }) };
+  } };
+  const s = createProfileState({ store, id: 'mia', io });
+  s.set('fav:show:a', true);
+  const p = s.cycle();
+  s.set('fav:show:a', null);                          // toggled again while the first request is out
+  s.set('fav:show:b', true);
+  release();
+  await p;
+  assert.equal(s.get('fav:show:a'), undefined); assert.equal(s.get('fav:show:b'), true);
+  assert.equal(s.pending(), 2);                       // both newer changes are still queued, not dropped
+  await s.cycle();
+  assert.equal(s.pending(), 0);
+  assert.equal(server['fav:show:a'].v, null); assert.equal(server['fav:show:b'].v, true);
+});

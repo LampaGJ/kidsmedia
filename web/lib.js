@@ -363,3 +363,268 @@ export function buildMediaIndex(movies, shows) {
   }
   return m;
 }
+
+// ======================================================================= v2.7 profiles and sync --
+// The Pi keeps the state per profile (/state/v1/, docs/state-api.md). localStorage stays the instant cache: the UI reads
+// and writes it synchronously, every change also goes into an outbox, and a sync cycle POSTs the outbox to /merge and
+// replaces the cache with what the server returns. Everything below is pure (or takes its io as an argument) so node
+// can test it. The wiring (timers, events, fetch) is in app.js.
+export const PROFILE_KEY = 'km.v1.profile';          // the active profile id on this origin
+export const PROFILES_CACHE = 'km.v1.profiles';      // the last profile list the server gave this origin
+export const GUEST = 'guest';                         // local-only profile: cached data, never pushed
+export const pkey = (id, name) => `km.v1.p.${id}.${name}`;   // per-profile local keys: state, outbox, migrated, lastpick
+export const KEY_RE = /^[a-z]+:[ -~]{1,200}$/;        // the server's key rule
+export const ID_RE = /^[a-z0-9-]{1,24}$/;
+export const SEND_BYTES = 40000;                      // the server's body cap is 64 KB; stay well under it
+export const SEND_ENTRIES = 400;
+export const CONTINUE_MAX = 20;
+
+const isScalar = (x) => x === null || typeof x === 'boolean' || (typeof x === 'number' && Number.isFinite(x)) || (typeof x === 'string' && x.length <= 200);
+/** A value the server accepts: null (tombstone), true, a number, a string up to 200, or an object of up to 8 scalars. */
+export function validValue(v) {
+  if (isScalar(v)) return true;
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return false;
+  const ks = Object.keys(v);
+  return ks.length <= 8 && ks.every((k) => isScalar(v[k]));
+}
+export const validEntry = (key, e) => KEY_RE.test(key) && !!e && Number.isFinite(e.at) && e.at >= 0 && validValue(e.v === undefined ? NaN : e.v);
+
+/** JSON with sorted object keys: the same value always gives the same text. */
+export function canon(v) {
+  if (Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
+  if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map((k) => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}';
+  return JSON.stringify(v === undefined ? null : v);
+}
+/** The winner of two entries for one key: the greater `at`, a tie goes to the greater canonical value. */
+export function winner(a, b) {
+  if (!a) return b; if (!b) return a;
+  if (a.at !== b.at) return a.at > b.at ? a : b;
+  return canon(a.v) >= canon(b.v) ? a : b;
+}
+export function mergeMaps(base, add) {
+  const out = { ...base };
+  for (const [k, e] of Object.entries(add || {})) out[k] = winner(out[k], e);
+  return out;
+}
+export const sameMaps = (a, b) => canon(a) === canon(b);
+/** at for a new local change: the clock, but always above the previous at of this key, so two quick toggles cannot tie. */
+export const monotonicAt = (prevAt, now) => Math.max(now, (Number.isFinite(prevAt) ? prevAt : 0) + 1);
+
+// ---- keys
+export const favEntryKey = (catKey) => 'fav:' + catKey;
+export const recentEntryKey = (catKey) => 'recent:' + catKey;
+export const sortEntryKey = (view) => 'pref:sort:' + view;
+export const UI_KEY = 'pref:ui';
+const hash16 = (s) => {                                // two FNV-1a passes: a stable 16-hex tag
+  let a = 0x811c9dc5, b = 0x01000193 ^ 0x9e3779b9;
+  for (let i = 0; i < s.length; i++) { a = Math.imul(a ^ s.charCodeAt(i), 0x01000193) >>> 0; b = Math.imul(b ^ s.charCodeAt(i), 0x85ebca6b) >>> 0; }
+  return a.toString(16).padStart(8, '0') + b.toString(16).padStart(8, '0');
+};
+/** played:<file path>. A path with characters outside printable ASCII is percent-encoded; a path too long for a key is shortened with a hash. */
+export function playedEntryKey(path) {
+  const enc = Array.from(path).map((c) => (c >= ' ' && c <= '~' ? c : encodeURIComponent(c))).join('');
+  return 'played:' + (enc.length <= 200 ? enc : enc.slice(0, 180) + '~' + hash16(path));
+}
+
+// ---- reading a state map: { "<key>": { v, at } }
+export const liveValue = (state, key) => { const e = state[key]; return e && e.v !== null && e.v !== undefined ? e.v : undefined; };
+export function favoritesOf(state) {
+  return Object.keys(state).filter((k) => k.startsWith('fav:') && state[k].v === true)
+    .sort((a, b) => state[a].at - state[b].at || (a < b ? -1 : 1)).map((k) => k.slice(4));
+}
+/** The Continue row: newest first by t, at most CONTINUE_MAX; [{ kind, id, ts (seconds) }]. */
+export function recentOf(state, max = CONTINUE_MAX) {
+  const rows = [];
+  for (const k of Object.keys(state)) {
+    const e = state[k];
+    if (!k.startsWith('recent:') || !e.v || typeof e.v.t !== 'number') continue;
+    const m = /^(movie|show):(.+)$/.exec(k.slice(7));
+    if (m) rows.push({ kind: m[1], id: m[2], ts: e.v.t, k });
+  }
+  rows.sort((a, b) => b.ts - a.ts || (a.k < b.k ? -1 : 1));
+  return rows.slice(0, max).map(({ kind, id, ts }) => ({ kind, id, ts }));
+}
+export const sortsOf = (state) => {
+  const out = {};
+  for (const k of Object.keys(state)) if (k.startsWith('pref:sort:') && state[k].v && typeof state[k].v === 'object') out[k.slice(10)] = state[k].v;
+  return out;
+};
+/** { <path>: at } for the given paths that are marked played. */
+export function playedMap(state, paths) {
+  const out = {};
+  for (const p of paths) { const e = state[playedEntryKey(p)]; if (e && e.v === true) out[p] = e.at; }
+  return out;
+}
+
+// ---- sending
+/** Split a map into bodies the server accepts (bytes and entry count), in key order so the split is stable. */
+export function chunkEntries(map, maxBytes = SEND_BYTES, maxEntries = SEND_ENTRIES) {
+  const chunks = []; let cur = {}, n = 0, bytes = 20;
+  for (const k of Object.keys(map).sort()) {
+    const size = JSON.stringify(k).length + JSON.stringify(map[k]).length + 2;
+    if (n && (bytes + size > maxBytes || n >= maxEntries)) { chunks.push(cur); cur = {}; n = 0; bytes = 20; }
+    cur[k] = map[k]; n++; bytes += size;
+  }
+  if (n) chunks.push(cur);
+  return chunks;
+}
+/**
+ * Apply a /merge response. `sent` is what the request carried, `outbox` is the outbox NOW (it may have grown while the
+ * request was in flight). An outbox entry is cleared only when the very entry that was sent is still the outbox entry;
+ * a newer change to the same key stays. The new state is the server's entries with the remaining outbox on top.
+ * Server entries that break the key or value rules are ignored.
+ */
+export function applyMergeResponse(serverEntries, outbox, sent) {
+  const rest = {};
+  for (const [k, e] of Object.entries(outbox)) {
+    const s = sent[k];
+    if (!(s && s.at === e.at && canon(s.v) === canon(e.v))) rest[k] = e;
+  }
+  const clean = {};
+  for (const [k, e] of Object.entries(serverEntries || {})) if (validEntry(k, e)) clean[k] = { v: e.v, at: e.at };
+  return { state: mergeMaps(clean, rest), outbox: rest };
+}
+/** Retry delay in ms after `attempt` failures in a row: 2 s, 4 s, 8 s ... capped at 60 s, with +-20% jitter (rand in [0,1)). */
+export function backoffMs(attempt, rand = Math.random) {
+  const base = Math.min(60000, 2000 * 2 ** Math.max(0, attempt - 1));
+  return Math.min(60000, Math.round(base * (0.8 + 0.4 * rand())));
+}
+/** green = synced, amber = changes waiting to be sent, grey = offline or never reached. */
+export function syncStatus({ guest, pending, lastOk }) {
+  if (guest) return 'offline';
+  if (pending > 0) return 'pending';
+  return lastOk === true ? 'synced' : 'offline';
+}
+
+// ---- profiles
+/** A profile id from a name: lowercase a-z0-9 and '-', at most 24 characters, unique among `taken`. Null when the name has no letters or digits. */
+export function slugId(name, taken = []) {
+  const base = String(name || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24).replace(/-+$/g, '');
+  if (!base) return null;
+  const set = new Set(taken);
+  if (!set.has(base) && base !== GUEST) return base;
+  for (let i = 2; i < 1000; i++) {
+    const sfx = '-' + i, id = base.slice(0, 24 - sfx.length).replace(/-+$/g, '') + sfx;
+    if (!set.has(id)) return id;
+  }
+  return null;
+}
+export const cleanName = (s) => Array.from(String(s || '').trim().replace(/\s+/g, ' ')).slice(0, 24).join('');
+export const validProfile = (p) => !!p && ID_RE.test(p.id || '') && typeof p.name === 'string' && p.name.length >= 1 && p.name.length <= 24 && /^#[0-9a-fA-F]{6}$/.test(p.color || '') && typeof p.emoji === 'string' && p.emoji.length > 0 && p.emoji.length <= 16;
+/**
+ * What the first screen does. active = the stored profile id (or null), fetched = the list the server just returned
+ * (or null when it could not be reached), cached = the last list this origin saw (or null).
+ *   'enter'       go straight in with the active profile
+ *   'pick'        show Who's watching (with fetched, else cached, profiles)
+ *   'unreachable' nothing to show: offer Try again and Use without a profile
+ */
+export function pickerDecision({ active, fetched, cached }) {
+  if (active === GUEST) return 'enter';
+  if (active) {
+    if (fetched && !fetched.some((p) => p.id === active)) return 'pick';   // the server does not know this id (never created here)
+    return 'enter';
+  }
+  return fetched || (cached && cached.length) ? 'pick' : 'unreachable';
+}
+
+/**
+ * The old v1 stores of this origin as entries. favorites / sort / prefs carry no time (at = 1, so anything the server
+ * already holds wins); played and recent carry their own timestamps (ms) and keep them. Invalid parts are skipped.
+ */
+export function migrationEntries(old, now = Date.now()) {
+  const out = {}; const put = (k, v, at) => { const e = { v, at: Math.max(1, Math.round(at)) }; if (validEntry(k, e)) out[k] = e; };
+  const o = old || {};
+  if (Array.isArray(o.favorites)) for (const k of o.favorites) if (typeof k === 'string' && /^(movie|show):/.test(k)) put(favEntryKey(k), true, 1);
+  if (o.played && typeof o.played === 'object' && !Array.isArray(o.played)) {
+    for (const [p, ts] of Object.entries(o.played)) if (typeof p === 'string' && p) put(playedEntryKey(p), true, Number.isFinite(ts) && ts > 0 ? ts : 1);
+  }
+  if (Array.isArray(o.recent)) {
+    for (const r of o.recent) {
+      if (!r || !/^(movie|show)$/.test(r.kind) || typeof r.id !== 'string') continue;
+      const ts = Number.isFinite(r.ts) && r.ts > 0 ? r.ts : 1;
+      put(recentEntryKey(r.kind + ':' + r.id), { t: Math.max(1, Math.floor(ts / 1000)) }, ts);
+    }
+  }
+  if (o.sort && typeof o.sort === 'object' && !Array.isArray(o.sort)) {
+    for (const [view, s] of Object.entries(o.sort)) if (/^[a-z]+$/.test(view) && s && typeof s.key === 'string' && (s.dir === 'asc' || s.dir === 'desc')) put(sortEntryKey(view), { key: s.key, dir: s.dir }, 1);
+  }
+  if (o.prefs && typeof o.prefs === 'object' && !Array.isArray(o.prefs) && Object.keys(o.prefs).length && validValue(o.prefs)) put(UI_KEY, o.prefs, 1);
+  return out;
+}
+
+/**
+ * The per-profile state: instant cache + outbox in `store` (makeStore), changes via set(), one sync cycle via cycle().
+ * io: { fetchFn(url, init) -> Response-like, now(), onChange(), onDirty() }. A guest never queues and never pushes.
+ */
+export function createProfileState({ store, id, io }) {
+  const guest = id === GUEST;
+  const kState = pkey(id, 'state'), kOut = pkey(id, 'outbox');
+  const plain = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
+  let state = plain(store.get(kState, {})), outbox = guest ? {} : plain(store.get(kOut, {}));
+  for (const m of [state, outbox]) for (const k of Object.keys(m)) if (!validEntry(k, m[k])) delete m[k];   // a damaged cache never crashes a cycle
+  let busy = null, again = false, lastOk = null;
+  const now = () => (io.now ? io.now() : Date.now());
+  const save = () => { store.set(kState, state); if (!guest) store.set(kOut, outbox); };
+  const api = {
+    id, guest,
+    state: () => state,
+    pending: () => Object.keys(outbox).length,
+    status: () => syncStatus({ guest, pending: Object.keys(outbox).length, lastOk }),
+    get: (key) => liveValue(state, key),
+    /** A local change (v null = remove). Returns the entry, or null when the key or value is not allowed. */
+    set(key, v) {
+      const e = { v, at: monotonicAt(state[key] && state[key].at, now()) };
+      if (!validEntry(key, e)) return null;
+      state = { ...state, [key]: e };
+      if (!guest) outbox = { ...outbox, [key]: e };
+      save(); if (io.onDirty) io.onDirty();
+      return e;
+    },
+    /** Entries that carry their own at (the migration). The greater at wins, as on the server. */
+    putMany(entries) {
+      let n = 0;
+      for (const [k, e] of Object.entries(entries)) {
+        if (!validEntry(k, e) || winner(state[k], e) !== e) continue;
+        state = { ...state, [k]: e }; if (!guest) outbox = { ...outbox, [k]: e }; n++;
+      }
+      if (n) { save(); if (io.onDirty) io.onDirty(); }
+      return n;
+    },
+    /** One sync cycle: send the whole outbox (in chunks), take the merged state back. Never throws. */
+    async cycle() {
+      if (guest) return { ok: false, guest: true };
+      if (busy) { again = true; return busy; }
+      busy = (async () => {
+        try {
+          const sent = { ...outbox };
+          const chunks = chunkEntries(sent);
+          if (!chunks.length) chunks.push({});
+          let changed = false;
+          for (const c of chunks) {
+            const res = await io.fetchFn(`/state/v1/profiles/${id}/merge`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ entries: c }), cache: 'no-store' });
+            if (!res || !res.ok) throw new Error('status ' + (res && res.status));
+            const body = await res.json();
+            if (!body || typeof body.entries !== 'object' || body.entries === null) throw new Error('bad body');
+            const before = state;
+            const r = applyMergeResponse(body.entries, outbox, c);   // body.clamped is deliberately ignored
+            state = r.state; outbox = r.outbox; save();
+            if (!sameMaps(before, state)) changed = true;
+          }
+          lastOk = true;
+          if (changed && io.onChange) io.onChange();
+          return { ok: true, changed, pending: Object.keys(outbox).length };
+        } catch (err) {
+          lastOk = false;
+          return { ok: false, error: String(err && err.message || err), pending: Object.keys(outbox).length };
+        } finally {
+          busy = null;
+        }
+      })();
+      const out = await busy;
+      if (again) { again = false; return api.cycle(); }
+      return out;
+    },
+  };
+  return api;
+}
