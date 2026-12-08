@@ -7,7 +7,7 @@ import {
   defaultSort, nextSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, episodeRows, nextScope, pressedTab, searchHits, hitMeta,
   GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry, stillOf, buildMediaIndex,
   DEVICE_KEY, GUEST, deviceFingerprint, startProfile, readIdentity, identityDecision, pkey, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, favoritesOf, recentOf, sortsOf, playedMap,
-  voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, stripRows, stripFit, tileLabel, pressReducer, STRIP_GAP, STRIP_PAD, LONGPRESS_MS, backoffMs, migrationEntries, createProfileState,
+  voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, STRIP_PAD, LONGPRESS_MS, backoffMs, migrationEntries, createProfileState,
 } from './lib.js';
 
 const $ = (s) => document.querySelector(s);
@@ -389,13 +389,17 @@ function renderStrip() {
   if (!box || !S.ps || !S.lib) return;
   const g = stripGeometry();
   if (!g) return;                                           // the search bar is open or the controls are not laid out yet
+  const home = $('#home'), cs = getComputedStyle(home), hr = home.getBoundingClientRect();
+  const rowW = hr.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);      // the page's content width, as the grid has
   const rows = stripRows(S.ps.state(), (k) => S.byKey.has(k));
-  const n = stripFit(rows.map((r) => r.kind), g.h, g.w);
+  const { mode, n } = stripPlacement(rows.map((r) => r.kind), g.h, g.w, rowW);
   const shown = rows.slice(0, n);
-  const sig = [Math.round(g.left), Math.round(g.w), Math.round(g.h), ...shown.map((r) => `${r.kind}:${r.id}:${r.p || ''}`)].join('|');
-  if (sig === stripSig) return;
+  const sig = [mode, Math.round(g.left), Math.round(g.w), Math.round(g.h), Math.round(rowW), ...shown.map((r) => `${r.kind}:${r.id}:${r.p || ''}`)].join('|');
+  if (sig === stripSig) return;                              // nothing changed: no DOM work, so a resize that changes nothing cannot flash
   stripSig = sig;
-  box.style.cssText = `left:${g.left}px;width:${g.w}px;height:${g.h}px;top:${g.top}px;gap:${STRIP_GAP}px`;
+  box.dataset.mode = mode;
+  box.style.cssText = mode === 'gap' ? `left:${g.left}px;width:${g.w}px;height:${g.h}px;top:${g.top}px;gap:${STRIP_GAP}px`
+    : `height:${g.h}px;gap:${STRIP_GAP}px;${n ? '' : 'display:none'}`;
   box.replaceChildren(...shown.map((r) => miniTile(r, S.byKey.get(r.kind + ':' + r.id), g.h)));
   box.dataset.count = String(n);
 }

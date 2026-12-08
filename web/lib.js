@@ -671,6 +671,17 @@ export function stripFit(kinds, h, width, gap = STRIP_GAP) {
   }
   return n;
 }
+/**
+ * Where the strip goes: in the gap between the sort control and the search button ('gap') or, when that gap is too narrow
+ * to show at least 2 tiles, on its own full-width row under the corner controls ('row'). Fewer than 2 titles in total only
+ * need 1 to fit. The order is never changed to squeeze more in: n is always the longest newest-first prefix that fits.
+ */
+export function stripPlacement(kinds, h, gapWidth, rowWidth, gap = STRIP_GAP) {
+  if (!kinds.length) return { mode: 'gap', n: 0 };
+  const inGap = stripFit(kinds, h, gapWidth, gap);
+  if (inGap >= Math.min(2, kinds.length)) return { mode: 'gap', n: inGap };
+  return { mode: 'row', n: stripFit(kinds, h, rowWidth, gap) };
+}
 /** One tile per show or movie: the newest row of each (rows come newest first). */
 export function onePerTitle(rows) {
   const seen = new Set(), out = [];

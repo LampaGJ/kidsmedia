@@ -91,6 +91,14 @@ CSS are removed, not hidden: git history (`7c4c644`) has it, and no `#/coverflow
   poster cropped with `object-fit: cover` and the focus on the upper third. Tiles use the 300 px images (`art/`,
   `art/ep/`), never the hi-res art. A rounded corner and a 1 px `rgba(255,255,255,.18)` ring; no text, bar or badge. It is
   hidden on detail pages and while the search is open.
+  - **Placement (v3.1).** `stripPlacement` in `web/lib.js` (pure, tested) decides from the gap width and the tile widths. If at
+    least 2 tiles fit in the gap between the controls (iPad, landscape), the strip stays there. If fewer than 2 fit (iPhone
+    portrait: about 54 px free at 390 px wide, negative at 320 px) the strip is its own row, the first thing in the page,
+    12 px under the corner controls and 12 px above the next section, with the same side margins as the grid and the same
+    tile height as the sort control. It scrolls away with the page and never sideways. Only whole tiles are drawn, in
+    recency order, never reordered to squeeze more in (a TV tile that does not fit stops the row even if a movie tile
+    behind it would). A single recent title needs only 1 tile to fit the gap. The decision is re-run on resize and rotation;
+    when nothing changed the DOM is not touched, and a change of placement is one synchronous update (no intermediate frame).
   - **Tap** opens the title page; for a show it scrolls to the played episode and lights it briefly (`#/show/<id>/at/<path>`).
   - **Hold 450 ms** plays: a movie from the beginning, a show a random episode other than the one on the tile (the only
     one if there is just one). The hold is cancelled by a finger movement over 8 px, `pointercancel` or an earlier release.

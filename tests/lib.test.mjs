@@ -654,7 +654,7 @@ test('spoken prompt: the pref is stored as a small object that keeps the other m
 });
 
 // ----------------------------------------------------------------------- recents strip --
-import { tileWidth, stripFit, onePerTitle, stripRows, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, LONGPRESS_SLOP } from '../web/lib.js';
+import { stripPlacement, tileWidth, stripFit, onePerTitle, stripRows, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, LONGPRESS_SLOP } from '../web/lib.js';
 
 test('strip: a movie tile is 2:3 and a TV tile is 16:9, both as tall as the sort control', () => {
   assert.equal(tileWidth('movie', 72), 48); assert.equal(tileWidth('show', 72), 128); assert.equal(tileWidth('show', 90), 160);
@@ -725,4 +725,28 @@ test('long-press reducer: 450 ms hold fires, a shorter hold is a tap, more than 
   // a release with no press is nothing; the state always ends idle after a release
   assert.equal(pressReducer(undefined, { type: 'up', t: 1 }).effect, null);
   assert.equal(run([{ type: 'down', x: 0, y: 0, t: 0 }, { type: 'timer', t: 450 }, { type: 'up', t: 460 }]).st.phase, 'idle');
+});
+
+test('strip placement: in the corner gap when 2 tiles fit there, else its own row; order never changes', () => {
+  const H = 72;                                   // movie 48, TV 128, gap 8
+  // iPad: a wide gap keeps the in-gap placement
+  assert.deepEqual(stripPlacement(['show', 'show', 'movie', 'movie'], H, 443, 700), { mode: 'gap', n: 4 });
+  assert.deepEqual(stripPlacement(['movie', 'movie'], H, 104, 700), { mode: 'gap', n: 2 });          // exactly two movies fit
+  // iPhone portrait: a 54 px gap holds at most one movie tile, so the row is used (342 px wide)
+  assert.deepEqual(stripPlacement(['show', 'show', 'movie', 'movie'], H, 54, 342), { mode: 'row', n: 3 });    // 128 + 8 + 128 + 8 + 48 = 320 fits, a fourth tile would make 376
+  assert.deepEqual(stripPlacement(['show', 'show', 'show'], H, 54, 342), { mode: 'row', n: 2 });
+  assert.deepEqual(stripPlacement(['movie', 'show', 'movie'], H, 54, 342), { mode: 'row', n: 3 });
+  // one movie fits the gap but a second does not: still the row
+  assert.deepEqual(stripPlacement(['movie', 'movie', 'movie'], H, 54, 342).mode, 'row');
+  // the SE: 320 wide, 272 row
+  assert.deepEqual(stripPlacement(['show', 'show', 'movie'], H, -19, 272), { mode: 'row', n: 2 });
+  // order is never rearranged to squeeze more in: a wide first tile that does not fit blocks the narrower ones behind it
+  assert.deepEqual(stripPlacement(['show', 'movie', 'movie'], H, 54, 120), { mode: 'row', n: 0 });
+  // a single title in total needs only one to fit the gap
+  assert.deepEqual(stripPlacement(['movie'], H, 54, 342), { mode: 'gap', n: 1 });
+  assert.deepEqual(stripPlacement(['show'], H, 54, 342), { mode: 'row', n: 1 });
+  assert.deepEqual(stripPlacement([], H, 54, 342), { mode: 'gap', n: 0 });
+  // boundary: the gap just short of two tiles
+  assert.equal(stripPlacement(['movie', 'movie'], H, 103, 342).mode, 'row');
+  assert.equal(stripPlacement(['movie', 'movie'], H, 104, 342).mode, 'gap');
 });

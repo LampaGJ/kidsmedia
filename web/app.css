@@ -341,6 +341,9 @@ body:not([data-view="home"]) .sortfix, body[data-search="open"] .sortfix { opaci
    only); at the trigger it pops to 1.06. No :hover. Callout, selection and image drag are off so a hold is only a hold. */
 @property --ring { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
 .strip { position: fixed; z-index: 29; display: flex; align-items: center; pointer-events: none; transition: opacity .2s; }
+/* Too narrow a gap for 2 tiles (phones in portrait): the strip is its own row, first in the page, 12 px under the corner
+   controls (the page's top clearance is 20 px under the 12 px offset of the controls, hence +4) and 12 px above what follows; same page margins as the grid. */
+.strip[data-mode="row"] { position: static; z-index: auto; margin: 4px 0 12px; }
 body:not([data-view="home"]) .strip, body[data-search="open"] .strip { opacity: 0; visibility: hidden; }
 .mini {
   position: relative; flex: none; display: block; pointer-events: auto; overflow: visible; border-radius: clamp(10px, 1.6vw, 14px);
