@@ -1,0 +1,137 @@
+{
+ "default": {
+  "bytes": 27557,
+  "copied_from": "voices/kokoro-af_heart.m4a",
+  "file": "search-prompt.m4a",
+  "sha256": "786d7d81f8afd3215d0885ffb43d9edd729956d558ccdf618e1052b311221a41",
+  "slug": "kokoro-af_heart",
+  "voice": "af_heart",
+  "why": "af_heart is the warmest of the stock Kokoro voices and the most natural of the candidates, to be confirmed by listening on an iPad"
+ },
+ "files": {
+  "junior": {
+   "author": "macOS say + ffmpeg",
+   "bytes": 30803,
+   "file": "voices/junior.m4a",
+   "generator": "macos-say",
+   "rate_wpm": 160,
+   "sha256": "55dc593ca7e3e8f80417151557c9e3442e0d56304fb571f6587d615d3b547204",
+   "tool": "say -r 160, then tools/prompt_audio_post.py (ffmpeg)",
+   "voice": "Junior"
+  },
+  "kokoro-af_bella": {
+   "author": "Kokoro-82M via mlx-audio + ffmpeg",
+   "bytes": 27957,
+   "file": "voices/kokoro-af_bella.m4a",
+   "generator": "kokoro",
+   "sha256": "b92268e6a377a0f84b62351cca57f424b1cbf364a9264384616cbee90f84b3a3",
+   "speed": 0.95,
+   "tool": "mlx-audio Kokoro, tools/make-prompt-audio-kokoro.py",
+   "voice": "af_bella"
+  },
+  "kokoro-af_heart": {
+   "author": "Kokoro-82M via mlx-audio + ffmpeg",
+   "bytes": 27557,
+   "file": "voices/kokoro-af_heart.m4a",
+   "generator": "kokoro",
+   "sha256": "786d7d81f8afd3215d0885ffb43d9edd729956d558ccdf618e1052b311221a41",
+   "speed": 0.95,
+   "tool": "mlx-audio Kokoro, tools/make-prompt-audio-kokoro.py",
+   "voice": "af_heart"
+  },
+  "kokoro-af_nicole": {
+   "author": "Kokoro-82M via mlx-audio + ffmpeg",
+   "bytes": 39749,
+   "file": "voices/kokoro-af_nicole.m4a",
+   "generator": "kokoro",
+   "sha256": "3c4bd8a89f7685ad8cd1ead682fa8a239ddf435d75b15d9611c0499c1bb6bb95",
+   "speed": 0.95,
+   "tool": "mlx-audio Kokoro, tools/make-prompt-audio-kokoro.py",
+   "voice": "af_nicole"
+  },
+  "kokoro-af_sarah": {
+   "author": "Kokoro-82M via mlx-audio + ffmpeg",
+   "bytes": 29897,
+   "file": "voices/kokoro-af_sarah.m4a",
+   "generator": "kokoro",
+   "sha256": "73c1fdda408a0f9ea261122412bd4fbd1dbfdf793c53b8fe91a732aaf5dcedf8",
+   "speed": 0.95,
+   "tool": "mlx-audio Kokoro, tools/make-prompt-audio-kokoro.py",
+   "voice": "af_sarah"
+  },
+  "kokoro-af_sky": {
+   "author": "Kokoro-82M via mlx-audio + ffmpeg",
+   "bytes": 26627,
+   "file": "voices/kokoro-af_sky.m4a",
+   "generator": "kokoro",
+   "sha256": "59ca51c1b4aaf75fee600f6f27c956d1ba9f3a1e9a39ced4c9f7155e783f09b8",
+   "speed": 0.95,
+   "tool": "mlx-audio Kokoro, tools/make-prompt-audio-kokoro.py",
+   "voice": "af_sky"
+  },
+  "kokoro-am_michael": {
+   "author": "Kokoro-82M via mlx-audio + ffmpeg",
+   "bytes": 29914,
+   "file": "voices/kokoro-am_michael.m4a",
+   "generator": "kokoro",
+   "sha256": "aac99bc416554ebfc02ad169eb7216b9a0b06087fda64f60df592a7153a04b2b",
+   "speed": 0.95,
+   "tool": "mlx-audio Kokoro, tools/make-prompt-audio-kokoro.py",
+   "voice": "am_michael"
+  },
+  "kokoro-bf_emma": {
+   "author": "Kokoro-82M via mlx-audio + ffmpeg",
+   "bytes": 28758,
+   "file": "voices/kokoro-bf_emma.m4a",
+   "generator": "kokoro",
+   "sha256": "073df81281b627d5c0ae94cb854f24b50fe2e6ac0047aed68cfc658e23c4b944",
+   "speed": 0.95,
+   "tool": "mlx-audio Kokoro, tools/make-prompt-audio-kokoro.py",
+   "voice": "bf_emma"
+  },
+  "samantha": {
+   "author": "macOS say + ffmpeg",
+   "bytes": 30037,
+   "file": "voices/samantha.m4a",
+   "generator": "macos-say",
+   "rate_wpm": 160,
+   "sha256": "0768161ae82d5efe67ea0e9390c0f3faca598d1b8162f555c02a917c031d0910",
+   "tool": "say -r 160, then tools/prompt_audio_post.py (ffmpeg)",
+   "voice": "Samantha"
+  }
+ },
+ "generators": {
+  "kokoro": {
+   "author": "Kokoro-82M (hexgrad, Apache-2.0) via mlx-audio on Apple Silicon",
+   "mlx_seed": 0,
+   "model_files_sha256": {
+    "config.json": "5abb01e2403b072bf03d04fde160443e209d7a0dad49a423be15196b9b43c17f",
+    "kokoro-v1_0.safetensors": "4e9ecdf03b8b6cf906070390237feda473dc13327cb8d56a43deaa374c02acd8",
+    "voices/af_bella.safetensors": "a18024b9332f5ff217c7f604cbe94449a3ca51c3b8d85500e31cd3cbdc4ef6ce",
+    "voices/af_heart.safetensors": "4e40b08984cd84a86b4d07960939bd85bb6b3747dd747b7de48dca3aaeab37ca",
+    "voices/af_nicole.safetensors": "769ee38efeb131196eaab5ed43592b315bba829881d4aee7411872efa6cf05c6",
+    "voices/af_sarah.safetensors": "2bc36ea1b08925188da3c81e30858952bec28fbb61512bdd573312e5a62dd3f9",
+    "voices/af_sky.safetensors": "7c8fafbc903f96ec8779adb0757ad36038bad5b66910d122260f90751b3ff007",
+    "voices/am_michael.safetensors": "19a8661430456e2bbf0a68b52fa9b49678bb0fb7418619f868df77921f5aa43c",
+    "voices/bf_emma.safetensors": "ed92055e1ed96f2a0b4a52b76956dcfd76627bd548c33801743a62c0817dec01"
+   },
+   "model_id": "prince-canuma/Kokoro-82M",
+   "model_revision": "e02c9eada7ce7416798af36b190a8a2dd2ecd566",
+   "postprocess": "ffmpeg silenceremove -45 dB both ends, gain to -16.0 LUFS (two measure passes) + alimiter 0.75, 80 ms lead + 250 ms tail, AAC 64 kbit/s mono 24 kHz in .m4a (ipod muxer, bitexact) (tools/prompt_audio_post.py)",
+   "skipped_voices": [],
+   "speed": 0.95,
+   "versions": {
+    "misaki": "0.9.4",
+    "mlx": "0.32.5",
+    "mlx-audio": "0.6.10",
+    "numpy": "2.5.5",
+    "soundfile": "0.14.0"
+   }
+  },
+  "macos-say": {
+   "author": "macOS say + ffmpeg",
+   "rate_wpm": 160
+  }
+ },
+ "text": "What do you want to watch? Type or tap microphone."
+}
