@@ -91,7 +91,8 @@ body[data-search="open"] .sscrim { opacity: 1; pointer-events: auto; }
   flex: 1; min-width: 0; height: 100%; padding: 0 6px 0 0; border: 0; background: transparent; color: #2b1a00; outline: none;
   -webkit-appearance: none; appearance: none; font-size: clamp(32px, 6vw, 46px); font-weight: 900; letter-spacing: .01em;
 }
-.sbar input::placeholder { color: rgba(43,26,0,.5); opacity: 1; }
+.sbar input { text-overflow: ellipsis; }                       /* long typed text only */
+.sbar input::placeholder { color: rgba(43,26,0,.5); opacity: 1; text-overflow: clip; }   /* the placeholder is short and is never cut */
 .sbar input::-webkit-search-cancel-button, .sbar input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
 .s-x, .s-mic { flex: none; width: 64px; height: 64px; margin-right: 4px; border-radius: 50%; display: grid; place-items: center; position: relative; transition: transform .12s; }
 .s-x svg, .s-mic svg { width: 48%; height: 48%; stroke-width: 3.2; }
