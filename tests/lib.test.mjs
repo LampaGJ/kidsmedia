@@ -980,3 +980,12 @@ test('css: the long-press menu has no scroll lock on body and sits above the foo
   const z = Object.fromEntries([...CSS.matchAll(/--z-([a-z-]+):\s*(-?\d+)/g)].map((m) => [m[1], +m[2]]));
   assert.ok(z.menu > z['menu-scrim'] && z['menu-scrim'] > z.controls && z['menu-scrim'] > z.dock && z['menu-scrim'] > z.strip);
 });
+
+test('sort control: no chevron in the label, symbols for the modes, and the menu is built from the modes that are not current (#24)', () => {
+  const src = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
+  const body = src.slice(src.indexOf('function sortControl('), src.indexOf("document.addEventListener('pointerdown', (e) => { for (const c of [...openMenus])"));
+  assert.ok(!/icon\('caret'\)/.test(body));
+  assert.ok(/filter\(\(\[key\]\) => key !== sort\.key\)/.test(body));
+  assert.ok(/SORT_ICON = \{ title: 'book', year: 'calendar', score: 'star'/.test(src));
+  assert.ok(!/seg-label svg \{ transition/.test(CSS) && !/data-open="true"\] \.seg-label svg/.test(CSS));
+});

@@ -21,6 +21,10 @@ const ICONS = {
   screen: ['', 'M3 5h18v11H3zM8 20h8M12 16v4'],
   arrow: ['', 'M12 19V5M5 12l7-7 7 7'],
   caret: ['', 'M6 9l6 6 6-6'],
+  book: ['', 'M5 4.5h10.5A2.5 2.5 0 0 1 18 7v12.5H7.5A2.5 2.5 0 0 1 5 17zM5 17a2.5 2.5 0 0 1 2.5-2.5H18'],
+  calendar: ['', 'M4 6.5h16V20H4zM4 11h16M8.5 3.5v4M15.5 3.5v4'],
+  star: ['', 'M12 3.6l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 17.2l-5.3 2.9 1.1-6-4.4-4.2 6-.8z'],
+  list: ['', 'M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01'],
   restart: ['', 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5'],
   dice: ['', 'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM8.5 7.5h.01M15.5 7.5h.01M8.5 12h.01M15.5 12h.01M8.5 16.5h.01M15.5 16.5h.01'],
   heart: ['', 'M12 20.5s-8-4.9-8-11a4.5 4.5 0 018-2.8 4.5 4.5 0 018 2.8c0 6.1-8 11-8 11z'],
@@ -55,13 +59,12 @@ const lastPicks = () => store.get(pkey(S.ps.id, 'lastpick'), {});     // the las
  */
 const openMenus = new Set();
 function closeMenus(except) { for (const c of openMenus) if (c !== except) c.setOpen(false); }
+const SORT_ICON = { title: 'book', year: 'calendar', score: 'star', order: 'list' };   // Book A-Z, Calendar Year, Star Score; the show page's own order is a list
 function sortControl(defs, cur, onChange, cls = '') {
   const el = h('div', { class: 'sortseg ' + cls, 'data-open': 'false' });
   const label = h('button', { type: 'button', class: 'seg-label', 'aria-haspopup': 'menu', 'aria-expanded': 'false' });
   const arrow = h('button', { type: 'button', class: 'seg-arrow' }, icon('arrow'));
-  const menu = h('div', { class: 'smenu', role: 'menu', 'aria-label': 'Sort by' },
-    ...defs.map(([key, text]) => h('button', { type: 'button', role: 'menuitemradio', class: 'smitem', 'data-key': key,
-      onclick: () => { onChange(chooseSort(cur, key)); setOpen(false); } }, text)));
+  const menu = h('div', { class: 'smenu', role: 'menu', 'aria-label': 'Sort by' });
   const setOpen = (o) => {
     el.dataset.open = String(o); label.setAttribute('aria-expanded', String(o));
     if (o) { closeMenus(ctl); openMenus.add(ctl); } else openMenus.delete(ctl);
@@ -72,11 +75,13 @@ function sortControl(defs, cur, onChange, cls = '') {
   el.paint = (sort) => {
     cur = sort;
     const text = defs.find((d) => d[0] === sort.key)[1];
-    label.replaceChildren(h('span', { class: 'seg-text' }, text.replace('/', '/\u200b')), icon('caret'));
+    label.replaceChildren(icon(SORT_ICON[sort.key]), h('span', { class: 'seg-text' }, text.replace('/', '/\u200b')));   // the mode's symbol and name; no chevron
     label.setAttribute('aria-label', 'Sort by ' + text + '. Tap to choose');
     arrow.dataset.dir = sort.dir;
     arrow.setAttribute('aria-label', sort.dir === 'asc' ? 'Going up. Tap to go down' : 'Going down. Tap to go up');
-    for (const b of menu.children) b.setAttribute('aria-checked', String(b.dataset.key === sort.key));
+    menu.replaceChildren(...defs.filter(([key]) => key !== sort.key).map(([key, t]) => h('button', {   // only the OTHER modes
+      type: 'button', role: 'menuitem', class: 'smitem', 'data-key': key,
+      onclick: () => { onChange(chooseSort(cur, key)); setOpen(false); } }, icon(SORT_ICON[key]), h('span', {}, t))));
   };
   el.append(label, h('span', { class: 'seg-bar', 'aria-hidden': 'true' }), arrow, menu);
   el.paint(cur);

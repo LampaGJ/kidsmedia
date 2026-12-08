@@ -152,8 +152,10 @@ with no immediate repeat, next unwatched, favourites toggle, recent list, storag
   tapping it again switches it off, and several can be on at once. A small dashed "Show all" button appears
   only while a filter is on. There is no per-season page and no hard segmentation. An old link
   `#/show/<id>/<season index>` still works: it opens with that one season switched on.
-- **Sort control.** One segmented pill, `[ label v | arrow ]`. The label opens a springy menu of the keys; the
-  arrow flips direction (arrow up = ascending: A to Z, oldest first, lowest first; arrow down = descending),
+- **Sort control.** One segmented pill, `[ symbol name | arrow ]` (v4.2: no chevron). The label shows the current mode with its symbol
+  (Book A-Z, Calendar Year, Star Score; the show page's own Season/Episode order is a list symbol) and opens a springy menu that
+  lists only the OTHER modes, each with its symbol, never the current one; the
+  arrow (64 px wide, symbol only) flips direction (arrow up = ascending: A to Z, oldest first, lowest first; arrow down = descending),
   turning with a spring. Choosing a key starts at that key's default direction: **A-Z up, Year down (newest
   first), Score down (best first)**, Season/Episode up. The order is filter first, then sort. The sort is
   stable; ties fall back to season, episode, then title; an item with no year or no score is **always last**,
@@ -608,8 +610,8 @@ returns 206, `/.DS_Store`, `/media/.DS_Store` and `/data/cache.json` return 404.
 ## Top bar, playback positions, the long-press menu and the big PLAY (v4.0)
 
 - **Top bar.** The sort control and the search button are 80 px tall (`--sb`, was 72 to 88), 4 px from the viewport edges (v4.2; was 8) plus the
-  notch (`--edgeL`, `--edgeR`: `env(safe-area-inset-left/right) + 8px`) and 10 px under the safe area (`--ctop`; 12 px looked far).
-  The sort label is 30 px bold, its caret 32 px, the menu rows 72 px with a 30 px label; the Back button on the detail pages uses the
+  notch (`--edgeL`, `--edgeR`: `env(safe-area-inset-left/right) + 4px`) and 10 px under the safe area (`--ctop`; 12 px looked far).
+  The sort label is 30 px bold with a 32 px mode symbol, the menu rows 72 px with a 32 px symbol and a 30 px label; the Back button on the detail pages uses the
   same size and edges. The grid keeps its own margins (`--padx`: 24 px on a phone, 40 px on iPad).
 - **Recents strip.** Tiles are 80 px tall (movie 53 x 80, TV 142 x 80). Placement is unchanged (`stripPlacement`): in the corner gap
   when 2 or more tiles fit there, otherwise its own row under the controls with the controls' 4 px side margins (the strip's
