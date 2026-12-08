@@ -730,3 +730,20 @@ orientation; the movie head (`.moviehead`) and the movie player (`.pinfo`) use t
   iPad landscape 340 to 255, iPhone landscape 187 to 140. The chips share the facts line on all four sizes (both titles). The big PLAY
   moved up on every size (iPhone portrait: bottom edge 763 to 692 px for Up, 931 to 860 for Star Wars Episode V, which is still just
   below an 852 px screen). Above the poster the portrait captures differ by at most 3 levels of brightness (the poster's glow).
+
+## Detail titles use the width they have (v4.5, #27)
+
+A title breaks only where it runs out of width. Removed: `text-wrap: balance` on the movie page and the movie player title (it leaves
+line width unused); the 780 px cap on the movie page in portrait (iPad portrait: 700 to 754 px of title width); the compact 44 to 60 px
+show title on tall landscape screens (now the full `--h1-2c`, 76 px on an iPad, the compact size stays on a phone on its side); the
+episode player's shared row (the title sat beside the close button, 259 px wide on an iPhone, cut at 2 lines; in portrait it now has
+its own full-width row, 345 px, and the line clamp is 3 where it remains). Measured (container width / widest line / lines), before to
+after, iPhone 393x852 | iPad 834x1194 | iPad 1180x820 | iPhone 844x390:
+- Movie page, Star Wars Episode V: 345/353/5 to 345/353/5 | 700/602/4 to 754/709/4 | 715/652/4 same | 541/495/3 to 541/493/3.
+  The last line, "(Despecialized)" plus the heart, is 353 px in a 345 px line on the iPhone: the heart wraps with its word, so that line overflows
+  by 8 px; I left it (the alternative is a heart alone on a line).
+- Show page, Star Trek: The Animated Series: 199/157/4 same | 454/393/3 same | 857/516/2 to 857/832/2 (59 to 76 px) | 597/398/2 to 597/491/2 (same size).
+  The narrow portrait column is the poster beside the title (the layout the owner asked for), not a cap.
+- Movie player, Star Wars Episode V: no width change (642 to 754 px, the poster column); balance removed: iPad portrait widest line 600 to 749 px.
+- Episode player, the longest episode title: 259/241/6 lines cut to 2 to 345/343/4 whole | 668/605/3 cut to 754/712/3 whole | 1014/937/2 same | 678/612/3 cut to 3 whole.
+Short titles (Up, Bluey, Hospital) are one line at every size.

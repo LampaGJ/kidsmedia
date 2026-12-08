@@ -1023,3 +1023,11 @@ test('movie page (#26): the poster size comes from the shared tokens, and the sc
   const src = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
   assert.ok(/movieFacts\(\[rec\.year, runtime\(f0\.durationMin\), rec\.rating\], chips\(rec\)\)/.test(src) && !/chips center/.test(src));
 });
+
+test('detail titles (#27): no text-wrap balance, no page width cap on the movie page, full-size show title on tall landscape, episode player title on its own row', () => {
+  assert.ok(!/text-wrap:\s*balance/.test(CSS));
+  assert.ok(!/#movie\.page\s*\{[^}]*max-width/.test(CSS));
+  assert.ok(/\.showinfo h1 \{ order: 1; flex: 1 1 100%; margin: 0; \}/.test(CSS));                  // no font-size: the token decides
+  assert.ok(/max-height: 500px\) \{[^}]*\.moviehead h1, \.showinfo h1 \{ font-size: clamp\(44px, 5vw, 60px\)/s.test(CSS));
+  assert.ok(/@media \(orientation: portrait\) \{\s*\.player \{ grid-template-rows: auto auto minmax\(0, 1fr\); \}\s*\.ptitle \{ grid-column: 1 \/ -1; grid-row: 2;/.test(CSS));
+});
