@@ -1,0 +1,12 @@
+{
+ "stage": "extraction-complete; model stage blocked (Gate 5: heavy-preflight rc=3 after 3 waits)",
+ "round": 1,
+ "baseSha": "f3f7c834c468b21be42f06612e7c7785ae013f70",
+ "codeCommit": "6704746acc1b5d79e9d8ab4d2b53d8f1bf7475ac",
+ "doneGroups": [],
+ "extractedEpisodes": 1262,
+ "listJobsQueued": 1262,
+ "unitsTotal": 59,
+ "nextStep": "start model_server.py when heavy-preflight 36 exits 0, then drive.py (see README.md)",
+ "complete": false
+}
