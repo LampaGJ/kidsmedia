@@ -909,3 +909,47 @@ test('strip placement with the 80 px tiles: movie 53 x 80, TV 142 x 80', () => {
   assert.deepEqual(stripPlacement(['show', 'show', 'show', 'movie'], 80, 450, 800), { mode: 'gap', n: 3 });             // 142 * 3 + 16 = 442 fits, a movie would make 503
   assert.deepEqual(stripPlacement(['movie', 'movie'], 80, 120, 374), { mode: 'gap', n: 2 });
 });
+
+// ------------------------------------------------------------------------ css stacking rules --
+import { readFileSync as readCss } from 'node:fs';
+const CSS = readCss(new URL('../web/app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const rulesOf = (css) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1].trim(), body: m[2] }));
+
+test('css: every z-index is a token from :root (no literal numbers in the rules)', () => {
+  const lits = rulesOf(CSS).filter((r) => r.sel !== ':root').flatMap((r) => [...r.body.matchAll(/z-index:\s*([^;]+);/g)].map((m) => [r.sel, m[1].trim()]))
+    .filter(([, v]) => !/^var\(--z-[a-z-]+\)$/.test(v) && v !== 'auto');
+  assert.deepEqual(lits, []);
+  const root = CSS.slice(CSS.indexOf(':root'), CSS.indexOf('}', CSS.indexOf(':root')));
+  for (const t of ['--z-grid', '--z-strip', '--z-controls', '--z-menu', '--z-search', '--z-player']) assert.ok(root.includes(t + ':'), t);
+});
+
+test('css: a ring on a row is painted inside it (inset), never as an outer spread that a scroller would clip', () => {
+  for (const sel of ['.hit', '.snone']) {
+    const r = rulesOf(CSS).find((x) => x.sel === sel);
+    assert.ok(r, sel);
+    const sh = (/box-shadow:\s*([^;]+);/.exec(r.body) || [])[1] || '';
+    assert.ok(/inset 0 0 0 2px/.test(sh), sel + ' ring is inset');
+    assert.ok(!/(^|,)\s*0 0 0 \d/.test(sh), sel + ' has no outer ring');
+  }
+});
+
+test('css: the results scroller is padded for the shadow, pulled back by the same amount, and ends in a mask fade with the -webkit- prefix', () => {
+  const r = rulesOf(CSS).find((x) => x.sel === '.sresults');
+  assert.ok(/--sh-x:\s*18px/.test(r.body) && /--sh-t:\s*12px/.test(r.body) && /--sh-b:\s*24px/.test(r.body));
+  assert.ok(/padding:\s*var\(--sh-t\) var\(--sh-x\) var\(--sh-b\)/.test(r.body));
+  assert.ok(/left:\s*calc\(var\(--edgeL\) - var\(--sh-x\)\)/.test(r.body) && /right:\s*calc\(var\(--edgeR\) - var\(--sh-x\)\)/.test(r.body));
+  assert.ok(/-webkit-mask-image:\s*linear-gradient/.test(r.body) && /(^|[^-])mask-image:\s*linear-gradient/.test(r.body));
+});
+
+test('css: backdrop-filter and mask always come with the -webkit- spelling', () => {
+  for (const r of rulesOf(CSS)) {
+    if (/(^|[;\s])backdrop-filter:/.test(r.body)) assert.ok(/-webkit-backdrop-filter:/.test(r.body), r.sel);
+    if (/(^|[;\s])mask-image:/.test(r.body)) assert.ok(/-webkit-mask-image:/.test(r.body), r.sel);
+  }
+});
+
+test('css: horizontal scrollers hold padding for what their children paint outside themselves', () => {
+  const row = rulesOf(CSS).find((x) => x.sel === '.row');
+  assert.ok(/padding:\s*14px var\(--rx\) 34px/.test(row.body) && /margin:\s*-10px calc\(var\(--rx\) \* -1\) -24px/.test(row.body));
+  assert.ok(/scroll-padding-inline:\s*var\(--rx\)/.test(row.body));
+});

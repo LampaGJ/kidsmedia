@@ -535,7 +535,9 @@ function openTileMenu(tile, row, rec) {
       onclick: () => { closeTileMenu(false); menuAction(opt, row, rec); } }, icon(MENU_ICON[opt]), h('span', {}, MENU_LABEL[opt]))));
   document.body.append(scrim, el); document.body.classList.add('menu-open');
   const r = tile.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = innerHeight;
-  const pos = menuPosition(r, el.offsetWidth, el.offsetHeight, vw, vh);
+  const sortR = document.querySelector('#sortHost .sortseg'), findR = $('#finder');
+  const edge = Math.max(8, sortR ? sortR.getBoundingClientRect().left : 8, findR ? vw - findR.getBoundingClientRect().right : 8);   // 8 px plus the notch, as the controls
+  const pos = menuPosition(r, el.offsetWidth, el.offsetHeight, vw, vh, edge);
   el.style.cssText = `top:${pos.top}px;left:${pos.left}px;transform-origin:${Math.round(r.left + r.width / 2 - pos.left)}px ${pos.flipped ? '100%' : '0'}`;
   menu = { el, scrim, tile, at: performance.now() };
   const stop = (e) => { e.preventDefault(); closeTileMenu(); };
