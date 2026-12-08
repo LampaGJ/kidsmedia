@@ -373,7 +373,29 @@ def scan(roots):
 
 
 # -------------------------------------------------------------------- build
-def episode_record(it, season_hint, show_year=None):
+YEAR_TAG_MAX_GAP = 5      # a file date tag more than this far from the show's reference year is not trusted
+
+
+def resolve_year(tag, show_year, air, ref_year):
+    """Episode year -> (year or None, source). Order: the episode's TVmaze air year; the show's first-air year (when
+    TVmaze has no match for the episode); the file's date tag last, never when it is more than YEAR_TAG_MAX_GAP years
+    from the reference year (the show's first-air year, else the earliest air year TVmaze gave for the show), because
+    a tag often holds a DVD release year. No reference at all: the tag is accepted."""
+    if air:
+        return air, "tvmaze"
+    if show_year:
+        return show_year, "show"
+    if tag:
+        if ref_year and abs(tag - ref_year) > YEAR_TAG_MAX_GAP:
+            return None, "omitted"
+        return tag, "tag"
+    return None, "none"
+
+
+YEAR_LOG = []              # (path, year, source, old_year, tag, air) per TV episode, for --years-manifest
+
+
+def episode_record(it, season_hint, show_year=None, air=None, ref_year=None):
     """Compute (season_number, episode dict) for one probed item."""
     stem = os.path.splitext(os.path.basename(it.rel))[0]
     fs, fe, fe_end, ftitle = parse_filename(stem)
@@ -390,7 +412,8 @@ def episode_record(it, season_hint, show_year=None):
     ep = {"path": it.rel, "title": title, "episode": number,
           "durationMin": max(1, round(info["duration"] / 60)),
           "bitrateMbps": round(info["bitrate"] / 1e6, 1)}
-    year = info.get("year") or show_year       # file date tag, else the show's first-air year
+    year, ysrc = resolve_year(info.get("year"), show_year, air, ref_year)
+    YEAR_LOG.append((it.rel, year, ysrc, info.get("year") or show_year, info.get("year"), air))
     if year:
         ep["year"] = year
     if fe_end and number is not None and fe_end != number:
@@ -521,8 +544,10 @@ def build_library(roots, artwork, hires, ratings, scores, stills, out, workers, 
             for it in files:
                 if not it.info:
                     continue
-                season, ep = episode_record(it, num, srec.get("year"))
-                put_score(ep, sc["shows"].get("TV Shows/" + name, {}).get("episodes", {}).get(it.rel, {}))
+                srow = sc["shows"].get("TV Shows/" + name, {}).get("episodes", {})
+                airs = [r["airYear"] for r in srow.values() if r.get("airYear")]
+                season, ep = episode_record(it, num, srec.get("year"), srow.get(it.rel, {}).get("airYear"), min(airs) if airs else None)
+                put_score(ep, srow.get(it.rel, {}))
                 key = (season, sname) if (season is not None or sname) else (None, "Episodes")
                 by_season.setdefault(key, []).append(ep)
                 pic_items.append(it)
@@ -780,6 +805,21 @@ def file_sha8(path):
     return h.hexdigest()[:8]
 
 
+def write_years_manifest(path):
+    rows = sorted(YEAR_LOG, key=lambda r: r[0])
+    counts, changed, examples = {}, 0, []
+    for rel, year, src, old, tag, air in rows:
+        counts[src] = counts.get(src, 0) + 1
+        if year != old:
+            changed += 1
+    doc = {"rule": "air year (TVmaze) > show first-air year (no TVmaze match) > file tag (never > %d years from the show's reference year)" % YEAR_TAG_MAX_GAP,
+           "counts": counts, "changed": changed, "episodes": len(rows),
+           "items": {rel: {"year": year, "source": src, "before": old, "tag": tag, "air": air} for rel, year, src, old, tag, air in rows}}
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(doc, f, ensure_ascii=False, indent=1, sort_keys=True)
+        f.write("\n")
+
+
 def write_json(path, obj):
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
@@ -797,6 +837,7 @@ def main():
     ap.add_argument("--ratings", default=None, help="ratings.json from capture-ratings.py (optional)")
     ap.add_argument("--scores", default=None, help="scores.json from capture-scores.py (optional)")
     ap.add_argument("--stills", default=None, help="dir holding stills.json and the episode still jpgs (capture-stills.py; optional)")
+    ap.add_argument("--years-manifest", default=None, help="write the source of every episode year here (json, optional)")
     ap.add_argument("--out", default=DEFAULT_OUT)
     ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
@@ -812,6 +853,8 @@ def main():
     lib, cache, skipped = build_library(roots, a.artwork, a.hires, a.ratings, a.scores, a.stills, out, max(1, a.workers), prog)
     validate(lib, roots, out)
     write_json(os.path.join(out, "library.json"), lib)
+    if a.years_manifest:
+        write_years_manifest(a.years_manifest)
     write_json(os.path.join(out, "cache.json"), cache)
     n_ep = sum(len(se["episodes"]) for s in lib["shows"] for se in s["seasons"])
     n_art = len([f for f in os.listdir(os.path.join(out, "art")) if f.endswith(".jpg")])

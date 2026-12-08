@@ -24,6 +24,8 @@ production and air order):
   3. When IMDb has no row, or fewer than MIN_VOTES votes, the TVmaze rating.average of the corroborated episode is used.
      method "tvmaze".
   4. Neither number nor title agrees, or there is no TVmaze data to corroborate: no score. method "none".
+Air year: when steps 1 or 2 corroborate an episode, TVmaze's `airdate` year of that episode is recorded as `airYear`
+(`airMethod` number or title), whether or not a score was found. IMDb's datasets carry no per-episode air date.
 IMDb's title.episode has no titles, so TVmaze is the title oracle; a show with no TVmaze record gets no episode scores.
 """
 import argparse, concurrent.futures as cf, difflib, gzip, hashlib, json, os, re, time, unicodedata
@@ -165,6 +167,7 @@ def main():
         c = counts[key] = {"total": len(v["eps"]), "number": 0, "title": 0, "tvmaze": 0, "none": 0, "withScore": 0}
         for path, sn, en, title in v["eps"]:
             res = None
+            air = None
             if tvl and sn is not None and en is not None:
                 t = by_num.get((sn, en))
                 target = (sn, en) if t and sim(title, t["name"]) >= SIM else None
@@ -174,6 +177,9 @@ def main():
                     if best[0] >= SIM:
                         target, method = (best[1]["season"], best[1]["number"]), "title"
                 if target is not None:
+                    ad = by_num[target].get("airdate") or ""
+                    if re.match(r"\d{4}-", ad):
+                        air = (int(ad[:4]), method)
                     r = imdb_score(imdb_eps.get(v["imdb"], {}).get(target))
                     avg = (by_num[target].get("rating") or {}).get("average")
                     if r:
@@ -182,6 +188,8 @@ def main():
                         res = {"score": round(float(avg), 1), "scoreSource": "tvmaze", "method": "tvmaze"}
             if res is None:
                 res = {"method": "none"}
+            if air:
+                res["airYear"], res["airMethod"] = air
             c[res["method"]] += 1
             if "score" in res:
                 c["withScore"] += 1
