@@ -315,3 +315,69 @@ test('media index: every movie file and every episode is playable by path', () =
   const e = eps[0], got = idx.get(e.path);
   assert.equal(got.kind, 'show'); assert.equal(got.title, e.title); assert.match(got.code, /^S\d\dE\d\d/);
 });
+
+// ------------------------------------------------------------ deep links and callbacks --
+import { splitPlayHash, safeCallback, parseOffset, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry } from '../web/lib.js';
+
+const O = 'http://192.168.68.54';
+const enc = encodeURIComponent;
+
+test('deep link: path with slashes kept or fully encoded decodes the same; ? must be %3F', () => {
+  const want = 'Movies/Up/Up (1080p HD).mp4';
+  assert.equal(splitPlayHash('#/play/Movies/Up/Up%20(1080p%20HD).mp4').path, want);
+  assert.equal(splitPlayHash('#/play/Movies%2FUp%2FUp%20(1080p%20HD).mp4').path, want);
+  const q = splitPlayHash('#/play/TV%20Shows/Odd/What%3F.mp4?t=5');
+  assert.equal(q.path, 'TV Shows/Odd/What?.mp4'); assert.equal(q.query, 't=5');
+  assert.equal(parsePlayHash('#/play/a/b.mp4?x-success=z'), 'a/b.mp4');
+  for (const bad of ['#/play/', '#/play/?t=1', '#/movie/x', '', undefined, '#/play/%E0%A4%A', '#/play/a/../../etc/passwd'])
+    assert.equal(splitPlayHash(bad), null, String(bad));
+});
+
+test('deep link: all parameters, valid', () => {
+  const ok = 'shortcuts://x-callback-url/run-shortcut?name=Done';
+  const l = parsePlayLink(`#/play/Movies/Up/Up.mp4?x-success=${enc(ok)}&x-cancel=${enc(O + '/#/')}&x-error=${enc('shortcuts://run-shortcut?name=Oops')}&t=90.5&autoplay=0&title=${enc('My clip')}`, O);
+  assert.deepEqual(l, { path: 'Movies/Up/Up.mp4', xSuccess: ok, xCancel: O + '/#/', xError: 'shortcuts://run-shortcut?name=Oops', t: 90.5, autoplay: false, title: 'My clip' });
+});
+
+test('deep link: missing parameters give the defaults', () => {
+  assert.deepEqual(parsePlayLink('#/play/a/b.mp4', O), { path: 'a/b.mp4', xSuccess: null, xCancel: null, xError: null, t: null, autoplay: true, title: null });
+  assert.equal(parsePlayLink('#/play/a/b.mp4?autoplay=1', O).autoplay, true);
+  assert.equal(parsePlayLink('#/play/a/b.mp4?autoplay=yes', O).autoplay, true);
+  assert.equal(parsePlayLink('#/show/s-x', O), null);
+});
+
+test('callback safety: only shortcuts: and same origin; everything else is ignored', () => {
+  assert.equal(safeCallback('shortcuts://x-callback-url/run-shortcut?name=A%20B', O), 'shortcuts://x-callback-url/run-shortcut?name=A%20B');
+  assert.equal(safeCallback(O + '/#/show/s-bluey', O), O + '/#/show/s-bluey');
+  assert.equal(safeCallback(O + '/done?x=1', O), O + '/done?x=1');
+  for (const hostile of ['javascript:alert(1)', 'JaVaScRiPt:alert(1)', ' javascript:alert(1)', 'java\nscript:alert(1)', 'data:text/html,<script>1</script>',
+    'https://evil.example/', 'http://evil.example/', O.replace('http', 'https') + '/', 'http://192.168.68.54.evil.example/', 'http://192.168.68.54:8080/',
+    '//evil.example/', '/relative/path', 'relative', '#/play/x', 'file:///etc/passwd', 'infuse://x', 'vbscript:x', '', '   ', null, undefined, 42, {}])
+    assert.equal(safeCallback(hostile, O), null, String(hostile));
+});
+
+test('deep link: hostile callbacks inside a link are dropped, the rest survives', () => {
+  const l = parsePlayLink(`#/play/a.mp4?x-success=${enc('javascript:alert(1)')}&x-cancel=${enc('https://evil.example/')}&x-error=${enc('data:text/html,x')}&t=3`, O);
+  assert.equal(l.xSuccess, null); assert.equal(l.xCancel, null); assert.equal(l.xError, null); assert.equal(l.t, 3);
+});
+
+test('deep link: t as text or junk is ignored; malformed encoding does not throw', () => {
+  for (const t of ['abc', '', '-5', 'NaN', 'Infinity', '1e9', '12abc', ' '])
+    assert.equal(parseOffset(t), null, t);
+  assert.equal(parseOffset('0'), 0); assert.equal(parseOffset('7'), 7); assert.equal(parseOffset('1.25'), 1.25); assert.equal(parseOffset(null), null);
+  assert.equal(parsePlayLink('#/play/a.mp4?t=abc&x-success=%E0%A4%A&title=%', O).t, null);
+  assert.equal(parsePlayLink('#/play/a.mp4?x-success=%E0%A4%A', O).xSuccess, null);
+  assert.equal(parsePlayLink('#/play/a.mp4?title=' + 'x'.repeat(500), O).title.length, 120);
+});
+
+test('error callback text: errorMessage is appended before any fragment', () => {
+  assert.equal(withErrorMessage('shortcuts://x-callback-url/run-shortcut?name=Oops', 'Network error'), 'shortcuts://x-callback-url/run-shortcut?name=Oops&errorMessage=Network%20error');
+  assert.equal(withErrorMessage('shortcuts://run', 'a&b'), 'shortcuts://run?errorMessage=a%26b');
+  assert.equal(withErrorMessage(O + '/p?x=1#frag', 'm'), O + '/p?x=1&errorMessage=m#frag');
+  assert.equal(mediaErrorText(4), 'This video format is not supported'); assert.equal(mediaErrorText(99), "This video won't play");
+});
+
+test('uncatalogued file: the title from the link, else the file name', () => {
+  assert.deepEqual(fileEntry('Movies/X/Some Clip.mp4', null), { kind: 'file', rec: null, title: 'Some Clip', code: '', poster: null });
+  assert.equal(fileEntry('a/b.mp4', 'Named').title, 'Named');
+});

@@ -207,7 +207,7 @@ Options:
   `claudedocs/research/2026-12-08-web-ui-coverflow/capture-hires.py`. Preferred over `--artwork`
   for both tiers, so the card and the big poster always show the same art.
 - `--ratings FILE`: `ratings.json` from `capture-ratings.py`. Adds `rating` (movies and shows) and `year`
-  (shows; episodes use the file's `date` tag, else the show's first-air year). A value that is unknown is
+  (shows; episodes use the air year, see "Episode year" below). A value that is unknown is
   left out, never guessed.
 - `--workers N`: parallel ffprobe/ffmpeg jobs, default 4.
 
@@ -291,6 +291,16 @@ TVDB first-air year (shows) or the folder-name / OMDb year (movies). One excepti
 the Road Runner show is pinned to the umbrella "Looney Tunes" series (1929), so its year is omitted. Result:
 128 of 129 titles have a rating, 128 a year; 1223 of 1273 episodes carry a year.
 
+### Episode year
+
+The file `date` tag often holds a DVD release year (Batman: The Animated Series read 2003 for 1992 episodes), so
+`build-site.py` picks the episode year in this order (`resolve_year`): (1) the TVmaze `airdate` year of the episode,
+matched like the scores (number, then title corroboration; `capture-scores.py` stores it as `airYear`); (2) the show's
+first-air year when TVmaze has no match for that episode; (3) the file tag, never when it is more than 5 years from the
+show's reference year (then the year is omitted). `--years-manifest FILE` writes the source of every episode's year
+(`episode-years.json`). Result: tvmaze 1188, show 35, none 50 (Wile E. Coyote: no tag, no show year); 1065 of 1273
+years changed.
+
 ### Where the big posters come from
 
 `capture-hires.py` keeps each title's identity from the artwork store (the pinned TVDB id, or the
@@ -345,7 +355,7 @@ library with the new fields added, 247 on a library built by this script).
         "path": "TV Shows/Bluey/Season 1/Bluey - S01E02 - Hospital.mp4",
         "title": "Hospital",
         "episode": 2,                 // integer or null
-        "year": 2018,                 // optional: the file's date tag, else the show's first-air year
+        "year": 2018,                 // optional: the AIR year (see "Episode year")
         "episodeEnd": 3,              // optional: set on combined files such as "S02 E05-E06"
         "durationMin": 7,
         "still": "art/ep/s-bluey-s01e02.jpg?v=89abcdef", // optional: the episode's own picture, 640 px wide, <= 40 KB
@@ -398,6 +408,46 @@ The link is handled inside the tap, which is what lets iOS start the video with 
   Wi-Fi (about 29 Mbps in all, shared) is the bandwidth limit. No file in the catalog is above 12 Mbps (the
   highest is 11.1), so there is no "extra big" warning any more.
 - **The Shortcut keeps its Infuse links.** It is a separate feature (`shortcuts/`), unchanged.
+
+## Deep links and callbacks
+
+A web app cannot register a URL scheme, and iOS opens an http link in Safari, not in the installed home-screen app. So
+the contract is an http deep link into the player route, with x-callback-url style parameters that the page honours:
+
+    http://<host>/#/play/<media-path>?<params>
+
+- `<media-path>`: the path under the T7 root, percent-encoded as in `/media/<path>`: each segment encoded, slashes
+  kept (a fully encoded path with `%2F` also works). **A `?` inside a path must be written `%3F`**, so the first `?`
+  is always the start of the parameters. A path with `..` is refused.
+- Parameters (parsed with `URLSearchParams` from the part after `?`):
+
+  | name | meaning |
+  |---|---|
+  | `x-success` | URL-encoded URL; the page navigates to it when playback reaches `ended` |
+  | `x-cancel` | URL-encoded URL; the page navigates to it when the player is closed with the close button or Back |
+  | `x-error` | URL-encoded URL; on a media error the page navigates to it with `errorMessage=<text>` appended |
+  | `t` | start offset in seconds (a non-negative number; text or junk is ignored) |
+  | `autoplay` | `0` waits for the big Play button; anything else, or absent, tries to autoplay (default 1) |
+  | `title` | display title (up to 120 characters) for a file that is not in the catalogue |
+
+- **Safety:** a callback is followed only when its scheme is `shortcuts:` or its origin equals the page's origin. Any
+  other target (`javascript:`, `data:`, another site, a relative URL, junk) is ignored silently: the player then
+  behaves as if the parameter was absent (a media error shows the friendly message).
+- A link opened in a fresh Safari tab starts the player directly. If autoplay is refused, the big Play button shows.
+  With no callback, closing the player returns to the title's page (a file outside the catalogue returns to Home).
+- Each callback fires once. `errorMessage` is one of: "Playback was stopped", "Network error", "The video could not
+  be decoded", "This video format is not supported", "This video won't play".
+
+Example 1, a movie, back to the Shortcut when it finishes or is closed (`name=Done` and `name=Closed` are shortcuts):
+
+    http://192.168.68.54/#/play/Movies/Up/Up%20(1080p%20HD).mp4?x-success=shortcuts%3A%2F%2Fx-callback-url%2Frun-shortcut%3Fname%3DDone&x-cancel=shortcuts%3A%2F%2Fx-callback-url%2Frun-shortcut%3Fname%3DClosed
+
+Example 2, resume an episode at 12 minutes, wait for the Play button, report errors to the Shortcut:
+
+    http://192.168.68.54/#/play/TV%20Shows/Bluey/Season%201/Bluey%20-%20S01E04%20-%20Daddy%20Robot.mp4?t=720&autoplay=0&x-error=shortcuts%3A%2F%2Fx-callback-url%2Frun-shortcut%3Fname%3DOops
+
+The parsing and the safety check are pure functions in `web/lib.js` (`parsePlayLink`, `safeCallback`, `withErrorMessage`)
+with node tests.
 
 ## Deploy
 

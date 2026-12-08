@@ -275,12 +275,76 @@ export const artUrl = (p, fallbackV) => '/data/' + (p.includes('?') ? p : p + '?
 // ------------------------------------------------------------ in-browser player --
 /** The play route for a media file: '#/play/<encoded path>' (the whole path is one encoded segment). */
 export const playHash = (path) => '#/play/' + encodeURIComponent(path);
-/** '#/play/<encoded path>' -> the path, or null when the hash is not a play route. */
-export function parsePlayHash(hash) {
-  const m = /^#\/play\/(.+)$/.exec(hash || '');
+/**
+ * Split a play hash: '#/play/<path>[?<query>]'. The path is percent-encoded with its slashes kept ('Movies/Up/Up%20x.mp4')
+ * or entirely encoded ('Movies%2FUp%2F...'); both decode to the same file path. A '?' inside a path MUST be written %3F,
+ * so the first '?' is always the start of the query. Returns { path, query } or null.
+ */
+export function splitPlayHash(hash) {
+  const m = /^#\/play\/([^?]+)(?:\?(.*))?$/.exec(hash || '');
   if (!m) return null;
-  try { return decodeURIComponent(m[1]); } catch { return null; }
+  let path;
+  try { path = decodeURIComponent(m[1]); } catch { return null; }
+  if (!path || path.split('/').some((seg) => seg === '..')) return null;
+  return { path, query: m[2] || '' };
 }
+/** '#/play/<path>[?...]' -> the path, or null when the hash is not a play route. */
+export const parsePlayHash = (hash) => (splitPlayHash(hash) || {}).path ?? null;
+
+/**
+ * A callback target the page may follow: an absolute URL whose scheme is shortcuts: or whose origin is this page's
+ * origin. Everything else (javascript:, data:, other sites, relative urls, junk) is ignored. Returns the target as
+ * given (trimmed) or null.
+ */
+export function safeCallback(target, origin) {
+  if (typeof target !== 'string') return null;
+  const t = target.trim();
+  if (!t || t.length > 4000) return null;
+  let u;
+  try { u = new URL(t); } catch { return null; }
+  if (u.protocol === 'shortcuts:') return t;
+  if ((u.protocol === 'http:' || u.protocol === 'https:') && origin && u.origin === origin) return t;
+  return null;
+}
+/** t: a non-negative finite number of seconds from text, else null. */
+export function parseOffset(text) {
+  if (text === null || text === undefined || String(text).trim() === '') return null;
+  const n = Number(text);
+  return Number.isFinite(n) && n >= 0 && n < 1e6 ? n : null;
+}
+/**
+ * Everything a play link can carry (the x-callback-url style contract used by the Shortcut):
+ *   x-success, x-cancel, x-error  URL-encoded urls (only shortcuts: or same-origin are kept)
+ *   t                             start offset in seconds
+ *   autoplay                      '0' turns autoplay off (default on)
+ *   title                         display title for a file that is not in the catalogue
+ * Returns { path, xSuccess, xCancel, xError, t, autoplay, title } or null when the hash is not a play link.
+ */
+export function parsePlayLink(hash, origin) {
+  const sp = splitPlayHash(hash);
+  if (!sp) return null;
+  const q = new URLSearchParams(sp.query);
+  const title = (q.get('title') || '').trim().slice(0, 120);
+  return {
+    path: sp.path,
+    xSuccess: safeCallback(q.get('x-success'), origin),
+    xCancel: safeCallback(q.get('x-cancel'), origin),
+    xError: safeCallback(q.get('x-error'), origin),
+    t: parseOffset(q.get('t')),
+    autoplay: q.get('autoplay') !== '0',
+    title: title || null,
+  };
+}
+/** target + errorMessage=<text> (before any #fragment). */
+export function withErrorMessage(target, message) {
+  const [base, ...frag] = target.split('#');
+  return base + (base.includes('?') ? '&' : '?') + 'errorMessage=' + encodeURIComponent(message) + (frag.length ? '#' + frag.join('#') : '');
+}
+/** Short text for a MediaError code. */
+export const mediaErrorText = (code) => ({ 1: 'Playback was stopped', 2: 'Network error', 3: 'The video could not be decoded', 4: 'This video format is not supported' }[code] || "This video won't play");
+/** A file that is not in the catalogue: title from the link, else the file name without its extension. */
+export const fileEntry = (path, title) => ({ kind: 'file', rec: null, title: title || path.split('/').pop().replace(/\.[^.]+$/, ''), code: '', poster: null });
+
 /** The picture for an episode: its own still when it has one, else the show's poster. */
 export const stillOf = (show, ep) => ep.still || show.posterHi || show.poster || null;
 
