@@ -160,6 +160,10 @@ printable ASCII characters. Examples:
 - `fav:Movies/Up`
 - `played:TV Shows/Bluey/Season 1/Bluey - S01E04 - Daddy Robot.mp4`
 - `recent:TV Shows/Bluey/Season 1/Bluey - S01E04 - Daddy Robot.mp4`, value `{"t":<unix seconds>}`
+- `pos:TV Shows/Bluey/Season 1/Bluey - S01E04 - Daddy Robot.mp4`, value `{"t":<seconds in>,"d":<duration seconds>}`: where the
+  player stopped, in whole seconds. The web app writes it every 10 s of playing time and on pause, close, end and page hide. A file
+  counts as finished when `t >= 0.95 * d` or `d - t <= 60`; the app then writes `played:<path>` and resets `pos` to `{"t":0,"d":d}`
+  (not a tombstone, so the duration stays known). Started means `t >= 10`. It uses the same path encoding as `played:`.
 - `pref:sort:tv`, `pref:ui`
 
 A path with a character outside printable ASCII (an accent, say) needs the

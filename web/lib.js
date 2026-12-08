@@ -316,6 +316,7 @@ export function parsePlayLink(hash, origin) {
     t: parseOffset(q.get('t')),
     autoplay: q.get('autoplay') !== '0',
     title: title || null,
+    resume: q.get('resume') === '1',                         // in-app only: pick up at the saved position when there is an unfinished one
   };
 }
 /** target + errorMessage=<text> (before any #fragment). */
@@ -403,10 +404,13 @@ const hash16 = (s) => {                                // two FNV-1a passes: a s
   return a.toString(16).padStart(8, '0') + b.toString(16).padStart(8, '0');
 };
 /** played:<file path>. A path with characters outside printable ASCII is percent-encoded; a path too long for a key is shortened with a hash. */
-export function playedEntryKey(path) {
+function pathKey(prefix, path) {
   const enc = Array.from(path).map((c) => (c >= ' ' && c <= '~' ? c : encodeURIComponent(c))).join('');
-  return 'played:' + (enc.length <= 200 ? enc : enc.slice(0, 180) + '~' + hash16(path));
+  return prefix + (enc.length <= 200 - prefix.length ? enc : enc.slice(0, 180 - prefix.length) + '~' + hash16(path));
 }
+export const playedEntryKey = (path) => pathKey('played:', path);
+/** pos:<file path>, the playback position of a file: { t: seconds in, d: duration seconds }. Same path encoding as played:. */
+export const posEntryKey = (path) => pathKey('pos:', path);
 
 // ---- reading a state map: { "<key>": { v, at } }
 export const liveValue = (state, key) => { const e = state[key]; return e && e.v !== null && e.v !== undefined ? e.v : undefined; };
@@ -692,7 +696,7 @@ export function onePerTitle(rows) {
 export function stripRows(state, hasTitle, max = CONTINUE_MAX) {
   return onePerTitle(recentOf(state, Infinity).filter((r) => hasTitle(r.kind + ':' + r.id))).slice(0, max);
 }
-export const tileLabel = (kind, title) => `${title}, tap to open, hold to play ${kind === 'movie' ? 'from the start' : 'a random episode'}`;
+export const tileLabel = (kind, title) => `${title}, tap to open, hold for ${kind === 'movie' ? 'play and restart' : 'play, restart and random'}`;
 /**
  * The long-press as a pure reducer. state: { phase: 'idle'|'down'|'fired'|'moved', x, y, t }.
  * events: down{x,y,t}, move{x,y}, timer{t} (the 450 ms timeout fired), up{t}, cancel{}.
@@ -768,4 +772,102 @@ export function fitCaption({ widths, spaceW, ellW, base, boxW, floor = CAP_FLOOR
   const kept = widths.slice(0, keep); kept[keep - 1] += ellW;
   size = Math.min(size, sizeFor(Math.max(...kept)));
   return { size, shown: keep, truncated: true, fits: (Math.max(...kept) * size) / base <= boxW + 1e-6 };
+}
+
+// ====================================================================== playback positions (v4.0) --
+// The player records where each file stopped as the state entry pos:<file path> = { t, d } (whole seconds in, whole seconds long).
+export const POS_STARTED_S = 10;      // started: at least this many seconds in
+export const POS_FINISH_RATIO = 0.95; // finished: this far through ...
+export const POS_FINISH_TAIL_S = 60;  // ... or this close to the end
+export const POS_EVERY_S = 10;        // written every this many seconds of playing time
+export const RESUME_BACK_S = 3;       // a resume starts this much before the stop point
+export const BAR_MIN = 0.06;          // a started item always shows at least this much bar
+const secs = (x) => (Number.isFinite(x) && x > 0 ? Math.floor(x) : 0);
+export const posValue = (t, d) => ({ t: secs(t), d: secs(d) });
+export const posStarted = (t) => secs(t) >= POS_STARTED_S;
+export const posFinished = (t, d) => { const T = secs(t), D = secs(d); return D > 0 && (T >= POS_FINISH_RATIO * D || D - T <= POS_FINISH_TAIL_S); };
+/** Is it time for the next periodic write? lastT is the position at the last write (null: none yet). */
+export const posDue = (lastT, t, every = POS_EVERY_S) => lastT === null || lastT === undefined || Math.abs(t - lastT) >= every;
+/**
+ * What to write for a file the player is leaving or pausing: null (nothing), or { finished, pos }.
+ * Finished: the played mark is written too and the position resets to 0 with the duration kept (so a finished file is never
+ * offered as unfinished and its duration stays known). Not started and nothing stored: nothing is written.
+ */
+export function posToWrite(t, d, hadPos = false) {
+  if (!(secs(d) > 0)) return null;
+  if (posFinished(t, d)) return { finished: true, pos: posValue(0, d) };
+  if (!posStarted(t) && !hadPos) return null;
+  return { finished: false, pos: posValue(t, d) };
+}
+const livePos = (state, path) => {
+  const e = state[posEntryKey(path)];
+  return e && e.v && typeof e.v === 'object' && Number.isFinite(e.v.t) && Number.isFinite(e.v.d) ? { t: e.v.t, d: e.v.d, at: e.at } : null;
+};
+/**
+ * The state of one file: { status: 'none'|'unfinished'|'finished', t, d, at, frac }.
+ * unfinished = started and not finished (by its position). finished = the played mark is set (or the position says so).
+ * A played mark with no position counts as finished (older history). frac is the bar fill, 0 to 1.
+ */
+export function fileProgress(state, path) {
+  const pos = livePos(state, path), pl = state[playedEntryKey(path)];
+  const played = !!pl && pl.v === true;
+  if (pos && posStarted(pos.t) && !posFinished(pos.t, pos.d)) {
+    return { status: 'unfinished', t: pos.t, d: pos.d, at: pos.at, frac: Math.min(1, Math.max(BAR_MIN, pos.d > 0 ? pos.t / pos.d : 0)) };
+  }
+  if (played || (pos && posFinished(pos.t, pos.d) && posStarted(pos.t))) return { status: 'finished', t: 0, d: pos ? pos.d : 0, at: pos ? pos.at : pl.at, frac: 1 };
+  return { status: 'none', t: pos ? pos.t : 0, d: pos ? pos.d : 0, at: pos ? pos.at : 0, frac: 0 };
+}
+/** Where the player starts: an explicit t wins; else the saved position minus RESUME_BACK_S when resuming an unfinished file. */
+export function startAt(linkT, resume, prog) {
+  if (linkT !== null && linkT !== undefined && linkT > 0) return linkT;
+  if (resume && prog && prog.status === 'unfinished') return Math.max(0, prog.t - RESUME_BACK_S);
+  return 0;
+}
+/** 750 -> '12:30', 3725 -> '1:02:05'. */
+export function clock(sec) {
+  const n = secs(sec), h = Math.floor(n / 3600), m = Math.floor((n % 3600) / 60), s = n % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : String(m)) + ':' + String(s).padStart(2, '0');
+}
+const movieFiles = (rec) => rec.files.map((f) => f.path);
+/**
+ * Resume target: { path, t, mode: 'resume'|'next'|'start', season, ep } (season and ep index a show episode).
+ *  movie: its unfinished file (the most recent when several), else its first file from 0.
+ *  show:  the unfinished episode whose position was written last, at its t; else the episode after the most recently
+ *         finished one (the first not yet played when that was the last), from 0; else episode one from 0.
+ */
+export function resumeTarget(kind, rec, state) {
+  if (kind === 'movie') {
+    let best = null;
+    for (const p of movieFiles(rec)) { const pr = fileProgress(state, p); if (pr.status === 'unfinished' && (!best || pr.at > best.at)) best = { path: p, t: pr.t, at: pr.at }; }
+    return best ? { path: best.path, t: best.t, mode: 'resume' } : { path: rec.files[0].path, t: 0, mode: 'start' };
+  }
+  let best = null, lastDone = null;
+  rec.seasons.forEach((se, si) => se.episodes.forEach((ep, ei) => {
+    const pr = fileProgress(state, ep.path);
+    if (pr.status === 'unfinished' && (!best || pr.at > best.at)) best = { path: ep.path, t: pr.t, at: pr.at, season: si, ep: ei };
+    const pl = state[playedEntryKey(ep.path)];
+    if (pr.status === 'finished' && pl && pl.v === true && (!lastDone || pl.at > lastDone.at)) lastDone = { at: pl.at, season: si, ep: ei };
+  }));
+  if (best) return { path: best.path, t: best.t, mode: 'resume', season: best.season, ep: best.ep };
+  const order = rec.seasons.flatMap((se, si) => se.episodes.map((ep, ei) => ({ path: ep.path, season: si, ep: ei })));
+  if (lastDone) {
+    const i = order.findIndex((o) => o.season === lastDone.season && o.ep === lastDone.ep);
+    const nx = order[i + 1] || order.find((o) => fileProgress(state, o.path).status !== 'finished') || order[0];
+    return { path: nx.path, t: 0, mode: 'next', season: nx.season, ep: nx.ep };
+  }
+  return { path: order[0].path, t: 0, mode: 'start', season: order[0].season, ep: order[0].ep };
+}
+/** The paths of a title with an unfinished position. */
+export const unfinishedPaths = (rec, state) =>
+  (rec.files ? movieFiles(rec) : allEpisodes(rec).map((e) => e.path)).filter((p) => fileProgress(state, p).status === 'unfinished');
+/** The rows of the long-press menu, in order: Random exists only for a TV tile. */
+export const menuOptions = (kind) => (kind === 'show' ? ['play', 'restart', 'random'] : ['play', 'restart']);
+export const MENU_LABEL = { play: 'Play', restart: 'Restart', random: 'Random' };
+/** Where a menu of height mh anchored to a tile (rect) goes: below, flipping above when it would leave the viewport; 8 px inside the edges. */
+export function menuPosition(rect, mw, mh, vw, vh, edge = 8, gap = 10) {
+  let top = rect.bottom + gap;
+  if (top + mh > vh - edge) top = rect.top - gap - mh;
+  top = Math.min(Math.max(top, edge), Math.max(edge, vh - edge - mh));
+  const left = Math.min(Math.max(rect.left + rect.width / 2 - mw / 2, edge), Math.max(edge, vw - edge - mw));
+  return { top, left, flipped: rect.bottom + gap + mh > vh - edge };
 }

@@ -312,11 +312,15 @@ test('deep link: path with slashes kept or fully encoded decodes the same; ? mus
 test('deep link: all parameters, valid', () => {
   const ok = 'shortcuts://x-callback-url/run-shortcut?name=Done';
   const l = parsePlayLink(`#/play/Movies/Up/Up.mp4?x-success=${enc(ok)}&x-cancel=${enc(O + '/#/')}&x-error=${enc('shortcuts://run-shortcut?name=Oops')}&t=90.5&autoplay=0&title=${enc('My clip')}`, O);
-  assert.deepEqual(l, { path: 'Movies/Up/Up.mp4', xSuccess: ok, xCancel: O + '/#/', xError: 'shortcuts://run-shortcut?name=Oops', t: 90.5, autoplay: false, title: 'My clip' });
+  assert.deepEqual(l, { path: 'Movies/Up/Up.mp4', xSuccess: ok, xCancel: O + '/#/', xError: 'shortcuts://run-shortcut?name=Oops', t: 90.5, autoplay: false, title: 'My clip', resume: false });
+});
+
+test('deep link: resume=1 is the in-app flag, off by default', () => {
+  assert.equal(parsePlayLink('#/play/a.mp4?resume=1', O).resume, true); assert.equal(parsePlayLink('#/play/a.mp4?resume=0', O).resume, false);
 });
 
 test('deep link: missing parameters give the defaults', () => {
-  assert.deepEqual(parsePlayLink('#/play/a/b.mp4', O), { path: 'a/b.mp4', xSuccess: null, xCancel: null, xError: null, t: null, autoplay: true, title: null });
+  assert.deepEqual(parsePlayLink('#/play/a/b.mp4', O), { path: 'a/b.mp4', xSuccess: null, xCancel: null, xError: null, t: null, autoplay: true, title: null, resume: false });
   assert.equal(parsePlayLink('#/play/a/b.mp4?autoplay=1', O).autoplay, true);
   assert.equal(parsePlayLink('#/play/a/b.mp4?autoplay=yes', O).autoplay, true);
   assert.equal(parsePlayLink('#/show/s-x', O), null);
@@ -694,8 +698,8 @@ test('strip rows: one tile per show or movie, newest play, titles the catalogue 
 });
 
 test('strip labels', () => {
-  assert.equal(tileLabel('show', 'Bluey'), 'Bluey, tap to open, hold to play a random episode');
-  assert.equal(tileLabel('movie', 'Up'), 'Up, tap to open, hold to play from the start');
+  assert.equal(tileLabel('show', 'Bluey'), 'Bluey, tap to open, hold for play, restart and random');
+  assert.equal(tileLabel('movie', 'Up'), 'Up, tap to open, hold for play and restart');
 });
 
 test('strip random episode: never the one the tile shows (unless it is the only one), uniform with injected randomness', () => {
@@ -799,4 +803,109 @@ test('caption fit: more than 2 lines is cut after a whole word with an ellipsis 
   // degenerate input
   assert.deepEqual(fitCaption({ widths: [], spaceW: 5, ellW: 8, base: 20, boxW: 100 }), { size: 20, shown: 0, truncated: false, fits: true });
   assert.equal(fitCaption({ widths: [10], spaceW: 5, ellW: 8, base: 20, boxW: 0 }).truncated, false);
+});
+
+// ----------------------------------------------------------------- playback positions --
+import { posEntryKey, posValue, posStarted, posFinished, posDue, posToWrite, fileProgress, startAt, clock, resumeTarget, unfinishedPaths,
+  menuOptions, menuPosition, POS_STARTED_S, BAR_MIN } from '../web/lib.js';
+
+test('pos key: same encoding rules as played, within the server key rule', () => {
+  assert.equal(posEntryKey('Movies/Up/Up.mp4'), 'pos:Movies/Up/Up.mp4');
+  assert.ok(KEY_RE.test(posEntryKey('TV Shows/Café/é 1.mp4')) && posEntryKey('TV Shows/Café/é 1.mp4').includes('%C3%A9'));
+  const long = posEntryKey('x/' + 'a'.repeat(400));
+  assert.ok(long.length <= 200 && KEY_RE.test(long));
+  assert.notEqual(posEntryKey('x/' + 'a'.repeat(400)), posEntryKey('x/' + 'a'.repeat(399) + 'b'));
+});
+
+test('pos thresholds: started at 10 s, finished at 95% or within 60 s of the end', () => {
+  assert.equal(POS_STARTED_S, 10);
+  assert.ok(!posStarted(9.9) && posStarted(10) && posStarted(10.4));
+  assert.ok(!posFinished(0, 0) && !posFinished(100, 0));                      // unknown duration: never finished
+  assert.ok(!posFinished(1300, 1500));                                          // 87%, 200 s left
+  assert.ok(posFinished(1425, 1500));                                           // 95%
+  assert.ok(posFinished(1440, 1500));                                           // 60 s left
+  assert.ok(posFinished(5400, 5460) && posFinished(5399, 5461));               // exactly 60 s left; 62 s left but 98.9% is finished by ratio
+  assert.ok(!posFinished(5000, 5461));                                          // 91.6% and 461 s left
+  assert.deepEqual(posValue(61.9, 120.2), { t: 61, d: 120 });
+  assert.deepEqual(posValue(NaN, -3), { t: 0, d: 0 });
+});
+
+test('pos writes: periodic every 10 s, nothing before a start, finished resets to 0 and keeps the duration', () => {
+  assert.ok(posDue(null, 0) && posDue(0, 10) && posDue(20, 9 + 20 + 1) && !posDue(20, 29));
+  assert.ok(posDue(100, 80));                                                    // a seek back counts
+  assert.equal(posToWrite(5, 1500), null);                                       // not started, nothing stored
+  assert.deepEqual(posToWrite(5, 1500, true), { finished: false, pos: { t: 5, d: 1500 } });   // restarted: the position follows the finger
+  assert.deepEqual(posToWrite(750, 1500), { finished: false, pos: { t: 750, d: 1500 } });
+  assert.deepEqual(posToWrite(1450, 1500), { finished: true, pos: { t: 0, d: 1500 } });
+  assert.equal(posToWrite(30, NaN), null);
+});
+
+const mkRec = (kind, files) => kind === 'movie' ? { files: files.map((p) => ({ path: p })) } : { seasons: files.map((eps) => ({ episodes: eps.map((p) => ({ path: p })) })) };
+const PE = (path, t, d, at) => [posEntryKey(path), { v: { t, d }, at }];
+const PP = (path, at) => [playedEntryKey(path), { v: true, at }];
+const stt = (...pairs) => Object.fromEntries(pairs);
+
+test('file progress: none / unfinished / finished and the bar fraction', () => {
+  assert.deepEqual(fileProgress({}, 'a'), { status: 'none', t: 0, d: 0, at: 0, frac: 0 });
+  const u = fileProgress(stt(PE('a', 750, 1500, 5)), 'a');
+  assert.equal(u.status, 'unfinished'); assert.equal(u.frac, 0.5);
+  assert.equal(fileProgress(stt(PE('a', 11, 5400, 5)), 'a').frac, BAR_MIN);       // a sliver is still visible
+  assert.equal(fileProgress(stt(PE('a', 3, 1500, 5)), 'a').status, 'none');         // not started: no bar
+  const f = fileProgress(stt(PE('a', 0, 1500, 9), PP('a', 9)), 'a');
+  assert.equal(f.status, 'finished'); assert.equal(f.frac, 1);
+  assert.equal(fileProgress(stt(PP('a', 3)), 'a').status, 'finished');             // older history: played mark only
+  assert.equal(fileProgress(stt(PE('a', 600, 1500, 20), PP('a', 9)), 'a').status, 'unfinished');   // replayed after finishing
+  assert.equal(fileProgress(stt(PE('a', 1450, 1500, 5)), 'a').status, 'finished');  // a position already inside the finish zone
+});
+
+test('start offset: an explicit t wins, a resume backs up 3 s, otherwise 0', () => {
+  const u = { status: 'unfinished', t: 750 }, n = { status: 'none' };
+  assert.equal(startAt(60, true, u), 60); assert.equal(startAt(60, false, u), 60);
+  assert.equal(startAt(null, true, u), 747); assert.equal(startAt(0, true, u), 747);
+  assert.equal(startAt(null, true, { status: 'unfinished', t: 2 }), 0);
+  assert.equal(startAt(null, false, u), 0); assert.equal(startAt(null, true, n), 0); assert.equal(startAt(null, true, null), 0);
+});
+
+test('clock text', () => { assert.equal(clock(750), '12:30'); assert.equal(clock(3725), '1:02:05'); assert.equal(clock(9), '0:09'); assert.equal(clock(-4), '0:00'); });
+
+test('resume target: movie unfinished, movie finished', () => {
+  const m = mkRec('movie', ['m1', 'm2']);
+  assert.deepEqual(resumeTarget('movie', m, stt(PE('m1', 2467, 5832, 7))), { path: 'm1', t: 2467, mode: 'resume' });
+  assert.deepEqual(resumeTarget('movie', m, stt(PE('m1', 0, 5832, 9), PP('m1', 9))), { path: 'm1', t: 0, mode: 'start' });
+  assert.deepEqual(resumeTarget('movie', m, {}), { path: 'm1', t: 0, mode: 'start' });
+  assert.equal(resumeTarget('movie', m, stt(PE('m1', 100, 5832, 3), PE('m2', 200, 5832, 8))).path, 'm2');   // the most recent of two files
+});
+
+test('resume target: show with two unfinished picks the most recent; none unfinished picks the next after the last finished; never played', () => {
+  const s = mkRec('show', [['a1', 'a2', 'a3'], ['b1', 'b2']]);
+  const two = stt(PE('a2', 300, 1300, 10), PE('b1', 600, 1300, 20), PP('a1', 5));
+  assert.deepEqual(resumeTarget('show', s, two), { path: 'b1', t: 600, mode: 'resume', season: 1, ep: 0 });
+  const done = stt(PE('a1', 0, 1300, 5), PP('a1', 5), PE('a2', 0, 1300, 8), PP('a2', 8));
+  assert.deepEqual(resumeTarget('show', s, done), { path: 'a3', t: 0, mode: 'next', season: 0, ep: 2 });
+  const jump = stt(PP('a1', 5), PP('b1', 30), PP('a2', 8));                          // most recently finished is b1: next is b2
+  assert.deepEqual(resumeTarget('show', s, jump), { path: 'b2', t: 0, mode: 'next', season: 1, ep: 1 });
+  const last = stt(PP('a1', 1), PP('a2', 2), PP('a3', 3), PP('b1', 4), PP('b2', 9));     // the last episode was last: wraps to the first not finished (none) = first
+  assert.equal(resumeTarget('show', s, last).path, 'a1');
+  assert.deepEqual(resumeTarget('show', s, {}), { path: 'a1', t: 0, mode: 'start', season: 0, ep: 0 });
+  assert.deepEqual(unfinishedPaths(s, two), ['a2', 'b1']);
+  assert.deepEqual(unfinishedPaths(s, done), []);
+});
+
+test('menu options per kind and menu placement', () => {
+  assert.deepEqual(menuOptions('movie'), ['play', 'restart']);
+  assert.deepEqual(menuOptions('show'), ['play', 'restart', 'random']);
+  const r = { left: 40, right: 182, top: 100, bottom: 180, width: 142, height: 80 };
+  assert.deepEqual(menuPosition(r, 300, 240, 390, 844), { top: 190, left: 8, flipped: false });                // below, kept 8 px inside the left edge
+  assert.equal(menuPosition({ ...r, top: 700, bottom: 780 }, 300, 240, 390, 844).flipped, true);               // would leave the bottom: flips above
+  assert.equal(menuPosition({ ...r, top: 700, bottom: 780 }, 300, 240, 390, 844).top, 450);
+  assert.equal(menuPosition({ ...r, left: 300, right: 442, width: 142 }, 300, 240, 390, 844).left, 82);        // kept 8 px inside the right edge
+  assert.ok(menuPosition({ ...r, top: 0, bottom: 80 }, 300, 900, 390, 844).top >= 8);
+});
+
+test('strip placement with the 80 px tiles: movie 53 x 80, TV 142 x 80', () => {
+  assert.equal(Math.round(tileWidth('movie', 80) * 10) / 10, 53.3); assert.equal(Math.round(tileWidth('show', 80) * 10) / 10, 142.2);
+  assert.deepEqual(stripPlacement(['show', 'show', 'show'], 80, 40, 374), { mode: 'row', n: 2 });             // 390 px phone: 374 wide row, a 40 px gap: 142 + 8 + 142 = 292, a third TV tile would be 442
+  assert.deepEqual(stripPlacement(['movie', 'movie', 'show', 'show'], 80, 40, 374), { mode: 'row', n: 3 });    // 53 + 8 + 53 + 8 + 142 = 264; the next TV tile makes 414
+  assert.deepEqual(stripPlacement(['show', 'show', 'show', 'movie'], 80, 450, 800), { mode: 'gap', n: 3 });             // 142 * 3 + 16 = 442 fits, a movie would make 503
+  assert.deepEqual(stripPlacement(['movie', 'movie'], 80, 120, 374), { mode: 'gap', n: 2 });
 });
