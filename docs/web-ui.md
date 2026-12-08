@@ -100,14 +100,14 @@ CSS are removed, not hidden: git history (`7c4c644`) has it, and no `#/coverflow
     behind it would). A single recent title needs only 1 tile to fit the gap. The decision is re-run on resize and rotation;
     when nothing changed the DOM is not touched, and a change of placement is one synchronous update (no intermediate frame).
   - **Tap** opens the title page; for a show it scrolls to the played episode and lights it briefly (`#/show/<id>/at/<path>`).
-  - **Hold 450 ms** plays: a movie from the beginning, a show a random episode other than the one on the tile (the only
-    one if there is just one). The hold is cancelled by a finger movement over 8 px, `pointercancel` or an earlier release.
-    While held the tile shrinks to .94 over the 450 ms and a pink-white ring fills clockwise (a `conic-gradient` driven by
-    an `@property` angle, CSS only); at the trigger it pops to 1.06. The click that follows a hold is swallowed.
-    The iOS callout, text selection, image drag and the context menu are off on the tiles and `touch-action: manipulation`.
-  - **Keyboard and screen reader.** Tiles are links: Enter opens, Shift+Enter does the hold action. Labels read
-    'Bluey, tap to open, hold to play a random episode' and 'Up, tap to open, hold to play from the start'.
-  - Plays from a tile write the same `played:` and `recent:` entries as any other play.
+  - **Hold 450 ms** opens the play menu (v4.0, see the last section; v3.0 played directly). The hold is cancelled by a finger
+    movement over 8 px, `pointercancel` or an earlier release. While held the tile shrinks to .94 over the 450 ms and a
+    pink-white ring fills clockwise (a `conic-gradient` driven by an `@property` angle, CSS only); at the trigger it pops to
+    1.06. The click that follows a hold is swallowed. The iOS callout, text selection, image drag and the context menu are off
+    on the tiles and `touch-action: manipulation`.
+  - **Keyboard and screen reader.** Tiles are links: Enter opens, Shift+Enter opens the menu. Labels read
+    'Bluey, tap to open, hold for play, restart and random' and 'Up, tap to open, hold for play and restart'.
+  - A play from a tile puts the title at the head of the recents, as any other play does.
 - **No Continue row, no progress bar.** The old Continue row, its Clear link and the progress bar on posters are gone
   (their CSS and JS are deleted). The page cannot see how far a video got, so a progress bar was only ever "episodes
   tapped / episodes in the show"; the strip replaces it. The watched tick on an episode tile stays.
@@ -484,7 +484,7 @@ The link is handled inside the tap, which is what lets iOS start the video with 
 - **Layout.** A 72 px close button top-left, the title and the episode code in big bold type next to it, the
   video filling the rest. Safe-area padding on all sides; works in landscape.
 - **Close.** Pauses, removes `src` and calls `load()`, which releases the connection to the Pi.
-- **Recorded.** When playback starts, the file goes into the profile's `played:` entries and the title into its `recent:` entries.
+- **Recorded.** When playback starts, the title goes into the profile's `recent:` entries (with the file as `p`); the position goes into `pos:` while it plays, and the file into `played:` when it is finished (v4.0).
   There is no auto-next and no resume position.
 - **Limits.** Safari plays H.264 MP4/M4V with AAC; another codec will show the "Oops" line. The box is plain
   `http`, so do not rely on picture-in-picture or AirPlay behaving as they do on `https`. The Pi Zero W's
@@ -602,3 +602,47 @@ returns 206, `/.DS_Store`, `/media/.DS_Store` and `/data/cache.json` return 404.
 - **Search matches titles (and years),** not episode titles or plots.
 - **Rebuild is manual.** New media does not appear until you rerun `build-site.py`
   with the T7 on the Mac.
+
+
+## Top bar, playback positions, the long-press menu and the big PLAY (v4.0)
+
+- **Top bar.** The sort control and the search button are 80 px tall (`--sb`, was 72 to 88), 8 px from the viewport edges plus the
+  notch (`--edgeL`, `--edgeR`: `env(safe-area-inset-left/right) + 8px`) and 10 px under the safe area (`--ctop`; 12 px looked far).
+  The sort label is 30 px bold, its caret 32 px, the menu rows 72 px with a 30 px label; the Back button on the detail pages uses the
+  same size and edges. The grid keeps its own margins (`--padx`: 24 px on a phone, 40 px on iPad).
+- **Recents strip.** Tiles are 80 px tall (movie 53 x 80, TV 142 x 80). Placement is unchanged (`stripPlacement`): in the corner gap
+  when 2 or more tiles fit there, otherwise its own row under the controls with the controls' 8 px side margins (the strip's
+  margins cancel the page padding, so it lines up with the controls), 12 px below them and 12 px above the next section.
+  Measured with the newest plays TV, TV, TV, movie, movie: iPhone 393 px and SE 320 px: own row, 2 tiles (the third is a TV tile
+  that does not fit, and the order is never changed); iPad portrait: gap, 3 tiles; iPad landscape: gap, 5; iPhone landscape: gap, 4.
+- **Playback bar (strip tiles only).** 12% of the tile height, 6 px in from the sides and the bottom, fully rounded, black track at
+  85%, opaque white fill growing from the left (`--p`). The fraction is `t / d` of the tile's file, but a started file always
+  shows at least 6% (`BAR_MIN`; 20 s of a 23 min episode is 1.5% and would be invisible). A finished file shows a full bar; a file
+  with no position and no played mark shows none. It updates when the player closes. No bar anywhere else.
+- **Playback positions.** `pos:<file path>` = `{ t, d }` (whole seconds; `docs/state-api.md`). The player writes it every 10 s of
+  playing time (`posDue`), on pause, close, ended, `pagehide` and `visibilitychange` to hidden, through the same outbox as every
+  other entry, so it syncs to the Pi. Started = `t >= 10`; finished = `t >= 0.95 * d` or `d - t <= 60`. Finishing writes
+  `played:<path>` and sets `pos` to `{ t: 0, d }`. **The played mark is now written when a file is finished, not when it starts**
+  (it was "playback started" before); older marks stay and count as finished. A play still puts the title at the head of the
+  recents. Resume: a play link with `resume=1` (in-app only) starts at `max(0, t - 3)` when the file is unfinished; an explicit `t`
+  from a deep link (#13) always wins; no `t` and no `resume` starts at 0. The seek is set on `loadedmetadata` and again on
+  `canplay` if it did not stick (iOS can refuse a seek before the metadata).
+- **Resume target** (`resumeTarget`, pure): a movie: its unfinished file, else its first file from 0. A show: the unfinished
+  episode whose position was written last, at its `t`; else the episode after the one whose played mark is newest, from 0 (when
+  that was the last episode, the first one not yet finished, else the first); else episode one.
+- **Long-press menu.** Hold a strip tile 450 ms (same ring as before): the menu opens under the tile (above if there is room
+  there, always 8 px inside the viewport; with the strip at the top of a very short screen it can overlap the tile), the page is
+  dimmed 40% and does not scroll. Rows are 72 px, 26 px bold, 32 px icons, 24 px card, springy (no spring under reduced motion).
+  Play = the resume target at its position; Restart = the file the tile shows from 0; Random (TV tiles only) = another
+  episode, uniformly among the others, from 0. It stays open after release; it closes on a tap outside, a scroll attempt,
+  Escape and after an action. Lifting the finger over an option chooses it (press, hold, slide). Focus moves into the menu;
+  Shift+Enter on a focused tile opens it; the rows carry labels ('Play, continue at 4:27').
+  A single tap still opens the info page.
+- **Big PLAY.** On a show page, directly under the title, when some episode is unfinished: at least 88 px tall, 34 px bold
+  'PLAY' with the sub-label 'S01E02 - Hospital - 4:24 in'; it plays the resume target at its position (the same as the menu's
+  Play). With nothing unfinished it is not shown. On a movie page an unfinished movie replaces the Play button with the big PLAY
+  ('Continue at 41:07') and a Restart button under it; otherwise the page is as before. Episode tiles resume at their position
+  when unfinished and say 'Continue' in their text.
+- **Tests.** `tests/lib.test.mjs`: thresholds, write rules, progress status and bar fraction, start offset, clock text, the resume
+  target (movie unfinished and finished, two unfinished episodes, none unfinished, never played), menu options and placement,
+  the strip placement at the new size.
