@@ -115,7 +115,17 @@ CSS are removed, not hidden: git history (`7c4c644`) has it, and no `#/coverflow
 - **Poster size.** Posters across: **3 in portrait, 5 in landscape** (`--n` in `web/app.css`, set by
   `@media (orientation: landscape)`; no JavaScript). Each card is the row width minus the gutters, divided by
   `--n`, in the Favorites row and the main grid. The row scrolls sideways beyond that
-  with scroll-snap. Titles are bold, at least 20 px, clamped to two lines.
+  with scroll-snap. Titles are bold, 20 px or the page's default, at most two lines.
+- **Poster captions (v3.2).** A caption never breaks inside a word (`overflow-wrap: normal; word-break: normal; hyphens: manual`,
+  and a hyphen in a title is a non-breaking hyphen). `fitCaptions` in `web/app.js` fits every visible caption in one batch:
+  hidden probes carry each word at the default size (one write), their widths and each caption's box are read (one read),
+  the pure `fitCaption` in `web/lib.js` decides, and the sizes and text are written (one write). The longest word sets the size:
+  the default (20 px on phones, `clamp(20px, 2.8vw, 28px)`) when it fits, else the largest 0.5 px step that fits, never below 16 px.
+  The words wrap to at most 2 lines; a longer title is cut after a whole word and ends in an ellipsis, and a last word plus its
+  ellipsis that cannot fit is dropped. It re-runs when the grid is shown, resized or rotated (`ResizeObserver`), and does nothing
+  when the sizes did not change. A caption may reach 3/4 of the column gap to the right. A single word wider than its card at
+  16 px is kept whole and clipped (`data-fit="clipped"`) rather than broken; measured on a 320 px screen, 6 of the 129 titles
+  (Abominable, Madagascar, Spider-Man) are that wide, none on 390 px, iPad or iPhone landscape.
 - **Show page.** Poster on the left; to its right the title, "n seasons - n episodes", and the season buttons
   (big round numbers, one pressed). The episode tiles start below, full width. A big Back button, and Back
   works with the browser history: every screen is a hash route (`#/`, `#/movie/<id>`,

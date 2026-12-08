@@ -719,3 +719,53 @@ export function pressReducer(state, ev) {
     default: return { state: st, effect: null };
   }
 }
+
+// ====================================================================== poster captions --
+// A caption under a poster never breaks inside a word. The longest word sets the size (20 px, or the page's default, when it
+// fits; else the largest 0.5 px step that makes it fit, down to a floor of 16 px); the words then wrap to at most 2 lines and
+// a longer title is cut after a whole word with an ellipsis. Pure: widths are measured by the page at the default size
+// (`base`) in one batch and scale linearly with the font size.
+export const CAP_FLOOR = 16;
+export const CAP_STEP = 0.5;
+export const CAP_LINES = 2;
+/** Greedy line breaking between words only: returns the number of words on each line. A word wider than the box sits alone. */
+export function wrapLines(widths, spaceW, boxW) {
+  const lines = [];
+  let used = 0, count = 0;
+  for (const w of widths) {
+    if (count && used + spaceW + w > boxW + 1e-6) { lines.push(count); used = 0; count = 0; }
+    used += (count ? spaceW : 0) + w; count++;
+  }
+  if (count) lines.push(count);
+  return lines;
+}
+/**
+ * {size, shown, truncated, fits} for a caption. widths: each word's width at `base` px; spaceW and ellW likewise (the width
+ * of a space and of the ellipsis). size is base unless the longest word is wider than boxW; then it is the largest multiple
+ * of `step` that fits, never below `floor` (fits is false when even the floor is too wide: the word stays whole and is clipped
+ * by the box rather than broken). shown is how many leading words to keep; the ellipsis follows the last kept word.
+ */
+export function fitCaption({ widths, spaceW, ellW, base, boxW, floor = CAP_FLOOR, step = CAP_STEP, maxLines = CAP_LINES }) {
+  const n = widths.length;
+  if (!n || !(boxW > 0) || !(base > 0)) return { size: base, shown: n, truncated: false, fits: true };
+  const sizeFor = (wide) => (wide > boxW ? Math.min(base, Math.max(floor, Math.floor(((base * boxW) / wide) / step + 1e-9) * step)) : base);
+  const widest = (ws, k) => Math.max(...ws) * k;
+  let size = sizeFor(Math.max(...widths));
+  const k = size / base, w = widths.map((x) => x * k), sp = spaceW * k, el = ellW * k;
+  if (wrapLines(w, sp, boxW).length <= maxLines) return { size, shown: n, truncated: false, fits: widest(w, 1) <= boxW + 1e-6 };
+  // keep as many words as fit in maxLines with the ellipsis on the last one; prefer a cut whose last word plus the ellipsis fits
+  // the box at the floor, so the ellipsis is not clipped off a long last word (fall back to the longest cut if none does)
+  let keep = 0, fallback = 0;
+  for (let c = n - 1; c >= 1; c--) {
+    const part = w.slice(0, c); part[c - 1] += el;                      // the ellipsis sticks to the last kept word
+    if (wrapLines(part, sp, boxW).length > maxLines) continue;
+    if (!fallback) fallback = c;
+    const last = widths[c - 1] + ellW;
+    if (Math.max(...widths.slice(0, c - 1), last) * (sizeFor(Math.max(...widths.slice(0, c - 1), last)) / base) <= boxW + 1e-6) { keep = c; break; }
+  }
+  keep = keep || fallback || 1;
+  // the kept words plus the ellipsis must fit too: shrink (never below the floor) rather than let the last word overflow
+  const kept = widths.slice(0, keep); kept[keep - 1] += ellW;
+  size = Math.min(size, sizeFor(Math.max(...kept)));
+  return { size, shown: keep, truncated: true, fits: (Math.max(...kept) * size) / base <= boxW + 1e-6 };
+}

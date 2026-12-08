@@ -750,3 +750,53 @@ test('strip placement: in the corner gap when 2 tiles fit there, else its own ro
   assert.equal(stripPlacement(['movie', 'movie'], H, 103, 342).mode, 'row');
   assert.equal(stripPlacement(['movie', 'movie'], H, 104, 342).mode, 'gap');
 });
+
+// -------------------------------------------------------------------- poster captions --
+import { fitCaption, wrapLines } from '../web/lib.js';
+
+test('caption wrap: breaks between words only; a word wider than the box sits alone', () => {
+  assert.deepEqual(wrapLines([30, 30, 30], 5, 100), [3]);
+  assert.deepEqual(wrapLines([30, 30, 30], 5, 90), [2, 1]);        // 30 + 5 + 30 = 65, a third would be 100 > 90
+  assert.deepEqual(wrapLines([120, 20], 5, 100), [1, 1]);
+  assert.deepEqual(wrapLines([], 5, 100), []);
+});
+
+test('caption fit: a title that fits keeps the default size and every word', () => {
+  const r = fitCaption({ widths: [40, 20], spaceW: 5, ellW: 8, base: 20, boxW: 100 });
+  assert.deepEqual(r, { size: 20, shown: 2, truncated: false, fits: true });
+});
+
+test('caption fit: a long single word shrinks in 0.5 px steps, never below the floor, never broken', () => {
+  // widths at 20 px: 130 wide in a 110 box -> 20 * 110 / 130 = 16.92 -> 16.5
+  assert.deepEqual(fitCaption({ widths: [130], spaceW: 5, ellW: 8, base: 20, boxW: 110 }), { size: 16.5, shown: 1, truncated: false, fits: true });
+  // exactly equal: no shrink
+  assert.equal(fitCaption({ widths: [110], spaceW: 5, ellW: 8, base: 20, boxW: 110 }).size, 20);
+  // 119 in 110 -> 18.49 -> 18
+  assert.equal(fitCaption({ widths: [119], spaceW: 5, ellW: 8, base: 20, boxW: 110 }).size, 18);
+  // far too wide: floor 16, and fits reports false (the word is kept whole)
+  const r = fitCaption({ widths: [200], spaceW: 5, ellW: 8, base: 20, boxW: 110 });
+  assert.equal(r.size, 16); assert.equal(r.fits, false); assert.equal(r.shown, 1); assert.equal(r.truncated, false);
+  // the resulting size always makes the longest word fit when it can
+  for (const w of [111, 125, 140, 150]) { const q = fitCaption({ widths: [w], spaceW: 5, ellW: 8, base: 20, boxW: 110 }); if (q.fits) assert.ok(w * q.size / 20 <= 110); assert.ok(q.size >= 16 && q.size <= 20 && (q.size * 2) % 1 === 0); }
+  // a base smaller than the floor is never raised
+  assert.equal(fitCaption({ widths: [200], spaceW: 5, ellW: 8, base: 14, boxW: 100 }).size, 14);
+});
+
+test('caption fit: more than 2 lines is cut after a whole word with an ellipsis that fits', () => {
+  // five words of 40 in a 100 box: 2 per line, so 3 lines; four words with the ellipsis on the last (40 + 5 + 48 = 93) fit in 2
+  const r = fitCaption({ widths: [40, 40, 40, 40, 40], spaceW: 5, ellW: 8, base: 20, boxW: 100 });
+  assert.deepEqual(r, { size: 20, shown: 4, truncated: true, fits: true });
+  // three words of 48 (48 + 5 + 48 = 101 > 100, so one per line = 3 lines): two words, the second with the ellipsis (56), fit in 2 lines
+  const q = fitCaption({ widths: [48, 48, 48], spaceW: 5, ellW: 8, base: 20, boxW: 100 });
+  assert.deepEqual(q, { size: 20, shown: 2, truncated: true, fits: true });
+  // the kept words plus the ellipsis must fit the box too: three words of 98 in a 100 box, the second with the ellipsis is 106 wide
+  const e = fitCaption({ widths: [98, 98, 98], spaceW: 5, ellW: 8, base: 20, boxW: 100 });
+  assert.deepEqual(e, { size: 18.5, shown: 2, truncated: true, fits: true });
+  assert.ok((98 + 8) * e.size / 20 <= 100);
+  // a last word plus the ellipsis that cannot fit even at the floor (128 at 16 of 20 = 102 > 100) is dropped for an earlier cut that does
+  const d = fitCaption({ widths: [30, 30, 120, 120], spaceW: 5, ellW: 8, base: 20, boxW: 100 });
+  assert.equal(d.truncated, true); assert.ok(d.fits); assert.equal(d.shown, 2);
+  // degenerate input
+  assert.deepEqual(fitCaption({ widths: [], spaceW: 5, ellW: 8, base: 20, boxW: 100 }), { size: 20, shown: 0, truncated: false, fits: true });
+  assert.equal(fitCaption({ widths: [10], spaceW: 5, ellW: 8, base: 20, boxW: 0 }).truncated, false);
+});

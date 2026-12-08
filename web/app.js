@@ -7,7 +7,7 @@ import {
   defaultSort, nextSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, episodeRows, nextScope, pressedTab, searchHits, hitMeta,
   GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry, stillOf, buildMediaIndex,
   DEVICE_KEY, GUEST, deviceFingerprint, startProfile, readIdentity, identityDecision, pkey, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, favoritesOf, recentOf, sortsOf, playedMap,
-  voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, STRIP_PAD, LONGPRESS_MS, backoffMs, migrationEntries, createProfileState,
+  voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, STRIP_PAD, LONGPRESS_MS, backoffMs, migrationEntries, createProfileState,
 } from './lib.js';
 
 const $ = (s) => document.querySelector(s);
@@ -119,6 +119,38 @@ function hero(rec) {
   return box;
 }
 
+// ------------------------------------------------------------ poster captions --
+// Fit every visible caption: one write (hidden probes with each word at the default size), one read (their widths and each
+// caption's box), pure maths (fitCaption in lib.js), one write (size and text). Never breaks inside a word.
+let capSig = '';
+function fitCaptions() {
+  const caps = [...document.querySelectorAll('.t[data-title]')].filter((e) => e.offsetParent !== null);
+  if (!caps.length) return;
+  const probe = h('div', { class: 't', 'aria-hidden': 'true', style: 'position:absolute;visibility:hidden;left:-9999px;top:0;display:block;white-space:pre;overflow:visible;-webkit-line-clamp:none;max-height:none' });
+  const words = caps.map((e) => e.dataset.title.split(/\s+/).filter(Boolean).map((w) => w.replace(/-/g, '\u2011')));   // a hyphen is no place to break either
+  const uniq = [...new Set(words.flat()), ' ', 'a a', 'aa', '\u2026'];
+  for (const u of uniq) probe.append(h('span', { 'data-w': u }, u), '\n');
+  document.body.append(probe);                                                    // write
+  const wmap = new Map(), base = parseFloat(getComputedStyle(probe).fontSize);    // read
+  for (const sp of probe.querySelectorAll('span')) wmap.set(sp.dataset.w, sp.getBoundingClientRect().width);
+  const boxes = caps.map((e) => e.clientWidth);
+  probe.remove();
+  const space = wmap.get('a a') - wmap.get('aa'), ell = wmap.get('\u2026');
+  const sig = [Math.round(base * 10), ...boxes].join(',') + '|' + caps.length;
+  if (sig === capSig) return;
+  capSig = sig;
+  const out = caps.map((e, i) => fitCaption({ widths: words[i].map((w) => wmap.get(w)), spaceW: space, ellW: ell, base, boxW: boxes[i] - 0.5 }));
+  caps.forEach((e, i) => {                                                        // write
+    const r = out[i], ws = words[i];
+    e.style.fontSize = r.size < base ? `${r.size}px` : '';
+    const text = ws.slice(0, r.shown).join(' ') + (r.truncated ? '\u2026' : '');
+    if (e.textContent !== text) e.textContent = text;
+    e.dataset.fit = r.fits ? '' : 'clipped';
+  });
+}
+let capRaf = 0;
+const scheduleCaptions = () => { cancelAnimationFrame(capRaf); capRaf = requestAnimationFrame(fitCaptions); };
+
 // ------------------------------------------------------------------- home --
 const kindOf = (rec) => (rec.seasons ? 'show' : 'movie');
 
@@ -126,8 +158,8 @@ function buildGrid() {
   const grid = $('#grid');
   for (const it of S.items) {
     const kind = kindOf(it);
-    const a = h('a', { class: 'card', href: `#/${kind}/${it.id}`, draggable: 'false' }, poster(it),
-      h('span', { class: 't' }, it.title), h('span', { class: 'sub', hidden: true }));
+    const a = h('a', { class: 'card', href: `#/${kind}/${it.id}`, draggable: 'false', 'aria-label': it.title }, poster(it),
+      h('span', { class: 't', 'data-title': it.title }, it.title), h('span', { class: 'sub', hidden: true }));
     S.cards.set(kind + ':' + it.id, a);
     grid.append(a);
   }
@@ -151,6 +183,7 @@ function applyScope() {
   const empty = $('#empty'); empty.hidden = shown > 0; empty.textContent = 'Nothing here yet';
   applySort();
   renderRows();
+  scheduleCaptions();
 }
 
 /** Sort the main grid (Title, Year or Score), remembered per view. The corner control is built once and re-painted. */
@@ -743,6 +776,9 @@ async function boot() {
   applyScope();
   initSearch();
   initStrip();
+  new ResizeObserver(scheduleCaptions).observe($('#grid'));      // shown, hidden, resized or rotated: refit the captions
+  addEventListener('orientationchange', scheduleCaptions);
+  scheduleCaptions();
   route();
   paintMe();
   startSync(); identify();                                   // behind the running app: who is this device, then sync
