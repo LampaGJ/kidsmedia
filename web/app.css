@@ -385,3 +385,13 @@ body.whoopen { overflow: hidden; }
 .wcard p { font-size: var(--fs-big); color: var(--muted); }
 .wcard .big { margin: 8px 0 0; min-width: min(100%, 360px); }
 .wsad { font-size: 120px; line-height: 1; }
+
+/* ------------------------------------------------------------------ spoken search prompt switch (v2.9)
+   A quiet speaker button under the open search bar, at its right end, only while the field is empty. The glyph is 44 px, the
+   tap box 64 px. Filled cone with sound waves = the spoken hint is on; outline cone with a slash = off. */
+.vbtn { position: fixed; z-index: 31; right: var(--padx); top: calc(var(--sat) + 12px + var(--sb) + 14px); width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; color: var(--muted); transition: transform .12s; }
+.vbtn:active { transform: scale(.92); }
+.vbtn svg { width: 44px; height: 44px; stroke-width: 2.4; }
+.vbtn .cone { fill: none; }
+.vbtn[aria-pressed="true"] .cone { fill: currentColor; }
+.vbtn[aria-pressed="true"] .slash, .vbtn[aria-pressed="false"] .wave { display: none; }

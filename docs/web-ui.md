@@ -310,6 +310,20 @@ prints a key) writes `scores.json`; `build-site.py --scores` merges it into `lib
   of 77, Pete & Pete 34 of 37. Everything else is complete (Bluey, Simpsons, Clone Wars, Teen Titans,
   Dinosaurs, TNG, Star Trek TAS and Prodigy). Per-show counts: `scores.json` `matchCounts`.
 
+### Spoken prompt (v2.9)
+
+Opening the search bar plays a spoken hint, "Type letters or tap microphone to ask" (`web/audio/search-prompt.m4a`, about
+3 s of AAC). The clip comes from macOS `say` and `afconvert`, the same recipe as the TTS in the homebridge `mcp-atv`
+project (`tools/make-prompt-audio.sh`; the Pi only serves the finished file). To change the voice run
+`tools/make-prompt-audio.sh <slug>` and open `/voices.html` on the iPad to listen to the candidates first. The page keeps
+one `<audio id="promptAudio">`, created inside the first search tap (iOS starts sound only inside a user gesture) and
+reused, so a second tap restarts the clip and two never overlap; the file is not fetched at page load. The clip stops when a
+character is typed, when the bar closes, when a result is tapped and when the player opens. A failed play (blocked,
+missing file) is swallowed with one `console.debug`. A quiet speaker button (44 px glyph, 64 px tap box) at the right end
+under the open bar, shown only while the field is empty, switches the hint off for the profile (`voicePrompt` in `pref:ui`,
+default on; filled speaker = on, outline with a slash = off). Limits: it plays through the iPad speaker or its current
+audio route; whether a muted iPad (silent switch) plays nothing is untested.
+
 ### Where the ratings and years come from
 
 `capture-ratings.py` (same folder, `@pocTriage`, deterministic, no key printed) reads the ids that

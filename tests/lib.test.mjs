@@ -610,3 +610,28 @@ test('profile state: two tabs of one profile do not lose each other\'s changes (
   assert.ok(!b.adopt());                           // nothing new: no redraw
   assert.ok(seen >= 1);
 });
+
+// --------------------------------------------------------------------- spoken prompt --
+import { voicePromptOn, shouldPlayPrompt, withVoicePref, VOICE_PREF } from '../web/lib.js';
+
+test('spoken prompt: on by default, off only when the profile says false', () => {
+  for (const ui of [undefined, null, {}, { scope: 'all' }, { voicePrompt: true }, 'x', 5, [], { voicePrompt: 'no' }, { voicePrompt: 0 }])
+    assert.equal(voicePromptOn(ui), true, JSON.stringify(ui));
+  assert.equal(voicePromptOn({ voicePrompt: false }), false);
+  assert.equal(voicePromptOn({ a: 1, voicePrompt: false }), false);
+});
+
+test('spoken prompt: plays when the pref is on and the field is empty, never when off or when there is text', () => {
+  assert.equal(shouldPlayPrompt({ ui: undefined, text: '' }), true);
+  assert.equal(shouldPlayPrompt({ ui: { voicePrompt: true } }), true);
+  assert.equal(shouldPlayPrompt({ ui: { voicePrompt: false }, text: '' }), false);
+  assert.equal(shouldPlayPrompt({ ui: {}, text: 'bl' }), false);
+  assert.equal(shouldPlayPrompt({ ui: {}, text: '   ' }), true);
+});
+
+test('spoken prompt: the pref is stored as a small object that keeps the other members', () => {
+  assert.deepEqual(withVoicePref(undefined, false), { [VOICE_PREF]: false });
+  assert.deepEqual(withVoicePref({ scope: 'all', voicePrompt: false }, true), { scope: 'all', voicePrompt: true });
+  assert.deepEqual(withVoicePref([1, 2], false), { voicePrompt: false });
+  assert.ok(validEntry(UI_KEY, { v: withVoicePref({ scope: 'all' }, false), at: 1 }));
+});

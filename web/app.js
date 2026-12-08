@@ -7,7 +7,7 @@ import {
   defaultSort, nextSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, episodeRows, nextScope, pressedTab, searchHits, hitMeta,
   GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry, stillOf, buildMediaIndex,
   PROFILE_KEY, PROFILES_CACHE, GUEST, pkey, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, favoritesOf, recentOf, sortsOf, playedMap,
-  backoffMs, slugId, cleanName, validProfile, pickerDecision, migrationEntries, createProfileState,
+  voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, backoffMs, slugId, cleanName, validProfile, pickerDecision, migrationEntries, createProfileState,
 } from './lib.js';
 
 const $ = (s) => document.querySelector(s);
@@ -238,6 +238,7 @@ function follow(target) {
   return true;
 }
 function openPlayer(m, path, link) {
+  stopPrompt();
   const box = $('#player');
   const video = h('video', { controls: true, playsinline: true, preload: 'metadata', 'aria-label': m.title });
   if (link.autoplay) video.autoplay = true;
@@ -371,6 +372,35 @@ function buildTile(rec, { ep, season }) {
   return li;
 }
 
+// ----------------------------------------------------------------- spoken prompt --
+// 'Type letters or tap microphone to ask', rendered once with macOS say + afconvert (web/audio/, tools/make-prompt-audio.sh).
+// One persistent <audio>, created lazily inside the first tap that opens the search (iOS only starts sound inside a gesture),
+// then reused: a second tap restarts it, so two plays never overlap. A failure (blocked, missing file) is swallowed.
+let promptAudio = null;
+const voiceOn = () => voicePromptOn(S.ps && S.ps.get(UI_KEY));
+function playPrompt() {                                   // call synchronously from the tap handler
+  if (!shouldPlayPrompt({ ui: S.ps && S.ps.get(UI_KEY), text: '' })) return;
+  try {
+    if (!promptAudio) {
+      promptAudio = document.createElement('audio');
+      promptAudio.id = 'promptAudio'; promptAudio.preload = 'auto'; promptAudio.hidden = true;
+      promptAudio.src = 'audio/search-prompt.m4a';
+      document.body.append(promptAudio);
+    }
+    try { promptAudio.currentTime = 0; } catch { /* metadata not loaded yet: it starts at 0 anyway */ }
+    const p = promptAudio.play();
+    if (p && p.catch) p.catch((e) => console.debug('spoken prompt not played:', e && e.name));
+  } catch (e) { console.debug('spoken prompt failed:', e && e.name); }
+}
+function stopPrompt() {
+  if (!promptAudio) return;
+  try { promptAudio.pause(); promptAudio.currentTime = 0; } catch { /* nothing to stop */ }
+}
+function paintVoice() {
+  const b = $('#voiceBtn'), on = voiceOn();
+  b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', 'Spoken hint: ' + (on ? 'on' : 'off'));
+}
+
 // ----------------------------------------------------------------- search --
 // One fixed element (#finder). Closed it is the round corner button; open, CSS grows it leftward to the full width
 // (the magnifier is its first child, so it rides the left edge). Results are rows: poster, title, type and year.
@@ -399,11 +429,15 @@ function initSearch() {
     out.replaceChildren(...(hits.length ? hits.map(hitRow) : text ? [h('li', { class: 'snone' }, 'Hmm, nothing found. Try another name!')] : []));
     res.hidden = !isOpen() || !out.children.length;
     res.scrollTop = 0;
+    if (q.value !== '') stopPrompt();                           // typing ends the spoken hint
+    $('#voiceBtn').hidden = !isOpen() || q.value !== '';       // the switch shows only while the field is empty
   };
   const open = () => {
     if (isOpen()) return;
     closeMenus();
     q.value = ''; out.replaceChildren(); res.hidden = true;
+    playPrompt();                                   // inside the tap, before anything else can await
+    paintVoice(); $('#voiceBtn').hidden = false;
     for (const el of inner) el.inert = false;       // before focus(): an inert box cannot take focus, and iOS wants it inside the tap
     bar.dataset.open = 'true'; document.body.dataset.search = 'open';
     btn.setAttribute('aria-expanded', 'true');
@@ -411,13 +445,14 @@ function initSearch() {
   };
   closeSearch = () => {
     if (!isOpen()) return;
+    stopPrompt(); $('#voiceBtn').hidden = true;
     bar.dataset.open = 'false'; delete document.body.dataset.search;
     btn.setAttribute('aria-expanded', 'false');
     q.blur(); q.value = ''; out.replaceChildren(); res.hidden = true;
     for (const el of inner) el.inert = true;
   };
 
-  btn.addEventListener('click', () => { if (!isOpen()) open(); else q.focus({ preventScroll: true }); });
+  btn.addEventListener('click', () => { if (!isOpen()) open(); else { if (q.value === '') playPrompt(); q.focus({ preventScroll: true }); } });   // a second tap restarts the hint
   x.addEventListener('click', () => closeSearch());
   x.addEventListener('pointerdown', (e) => e.preventDefault());   // keep the keyboard up
   $('#sscrim').addEventListener('click', () => closeSearch());
@@ -425,6 +460,12 @@ function initSearch() {
   res.addEventListener('click', (e) => { if (e.target.closest('a')) closeSearch(); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSearch(); });
   q.addEventListener('input', results);
+  $('#voiceBtn').addEventListener('click', () => {
+    const on = !voiceOn();
+    S.ps.set(UI_KEY, withVoicePref(S.ps.get(UI_KEY), on)); if (!on) stopPrompt();
+    paintVoice();
+  });
+  $('#voiceBtn').addEventListener('pointerdown', (e) => e.preventDefault());   // keep the keyboard up
 }
 
 // ----------------------------------------------------------------- router --

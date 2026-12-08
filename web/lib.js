@@ -643,3 +643,12 @@ export function createProfileState({ store, id, io }) {
   };
   return api;
 }
+
+// ------------------------------------------------------------------ spoken search prompt --
+export const VOICE_PREF = 'voicePrompt';               // a member of the profile's pref:ui object
+/** The spoken prompt is on unless the profile switched it off (default on). */
+export const voicePromptOn = (ui) => !(ui && typeof ui === 'object' && !Array.isArray(ui) && ui[VOICE_PREF] === false);
+/** Play when the search bar opens, only while the pref is on and the field is empty (it always is at opening). */
+export const shouldPlayPrompt = ({ ui, text = '' }) => voicePromptOn(ui) && String(text).trim() === '';
+/** pref:ui with the voice switch set; other members are kept, and the result stays a small object of scalars. */
+export const withVoicePref = (ui, on) => ({ ...(ui && typeof ui === 'object' && !Array.isArray(ui) ? ui : {}), [VOICE_PREF]: !!on });
