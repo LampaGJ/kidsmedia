@@ -34,6 +34,7 @@ when it is installed. Schema: docs/web-ui.md.
 """
 import argparse
 import concurrent.futures as cf
+import hashlib
 import json
 import os
 import re
@@ -601,7 +602,7 @@ def build_library(roots, artwork, hires, ratings, scores, out, workers, prog):
         for jid, sig, ok, hsig, cc in ex.map(do_thumb, thumb_jobs):
             tdone += 1
             if ok:
-                poster_of[jid] = "art/%s.jpg" % jid
+                poster_of[jid] = "art/%s.jpg" % jid        # versioned by content below, once the bytes are final
                 new_acache[jid] = sig
                 if hsig:
                     hi_of[jid] = "art/hi/%s.jpg" % jid
@@ -610,10 +611,15 @@ def build_library(roots, artwork, hires, ratings, scores, out, workers, prog):
                     color_of[jid] = cc["c"]
                     new_ccache[jid] = cc
             prog.tick(min(tdone, prog.total), phase="thumbs")
+    def versioned(rel):
+        """'art/x.jpg' -> 'art/x.jpg?v=<first 8 hex of the file's sha256>'. nginx serves the plain file and ignores the
+        query; a changed picture gets a new URL, so a browser holding the old one under 'immutable' fetches it again."""
+        return "%s?v=%s" % (rel, file_sha8(os.path.join(out, rel)))
+
     for rec in movies + shows:
-        rec["poster"] = poster_of.get(rec["id"])
+        rec["poster"] = versioned(poster_of[rec["id"]]) if rec["id"] in poster_of else None
         if rec["id"] in hi_of:           # additive, optional fields (schema v1 readers ignore them)
-            rec["posterHi"] = hi_of[rec["id"]]
+            rec["posterHi"] = versioned(hi_of[rec["id"]])
         if rec["id"] in color_of:
             rec["color"] = color_of[rec["id"]]
 
@@ -702,19 +708,33 @@ def validate(lib, roots, out):
         p = rec["poster"]
         if p is not None:
             full = os.path.join(out, p)
-            need(p == "art/%s.jpg" % rec["id"] and os.path.exists(full), "%s: poster missing" % rec["id"])
+            base, _, ver = p.partition("?v=")
+            full = os.path.join(out, base)
+            need(base == "art/%s.jpg" % rec["id"] and os.path.exists(full), "%s: poster missing" % rec["id"])
+            need(os.path.exists(full) and ver == file_sha8(full), "%s: poster ?v= is not the file hash" % rec["id"])
             if os.path.exists(full):
                 need(os.path.getsize(full) <= THUMB_MAX, "%s: poster too big" % rec["id"])
         hi = rec.get("posterHi")
         if hi is not None:
             full = os.path.join(out, hi)
-            need(hi == "art/hi/%s.jpg" % rec["id"] and os.path.exists(full), "%s: posterHi missing" % rec["id"])
+            base, _, ver = hi.partition("?v=")
+            full = os.path.join(out, base)
+            need(base == "art/hi/%s.jpg" % rec["id"] and os.path.exists(full), "%s: posterHi missing" % rec["id"])
+            need(os.path.exists(full) and ver == file_sha8(full), "%s: posterHi ?v= is not the file hash" % rec["id"])
             if os.path.exists(full):
                 need(os.path.getsize(full) <= HI_HARD, "%s: posterHi too big" % rec["id"])
         col = rec.get("color")
         need(col is None or (isinstance(col, str) and re.fullmatch(r"#[0-9a-f]{6}", col)), "%s: color" % rec["id"])
     if errs:
         raise ValueError("library.json failed validation:\n  " + "\n  ".join(errs[:20]))
+
+
+def file_sha8(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()[:8]
 
 
 def write_json(path, obj):
