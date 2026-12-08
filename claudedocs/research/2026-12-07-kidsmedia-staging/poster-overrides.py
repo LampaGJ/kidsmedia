@@ -5,13 +5,17 @@
 and merges the record (source, id, url, sha256, size) into manifest.json. Secrets come from env, never printed.
 Decisions (2026-12-07): 'Minions and Monsters (2026)' is TVDB movie 358273 titled 'Minions & Monsters';
 'Wile E. Coyote and Road Runner' has no TVDB series, so it uses the umbrella series 'Looney Tunes' (72514).
+Added 2026-12-08: the Dragons short is TVDB movie 2708 (the search image URL failed to download); Clone Wars Volumes 1 and 2 are the 2003 micro-series (72244).
 Usage: python3 -I poster-overrides.py
 """
 import hashlib, json, os, struct, sys, urllib.request
 from pathlib import Path
 ART = Path("/Volumes/Media/KidsMedia/artwork")
 PINS = [("movie", "Movies/Minions and Monsters (2026)", 358273),
-        ("series", "TV Shows/Wile E. Coyote and Road Runner", 72514)]
+        ("series", "TV Shows/Wile E. Coyote and Road Runner", 72514),
+        ("movie", "Movies/Dragons_ Dawn of the Dragon Racers", 2708),
+        ("series", "Movies/Star Wars_ Clone Wars_ Volume 1", 72244),
+        ("series", "Movies/Star Wars_ Clone Wars_ Volume 2", 72244)]
 def http(url, h=None, d=None):
     r = urllib.request.Request(url, data=d, headers={"User-Agent": "kidsmedia-art/1.0", **(h or {})})
     return urllib.request.urlopen(r, timeout=40).read()

@@ -17,6 +17,10 @@ from datetime import datetime
 STAGING = Path("/Volumes/Media/KidsMedia/Videos")
 T7 = Path("/Volumes/KidsMedia")
 LINKS = Path("/tmp/kidsmedia-ipadify/links2")
+EXTRA_LINKS = [Path("/tmp/kidsmedia-ipadify/links3"), Path("/tmp/kidsmedia-ipadify/links4")]
+OVERFLOW = Path("/Volumes/Process/KidsMedia-overflow/Videos")   # staged outside the main volume for space; synced to the T7
+SIMPSONS_MAP = Path("/Volumes/Local Files/Projects/kidsmedia/claudedocs/research/2026-12-07-kidsmedia-staging/simpsons-map.tsv")
+FOREIGN_CLASSICS = ["Like Stars on Earth (2007)", "Children of Heaven (1997)"]   # built by foreign-classics.sh (subtitled)
 RIPS_SH = Path("/tmp/kidsmedia-ipadify/rips-encode.sh")
 PICKS = Path("/tmp/kidsmedia-ipadify/picks.txt")
 PETE = Path("/Volumes/Media/TV Shows/The Adventures of Pete & Pete")
@@ -50,16 +54,20 @@ def seasons_and_eps(d: Path, pred):
 tv = {}   # name -> {"seasons":n, "eps":n, "staged":n}
 def tv_entry(name): return tv.setdefault(name, {"seasons": 0, "eps": 0, "staged": 0})
 
-tv_root = STAGING / "TV Shows"
-for d in (sorted(tv_root.iterdir()) if tv_root.is_dir() else []):
-    if d.is_dir() and not d.name.startswith("."):
-        s, e = seasons_and_eps(d, finished)
-        t = tv_entry(d.name); t["staged"] = e; t["seasons"] = max(t["seasons"], s); t["eps"] = max(t["eps"], e)
-lt = LINKS / "TV Shows"
-for d in (sorted(lt.iterdir()) if lt.is_dir() else []):
-    if d.is_dir():
-        s, e = seasons_and_eps(d, is_video)
-        t = tv_entry(d.name); t["seasons"] = max(t["seasons"], s); t["eps"] = max(t["eps"], e)
+for tv_root in (STAGING / "TV Shows", OVERFLOW / "TV Shows"):
+    for d in (sorted(tv_root.iterdir()) if tv_root.is_dir() else []):
+        if d.is_dir() and not d.name.startswith("."):
+            s, e = seasons_and_eps(d, finished)
+            t = tv_entry(d.name); t["staged"] += e; t["seasons"] = max(t["seasons"], s); t["eps"] = max(t["eps"], t["staged"])
+for lroot in [LINKS] + EXTRA_LINKS:
+    lt = lroot / "TV Shows"
+    for d in (sorted(lt.iterdir()) if lt.is_dir() else []):
+        if d.is_dir():
+            s, e = seasons_and_eps(d, is_video)
+            t = tv_entry(d.name); t["seasons"] = max(t["seasons"], s); t["eps"] = max(t["eps"], e)
+if SIMPSONS_MAP.is_file():
+    rows = [l.split("\t") for l in SIMPSONS_MAP.read_text().splitlines() if l.strip()]
+    t = tv_entry("The Simpsons"); t["eps"] = max(t["eps"], len(rows)); t["seasons"] = max(t["seasons"], len({r[2][:3] for r in rows}))
 if PETE.is_dir():
     s, e = seasons_and_eps(PETE, lambda p: p.suffix.lower() in (".m4v", ".mp4") and not p.name.startswith((".", "._")))
     t = tv_entry("The Adventures of Pete & Pete"); t["seasons"] = max(t["seasons"], s); t["eps"] = max(t["eps"], e)
@@ -73,9 +81,11 @@ mroot = STAGING / "Movies"
 for d in (sorted(mroot.iterdir()) if mroot.is_dir() else []):
     if d.is_dir() and not d.name.startswith("."):
         mv[d.name] = any(finished(p) for p in d.rglob("*") if p.is_file())
-lm = LINKS / "Movies"
-for d in (sorted(lm.iterdir()) if lm.is_dir() else []):
-    if d.is_dir(): mv.setdefault(d.name, False)
+for lroot in [LINKS] + EXTRA_LINKS:
+    lm = lroot / "Movies"
+    for d in (sorted(lm.iterdir()) if lm.is_dir() else []):
+        if d.is_dir(): mv.setdefault(d.name, False)
+for name in FOREIGN_CLASSICS: mv.setdefault(name, False)
 if RIPS_SH.is_file():
     for m in re.finditer(r'^"[^|]+\|[^|]+\|([^"]+)"$', RIPS_SH.read_text(), re.M): mv.setdefault(m.group(1), False)
 if PICKS.is_file():
@@ -89,7 +99,7 @@ staged_mv = sum(1 for _, s in movies if s)
 
 L = []
 L.append("# KidsMedia library listing (planned)\n")
-L.append(f"Generated {datetime.now().strftime('%Y-%m-%d %H:%M')}. This is the planned library: everything staged plus everything queued, converting or copying.\n")
+L.append(f"Generated {datetime.now().strftime('%Y-%m-%d %H:%M')}. This is the planned library: everything staged plus everything queued, converting or copying. Episode counts are files, so a double-length episode counts once. The Simpsons are limited to seasons 3 to 13.\n")
 L.append(f"**{len(movies)} movies · {len(shows)} TV shows ({tot_eps} episodes).** "
          f"Staged so far: {staged_mv} of {len(movies)} movies and {staged_eps} of {tot_eps} episodes.\n")
 L.append("## TV shows\n")

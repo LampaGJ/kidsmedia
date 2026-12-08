@@ -41,7 +41,7 @@ def year_of(dirname):
 # ---- title universe
 titles = {}  # (kind, dirname)
 for kind, sub in (("movie", "Movies"), ("series", "TV Shows")):
-    for root in (STAGING / sub, LINKS / sub):
+    for root in (STAGING / sub, LINKS / sub, Path("/Volumes/Process/KidsMedia-overflow/Videos") / sub):
         if root.is_dir():
             for d in root.iterdir():
                 if d.is_dir() and not d.name.startswith("."): titles[(kind, d.name)] = None

@@ -155,6 +155,19 @@
   "width": 680,
   "year": null
  },
+ "Movies/Children of Heaven (1997)": {
+  "height": 1000,
+  "id": "10183",
+  "match": "near",
+  "matched_name": "\u0628\u0686\u0647\u200c\u0647\u0627\u06cc \u0622\u0633\u0645\u0627\u0646",
+  "matched_year": "1997",
+  "query": "Children of Heaven",
+  "sha256": "e82f621806b66da68a845011a3e617e57d4d1f8c83cac665a08783d5eda4ca35",
+  "source": "tvdb",
+  "url": "https://artworks.thetvdb.com/banners/movies/10183/posters/10183.jpg",
+  "width": 680,
+  "year": "1997"
+ },
  "Movies/Cinderella (1950)": {
   "height": 1000,
   "id": "369",
@@ -206,6 +219,16 @@
   "url": "https://artworks.thetvdb.com/banners/movies/17870/posters/17870.jpg",
   "width": 680,
   "year": "1999"
+ },
+ "Movies/Dragons_ Dawn of the Dragon Racers": {
+  "height": 1000,
+  "match": "override",
+  "name": "Dragons: Dawn Of The Dragon Racers",
+  "sha256": "1548338f65aaef474813c962087c653f2408ee119ab3c15f857527075a82c49d",
+  "source": "tvdb-pinned",
+  "tvdb_id": 2708,
+  "url": "https://artworks.thetvdb.com/banners/movies/2708/posters/2708.jpg",
+  "width": 680
  },
  "Movies/Dragons_ Gift of the Night Fury": {
   "height": 1000,
@@ -402,6 +425,19 @@
   "width": 680,
   "year": null
  },
+ "Movies/It's a Wonderful Life (1946)": {
+  "height": 1000,
+  "id": "771",
+  "match": "exact",
+  "matched_name": "It's a Wonderful Life",
+  "matched_year": "1946",
+  "query": "It's a Wonderful Life",
+  "sha256": "428e6549aae2688b003faa1f4680d2b8e38c1b40c627282d4522fb1a8ab001d5",
+  "source": "tvdb",
+  "url": "https://artworks.thetvdb.com/banners/v4/movie/771/posters/6682813666c33.jpg",
+  "width": 680,
+  "year": "1946"
+ },
  "Movies/KPop Demon Hunters (2025)": {
   "height": 1000,
   "id": "344262",
@@ -518,6 +554,19 @@
   "url": "https://artworks.thetvdb.com/banners/v4/movie/144721/posters/62899f21a3589.jpg",
   "width": 680,
   "year": "2022"
+ },
+ "Movies/Like Stars on Earth (2007)": {
+  "height": 1000,
+  "id": "7880",
+  "match": "near",
+  "matched_name": "\u0924\u093e\u0930\u0947 \u091c\u093c\u092e\u0940\u0928 \u092a\u0930",
+  "matched_year": "2007",
+  "query": "Like Stars on Earth",
+  "sha256": "c20e9529500e7fadefe72c0dc0cb92c0053f5a7e6fcddc11328c3638396fc9fe",
+  "source": "tvdb",
+  "url": "https://artworks.thetvdb.com/banners/v4/movie/7880/posters/68e4b6012193e.jpg",
+  "width": 680,
+  "year": "2007"
  },
  "Movies/Lilo & Stitch (2025)": {
   "height": 1000,
@@ -880,6 +929,19 @@
   "width": 680,
   "year": null
  },
+ "Movies/Singin' in the Rain (1952)": {
+  "height": 1000,
+  "id": "3958",
+  "match": "exact",
+  "matched_name": "Singin' in the Rain",
+  "matched_year": "1952",
+  "query": "Singin' in the Rain",
+  "sha256": "20ff1c089a089d998a6641796e47394cb336b739f5f1d2f04f79f1c1be62f60e",
+  "source": "tvdb",
+  "url": "https://artworks.thetvdb.com/banners/v4/movie/3958/posters/66db4df9881cf.jpg",
+  "width": 680,
+  "year": "1952"
+ },
  "Movies/Spider-Man_ Across the Spider-Verse": {
   "height": 562,
   "id": "tt9362722",
@@ -944,6 +1006,26 @@
   "url": "https://artworks.thetvdb.com/banners/movies/276/posters/25869803.jpg",
   "width": 680,
   "year": "2001"
+ },
+ "Movies/Star Wars_ Clone Wars_ Volume 1": {
+  "height": 1000,
+  "match": "override",
+  "name": "Star Wars: Clone Wars",
+  "sha256": "c9f0bfb5f3557c3e68d6fb07af23bb3798bee869335e9f84879b3a366f673a24",
+  "source": "tvdb-pinned",
+  "tvdb_id": 72244,
+  "url": "https://artworks.thetvdb.com/banners/posters/72244-2.jpg",
+  "width": 680
+ },
+ "Movies/Star Wars_ Clone Wars_ Volume 2": {
+  "height": 1000,
+  "match": "override",
+  "name": "Star Wars: Clone Wars",
+  "sha256": "c9f0bfb5f3557c3e68d6fb07af23bb3798bee869335e9f84879b3a366f673a24",
+  "source": "tvdb-pinned",
+  "tvdb_id": 72244,
+  "url": "https://artworks.thetvdb.com/banners/posters/72244-2.jpg",
+  "width": 680
  },
  "Movies/Star Wars_ Episode I - The Phantom Menace": {
   "height": 562,
@@ -1465,6 +1547,45 @@
   "width": 680,
   "year": null
  },
+ "TV Shows/Star Trek_ Prodigy": {
+  "height": 1000,
+  "id": "385811",
+  "match": "exact",
+  "matched_name": "Star Trek: Prodigy",
+  "matched_year": "2021",
+  "query": "Star Trek: Prodigy",
+  "sha256": "1c18359459bca2ba91e5158718e822535bbb95d58a26e3fc2cb5dabf37eac973",
+  "source": "tvdb",
+  "url": "https://artworks.thetvdb.com/banners/v4/series/385811/posters/617d4091bdcc7.jpg",
+  "width": 680,
+  "year": null
+ },
+ "TV Shows/Star Trek_ The Animated Series": {
+  "height": 1000,
+  "id": "73566",
+  "match": "exact",
+  "matched_name": "Star Trek: The Animated Series",
+  "matched_year": "1973",
+  "query": "Star Trek: The Animated Series",
+  "sha256": "57add95351823a5a2ee85f8ed9a509d005444547fb9a40ddfe3a47f1446c6307",
+  "source": "tvdb",
+  "url": "https://artworks.thetvdb.com/banners/posters/73566-1.jpg",
+  "width": 680,
+  "year": null
+ },
+ "TV Shows/Star Trek_ The Next Generation": {
+  "height": 1000,
+  "id": "71470",
+  "match": "exact",
+  "matched_name": "Star Trek: The Next Generation",
+  "matched_year": "1987",
+  "query": "Star Trek: The Next Generation",
+  "sha256": "a70b77c7ec344910997925fe482f4ec2a42aecae0c7585619af1ab5c34337a4b",
+  "source": "tvdb",
+  "url": "https://artworks.thetvdb.com/banners/posters/71470-2.jpg",
+  "width": 680,
+  "year": null
+ },
  "TV Shows/Star Wars Rebels": {
   "height": 1000,
   "id": "283468",
@@ -1514,6 +1635,19 @@
   "sha256": "3a5ace7721baeff9f0e14894cefe8bfb990d2626b13621a48cca9ebaace203aa",
   "source": "tvdb",
   "url": "https://artworks.thetvdb.com/banners/posters/74670-2.jpg",
+  "width": 680,
+  "year": null
+ },
+ "TV Shows/The Simpsons": {
+  "height": 1000,
+  "id": "71663",
+  "match": "exact",
+  "matched_name": "The Simpsons",
+  "matched_year": "1989",
+  "query": "The Simpsons",
+  "sha256": "49feb8e94eab7344984389b07143d8c48acc4dc2ad8fbae305daed550acaad72",
+  "source": "tvdb",
+  "url": "https://artworks.thetvdb.com/banners/posters/71663-15.jpg",
   "width": 680,
   "year": null
  },

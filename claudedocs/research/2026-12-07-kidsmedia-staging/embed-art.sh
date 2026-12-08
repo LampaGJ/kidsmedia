@@ -4,7 +4,7 @@
 # Idempotent: files that already carry attached_pic are skipped. Skips .part.mp4 and files modified
 # in the last 120 s (still being written by ipadify / rips-encode).
 set -uo pipefail
-VID=/Volumes/Media/KidsMedia/Videos
+VID=${VID:-/Volumes/Media/KidsMedia/Videos}
 ART=/Volumes/Media/KidsMedia/artwork
 PROG=/tmp/kidsmedia-ipadify/reports/.progress; JOB=embed-art; mkdir -p "$PROG"
 DRY=${DRY:-0}
