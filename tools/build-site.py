@@ -5,7 +5,7 @@
 (in: library tree(s) + optional artwork dirs; out: library.json + art/ + art/hi/).
 
     python3 -I tools/build-site.py [ROOT] [--root DIR ...] [--artwork DIR] [--hires DIR]
-                                   [--ratings FILE] [--scores FILE] [--out DIR] [--workers N]
+                                   [--ratings FILE] [--scores FILE] [--stills DIR] [--out DIR] [--workers N]
 
 ROOT, --root  library root laid out as Movies/<Title>/<file> and
          TV Shows/<Show>/[Season N/]<episode>. --root may repeat: the library is the
@@ -22,6 +22,8 @@ ROOT, --root  library root laid out as Movies/<Title>/<file> and
 --ratings  optional ratings.json (capture-ratings.py): adds rating (movies, shows) and year
          (shows; episodes fall back to it when the file has no date tag). Omitted when unknown.
 
+--stills   optional dir with stills.json and episode still jpgs (capture-stills.py): adds `still`
+         ('art/ep/<id>.jpg?v=<hash>') to the matching episodes (show id, season, episode) and copies the file.
 --scores   optional scores.json (capture-scores.py): adds score (0 to 10, one decimal), scoreSource
          ('imdb' or 'tvmaze') and votes to movies, shows and episodes, and rt (Rotten Tomatoes %, movies).
          Absent when unknown.
@@ -53,6 +55,7 @@ ART_REV = "r2"  # bump to force thumbnails to regenerate
 HI_HEIGHTS = (1500, 1200, 1000)   # px tall, tried in order until the file fits HI_MAX
 HI_MAX = 250 * 1024               # aim; the validator hard-fails above HI_HARD
 HI_HARD = 300 * 1024
+STILL_MAX = 60 * 1024               # episode stills are aimed at 40 KB; 60 KB is the hard limit
 HI_MIN_SRC_H = 600                # a poster shorter than this gets no hi tier (the card is enough)
 HI_Q = (3, 5, 7, 9, 12, 15, 19, 24)
 DEFAULT_OUT = "/tmp/kidsmedia-web-build"
@@ -404,7 +407,7 @@ def season_from_folder(name):
     return None, name
 
 
-def build_library(roots, artwork, hires, ratings, scores, out, workers, prog):
+def build_library(roots, artwork, hires, ratings, scores, stills, out, workers, prog):
     movies_src, shows_src = scan(roots)
     all_items = [i for _, fs in movies_src for i in fs] + \
                 [i for _, gs in shows_src for _, fs in gs for i in fs]
@@ -623,6 +626,39 @@ def build_library(roots, artwork, hires, ratings, scores, out, workers, prog):
         if rec["id"] in color_of:
             rec["color"] = color_of[rec["id"]]
 
+    # episode stills (optional): <stills>/stills.json lists {id, show, season, episode, file, sha256}; each is matched to the
+    # episode with that show id, season number and episode number, copied to art/ep/<id>.jpg and versioned by content.
+    ep_dir = os.path.join(art_dir, "ep")
+    still_files = set()
+    unmapped = []
+    if stills:
+        sj = json.load(open(os.path.join(stills, "stills.json")))
+        os.makedirs(ep_dir, exist_ok=True)
+        by_key = {}
+        for rec in shows:
+            for se in rec["seasons"]:
+                for e in se["episodes"]:
+                    if e.get("episode") is not None and se.get("number") is not None:
+                        by_key.setdefault((rec["id"], se["number"], e["episode"]), e)
+        for it in sorted(sj["items"], key=lambda x: x["id"]):
+            e = by_key.get((it["show"], it["season"], it["episode"]))
+            src = os.path.join(stills, it["file"])
+            if e is None or not os.path.exists(src):
+                unmapped.append(it["id"])
+                continue
+            dest = os.path.join(ep_dir, it["id"] + ".jpg")
+            if not (os.path.exists(dest) and file_sha8(dest) == file_sha8(src)):
+                shutil.copyfile(src, dest)
+            e["still"] = "art/ep/%s.jpg?v=%s" % (it["id"], file_sha8(dest))
+            still_files.add(it["id"] + ".jpg")
+        print("stills: %d mapped, %d unmapped%s" % (len(still_files), len(unmapped), (" (" + ", ".join(unmapped) + ")") if unmapped else ""), file=sys.stderr)
+    if os.path.isdir(ep_dir):
+        for fn in os.listdir(ep_dir):
+            if fn not in still_files and os.path.isfile(os.path.join(ep_dir, fn)):
+                os.remove(os.path.join(ep_dir, fn))
+        if not still_files:
+            os.rmdir(ep_dir)
+
     # drop images nobody references
     for d, keep in ((art_dir, {os.path.basename(p) for p in poster_of.values()}),
                     (hi_dir, {os.path.basename(p) for p in hi_of.values()})):
@@ -702,6 +738,13 @@ def validate(lib, roots, out):
         for se in rec.get("seasons", []):
             for e in se["episodes"]:
                 check_score(e, rec["id"] + " episode")
+                st = e.get("still")
+                if st is not None:
+                    base, _, ver = st.partition("?v=")
+                    full = os.path.join(out, base)
+                    need(re.fullmatch(r"art/ep/[a-z0-9-]+\.jpg", base) is not None and os.path.exists(full), "%s: still missing" % rec["id"])
+                    need(os.path.exists(full) and ver == file_sha8(full), "%s: still ?v= is not the file hash" % rec["id"])
+                    need(not os.path.exists(full) or os.path.getsize(full) <= STILL_MAX, "%s: still too big" % rec["id"])
         need(rec.get("rating") is None or (isinstance(rec["rating"], str) and rec["rating"]), "%s: rating" % rec["id"])
         if "year" in rec and rec["year"] is not None:
             need(isinstance(rec["year"], int) and 1880 < rec["year"] < 2200, "%s: year" % rec["id"])
@@ -753,6 +796,7 @@ def main():
     ap.add_argument("--hires", default=None)
     ap.add_argument("--ratings", default=None, help="ratings.json from capture-ratings.py (optional)")
     ap.add_argument("--scores", default=None, help="scores.json from capture-scores.py (optional)")
+    ap.add_argument("--stills", default=None, help="dir holding stills.json and the episode still jpgs (capture-stills.py; optional)")
     ap.add_argument("--out", default=DEFAULT_OUT)
     ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
@@ -765,7 +809,7 @@ def main():
     if not JPEGTRAN:
         print("note: jpegtran not found; big posters are baseline JPEG, not progressive", file=sys.stderr)
     prog = Progress()
-    lib, cache, skipped = build_library(roots, a.artwork, a.hires, a.ratings, a.scores, out, max(1, a.workers), prog)
+    lib, cache, skipped = build_library(roots, a.artwork, a.hires, a.ratings, a.scores, a.stills, out, max(1, a.workers), prog)
     validate(lib, roots, out)
     write_json(os.path.join(out, "library.json"), lib)
     write_json(os.path.join(out, "cache.json"), cache)
