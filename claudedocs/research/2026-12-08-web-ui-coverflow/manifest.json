@@ -1,0 +1,2453 @@
+{
+ "Movies/A Close Shave": {
+  "artChanged": false,
+  "bytes": 192677,
+  "height": 1000,
+  "imdbId": "tt0112691",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "5693f95f5a3a350ec50a6000a9ac7ec761e2b6c9b50a6fe8f283c7317cdebe6a",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/v4/movie/2434/posters/67c9262ddf302.jpg",
+  "tried": [
+   "omdb 284x475 diff=45.6"
+  ],
+  "tvdbId": 2434,
+  "tvdbKind": "movie",
+  "tvdbTitle": "A Close Shave",
+  "width": 680
+ },
+ "Movies/A Grand Day Out": {
+  "artChanged": false,
+  "bytes": 212310,
+  "height": 1000,
+  "imdbId": "tt0104361",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "6a9ff55933da146fe4f91757941ba9cda97245af47fc63fd47e2a2b3604cf137",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/v4/movie/5297/posters/68a80027b8b30.jpg",
+  "tried": [
+   "omdb 256x475 diff=53.0"
+  ],
+  "tvdbId": 5297,
+  "tvdbKind": "movie",
+  "tvdbTitle": "A Grand Day Out",
+  "width": 680
+ },
+ "Movies/A Matter of Loaf and Death": {
+  "artChanged": false,
+  "bytes": 186261,
+  "height": 1000,
+  "imdbId": "tt1118511",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "bdacaebf76cd25583acd48ccb823473b8a91a8b23492a2b5b5870e85e712c7f6",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/movies/2307/posters/2307.jpg",
+  "tried": [
+   "omdb 415x500 diff=55.9"
+  ],
+  "tvdbId": 2307,
+  "tvdbKind": "movie",
+  "tvdbTitle": "A Matter of Loaf and Death",
+  "width": 680
+ },
+ "Movies/Abominable": {
+  "artChanged": true,
+  "bytes": 2042823,
+  "height": 3000,
+  "imdbId": "tt6324278",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 54.27,
+  "sha256": "104fed20245a9097a9e17ef871a3c5783be491c49abde8f61b647eb4403f749e",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt6324278&h=3000",
+  "tried": [
+   "omdb 2000x3000 diff=54.3"
+  ],
+  "tvdbId": 12176,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Abominable",
+  "width": 2000
+ },
+ "Movies/Aladdin (1992)": {
+  "artChanged": false,
+  "bytes": 232917,
+  "height": 1000,
+  "imdbId": "tt0103639",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "c3f124dbc23cf8f6e10218265580eb131d4ad86822131f037b4c96e6d947294c",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/movies/285/posters/5f4683c6cf445.jpg",
+  "tried": [
+   "omdb 356x500 diff=59.1"
+  ],
+  "tvdbId": 285,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Aladdin",
+  "width": 680
+ },
+ "Movies/Antz": {
+  "artChanged": false,
+  "bytes": 155548,
+  "height": 1000,
+  "imdbId": "tt0120587",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "bce545ab328a5301ce53cc21b8418ff289e2408ee0ffd85e95a0b36c8877d2ad",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/v4/movie/1112/posters/686a00cc1b825.jpg",
+  "tried": [
+   "omdb 328x475 diff=56.3"
+  ],
+  "tvdbId": 1112,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Antz",
+  "width": 680
+ },
+ "Movies/Back to the Future (1985)": {
+  "artChanged": false,
+  "bytes": 1420920,
+  "height": 3000,
+  "imdbId": "tt0088763",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.49,
+  "sha256": "28fa8d1beb683b34de39704aed255cf052b77cdee63dcbad421f6c2907232d07",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0088763&h=3000",
+  "tried": [
+   "omdb 2000x3000 diff=0.5"
+  ],
+  "tvdbId": 299,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Back to the Future",
+  "width": 2000
+ },
+ "Movies/Bee Movie": {
+  "artChanged": true,
+  "bytes": 280225,
+  "height": 1482,
+  "imdbId": "tt0389790",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 79.35,
+  "sha256": "fee7c31af4c47f934b872d590ab3a77a5f98960fa1e1fbba95ec9d5231c4e465",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0389790&h=3000",
+  "tried": [
+   "omdb 1000x1482 diff=79.3"
+  ],
+  "tvdbId": 845,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Bee Movie",
+  "width": 1000
+ },
+ "Movies/Biggles_ Adventures in Time": {
+  "artChanged": false,
+  "bytes": 236816,
+  "height": 1000,
+  "imdbId": "tt0090729",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "330579ae0eeac4f696cb88ab5e19c36d92278bf8f13afbc687543a00a426fb2c",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/movies/31149/posters/31149.jpg",
+  "tried": [
+   "omdb 346x500 diff=70.8"
+  ],
+  "tvdbId": 31149,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Biggles: Adventures in Time",
+  "width": 680
+ },
+ "Movies/Book of Dragons": {
+  "artChanged": false,
+  "bytes": 138328,
+  "height": 1000,
+  "imdbId": "tt2113625",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "3f4351981145a85c20537f8ff02dec1da5074340b3632fbf37287795779562ab",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/movies/8203/posters/8203.jpg",
+  "tried": [
+   "omdb fetch failed (HTTP 404)"
+  ],
+  "tvdbId": 8203,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Book of Dragons",
+  "width": 680
+ },
+ "Movies/Charlie and the Chocolate Factory": {
+  "artChanged": false,
+  "bytes": 163126,
+  "height": 1000,
+  "imdbId": "tt0367594",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "0644fd5030176b253231d4b33cfb9427b4ce449bc47384c6d0ad087bd2215517",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/movies/564/posters/564.jpg",
+  "tried": [
+   "omdb 550x812 diff=19.5"
+  ],
+  "tvdbId": 564,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Charlie and the Chocolate Factory",
+  "width": 680
+ },
+ "Movies/Chicken Run": {
+  "artChanged": false,
+  "bytes": 186468,
+  "height": 1000,
+  "imdbId": "tt0120630",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "da52dc668ef6867f6c774b848063c5c337d022071afb8e69967f71554e80d2b9",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/movies/1247/posters/1247.jpg",
+  "tried": [
+   "omdb 341x475 diff=32.6"
+  ],
+  "tvdbId": 1247,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Chicken Run",
+  "width": 680
+ },
+ "Movies/Children of Heaven (1997)": {
+  "artChanged": false,
+  "bytes": 111443,
+  "height": 1000,
+  "imdbId": "tt0118849",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "e82f621806b66da68a845011a3e617e57d4d1f8c83cac665a08783d5eda4ca35",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/movies/10183/posters/10183.jpg",
+  "tried": [
+   "omdb 331x475 diff=42.4"
+  ],
+  "tvdbId": 10183,
+  "tvdbKind": "movie",
+  "tvdbTitle": "بچه‌های آسمان",
+  "width": 680
+ },
+ "Movies/Cinderella (1950)": {
+  "artChanged": false,
+  "bytes": 199346,
+  "height": 1000,
+  "imdbId": "tt0042332",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "7dc0c8dd4d39ed722b2929faaf2a410add2bc8afceec3ff435e76c9981b268fc",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/movies/369/posters/5f274e2730140.jpg",
+  "tried": [
+   "omdb 288x475 diff=61.5"
+  ],
+  "tvdbId": 369,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Cinderella",
+  "width": 680
+ },
+ "Movies/Coco (2017)": {
+  "artChanged": false,
+  "bytes": 712431,
+  "height": 1500,
+  "imdbId": "tt2380307",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.52,
+  "sha256": "e2edfb9a469a6ead2c8d77bb94b0523dff3bec641c26324eea7af8a3d527ce5e",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt2380307&h=3000",
+  "tried": [
+   "omdb 1012x1500 diff=0.5"
+  ],
+  "tvdbId": 321,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Coco",
+  "width": 1012
+ },
+ "Movies/Coyote vs. Acme (2026)": {
+  "artChanged": true,
+  "bytes": 1882685,
+  "height": 3000,
+  "imdbId": "tt1756855",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 77.01,
+  "sha256": "3626b11dd342781419988e0bf4a58d3e277f19f4a46edce00833eb69587628e6",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt1756855&h=3000",
+  "tried": [
+   "omdb 2000x3000 diff=77.0"
+  ],
+  "tvdbId": 365739,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Coyote vs. Acme",
+  "width": 2000
+ },
+ "Movies/DOUG's 1st Movie (1999)": {
+  "artChanged": false,
+  "bytes": 198462,
+  "height": 1000,
+  "imdbId": "tt0187819",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "ac612ff09dc16e13afe890f0e833831b264761a764ccdf96094bad6efe6ab379",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/movies/17870/posters/17870.jpg",
+  "tried": [
+   "omdb 285x475 diff=18.6"
+  ],
+  "tvdbId": 17870,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Doug's 1st Movie",
+  "width": 680
+ },
+ "Movies/Dragons_ Dawn of the Dragon Racers": {
+  "artChanged": false,
+  "bytes": 217942,
+  "height": 1000,
+  "imdbId": "tt4191768",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "1548338f65aaef474813c962087c653f2408ee119ab3c15f857527075a82c49d",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/movies/2708/posters/2708.jpg",
+  "tried": [
+   "omdb 967x1252 diff=52.8"
+  ],
+  "tvdbId": 2708,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Dragons: Dawn Of The Dragon Racers",
+  "width": 680
+ },
+ "Movies/Dragons_ Gift of the Night Fury": {
+  "artChanged": false,
+  "bytes": 232808,
+  "height": 1000,
+  "imdbId": "tt2065968",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "cbaa48955463a13ce770c22b2db902815a9e598ead465821bc2457648ae15566",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/movies/3970/posters/3970.jpg",
+  "tried": [
+   "omdb fetch failed (HTTP 404)"
+  ],
+  "tvdbId": 3970,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Dragons: Gift of the Night Fury",
+  "width": 680
+ },
+ "Movies/Dumbo (1941)": {
+  "artChanged": false,
+  "bytes": 101434,
+  "height": 1000,
+  "imdbId": "tt0033563",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "3aef2314cb2be50b8c2df4e376fd3eca9a149d323845b45e113f6d2ca9e94605",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/v4/movie/1172/posters/6869378e6107a.jpg",
+  "tried": [
+   "omdb 360x500 diff=68.3"
+  ],
+  "tvdbId": 1172,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Dumbo",
+  "width": 680
+ },
+ "Movies/Fantastic Mr. Fox": {
+  "artChanged": true,
+  "bytes": 557503,
+  "height": 1482,
+  "imdbId": "tt0432283",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 48.18,
+  "sha256": "37eb26d03cc1dd330c7761eec0fc08635a0aceb2d08213ef9f09b0acede21782",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0432283&h=3000",
+  "tried": [
+   "omdb 1000x1482 diff=48.2"
+  ],
+  "tvdbId": 1309,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Fantastic Mr. Fox",
+  "width": 1000
+ },
+ "Movies/FernGully The Last Rainforest (1992)": {
+  "artChanged": true,
+  "bytes": 2087975,
+  "height": 3000,
+  "imdbId": "tt0104254",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 60.03,
+  "sha256": "0bad2d8f4de60a385083afe7467e9dab440427799ad4fc7a8b5ff2bd00212dcb",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0104254&h=3000",
+  "tried": [
+   "omdb 2000x3000 diff=60.0"
+  ],
+  "tvdbId": 5492,
+  "tvdbKind": "movie",
+  "tvdbTitle": "FernGully: The Last Rainforest",
+  "width": 2000
+ },
+ "Movies/Finding Nemo": {
+  "artChanged": true,
+  "bytes": 300649,
+  "height": 1333,
+  "imdbId": "tt0266543",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 42.43,
+  "sha256": "adacf6b73b09b1fcec0e8033cc07997475c37fdfe7c0211f594f72902356e59a",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0266543&h=3000",
+  "tried": [
+   "omdb 900x1333 diff=42.4"
+  ],
+  "tvdbId": 256,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Finding Nemo",
+  "width": 900
+ },
+ "Movies/Flushed Away": {
+  "artChanged": false,
+  "bytes": 103718,
+  "height": 1000,
+  "imdbId": "tt0424095",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "87e569529b5b19e5e071735dd354e686c1add1a3ea5186844170d0185bea0d5f",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/v4/movie/1090/posters/64a3dd5bf0f0d.jpg",
+  "tried": [
+   "omdb 450x666 diff=74.8"
+  ],
+  "tvdbId": 1090,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Flushed Away",
+  "width": 680
+ },
+ "Movies/Frozen (2013)": {
+  "artChanged": true,
+  "bytes": 1088590,
+  "height": 2100,
+  "imdbId": "tt2294629",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 82.01,
+  "sha256": "e944f0b0056e302857c34bf042805f9e3e4ffee4275ec69db6a6021f9f58cb90",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt2294629&h=3000",
+  "tried": [
+   "omdb 1400x2100 diff=82.0"
+  ],
+  "tvdbId": 89,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Frozen",
+  "width": 1400
+ },
+ "Movies/Frozen II (2019)": {
+  "artChanged": false,
+  "bytes": 464613,
+  "height": 1481,
+  "imdbId": "tt4520988",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 6.49,
+  "sha256": "ff893be16b326d38987713f662f0665788bd72da9d338a9a9a00fa2122a06c44",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt4520988&h=3000",
+  "tried": [
+   "omdb 1000x1481 diff=6.5"
+  ],
+  "tvdbId": 9436,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Frozen II",
+  "width": 1000
+ },
+ "Movies/Hachi_ A Dog's Tale": {
+  "artChanged": false,
+  "bytes": 181066,
+  "height": 1000,
+  "imdbId": "tt1028532",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "879d9960d66ef12b2a08a6292628ac653188121e86911cfa1f3506bdea2ea143",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/movies/1490/posters/1490.jpg",
+  "tried": [
+   "omdb 300x430 diff=78.7"
+  ],
+  "tvdbId": 1490,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Hachi: A Dog's Tale",
+  "width": 680
+ },
+ "Movies/Home": {
+  "artChanged": true,
+  "bytes": 313961,
+  "height": 1482,
+  "imdbId": "tt2224026",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 34.48,
+  "sha256": "7dc091abfbf369bc91b6d9c34fb2296f8ee87e0cb689b149039c98703ceb3986",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt2224026&h=3000",
+  "tried": [
+   "omdb 1000x1482 diff=34.5"
+  ],
+  "tvdbId": 2372,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Home",
+  "width": 1000
+ },
+ "Movies/How to Train Your Dragon 2": {
+  "artChanged": true,
+  "bytes": 515322,
+  "height": 1482,
+  "imdbId": "tt1646971",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 52.72,
+  "sha256": "a9da2883df91a43435e5a11fbbb06dbeb62b61eee97bd6787d19f06f82fc50d5",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt1646971&h=3000",
+  "tried": [
+   "omdb 1000x1482 diff=52.7"
+  ],
+  "tvdbId": 149,
+  "tvdbKind": "movie",
+  "tvdbTitle": "How to Train Your Dragon 2",
+  "width": 1000
+ },
+ "Movies/How to Train Your Dragon The Hidden World (2019)": {
+  "artChanged": true,
+  "bytes": 659408,
+  "height": 1500,
+  "imdbId": "tt2386490",
+  "pinnedHeight": 562,
+  "pinnedWidth": 380,
+  "sameArtDiff": 50.88,
+  "sha256": "3fcdfd67149fa6b615641ef63fe8b621765a106afb730ffe72a02837010fe5bd",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt2386490&h=3000",
+  "tried": [
+   "omdb 1000x1500 diff=50.9"
+  ],
+  "tvdbId": null,
+  "tvdbKind": "movie",
+  "tvdbTitle": null,
+  "width": 1000
+ },
+ "Movies/Howl's Moving Castle": {
+  "artChanged": true,
+  "bytes": 282107,
+  "height": 1500,
+  "imdbId": "tt0347149",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 73.27,
+  "sha256": "22a20c826fdd7371da1eeffea69369933e900ede2c2b95c4b2afa53c3c9d5cf0",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0347149&h=3000",
+  "tried": [
+   "omdb 1000x1500 diff=73.3"
+  ],
+  "tvdbId": 573,
+  "tvdbKind": "movie",
+  "tvdbTitle": "ハウルの動く城",
+  "width": 1000
+ },
+ "Movies/Ice Age": {
+  "artChanged": false,
+  "bytes": 148786,
+  "height": 1000,
+  "imdbId": "tt0268380",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "9fb3d0efa60ca33d50149817d0edddfae8c9f02bd5e0545129f2e9dab8f20157",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/movies/458/posters/458.jpg",
+  "tried": [
+   "omdb 485x719 diff=56.9"
+  ],
+  "tvdbId": 458,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Ice Age",
+  "width": 680
+ },
+ "Movies/Inside Out": {
+  "artChanged": false,
+  "bytes": 161787,
+  "height": 1000,
+  "imdbId": "tt2096673",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "2cbf0409932bc1df1f12029accf73ff388dc0d842f8b7c882de52700f79c1e78",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/movies/159/posters/159.jpg",
+  "tried": [
+   "omdb 509x755 diff=108.9"
+  ],
+  "tvdbId": 159,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Inside Out",
+  "width": 680
+ },
+ "Movies/It's a Wonderful Life (1946)": {
+  "artChanged": true,
+  "bytes": 995024,
+  "height": 3000,
+  "imdbId": "tt0038650",
+  "pinnedHeight": 0,
+  "pinnedWidth": 0,
+  "sameArtDiff": 77.55,
+  "sha256": "c36f09476ec50a13c0db9da79e8430191bcf6e36a013fb541e61f6bea886b2b6",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0038650&h=3000",
+  "tried": [
+   "omdb 2000x3000 diff=77.6"
+  ],
+  "tvdbId": 771,
+  "tvdbKind": "movie",
+  "tvdbTitle": "It's a Wonderful Life",
+  "width": 2000
+ },
+ "Movies/KPop Demon Hunters (2025)": {
+  "artChanged": true,
+  "bytes": 1033508,
+  "height": 3000,
+  "imdbId": "tt14205554",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 70.67,
+  "sha256": "55c3190a71ed377e6767ac0ed84ff1dfc94e56d246b253dcbc4bc5c2edfa6181",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt14205554&h=3000",
+  "tried": [
+   "omdb 2000x3000 diff=70.7"
+  ],
+  "tvdbId": 344262,
+  "tvdbKind": "movie",
+  "tvdbTitle": "KPop Demon Hunters",
+  "width": 2000
+ },
+ "Movies/Klaus": {
+  "artChanged": true,
+  "bytes": 386674,
+  "height": 1415,
+  "imdbId": "tt4729430",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 68.69,
+  "sha256": "bb1a7d8b3192dff8ad2d195bc47d07954627cdad4c8c3242fc76254ff7f1e381",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt4729430&h=3000",
+  "tried": [
+   "omdb 1000x1415 diff=68.7"
+  ],
+  "tvdbId": 25921,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Klaus",
+  "width": 1000
+ },
+ "Movies/Kung Fu Panda": {
+  "artChanged": true,
+  "bytes": 302945,
+  "height": 1426,
+  "imdbId": "tt0441773",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 60.67,
+  "sha256": "fbf28a371bc8df0769db68535b8d69720f61764d895ebe6b15854ed7b936a1c9",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0441773&h=3000",
+  "tried": [
+   "omdb 950x1426 diff=60.7"
+  ],
+  "tvdbId": 362,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Kung Fu Panda",
+  "width": 950
+ },
+ "Movies/Kung Fu Panda 2": {
+  "artChanged": true,
+  "bytes": 398412,
+  "height": 1562,
+  "imdbId": "tt1302011",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 58.62,
+  "sha256": "be0149d06ab2dfaa956fe656f7dc906e3b63dc10d9a2abe991e854558be64349",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt1302011&h=3000",
+  "tried": [
+   "omdb 1000x1562 diff=58.6"
+  ],
+  "tvdbId": 769,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Kung Fu Panda 2",
+  "width": 1000
+ },
+ "Movies/Kung Fu Panda 3": {
+  "artChanged": false,
+  "bytes": 198457,
+  "height": 1000,
+  "imdbId": "tt2267968",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "ab87f0ffa801f4aedd960b2a9a116bf137287c23502e28b0e0553cc1a59c46d7",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/movies/872/posters/872.jpg",
+  "tried": [
+   "omdb fetch failed (HTTP 404)"
+  ],
+  "tvdbId": 872,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Kung Fu Panda 3",
+  "width": 680
+ },
+ "Movies/Kung Fu Panda 4": {
+  "artChanged": false,
+  "bytes": 1862291,
+  "height": 3000,
+  "imdbId": "tt21692408",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 6.36,
+  "sha256": "3bab9a08f3a6ccb16cfd0ffccd3677dd75f0d9d0c0c4180c623db94858e6570c",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt21692408&h=3000",
+  "tried": [
+   "omdb 2000x3000 diff=6.4"
+  ],
+  "tvdbId": 339249,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Kung Fu Panda 4",
+  "width": 2000
+ },
+ "Movies/Lady and the Tramp": {
+  "artChanged": false,
+  "bytes": 179736,
+  "height": 1000,
+  "imdbId": "tt0048280",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "7101a47e245a9c392da7108347a6b40064126644b74ed2a9aec9d6671b792abc",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/movies/600/posters/600.jpg",
+  "tried": [
+   "omdb 362x500 diff=38.1"
+  ],
+  "tvdbId": 600,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Lady and the Tramp",
+  "width": 680
+ },
+ "Movies/Legend of the BoneKnapper Dragon": {
+  "artChanged": false,
+  "bytes": 209465,
+  "height": 1000,
+  "imdbId": "tt1744776",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "e285ba83c5dae2831944dc1eeae098805b63db2bb537ebb8ec4c47ea9c4d05de",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/v4/movie/3205/posters/69e5431542673.jpg",
+  "tried": [
+   "omdb fetch failed (HTTP 404)"
+  ],
+  "tvdbId": 3205,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Legend of the Boneknapper Dragon",
+  "width": 680
+ },
+ "Movies/Lightyear (2022)": {
+  "artChanged": false,
+  "bytes": 334399,
+  "height": 1350,
+  "imdbId": "tt10298810",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 8.24,
+  "sha256": "8d09618be23681ca52f5943c3905c85d123daf35c48cf086b380c467a054dd4a",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt10298810&h=3000",
+  "tried": [
+   "omdb 900x1350 diff=8.2"
+  ],
+  "tvdbId": 144721,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Lightyear",
+  "width": 900
+ },
+ "Movies/Like Stars on Earth (2007)": {
+  "artChanged": false,
+  "bytes": 163169,
+  "height": 1000,
+  "imdbId": "tt0986264",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "c20e9529500e7fadefe72c0dc0cb92c0053f5a7e6fcddc11328c3638396fc9fe",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/v4/movie/7880/posters/68e4b6012193e.jpg",
+  "tried": [
+   "omdb 350x500 diff=41.2"
+  ],
+  "tvdbId": 7880,
+  "tvdbKind": "movie",
+  "tvdbTitle": "तारे ज़मीन पर",
+  "width": 680
+ },
+ "Movies/Lilo & Stitch (2025)": {
+  "artChanged": true,
+  "bytes": 2225100,
+  "height": 3000,
+  "imdbId": "tt11655566",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 71.54,
+  "sha256": "4f4e44d413f33a85eff1ce4071c99b2bce3ed8cad1a310d69408a6d74c43c842",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt11655566&h=3000",
+  "tried": [
+   "omdb 2000x3000 diff=71.5"
+  ],
+  "tvdbId": 345428,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Lilo & Stitch",
+  "width": 2000
+ },
+ "Movies/Madagascar": {
+  "artChanged": true,
+  "bytes": 550163,
+  "height": 1500,
+  "imdbId": "tt0351283",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 90.91,
+  "sha256": "542129cf6b8cd88e4ccbdf464768001ace7f9f402ae4595dc0a45acfb5208983",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0351283&h=3000",
+  "tried": [
+   "omdb 1000x1500 diff=90.9"
+  ],
+  "tvdbId": 633,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Madagascar",
+  "width": 1000
+ },
+ "Movies/Madagascar 3_ Europe's Most Wanted": {
+  "artChanged": true,
+  "bytes": 309123,
+  "height": 1478,
+  "imdbId": "tt1277953",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 52.31,
+  "sha256": "c1b1e294f8a0d2dc373b5b2af9cfd7c3517e92b5304c7b9732141d176db7005f",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt1277953&h=3000",
+  "tried": [
+   "omdb 1000x1478 diff=52.3"
+  ],
+  "tvdbId": 787,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Madagascar 3: Europe's Most Wanted",
+  "width": 1000
+ },
+ "Movies/Madagascar_ Escape 2 Africa": {
+  "artChanged": false,
+  "bytes": 210958,
+  "height": 1000,
+  "imdbId": "tt0479952",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "d0d4d0ad72d01ddc670b26987ba09053f0f6a6f7c66c6770c54933a4d7a8342a",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/movies/448/posters/448.jpg",
+  "tried": [
+   "omdb 550x815 diff=48.2"
+  ],
+  "tvdbId": 448,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Madagascar: Escape 2 Africa",
+  "width": 680
+ },
+ "Movies/Megamind": {
+  "artChanged": true,
+  "bytes": 415656,
+  "height": 1562,
+  "imdbId": "tt1001526",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 73.89,
+  "sha256": "0d5e6fa8ae72d5d3d1d2ec96b136964386b0dded9012998f0dfc5a0c934d9039",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt1001526&h=3000",
+  "tried": [
+   "omdb 1000x1562 diff=73.9"
+  ],
+  "tvdbId": 957,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Megamind",
+  "width": 1000
+ },
+ "Movies/Mickey and the Beanstalk": {
+  "artChanged": true,
+  "bytes": 212173,
+  "height": 1000,
+  "imdbId": "tt0168071",
+  "pinnedHeight": 0,
+  "pinnedWidth": 0,
+  "sameArtDiff": 78.95,
+  "sha256": "05e38d83f88efafb0093c00fd694737054e0be0b8c5fa0e29f05a82ffb6ca092",
+  "source": "tvdb",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/movies/7351/posters/7351.jpg",
+  "tried": [
+   "omdb 266x475 diff=56.6",
+   "tvdb not a jpeg",
+   "tvdb 680x1000 diff=78.9"
+  ],
+  "tvdbId": 7351,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Mickey and the Beanstalk",
+  "width": 680
+ },
+ "Movies/Minions and Monsters (2026)": {
+  "artChanged": true,
+  "bytes": 927833,
+  "height": 3000,
+  "imdbId": "tt32890033",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 63.03,
+  "sha256": "55cf754b6fd5a06118d73978c43a407aa2baaf8f6d2dad7152951d2aa711d6a7",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt32890033&h=3000",
+  "tried": [
+   "omdb 2000x3000 diff=63.0"
+  ],
+  "tvdbId": 358273,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Minions & Monsters",
+  "width": 2000
+ },
+ "Movies/Moana (2026)": {
+  "artChanged": false,
+  "bytes": 2159161,
+  "height": 3000,
+  "imdbId": "tt27419466",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 4.88,
+  "sha256": "04048deafd43394afb6c8e77c3cdd1757a30619f1ce222f9e1b604ba8df7c3fd",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt27419466&h=3000",
+  "tried": [
+   "omdb 2000x3000 diff=4.9"
+  ],
+  "tvdbId": 345498,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Moana",
+  "width": 2000
+ },
+ "Movies/Moana 2": {
+  "artChanged": true,
+  "bytes": 1811231,
+  "height": 3000,
+  "imdbId": "tt13622970",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 43.3,
+  "sha256": "63d28755a67a04b24a91162e4f51e6ee7ba6c13c211eb1d74de32551f78a721a",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt13622970&h=3000",
+  "tried": [
+   "omdb 2000x3000 diff=43.3"
+  ],
+  "tvdbId": 353754,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Moana 2",
+  "width": 2000
+ },
+ "Movies/Monsters vs Aliens": {
+  "artChanged": false,
+  "bytes": 162689,
+  "height": 1000,
+  "imdbId": "tt0892782",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "024cc76662e6355c1f1a94485184af72401be6568f5a701778acd8833f8c7266",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/movies/946/posters/946.jpg",
+  "tried": [
+   "omdb 500x742 diff=13.8"
+  ],
+  "tvdbId": 946,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Monsters vs Aliens",
+  "width": 680
+ },
+ "Movies/Monsters, Inc_": {
+  "artChanged": false,
+  "bytes": 982667,
+  "height": 3000,
+  "imdbId": "tt0198781",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 1.07,
+  "sha256": "2ac6a3a125a8ef5132955edc30503aac8b9d0a7caeb07947bcba970d5dd96da1",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0198781&h=3000",
+  "tried": [
+   "omdb 2000x3000 diff=1.1"
+  ],
+  "tvdbId": 331,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Monsters, Inc.",
+  "width": 2000
+ },
+ "Movies/Mr. Peabody & Sherman": {
+  "artChanged": true,
+  "bytes": 611778,
+  "height": 1482,
+  "imdbId": "tt0864835",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 72.72,
+  "sha256": "2bc828c0252ae9810d5994cb123090b702f63bf7ae68bce03e4a235d030b9c9b",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0864835&h=3000",
+  "tried": [
+   "omdb 1000x1482 diff=72.7"
+  ],
+  "tvdbId": 2891,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Mr. Peabody & Sherman",
+  "width": 1000
+ },
+ "Movies/My Neighbor Totoro": {
+  "artChanged": false,
+  "bytes": 181273,
+  "height": 1000,
+  "imdbId": "tt0096283",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "7e5eda1a92a1a0202282552255a4c863367223db4e3fb2875c55672d1add9a58",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/v4/movie/339/posters/632ea03a9a1ca.jpg",
+  "tried": [
+   "omdb 500x690 diff=41.0"
+  ],
+  "tvdbId": 339,
+  "tvdbKind": "movie",
+  "tvdbTitle": "となりのトトロ",
+  "width": 680
+ },
+ "Movies/Orion and the Dark": {
+  "artChanged": false,
+  "bytes": 119300,
+  "height": 1000,
+  "imdbId": "tt28066777",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "2cff9a6e6eaf364be4a100a38dc820b308166c90e5d6e8af826304bc1b4649d4",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/v4/movie/351421/posters/65b8d36f8b3c0.jpg",
+  "tried": [
+   "omdb fetch failed (HTTP 404)"
+  ],
+  "tvdbId": 351421,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Orion and the Dark",
+  "width": 680
+ },
+ "Movies/Over the Hedge": {
+  "artChanged": true,
+  "bytes": 435824,
+  "height": 1200,
+  "imdbId": "tt0327084",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 48.24,
+  "sha256": "a5dcf033600e4138a1d3100d4f948bbd734d24095e82951c781c6cd2362a21a3",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0327084&h=3000",
+  "tried": [
+   "omdb 808x1200 diff=48.2"
+  ],
+  "tvdbId": 820,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Over the Hedge",
+  "width": 808
+ },
+ "Movies/Penguins of Madagascar": {
+  "artChanged": true,
+  "bytes": 217412,
+  "height": 1482,
+  "imdbId": "tt1911658",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 95.48,
+  "sha256": "09a562faa99d409e9596dbcbb397d47882f44ee7cd28be252d0151b47c5d45b6",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt1911658&h=3000",
+  "tried": [
+   "omdb 1000x1482 diff=95.5"
+  ],
+  "tvdbId": 372,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Penguins of Madagascar",
+  "width": 1000
+ },
+ "Movies/Puss in Boots": {
+  "artChanged": true,
+  "bytes": 411936,
+  "height": 1500,
+  "imdbId": "tt0448694",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 116.91,
+  "sha256": "6e8cbbd3494f5099604a6c861c40dad77bc72e465321eed8822d513d5f28be87",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0448694&h=3000",
+  "tried": [
+   "omdb 960x1500 diff=116.9"
+  ],
+  "tvdbId": 3514,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Puss in Boots",
+  "width": 960
+ },
+ "Movies/Puss in Boots_ The Last Wish": {
+  "artChanged": true,
+  "bytes": 1112475,
+  "height": 3000,
+  "imdbId": "tt3915174",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 55.09,
+  "sha256": "5fae0076b94f6cf4d0ddffe8dbe53032f5631d98461bed281209666adb901be3",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt3915174&h=3000",
+  "tried": [
+   "omdb 2000x3000 diff=55.1"
+  ],
+  "tvdbId": 68362,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Puss in Boots: The Last Wish",
+  "width": 2000
+ },
+ "Movies/Ratatouille (2007)": {
+  "artChanged": true,
+  "bytes": 1388768,
+  "height": 3000,
+  "imdbId": "tt0382932",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 43.88,
+  "sha256": "656e4b4049fa1f1867daef820d81664e6475d865b1ebd0d07d549ba9f9ebda8b",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0382932&h=3000",
+  "tried": [
+   "omdb 2000x3000 diff=43.9"
+  ],
+  "tvdbId": 534,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Ratatouille",
+  "width": 2000
+ },
+ "Movies/Rise of the Guardians": {
+  "artChanged": true,
+  "bytes": 444075,
+  "height": 1554,
+  "imdbId": "tt1446192",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 25.94,
+  "sha256": "7f55d7118dbca2feb12fef3273019cba38e2927bde307c15b7b7fdf5ef76a54b",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt1446192&h=3000",
+  "tried": [
+   "omdb 1000x1554 diff=25.9"
+  ],
+  "tvdbId": 1118,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Rise of the Guardians",
+  "width": 1000
+ },
+ "Movies/Robin Hood": {
+  "artChanged": false,
+  "bytes": 195538,
+  "height": 1000,
+  "imdbId": "tt0070608",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "233ad0d8f2023b202991bb6fd2985ce7094fd045b1580925ef23cd091216d457",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/movies/2144/posters/2144.jpg",
+  "tried": [
+   "omdb 354x500 diff=34.4"
+  ],
+  "tvdbId": 2144,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Robin Hood",
+  "width": 680
+ },
+ "Movies/Ruby Gillman, Teenage Kraken": {
+  "artChanged": true,
+  "bytes": 756100,
+  "height": 2000,
+  "imdbId": "tt27155038",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 64.39,
+  "sha256": "fd8d3afc7d44d3832e8fff5b6fe23a7d22e1a9aaae116a983ffb3ecfd7457025",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt27155038&h=3000",
+  "tried": [
+   "omdb 1334x2000 diff=64.4"
+  ],
+  "tvdbId": 345013,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Ruby Gillman, Teenage Kraken",
+  "width": 1334
+ },
+ "Movies/Shark Tale": {
+  "artChanged": true,
+  "bytes": 463751,
+  "height": 1477,
+  "imdbId": "tt0307453",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 49.71,
+  "sha256": "6bad2ff290685cb8a72b885e79f4efd0281d25f2560684f45585ee62771932c1",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0307453&h=3000",
+  "tried": [
+   "omdb 1000x1477 diff=49.7"
+  ],
+  "tvdbId": 763,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Shark Tale",
+  "width": 1000
+ },
+ "Movies/Shrek": {
+  "artChanged": true,
+  "bytes": 418951,
+  "height": 1500,
+  "imdbId": "tt0126029",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 63.11,
+  "sha256": "171575a4ec614350b64fe13e4cef980f8853e711e35ee9b904d3031c47adf7fb",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0126029&h=3000",
+  "tried": [
+   "omdb 1000x1500 diff=63.1"
+  ],
+  "tvdbId": 325,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Shrek",
+  "width": 1000
+ },
+ "Movies/Shrek 2": {
+  "artChanged": true,
+  "bytes": 504813,
+  "height": 1500,
+  "imdbId": "tt0298148",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 37.0,
+  "sha256": "423d1800084662b2f0767a1ead45620dd665e001bb4e7a7e9e0127863932697e",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0298148&h=3000",
+  "tried": [
+   "omdb 1000x1500 diff=37.0"
+  ],
+  "tvdbId": 402,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Shrek 2",
+  "width": 1000
+ },
+ "Movies/Shrek Forever After": {
+  "artChanged": false,
+  "bytes": 204622,
+  "height": 1000,
+  "imdbId": "tt0892791",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "52edc94919b5d8013771944b7211f04e82966484febe3311b0f042af601b08de",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/v4/movie/1220/posters/688aaf4aa977a.jpg",
+  "tried": [
+   "omdb 400x593 diff=71.8"
+  ],
+  "tvdbId": 1220,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Shrek Forever After",
+  "width": 680
+ },
+ "Movies/Shrek the Third": {
+  "artChanged": true,
+  "bytes": 418980,
+  "height": 1482,
+  "imdbId": "tt0413267",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 61.6,
+  "sha256": "4e6898b33b4951526d3b765b4d00f2c80ef49866e150257d93acbdb650f5c6b3",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0413267&h=3000",
+  "tried": [
+   "omdb 1000x1482 diff=61.6"
+  ],
+  "tvdbId": 1014,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Shrek the Third",
+  "width": 1000
+ },
+ "Movies/Sinbad_ Legend of the Seven Seas": {
+  "artChanged": false,
+  "bytes": 206431,
+  "height": 1000,
+  "imdbId": "tt0165982",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "8a53e4c18ac1a831d7f0b63ad3b30d3b45649c18dc6502815be5856df568513a",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/v4/movie/1604/posters/62beb5b19af1f.jpg",
+  "tried": [
+   "omdb 305x455 diff=43.6"
+  ],
+  "tvdbId": 1604,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Sinbad: Legend of the Seven Seas",
+  "width": 680
+ },
+ "Movies/Singin' in the Rain (1952)": {
+  "artChanged": true,
+  "bytes": 507274,
+  "height": 1500,
+  "imdbId": "tt0045152",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 125.28,
+  "sha256": "ada235d4d75bb754ca99b6028f4a6ea428cbec750d214ce90d1f82927c3bfc2e",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0045152&h=3000",
+  "tried": [
+   "omdb 1000x1500 diff=125.3"
+  ],
+  "tvdbId": 3958,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Singin' in the Rain",
+  "width": 1000
+ },
+ "Movies/Spider-Man_ Across the Spider-Verse": {
+  "artChanged": false,
+  "bytes": 1385633,
+  "height": 3000,
+  "imdbId": "tt9362722",
+  "pinnedHeight": 562,
+  "pinnedWidth": 380,
+  "sameArtDiff": 4.5,
+  "sha256": "6f5602605aa56bf5dc5405601ebe9fd2737e2f644031f46469c7af75c3168641",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt9362722&h=3000",
+  "tried": [
+   "omdb 2000x3000 diff=4.5"
+  ],
+  "tvdbId": null,
+  "tvdbKind": "movie",
+  "tvdbTitle": null,
+  "width": 2000
+ },
+ "Movies/Spider-Man_ Into the Spider-Verse": {
+  "artChanged": true,
+  "bytes": 1005249,
+  "height": 3000,
+  "imdbId": "tt4633694",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 86.42,
+  "sha256": "a768b10ea964ac3f0797362668ba3f7bff45f3e5d7515af6890e6458c361fd0e",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt4633694&h=3000",
+  "tried": [
+   "omdb 2000x3000 diff=86.4"
+  ],
+  "tvdbId": 33,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Spider-Man: Into the Spider-Verse",
+  "width": 2000
+ },
+ "Movies/Spirit Untamed": {
+  "artChanged": false,
+  "bytes": 268456,
+  "height": 1778,
+  "imdbId": "tt11084896",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 5.79,
+  "sha256": "9bd945de9b51d34f2f2e1152670805be7ade66090f5b8a18612e7093ce43424b",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt11084896&h=3000",
+  "tried": [
+   "omdb 1185x1778 diff=5.8"
+  ],
+  "tvdbId": 148180,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Spirit Untamed",
+  "width": 1185
+ },
+ "Movies/Spirit_ Stallion of the Cimarron": {
+  "artChanged": false,
+  "bytes": 143770,
+  "height": 1000,
+  "imdbId": "tt0166813",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "04194b66b4e892f0f9116568a19db534d746a53d5019528cf0c80d2a1df4a223",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/v4/movie/1068/posters/643622100c594.jpg",
+  "tried": [
+   "omdb 450x665 diff=62.9"
+  ],
+  "tvdbId": 1068,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Spirit: Stallion of the Cimarron",
+  "width": 680
+ },
+ "Movies/Spirited Away (2001)": {
+  "artChanged": false,
+  "bytes": 538056,
+  "height": 3000,
+  "imdbId": "tt0245429",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 14.82,
+  "sha256": "8e1a2cc800fac69f0892d397f9fe2dc88e8ec5e9e4734436a690487e98d75c89",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0245429&h=3000",
+  "tried": [
+   "omdb 2000x3000 diff=14.8"
+  ],
+  "tvdbId": 276,
+  "tvdbKind": "movie",
+  "tvdbTitle": "千と千尋の神隠し",
+  "width": 2000
+ },
+ "Movies/Star Wars_ Clone Wars_ Volume 1": {
+  "artChanged": false,
+  "bytes": 387574,
+  "height": 1000,
+  "imdbId": "tt0361243",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "c9f0bfb5f3557c3e68d6fb07af23bb3798bee869335e9f84879b3a366f673a24",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/posters/72244-2.jpg",
+  "tried": [
+   "omdb 347x500 diff=72.1"
+  ],
+  "tvdbId": 72244,
+  "tvdbKind": "series",
+  "tvdbTitle": "Star Wars: Clone Wars",
+  "width": 680
+ },
+ "Movies/Star Wars_ Clone Wars_ Volume 2": {
+  "artChanged": false,
+  "bytes": 387574,
+  "height": 1000,
+  "imdbId": "tt0361243",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "c9f0bfb5f3557c3e68d6fb07af23bb3798bee869335e9f84879b3a366f673a24",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/posters/72244-2.jpg",
+  "tried": [
+   "omdb 347x500 diff=72.1"
+  ],
+  "tvdbId": 72244,
+  "tvdbKind": "series",
+  "tvdbTitle": "Star Wars: Clone Wars",
+  "width": 680
+ },
+ "Movies/Star Wars_ Episode I - The Phantom Menace": {
+  "artChanged": false,
+  "bytes": 410425,
+  "height": 1500,
+  "imdbId": "tt0120915",
+  "pinnedHeight": 562,
+  "pinnedWidth": 380,
+  "sameArtDiff": 21.95,
+  "sha256": "57a00e96fb56724d3b4dfb6a88bbf824ac1698b16b4768315dbd1bf49201672e",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0120915&h=3000",
+  "tried": [
+   "omdb 1000x1500 diff=21.9"
+  ],
+  "tvdbId": null,
+  "tvdbKind": "movie",
+  "tvdbTitle": null,
+  "width": 1000
+ },
+ "Movies/Star Wars_ Episode II - Attack of the Clones": {
+  "artChanged": false,
+  "bytes": 36878,
+  "height": 562,
+  "imdbId": "tt0121765",
+  "pinnedHeight": 562,
+  "pinnedWidth": 380,
+  "sameArtDiff": 0.0,
+  "sha256": "3dd92babf5b53d1dfba0195dd93d4a26450a0ca0c1652f21294cd948f97ca475",
+  "source": "pinned",
+  "sourceUrl": "https://m.media-amazon.com/images/M/MV5BNTgxMjY2YzUtZmVmNC00YjAwLWJlODMtNDBhNzllNzIzMjgxXkEyXkFqcGc@._V1_QL75_UX380_CR0,7,380,562_.jpg",
+  "tried": [
+   "omdb 484x637 diff=51.7"
+  ],
+  "tvdbId": null,
+  "tvdbKind": "movie",
+  "tvdbTitle": null,
+  "width": 380
+ },
+ "Movies/Star Wars_ Episode III - Revenge of the Sith": {
+  "artChanged": true,
+  "bytes": 398978,
+  "height": 1500,
+  "imdbId": "tt0121766",
+  "pinnedHeight": 562,
+  "pinnedWidth": 380,
+  "sameArtDiff": 39.1,
+  "sha256": "eda21236f2109ec9cf47d60a206c85951c445e400e49df330b519039ab049ff3",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0121766&h=3000",
+  "tried": [
+   "omdb 1000x1500 diff=39.1"
+  ],
+  "tvdbId": null,
+  "tvdbKind": "movie",
+  "tvdbTitle": null,
+  "width": 1000
+ },
+ "Movies/Star Wars_ Episode IV - A New Hope (Despecialized)": {
+  "artChanged": true,
+  "bytes": 463045,
+  "height": 1525,
+  "imdbId": "tt0076759",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 40.51,
+  "sha256": "4d16f22260eeb9f1662bbf734ba739ca1e8f34abfe5b432d7301638b96e4c25a",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0076759&h=3000",
+  "tried": [
+   "omdb 1000x1525 diff=40.5"
+  ],
+  "tvdbId": 71,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Star Wars",
+  "width": 1000
+ },
+ "Movies/Star Wars_ Episode V - The Empire Strikes Back (Despecialized)": {
+  "artChanged": false,
+  "bytes": 45882,
+  "height": 562,
+  "imdbId": "tt0080684",
+  "pinnedHeight": 562,
+  "pinnedWidth": 380,
+  "sameArtDiff": 0.0,
+  "sha256": "216935b6ff0da9886e078557ff4f5614a72c2fd7a5de4a3f64c0881079007142",
+  "source": "pinned",
+  "sourceUrl": "https://m.media-amazon.com/images/M/MV5BMTkxNGFlNDktZmJkNC00MDdhLTg0MTEtZjZiYWI3MGE5NWIwXkEyXkFqcGc@._V1_QL75_UX380_CR0,15,380,562_.jpg",
+  "tried": [
+   "omdb 338x500 diff=39.6"
+  ],
+  "tvdbId": null,
+  "tvdbKind": "movie",
+  "tvdbTitle": null,
+  "width": 380
+ },
+ "Movies/Star Wars_ Episode VI - Return of the Jedi (Despecialized)": {
+  "artChanged": false,
+  "bytes": 51913,
+  "height": 562,
+  "imdbId": "tt0086190",
+  "pinnedHeight": 562,
+  "pinnedWidth": 380,
+  "sameArtDiff": 0.0,
+  "sha256": "365c79db30e19aa250707ed2c1da17d961c2113afc9a983b87da8077ed721973",
+  "source": "pinned",
+  "sourceUrl": "https://m.media-amazon.com/images/M/MV5BNWEwOTI0MmUtMGNmNy00ODViLTlkZDQtZTg1YmQ3MDgyNTUzXkEyXkFqcGc@._V1_QL75_UX380_CR0,13,380,562_.jpg",
+  "tried": [
+   "omdb 338x500 diff=38.1"
+  ],
+  "tvdbId": null,
+  "tvdbKind": "movie",
+  "tvdbTitle": null,
+  "width": 380
+ },
+ "Movies/The Bad Guys_ Haunted Heist": {
+  "artChanged": false,
+  "bytes": 116733,
+  "height": 1000,
+  "imdbId": "tt33130902",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "dce8b27cf8b53cc96397b8996b8cf6445a7866607af38f647f5c1ce78c68ee8c",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/v4/movie/360184/posters/66fe49d977f96.jpg",
+  "tried": [
+   "omdb fetch failed (HTTP 404)"
+  ],
+  "tvdbId": 360184,
+  "tvdbKind": "movie",
+  "tvdbTitle": "The Bad Guys: Haunted Heist",
+  "width": 680
+ },
+ "Movies/The Boss Baby_ Family Business": {
+  "artChanged": false,
+  "bytes": 132945,
+  "height": 1500,
+  "imdbId": "tt6932874",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 19.68,
+  "sha256": "4d0e8891b08070176d48ba0103b481bae1551bd5448aff4866333a2b907861a9",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt6932874&h=3000",
+  "tried": [
+   "omdb 1000x1500 diff=19.7"
+  ],
+  "tvdbId": 10017,
+  "tvdbKind": "movie",
+  "tvdbTitle": "The Boss Baby: Family Business",
+  "width": 1000
+ },
+ "Movies/The Care Bears Movie": {
+  "artChanged": false,
+  "bytes": 147853,
+  "height": 1000,
+  "imdbId": "tt0088885",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "97b5edf92fe7522e4c6361ca95945e4084eae5f35f55a7c0ee4fb419ce093b7a",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/movies/13098/posters/13098.jpg",
+  "tried": [
+   "omdb 367x500 diff=81.6"
+  ],
+  "tvdbId": 13098,
+  "tvdbKind": "movie",
+  "tvdbTitle": "The Care Bears Movie",
+  "width": 680
+ },
+ "Movies/The Chronicles of Narnia_ Prince Caspian": {
+  "artChanged": false,
+  "bytes": 207365,
+  "height": 1000,
+  "imdbId": "tt0499448",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "58d28c724d1321c6878953a4784b8e5c083dfdaf845ebbbfeb21519f41a5ad88",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/movies/483/posters/483.jpg",
+  "tried": [
+   "omdb 511x755 diff=18.1"
+  ],
+  "tvdbId": 483,
+  "tvdbKind": "movie",
+  "tvdbTitle": "The Chronicles of Narnia: Prince Caspian",
+  "width": 680
+ },
+ "Movies/The Chronicles of Narnia_ The Lion, the Witch and the Wardrobe": {
+  "artChanged": true,
+  "bytes": 663694,
+  "height": 1479,
+  "imdbId": "tt0363771",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 43.94,
+  "sha256": "3ada42c6734ab6a82df6c9c567b5f042c2203f1102be9d019ac7bcc17d69c28a",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0363771&h=3000",
+  "tried": [
+   "omdb 1000x1479 diff=43.9"
+  ],
+  "tvdbId": 232,
+  "tvdbKind": "movie",
+  "tvdbTitle": "The Chronicles of Narnia: The Lion, the Witch and the Wardrobe",
+  "width": 1000
+ },
+ "Movies/The Croods": {
+  "artChanged": true,
+  "bytes": 592707,
+  "height": 1481,
+  "imdbId": "tt0481499",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 52.04,
+  "sha256": "4541a9a66e16d9eec371f902b5b3666d35340dc3c180c466eb2eed82241fcdb4",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0481499&h=3000",
+  "tried": [
+   "omdb 1000x1481 diff=52.0"
+  ],
+  "tvdbId": 1460,
+  "tvdbKind": "movie",
+  "tvdbTitle": "The Croods",
+  "width": 1000
+ },
+ "Movies/The Goonies": {
+  "artChanged": true,
+  "bytes": 1864264,
+  "height": 3000,
+  "imdbId": "tt0089218",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 92.54,
+  "sha256": "968097a4b7319afe06fe38307c294c516a6d15062e25cccb814042550b63c8d7",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0089218&h=3000",
+  "tried": [
+   "omdb 2000x3000 diff=92.5"
+  ],
+  "tvdbId": 1205,
+  "tvdbKind": "movie",
+  "tvdbTitle": "The Goonies",
+  "width": 2000
+ },
+ "Movies/The Incredibles (2004)": {
+  "artChanged": false,
+  "bytes": 1033714,
+  "height": 3000,
+  "imdbId": "tt0317705",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.48,
+  "sha256": "60f9e65028135312b4ab0db7414144494fb0d17cad9f41f7ff1bf3b4ebdd7f72",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0317705&h=3000",
+  "tried": [
+   "omdb 2000x3000 diff=0.5"
+  ],
+  "tvdbId": 263,
+  "tvdbKind": "movie",
+  "tvdbTitle": "The Incredibles",
+  "width": 2000
+ },
+ "Movies/The Iron Giant (Theatrical Cut)": {
+  "artChanged": false,
+  "bytes": 2439178,
+  "height": 3000,
+  "imdbId": "tt0129167",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 8.91,
+  "sha256": "a34378321a5abef0ce1558e0bcc3aa39feacd9d4a4cabf5e70c90a090fbc215d",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0129167&h=3000",
+  "tried": [
+   "omdb 2000x3000 diff=8.9"
+  ],
+  "tvdbId": 1289,
+  "tvdbKind": "movie",
+  "tvdbTitle": "The Iron Giant",
+  "width": 2000
+ },
+ "Movies/The Legend of Ochi (2025)": {
+  "artChanged": false,
+  "bytes": 1461303,
+  "height": 3000,
+  "imdbId": "tt8866456",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 8.98,
+  "sha256": "ce785a37dcfd242b1072961b4dc735e83cca5cd50bb2f4ab851a76e5a08e774e",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt8866456&h=3000",
+  "tried": [
+   "omdb 2000x3000 diff=9.0"
+  ],
+  "tvdbId": 359542,
+  "tvdbKind": "movie",
+  "tvdbTitle": "The Legend of Ochi",
+  "width": 2000
+ },
+ "Movies/The Lion King": {
+  "artChanged": true,
+  "bytes": 627827,
+  "height": 3000,
+  "imdbId": "tt0110357",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 40.43,
+  "sha256": "b8b8c64cbfd0c449264489aeada46a653b887902d9ec649d74aa17223a625d99",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0110357&h=3000",
+  "tried": [
+   "omdb 2000x3000 diff=40.4"
+  ],
+  "tvdbId": 377,
+  "tvdbKind": "movie",
+  "tvdbTitle": "The Lion King",
+  "width": 2000
+ },
+ "Movies/The Muppet Movie (1979)": {
+  "artChanged": false,
+  "bytes": 736008,
+  "height": 1000,
+  "imdbId": "tt0079588",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "40ce4be281a10a1f24f8b698eab1252e5708788715c39ed68445ed5cd9125f21",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/movies/5790/posters/5f953ad7310d5.jpg",
+  "tried": [
+   "omdb 353x500 diff=65.1"
+  ],
+  "tvdbId": 5790,
+  "tvdbKind": "movie",
+  "tvdbTitle": "The Muppet Movie",
+  "width": 680
+ },
+ "Movies/The NeverEnding Story": {
+  "artChanged": false,
+  "bytes": 148314,
+  "height": 1000,
+  "imdbId": "tt0088323",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "daf9b186340e8991415f63a0fdde305a86ff4db96e7f1380b216ef3857658286",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/v4/movie/1056/posters/6185b24c4b42f.jpg",
+  "tried": [
+   "omdb 331x475 diff=92.4"
+  ],
+  "tvdbId": 1056,
+  "tvdbKind": "movie",
+  "tvdbTitle": "The NeverEnding Story",
+  "width": 680
+ },
+ "Movies/The Prince of Egypt": {
+  "artChanged": false,
+  "bytes": 169736,
+  "height": 1000,
+  "imdbId": "tt0120794",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "9bd81d536bfa6dec2ff53309a9750f960bd73893cd37cedec7c916abe1cf6803",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/v4/movie/1353/posters/6360bff9f1dd2.jpg",
+  "tried": [
+   "omdb 336x475 diff=35.1"
+  ],
+  "tvdbId": 1353,
+  "tvdbKind": "movie",
+  "tvdbTitle": "The Prince of Egypt",
+  "width": 680
+ },
+ "Movies/The Princess Bride": {
+  "artChanged": true,
+  "bytes": 267927,
+  "height": 1023,
+  "imdbId": "tt0093779",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 65.47,
+  "sha256": "14a76fecaef922f0c2815f461a39295576bd2ad7f3ea8adf8d9cbfbe73b7cf43",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0093779&h=3000",
+  "tried": [
+   "omdb 682x1023 diff=65.5"
+  ],
+  "tvdbId": 2578,
+  "tvdbKind": "movie",
+  "tvdbTitle": "The Princess Bride",
+  "width": 682
+ },
+ "Movies/The Road to El Dorado": {
+  "artChanged": false,
+  "bytes": 221657,
+  "height": 1000,
+  "imdbId": "tt0138749",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "431057cc4c499043a9de96f5f2683bfe21d1b03c3a0824fe5f13253ce76238d3",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/v4/movie/1241/posters/63977c605722b.jpg",
+  "tried": [
+   "omdb 290x475 diff=74.1"
+  ],
+  "tvdbId": 1241,
+  "tvdbKind": "movie",
+  "tvdbTitle": "The Road to El Dorado",
+  "width": 680
+ },
+ "Movies/The Super Mario Galaxy Movie (2026)": {
+  "artChanged": false,
+  "bytes": 1834993,
+  "height": 3000,
+  "imdbId": "tt28650488",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 8.8,
+  "sha256": "858afff97f014facdd05eb0d140527fdbddfebd426a12ebfcc431c9894dd42c0",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt28650488&h=3000",
+  "tried": [
+   "omdb 2000x3000 diff=8.8"
+  ],
+  "tvdbId": 354713,
+  "tvdbKind": "movie",
+  "tvdbTitle": "The Super Mario Galaxy Movie",
+  "width": 2000
+ },
+ "Movies/The Wild Robot": {
+  "artChanged": true,
+  "bytes": 1303421,
+  "height": 3000,
+  "imdbId": "tt29623480",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 34.88,
+  "sha256": "2bb82cc1635dc44597ac93d4fc49a626c9a43d5bbc6f3e4a69fe2743e42830ea",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt29623480&h=3000",
+  "tried": [
+   "omdb 2000x3000 diff=34.9"
+  ],
+  "tvdbId": 353646,
+  "tvdbKind": "movie",
+  "tvdbTitle": "The Wild Robot",
+  "width": 2000
+ },
+ "Movies/The Wizard of Oz (1939)": {
+  "artChanged": false,
+  "bytes": 193516,
+  "height": 1000,
+  "imdbId": "tt0032138",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "30fd9e21215cc89b5f3d60ffc1d7a6d10b0016830e9602116d58eb03565279c6",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/v4/movie/1093/posters/64e180c897c88.jpg",
+  "tried": [
+   "omdb 371x500 diff=122.1"
+  ],
+  "tvdbId": 1093,
+  "tvdbKind": "movie",
+  "tvdbTitle": "The Wizard of Oz",
+  "width": 680
+ },
+ "Movies/The Wrong Trousers": {
+  "artChanged": false,
+  "bytes": 200595,
+  "height": 1000,
+  "imdbId": "tt0108598",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "f6b23c8793815298ffdce9eda420b3f0d36208bf5e928c41372c0264c9021eb1",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/movies/4998/posters/4998.jpg",
+  "tried": [
+   "omdb 259x475 diff=71.3"
+  ],
+  "tvdbId": 4998,
+  "tvdbKind": "movie",
+  "tvdbTitle": "The Wrong Trousers",
+  "width": 680
+ },
+ "Movies/Toy Story": {
+  "artChanged": true,
+  "bytes": 360611,
+  "height": 1500,
+  "imdbId": "tt0114709",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 62.45,
+  "sha256": "a0bef759c5bc739dec259e9b7847727c08576f26d7e4d5fcfb892330db17f721",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0114709&h=3000",
+  "tried": [
+   "omdb 1000x1500 diff=62.4"
+  ],
+  "tvdbId": 318,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Toy Story",
+  "width": 1000
+ },
+ "Movies/Toy Story 3": {
+  "artChanged": true,
+  "bytes": 391705,
+  "height": 1414,
+  "imdbId": "tt0435761",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 51.52,
+  "sha256": "50ef9792b4da0561e14f368b160a7fd826dbc7080d0d4028a4f6cb43f6e9ff36",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt0435761&h=3000",
+  "tried": [
+   "omdb 1000x1414 diff=51.5"
+  ],
+  "tvdbId": 329,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Toy Story 3",
+  "width": 1000
+ },
+ "Movies/Treasure Planet": {
+  "artChanged": false,
+  "bytes": 196923,
+  "height": 1000,
+  "imdbId": "tt0133240",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "6007b11b11fd2cf547ec0e28d88b175d8e1bc12c5d0da067cbe0c9adf3dbe36d",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/movies/655/posters/655.jpg",
+  "tried": [
+   "omdb 450x666 diff=40.8"
+  ],
+  "tvdbId": 655,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Treasure Planet",
+  "width": 680
+ },
+ "Movies/Trolls World Tour": {
+  "artChanged": false,
+  "bytes": 1110896,
+  "height": 3000,
+  "imdbId": "tt6587640",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.43,
+  "sha256": "1da106b2882e5a10fd9d2eae18096c13113474ad323d8324c2d5a89bf2267d50",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt6587640&h=3000",
+  "tried": [
+   "omdb 2000x3000 diff=0.4"
+  ],
+  "tvdbId": 27407,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Trolls World Tour",
+  "width": 2000
+ },
+ "Movies/Turbo": {
+  "artChanged": true,
+  "bytes": 458049,
+  "height": 1482,
+  "imdbId": "tt1860353",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 50.45,
+  "sha256": "dbe5f6658b8ba5d19227bce41fdcdc6665f276254b0a45bbdbf1e184d947eb05",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt1860353&h=3000",
+  "tried": [
+   "omdb 1000x1482 diff=50.5"
+  ],
+  "tvdbId": 2156,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Turbo",
+  "width": 1000
+ },
+ "Movies/Up": {
+  "artChanged": true,
+  "bytes": 597571,
+  "height": 3000,
+  "imdbId": "tt1049413",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 66.57,
+  "sha256": "9cf0264a066ca4319ca462874ac2eafe40bffca7a6cc5aac8989922fffb1a3d3",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt1049413&h=3000",
+  "tried": [
+   "omdb 2000x3000 diff=66.6"
+  ],
+  "tvdbId": 315,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Up",
+  "width": 2000
+ },
+ "Movies/WALL·E": {
+  "artChanged": false,
+  "bytes": 151199,
+  "height": 1000,
+  "imdbId": "tt0910970",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "576615060c6b5c3041aeebed72bf4c94b9adb238c1862971b05bd921d8ccf370",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/movies/516/posters/5f0220805facc.jpg",
+  "tried": [
+   "omdb 510x755 diff=56.4"
+  ],
+  "tvdbId": 516,
+  "tvdbKind": "movie",
+  "tvdbTitle": "WALL·E",
+  "width": 680
+ },
+ "Movies/Wallace & Gromit_ Vengeance Most Fowl": {
+  "artChanged": false,
+  "bytes": 151124,
+  "height": 1000,
+  "imdbId": "tt17163970",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "c65f6f49653e807f10d55e5650ab8ec176a5477cf76de4d70ac61f0af81f6f6b",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/v4/movie/345355/posters/6882c02c4b504.jpg",
+  "tried": [
+   "omdb fetch failed (HTTP 404)"
+  ],
+  "tvdbId": 345355,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Wallace & Gromit: Vengeance Most Fowl",
+  "width": 680
+ },
+ "Movies/Who Framed Roger Rabbit": {
+  "artChanged": false,
+  "bytes": 164527,
+  "height": 1000,
+  "imdbId": "tt0096438",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "dbdb7886d5121a132c68fdc77d1290493af34d16dbf35d77056f5a5fc59e738f",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/v4/movie/1259/posters/65116c34926f0.jpg",
+  "tried": [
+   "omdb 332x475 diff=60.8"
+  ],
+  "tvdbId": 1259,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Who Framed Roger Rabbit",
+  "width": 680
+ },
+ "Movies/Zootopia 2 (2025)": {
+  "artChanged": true,
+  "bytes": 1804513,
+  "height": 3000,
+  "imdbId": "tt26443597",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 117.8,
+  "sha256": "6098be163524f73b20497be75077a2695aa145e022b1943ee9a1295b5abe8915",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt26443597&h=3000",
+  "tried": [
+   "omdb 2000x3000 diff=117.8"
+  ],
+  "tvdbId": 344109,
+  "tvdbKind": "movie",
+  "tvdbTitle": "Zootopia 2",
+  "width": 2000
+ },
+ "TV Shows/Batman_ The Animated Series": {
+  "artChanged": false,
+  "bytes": 180428,
+  "height": 1000,
+  "imdbId": "tt0103359",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "92db8c5a758dc750bacc7313310d944c59ab9d908d7c1aca8f9b821e06a230d0",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/posters/76168-7.jpg",
+  "tried": [
+   "omdb 276x475 diff=82.5"
+  ],
+  "tvdbId": 76168,
+  "tvdbKind": "series",
+  "tvdbTitle": "Batman: The Animated Series",
+  "width": 680
+ },
+ "TV Shows/Bluey": {
+  "artChanged": false,
+  "bytes": 107638,
+  "height": 1000,
+  "imdbId": "tt7678620",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "f48b28110a3e35f4ea8fedf29b0a457e56adae8ef48a5a5f301c28678d986edb",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/v4/series/353546/posters/62f417bda9cdf.jpg",
+  "tried": [
+   "omdb fetch failed (HTTP 404)"
+  ],
+  "tvdbId": 353546,
+  "tvdbKind": "series",
+  "tvdbTitle": "Bluey (2018)",
+  "width": 680
+ },
+ "TV Shows/DOUG": {
+  "artChanged": false,
+  "bytes": 175017,
+  "height": 1000,
+  "imdbId": "tt0101084",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "de0dfc672a258ce89ecc10ecb3a228707c2a5081d6917d0915f8d0005a53561d",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/posters/72210-2.jpg",
+  "tried": [
+   "omdb 357x500 diff=71.0"
+  ],
+  "tvdbId": 72210,
+  "tvdbKind": "series",
+  "tvdbTitle": "Doug",
+  "width": 680
+ },
+ "TV Shows/Dinosaurs": {
+  "artChanged": false,
+  "bytes": 419871,
+  "height": 1000,
+  "imdbId": "tt0101081",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "8809c8d57f047d60eec7bd4713897ac90510d33e505a3c23aadf5658e018114d",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/posters/76461-6.jpg",
+  "tried": [
+   "omdb 486x500 diff=70.4"
+  ],
+  "tvdbId": 76461,
+  "tvdbKind": "series",
+  "tvdbTitle": "Dinosaurs",
+  "width": 680
+ },
+ "TV Shows/Star Trek_ Prodigy": {
+  "artChanged": true,
+  "bytes": 409550,
+  "height": 1482,
+  "imdbId": "tt9795876",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 58.57,
+  "sha256": "a25c2870c0b030de2be729d0e918ca61ea71bef52796fcc5c426fbdc68028394",
+  "source": "omdb",
+  "sourceUrl": "http://img.omdbapi.com/?i=tt9795876&h=3000",
+  "tried": [
+   "omdb 1000x1482 diff=58.6"
+  ],
+  "tvdbId": 385811,
+  "tvdbKind": "series",
+  "tvdbTitle": "Star Trek: Prodigy",
+  "width": 1000
+ },
+ "TV Shows/Star Trek_ The Animated Series": {
+  "artChanged": false,
+  "bytes": 430667,
+  "height": 1000,
+  "imdbId": "tt0069637",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "57add95351823a5a2ee85f8ed9a509d005444547fb9a40ddfe3a47f1446c6307",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/posters/73566-1.jpg",
+  "tried": [
+   "omdb 354x500 diff=163.7"
+  ],
+  "tvdbId": 73566,
+  "tvdbKind": "series",
+  "tvdbTitle": "Star Trek: The Animated Series",
+  "width": 680
+ },
+ "TV Shows/Star Trek_ The Next Generation": {
+  "artChanged": false,
+  "bytes": 509278,
+  "height": 1000,
+  "imdbId": "tt0092455",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "a70b77c7ec344910997925fe482f4ec2a42aecae0c7585619af1ab5c34337a4b",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/posters/71470-2.jpg",
+  "tried": [
+   "omdb 500x756 diff=49.1"
+  ],
+  "tvdbId": 71470,
+  "tvdbKind": "series",
+  "tvdbTitle": "Star Trek: The Next Generation",
+  "width": 680
+ },
+ "TV Shows/Star Wars Rebels": {
+  "artChanged": false,
+  "bytes": 360718,
+  "height": 1000,
+  "imdbId": "tt2930604",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "698f6003b9d1f8f363a0d72edadc6423e03705bb109709a05157fb543709336a",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/posters/283468-5.jpg",
+  "tried": [
+   "omdb 514x755 diff=2.9"
+  ],
+  "tvdbId": 283468,
+  "tvdbKind": "series",
+  "tvdbTitle": "Star Wars Rebels",
+  "width": 680
+ },
+ "TV Shows/Star Wars The Clone Wars": {
+  "artChanged": false,
+  "bytes": 576842,
+  "height": 1000,
+  "imdbId": "tt0458290",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "799ece21d081491143addd26c967ffc40b07764c2527393eae1211da42922623",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/series/83268/posters/5e7a3a74059fe.jpg",
+  "tried": [
+   "omdb 367x500 diff=91.2"
+  ],
+  "tvdbId": 83268,
+  "tvdbKind": "series",
+  "tvdbTitle": "Star Wars: The Clone Wars",
+  "width": 680
+ },
+ "TV Shows/Teen Titans": {
+  "artChanged": false,
+  "bytes": 410265,
+  "height": 1000,
+  "imdbId": "tt0343314",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "c92cde3a2d39aebcb50a88c1220fb068a34a50a3d31b5dfadbbfb20ad06ba4fc",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/posters/71503-1.jpg",
+  "tried": [
+   "omdb 1000x1235 diff=56.5"
+  ],
+  "tvdbId": 71503,
+  "tvdbKind": "series",
+  "tvdbTitle": "Teen Titans",
+  "width": 680
+ },
+ "TV Shows/The Adventures of Pete & Pete": {
+  "artChanged": false,
+  "bytes": 223537,
+  "height": 1000,
+  "imdbId": "tt0105933",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "3a5ace7721baeff9f0e14894cefe8bfb990d2626b13621a48cca9ebaace203aa",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/posters/74670-2.jpg",
+  "tried": [
+   "omdb 360x500 diff=1.7"
+  ],
+  "tvdbId": 74670,
+  "tvdbKind": "series",
+  "tvdbTitle": "The Adventures of Pete & Pete",
+  "width": 680
+ },
+ "TV Shows/The Simpsons": {
+  "artChanged": false,
+  "bytes": 361637,
+  "height": 1000,
+  "imdbId": "tt0096697",
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "49feb8e94eab7344984389b07143d8c48acc4dc2ad8fbae305daed550acaad72",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/posters/71663-15.jpg",
+  "tried": [
+   "omdb 1000x1330 diff=44.2"
+  ],
+  "tvdbId": 71663,
+  "tvdbKind": "series",
+  "tvdbTitle": "The Simpsons",
+  "width": 680
+ },
+ "TV Shows/Wile E. Coyote and Road Runner": {
+  "artChanged": false,
+  "bytes": 367716,
+  "height": 1000,
+  "imdbId": null,
+  "pinnedHeight": 1000,
+  "pinnedWidth": 680,
+  "sameArtDiff": 0.0,
+  "sha256": "fcbb5a50d80499fa54c16181856296815c79d505fbb6c9f3f9401d97150d7a24",
+  "source": "pinned",
+  "sourceUrl": "https://artworks.thetvdb.com/banners/posters/72514-7.jpg",
+  "tried": [],
+  "tvdbId": 72514,
+  "tvdbKind": "series",
+  "tvdbTitle": "Looney Tunes",
+  "width": 680
+ }
+}
