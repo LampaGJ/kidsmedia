@@ -8,8 +8,13 @@ and prompts come from a script. Results are compared with a plain Python oracle 
 web/lib.js. The scenarios read the titles from the library file, so any library.json of schema version 1 works,
 including one written by tools/build-site.py.
 
-usage: python3 -I test_kidsmedia.py <KidsMedia.xml> <site-dir>
+Play opens http://<box address>/#/play/<path>?x-success=<callback>&x-cancel=<callback> in Safari (Open URL). The test
+checks that link on every play, against the encoded path of the library entry, against hand-written literal links
+for known titles, and against the media file URL on the server.
+
+usage: python3 -I test_kidsmedia.py <KidsMedia.xml> <site-dir> [--no-return]
 The site dir holds data/library.json. Dummy media files are written under <site-dir>/media/.
+--no-return expects a Shortcut built with RETURN_TO_SHORTCUT = False (no ?x-success=...&x-cancel=... on the link).
 """
 import json
 import os
@@ -448,22 +453,71 @@ def quality_text(f):
     return "Bit rate: %s Mbps." % fmtnum(b)
 
 
+PLAY_ITEM = "Play"  # the detail-menu item that opens the web app
+RETURN_URL = "shortcuts://run-shortcut?name=KidsMedia"  # what both callbacks must decode to
+RETURN_ENC = "shortcuts%3A%2F%2Frun-shortcut%3Fname%3DKidsMedia"  # the same, written out by hand (not computed)
+EXPECT_RETURN = True  # False with --no-return: the Shortcut was built with RETURN_TO_SHORTCUT = False
+
+
 def seg(s):
     return urllib.parse.quote(s, safe="")
 
 
+def enc_path(path):
+    """The path as the link carries it: each segment percent-encoded, slashes kept."""
+    return "/".join(seg(x) for x in path.split("/"))
+
+
 def media_url(base, path):
-    return base + "/media/" + "/".join(seg(x) for x in path.split("/"))
+    return base + "/media/" + enc_path(path)
 
 
-def infuse_expected(base, path):
-    return ("infuse://x-callback-url/play?url=" + urllib.parse.quote(media_url(base, path), safe="") +
-            "&filename=" + urllib.parse.quote(path.split("/")[-1], safe=""))
+def link_params():
+    return "?x-success=%s&x-cancel=%s" % (RETURN_ENC, RETURN_ENC) if EXPECT_RETURN else ""
+
+
+def deep_link_expected(base, path):
+    return base + "/#/play/" + enc_path(path) + link_params()
+
+
+# Hand-written links for known titles: everything but A-Z a-z 0-9 - . _ ~ is escaped (RFC 3986), slashes stay.
+# Entries that the loaded library does not hold are skipped; the sample and the real-tool fixture hold different ones.
+LITERALS = [
+    ("Movies/Ben & Holly's Little Kingdom (2009)/Ben & Holly's Little Kingdom (2009).mp4",  # space ( ) & ' in one path
+     "Movies/Ben%20%26%20Holly%27s%20Little%20Kingdom%20%282009%29/Ben%20%26%20Holly%27s%20Little%20Kingdom%20%282009%29.mp4"),
+    ("Movies/Mr. Peabody & Sherman/Mr. Peabody & Sherman (1080p HD).mp4",
+     "Movies/Mr.%20Peabody%20%26%20Sherman/Mr.%20Peabody%20%26%20Sherman%20%281080p%20HD%29.mp4"),
+    ("Movies/Mr. Peabody & Sherman/Mr. Peabody & Sherman (720p).mp4",
+     "Movies/Mr.%20Peabody%20%26%20Sherman/Mr.%20Peabody%20%26%20Sherman%20%28720p%29.mp4"),
+    ("Movies/The Lion King/The Lion King (2019).mp4",
+     "Movies/The%20Lion%20King/The%20Lion%20King%20%282019%29.mp4"),
+    ("Movies/The Lion King (2019)/The Lion King (2019).mp4",
+     "Movies/The%20Lion%20King%20%282019%29/The%20Lion%20King%20%282019%29.mp4"),
+    ("Movies/A Bug's Life/A Bug's Life, Remastered.mkv",
+     "Movies/A%20Bug%27s%20Life/A%20Bug%27s%20Life%2C%20Remastered.mkv"),
+    ("Movies/A Bug's Life, Remastered/A Bug's Life, Remastered.mp4",
+     "Movies/A%20Bug%27s%20Life%2C%20Remastered/A%20Bug%27s%20Life%2C%20Remastered.mp4"),
+    ("Movies/Where's Wally?/Where's Wally?.mp4",  # a literal ? must be %3F or it ends the path
+     "Movies/Where%27s%20Wally%3F/Where%27s%20Wally%3F.mp4"),
+    ("TV/Bluey/Season 2/Bluey - S02E12 - Bob Bilby, the Sequel.mp4",
+     "TV/Bluey/Season%202/Bluey%20-%20S02E12%20-%20Bob%20Bilby%2C%20the%20Sequel.mp4"),
+    ("TV Shows/Bluey/Season 2/Bluey - S02E12 - Bob Bilby, the Sequel.mp4",
+     "TV%20Shows/Bluey/Season%202/Bluey%20-%20S02E12%20-%20Bob%20Bilby%2C%20the%20Sequel.mp4"),
+    ("TV/Teen Titans/Extras/Bonus Reel #5.mp4",  # a literal # must be %23
+     "TV/Teen%20Titans/Extras/Bonus%20Reel%20%235.mp4"),
+    ("TV Shows/Teen Titans/Extras/05 Bonus Reel #5.mp4",
+     "TV%20Shows/Teen%20Titans/Extras/05%20Bonus%20Reel%20%235.mp4"),
+]
 
 
 # ---- harness ---------------------------------------------------------------
 RESULTS = {"checks": 0, "fail": 0}
-PLAY = re.compile(r"infuse://x-callback-url/play\?url=([^&]*)&filename=([^&]*)")
+
+
+def parse_link(url, base):
+    """(encoded path, query or None) when url is <base>/#/play/<path>[?<query>], else None."""
+    m = re.fullmatch(re.escape(base) + r"/#/play/([^?#]*)(?:\?([^#]*))?", url)
+    return (m.group(1), m.group(2)) if m else None
 
 
 def check(cond, label, detail=""):
@@ -487,29 +541,35 @@ def prompts(rt, kind):
 
 
 def check_play(rt, base, path, label):
+    """The one Open URL the run made must be <base>/#/play/<encoded path>[?x-success=...&x-cancel=...]."""
     ok = check(len(rt.opened) == 1, label + ": Open URL ran once", repr(rt.opened))
     if not ok:
         return
     url = rt.opened[0]
-    m = PLAY.fullmatch(url)
-    if not check(m is not None, label + ": URL has the url= and filename= form", url):
+    parsed = parse_link(url, base)
+    if not check(parsed is not None, label + ": link has the form <box address>/#/play/<path>[?params]", url):
         return
-    exp_m = PLAY.fullmatch(infuse_expected(base, path))
-    inner = urllib.parse.unquote(m.group(1))
+    ep, query = parsed
+    check(url.startswith("http://") and url.count("#") == 1, label + ": an http link with exactly one #", url)
+    check(url.count("?") == (1 if EXPECT_RETURN else 0), label + ": the only ? is the one that starts the params", url)
+    check([urllib.parse.unquote(x) for x in ep.split("/")] == path.split("/"),
+          label + ": the decoded path segments are the library path", ep)
     if rt.enc == "strict":
-        check(inner == media_url(base, path), label + ": decoded url= is the media URL", inner)
-        check(m.group(1) == exp_m.group(1), label + ": url= equals the web-ui oracle exactly", m.group(1))
-    else:  # lenient encoder leaves ( ) , raw in the inner URL: same URL, other spelling
-        check(urllib.parse.unquote(inner) == urllib.parse.unquote(media_url(base, path)),
-              label + ": decoded url= names the same file", inner)
-    check(urllib.parse.unquote(m.group(2)) == path.split("/")[-1], label + ": decoded filename is the file name")
-    check("%2520" in m.group(1) or " " not in path, label + ": spaces are encoded twice inside url=")
-    check(not re.search(r"[ #+]", m.group(1)) and "&" not in m.group(1), label + ": no raw space, #, + or & in url=")
-    try:
-        urllib.request.urlopen(inner, timeout=5).read()
-        check(True, label + ": the decoded media URL answers 200 from the server")
+        check(ep == enc_path(path), label + ": the path equals the oracle exactly", ep)
+    check(not re.search(r"[ #?&+]", ep), label + ": no raw space, #, ?, & or + in the path", ep)
+    check(re.fullmatch(r"(?:[^%]|%[0-9A-Fa-f]{2})*", ep) is not None, label + ": every % in the path starts an escape", ep)
+    if EXPECT_RETURN:
+        check(query == "x-success=%s&x-cancel=%s" % (RETURN_ENC, RETURN_ENC),
+              label + ": x-success and x-cancel are the encoded return link", repr(query))
+        check(urllib.parse.parse_qs(query or "") == {"x-success": [RETURN_URL], "x-cancel": [RETURN_URL]},
+              label + ": both callbacks decode to " + RETURN_URL, repr(query))
+    else:
+        check(query is None, label + ": no params on the link when the return is off", repr(query))
+    try:  # the same path string appended to /media/ is the file on the box
+        urllib.request.urlopen(base + "/media/" + ep, timeout=5).read()
+        check(True, label + ": /media/<path> answers 200 from the server")
     except Exception as e:
-        check(False, label + ": the decoded media URL answers 200 from the server", str(e))
+        check(False, label + ": /media/<path> answers 200 from the server", str(e))
 
 
 def find(seq, frag, key="title"):
@@ -520,7 +580,9 @@ def find(seq, frag, key="title"):
 
 
 def main():
-    xml_path, site = sys.argv[1], sys.argv[2]
+    global EXPECT_RETURN
+    EXPECT_RETURN = "--no-return" not in sys.argv[1:]
+    xml_path, site = [a for a in sys.argv[1:] if a != "--no-return"][:2]
     actions = plistlib.load(open(xml_path, "rb"))["WFWorkflowActions"]
     lib = json.load(open(os.path.join(site, "data", "library.json"), encoding="utf-8"))
     if lib.get("version") != 1:
@@ -569,7 +631,7 @@ def main():
         si = lambda s: shows.index(s)
 
         print("1 movies list, details, Play")
-        rt = run(["Movies", "Peabody", "Play in Infuse"])
+        rt = run(["Movies", "Peabody", PLAY_ITEM])
         check(rt.error is None, "no runtime error", repr(rt.error))
         check(rt.answers == [], "every scripted answer was used", repr(rt.answers))
         main_prompt = prompts(rt, "menu")[0]
@@ -580,7 +642,7 @@ def main():
         first = peab["files"][0]  # the shortcut shows the first file
         check(det[0] == "%s %s %s\n%s" % (head(peab), MID, runtime_text(first["durationMin"]), quality_text(first)),
               "detail text", det[0])
-        check(det[1] == ["Play in Infuse", "Back"], "detail menu items")
+        check(det[1] == [PLAY_ITEM, "Back"], "detail menu items")
         check_play(rt, base, first["path"], "movie")
         third = sorted({a["WFWorkflowActionIdentifier"] for a in actions
                         if not a["WFWorkflowActionIdentifier"].startswith("is.workflow.actions.")})
@@ -588,7 +650,7 @@ def main():
         check(b"AppIntentDescriptor" not in open(xml_path, "rb").read(), "the file holds no App Intent action or app bundle id")
 
         print("2 Back returns to the list; short runtime; null year")
-        rt = run(["Movies", "Bug's", "Back", "Lion", "Play in Infuse"])
+        rt = run(["Movies", "Bug's", "Back", "Lion", PLAY_ITEM])
         check(rt.error is None and rt.answers == [], "no runtime error", repr(rt.error))
         lists = prompts(rt, "list")
         check(len(lists) == 2 and lists[0][1] == lists[1][1], "the list shows again after Back")
@@ -602,7 +664,7 @@ def main():
         print("3 TV Shows to season to episode, Back, Play")
         s2 = find(bluey["seasons"], "Season 2", "name")
         e_bob, e_dance = find(s2["episodes"], "Bob"), find(s2["episodes"], "Dance")
-        rt = run(["TV Shows", "Bluey", "Season 2", "Bob", "Back", "Dance", "Play in Infuse"])
+        rt = run(["TV Shows", "Bluey", "Season 2", "Bob", "Back", "Dance", PLAY_ITEM])
         check(rt.error is None and rt.answers == [], "no runtime error", repr(rt.error))
         lists = prompts(rt, "list")
         check(lists[0][1] == s_lines, "show lines match the oracle", repr(lists[0][1]))
@@ -619,7 +681,7 @@ def main():
         combined = [(s, se, e) for s in shows for se in s["seasons"] for e in se["episodes"] if e.get("episodeEnd")]
         check(len(combined) >= 1, "fixture has a combined-episode file (episodeEnd)")
         for s, se, e in combined:
-            rt = run(["TV Shows", si(s) + 1, s["seasons"].index(se) + 1, se["episodes"].index(e) + 1, "Play in Infuse"])
+            rt = run(["TV Shows", si(s) + 1, s["seasons"].index(se) + 1, se["episodes"].index(e) + 1, PLAY_ITEM])
             line = prompts(rt, "list")[2][1][se["episodes"].index(e)]
             want = "S%02dE%02d-E%02d" % (se["number"], e["episode"], e["episodeEnd"]) if se.get("number") is not None else \
                 "E%02d-E%02d" % (e["episode"], e["episodeEnd"])
@@ -628,7 +690,7 @@ def main():
             check_play(rt, base, e["path"], "combined " + want)
         sp = find(titans["seasons"], "Specials", "name")
         ex = find(titans["seasons"], "Extras", "name")
-        rt = run(["TV Shows", "Teen Titans", "Extras", 1, "Play in Infuse"])
+        rt = run(["TV Shows", "Teen Titans", "Extras", 1, PLAY_ITEM])
         lists = prompts(rt, "list")
         ti = si(titans)
         check(lists[0][1][ti] == show_line(ti + 1, titans), "show line with seasons and episodes", lists[0][1][ti])
@@ -642,7 +704,7 @@ def main():
                 check(re.fullmatch(r"\d+ %s [^%s]+ %s \d+ min" % (MID, MID, MID), lists[2][1][i]) is not None,
                       "no label for a null episode number", lists[2][1][i])
         check_play(rt, base, ex["episodes"][0]["path"], "extras")
-        rt = run(["TV Shows", "Teen Titans", "Specials", 1, "Play in Infuse"])
+        rt = run(["TV Shows", "Teen Titans", "Specials", 1, PLAY_ITEM])
         check(rt.error is None, "no runtime error", repr(rt.error))
         check(prompts(rt, "list")[2][1] == [episode_line(i + 1, sp, e) for i, e in enumerate(sp["episodes"])], "season 0 labels", repr(prompts(rt, "list")[2][1]))
         check(re.match(r"1 %s S00E\d\d " % MID, prompts(rt, "list")[2][1][0]) is not None, "S00 padding", prompts(rt, "list")[2][1][0])
@@ -652,20 +714,20 @@ def main():
         wide = [(s, se, e) for s in shows for se in s["seasons"] for e in se["episodes"] if (e.get("episode") or 0) >= 10]
         if wide:
             s, se, e = wide[0]
-            rt = run(["TV Shows", si(s) + 1, s["seasons"].index(se) + 1, se["episodes"].index(e) + 1, "Play in Infuse"])
+            rt = run(["TV Shows", si(s) + 1, s["seasons"].index(se) + 1, se["episodes"].index(e) + 1, PLAY_ITEM])
             line = prompts(rt, "list")[2][1][se["episodes"].index(e)]
             check(line == episode_line(se["episodes"].index(e) + 1, se, e), "two-digit episode label", line)
 
         print("5 search")
-        rt = run(["Search", "SHERMAN", "Peabody", "Play in Infuse"])
+        rt = run(["Search", "SHERMAN", "Peabody", PLAY_ITEM])
         check(rt.error is None, "no runtime error", repr(rt.error))
         check(prompts(rt, "list")[0][1] == [m_lines[mi(peab)]], "case-insensitive title match", repr(prompts(rt, "list")[0][1]))
         check_play(rt, base, first["path"], "search movie")
         if peab.get("year"):
-            rt = run(["Search", str(peab["year"]), "Peabody", "Play in Infuse"])
+            rt = run(["Search", str(peab["year"]), "Peabody", PLAY_ITEM])
             check(prompts(rt, "list")[0][1] == [m_lines[mi(peab)]], "search matches the year", repr(prompts(rt, "list")[0][1]))
         t_s1 = find(titans["seasons"], "Season 1", "name")
-        rt = run(["Search", "titans", "Teen", "Season 1", "Sisters", "Play in Infuse"])
+        rt = run(["Search", "titans", "Teen", "Season 1", "Sisters", PLAY_ITEM])
         check(rt.error is None and rt.answers == [], "search into a show runs to Play", repr(rt.error))
         check(prompts(rt, "list")[0][1] == [s_lines[si(titans)]], "search finds the show", repr(prompts(rt, "list")[0][1]))
         check_play(rt, base, find(t_s1["episodes"], "Sisters")["path"], "search show")
@@ -674,24 +736,28 @@ def main():
         rt = run(["Search", "seasons"])
         check(len(rt.alerts) == 1, "text in the counts field does not match", repr(rt.alerts))
         if lion.get("year"):
-            rt = run(["Search", "(%d)" % lion["year"], "Lion", "Back", "Lion", "Play in Infuse"])
+            rt = run(["Search", "(%d)" % lion["year"], "Lion", "Back", "Lion", PLAY_ITEM])
             check(prompts(rt, "list")[0][1] == [m_lines[mi(lion)]], "regex characters in the query are neutral", repr(prompts(rt, "list")[0][1]))
-        rt = run(["Search", "e", 1, "Play in Infuse"])
+        rt = run(["Search", "e", 1, PLAY_ITEM])
         want = [m_lines[i] for i, m in enumerate(movies) if "e" in head(m).lower()]
         want += [s_lines[i] for i, s in enumerate(shows) if "e" in s["title"].lower()]
         check(prompts(rt, "list")[0][1] == want, "movies first, then shows, in library order", repr(prompts(rt, "list")[0][1]))
-        rt = run(["Search", "", 1, "Play in Infuse"])
+        rt = run(["Search", "", 1, PLAY_ITEM])
         check(prompts(rt, "list")[0][1] == m_lines + s_lines, "an empty query lists everything", repr(prompts(rt, "list")[0][1]))
 
         print("6 random movie")
-        rt = run(["Random movie", "Back", "Play in Infuse"])
+        rt = run(["Random movie", "Back", PLAY_ITEM])
         check(rt.error is None and rt.answers == [], "random runs to Play", repr(rt.error))
         check(len(prompts(rt, "menu")) == 3, "two detail menus after the main menu")
-        check(len(rt.opened) == 1 and any(urllib.parse.unquote(rt.opened[0].split("url=")[1].split("&")[0]) == media_url(base, m["files"][0]["path"]) for m in movies),
-              "the random movie played is one of the movies")
+        got = parse_link(rt.opened[0], base) if len(rt.opened) == 1 else None
+        check(got is not None and any(got[0] == enc_path(m["files"][0]["path"]) for m in movies),
+              "the random movie played is one of the movies", repr(rt.opened))
+        if got is not None:
+            check_play(rt, base, [m["files"][0]["path"] for m in movies if enc_path(m["files"][0]["path"]) == got[0]][0],
+                       "random")
 
         print("7 hotspot address")
-        rt = run(["Use hotspot address", "Movies", "Lion", "Play in Infuse"])
+        rt = run(["Use hotspot address", "Movies", "Lion", PLAY_ITEM])
         check(rt.error is None and rt.answers == [], "hotspot choice then Movies runs to Play", repr(rt.error))
         mm = prompts(rt, "menu")
         check(mm[0][0].endswith(base) and mm[1][0].endswith(hotspot), "second main menu shows the hotspot address", repr([mm[0][0], mm[1][0]]))
@@ -706,43 +772,77 @@ def main():
         check(isinstance(rt.error, NetError), "an unreachable box stops with a transport error (Shortcuts shows its own banner)", repr(rt.error))
 
         print("9 lenient URL Encode (worst case for the action's character set)")
-        awkward = [p for p in paths if re.search(r"[#,&'+]", p)]
-        check(len(awkward) >= 2, "fixture has paths with # , & ' or +", repr(awkward))
+        awkward = [p for p in paths if re.search(r"[#,&'+?]", p)]
+        check(len(awkward) >= 2, "fixture has paths with # , & ' + or ?", repr(awkward))
         for m in movies:
-            if re.search(r"[#,&'+]", m["files"][0]["path"]):
-                rt = run(["Movies", mi(m) + 1, "Play in Infuse"], enc="lenient")
+            if re.search(r"[#,&'+?]", m["files"][0]["path"]):
+                rt = run(["Movies", mi(m) + 1, PLAY_ITEM], enc="lenient")
                 check(rt.error is None, "no runtime error", repr(rt.error))
                 check_play(rt, base, m["files"][0]["path"], "lenient movie " + m["title"])
         for s in shows:
             for se in s["seasons"]:
                 for e in se["episodes"]:
-                    if re.search(r"[#,&'+]", e["path"]):
-                        rt = run(["TV Shows", si(s) + 1, s["seasons"].index(se) + 1, se["episodes"].index(e) + 1, "Play in Infuse"], enc="lenient")
+                    if re.search(r"[#,&'+?]", e["path"]):
+                        rt = run(["TV Shows", si(s) + 1, s["seasons"].index(se) + 1, se["episodes"].index(e) + 1, PLAY_ITEM], enc="lenient")
                         check(rt.error is None, "no runtime error", repr(rt.error))
                         check_play(rt, base, e["path"], "lenient episode " + e["title"])
 
-        print("10 docs/web-ui.md example (origin swapped)")
-        if first["path"] == "Movies/Mr. Peabody & Sherman/Mr. Peabody & Sherman (1080p HD).mp4":
-            rt = run(["Movies", mi(peab) + 1, "Play in Infuse"])
-            doc_example = ("infuse://x-callback-url/play?url=http%3A%2F%2F127.0.0.1%3A8098%2Fmedia%2FMovies%2FMr.%2520Peabody%2520%2526%2520Sherman"
-                           "%2FMr.%2520Peabody%2520%2526%2520Sherman%2520%25281080p%2520HD%2529.mp4"
-                           "&filename=Mr.%20Peabody%20%26%20Sherman%20(1080p%20HD).mp4").replace("127.0.0.1%3A8098", "127.0.0.1%3A" + str(port))
-            norm = lambda u: u.replace("%28", "(").replace("%29", ")")
-            check(norm(rt.opened[0]) == doc_example, "the Peabody URL equals the docs example", rt.opened[0] + "\n   vs " + doc_example)
-        else:
-            print("  skipped: this library has no file at the docs example path")
+        print("10 the play link: the XML, hand-written literal links for known titles, the exact link on the default address")
+        raw = open(xml_path, "rb").read()
+        check(b"infuse" not in raw.lower(), "the unsigned XML holds no 'infuse' string in any case")
+        opens = [a["WFWorkflowActionParameters"] for a in actions if a["WFWorkflowActionIdentifier"] == "is.workflow.actions.openurl"]
+        texts = {a["WFWorkflowActionParameters"].get("UUID"): a["WFWorkflowActionParameters"] for a in actions
+                 if a["WFWorkflowActionIdentifier"] == "is.workflow.actions.gettext"}
+        check(len(opens) >= 1, "the Shortcut has Open URL actions, one per Play", str(len(opens)))
+        for k, p in enumerate(opens):
+            src = p["WFInput"]["Value"].get("OutputUUID")
+            t = texts.get(src, {}).get("WFTextActionText", {})
+            s = t.get("Value", {}).get("string") if isinstance(t, dict) else None
+            check(s == "\ufffc/#/play/\ufffc" + link_params(), "Open URL %d opens a Text of the form <Base>/#/play/<path>[params]" % (k + 1), repr(s))
+
+        def play_answers(path):
+            for i, m in enumerate(movies):
+                if m["files"][0]["path"] == path:
+                    return ["Movies", i + 1, PLAY_ITEM]
+            for i, s in enumerate(shows):
+                for j, se in enumerate(s["seasons"]):
+                    for k, e in enumerate(se["episodes"]):
+                        if e["path"] == path:
+                            return ["TV Shows", i + 1, j + 1, k + 1, PLAY_ITEM]
+            return None
+
+        check(play_answers(LITERALS[0][0]) is not None, "fixture has the title with spaces, ( ), & and ' in one path", LITERALS[0][0])
+        hits = 0
+        for lit_path, lit_enc in LITERALS:
+            ans = play_answers(lit_path)
+            if ans is None:
+                continue
+            hits += 1
+            rt = run(ans)
+            check(rt.error is None and rt.answers == [], "literal: %s runs to Play" % lit_path, repr(rt.error))
+            check(rt.opened == [base + "/#/play/" + lit_enc + link_params()], "literal: the link for %s" % lit_path, repr(rt.opened))
+        check(hits >= 5, "at least five of the known titles are in this library", str(hits))
+        lib_bytes = open(os.path.join(site, "data", "library.json"), "rb").read()
+        kid, hot = "http://kidsmedia.local", "http://10.42.0.1"
+        if first["path"] in dict(LITERALS):
+            want = kid + "/#/play/" + dict(LITERALS)[first["path"]] + link_params()
+            rt = run(["Movies", mi(peab) + 1, PLAY_ITEM], base=kid, fetch=lambda url: lib_bytes)
+            check(rt.opened == [want], "the link on http://kidsmedia.local is exactly the hand-written one", repr(rt.opened))
+            print("  link on the default address for %s:\n  %s" % (head(peab), rt.opened[0] if rt.opened else None))
+            rt = run(["Use hotspot address", "Movies", mi(peab) + 1, PLAY_ITEM], base=kid, hotspot=hot, fetch=lambda url: lib_bytes)
+            check(rt.opened == [hot + want[len(kid):]], "after Use hotspot address the link starts with the hotspot address", repr(rt.opened))
 
         print("11 sweep: every movie and every season in the library")
         for i, m in enumerate(movies):
             f = m["files"][0]
-            rt = run(["Movies", i + 1, "Play in Infuse"])
+            rt = run(["Movies", i + 1, PLAY_ITEM])
             if check(rt.error is None and rt.answers == [], "movie %d runs to Play" % (i + 1), repr(rt.error)):
                 det = prompts(rt, "menu")[1][0]
                 check(det == "%s %s %s\n%s" % (head(m), MID, runtime_text(f["durationMin"]), quality_text(f)), "movie %d detail" % (i + 1), det)
                 check_play(rt, base, f["path"], "movie %d" % (i + 1))
         for i, s in enumerate(shows):
             for j, se in enumerate(s["seasons"]):
-                rt = run(["TV Shows", i + 1, j + 1, 1, "Play in Infuse"])
+                rt = run(["TV Shows", i + 1, j + 1, 1, PLAY_ITEM])
                 tag = "show %d season %d" % (i + 1, j + 1)
                 if check(rt.error is None and rt.answers == [], tag + " runs to Play", repr(rt.error)):
                     lists = prompts(rt, "list")

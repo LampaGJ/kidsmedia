@@ -2,17 +2,30 @@
 """Generate the KidsMedia Shortcut as an XML plist.
 
 usage: python3 -I gen_kidsmedia.py <out.xml>
-Every UUID comes from the system uuidgen. Plain stdlib (plistlib, subprocess).
-Every action is a built-in Shortcuts action; the only other app the Shortcut needs is Infuse.
+Every UUID comes from the system uuidgen. Plain stdlib (plistlib, subprocess, urllib.parse).
+Every action is a built-in Shortcuts action and the Shortcut needs no other app. Play opens the KidsMedia web app
+in Safari at <box address>/#/play/<path>[?x-success=...&x-cancel=...]; the page plays the file.
 """
 import plistlib
 import re
 import subprocess
 import sys
+import urllib.parse
 
 OUT = sys.argv[1]
 OBJ = "￼"
 A = []
+
+# ---- settings: change here, run this script, validate, sign ---------------------------------------
+# The name the Shortcut is installed under. WFWorkflowName and the return link both use it, so a Shortcut renamed
+# in the Shortcuts app needs this changed and a rebuild (or RETURN_TO_SHORTCUT = False).
+SHORTCUT_NAME = "KidsMedia"
+# True: the play link carries x-success and x-cancel, both pointing back at this Shortcut, so the web page re-opens
+# it when the video ends or the player is closed. False: the link is only <box address>/#/play/<path>.
+RETURN_TO_SHORTCUT = True
+RETURN_URL = "shortcuts://run-shortcut?name=" + urllib.parse.quote(SHORTCUT_NAME, safe="")
+_RETURN_ENC = urllib.parse.quote(RETURN_URL, safe="")  # the whole callback URL as one query value
+RETURN_PARAMS = ("?x-success=" + _RETURN_ENC + "&x-cancel=" + _RETURN_ENC) if RETURN_TO_SHORTCUT else ""
 
 
 def newid():
@@ -234,24 +247,29 @@ def menu(prompt, items, bodies, c):
 
 # ---- reusable blocks ------------------------------------------------------
 def encoded(*parts):
-    """Text -> URL Encode -> '&' and '+' safety net. Returns the last replace uuid."""
+    """Text -> URL Encode -> '&', '+' and '?' safety net. Returns the last replace uuid.
+
+    The URL Encode action may leave & + ? raw (they are legal in a URL query). In the play link a raw ? would end
+    the path early, so each is put in as its percent escape.
+    """
     ue = urlencode(*parts)
     r1 = repl(out(ue, "URL Encoded Text"), "&", "%26")
     r2 = repl(out(r1, "Updated Text"), "+", "%2B")
-    return r2
+    r3 = repl(out(r2, "Updated Text"), "?", "%3F")
+    return r3
 
 
 def play_block():
-    """Reads the Text variable 'File Path' and 'Base'; opens Infuse; stops."""
+    """Reads the Text variables 'File Path' and 'Base'; opens the web app's play link in Safari; stops."""
+    note = ("- The link ends with a return address, so the page opens this Shortcut again when the video ends "
+            "or the player is closed\n" if RETURN_TO_SHORTCUT else "")
     comment("- Path comes from the File Path variable\n- Each part is encoded once, then slashes are put back\n"
-            "- The whole file address is encoded again as the Infuse url value")
+            "- The link is the box address, then /#/play/ and the path\n" + note +
+            "- Open URL opens the link in Safari, where the KidsMedia web app plays the video")
     pe = encoded(var("File Path"))
     ps = repl(out(pe, "Updated Text"), "%2F", "/")
-    mu = encoded(var("Base"), "/media/", out(ps, "Updated Text"))
-    nm = repl(var("File Path"), r"^.*/", None, regex=True)
-    ne = encoded(out(nm, "Updated Text"))
-    url = text("infuse://x-callback-url/play?url=", out(mu, "Updated Text"), "&filename=", out(ne, "Updated Text"))
-    act("is.workflow.actions.openurl", {"WFInput": att(out(url, "Text"))}, newid())
+    link = text(var("Base"), "/#/play/", out(ps, "Updated Text"), RETURN_PARAMS)
+    act("is.workflow.actions.openurl", {"WFInput": att(out(link, "Text"))}, newid())
     exit_()
 
 
@@ -275,7 +293,7 @@ def detail_menu(c):
 
     def back():
         act("is.workflow.actions.nothing", {})
-    menu(tstr(var("Detail Text")), ["Play in Infuse", "Back"], [play, back], c)
+    menu(tstr(var("Detail Text")), ["Play", "Back"], [play, back], c)
 
 
 def movie_tail():
@@ -294,21 +312,24 @@ def movie_tail():
               var("Quality Note"))
     dc = repl(out(dt, "Text"), r" \((?:null)?\)", None, regex=True)
     setvar("Detail Text", out(dc, "Updated Text"))
-    detail_menu("- Prompt shows the title, runtime and quality note\n- Play in Infuse opens the file, Back returns")
+    detail_menu("- Prompt shows the title, runtime and quality note\n- Play opens the video in the KidsMedia web app, Back returns")
 
 
 # =========================== BUILD =========================================
 PROMPT = ("Build an Apple Shortcut (KidsMedia) that retrieves the KidsMedia library listing from the Raspberry Pi "
           "appliance (http://kidsmedia.local/data/library.json, hotspot gateway as fallback), lets the user pick a "
           "title from a list with its metadata shown (Movies, TV Shows, Search, Random movie), shows details with a "
-          "high-bit-rate note, and plays it in Infuse through the infuse://x-callback-url/play URL with the media "
-          "address percent-encoded.")
+          "high-bit-rate note, and plays it in the KidsMedia web app by opening http://<box address>/#/play/<path> in "
+          "Safari with the media path percent-encoded"
+          + (", plus x-success and x-cancel links that run this Shortcut again." if RETURN_TO_SHORTCUT else "."))
 
-comment("KidsMedia\n\nBrowse the KidsMedia box (a Raspberry Pi) and play a title in Infuse.\n\n"
+comment("KidsMedia\n\nBrowse the KidsMedia box (a Raspberry Pi) and play a title in the KidsMedia web app.\n\n"
         "Menu: Movies, TV Shows, Search, Random movie.\n"
         "Every list line starts with its number (TV shows start with TV and a number) so the pick can be looked up.\n"
-        "Details show the runtime and a note for high bit rate files, then Play in Infuse or Back.\n\n"
-        "Needs: Infuse 8.4.7 or later.")
+        "Details show the runtime and a note for high bit rate files, then Play or Back.\n\n"
+        "Play opens the web app in Safari at the box address, and the page plays the video."
+        + (" When the video ends or the player is closed, the page runs this Shortcut again." if RETURN_TO_SHORTCUT
+           else "") + "\n\nNeeds: nothing to install. The web app is served by the box.")
 comment("Shortcuts generated by Shortcuts Playground. May contain mistakes. Always check the shortcut's actions "
         "first.\n\nThis shortcut was created via the following user prompt:\n\n> " + PROMPT)
 
@@ -510,7 +531,7 @@ def episode_pick():
               var("Quality Note"))
     setvar("Detail Text", out(dt, "Text"))
     detail_menu("- Prompt shows the show, season, episode line and quality note\n"
-                "- Play in Infuse opens the file, Back returns to the episode list")
+                "- Play opens the video in the KidsMedia web app, Back returns to the episode list")
 
 
 def show_flow():
@@ -549,7 +570,7 @@ def show_flow():
     e6 = repl(out(e5b, "Updated Text"), " 1 episodes", " 1 episode")
     esp = split(out(e6, "Updated Text"))
     setvar("Episode Lines", out(esp, "Split Text"))
-    repeat_count(40, "- Each pass shows the episode list again after Back\n- Choosing Play in Infuse stops the shortcut",
+    repeat_count(40, "- Each pass shows the episode list again after Back\n- Choosing Play stops the shortcut",
                  episode_pick)
     exit_()
 
@@ -574,7 +595,7 @@ def browse():
 
 
 comment("--- PICK A TITLE ---")
-repeat_count(40, "- Each pass shows the list again after Back\n- Choosing Play in Infuse stops the shortcut", browse)
+repeat_count(40, "- Each pass shows the list again after Back\n- Choosing Play stops the shortcut", browse)
 
 comment("--- SHOW FLOW ---\nRuns after the list loop so no list-building loop is nested inside another repeat.")
 g = if_(4, var("Show Picked"), "- Input uses the Show Picked flag\n- Runs only when a TV show was picked", string="1")
@@ -590,7 +611,7 @@ doc = {
     "WFWorkflowInputContentItemClasses": [],
     "WFWorkflowMinimumClientVersion": 900,
     "WFWorkflowMinimumClientVersionString": "900",
-    "WFWorkflowName": "KidsMedia",
+    "WFWorkflowName": SHORTCUT_NAME,
     "WFWorkflowOutputContentItemClasses": [],
     "WFWorkflowTypes": [],
 }

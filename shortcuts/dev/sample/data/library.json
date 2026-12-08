@@ -2,6 +2,8 @@
  "version": 1,
  "generated": "2026-12-07T12:00:00Z",
  "movies": [
+  {"id": "m-ben-holly", "title": "Ben & Holly's Little Kingdom", "year": 2009, "poster": "art/m-ben-holly.jpg",
+   "files": [{"path": "Movies/Ben & Holly's Little Kingdom (2009)/Ben & Holly's Little Kingdom (2009).mp4", "durationMin": 25, "bitrateMbps": 3.6}]},
   {"id": "m-bugs-life", "title": "A Bug's Life, Remastered", "year": null, "poster": "art/m-bugs-life.jpg",
    "files": [{"path": "Movies/A Bug's Life/A Bug's Life, Remastered.mkv", "durationMin": 45, "bitrateMbps": 5.0}]},
   {"id": "m-lion-king", "title": "The Lion King", "year": 2019, "poster": "art/m-lion-king.jpg",
@@ -9,7 +11,9 @@
   {"id": "m-peabody", "title": "Mr. Peabody & Sherman", "year": 2014, "poster": "art/m-peabody.jpg",
    "files": [
     {"path": "Movies/Mr. Peabody & Sherman/Mr. Peabody & Sherman (1080p HD).mp4", "durationMin": 92, "bitrateMbps": 14.2},
-    {"path": "Movies/Mr. Peabody & Sherman/Mr. Peabody & Sherman (720p).mp4", "durationMin": 92, "bitrateMbps": 4.1}]}
+    {"path": "Movies/Mr. Peabody & Sherman/Mr. Peabody & Sherman (720p).mp4", "durationMin": 92, "bitrateMbps": 4.1}]},
+  {"id": "m-wheres-wally", "title": "Where's Wally?", "year": null, "poster": "art/m-wheres-wally.jpg",
+   "files": [{"path": "Movies/Where's Wally?/Where's Wally?.mp4", "durationMin": 30, "bitrateMbps": 2.8}]}
  ],
  "shows": [
   {"id": "s-bluey", "title": "Bluey", "poster": "art/s-bluey.jpg",

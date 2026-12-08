@@ -20,6 +20,8 @@ mk "Movies/A Bug's Life, Remastered/A Bug's Life, Remastered.mp4" 2700
 mk "Movies/The Lion King (2019)/The Lion King (2019).mp4" 7080
 mk "Movies/Mr. Peabody & Sherman/Mr. Peabody & Sherman (1080p HD).mp4" 5520
 mk "Movies/Mr. Peabody & Sherman/Mr. Peabody & Sherman (720p).mp4" 5520
+mk "Movies/Ben & Holly's Little Kingdom (2009)/Ben & Holly's Little Kingdom (2009).mp4" 1500
+mk "Movies/Where's Wally?/Where's Wally?.mp4" 1800
 mk "TV Shows/Bluey/Season 1/Bluey - S01E01 - Magic Xylophone.mp4" 480
 mk "TV Shows/Bluey/Season 1/Bluey - S01E02-E03 - Hospital and Friends.mp4" 840
 mk "TV Shows/Bluey/Season 1/Bluey - S01E10 - Keepy Uppy.mp4" 420
