@@ -8,6 +8,7 @@ import {
   GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry, stillOf, buildMediaIndex,
   DEVICE_KEY, GUEST, deviceFingerprint, startProfile, readIdentity, identityDecision, pkey, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, favoritesOf, recentOf, sortsOf, playedMap,
   voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, STRIP_PAD, LONGPRESS_MS, backoffMs, migrationEntries, createProfileState,
+  posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, MENU_LABEL,
 } from './lib.js';
 
 const $ = (s) => document.querySelector(s);
@@ -20,6 +21,8 @@ const ICONS = {
   screen: ['', 'M3 5h18v11H3zM8 20h8M12 16v4'],
   arrow: ['', 'M12 19V5M5 12l7-7 7 7'],
   caret: ['', 'M6 9l6 6 6-6'],
+  restart: ['', 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5'],
+  dice: ['', 'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM8.5 7.5h.01M15.5 7.5h.01M8.5 12h.01M15.5 12h.01M8.5 16.5h.01M15.5 16.5h.01'],
   heart: ['', 'M12 20.5s-8-4.9-8-11a4.5 4.5 0 018-2.8 4.5 4.5 0 018 2.8c0 6.1-8 11-8 11z'],
 };
 const icon = (name) => {
@@ -85,12 +88,11 @@ const chips = (rec) => [scoreText(rec.score) && h('span', { class: 'chip' }, sco
   rtText(rec.rt) && h('span', { class: 'chip rt' }, rtText(rec.rt))].filter(Boolean);
 
 // ---------------------------------------------------------------- state --
+const progressOf = (path) => fileProgress(S.ps.state(), path);
 function recordPlayed(rec, kind, path) {
-  S.ps.set(playedEntryKey(path), true);
+  // A play puts the title at the head of the recents strip; the file is marked played only when it is FINISHED (see savePos).
   // The recent entry also carries the played file (p), so the strip can show that episode's still; older entries have none.
   S.ps.set(recentEntryKey(kind + ':' + rec.id), { t: Math.floor(Date.now() / 1000), ...(path.length <= 200 ? { p: path } : {}) });
-  const li = document.querySelector(`.ep[data-path="${CSS.escape(path)}"] .shot`);
-  if (li && !li.querySelector('.seen-mark')) li.append(h('span', { class: 'seen-mark', 'aria-label': 'Watched' }, '✓'));
   renderStrip();
 }
 
@@ -271,12 +273,35 @@ function openPlayer(m, path, link) {
     if (link.xError && follow(withErrorMessage(link.xError, mediaErrorText(code)))) return;
     err.hidden = false;
   };
+  // ---- resume and position (pos:<path> = { t, d }): written every 10 s of playing time, on pause, close, end, pagehide and hidden
+  const prog0 = m.rec ? progressOf(path) : null;
+  const target = startAt(link.t, link.resume, prog0);       // an explicit t from a deep link wins over the saved position
+  let lastW = Math.floor(target), armed = false, finishedW = false;
+  const savePos = () => {
+    if (!m.rec || !armed || video.dataset.closed) return;
+    const w = posToWrite(video.currentTime, video.duration, !!S.ps.state()[posEntryKey(path)]);
+    if (!w || (finishedW && w.finished)) return;
+    S.ps.set(posEntryKey(path), w.pos);
+    if (w.finished) {
+      finishedW = true; S.ps.set(playedEntryKey(path), true);
+      const li = document.querySelector(`.ep[data-path="${CSS.escape(path)}"] .shot`);
+      if (li && !li.querySelector('.seen-mark')) li.append(h('span', { class: 'seen-mark', 'aria-label': 'Watched' }, '✓'));
+    } else finishedW = false;
+    lastW = Math.floor(video.currentTime);
+  };
+  S.flushPos = savePos;
+  video.addEventListener('timeupdate', () => { if (armed && posDue(lastW, Math.floor(video.currentTime))) savePos(); });
+  video.addEventListener('pause', savePos);
+  if (target > 0) {                                          // iOS can refuse a seek before metadata: set it then, and again at canplay if it did not stick
+    const seek = () => { try { video.currentTime = Math.min(target, Number.isFinite(video.duration) ? video.duration : target); } catch { /* not seekable yet */ } };
+    video.addEventListener('loadedmetadata', seek, { once: true });
+    video.addEventListener('canplay', () => { if (video.currentTime < target - 1.5) seek(); }, { once: true });
+  }
   let counted = false;
   video.addEventListener('play', () => { if (!counted) { counted = true; if (m.rec) recordPlayed(m.rec, m.kind, path); } });
-  video.addEventListener('playing', () => { big.hidden = true; err.hidden = true; if (pic) pic.hidden = true; });
+  video.addEventListener('playing', () => { armed = true; big.hidden = true; err.hidden = true; if (pic) pic.hidden = true; });
   video.addEventListener('error', fail);
-  video.addEventListener('ended', () => { if (link.xSuccess) follow(link.xSuccess); });
-  if (link.t) video.addEventListener('loadedmetadata', () => { try { video.currentTime = Math.min(link.t, video.duration || link.t); } catch { /* not seekable yet */ } }, { once: true });
+  video.addEventListener('ended', () => { savePos(); if (link.xSuccess) follow(link.xSuccess); });
   box.replaceChildren(
     h('button', { class: 'round close', 'aria-label': 'Close the player', onclick: goBack }, icon('close')),
     h('div', { class: 'ptitle' }, h('b', {}, m.title), m.code ? h('span', {}, m.code) : null),
@@ -290,8 +315,10 @@ function openPlayer(m, path, link) {
 function closePlayer() {
   const box = $('#player');
   const video = box.querySelector('video');
+  if (S.flushPos) { S.flushPos(); S.flushPos = null; }       // the last position goes in before the video is torn down
   if (video) { video.dataset.closed = '1'; video.pause(); video.removeAttribute('src'); video.load(); }     // release the connection
   box.hidden = true; box.replaceChildren(); S.playing = false;
+  renderStrip(); if (S.paintDetail) S.paintDetail();       // bars and the big PLAY follow what was just watched
 }
 
 const backBtn = () => h('button', { class: 'round back', 'aria-label': 'Go back', onclick: goBack }, icon('back'));
@@ -320,17 +347,42 @@ function titleWithHeart(rec) {
   return h('h1', {}, ...(words.length ? [words.join(' ') + ' '] : []), h('span', { class: 'nw' }, last, heartBtn(rec)));
 }
 
+// ------------------------------------------------------------ resume (the big PLAY) --
+const epLabel = (rec, path) => {                           // 'S01E04 - On Leather Wings'
+  for (const se of rec.seasons) for (const ep of se.episodes) if (ep.path === path) return [epCode(se.number, ep), ep.title].filter(Boolean).join(' - ');
+  return '';
+};
+/** The big PLAY (and, on a movie, Restart) for a title with an unfinished file. Returns { nodes, shown }. */
+function resumeNodes(kind, rec) {
+  const state = S.ps.state();
+  if (!unfinishedPaths(rec, state).length) return { nodes: [], shown: false };
+  const tg = resumeTarget(kind, rec, state);
+  const sub = kind === 'movie' ? `Continue at ${clock(tg.t)}` : `${epLabel(rec, tg.path)} - ${clock(tg.t)} in`;
+  const big = h('a', { class: 'resume', href: playHash(tg.path) + '?resume=1', draggable: 'false', 'aria-label': `Play, ${sub}` },
+    icon('play'), h('span', { class: 'rtext' }, h('b', {}, 'PLAY'), h('span', { class: 'rsub' }, sub)));
+  const nodes = [big];
+  if (kind === 'movie') nodes.push(h('a', { class: 'restart', href: playHash(tg.path), draggable: 'false' }, icon('restart'), 'Restart'));
+  return { nodes, shown: true };
+}
+
 // ------------------------------------------------------------------ movie --
 function openMovie(rec) {
   const page = $('#movie');
   const [f0, ...more] = rec.files;
+  const actions = h('div', { class: 'actions' });
+  const paint = () => {                                      // unfinished: the big PLAY with Restart; otherwise the page as it was
+    const r = resumeNodes('movie', rec);
+    actions.classList.toggle('resuming', r.shown);
+    actions.replaceChildren(...(r.shown ? r.nodes : [h('a', { class: 'play', href: playHash(f0.path) + '?resume=1' }, icon('play'), 'Play')]));
+  };
   page.replaceChildren(...[backBtn(), hero(rec), titleWithHeart(rec),
     h('p', { class: 'meta' }, metaLine([rec.year, runtime(f0.durationMin), rec.rating])),
     chips(rec).length ? h('div', { class: 'chips center' }, chips(rec)) : null,
-    h('a', { class: 'play', href: playHash(f0.path) }, icon('play'), 'Play'),
+    actions,
     ...more.map((f) => h('div', {},
       h('p', { class: 'fname' }, f.path.split('/').pop().replace(/\.[^.]+$/, '')),
-      h('a', { class: 'alt', href: playHash(f.path) }, icon('play'), 'Play this one')))].filter(Boolean));
+      h('a', { class: 'alt', href: playHash(f.path) + '?resume=1' }, icon('play'), 'Play this one')))].filter(Boolean));
+  paint(); S.paintDetail = paint;
 }
 
 // ------------------------------------------------------------------- show --
@@ -344,6 +396,7 @@ function openShow(rec, firstSeason, scrollToNext, focusPath) {
   let active = firstSeason != null ? new Set([firstSeason]) : new Set();
   let sort = sortOf('show', SHOW_SORTS, defaultSort('order'));
   const tiles = new Map();                                   // episode path -> <li>
+  const resumeBox = h('div', { class: 'resumebox' });
   for (const r of episodeRows(rec)) tiles.set(r.ep.path, buildTile(rec, r));
 
   const pills = h('div', { class: 'pills', role: 'group', 'aria-label': 'Seasons: tap to show only these' });
@@ -359,10 +412,17 @@ function openShow(rec, firstSeason, scrollToNext, focusPath) {
   }
   page.replaceChildren(backBtn(),
     h('div', { class: 'showhead' }, hero(rec),
-      h('div', {}, titleWithHeart(rec),
+      h('div', {}, titleWithHeart(rec), resumeBox,
         h('p', { class: 'meta' }, `${n} ${n === 1 ? 'season' : 'seasons'} - ${eps} ${eps === 1 ? 'episode' : 'episodes'}`),
         h('div', { class: 'chips' }, chips(rec)), pills, sorts)),
     list);
+  const paintResume = () => {                                // the big PLAY only while some episode is unfinished; 'Continue' on those tiles
+    const r = resumeNodes('show', rec);
+    resumeBox.replaceChildren(...r.nodes); resumeBox.hidden = !r.shown;
+    const st = S.ps.state();
+    for (const [path, li] of tiles) li.classList.toggle('unfinished', fileProgress(st, path).status === 'unfinished');
+  };
+  paintResume(); S.paintDetail = paintResume;
   redraw();
   if (focusPath && tiles.has(focusPath)) {                    // from a strip tile: the episode that was played, in view and briefly lit
     const li = tiles.get(focusPath);
@@ -380,14 +440,15 @@ function buildTile(rec, { ep, season }) {
   const code = epCode(season, ep);
   const title = code ? `${ep.title} (${code})` : ep.title;
   const li = h('li', { class: 'ep', 'data-path': ep.path });
-  li.append(h('a', { class: 'eplink', href: playHash(ep.path), draggable: 'false' },
+  li.append(h('a', { class: 'eplink', href: playHash(ep.path) + '?resume=1', draggable: 'false' },
     h('div', { class: ep.still ? 'shot still' : 'shot', style: rec.color ? `--c:${rec.color}` : null },
       pic ? h('img', { src: art(pic), alt: '', draggable: 'false', decoding: 'async', loading: 'lazy' }) : null,
       h('span', { class: 'playicon', 'aria-hidden': 'true' }, icon('play')),
       p[ep.path] ? h('span', { class: 'seen-mark', 'aria-label': 'Watched' }, '✓') : null),
     h('div', { class: 'eptext' }, h('b', { class: 'eptitle' }, title),
       scoreText(ep.score) ? h('span', { class: 'chip', 'aria-label': 'Score ' + ep.score.toFixed(1) + ' out of 10' }, scoreText(ep.score)) : null,
-      metaSpans([runtime(ep.durationMin), ep.year || rec.year, rec.rating]))));
+      metaSpans([runtime(ep.durationMin), ep.year || rec.year, rec.rating]),
+      h('span', { class: 'contlabel' }, 'Continue'))));
   return li;
 }
 
@@ -404,15 +465,19 @@ function stripGeometry() {
   const sr = sort.getBoundingClientRect(), br = bar.getBoundingClientRect();
   if (!sr.width || !br.width) return null;
   const left = sr.right + STRIP_PAD, right = br.left - STRIP_PAD;
-  return { left, w: Math.max(0, right - left), h: sr.height, top: sr.top };
+  return { left, w: Math.max(0, right - left), h: sr.height, top: sr.top, rowW: br.right - sr.left };   // rowW: edge to edge, as the controls
 }
+/** The file a strip tile stands for: the episode that was played, or the movie's file. */
+const tilePath = (row, rec) => (row.kind === 'movie' ? (S.media.get(row.p) ? row.p : rec.files[0].path) : row.p);
 function miniTile(row, rec, h0) {
   const ep = row.kind === 'show' && row.p ? (S.media.get(row.p) || {}).ep : null;
   const pic = imageOf(rec, ep);
   const w = row.kind === 'movie' ? (h0 * 2) / 3 : (h0 * 16) / 9;
   const href = row.kind === 'movie' ? `#/movie/${rec.id}` : ep ? `#/show/${rec.id}/at/${encodeURIComponent(row.p)}` : `#/show/${rec.id}`;
+  const path = tilePath(row, rec), pr = path ? progressOf(path) : { frac: 0 };
   const a = h('a', { class: 'mini ' + row.kind, href, draggable: 'false', 'aria-label': tileLabel(row.kind, rec.title), style: `width:${w}px;height:${h0}px;--pc:${rec.color || DEFAULT_C}` },
-    pic ? h('img', { src: art(pic), alt: '', draggable: 'false', decoding: 'async' }) : h('span', { class: 'ministub', 'aria-hidden': 'true' }));
+    pic ? h('img', { src: art(pic), alt: '', draggable: 'false', decoding: 'async' }) : h('span', { class: 'ministub', 'aria-hidden': 'true' }),
+    pr.frac > 0 ? h('span', { class: 'mbar', 'aria-hidden': 'true', style: `--p:${pr.frac}` }) : null);       // the playback bar: only here
   attachPress(a, row, rec);
   return a;
 }
@@ -422,12 +487,11 @@ function renderStrip() {
   if (!box || !S.ps || !S.lib) return;
   const g = stripGeometry();
   if (!g) return;                                           // the search bar is open or the controls are not laid out yet
-  const home = $('#home'), cs = getComputedStyle(home), hr = home.getBoundingClientRect();
-  const rowW = hr.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);      // the page's content width, as the grid has
   const rows = stripRows(S.ps.state(), (k) => S.byKey.has(k));
-  const { mode, n } = stripPlacement(rows.map((r) => r.kind), g.h, g.w, rowW);
+  const { mode, n } = stripPlacement(rows.map((r) => r.kind), g.h, g.w, g.rowW);
   const shown = rows.slice(0, n);
-  const sig = [mode, Math.round(g.left), Math.round(g.w), Math.round(g.h), Math.round(rowW), ...shown.map((r) => `${r.kind}:${r.id}:${r.p || ''}`)].join('|');
+  const fr = shown.map((r) => { const rec = S.byKey.get(r.kind + ':' + r.id), pa = tilePath(r, rec); return pa ? progressOf(pa).frac : 0; });
+  const sig = [mode, Math.round(g.left), Math.round(g.w), Math.round(g.h), Math.round(g.rowW), ...shown.map((r, i) => `${r.kind}:${r.id}:${r.p || ''}:${fr[i].toFixed(3)}`)].join('|');
   if (sig === stripSig) return;                              // nothing changed: no DOM work, so a resize that changes nothing cannot flash
   stripSig = sig;
   box.dataset.mode = mode;
@@ -436,14 +500,61 @@ function renderStrip() {
   box.replaceChildren(...shown.map((r) => miniTile(r, S.byKey.get(r.kind + ':' + r.id), g.h)));
   box.dataset.count = String(n);
 }
-/** What a hold does: a movie plays from the beginning, a show plays a random episode other than the one on the tile. */
-function holdAction(row, rec) {
-  let path;
-  if (row.kind === 'movie') path = (S.media.get(row.p) ? row.p : rec.files[0].path);
-  else { const ep = pickRandomEpisode(rec, row.p, Math.random); path = ep && ep.path; }
-  if (!path) return;
-  location.hash = playHash(path); route();                  // the same call a play link makes, so the player opens at once
+
+// ---- the long-press menu: Play / Restart / Random
+const MENU_ICON = { play: 'play', restart: 'restart', random: 'dice' };
+let menu = null;
+function closeTileMenu(refocus = true) {
+  if (!menu) return;
+  const { el, scrim, tile } = menu; menu = null;
+  el.remove(); scrim.remove(); document.body.classList.remove('menu-open');
+  if (refocus && tile.isConnected) tile.focus({ preventScroll: true });
 }
+/** What each row does. Play = the resume target; Restart = the same file from 0; Random = another episode from 0. */
+function menuAction(opt, row, rec) {
+  const state = S.ps.state();
+  let hash;
+  if (opt === 'play') hash = playHash(resumeTarget(row.kind, rec, state).path) + '?resume=1';
+  else if (opt === 'restart') hash = playHash(tilePath(row, rec) || resumeTarget(row.kind, rec, state).path);
+  else { const ep = pickRandomEpisode(rec, row.p, Math.random); if (!ep) return; hash = playHash(ep.path); }
+  location.hash = hash; route();                            // the same call a play link makes, so the player opens at once
+}
+function menuHint(opt, row, rec) {
+  if (opt === 'play') {
+    const tg = resumeTarget(row.kind, rec, S.ps.state());
+    return tg.mode === 'resume' ? `continue at ${clock(tg.t)}` : tg.mode === 'next' ? 'the next one' : 'from the start';
+  }
+  return opt === 'restart' ? 'from the start' : 'pick another episode';
+}
+function openTileMenu(tile, row, rec) {
+  closeTileMenu(false); closeMenus();
+  const scrim = h('div', { class: 'tscrim' });
+  const el = h('div', { class: 'tmenu', role: 'menu', 'aria-label': rec.title, style: 'visibility:hidden' },
+    ...menuOptions(row.kind).map((opt) => h('button', { type: 'button', role: 'menuitem', class: 'tmitem', 'data-opt': opt,
+      'aria-label': `${MENU_LABEL[opt]}, ${menuHint(opt, row, rec)}`,
+      onclick: () => { closeTileMenu(false); menuAction(opt, row, rec); } }, icon(MENU_ICON[opt]), h('span', {}, MENU_LABEL[opt]))));
+  document.body.append(scrim, el); document.body.classList.add('menu-open');
+  const r = tile.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = innerHeight;
+  const pos = menuPosition(r, el.offsetWidth, el.offsetHeight, vw, vh);
+  el.style.cssText = `top:${pos.top}px;left:${pos.left}px;transform-origin:${Math.round(r.left + r.width / 2 - pos.left)}px ${pos.flipped ? '100%' : '0'}`;
+  menu = { el, scrim, tile, at: performance.now() };
+  const stop = (e) => { e.preventDefault(); closeTileMenu(); };
+  scrim.addEventListener('pointerdown', stop);                // a tap outside closes it
+  scrim.addEventListener('touchmove', stop, { passive: false }); scrim.addEventListener('wheel', stop, { passive: false });   // a scroll attempt closes it
+  el.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); closeTileMenu(); return; }
+    const items = [...el.querySelectorAll('.tmitem')], i = items.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown' || (e.key === 'Tab' && !e.shiftKey)) { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+    if (e.key === 'ArrowUp' || (e.key === 'Tab' && e.shiftKey)) { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+  });
+  requestAnimationFrame(() => { el.style.visibility = ''; el.classList.add('open'); });
+  el.querySelector('.tmitem').focus({ preventScroll: true });
+}
+addEventListener('keydown', (e) => { if (e.key === 'Escape') closeTileMenu(); });
+addEventListener('scroll', () => closeTileMenu(false), { passive: true });
+addEventListener('pagehide', () => { if (S.flushPos) S.flushPos(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && S.flushPos) S.flushPos(); });
+
 function attachPress(tile, row, rec) {
   let st = { phase: 'idle' }, timer = null;
   const clear = () => { clearTimeout(timer); timer = null; tile.classList.remove('holding'); };
@@ -455,24 +566,32 @@ function attachPress(tile, row, rec) {
       case 'fire': case 'fire-swallow':
         clear(); tile.classList.add('fired'); setTimeout(() => tile.classList.remove('fired'), 320);
         if (r.effect === 'fire-swallow') swallow();
-        holdAction(row, rec); break;
+        openTileMenu(tile, row, rec); break;
       case 'swallow': clear(); swallow(); break;
       case 'abort': case 'tap': clear(); break;
       default: break;
     }
   };
+  const optionAt = (e) => { const el = menu && document.elementFromPoint(e.clientX, e.clientY); return el && el.closest ? el.closest('.tmitem') : null; };
   tile.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     try { tile.setPointerCapture(e.pointerId); } catch { /* not capturable: moves still arrive on the tile */ }
     dispatch({ type: 'down', x: e.clientX, y: e.clientY, t: performance.now() });
   });
-  tile.addEventListener('pointermove', (e) => dispatch({ type: 'move', x: e.clientX, y: e.clientY }));
-  tile.addEventListener('pointerup', () => dispatch({ type: 'up', t: performance.now() }));
+  tile.addEventListener('pointermove', (e) => {
+    dispatch({ type: 'move', x: e.clientX, y: e.clientY });
+    if (menu && menu.tile === tile) { const o = optionAt(e); for (const b of menu.el.children) b.classList.toggle('hot', b === o); }   // press, hold, slide: the option under the finger lights
+  });
+  tile.addEventListener('pointerup', (e) => {
+    const o = menu && menu.tile === tile ? optionAt(e) : null;
+    dispatch({ type: 'up', t: performance.now() });
+    if (o) o.click();                                         // lifting over an option chooses it; lifting elsewhere leaves the menu open
+  });
   tile.addEventListener('pointercancel', () => dispatch({ type: 'cancel' }));
   tile.addEventListener('click', (e) => { if (tile.dataset.swallow) { e.preventDefault(); e.stopPropagation(); delete tile.dataset.swallow; } });
   tile.addEventListener('contextmenu', (e) => e.preventDefault());
   tile.addEventListener('dragstart', (e) => e.preventDefault());
-  tile.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.shiftKey) { e.preventDefault(); holdAction(row, rec); } });   // the hold for keyboard and VoiceOver
+  tile.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.shiftKey) { e.preventDefault(); openTileMenu(tile, row, rec); } });   // the hold for keyboard and VoiceOver
 }
 function initStrip() {
   const re = () => renderStrip();
@@ -708,6 +827,7 @@ function refreshFromState() {
   paintMe();
   if (!S.lib) return;
   renderRows();
+  if (S.paintDetail && document.body.dataset.view !== 'home' && !S.playing) S.paintDetail();     // the big PLAY follows positions that arrived from the Pi
   if (gridSort && document.body.dataset.view === 'home') applySort();
   const p = played();
   for (const b of document.querySelectorAll('.heart[data-key]')) { const on = favorites().includes(b.dataset.key); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Remove from favorites' : 'Add to favorites'); }
