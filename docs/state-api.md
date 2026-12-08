@@ -27,18 +27,113 @@ the box. A `fetch()` from the app itself always passes. Send a
 | Method and path | Body | Reply |
 |---|---|---|
 | `GET /state/v1/health` | none | `{"ok":true,"version":1,"profiles":N}` |
+| `GET /state/v1/whoami?fp=<fingerprint>` | none | `{"profile":{"id","name","emoji","color"},"created":bool,"via":"mac"\|"fp"\|"new"}`: **which profile is this device** (see below) |
 | `GET /state/v1/profiles` | none | `{"profiles":[{"id","name","emoji","color"}]}` in creation order |
 | `PUT /state/v1/profiles/<id>` | `{"name","emoji","color"}` | the profile record `{"id","name","emoji","color"}` |
 | `GET /state/v1/profiles/<id>/state` | none | `{"rev":int,"entries":{key:{"v":..., "at":ms}}}` |
 | `POST /state/v1/profiles/<id>/merge` | `{"entries":{key:{"v":...,"at":ms}}}` | the merged state, same shape as `GET`, plus `"clamped":N` |
+| `POST /state/v1/profiles/<to>/adopt` | `{"from":"<id>"}` | the merged state of `<to>`; an adult tool, see "Adopt" |
 
 There is **no delete endpoint**: a profile cannot be removed by a stray tap.
-An adult removes one by hand, see [operations.md](operations.md) (State and one
-address).
+Nothing is ever deleted: a profile that has to go is moved to
+`/srv/state/kidsmedia/archived/`. An adult does it by hand, see
+[operations.md](operations.md) (State and one address).
+
+## Who is this device (`whoami`)
+
+Every device is one user, and nobody chooses or creates anything. The app calls
+`whoami` once at start and uses the `profile.id` it gets for every other call.
+
+```bash
+curl -s "http://kidsmedia.local/state/v1/whoami?fp=iPad%7CiPadOS%2018%7C820x1180%7C2x%7Cen-GB%7CEurope%2FLondon"
+# {"profile":{"id":"d-a1100aa714","name":"iPad","emoji":"\ud83d\udc28","color":"#2ec4b6"},"created":true,"via":"new"}
+```
+
+`fp` is required, once, percent-encoded: 1 to 200 printable ASCII characters
+(anything else is a 400). It is the device's fingerprint, built by the client
+from device properties only (no random value, nothing that differs between
+Safari and the home-screen app, nothing tied to the address in the bar). The
+client puts the device kind first: `iPad`, `iPhone`, `Mac`, `Android`, `Windows`
+or `Device`, because the first word becomes the profile's name ("iPad", then
+"iPad 2" for a second distinct device of that kind). A page on another site
+(`Sec-Fetch-Site: cross-site`) gets a 403. The reply is never cached.
+
+**Resolution, first hit wins:**
+
+1. **MAC.** nginx passes the caller's address as `X-Real-IP`. The service trusts
+   that header only when the connection comes from `127.0.0.1` (nginx itself),
+   and looks the address up in the Pi's ARP table (`/proc/net/arp`) to get the
+   device's MAC address, with no help from the client. A profile that already
+   holds that MAC is returned (`"via":"mac"`), and the fingerprint is added to
+   it if new.
+2. **Fingerprint.** Otherwise the profile whose fingerprint matches is returned
+   (`"via":"fp"`) and the newly seen MAC is added to it. This is what carries a
+   device from one network to another: iOS "Private Wi-Fi Address" uses a
+   different MAC on each Wi-Fi network (and may rotate it), so the iPad on the
+   home Wi-Fi and the same iPad on the KidsMedia hotspot have different MACs
+   but the same fingerprint.
+3. **New.** Otherwise a device profile is created (`"via":"new","created":true`):
+   id `d-` plus the first 10 hex of `sha256(fp)` (so a lost state folder or a
+   rebuilt Pi gives the same id back), name from the first word of `fp`, and an
+   emoji (12 to choose from) and colour (8) picked from the hash. If that id is
+   taken (a twin, below), the id mixes in the MAC.
+
+If the MAC matches one profile and the fingerprint another, the MAC wins and
+the fingerprint is added to the MAC's profile. Each profile keeps at most 6 MACs
+and 6 fingerprints; the oldest is dropped. The address and MAC are never
+logged and never sent back.
+
+**The MAC is ignored** when: the address has no ARP row (a client reached
+through a router has none, which is correct: the MAC would be the router's),
+the row is incomplete or all zero, the MAC is the default gateway's, or the same
+MAC answers for more than 3 addresses (a router or proxy-ARP device). The
+fingerprint then decides alone.
+
+**Limits, honestly.**
+
+- *Twins.* Two devices with an identical fingerprint (same model, same
+  settings) are told apart by MAC, so they get separate profiles as long as each
+  is first seen on a network where its MAC is visible and the other is
+  currently visible there too (a device that is in the Pi's ARP table under
+  another MAC is not the device asking). A twin's first appearance on a **new**
+  network, with a new MAC and the same fingerprint, is attached to the first
+  twin's profile. The adopt tool or a rename fixes that.
+- *Rotating MACs.* A device whose MAC changes on a network it has not been seen
+  on keeps its profile through the fingerprint. If its fingerprint also changed
+  (an OS update changes the version, say), it becomes a new profile; adopt
+  merges it back.
+- *Address reuse.* None: nothing here depends on an IP address staying the same,
+  the address is only used to look up the MAC at the moment of the call.
+
+**Housekeeping.** Profiles have a hidden `kind`: `device` (made by `whoami`) or
+`shared` (made with `PUT`, and the old `family` profile). The limit is 200
+profiles. When it is reached, the device profile with the oldest activity is
+moved to `archived/` (never a shared one) instead of refusing; a device profile
+idle for 400 days is archived the same way, checked on `whoami`. A device that
+comes back after 400 days is not archived: its own `whoami` counts as activity.
+If the cap is full of shared profiles, `PUT` and `whoami` return 409.
+
+## Adopt (an adult tool, curl only)
+
+When one person's two fingerprints should be one profile (a new OS version
+changed the fingerprint, a twin got attached to the wrong profile), or to merge
+back after a mistake:
+
+```bash
+curl -s -X POST http://kidsmedia.local/state/v1/profiles/<to>/adopt \
+  -H 'Content-Type: application/json' -d '{"from":"<id>"}'
+```
+
+All of `<id>`'s entries are merged into `<to>` with the normal merge rule, an
+alias `<id>` to `<to>` is recorded (so a client still using `<id>`, and the
+fingerprint that used to create it, now resolve to `<to>`), `<id>`'s files are
+moved to `archived/`, and `<to>`'s merged state is returned. A refused request
+(unknown id, same id, a cap) changes nothing. Same `Origin` check as other
+writes. There is no undo; the archive keeps the old files, see operations.md.
 
 Status codes: 200 ok; 400 bad payload (the `error` says what); 403 cross-origin
-write; 404 unknown path or unknown profile; 405 wrong method; 409 a cap was hit
-(50 profiles, 5000 entries per profile); 411 no `Content-Length`; 413 body over
+write or cross-site `whoami`; 404 unknown path or unknown profile; 405 wrong method; 409 a cap was hit
+(200 profiles with no device profile left to archive, 5000 entries per profile); 411 no `Content-Length`; 413 body over
 64 KB; 500 storage error; 503 service restarting.
 
 ### Profiles
@@ -52,7 +147,8 @@ write; 404 unknown path or unknown profile; 405 wrong method; 409 a cap was hit
   character must not be ASCII.
 - `color`: `#rrggbb`; stored lowercase.
 - A body with missing or extra fields is a 400.
-- You must `PUT` a profile before `GET`ting or merging its state (404 otherwise).
+- You must `PUT` a profile (or get one from `whoami`) before `GET`ting or merging its state (404 otherwise).
+- `PUT` on an existing profile changes only name, emoji and colour; the app does not need `PUT` at all, devices get their profile from `whoami`.
 
 ### State entries
 
@@ -154,7 +250,8 @@ them back into the emoji.)
 Under `/srv/state/kidsmedia` (the ext4 state partition, owned by
 `kidsmediastate`, mode 0750):
 
-- `profiles.json`: the profile list.
+- `profiles.json`: the profile list, with each device profile's fingerprints and MACs, and the adopt aliases.
+- `archived/`: profiles moved out by the cap, the 400-day rule or adopt: `<id>.profile.json` (the record) and `<id>.json` (the state).
 - `profiles/<id>.json`: one file per profile, `{"version":1,"rev":N,"wall":<ms>,"entries":{...}}`.
 - `*.prev`: the version before the latest write of that file.
 - `snapshots/<yyyy-mm-dd>/`: a copy of everything, taken on the first write of
@@ -167,7 +264,7 @@ cut leaves the old file or the new file, never half of one. If a file is still
 found corrupt at start, it is renamed `<name>.corrupt-<unix time>` and the
 service restores the `.prev` copy, then the newest daily snapshot that has a
 valid copy, then starts that profile empty. It never exits over a bad file.
-Limits: body 64 KB, 5000 entries per profile, 50 profiles.
+Limits: body 64 KB, 5000 entries per profile, 200 profiles.
 
 ## Tests
 

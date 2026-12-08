@@ -26,6 +26,8 @@ ReadWritePaths=/srv/state/kidsmedia
 PrivateTmp=yes
 ProtectHome=yes
 PrivateDevices=yes
+# The service reads /proc/net/arp (world-readable) to see which device is calling, so
+# there is no PrivateNetwork and no ProtectProc here, and it needs no extra privilege.
 ProtectKernelTunables=yes
 ProtectKernelModules=yes
 ProtectControlGroups=yes

@@ -12,6 +12,38 @@ Two separate things make that true, and this page covers the second:
 2. **The name `kidsmedia.local` keeps pointing at the Pi** when it moves
    between the home Wi-Fi and its own hotspot. That is mDNS, below.
 
+## Who is using it: one profile per device
+
+Nobody picks or creates a profile. Every device is one user, and the Pi works
+out which one by itself (`GET /state/v1/whoami`, see [state-api.md](state-api.md)):
+
+- **The MAC address is the primary identity.** The Pi is on the same Wi-Fi
+  network as every client, so it sees each device's MAC address in its ARP table
+  with no help from the app. nginx passes the caller's address to the state
+  service, which looks the MAC up. A router in the path would hide it (the MAC
+  would be the router's), so a MAC that is the gateway's, or that stands for
+  more than 3 addresses, is ignored.
+- **A fingerprint is the bridge between networks.** The app also sends a
+  fingerprint built only from device properties (device kind, OS version,
+  screen size and pixel ratio, language, time zone). It is the same on every
+  address (`kidsmedia.local`, the IP, `10.42.0.1`), and the same in Safari and
+  in the home-screen app, because neither storage nor cookies are involved. That
+  is why it replaces the cookie idea: a cookie or `localStorage` belongs to one
+  address and one browser, the fingerprint does not.
+- **iOS "Private Wi-Fi Address".** An iPhone or iPad presents a different MAC on
+  each Wi-Fi network (the home Wi-Fi, the KidsMedia hotspot) and may change it
+  over time. The MAC alone would call that a new device on every network. The
+  fingerprint is what recognises it, and the Pi then remembers the new MAC too
+  (up to 6 per profile), so the next visit to that network is matched by MAC.
+- **Twins.** Two devices with the same fingerprint (the same model with the
+  same settings) are separated by their MACs, and get two profiles, if each is
+  first seen where its MAC is visible. A twin's first visit to a *new* network
+  (new MAC, same fingerprint) is attached to the first twin's profile. Fix it
+  with a rename or the adopt tool in [operations.md](operations.md).
+
+No address is stored. The address is used for one lookup at the moment of the
+call and then forgotten.
+
 ## Three layers of address
 
 | Layer | Address | Works when |

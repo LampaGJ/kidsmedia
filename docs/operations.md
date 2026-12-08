@@ -119,6 +119,53 @@ previous copy (`<name>.prev`, then the newest daily snapshot) is put back; the
 journal says which. Nothing needs doing; the `.corrupt-*` file is kept for you
 to look at.
 
+**Who is who.** There is one profile per device, made by the Pi the first time
+a device opens the app (the Pi recognises it by its MAC address and a device
+fingerprint, see [state-api.md](state-api.md)). Nobody picks one. Profile ids
+look like `d-a1100aa714`, names like `iPad`, `iPad 2`, `iPhone`.
+
+```bash
+H=http://kidsmedia.local
+curl -s $H/state/v1/profiles                     # list: id, name, emoji, colour
+curl -s $H/state/v1/profiles/<id>/state          # what that profile has stored
+```
+
+**Rename a profile** (so "iPad 2" becomes "Mia's iPad"; only name, emoji and
+colour change, and the profile keeps its identity and data):
+
+```bash
+curl -s -X PUT $H/state/v1/profiles/<id> -H 'Content-Type: application/json' \
+  -d '{"name":"Mia","emoji":"🦊","color":"#ffd23f"}'
+```
+
+**Adopt: two profiles are really one person** (a new OS version changed the
+fingerprint, or a twin device got attached to the wrong profile). `<from>`'s
+data is merged into `<to>`, `<from>` is moved to `archived/`, and anything that
+still uses `<from>` (or its fingerprint) now lands on `<to>`:
+
+```bash
+curl -s -X POST $H/state/v1/profiles/<to>/adopt -H 'Content-Type: application/json' \
+  -d '{"from":"<from>"}'
+```
+
+**Archive and restore.** Nothing is deleted. When there are 200 profiles, the
+device profile with the oldest activity is moved to
+`/srv/state/kidsmedia/archived/`; so is a device profile unused for 400 days, and
+the `<from>` of an adopt. Each has `<id>.profile.json` (the record) and
+`<id>.json` (the state). To bring one back:
+
+```bash
+sudo systemctl stop kidsmedia-state
+cd /srv/state/kidsmedia
+sudo cp archived/<id>.json profiles/<id>.json
+sudo -u kidsmediastate nano profiles.json   # add the record from archived/<id>.profile.json
+                                            # to the "profiles" list; remove "<id>" from "aliases" if listed
+sudo chown kidsmediastate:kidsmediastate profiles/<id>.json
+sudo systemctl start kidsmedia-state
+```
+
+The device is then recognised by the fingerprint and MACs stored in that record.
+
 **One address, three layers.** (1) The name: `http://kidsmedia.local`, found by
 multicast DNS (mDNS); avahi publishes it, and the watchdog and the
 NetworkManager dispatcher keep it on the Pi's current address when it moves

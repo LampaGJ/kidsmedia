@@ -90,6 +90,9 @@ server {
         proxy_http_version 1.1;
         proxy_set_header Connection close;
         proxy_set_header Host $http_host;   # the service compares it with Origin
+        # The service maps this address to the device's MAC through /proc/net/arp and
+        # trusts the header only because the connection comes from this nginx.
+        proxy_set_header X-Real-IP $remote_addr;
         proxy_cache off;
         proxy_buffering off;
         gzip off;
