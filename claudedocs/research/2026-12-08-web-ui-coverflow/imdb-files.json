@@ -1,0 +1,17 @@
+{
+ "files": {
+  "title.episode.tsv.gz": {
+   "bytes": 55838260,
+   "downloaded": "2026-12-08",
+   "sha256": "399b4f9b69f8cec80f70170141a7ebcfcffbcff8f56e75e8758cc665b0a9296a",
+   "url": "https://datasets.imdbws.com/title.episode.tsv.gz"
+  },
+  "title.ratings.tsv.gz": {
+   "bytes": 8797411,
+   "downloaded": "2026-12-08",
+   "sha256": "bd4154ba0ee573cb0c978e7b9cac2d5005571228fe59ee63e43e30ffc3cdcc91",
+   "url": "https://datasets.imdbws.com/title.ratings.tsv.gz"
+  }
+ },
+ "licence": "IMDb non-commercial datasets, personal non-commercial use only: https://developer.imdb.com/non-commercial-datasets/"
+}
