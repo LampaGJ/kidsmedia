@@ -3,11 +3,11 @@
 // PROFILE and lives on the Pi (/state/v1/); localStorage is the instant cache and an outbox feeds the sync (lib.js).
 import {
   h, mediaPath, fold, sortKey, runtime, epCode, metaLine,
-  makeStore, KEYS, favKey, toggleFavorite, progressOf, barRatio, pickRandomEpisode, nextUnwatched, allEpisodes,
+  makeStore, KEYS, favKey, toggleFavorite, pickRandomEpisode, nextUnwatched, allEpisodes,
   defaultSort, nextSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, episodeRows, nextScope, pressedTab, searchHits, hitMeta,
   GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry, stillOf, buildMediaIndex,
   DEVICE_KEY, GUEST, deviceFingerprint, startProfile, readIdentity, identityDecision, pkey, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, favoritesOf, recentOf, sortsOf, playedMap,
-  voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, backoffMs, migrationEntries, createProfileState,
+  voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, stripRows, stripFit, tileLabel, pressReducer, STRIP_GAP, STRIP_PAD, LONGPRESS_MS, backoffMs, migrationEntries, createProfileState,
 } from './lib.js';
 
 const $ = (s) => document.querySelector(s);
@@ -87,21 +87,15 @@ const chips = (rec) => [scoreText(rec.score) && h('span', { class: 'chip' }, sco
 // ---------------------------------------------------------------- state --
 function recordPlayed(rec, kind, path) {
   S.ps.set(playedEntryKey(path), true);
-  S.ps.set(recentEntryKey(kind + ':' + rec.id), { t: Math.floor(Date.now() / 1000) });
+  // The recent entry also carries the played file (p), so the strip can show that episode's still; older entries have none.
+  S.ps.set(recentEntryKey(kind + ':' + rec.id), { t: Math.floor(Date.now() / 1000), ...(path.length <= 200 ? { p: path } : {}) });
   const li = document.querySelector(`.ep[data-path="${CSS.escape(path)}"] .shot`);
   if (li && !li.querySelector('.seen-mark')) li.append(h('span', { class: 'seen-mark', 'aria-label': 'Watched' }, '✓'));
-  updateBars();
-}
-function updateBars() {
-  const p = played();
-  for (const bar of document.querySelectorAll('.pbar[data-show]')) {
-    const rec = S.byKey.get('show:' + bar.dataset.show);
-    if (rec) bar.style.setProperty('--p', String(barRatio(progressOf(rec, p))));
-  }
+  renderStrip();
 }
 
 // ---------------------------------------------------------------- posters --
-function poster(rec, { bar = false, hi = false } = {}) {
+function poster(rec) {
   const wrap = h('div', { class: 'poster', style: rec.color ? `--pc:${rec.color}` : null });
   if (rec.poster) {
     const img = h('img', { src: art(rec.poster), alt: '', decoding: 'async', draggable: 'false', loading: 'lazy' });
@@ -109,7 +103,6 @@ function poster(rec, { bar = false, hi = false } = {}) {
     img.addEventListener('error', () => img.replaceWith(h('div', { class: 'tile' }, rec.title)));
     wrap.append(img);
   } else wrap.append(h('div', { class: 'tile' }, rec.title));
-  if (bar) wrap.append(h('span', { class: 'pbar', 'data-show': rec.id }));
   return wrap;
 }
 
@@ -183,40 +176,31 @@ function setScope(scope) {
   applyScope(); scrollTo(0, 0);
 }
 
-/** A small tile for the Continue and Favorites rows. Only the Continue row passes bar = true. */
-function smallCard(rec, href, sub, extra, bar = false) {
-  return h('a', { class: 'card small', href, draggable: 'false', ...extra }, poster(rec, { bar: bar && kindOf(rec) === 'show' }),
-    h('span', { class: 't' }, rec.title), sub ? h('span', { class: 'sub' }, sub) : null);
+/** A small tile for the Favorites row. */
+function smallCard(rec, href, sub, extra) {
+  // Poster only, no caption: the picture is the label for a child; the name is for screen readers.
+  return h('a', { class: 'card small', href, draggable: 'false', 'aria-label': sub ? `${rec.title}, ${sub}` : rec.title, ...extra }, poster(rec));
 }
 
 function renderRows() {
   const all = S.scope === 'all' && S.lib;
-  const p = played();
-  const rec = recent().filter((r) => S.byKey.has(r.kind + ':' + r.id));
-  $('#recentRow').replaceChildren(...rec.map((r) => {
-    const it = S.byKey.get(r.kind + ':' + r.id);
-    const sub = r.kind === 'show' ? (({ done, total }) => `${done} of ${total}`)(progressOf(it, p)) : '';
-    return smallCard(it, r.kind === 'show' ? `#/show/${it.id}/next` : `#/movie/${it.id}`, sub, undefined, true);   // the progress bar lives only here
-  }));
-  $('#recent').hidden = !all || !rec.length;
-
   const last = lastPicks();
-  const favs = favorites().filter((k) => S.byKey.has(k));
+  const favs = favorites().reverse().filter((k) => S.byKey.has(k));          // newest favorited first
   $('#favRow').replaceChildren(...favs.map((k) => {
     const it = S.byKey.get(k);
     if (kindOf(it) === 'movie') return smallCard(it, `#/movie/${it.id}`, '');
     // A favourite show plays a random episode in the browser straight from the tap (the play link is handled
     // inside the tap, see boot). The next pick is made after the tap.
     const ep = pickRandomEpisode(it, last[it.id]);
-    const a = smallCard(it, playHash(ep.path), 'Surprise me!', { 'data-path': ep.path });
+    const a = smallCard(it, playHash(ep.path), 'play a surprise episode', { 'data-path': ep.path });
     a.addEventListener('click', () => {
       store.set(pkey(S.ps.id, 'lastpick'), { ...lastPicks(), [it.id]: a.dataset.path });
       setTimeout(renderRows, 0);
     });
     return a;
   }));
-  $('#favs').hidden = !all || !favs.length;
-  updateBars();
+  $('#favs').hidden = !all || !favs.length;                                   // no favorites: nothing renders and no space is taken
+  renderStrip();
 }
 
 /** The facts line as nowrap pieces, each carrying its trailing ' -', so a narrow tile wraps between pieces and
@@ -319,7 +303,7 @@ function openMovie(rec) {
 // ------------------------------------------------------------------- show --
 // One full episode list. The season buttons are multi-select filters (none active = every season), the sort row
 // orders what is left (filter first, then sort). The tiles are built once per show and only re-ordered.
-function openShow(rec, firstSeason, scrollToNext) {
+function openShow(rec, firstSeason, scrollToNext, focusPath) {
   const page = $('#show');
   const list = h('ul', { class: 'tiles' });
   const n = rec.seasons.length;
@@ -347,8 +331,10 @@ function openShow(rec, firstSeason, scrollToNext) {
         h('div', { class: 'chips' }, chips(rec)), pills, sorts)),
     list);
   redraw();
-  updateBars();
-  if (scrollToNext) {
+  if (focusPath && tiles.has(focusPath)) {                    // from a strip tile: the episode that was played, in view and briefly lit
+    const li = tiles.get(focusPath);
+    requestAnimationFrame(() => requestAnimationFrame(() => { li.scrollIntoView({ block: 'center' }); li.classList.add('flash'); setTimeout(() => li.classList.remove('flash'), 1800); }));
+  } else if (scrollToNext) {
     const nx = nextUnwatched(rec, played());
     const li = tiles.get(rec.seasons[nx.season].episodes[nx.ep].path);
     requestAnimationFrame(() => requestAnimationFrame(() => li.scrollIntoView({ block: 'center' })));
@@ -370,6 +356,92 @@ function buildTile(rec, { ep, season }) {
       scoreText(ep.score) ? h('span', { class: 'chip', 'aria-label': 'Score ' + ep.score.toFixed(1) + ' out of 10' }, scoreText(ep.score)) : null,
       metaSpans([runtime(ep.durationMin), ep.year || rec.year, rec.rating]))));
   return li;
+}
+
+// ------------------------------------------------------------------ recents strip --
+// Between the sort control (left) and the search button (right): one row of mini tiles, the newest play of each title,
+// newest on the left, exactly as tall as the sort control. It never scrolls and is never clipped: only the tiles that fit
+// whole are drawn (stripFit), re-measured when the sort control changes size or the screen rotates; none fits, none drawn.
+// Tap opens the title (a show scrolls to the episode that was played); hold 450 ms plays (a movie from the start, a show a
+// random other episode). The press itself is a pure reducer (pressReducer); this part only draws and listens.
+const imageOf = (rec, ep) => (ep && ep.still) || rec.poster || null;      // the 300 px thumbnails, never the hi-res art
+function stripGeometry() {
+  const sort = document.querySelector('#sortHost .sortseg'), bar = $('#finder');
+  if (!sort || !bar || bar.dataset.open === 'true') return null;
+  const sr = sort.getBoundingClientRect(), br = bar.getBoundingClientRect();
+  if (!sr.width || !br.width) return null;
+  const left = sr.right + STRIP_PAD, right = br.left - STRIP_PAD;
+  return { left, w: Math.max(0, right - left), h: sr.height, top: sr.top };
+}
+function miniTile(row, rec, h0) {
+  const ep = row.kind === 'show' && row.p ? (S.media.get(row.p) || {}).ep : null;
+  const pic = imageOf(rec, ep);
+  const w = row.kind === 'movie' ? (h0 * 2) / 3 : (h0 * 16) / 9;
+  const href = row.kind === 'movie' ? `#/movie/${rec.id}` : ep ? `#/show/${rec.id}/at/${encodeURIComponent(row.p)}` : `#/show/${rec.id}`;
+  const a = h('a', { class: 'mini ' + row.kind, href, draggable: 'false', 'aria-label': tileLabel(row.kind, rec.title), style: `width:${w}px;height:${h0}px;--pc:${rec.color || DEFAULT_C}` },
+    pic ? h('img', { src: art(pic), alt: '', draggable: 'false', decoding: 'async' }) : h('span', { class: 'ministub', 'aria-hidden': 'true' }));
+  attachPress(a, row, rec);
+  return a;
+}
+let stripSig = '';
+function renderStrip() {
+  const box = $('#strip');
+  if (!box || !S.ps || !S.lib) return;
+  const g = stripGeometry();
+  if (!g) return;                                           // the search bar is open or the controls are not laid out yet
+  const rows = stripRows(S.ps.state(), (k) => S.byKey.has(k));
+  const n = stripFit(rows.map((r) => r.kind), g.h, g.w);
+  const shown = rows.slice(0, n);
+  const sig = [Math.round(g.left), Math.round(g.w), Math.round(g.h), ...shown.map((r) => `${r.kind}:${r.id}:${r.p || ''}`)].join('|');
+  if (sig === stripSig) return;
+  stripSig = sig;
+  box.style.cssText = `left:${g.left}px;width:${g.w}px;height:${g.h}px;top:${g.top}px;gap:${STRIP_GAP}px`;
+  box.replaceChildren(...shown.map((r) => miniTile(r, S.byKey.get(r.kind + ':' + r.id), g.h)));
+  box.dataset.count = String(n);
+}
+/** What a hold does: a movie plays from the beginning, a show plays a random episode other than the one on the tile. */
+function holdAction(row, rec) {
+  let path;
+  if (row.kind === 'movie') path = (S.media.get(row.p) ? row.p : rec.files[0].path);
+  else { const ep = pickRandomEpisode(rec, row.p, Math.random); path = ep && ep.path; }
+  if (!path) return;
+  location.hash = playHash(path); route();                  // the same call a play link makes, so the player opens at once
+}
+function attachPress(tile, row, rec) {
+  let st = { phase: 'idle' }, timer = null;
+  const clear = () => { clearTimeout(timer); timer = null; tile.classList.remove('holding'); };
+  const swallow = () => { tile.dataset.swallow = '1'; setTimeout(() => { delete tile.dataset.swallow; }, 500); };
+  const dispatch = (ev) => {
+    const r = pressReducer(st, ev); st = r.state;
+    switch (r.effect) {
+      case 'start': tile.classList.add('holding'); timer = setTimeout(() => dispatch({ type: 'timer', t: performance.now() }), LONGPRESS_MS); break;
+      case 'fire': case 'fire-swallow':
+        clear(); tile.classList.add('fired'); setTimeout(() => tile.classList.remove('fired'), 320);
+        if (r.effect === 'fire-swallow') swallow();
+        holdAction(row, rec); break;
+      case 'swallow': clear(); swallow(); break;
+      case 'abort': case 'tap': clear(); break;
+      default: break;
+    }
+  };
+  tile.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    try { tile.setPointerCapture(e.pointerId); } catch { /* not capturable: moves still arrive on the tile */ }
+    dispatch({ type: 'down', x: e.clientX, y: e.clientY, t: performance.now() });
+  });
+  tile.addEventListener('pointermove', (e) => dispatch({ type: 'move', x: e.clientX, y: e.clientY }));
+  tile.addEventListener('pointerup', () => dispatch({ type: 'up', t: performance.now() }));
+  tile.addEventListener('pointercancel', () => dispatch({ type: 'cancel' }));
+  tile.addEventListener('click', (e) => { if (tile.dataset.swallow) { e.preventDefault(); e.stopPropagation(); delete tile.dataset.swallow; } });
+  tile.addEventListener('contextmenu', (e) => e.preventDefault());
+  tile.addEventListener('dragstart', (e) => e.preventDefault());
+  tile.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.shiftKey) { e.preventDefault(); holdAction(row, rec); } });   // the hold for keyboard and VoiceOver
+}
+function initStrip() {
+  const re = () => renderStrip();
+  new ResizeObserver(re).observe($('#sortHost'));
+  addEventListener('resize', re); addEventListener('orientationchange', re);
+  renderStrip();
 }
 
 // ----------------------------------------------------------------- spoken prompt --
@@ -493,7 +565,7 @@ function route() {
     if (cb && !cb.done && cb.link.xCancel) { S.cb = cb; follow(cb.link.xCancel); return; }   // closed with the button or Back: tell the Shortcut
     S.cb = null;
   }
-  const [kind, id, n] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
+  const [kind, id, n, focus] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
   const rec = (kind === 'movie' || kind === 'show') ? S.byKey.get(kind + ':' + id) : null;
   if (wasPlaying && rec && S.under === kind + ':' + id) return;   // Back from the player: the page underneath is untouched
   const prev = document.body.dataset.view;
@@ -506,7 +578,7 @@ function route() {
   if (prev === 'home') S.homeY = scrollY;
   const next = n === 'next';
   const i = n != null && !next && Number.isFinite(Number(n)) && kind === 'show' ? Math.min(Math.max(Number(n), 0), rec.seasons.length - 1) : null;
-  showDetail(kind, rec, i, next);
+  showDetail(kind, rec, i, next, n === 'at' && kind === 'show' ? focus : null);
 }
 
 /** Make Home the visible page (used under the player for a file that has no title page). */
@@ -517,11 +589,11 @@ function showHomeView() {
 }
 
 /** Draw a movie or show page and make it the visible one. */
-function showDetail(kind, rec, seasonIdx, scrollToNext) {
+function showDetail(kind, rec, seasonIdx, scrollToNext, focusPath) {
   document.body.dataset.view = kind; S.under = kind + ':' + rec.id;
   for (const [k, el] of Object.entries({ home: $('#home'), movie: $('#movie'), show: $('#show') })) el.hidden = k !== kind;
   updateTabs(); scrollTo(0, 0); setColor(rec.color);
-  if (kind === 'movie') openMovie(rec); else openShow(rec, seasonIdx, scrollToNext);
+  if (kind === 'movie') openMovie(rec); else openShow(rec, seasonIdx, scrollToNext, focusPath);
 }
 
 // --------------------------------------------------------------- identity --
@@ -598,7 +670,7 @@ function startSync() {
 function refreshFromState() {
   paintMe();
   if (!S.lib) return;
-  renderRows(); updateBars();
+  renderRows();
   if (gridSort && document.body.dataset.view === 'home') applySort();
   const p = played();
   for (const b of document.querySelectorAll('.heart[data-key]')) { const on = favorites().includes(b.dataset.key); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Remove from favorites' : 'Add to favorites'); }
@@ -640,12 +712,11 @@ async function boot() {
     if (!a || e.defaultPrevented) return;
     e.preventDefault(); location.hash = a.getAttribute('href'); route();
   });
-  $('#clearRecent').addEventListener('click', () => { for (const r of recentOf(S.ps.state(), Infinity)) S.ps.set(recentEntryKey(r.kind + ':' + r.id), null); renderRows(); });
   $('#retry').addEventListener('click', () => location.reload());
   addEventListener('hashchange', route);
   addEventListener('popstate', route);
   addEventListener('pageshow', () => { if (S.lib) renderRows(); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.lib) { renderRows(); updateBars(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.lib) renderRows(); });
   const dock = $('#dock');                    // keep the bottom padding equal to the real footer height, so nothing hides behind it
   new ResizeObserver(() => { if (dock.offsetHeight) document.documentElement.style.setProperty('--dock', dock.offsetHeight + 'px'); }).observe(dock);
   const libP = (async () => {
@@ -667,6 +738,7 @@ async function boot() {
   buildGrid();
   applyScope();
   initSearch();
+  initStrip();
   route();
   paintMe();
   startSync(); identify();                                   // behind the running app: who is this device, then sync

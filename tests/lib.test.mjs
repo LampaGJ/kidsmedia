@@ -3,8 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  makeStore, toggleFavorite, favKey, pushRecent, progressOf, barRatio, BAR_MIN, pickRandomEpisode,
-  nextUnwatched, epCode, metaLine, runtime, KEYS, RECENT_MAX,
+  makeStore, toggleFavorite, favKey, pickRandomEpisode,
+  nextUnwatched, epCode, metaLine, runtime, KEYS,
 } from '../web/lib.js';
 
 const show = {
@@ -14,21 +14,6 @@ const show = {
     { number: 2, name: 'Season 2', episodes: [{ path: 'b1', episode: 1 }, { path: 'b2', episode: 2, episodeEnd: 3 }] },
   ],
 };
-
-test('progress: played / total over all seasons', () => {
-  assert.deepEqual(progressOf(show, {}), { done: 0, total: 5, ratio: 0 });
-  const p = progressOf(show, { a1: 1, b2: 2, zzz: 3 });       // unknown paths do not count
-  assert.equal(p.done, 2); assert.equal(p.ratio, 0.4);
-  assert.equal(progressOf(show, { a1: 1, a2: 1, a3: 1, b1: 1, b2: 1 }).ratio, 1);
-  assert.equal(progressOf({ seasons: [] }, {}).ratio, 0);
-});
-
-test('bar fill: 0 when nothing played, never below BAR_MIN once started, capped at 1', () => {
-  assert.equal(barRatio({ done: 0, ratio: 0 }), 0);
-  assert.equal(barRatio({ done: 1, ratio: 1 / 149 }), BAR_MIN);
-  assert.equal(barRatio({ done: 2, ratio: 0.4 }), 0.4);
-  assert.equal(barRatio({ done: 5, ratio: 1 }), 1);
-});
 
 test('random pick: uniform over all episodes, never the last one twice in a row', () => {
   const n = 5; const counts = Object.fromEntries(['a1', 'a2', 'a3', 'b1', 'b2'].map((k) => [k, 0]));
@@ -61,15 +46,6 @@ test('favourites toggle adds then removes, without mutating', () => {
   const l1 = toggleFavorite(l0, k); assert.deepEqual(l1, [k]); assert.deepEqual(l0, []);
   assert.deepEqual(toggleFavorite(l1, k), []);
   assert.deepEqual(toggleFavorite([k], favKey('movie', 'm-up')), [k, 'movie:m-up']);
-});
-
-test('recent: newest first, one per title, capped', () => {
-  let l = [];
-  l = pushRecent(l, { kind: 'show', id: 'a', ts: 1 }); l = pushRecent(l, { kind: 'movie', id: 'a', ts: 2 });
-  l = pushRecent(l, { kind: 'show', id: 'a', ts: 3 });
-  assert.deepEqual(l.map((r) => r.kind + r.ts), ['show3', 'movie2']);
-  for (let i = 0; i < 40; i++) l = pushRecent(l, { kind: 'movie', id: 'm' + i, ts: i });
-  assert.equal(l.length, RECENT_MAX); assert.equal(l[0].id, 'm39');
 });
 
 test('store: round-trips through storage, keys are namespaced and versioned', () => {
@@ -433,7 +409,7 @@ test('sync: reading a state map (favorites, continue row, sorts, played)', () =>
     'pref:sort:all': { v: { key: 'year', dir: 'asc' }, at: 1 }, [playedEntryKey('a/b.mp4')]: { v: true, at: 44 }, [playedEntryKey('a/c.mp4')]: { v: null, at: 45 },
   };
   assert.deepEqual(favoritesOf(s), ['movie:m-a', 'show:s-b']);
-  assert.deepEqual(recentOf(s), [{ kind: 'movie', id: 'm-a', ts: 300 }, { kind: 'show', id: 's-b', ts: 100 }]);
+  assert.deepEqual(recentOf(s), [{ kind: 'movie', id: 'm-a', ts: 300, p: null }, { kind: 'show', id: 's-b', ts: 100, p: null }]);
   assert.deepEqual(sortsOf(s), { all: { key: 'year', dir: 'asc' } });
   assert.deepEqual(playedMap(s, ['a/b.mp4', 'a/c.mp4', 'a/z.mp4']), { 'a/b.mp4': 44 });
   const many = {}; for (let i = 0; i < 40; i++) many['recent:movie:m' + i] = { v: { t: i }, at: 1 };
@@ -675,4 +651,78 @@ test('spoken prompt: the pref is stored as a small object that keeps the other m
   assert.deepEqual(withVoicePref({ scope: 'all', voicePrompt: false }, true), { scope: 'all', voicePrompt: true });
   assert.deepEqual(withVoicePref([1, 2], false), { voicePrompt: false });
   assert.ok(validEntry(UI_KEY, { v: withVoicePref({ scope: 'all' }, false), at: 1 }));
+});
+
+// ----------------------------------------------------------------------- recents strip --
+import { tileWidth, stripFit, onePerTitle, stripRows, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, LONGPRESS_SLOP } from '../web/lib.js';
+
+test('strip: a movie tile is 2:3 and a TV tile is 16:9, both as tall as the sort control', () => {
+  assert.equal(tileWidth('movie', 72), 48); assert.equal(tileWidth('show', 72), 128); assert.equal(tileWidth('show', 90), 160);
+});
+
+test('strip fit: only the tiles that fit whole, newest first, in order; nothing fits gives zero, never an overflow', () => {
+  const H = 72;                                              // movie 48, TV 128, gap 8
+  assert.equal(stripFit(['show', 'show', 'show'], H, 128), 1);
+  assert.equal(stripFit(['show', 'show', 'show'], H, 263), 1);       // two need 128 + 8 + 128 = 264
+  assert.equal(stripFit(['show', 'show', 'show'], H, 264), 2);
+  assert.equal(stripFit(['movie', 'movie', 'movie', 'movie'], H, 48 * 4 + 8 * 3), 4);
+  assert.equal(stripFit(['movie', 'movie', 'movie', 'movie'], H, 48 * 4 + 8 * 3 - 1), 3);
+  assert.equal(stripFit(['movie', 'show', 'movie'], H, 48 + 8 + 128), 2);
+  assert.equal(stripFit(['show', 'movie'], H, 127), 0);              // the first tile does not fit: nothing renders, the narrower one behind it is not promoted
+  assert.equal(stripFit(['movie'], H, 47.9), 0);
+  assert.equal(stripFit([], H, 500), 0); assert.equal(stripFit(['movie'], 0, 500), 0); assert.equal(stripFit(['movie'], H, -5), 0); assert.equal(stripFit(['movie'], H, NaN), 0);
+  assert.equal(STRIP_GAP, 8);
+});
+
+test('strip rows: one tile per show or movie, newest play, titles the catalogue has, the played path rides along', () => {
+  const st = {
+    'recent:show:s-bluey': { v: { t: 300, p: 'TV Shows/Bluey/e3.mp4' }, at: 1 }, 'recent:movie:m-up': { v: { t: 200 }, at: 1 },
+    'recent:show:s-gone': { v: { t: 250, p: 'x.mp4' }, at: 1 }, 'recent:show:s-old': { v: { t: 100, p: 7 }, at: 1 }, 'recent:movie:m-null': { v: null, at: 9 },
+  };
+  const has = (k) => k !== 'show:s-gone';
+  assert.deepEqual(stripRows(st, has), [
+    { kind: 'show', id: 's-bluey', ts: 300, p: 'TV Shows/Bluey/e3.mp4' }, { kind: 'movie', id: 'm-up', ts: 200, p: null }, { kind: 'show', id: 's-old', ts: 100, p: null }]);
+  // a binge: ten plays of one show and two movies is one tile for the show and one per movie
+  const rows = [];
+  for (let i = 10; i >= 1; i--) rows.push({ kind: 'show', id: 's-bluey', ts: 1000 + i, p: 'e' + i });
+  rows.splice(3, 0, { kind: 'movie', id: 'm-a', ts: 1005, p: null }, { kind: 'movie', id: 'm-b', ts: 1002, p: null });
+  const one = onePerTitle(rows);
+  assert.deepEqual(one.map((r) => r.kind + ':' + r.id), ['show:s-bluey', 'movie:m-a', 'movie:m-b']);
+  assert.equal(one[0].p, 'e10');                                      // the newest play of the show
+  const many = {}; for (let i = 0; i < 40; i++) many['recent:movie:m' + i] = { v: { t: i }, at: 1 };
+  assert.equal(stripRows(many, () => true).length, 20);
+});
+
+test('strip labels', () => {
+  assert.equal(tileLabel('show', 'Bluey'), 'Bluey, tap to open, hold to play a random episode');
+  assert.equal(tileLabel('movie', 'Up'), 'Up, tap to open, hold to play from the start');
+});
+
+test('strip random episode: never the one the tile shows (unless it is the only one), uniform with injected randomness', () => {
+  const sh = { seasons: [{ episodes: [{ path: 'a' }, { path: 'b' }, { path: 'c' }, { path: 'd' }] }] };
+  assert.deepEqual([0, 0.34, 0.67, 0.999].map((r) => pickRandomEpisode(sh, 'b', () => r).path), ['a', 'c', 'd', 'd']);
+  for (const r of [0, 0.2, 0.4, 0.6, 0.8, 0.999]) assert.notEqual(pickRandomEpisode(sh, 'c', () => r).path, 'c');
+  assert.equal(pickRandomEpisode({ seasons: [{ episodes: [{ path: 'only' }] }] }, 'only', () => 0.5).path, 'only');
+  assert.equal(pickRandomEpisode({ seasons: [] }, 'x', () => 0.5), null);
+});
+
+test('long-press reducer: 450 ms hold fires, a shorter hold is a tap, more than 8 px cancels, cancel and release reset', () => {
+  const run = (events, start) => { let st = start, effects = []; for (const e of events) { const r = pressReducer(st, e); st = r.state; effects.push(r.effect); } return { st, effects }; };
+  assert.equal(LONGPRESS_MS, 450); assert.equal(LONGPRESS_SLOP, 8);
+  // held 500 ms: the timer fires, the release swallows the click that follows
+  assert.deepEqual(run([{ type: 'down', x: 10, y: 10, t: 0 }, { type: 'timer', t: 450 }, { type: 'up', t: 500 }]).effects, ['start', 'fire', 'swallow']);
+  // held 300 ms and released: a tap, the click goes through (it opens the title page); the timer never fires
+  assert.deepEqual(run([{ type: 'down', x: 10, y: 10, t: 0 }, { type: 'timer', t: 300 }, { type: 'up', t: 300 }]).effects, ['start', null, 'tap']);
+  // the timer too early does nothing, and a released hold of 450 or more fires even if the timer was late
+  assert.deepEqual(run([{ type: 'down', x: 0, y: 0, t: 100 }, { type: 'timer', t: 400 }, { type: 'up', t: 560 }]).effects, ['start', null, 'fire-swallow']);
+  // a 12 px drag cancels: abort, then no fire at the timer, and the release swallows the click
+  assert.deepEqual(run([{ type: 'down', x: 10, y: 10, t: 0 }, { type: 'move', x: 22, y: 10 }, { type: 'timer', t: 450 }, { type: 'up', t: 600 }]).effects, ['start', 'abort', null, 'swallow']);
+  // a small wobble (8 px or less) does not cancel
+  assert.deepEqual(run([{ type: 'down', x: 10, y: 10, t: 0 }, { type: 'move', x: 14, y: 14 }, { type: 'move', x: 18, y: 10 }, { type: 'timer', t: 450 }]).effects, ['start', null, null, 'fire']);
+  // pointercancel resets cleanly, before and after nothing
+  assert.deepEqual(run([{ type: 'down', x: 0, y: 0, t: 0 }, { type: 'cancel' }, { type: 'timer', t: 450 }, { type: 'up', t: 500 }]).effects, ['start', 'abort', null, null]);
+  assert.equal(run([{ type: 'cancel' }]).effects[0], null);
+  // a release with no press is nothing; the state always ends idle after a release
+  assert.equal(pressReducer(undefined, { type: 'up', t: 1 }).effect, null);
+  assert.equal(run([{ type: 'down', x: 0, y: 0, t: 0 }, { type: 'timer', t: 450 }, { type: 'up', t: 460 }]).st.phase, 'idle');
 });

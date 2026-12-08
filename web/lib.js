@@ -57,7 +57,6 @@ export const KEYS = {
   prefs: 'km.v1.prefs',           // { scope, ... }
   sort: 'km.v1.sort',             // { all|movies|shows|show: { key, dir } }
 };
-export const RECENT_MAX = 20;
 
 /** getStorage may throw or return null: both mean "unavailable". */
 export function makeStore(getStorage = () => localStorage) {
@@ -85,23 +84,7 @@ export function toggleFavorite(list, key) {
   return list.includes(key) ? list.filter((k) => k !== key) : [...list, key];
 }
 
-/** Newest first, one entry per title, capped. */
-export function pushRecent(list, entry, max = RECENT_MAX) {
-  return [entry, ...list.filter((r) => !(r.kind === entry.kind && r.id === entry.id))].slice(0, max);
-}
-
 export const allEpisodes = (show) => show.seasons.flatMap((s) => s.episodes);
-
-/** {done, total, ratio} for a show; played is { path: ts }. */
-export function progressOf(show, played) {
-  const eps = allEpisodes(show);
-  const done = eps.filter((e) => played[e.path]).length;
-  return { done, total: eps.length, ratio: eps.length ? done / eps.length : 0 };
-}
-
-/** Width of the drawn fill: exact, except that any progress shows at least MIN so a single episode is visible. */
-export const BAR_MIN = 0.06;
-export const barRatio = ({ done, ratio }) => (done > 0 ? Math.min(1, Math.max(ratio, BAR_MIN)) : 0);
 
 /** Uniform random episode of a show; never lastPath unless it is the only one. rand() in [0,1). */
 export function pickRandomEpisode(show, lastPath, rand = Math.random) {
@@ -438,10 +421,10 @@ export function recentOf(state, max = CONTINUE_MAX) {
     const e = state[k];
     if (!k.startsWith('recent:') || !e.v || typeof e.v.t !== 'number') continue;
     const m = /^(movie|show):(.+)$/.exec(k.slice(7));
-    if (m) rows.push({ kind: m[1], id: m[2], ts: e.v.t, k });
+    if (m) rows.push({ kind: m[1], id: m[2], ts: e.v.t, p: typeof e.v.p === 'string' && e.v.p ? e.v.p : null, k });
   }
   rows.sort((a, b) => b.ts - a.ts || (a.k < b.k ? -1 : 1));
-  return rows.slice(0, max).map(({ kind, id, ts }) => ({ kind, id, ts }));
+  return rows.slice(0, max).map(({ kind, id, ts, p }) => ({ kind, id, ts, p }));
 }
 export const sortsOf = (state) => {
   const out = {};
@@ -667,3 +650,61 @@ export const voicePromptOn = (ui) => !(ui && typeof ui === 'object' && !Array.is
 export const shouldPlayPrompt = ({ ui, text = '' }) => voicePromptOn(ui) && String(text).trim() === '';
 /** pref:ui with the voice switch set; other members are kept, and the result stays a small object of scalars. */
 export const withVoicePref = (ui, on) => ({ ...(ui && typeof ui === 'object' && !Array.isArray(ui) ? ui : {}), [VOICE_PREF]: !!on });
+
+// ====================================================================== recents strip --
+// The row of mini tiles between the sort control and the search button: the newest play of each title, newest on the left,
+// as tall as the sort control, only as many as fully fit, one tile per show or movie, tap opens, hold plays.
+export const STRIP_GAP = 8;            // between tiles
+export const STRIP_PAD = 12;           // from the sort control and from the search button
+export const LONGPRESS_MS = 450;       // the hold that plays
+export const LONGPRESS_SLOP = 8;       // finger movement (px) that turns a hold into nothing
+/** A movie tile is the 2:3 poster, a TV tile is 16:9, both h tall. */
+export const tileWidth = (kind, h) => (kind === 'movie' ? (h * 2) / 3 : (h * 16) / 9);
+/** How many of these tiles (kinds, newest first) fit whole into `width`, in order: the prefix that fits, 0 when nothing does. */
+export function stripFit(kinds, h, width, gap = STRIP_GAP) {
+  if (!(h > 0) || !(width > 0)) return 0;
+  let used = 0, n = 0;
+  for (const k of kinds) {
+    const w = tileWidth(k, h), next = used + (n ? gap : 0) + w;
+    if (next > width + 1e-6) break;
+    used = next; n++;
+  }
+  return n;
+}
+/** One tile per show or movie: the newest row of each (rows come newest first). */
+export function onePerTitle(rows) {
+  const seen = new Set(), out = [];
+  for (const r of rows) { const k = r.kind + ':' + r.id; if (!seen.has(k)) { seen.add(k); out.push(r); } }
+  return out;
+}
+/** The tiles of the strip from the profile's recent entries: titles the catalogue still has, one per title. */
+export function stripRows(state, hasTitle, max = CONTINUE_MAX) {
+  return onePerTitle(recentOf(state, Infinity).filter((r) => hasTitle(r.kind + ':' + r.id))).slice(0, max);
+}
+export const tileLabel = (kind, title) => `${title}, tap to open, hold to play ${kind === 'movie' ? 'from the start' : 'a random episode'}`;
+/**
+ * The long-press as a pure reducer. state: { phase: 'idle'|'down'|'fired'|'moved', x, y, t }.
+ * events: down{x,y,t}, move{x,y}, timer{t} (the 450 ms timeout fired), up{t}, cancel{}.
+ * Returns { state, effect } where effect is 'start' (down), 'fire' (play it, the timer ran out), 'fire-swallow' (the release came
+ * after 450 ms before the timer ran: play it and ignore the click that follows), 'abort' (the hold ended with nothing: ring and
+ * shrink reset), 'swallow' (the click that follows this release must be ignored) or 'tap' (a plain tap: let the click through).
+ */
+export function pressReducer(state, ev) {
+  const st = state || { phase: 'idle' };
+  switch (ev.type) {
+    case 'down': return { state: { phase: 'down', x: ev.x, y: ev.y, t: ev.t }, effect: 'start' };
+    case 'move':
+      if (st.phase === 'down' && Math.hypot(ev.x - st.x, ev.y - st.y) > LONGPRESS_SLOP) return { state: { ...st, phase: 'moved' }, effect: 'abort' };
+      return { state: st, effect: null };
+    case 'timer':
+      if (st.phase === 'down' && ev.t - st.t >= LONGPRESS_MS) return { state: { ...st, phase: 'fired' }, effect: 'fire' };
+      return { state: st, effect: null };
+    case 'up':
+      if (st.phase === 'fired') return { state: { phase: 'idle' }, effect: 'swallow' };
+      if (st.phase === 'moved') return { state: { phase: 'idle' }, effect: 'swallow' };
+      if (st.phase === 'down') return { state: { phase: 'idle' }, effect: ev.t - st.t >= LONGPRESS_MS ? 'fire-swallow' : 'tap' };
+      return { state: { phase: 'idle' }, effect: null };
+    case 'cancel': return { state: { phase: 'idle' }, effect: st.phase === 'down' || st.phase === 'moved' ? 'abort' : null };
+    default: return { state: st, effect: null };
+  }
+}

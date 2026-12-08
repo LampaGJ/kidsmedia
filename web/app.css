@@ -131,7 +131,7 @@ body[data-search="open"] .sscrim { opacity: 1; pointer-events: auto; }
 .sechead { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 8px; }
 .sechead h2 { font-size: clamp(30px, 5vw, 44px); }
 .link { color: var(--muted); padding: 0 16px; min-height: 64px; font-size: var(--fs-small); }
-#recent, #favs { margin-bottom: 18px; }
+#favs { margin-bottom: 18px; }
 .row { display: flex; gap: var(--gap); overflow-x: auto; padding: 4px 0 10px; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 .row::-webkit-scrollbar { display: none; }
 .card.small { flex: 0 0 calc((100% - (var(--n) - 1) * var(--gap)) / var(--n)); scroll-snap-align: start; scroll-snap-stop: always; }   /* exactly --n cards across; the row scrolls on */
@@ -149,15 +149,6 @@ body[data-search="open"] .sscrim { opacity: 1; pointer-events: auto; }
 .tile { position: absolute; inset: 0; display: grid; place-items: center; padding: 8%; text-align: center; color: #fff; font-size: clamp(22px, 4vw, 34px); line-height: 1.05; overflow-wrap: anywhere; }
 .t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 8px; font-size: clamp(20px, 2.8vw, 28px); font-weight: 800; line-height: 1.12; overflow-wrap: anywhere; }
 .sub { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; color: var(--muted); font-size: 20px; line-height: 1.1; overflow-wrap: anywhere; }
-
-/* progress bar on a show poster: 10% of the poster height, the poster width minus an even margin
-   (6% of the width = 4% of the height, since the poster is 2:3) on left, right and bottom, so it nests
-   inside the rounded corners. Track 85% black, fill opaque white growing left to right (--p is 0 to 1). */
-.pbar {
-  position: absolute; left: 6%; right: 6%; bottom: 4%; height: 10%; border-radius: 9999px;
-  background: rgba(0,0,0,.85); overflow: hidden; pointer-events: none;
-}
-.pbar::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--p, 0) * 100%); border-radius: 9999px; background: #fff; }
 
 /* ------------------------------------------------------------------ buttons */
 .play {
@@ -341,3 +332,38 @@ body:not([data-view="home"]) .sortfix, body[data-search="open"] .sortfix { opaci
 .vbtn .cone { fill: none; }
 .vbtn[aria-pressed="true"] .cone { fill: currentColor; }
 .vbtn[aria-pressed="true"] .slash, .vbtn[aria-pressed="false"] .wave { display: none; }
+
+/* ------------------------------------------------------------------ recents strip
+   Fixed in the band between the sort control (left) and the search button (right), exactly as tall as the sort control; app.js
+   sets left, width, height and top from the real positions and draws only the tiles that fit whole, so it never scrolls and is
+   never clipped. Movie tiles are 2:3, TV tiles 16:9 (the episode still, else the poster cropped with the logo kept in frame).
+   Hold feedback: the tile shrinks to .94 over the 450 ms while a pink-white ring fills clockwise (a conic gradient, CSS
+   only); at the trigger it pops to 1.06. No :hover. Callout, selection and image drag are off so a hold is only a hold. */
+@property --ring { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.strip { position: fixed; z-index: 29; display: flex; align-items: center; pointer-events: none; transition: opacity .2s; }
+body:not([data-view="home"]) .strip, body[data-search="open"] .strip { opacity: 0; visibility: hidden; }
+.mini {
+  position: relative; flex: none; display: block; pointer-events: auto; overflow: visible; border-radius: clamp(10px, 1.6vw, 14px);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--pc, #6b4bd8) 80%, #fff 8%), color-mix(in srgb, var(--pc, #6b4bd8) 45%, #000));
+  box-shadow: 0 0 0 1px rgba(255,255,255,.18);
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; touch-action: manipulation;
+  transition: transform .45s linear;
+}
+.mini img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; border-radius: inherit; -webkit-user-drag: none; pointer-events: none; }
+.mini .ministub { display: block; width: 100%; height: 100%; border-radius: inherit; }
+.mini::after {                                              /* the ring: a conic gradient shown only on the 3 px edge */
+  content: ""; position: absolute; inset: -4px; border-radius: calc(clamp(10px, 1.6vw, 14px) + 4px); padding: 3px; pointer-events: none; opacity: 0;
+  background: conic-gradient(from 0deg, #ffd6ec var(--ring), transparent var(--ring));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.mini.holding { transform: scale(.94); }
+.mini.holding::after { opacity: 1; animation: ringfill .45s linear forwards; }
+@keyframes ringfill { from { --ring: 0deg; } to { --ring: 360deg; } }
+.mini.fired { animation: minipop .32s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes minipop { 0% { transform: scale(.94); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+.mini:focus-visible { outline: 4px solid var(--ring-color, #fff); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .mini { transition: none; } .mini.fired { animation: none; } }
+/* the episode that was played, lit briefly when a strip tile opens its show page */
+.ep.flash .shot { animation: epflash 1.8s ease-out; }
+@keyframes epflash { 0%, 55% { box-shadow: 0 0 0 5px #fff, 0 0 34px 8px rgba(255,122,184,.85); } 100% { box-shadow: 0 0 0 0 transparent, 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .ep.flash .shot { animation: none; box-shadow: 0 0 0 5px #fff; } }

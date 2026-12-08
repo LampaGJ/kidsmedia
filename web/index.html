@@ -17,15 +17,16 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body data-view="home" data-scope="all">
-<nav class="dock" id="dock" aria-label="TV or movies">
-  <div class="toggle" id="tabs" role="group" aria-label="TV or movies">
-    <button data-tab="shows" aria-pressed="false"><span class="e" aria-hidden="true">📺</span> TV</button>
+<nav class="dock" id="dock" aria-label="TV shows or movies">
+  <div class="toggle" id="tabs" role="group" aria-label="TV shows or movies">
+    <button data-tab="shows" aria-pressed="false"><span class="e" aria-hidden="true">📺</span> TV Shows</button>
     <button data-tab="movies" aria-pressed="false"><span class="e" aria-hidden="true">🍿</span> Movies</button>
     <span id="syncDot" class="sdot" role="img" aria-label="Not connected to the box" data-sync="offline"></span>
   </div>
 </nav>
 
 <div class="sortfix" id="sortHost"></div>
+<div class="strip" id="strip" role="group" aria-label="Played recently"></div>
 
 <div class="sscrim" id="sscrim" aria-hidden="true"></div>
 <form class="sbar" id="finder" role="search" data-open="false">
@@ -46,12 +47,7 @@
 </button>
 
 <main id="home">
-  <section id="recent" hidden aria-labelledby="hRecent">
-    <div class="sechead"><h2 id="hRecent">Continue</h2><button id="clearRecent" class="link">Clear</button></div>
-    <div class="row" id="recentRow"></div>
-  </section>
-  <section id="favs" hidden aria-labelledby="hFavs">
-    <div class="sechead"><h2 id="hFavs">Favorites</h2></div>
+  <section id="favs" hidden aria-label="Favorites">
     <div class="row" id="favRow"></div>
   </section>
   <div class="grid" id="grid"></div>
