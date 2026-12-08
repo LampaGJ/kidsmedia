@@ -99,7 +99,7 @@ CSS are removed, not hidden: git history (`7c4c644`) has it, and no `#/coverflow
     recency order, never reordered to squeeze more in (a TV tile that does not fit stops the row even if a movie tile
     behind it would). A single recent title needs only 1 tile to fit the gap. The decision is re-run on resize and rotation;
     when nothing changed the DOM is not touched, and a change of placement is one synchronous update (no intermediate frame).
-  - **Tap** opens the title page; for a show it scrolls to the played episode and lights it briefly (`#/show/<id>/at/<path>`).
+  - **Tap** opens the title page at its top (v4.2: a show page no longer scrolls to the played episode or flashes it; the big PLAY continues it, and the tile keeps its Continue label and unfinished marker). Old `#/show/<id>/at/<path>` and `/next` links open the plain page.
   - **Hold 450 ms** opens the play menu (v4.0, see the last section; v3.0 played directly). The hold is cancelled by a finger
     movement over 8 px, `pointercancel` or an earlier release. While held the tile shrinks to .94 over the 450 ms and a
     pink-white ring fills clockwise (a `conic-gradient` driven by an `@property` angle, CSS only); at the trigger it pops to
@@ -129,7 +129,7 @@ CSS are removed, not hidden: git history (`7c4c644`) has it, and no `#/coverflow
 - **Show page.** Poster on the left; to its right the title, "n seasons - n episodes", and the season buttons
   (big round numbers, one pressed). The episode tiles start below, full width. A big Back button, and Back
   works with the browser history: every screen is a hash route (`#/`, `#/movie/<id>`,
-  `#/show/<id>[/<season index>|/next]`, `#/play/<file path>`) so the iOS edge swipe and the on-screen button agree.
+  `#/show/<id>[/<season index>]`, `#/play/<file path>`) so the iOS edge swipe and the on-screen button agree.
   `history.state` carries a depth counter; Back goes back when there is somewhere to go, else home.
 - **Episode tiles.** One shape for every tile, 16:9. The picture is the episode's own **still** when the library
   has one (`still` in `library.json`), else the show's poster cropped to fill, so a grid that mixes the two does
@@ -683,10 +683,11 @@ Do these; each has its reason. Rules marked (test) are checked by `tests/lib.tes
 10. **Give clamped text room for its descenders** (`padding-bottom: .16em` on the clamped box). Why: `overflow: hidden` cuts at the
     line box and a bold rounded `g` or `y` on the last line loses its tail.
 11. **Apply a safe-area inset once.** The page margin `--padx` takes the larger of the left and right insets once; the top-bar
-    buttons use `--edgeL` and `--edgeR` (inset + 8 px) once; the menus read the controls' own positions. Why: an inset added twice
+    buttons use `--edgeL` and `--edgeR` (inset + 4 px) once; the menus read the controls' own positions. Why: an inset added twice
     doubles the gap in landscape on a notch device, and an inset left out puts a control under the notch.
-12. **Do not use an outer glow on a child of a clipping box.** The "episode that was played" highlight on a show page is an inset ring
-    on the tile, because the tile clips (`overflow: hidden`, and `content-visibility: auto` implies paint containment on its cell).
+12. **Do not use an outer glow on a child of a clipping box.** Any highlight on an episode tile is an inset ring, because the tile
+    clips (`overflow: hidden`, and `content-visibility: auto` implies paint containment on its cell). (The v4.0 "played episode"
+    flash that used one is gone: show pages open at the top.)
 
 **Pixel check (search rows).** `tools/check-ring.py` (`python3.14 -I`, Pillow) finds the rows in a screenshot and samples the
 21 px band across each straight edge, reporting the share of samples that hold a ring. On the iPhone Simulator with the query

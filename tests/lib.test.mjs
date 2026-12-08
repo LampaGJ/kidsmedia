@@ -989,3 +989,11 @@ test('sort control: no chevron in the label, symbols for the modes, and the menu
   assert.ok(/SORT_ICON = \{ title: 'book', year: 'calendar', score: 'star'/.test(src));
   assert.ok(!/seg-label svg \{ transition/.test(CSS) && !/data-open="true"\] \.seg-label svg/.test(CSS));
 });
+
+test('show page: opens at the top, no scroll-to-episode and no flash (#24)', () => {
+  const src = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
+  const open = src.slice(src.indexOf('function openShow('), src.indexOf('function buildTile('));
+  assert.ok(!/scrollIntoView|scrollToNext|focusPath|\.flash/.test(open));
+  assert.ok(!/\.flash|epflash/.test(CSS));
+  assert.ok(/scrollTo\(0, 0\)/.test(src.slice(src.indexOf('function showDetail('), src.indexOf('// ---------------------------------------------------------------- identity'))));
+});

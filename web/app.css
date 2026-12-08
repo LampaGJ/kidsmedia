@@ -385,11 +385,6 @@ body:not([data-view="home"]) .strip, body[data-search="open"] .strip { opacity: 
 @keyframes minipop { 0% { transform: scale(.94); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
 .mini:focus-visible { outline: 4px solid var(--ring-color, #fff); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .mini { transition: none; } .mini.fired { animation: none; } }
-/* the episode that was played, lit briefly: an inset ring inside the tile's own clip (an outer glow would be cut by it) */
-.eplink::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 0 #fff; }
-.ep.flash .eplink::after { animation: epflash 1.8s ease-out; }
-@keyframes epflash { 0%, 55% { box-shadow: inset 0 0 0 6px #fff; } 100% { box-shadow: inset 0 0 0 0 #fff; } }
-@media (prefers-reduced-motion: reduce) { .ep.flash .eplink::after { animation: none; box-shadow: inset 0 0 0 6px #fff; } }
 
 /* ------------------------------------------------------------------ playback bar on a strip tile (v4.0)
    Only here. 12% of the tile height, 6 px in from the sides and the bottom so it sits inside the rounded corners, fully rounded

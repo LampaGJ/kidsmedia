@@ -3,7 +3,7 @@
 // PROFILE and lives on the Pi (/state/v1/); localStorage is the instant cache and an outbox feeds the sync (lib.js).
 import {
   h, mediaPath, fold, sortKey, runtime, epCode, metaLine,
-  makeStore, KEYS, favKey, toggleFavorite, pickRandomEpisode, nextUnwatched, allEpisodes,
+  makeStore, KEYS, favKey, toggleFavorite, pickRandomEpisode, allEpisodes,
   defaultSort, nextSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, episodeRows, nextScope, pressedTab, searchHits, hitMeta,
   GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry, stillOf, buildMediaIndex,
   DEVICE_KEY, GUEST, deviceFingerprint, startProfile, readIdentity, identityDecision, pkey, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, favoritesOf, recentOf, sortsOf, playedMap,
@@ -393,7 +393,7 @@ function openMovie(rec) {
 // ------------------------------------------------------------------- show --
 // One full episode list. The season buttons are multi-select filters (none active = every season), the sort row
 // orders what is left (filter first, then sort). The tiles are built once per show and only re-ordered.
-function openShow(rec, firstSeason, scrollToNext, focusPath) {
+function openShow(rec, firstSeason) {
   const page = $('#show');
   const list = h('ul', { class: 'tiles' });
   const n = rec.seasons.length;
@@ -429,14 +429,6 @@ function openShow(rec, firstSeason, scrollToNext, focusPath) {
   };
   paintResume(); S.paintDetail = paintResume;
   redraw();
-  if (focusPath && tiles.has(focusPath)) {                    // from a strip tile: the episode that was played, in view and briefly lit
-    const li = tiles.get(focusPath);
-    requestAnimationFrame(() => requestAnimationFrame(() => { li.scrollIntoView({ block: 'center' }); li.classList.add('flash'); setTimeout(() => li.classList.remove('flash'), 1800); }));
-  } else if (scrollToNext) {
-    const nx = nextUnwatched(rec, played());
-    const li = tiles.get(rec.seasons[nx.season].episodes[nx.ep].path);
-    requestAnimationFrame(() => requestAnimationFrame(() => li.scrollIntoView({ block: 'center' })));
-  }
 }
 
 function buildTile(rec, { ep, season }) {
@@ -478,7 +470,7 @@ function miniTile(row, rec, h0) {
   const ep = row.kind === 'show' && row.p ? (S.media.get(row.p) || {}).ep : null;
   const pic = imageOf(rec, ep);
   const w = row.kind === 'movie' ? (h0 * 2) / 3 : (h0 * 16) / 9;
-  const href = row.kind === 'movie' ? `#/movie/${rec.id}` : ep ? `#/show/${rec.id}/at/${encodeURIComponent(row.p)}` : `#/show/${rec.id}`;
+  const href = `#/${row.kind}/${rec.id}`;                    // a show page opens at its top: poster, title, the big PLAY, the season buttons
   const path = tilePath(row, rec), pr = path ? progressOf(path) : { frac: 0 };
   const a = h('a', { class: 'mini ' + row.kind, href, draggable: 'false', 'aria-label': tileLabel(row.kind, rec.title), style: `width:${w}px;height:${h0}px;--pc:${rec.color || DEFAULT_C}` },
     pic ? h('img', { src: art(pic), alt: '', draggable: 'false', decoding: 'async' }) : h('span', { class: 'ministub', 'aria-hidden': 'true' }),
@@ -718,7 +710,7 @@ function initSearch() {
 }
 
 // ----------------------------------------------------------------- router --
-// Hash routes: #/ (home), #/movie/<id>, #/show/<id>[/<season index>|/next]. Every navigation is a real history
+// Hash routes: #/ (home), #/movie/<id>, #/show/<id>[/<season index>]. Every navigation is a real history
 // entry, so the browser Back button, the iOS edge swipe and the on-screen Back button all agree. history.state
 // carries a depth counter: Back goes back when there is somewhere to go, else home.
 function route() {
@@ -742,7 +734,7 @@ function route() {
     if (cb && !cb.done && cb.link.xCancel) { S.cb = cb; follow(cb.link.xCancel); return; }   // closed with the button or Back: tell the Shortcut
     S.cb = null;
   }
-  const [kind, id, n, focus] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
+  const [kind, id, n] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
   const rec = (kind === 'movie' || kind === 'show') ? S.byKey.get(kind + ':' + id) : null;
   if (wasPlaying && rec && S.under === kind + ':' + id) return;   // Back from the player: the page underneath is untouched
   const prev = document.body.dataset.view;
@@ -753,9 +745,8 @@ function route() {
     return;
   }
   if (prev === 'home') S.homeY = scrollY;
-  const next = n === 'next';
-  const i = n != null && !next && Number.isFinite(Number(n)) && kind === 'show' ? Math.min(Math.max(Number(n), 0), rec.seasons.length - 1) : null;
-  showDetail(kind, rec, i, next, n === 'at' && kind === 'show' ? focus : null);
+  const i = n != null && Number.isFinite(Number(n)) && kind === 'show' ? Math.min(Math.max(Number(n), 0), rec.seasons.length - 1) : null;   // '/next' and '/at/<path>' (old links) open the plain page
+  showDetail(kind, rec, i);
 }
 
 /** Make Home the visible page (used under the player for a file that has no title page). */
@@ -766,11 +757,11 @@ function showHomeView() {
 }
 
 /** Draw a movie or show page and make it the visible one. */
-function showDetail(kind, rec, seasonIdx, scrollToNext, focusPath) {
+function showDetail(kind, rec, seasonIdx) {
   document.body.dataset.view = kind; S.under = kind + ':' + rec.id;
   for (const [k, el] of Object.entries({ home: $('#home'), movie: $('#movie'), show: $('#show') })) el.hidden = k !== kind;
   updateTabs(); scrollTo(0, 0); setColor(rec.color);
-  if (kind === 'movie') openMovie(rec); else openShow(rec, seasonIdx, scrollToNext, focusPath);
+  if (kind === 'movie') openMovie(rec); else openShow(rec, seasonIdx);
 }
 
 // --------------------------------------------------------------- identity --
