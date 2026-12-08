@@ -1,90 +1,119 @@
 // @pocTriage: browser UI for the KidsMedia appliance (routing + rendering over library.json); not a data pipeline step.
-import {
-  h, infuseUrl, mediaPath, fold, sortKey, runtime, isHeavy, hue, epLabel,
-  loadRecent, pushRecent, clearRecent, pref,
-} from './lib.js';
+// No script runs while a finger swipes: the coverflow tilt is a CSS scroll-driven animation (app.css).
+// This file only (1) builds the cards, (2) when a swipe has SETTLED (scrollend) marks the centred card and
+// loads its big poster plus one neighbour each side, and (3) routes between the three screens.
+import { h, infuseUrl, mediaPath, fold, sortKey, runtime, isHeavy, epLabel, pref } from './lib.js';
 
 const $ = (s) => document.querySelector(s);
-const HEAVY_NOTE = 'High quality file; may stutter on Wi-Fi';
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DEFAULT_C = '#6b4bd8';
+const BIG_MOVIE = 'Extra big movie. It might get jumpy on Wi-Fi.';
+const BIG_EP = 'Extra big. It might get jumpy.';
 const ICONS = {
-  play: 'M8 5v14l11-7z',
-  back: 'M15 5l-7 7 7 7',
-  close: 'M6 6l12 12M18 6L6 18',
-  screen: 'M3 5h18v11H3zM8 20h8M12 16v4',
-  search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5',
+  play: ['fill', 'M7 4.5v15l13-7.5z'],
+  back: ['', 'M15 5l-7 7 7 7'],
+  close: ['', 'M6 6l12 12M18 6L6 18'],
+  screen: ['', 'M3 5h18v11H3zM8 20h8M12 16v4'],
 };
-const icon = (name, fill) => {
-  const s = h('span', { class: 'ico', 'aria-hidden': 'true' });
-  s.innerHTML = '<svg viewBox="0 0 24 24"' + (fill ? ' fill="currentColor"' : ' fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"') +
-    '><path d="' + ICONS[name] + '"/></svg>';
+const icon = (name) => {
+  const [cls, d] = ICONS[name];
+  const s = h('span', { 'aria-hidden': 'true', style: 'display:inline-flex' });
+  s.innerHTML = `<svg viewBox="0 0 24 24" class="${cls}" width="32" height="32"><path d="${d}"/></svg>`;
   return s;
 };
 
-const S = { lib: null, v: '', items: [], byKey: new Map(), cards: new Map(), q: '', tab: pref.get('tab', 'all'), hops: 0, cur: null, scroll: 0 };
+const S = { lib: null, v: '', movies: [], shows: [], byKey: new Map(), tab: 'movies', flows: {}, cur: null, hops: 0, pos: {} };
+const setColor = (c) => document.body.style.setProperty('--c', c || DEFAULT_C);
+const art = (p) => `/data/${p}?v=${S.v}`;
 
-// ---------------------------------------------------------------- posters --
-function poster(rec, lazy = true) {
-  const wrap = h('div', { class: 'poster' });
-  const tile = () => h('div', { class: 'tile', style: `--h:${hue(rec.title)}` }, h('span', {}, rec.title));
-  if (rec.poster) {
-    const img = h('img', { src: `/data/${rec.poster}?v=${S.v}`, alt: '', width: 300, height: 450, decoding: 'async', loading: lazy ? 'lazy' : null });
-    img.addEventListener('load', () => img.classList.add('in'));
-    img.addEventListener('error', () => img.replaceWith(tile()));
-    wrap.append(img);
-  } else wrap.append(tile());
-  return wrap;
+// ------------------------------------------------------------------ coverflow --
+/** One snap row of 2:3 cards. items: [{title, sub?, poster, posterHi, color, badge?, href?}].
+ *  o: {label, cls, onSettle(i,item), onPick(i,item)} */
+function buildFlow(items, o) {
+  const el = h('div', { class: 'flow' + (o.cls ? ' ' + o.cls : ''), role: 'region', 'aria-label': o.label });
+  const nodes = items.map((it, i) => {
+    const card = h('div', { class: 'cf-card' });
+    if (!it.poster) card.append(h('div', { class: 'tile' }, it.title));
+    const thumb = h('img', { alt: '', decoding: 'async', draggable: 'false' });
+    const hi = it.posterHi && it.posterHi !== it.poster ? h('img', { class: 'hi', alt: '', decoding: 'async', draggable: 'false' }) : null;
+    if (hi) hi.addEventListener('load', () => hi.classList.add('in'));
+    card.append(...[it.poster ? thumb : null, hi, it.badge ? h('span', { class: 'badge' }, it.badge) : null].filter(Boolean));
+    const title = h('span', { class: 'cf-title' }, it.title, it.sub ? h('small', {}, it.sub) : null);
+    const attrs = { class: 'cf-item', style: it.color ? `--c:${it.color}` : null, 'aria-label': it.title };
+    const n = it.href ? h('a', { ...attrs, href: it.href, draggable: 'false' }, card, title) : h('button', { ...attrs, type: 'button' }, card, title);
+    n._thumb = thumb; n._hi = hi; n._it = it;
+    return n;
+  });
+  el.append(...nodes);
+
+  const step = () => (nodes.length > 1 ? nodes[1].offsetLeft - nodes[0].offsetLeft : 0) || 1;
+  const index = () => Math.max(0, Math.min(nodes.length - 1, Math.round(el.scrollLeft / step())));
+  let cur = -1;
+
+  function load(c) {                         // thumbnails for +-6, big posters for the centre and +-1 only
+    for (let i = Math.max(0, c - 6); i <= Math.min(nodes.length - 1, c + 6); i++) {
+      const n = nodes[i];
+      if (n._thumb && !n._thumb.src && n._it.poster) n._thumb.src = art(n._it.poster);
+      if (n._hi && !n._hi.src && Math.abs(i - c) <= 1) n._hi.src = art(n._it.posterHi);
+    }
+  }
+  function settle() {
+    const i = index();
+    if (cur >= 0 && nodes[cur]) nodes[cur].classList.remove('on');
+    cur = i;
+    if (nodes[i]) nodes[i].classList.add('on');
+    load(i);
+    if (o.onSettle) o.onSettle(i, items[i]);
+  }
+  function center(i, smooth) {
+    const left = Math.max(0, Math.min(nodes.length - 1, i)) * step();
+    if (smooth && !REDUCED) el.scrollTo({ left, behavior: 'smooth' });
+    else { el.scrollTo({ left, behavior: 'instant' }); settle(); }
+  }
+  if ('onscrollend' in window) el.addEventListener('scrollend', settle);
+  else {                                      // older Safari: settle after the scroll goes quiet
+    let t = 0;
+    el.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(settle, 140); }, { passive: true });
+  }
+  el.addEventListener('click', (e) => {
+    const n = e.target.closest('.cf-item'); if (!n) return;
+    const i = nodes.indexOf(n);
+    if (i !== index()) { e.preventDefault(); center(i, true); return; }   // first tap brings a side card to the centre
+    if (o.onPick) o.onPick(i, items[i], e);
+  });
+  return { el, nodes, items, index, center, settle };
 }
 
 // ------------------------------------------------------------------- home --
-function buildHome() {
-  const grid = $('#grid');
-  for (const it of S.items) {
-    const a = h('a', { class: 'card', href: `#/${it.kind}/${it.id}` }, poster(it),
-      it.kind === 'show' ? h('span', { class: 'badge' }, 'TV') : null,
-      h('span', { class: 't' }, it.title));
-    S.cards.set(it.id, a);
-    grid.append(a);
-  }
+function flowFor(tab) {
+  if (S.flows[tab]) return S.flows[tab];
+  const list = tab === 'movies' ? S.movies : S.shows;
+  const kind = tab === 'movies' ? 'movie' : 'show';
+  const f = buildFlow(list.map((r) => ({ ...r, href: `#/${kind}/${r.id}` })), {
+    label: tab === 'movies' ? 'Movies' : 'TV shows',
+    onSettle: (i, it) => { if (S.tab === tab) setColor(it.color); pref.set('pos.' + tab, String(i)); },
+    onPick: (i) => { S.pos[tab] = i; },
+  });
+  S.flows[tab] = f;
+  $(tab === 'movies' ? '#wrapMovies' : '#wrapShows').append(f.el);
+  return f;
 }
 
-function applyFilter() {
-  const q = fold(S.q.trim());
-  let shown = 0;
-  for (const it of S.items) {
-    const ok = (S.tab === 'all' || (S.tab === 'movies') === (it.kind === 'movie')) &&
-      (!q || it.folded.includes(q));
-    S.cards.get(it.id).hidden = !ok;
-    if (ok) shown++;
-  }
-  const empty = $('#empty');
-  empty.hidden = shown > 0;
-  empty.textContent = q ? `Nothing called "${S.q.trim()}" yet` : 'Nothing here yet';
-  for (const b of document.querySelectorAll('#tabs button')) b.setAttribute('aria-pressed', String(b.dataset.tab === S.tab));
-  renderRecent(!q);
-}
-
-function renderRecent(allowed) {
-  const row = $('#recentRow');
-  const list = loadRecent().filter((r) => S.byKey.has(r.kind + ':' + r.id) &&
-    (S.tab === 'all' || (S.tab === 'movies') === (r.kind === 'movie')));
-  row.replaceChildren(...list.map((r) => {
-    const rec = S.byKey.get(r.kind + ':' + r.id);
-    const href = r.kind === 'show' ? `#/show/${r.id}/${r.season || 0}` : `#/movie/${r.id}`;
-    return h('a', { class: 'card small', href }, poster(rec), h('span', { class: 't' }, rec.title),
-      r.sub ? h('span', { class: 'sub' }, r.sub) : null);
-  }));
-  $('#recent').hidden = !allowed || !list.length;
+function showTab(tab, restore = true) {
+  S.tab = tab; pref.set('tab', tab);
+  for (const b of document.querySelectorAll('#tabs button')) b.setAttribute('aria-selected', String(b.dataset.tab === tab));
+  $('#wrapMovies').hidden = tab !== 'movies';
+  $('#wrapShows').hidden = tab !== 'shows';
+  const f = flowFor(tab);
+  const i = S.pos[tab] ?? Number(pref.get('pos.' + tab, '0'));
+  if (restore) f.center(Number.isFinite(i) ? i : 0, false);
 }
 
 // ------------------------------------------------------------------ play --
-function playLink(path, cls, label, onPlay) {
-  return h('a', { class: cls, href: infuseUrl(path), onclick: onPlay }, icon('play', true), label);
-}
-
 function openPlayer(path, title) {
   const box = $('#player');
   const video = h('video', { controls: true, playsinline: true, autoplay: true, preload: 'metadata', src: mediaPath(path) });
-  const msg = h('p', { class: 'perr', hidden: true }, "This one won't play here. Try Infuse.");
+  const msg = h('p', { class: 'perr', hidden: true }, "Oops! This one won't play here. Try the big Play button.");
   video.addEventListener('error', () => { msg.hidden = false; });
   const close = () => {
     video.pause(); video.removeAttribute('src'); video.load();
@@ -94,76 +123,97 @@ function openPlayer(path, title) {
   const onKey = (e) => { if (e.key === 'Escape') close(); };
   document.addEventListener('keydown', onKey);
   box.replaceChildren(h('div', { class: 'pbar' }, h('b', {}, title),
-    h('button', { class: 'x', 'aria-label': 'Close player', onclick: close }, icon('close'))), video, msg);
+    h('button', { class: 'round', 'aria-label': 'Close the player', onclick: close }, icon('close'))), video, msg);
   box.hidden = false;
 }
 
-const remember = (rec, extra) => { pushRecent({ id: rec.id, kind: rec.kind, ...extra }); };
+const backBtn = () => h('button', { class: 'round back', 'aria-label': 'Go back', onclick: goBack }, icon('back'));
+function goBack() { if (S.hops > 0) { S.hops--; history.back(); } else location.hash = '#/'; }
 
-// ------------------------------------------------------------ movie sheet --
+function hero(rec) {
+  const box = h('div', { class: 'hero' });
+  if (rec.poster) {
+    box.append(h('img', { src: art(rec.poster), alt: '' }));
+    if (rec.posterHi && rec.posterHi !== rec.poster) {
+      const hi = h('img', { class: 'hi', alt: '', src: art(rec.posterHi) });
+      hi.addEventListener('load', () => hi.classList.add('in'));
+      box.append(hi);
+    }
+  } else box.append(h('div', { class: 'tile' }, rec.title));
+  return box;
+}
+
+// ------------------------------------------------------------------ movie --
 function openMovie(rec) {
-  const sheet = $('#sheet');
-  const files = rec.files;
-  const multi = files.length > 1;
-  const f0 = files[0];
-  const body = h('div', { class: 'card-body' },
-    h('h1', {}, rec.title),
+  const page = $('#movie');
+  const [f0, ...more] = rec.files;
+  const heavy = isHeavy(f0.bitrateMbps);
+  page.replaceChildren(backBtn(), hero(rec), h('h1', {}, rec.title),
     h('p', { class: 'meta' }, [rec.year, runtime(f0.durationMin)].filter(Boolean).join(' · ')),
-    ...files.map((f, i) => h('div', { class: 'file' },
-      multi ? h('p', { class: 'fname' }, f.path.split('/').pop().replace(/\.[^.]+$/, '')) : null,
-      playLink(f.path, 'btn primary', 'Play', () => remember(rec, { poster: rec.poster, sub: '' })),
-      h('button', { class: 'btn ghost', onclick: () => openPlayer(f.path, rec.title) }, icon('screen'), 'Play in browser'),
-      isHeavy(f.bitrateMbps) ? h('p', { class: 'note' }, HEAVY_NOTE) : null)));
-  sheet.replaceChildren(
-    h('div', { class: 'backdrop', onclick: closeSheet }),
-    h('div', { class: 'panel', role: 'dialog', 'aria-label': rec.title },
-      h('button', { class: 'x', 'aria-label': 'Close', onclick: closeSheet }, icon('close')),
-      poster(rec, false), body));
-  sheet.hidden = false;
-  document.body.classList.add('lock');
+    h('a', { class: 'play', href: infuseUrl(f0.path) }, icon('play'), 'Play'),
+    h('button', { class: 'alt', onclick: () => openPlayer(f0.path, rec.title) }, icon('screen'), 'Play here'),
+    heavy ? h('p', { class: 'note' }, BIG_MOVIE) : null,
+    ...more.map((f) => h('div', {},
+      h('p', { class: 'fname' }, f.path.split('/').pop().replace(/\.[^.]+$/, '')),
+      h('a', { class: 'alt', href: infuseUrl(f.path) }, icon('play'), 'Play this one'),
+      isHeavy(f.bitrateMbps) ? h('p', { class: 'note' }, BIG_MOVIE) : null)));
 }
 
-function closeSheet() {
-  if (S.hops > 0) { S.hops--; history.back(); } else location.hash = '#/';
-}
-function hideSheet() {
-  $('#sheet').hidden = true; $('#sheet').replaceChildren();
-  document.body.classList.remove('lock');
-}
-
-// -------------------------------------------------------------- show page --
+// ------------------------------------------------------------------- show --
 function openShow(rec, seasonIdx) {
   const page = $('#show');
-  const idx = Math.min(Math.max(seasonIdx, 0), rec.seasons.length - 1);
-  const season = rec.seasons[idx];
+  const list = h('ul', { class: 'eps' });
+  const items = rec.seasons.map((s) => ({
+    title: s.name, poster: rec.poster, posterHi: rec.posterHi, color: rec.color,
+    badge: s.number === 0 ? '★' : s.number != null ? String(s.number) : '•',
+  }));
+  const flow = buildFlow(items, {
+    label: 'Seasons', cls: 'seasons',
+    onSettle: (i) => {
+      renderEpisodes(rec, i, list);
+      pref.set('season.' + rec.id, String(i));
+      history.replaceState(null, '', `#/show/${rec.id}/${i}`); S.cur = location.hash;
+    },
+  });
   const total = rec.seasons.reduce((n, s) => n + s.episodes.length, 0);
-  const seasonChips = rec.seasons.length > 1 ? h('nav', { class: 'chips seasons', 'aria-label': 'Seasons' },
-    rec.seasons.map((s, i) => h('button', {
-      'aria-pressed': String(i === idx),
-      onclick: () => { history.replaceState(null, '', `#/show/${rec.id}/${i}`); S.cur = location.hash; openShow(rec, i); },
-    }, s.name))) : null;
-  page.replaceChildren(
-    h('div', { class: 'bar' }, h('button', { class: 'back', onclick: backHome }, icon('back'), 'Back')),
-    h('div', { class: 'showhead' }, poster(rec, false),
-      h('div', {}, h('h1', {}, rec.title),
-        h('p', { class: 'meta' }, `${rec.seasons.length} season${rec.seasons.length > 1 ? 's' : ''} · ${total} episode${total > 1 ? 's' : ''}`))),
-    seasonChips,
-    h('ul', { class: 'eps' }, season.episodes.map((ep) => {
-      const label = epLabel(ep);
-      const main = h('a', {
-        class: 'epmain', href: infuseUrl(ep.path),
-        onclick: () => remember(rec, { season: idx, sub: `${season.name}${label ? ' · E' + label : ''} · ${ep.title}` }),
-      }, h('span', { class: 'num' }, label || '•'),
-        h('span', { class: 'meta' }, h('b', {}, ep.title), h('small', {}, runtime(ep.durationMin)),
-          isHeavy(ep.bitrateMbps) ? h('small', { class: 'note' }, HEAVY_NOTE) : null),
-        h('span', { class: 'go' }, icon('play', true)));
-      return h('li', { class: 'ep' }, main,
-        h('button', { class: 'alt', 'aria-label': 'Play in browser', onclick: () => openPlayer(ep.path, ep.title) }, icon('screen')));
-    })));
+  page.replaceChildren(backBtn(), h('div', { class: 'pagehead' }, h('h1', {}, rec.title),
+    h('p', { class: 'meta' }, `${total} ${total === 1 ? 'show' : 'shows'}`)), flow.el, list);
+  S.showFlow = flow;
+  return flow;
 }
 
-function backHome() {
-  if (S.hops > 0) { S.hops--; history.back(); } else location.hash = '#/';
+function renderEpisodes(rec, idx, list) {
+  const season = rec.seasons[idx];
+  list.replaceChildren(...season.episodes.map((ep) => {
+    const label = epLabel(ep);
+    return h('li', { class: 'ep' },
+      h('a', { class: 'epmain', href: infuseUrl(ep.path) },
+        h('span', { class: 'num' }, label || '•'),
+        h('span', { class: 'etext' }, h('b', {}, ep.title), h('small', {}, runtime(ep.durationMin)),
+          isHeavy(ep.bitrateMbps) ? h('small', { class: 'warn' }, BIG_EP) : null),
+        h('span', { class: 'go', 'aria-hidden': 'true' }, icon('play'))),
+      h('button', { class: 'here', 'aria-label': 'Play here: ' + ep.title, onclick: () => openPlayer(ep.path, ep.title) }, icon('screen')));
+  }));
+}
+
+// ----------------------------------------------------------------- search --
+function initSearch() {
+  const btn = $('#searchBtn'), box = $('#finder'), q = $('#q'), out = $('#found');
+  const toggle = (open) => {
+    box.hidden = !open; btn.setAttribute('aria-expanded', String(open));
+    if (open) { q.value = ''; out.replaceChildren(); q.focus(); }
+  };
+  btn.addEventListener('click', () => toggle(box.hidden));
+  box.addEventListener('submit', (e) => { e.preventDefault(); q.blur(); });
+  box.addEventListener('click', (e) => { if (e.target.closest('a')) toggle(false); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) toggle(false); });
+  q.addEventListener('input', () => {
+    const t = fold(q.value.trim());
+    const hits = !t ? [] : [...S.movies.map((r) => ({ ...r, kind: 'movie' })), ...S.shows.map((r) => ({ ...r, kind: 'show' }))]
+      .filter((r) => fold(r.title).includes(t)).slice(0, 12);
+    out.replaceChildren(...hits.map((r) => h('li', {}, h('a', { href: `#/${r.kind}/${r.id}` },
+      r.title, r.kind === 'show' ? h('small', {}, 'TV') : null))));
+  });
 }
 
 // ----------------------------------------------------------------- router --
@@ -173,38 +223,35 @@ function route() {
   S.cur = location.hash;
   const [kind, id, n] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
   const rec = (kind === 'movie' || kind === 'show') ? S.byKey.get(kind + ':' + id) : null;
-  const home = $('#home'), show = $('#show');
-  hideSheet();
-  if (kind === 'show' && rec) {
-    if (!home.hidden) S.scroll = scrollY;
-    const last = loadRecent().find((r) => r.id === id);
-    document.body.dataset.view = 'show';
-    home.hidden = true; show.hidden = false;
-    openShow(rec, n != null ? Number(n) : (last && last.season) || 0);
-    scrollTo(0, 0);
-    return;
-  }
-  const wasShow = !show.hidden;
-  document.body.dataset.view = 'home';
-  show.hidden = true; show.replaceChildren(); home.hidden = false;
-  renderRecent(!S.q.trim());
-  if (wasShow) scrollTo(0, S.scroll);
-  if (kind === 'movie' && rec) openMovie(rec);
+  const views = { home: $('#home'), movie: $('#movie'), show: $('#show') };
+  const view = rec ? kind : 'home';
+  document.body.dataset.view = view;
+  for (const [k, el] of Object.entries(views)) el.hidden = k !== view;
+  if (!$('#finder').hidden) { $('#finder').hidden = true; $('#searchBtn').setAttribute('aria-expanded', 'false'); }
+  scrollTo(0, 0);
+  if (view === 'movie') { setColor(rec.color); openMovie(rec); }
+  else if (view === 'show') {
+    setColor(rec.color);
+    const saved = Number(pref.get('season.' + rec.id, '0'));
+    const i = Math.min(Math.max(n != null ? Number(n) : saved, 0), rec.seasons.length - 1) || 0;
+    openShow(rec, i).center(i, false);
+  } else showTab(S.tab);
 }
 
 // ------------------------------------------------------------------- boot --
 async function boot() {
-  $('#q').addEventListener('input', (e) => { S.q = e.target.value; applyFilter(); });
-  $('#q').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
   $('#tabs').addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b) return;
-    S.tab = b.dataset.tab; pref.set('tab', S.tab); applyFilter();
+    const b = e.target.closest('button'); if (b) showTab(b.dataset.tab);
   });
-  $('#clearRecent').addEventListener('click', () => { clearRecent(); renderRecent(true); });
   $('#retry').addEventListener('click', () => location.reload());
   addEventListener('hashchange', route);
   addEventListener('popstate', route);
-
+  addEventListener('keydown', (e) => {         // keyboard: arrows move the centred card
+    const f = S.flows[S.tab];
+    if (document.body.dataset.view !== 'home' || !f || e.target.closest('input')) return;
+    if (e.key === 'ArrowRight') f.center(f.index() + 1, true);
+    if (e.key === 'ArrowLeft') f.center(f.index() - 1, true);
+  });
   let lib;
   try {
     const r = await fetch('/data/library.json', { cache: 'no-cache' });
@@ -214,12 +261,14 @@ async function boot() {
     $('#loading').hidden = true; $('#error').hidden = false; return;
   }
   S.lib = lib; S.v = encodeURIComponent(lib.generated);
-  S.items = [...lib.movies.map((m) => ({ ...m, kind: 'movie' })), ...lib.shows.map((s) => ({ ...s, kind: 'show' }))]
-    .sort((a, b) => (sortKey(a.title) < sortKey(b.title) ? -1 : 1));
-  for (const it of S.items) { it.folded = fold(it.title) + (it.year ? ' ' + it.year : ''); S.byKey.set(it.kind + ':' + it.id, it); }
+  const by = (a, b) => (sortKey(a.title) < sortKey(b.title) ? -1 : 1);
+  S.movies = [...lib.movies].sort(by); S.shows = [...lib.shows].sort(by);
+  for (const m of S.movies) S.byKey.set('movie:' + m.id, m);
+  for (const s of S.shows) S.byKey.set('show:' + s.id, s);
+  const t = pref.get('tab', 'movies');
+  S.tab = t === 'shows' ? 'shows' : 'movies';
   $('#loading').hidden = true;
-  buildHome();
-  applyFilter();
+  initSearch();
   route();
 }
 boot();
