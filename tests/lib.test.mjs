@@ -997,3 +997,21 @@ test('show page: opens at the top, no scroll-to-episode and no flash (#24)', () 
   assert.ok(!/\.flash|epflash/.test(CSS));
   assert.ok(/scrollTo\(0, 0\)/.test(src.slice(src.indexOf('function showDetail('), src.indexOf('// ---------------------------------------------------------------- identity'))));
 });
+
+// ------------------------------------------------------------------ landscape heads (#22 movie, #23 show, movie player) --
+test('css: the movie page, the show page and the movie player share one set of two-column tokens, and portrait is untouched', () => {
+  const root = [...CSS.matchAll(/:root\s*\{([^}]*)\}/g)].map((m) => m[1]).join('\n');
+  for (const t of ['--pw:', '--pgap:', '--h1-2c:', '--meta-2c:', '--ptop:', '--clear-back:', '--mpw:']) assert.ok(root.includes(t), t);
+  assert.ok(/\.showhead\s*\{[^}]*grid-template-columns:\s*var\(--pw\) minmax\(0, 1fr\);[^}]*gap:\s*var\(--pgap\)/.test(CSS));
+  assert.ok(/\.moviehead\s*\{[^}]*grid-template-columns:\s*var\(--mpw\) minmax\(0, 1fr\);[^}]*gap:\s*var\(--pgap\)/.test(CSS));
+  assert.ok(/\.moviehead, \.movieinfo \{ display: contents; \}/.test(CSS));          // portrait: no box of their own
+  // the grid, the left-aligned title and the movie rules are all inside a landscape media query
+  const at = CSS.indexOf('.moviehead { display: grid');
+  assert.ok(at > CSS.lastIndexOf('@media (orientation: landscape) {', at) && CSS.lastIndexOf('@media (orientation: landscape) {', at) > CSS.lastIndexOf('\n}\n', at));
+  assert.ok(/\.pinfo\s*\{[^}]*grid-template-columns:\s*var\(--ppw\) minmax\(0, 1fr\);[^}]*column-gap:\s*var\(--pgap\)/.test(CSS));
+});
+test('player: only a movie gets the poster-left layout; an episode keeps the picture over the video', () => {
+  const src = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
+  const p = src.slice(src.indexOf('function openPlayer('), src.indexOf('function closePlayer('));
+  assert.ok(/isMovie = m\.kind === 'movie' && !!rec/.test(p) && /class: 'pposter'/.test(p) && /class: 'pinfo'/.test(p));
+});

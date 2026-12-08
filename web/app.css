@@ -231,10 +231,11 @@ body[data-search="open"] .sscrim { opacity: 1; pointer-events: auto; }
 .eptext .chip { align-self: flex-start; margin: 4px 0 2px; }   /* under the title, clear of the play icon and the tick */
 
 /* show page: poster left; title, "n seasons - n episodes" and the season buttons to its right */
-.showhead { display: grid; grid-template-columns: clamp(130px, 33vw, 340px) minmax(0, 1fr); gap: clamp(16px, 3vw, 32px); align-items: start; }
+.showhead { display: grid; grid-template-columns: var(--pw) minmax(0, 1fr); gap: var(--pgap); align-items: start; }
 .showhead .hero { height: auto; width: 100%; margin: 0; }
-.showhead h1 { text-align: left; font-size: clamp(34px, 7.4vw, 76px); margin-bottom: 6px; }
-.showhead .meta { text-align: left; margin-bottom: 16px; font-size: clamp(22px, 4vw, 38px); }
+.showhead h1 { text-align: left; font-size: var(--h1-2c); margin-bottom: 6px; }
+.showhead .meta { text-align: left; margin-bottom: 16px; font-size: var(--meta-2c); }
+.moviehead, .movieinfo { display: contents; }               /* portrait: no box of their own; landscape rules are at the end of the file */
 .pills { display: flex; flex-wrap: wrap; gap: 10px; }
 .pill {
   min-width: clamp(68px, 9vw, 92px); min-height: clamp(68px, 9vw, 92px); padding: 0 18px; border-radius: 999px;
@@ -273,7 +274,7 @@ body[data-search="open"] .sscrim { opacity: 1; pointer-events: auto; }
   display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto minmax(0, 1fr); column-gap: 14px;
   padding: calc(var(--sat) + 10px) var(--padx) calc(var(--sab) + 10px);
 }
-.player .round.close { position: static; grid-column: 1; grid-row: 1; width: 72px; height: 72px; background: rgba(255,255,255,.18); }
+.player .round.close { position: relative; z-index: var(--z-pclose); grid-column: 1; grid-row: 1; width: 72px; height: 72px; background: rgba(255,255,255,.18); }
 .player .round.close svg { width: 46%; height: 46%; stroke-width: 3.4; }
 .ptitle { grid-column: 2; grid-row: 1; align-self: center; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .ptitle b { padding-bottom: .16em; font-size: var(--fs-big); line-height: 1.08; font-weight: 900; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
@@ -430,3 +431,91 @@ body:not([data-view="home"]) .strip, body[data-search="open"] .strip { opacity: 
 .restart svg { width: 1em; height: 1em; }
 .contlabel { display: none; color: var(--sun); font-size: var(--fs-small); font-weight: 900; }
 .ep.unfinished .contlabel { display: block; }
+
+/* ------------------------------------------------------------------ landscape heads (v4.2 movie, v4.3 show)
+   One set of tokens and one grid for both detail pages, so they cannot drift. Portrait is untouched: everything below is
+   inside (orientation: landscape), and .moviehead / .movieinfo are display: contents outside it. */
+:root {
+  --z-pinfo: 1; --z-pclose: 2;                               /* inside the player: the movie page, then the close button over it */
+  --pw: clamp(130px, 33vw, 340px);                           /* poster column */
+  --pgap: clamp(16px, 3vw, 32px);                            /* gap between the poster and the info column */
+  --h1-2c: clamp(34px, 7.4vw, 76px);                         /* title in a two-column head */
+  --meta-2c: clamp(22px, 4vw, 38px);
+  --ptop: calc(var(--sat) + var(--ctop));                    /* landscape: the head starts level with the Back button, not under it */
+  --clear-back: max(0px, calc(var(--edgeL) + var(--sb) + 14px - ((100vw - min(100vw, 1100px)) / 2 + var(--padx))));   /* ...and to its right */
+  --mpw: min(var(--pw), calc((100dvh - var(--ptop) - var(--dock) - 12px) * 2 / 3));   /* a 2:3 poster never taller than the room above the footer */
+}
+@media (orientation: landscape) {
+  #movie.page, #show.page { padding-top: var(--ptop); }
+  #movie.page { max-width: 1100px; }
+  .moviehead, .showhead { padding-left: var(--clear-back); }
+  .moviehead { display: grid; grid-template-columns: var(--mpw) minmax(0, 1fr); gap: var(--pgap); align-items: start; }
+  .movieinfo { display: block; min-width: 0; }
+  .moviehead .hero { height: auto; width: 100%; margin: 0; }
+  .moviehead h1 { text-align: left; font-size: var(--h1-2c); margin-bottom: 6px; }
+  .moviehead .meta { text-align: left; margin-bottom: 16px; font-size: var(--meta-2c); }
+  .moviehead .chips.center { justify-content: flex-start; margin-bottom: 18px; }
+  .moviehead .fname { text-align: left; }
+  /* the show's poster is a thumbnail here: its own column, a third of the movie poster or less */
+  .showhead { --pw: clamp(84px, 9.6vw, 116px); }
+  .showhead .hero { border-radius: 18px; }
+  .showinfo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-width: 0; }
+  .showinfo h1 { order: 1; flex: 1 1 100%; margin: 0; font-size: clamp(44px, 5vw, 60px); }
+  .showinfo .meta { order: 2; margin: 0; font-size: clamp(22px, 2.6vw, 30px); }
+  .showinfo .chips { order: 2; margin: 0; }
+  .showinfo .resumebox { order: 3; flex: 1 1 300px; margin: 0; }
+  .showinfo .resumebox .resume { min-height: 76px; border-radius: 32px; }
+  .showinfo .pills { order: 4; flex: 0 1 auto; }
+  .showinfo .sortseg.inline { order: 4; flex: 1 1 240px; width: auto; margin-top: 0; }
+  .showinfo .resume .rsub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* one line: the episode and the time */
+  #show .tiles { margin-top: 18px; }
+}
+/* a movie's player before it plays (v4.2): the movie page's layout, same tokens as the show and movie heads (--pgap, --h1-2c, --meta-2c, the compact
+   title on a phone on its side). Portrait: one column in the show header's order; landscape: still left, words right, level with the close button. */
+.pinfo {
+  position: absolute; inset: 0; z-index: var(--z-pinfo); overflow-y: auto; overscroll-behavior: contain; background: var(--bg, #1b1140);
+  display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; row-gap: 16px;
+  padding: calc(var(--sat) + 10px + 72px + 14px) var(--padx) calc(var(--sab) + 20px);
+}
+.pinfo[hidden] { display: none; }
+.pshot { position: relative; isolation: isolate; width: min(48vw, 220px); aspect-ratio: 2 / 3; border-radius: clamp(20px, 4vw, 32px); overflow: hidden;
+  box-shadow: 0 24px 60px -10px rgba(0,0,0,.6), 0 0 90px -20px var(--c, #6b4bd8); }
+.pshot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.pcol { min-width: 0; }
+.pinfo h1 { margin: 0 0 6px; font-size: var(--h1-2c); line-height: 1.05; text-wrap: balance; overflow-wrap: anywhere; }
+.pinfo .meta { margin: 0 0 10px; text-align: left; font-size: var(--meta-2c); }
+.pinfo .pcode { color: var(--sun); font-weight: 900; }
+.pinfo .chips { margin: 0 0 16px; }
+.pinfo .pplay { min-height: clamp(88px, 14vw, 120px); font-size: clamp(40px, 8vw, 64px); }
+@media (orientation: landscape) {
+  .pinfo { --ppw: min(var(--pw), calc((100dvh - var(--ptop) - var(--sab) - 20px) * 2 / 3));    /* the movie page's column: --pw, never taller than the screen */
+    grid-template-columns: var(--ppw) minmax(0, 1fr); column-gap: var(--pgap); align-items: start;
+    padding: calc(var(--sat) + 10px) var(--padx) calc(var(--sab) + 10px) calc(var(--padx) + 72px + 14px); }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .pinfo h1 { font-size: clamp(44px, 5vw, 60px); }
+  .pinfo .meta { font-size: clamp(22px, 2.6vw, 30px); margin-bottom: 8px; }
+  .pinfo .pplay { min-height: 72px; font-size: 40px; }
+}
+@media (orientation: landscape) { .pshot { width: 100%; } }
+/* a phone on its side (about 390 px tall): the episode tiles lie down, still left and words right, two across, so the list starts
+   in view instead of three screens of poster-sized cards below it */
+@media (orientation: landscape) and (max-height: 500px) {
+  .moviehead h1 { font-size: clamp(44px, 5vw, 60px); }       /* the same compact title as the show head */
+  .moviehead .meta { font-size: clamp(22px, 2.6vw, 30px); margin-bottom: 10px; }
+  .moviehead .chips.center { margin-bottom: 12px; }
+  .moviehead .actions.resuming { flex-direction: row; align-items: stretch; }   /* PLAY and Restart side by side: both stay above the footer */
+  .moviehead .actions.resuming .resume { flex: 1 1 auto; min-height: 96px; border-radius: 32px; }
+  .moviehead .restart { flex: 0 0 auto; min-height: 96px; padding: 0 22px; gap: 10px; border-radius: 32px; font-size: 28px; }
+  .moviehead .resume .rsub { font-size: 22px; }
+  .showinfo .resumebox .resume { min-height: 64px; padding-block: 8px; }
+  .showinfo .resume .rtext { flex-direction: row; align-items: baseline; gap: 14px; }   /* PLAY and its line side by side */
+  .showinfo .sortseg.inline { height: 64px; }
+  .showinfo .sortseg.inline .seg-label { font-size: 22px; white-space: nowrap; }
+  .showhead .pills .pill { min-width: 64px; min-height: 64px; }
+  #show .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  #show .eplink { flex-direction: row; align-items: stretch; }
+  #show .shot { flex: 0 0 44%; align-self: flex-start; border-radius: var(--rep) 0 0 var(--rep); }
+  #show .eptext { flex: 1 1 0; min-width: 0; justify-content: center; padding: 8px 14px; }
+  #show .eptitle { font-size: clamp(22px, 2.8vw, 26px); -webkit-line-clamp: 2; }
+}

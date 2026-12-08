@@ -695,3 +695,31 @@ Do these; each has its reason. Rules marked (test) are checked by `tests/lib.tes
 right and bottom of both rows (iPad Simulator after: 100% on both). The captures and 3x crops of the corners (a poster, a favorite,
 a strip tile, an episode tile, the footer pill, the sort control and its menu, the long-press menu) are `v41-*` in
 `claudedocs/research/2026-12-08-web-ui-coverflow/screenshots/`.
+
+
+## Landscape heads (v4.2 movie page and movie player, v4.3 show page)
+
+One grid, one set of tokens (`:root` at the end of `web/app.css`): `--pw` (poster column, `clamp(130px, 33vw, 340px)`), `--pgap`
+(`clamp(16px, 3vw, 32px)`), `--h1-2c` and `--meta-2c` (title and facts type), `--ptop` (the head starts level with the Back
+button, 10 px under the safe area) and `--clear-back` (and to its right). The show head (`.showhead`) uses them at every
+orientation; the movie head (`.moviehead`) and the movie player (`.pinfo`) use them in landscape only.
+
+- **Movie page, landscape.** The poster on the left (`--mpw`: `--pw`, but never taller than the room above the footer), the info
+  column on the right at the poster's top edge: title with the heart at its end, facts line, score chips, the big PLAY and Restart
+  for a half-watched movie (side by side on a phone on its side so both stay above the footer), then any further files. The page
+  scrolls as a whole; the info column never scrolls on its own. Portrait is unchanged: `.moviehead` and `.movieinfo` are `display:
+  contents` there, and the portrait captures are pixel-identical before and after (0 differing pixels on iPhone and iPad, a short
+  and a long title; status bar excluded). Measured at 1180x820 / 1024x768 / 844x390 / 932x430: poster 340x510 / 338x507 / 187x280 /
+  213x320 px, gap 32 / 31 / 25 / 28 px, info column 630 / 517 / 494 / 553 px (53 / 50 / 59 / 59 % of the width).
+- **Movie player.** Before the video plays (and while it loads) a movie's player is its own page: the poster in the same column,
+  title, facts, score chip and a big Play on the right; the close button keeps its place. It covers the video until the video is
+  playing, then only the video, the close button and the native controls remain. Portrait: one column. Episodes and loose files keep
+  the picture over the video and the round Play (that is deliberate: the request was for the movie player). Measured at 1180x820 and
+  844x390: poster column 340 and 240 px, info column 642 and 413 px, no clipping, no scrollbar (content height equals the screen).
+- **Show page, landscape (v4.3).** The poster is a thumbnail (`--pw` is `clamp(84px, 9.6vw, 116px)` here: 113x170 px on a 1180 px
+  iPad, 84x126 on an 844 px phone; it was 340x510 and 279x418), level with the Back button and to its right. The right column is a
+  wrapping row: the title (44 to 60 px) on its own line, then the facts and the score chip, then the big PLAY (one line: the episode
+  and the time) beside the season buttons and the sort control. Episode tiles fully inside the screen without scrolling (Bluey,
+  which has an unfinished episode), before to after: iPad 1180x820 0 to 3, iPad 1024x768 0 to 3, iPhone 844x390 0 to 0 (2 partly,
+  the first starts at y 280 where the footer pill covers y 302 and below), iPhone 932x430 0 to 0 (2 partly). On a phone on its
+  side (`max-height: 500px`) the tiles lie down, two across, still left and words right.

@@ -268,9 +268,21 @@ function openPlayer(m, path, link) {
   if (link.autoplay) video.autoplay = true;
   // The picture (the episode still or the poster) is drawn over the video until it is really playing; the native poster
   // attribute is not drawn reliably before the first frame, which can be black.
-  const pic = m.poster ? h('img', { class: 'pposter', src: art(m.poster), alt: '', draggable: 'false' }) : null;
+  // A MOVIE's player is its own page before it plays, laid out like the movie page: the poster in the left column, in the right one
+  // the title, the facts, the score chip and the big Play (landscape; one column in portrait). It covers the video until the video is
+  // really playing; then only the video, the close button and the native controls remain. Episodes and loose files keep the picture
+  // (the episode still or the poster) over the video and the round Play.
+  const rec = m.rec, isMovie = m.kind === 'movie' && !!rec;
   const err = h('p', { class: 'perr', hidden: true }, SAD);
-  const big = h('button', { class: 'bigplay', hidden: true, 'aria-label': 'Play', onclick: () => { big.hidden = true; video.play().catch(fail); } }, icon('play'));
+  const factsLine = isMovie ? metaLine([rec.year, runtime(m.durationMin), rec.rating]) : '';
+  const big = h('button', { class: isMovie ? 'play pplay' : 'bigplay', hidden: true, 'aria-label': 'Play', onclick: () => { big.hidden = true; video.play().catch(fail); } }, icon('play'), ...(isMovie ? ['Play'] : []));
+  const pic = isMovie
+    ? h('div', { class: 'pinfo' },
+      m.poster ? h('div', { class: 'pshot', style: rec.color ? `--c:${rec.color}` : null }, h('img', { src: art(m.poster), alt: '', draggable: 'false', decoding: 'async' })) : null,
+      h('div', { class: 'pcol' }, h('h1', {}, m.title), m.code ? h('p', { class: 'meta pcode' }, m.code) : null,
+        factsLine ? h('p', { class: 'meta pfacts' }, factsLine) : null,
+        scoreText(rec.score) ? h('div', { class: 'chips' }, h('span', { class: 'chip', 'aria-label': 'Score ' + rec.score.toFixed(1) + ' out of 10' }, scoreText(rec.score))) : null, big))
+    : (m.poster ? h('img', { class: 'pposter', src: art(m.poster), alt: '', draggable: 'false' }) : null);
   const fail = () => {                                       // a real media error: tell the Shortcut if it asked, else say so
     if (video.dataset.closed) return;                        // tearing the player down can raise an 'empty src' error: not a failure
     big.hidden = true;
@@ -310,7 +322,7 @@ function openPlayer(m, path, link) {
   box.replaceChildren(
     h('button', { class: 'round close', 'aria-label': 'Close the player', onclick: goBack }, icon('close')),
     h('div', { class: 'ptitle' }, h('b', {}, m.title), m.code ? h('span', {}, m.code) : null),
-    h('div', { class: 'pstage' }, video, pic, big, err));
+    ...(isMovie ? [h('div', { class: 'pstage' }, video, err), pic] : [h('div', { class: 'pstage' }, video, pic, big, err)]));
   box.hidden = false; S.playing = true; S.cb = { link, done: false };
   video.src = mediaPath(path);
   if (!link.autoplay) { big.hidden = false; return; }          // autoplay=0: wait for the big Play button
@@ -380,13 +392,15 @@ function openMovie(rec) {
     actions.classList.toggle('resuming', r.shown);
     actions.replaceChildren(...(r.shown ? r.nodes : [h('a', { class: 'play', href: playHash(f0.path) + '?resume=1' }, icon('play'), 'Play')]));
   };
-  page.replaceChildren(...[backBtn(), hero(rec), titleWithHeart(rec),
+  // .moviehead and .movieinfo are display: contents in portrait (the page is the single stacked column it always was); in landscape
+  // .moviehead is the same two-column grid as the show page's head: poster left, this column right.
+  page.replaceChildren(backBtn(), h('div', { class: 'moviehead' }, hero(rec), h('div', { class: 'movieinfo' }, ...[titleWithHeart(rec),
     h('p', { class: 'meta' }, metaLine([rec.year, runtime(f0.durationMin), rec.rating])),
     chips(rec).length ? h('div', { class: 'chips center' }, chips(rec)) : null,
     actions,
     ...more.map((f) => h('div', {},
       h('p', { class: 'fname' }, f.path.split('/').pop().replace(/\.[^.]+$/, '')),
-      h('a', { class: 'alt', href: playHash(f.path) + '?resume=1' }, icon('play'), 'Play this one')))].filter(Boolean));
+      h('a', { class: 'alt', href: playHash(f.path) + '?resume=1' }, icon('play'), 'Play this one')))].filter(Boolean))));
   paint(); S.paintDetail = paint;
 }
 
@@ -417,7 +431,7 @@ function openShow(rec, firstSeason) {
   }
   page.replaceChildren(backBtn(),
     h('div', { class: 'showhead' }, hero(rec),
-      h('div', {}, titleWithHeart(rec), resumeBox,
+      h('div', { class: 'showinfo' }, titleWithHeart(rec), resumeBox,
         h('p', { class: 'meta' }, `${n} ${n === 1 ? 'season' : 'seasons'} - ${eps} ${eps === 1 ? 'episode' : 'episodes'}`),
         h('div', { class: 'chips' }, chips(rec)), pills, sorts)),
     list);
