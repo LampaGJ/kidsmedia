@@ -53,6 +53,31 @@ ck "gpio-shutdown configured"   sh -c 'grep -q "^dtoverlay=gpio-shutdown" /boot/
 # present. Match the input device the gpio-keys driver actually registers.
 ck "gpio-keys input registered" sh -c 'cat /sys/class/input/*/name 2>/dev/null | grep -qi "gpio.*key\|shutdown"'
 
+echo "--- web ui ---"
+WEB=http://127.0.0.1
+# First media path listed in library.json, percent-encoded; a Range request
+# for it must come back 206 or seeking in Infuse and <video> is broken.
+media_range_ok() {
+  local p
+  p=$(curl -fsS -m 10 "$WEB/data/library.json" | python3 -c 'import sys, json, urllib.parse as u
+d = json.load(sys.stdin)
+f = d["movies"][0]["files"][0]["path"] if d["movies"] else d["shows"][0]["seasons"][0]["episodes"][0]["path"]
+print(u.quote(f))') || return 1
+  [ "$(curl -s -m 10 -o /dev/null -w '%{http_code}' -H 'Range: bytes=0-99' "$WEB/media/$p")" = 206 ]
+}
+library_json_ok() {
+  curl -fsS -m 10 "$WEB/data/library.json" | python3 -c 'import sys, json
+d = json.load(sys.stdin)
+assert d["version"] == 1 and (d["movies"] or d["shows"])'
+}
+ck "stock nginx default site is gone"    test ! -e /etc/nginx/sites-enabled/default
+ck "kidsmedia nginx site is enabled"     test -L /etc/nginx/sites-enabled/kidsmedia
+ck "nginx serves the app at /"           sh -c "curl -fsS -m 5 $WEB/ | grep -q KidsMedia"
+ck "/healthz answers ok"                 sh -c "[ \"\$(curl -fsS -m 5 $WEB/healthz)\" = ok ]"
+ck "/data/library.json is valid JSON"    library_json_ok
+ck "Range request to a media file is 206" media_range_ok
+ck "dotfiles are not served"             sh -c "[ \"\$(curl -s -m 5 -o /dev/null -w '%{http_code}' $WEB/media/.kidsmedia/library.json)\" = 404 ]"
+
 echo "--- overlay (Task 9; expected to FAIL until then) ---"
 ck "root is read-only"          opt / ro
 ck "overlay active"             sh -c '[ "$(raspi-config nonint get_overlay_now)" = 0 ]'

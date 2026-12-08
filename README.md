@@ -207,7 +207,8 @@ Verify at any time:
 
 ## What you get
 
-- **DLNA** on `:8200` via minidlna, and an **HTTP index** on `:80` via nginx.
+- **DLNA** on `:8200` via minidlna, and a **web UI** on `:80` via nginx: a poster
+  grid with search that opens each title in Infuse. See [docs/web-ui.md](docs/web-ui.md).
 - The library drive mounts *at* the media root, so clients see your top-level
   folders (`Movies`, `TV Shows`) immediately rather than descending through a
   mount-point directory first.
@@ -260,6 +261,7 @@ write into an overlay that is about to be discarded.
   rejected, and what is deliberately out of scope
 - [docs/hardware.md](docs/hardware.md) — the button, wiring, and soldering
 - [docs/operations.md](docs/operations.md) — runbook, recovery, troubleshooting
+- [docs/web-ui.md](docs/web-ui.md) — the poster-grid web UI, its data bundle and the Infuse link
 - [docs/roadmap.md](docs/roadmap.md) — known gaps and open decisions
 - [docs/led-status.md](docs/led-status.md) — status indicator design *(draft, not built)*
 - [docs/piezo.md](docs/piezo.md) — optional buzzer *(draft, not built)*

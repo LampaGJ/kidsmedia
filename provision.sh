@@ -166,6 +166,41 @@ phase_files() {
     info "systemd and udev reloaded"
 }
 
+# ----------------------------------------------------------------- 2b. web --
+phase_web() {
+    say "2b. Web UI (nginx site)"
+    install -d /opt/kidsmedia/web
+    local site=/etc/nginx/sites-available/kidsmedia
+    if [ ! -f "$site" ]; then
+        info "no $site (payload missing); skipping"
+        return 0
+    fi
+
+    # The stock page is replaced by the kidsmedia site.
+    if [ -e /etc/nginx/sites-enabled/default ] || [ -L /etc/nginx/sites-enabled/default ]; then
+        rm -f /etc/nginx/sites-enabled/default
+        info "removed the stock default site"
+    else
+        skip "stock default site already removed"
+    fi
+
+    if [ "$(readlink /etc/nginx/sites-enabled/kidsmedia 2>/dev/null)" = "$site" ]; then
+        skip "kidsmedia site already enabled"
+    else
+        ln -sfn "$site" /etc/nginx/sites-enabled/kidsmedia
+        info "enabled the kidsmedia site"
+    fi
+
+    # A bad config must never take nginx down: test first, reload only if it passes.
+    if nginx -t >/dev/null 2>&1; then
+        systemctl reload nginx 2>/dev/null || systemctl restart nginx || true
+        info "nginx: $(systemctl is-active nginx)"
+    else
+        info "WARNING: nginx -t failed; leaving the running config alone:"
+        nginx -t 2>&1 | sed 's/^/     /' || true
+    fi
+}
+
 # ------------------------------------------------------------- 3. boot conf --
 phase_bootconf() {
     say "3. Boot configuration"
@@ -289,6 +324,7 @@ fi
 preflight
 phase_partitions
 phase_files
+phase_web
 phase_bootconf
 phase_tuning
 phase_mounts

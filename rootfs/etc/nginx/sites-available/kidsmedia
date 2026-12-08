@@ -1,0 +1,75 @@
+# KidsMedia web UI + media server. One site, plain HTTP, no external requests.
+#
+#   /         the static app, /opt/kidsmedia/web (deployed by deploy.sh)
+#   /data/    library.json + poster thumbnails, written by tools/build-site.py
+#             into the T7 at .kidsmedia/ (mounted read-only at /srv/media)
+#   /media/   the library itself, served with Range requests for seeking
+#   /healthz  200 "ok", for check-all.sh and the LED/status tooling
+#
+# Sized for a Pi Zero W (1 core, 512 MB): no buffering of video through RAM
+# (sendfile), no per-request logging (under the read-only overlay logs live in
+# RAM), and gzip only for the small text assets.
+
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+
+    root /opt/kidsmedia/web;
+    index index.html;
+    autoindex off;
+    server_tokens off;
+
+    # Zero-copy file serving. The chunk cap stops one big movie transfer from
+    # monopolising the single core while other requests wait.
+    sendfile on;
+    sendfile_max_chunk 512k;
+    tcp_nopush on;
+
+    access_log off;
+    error_log /var/log/nginx/error.log warn;
+
+    gzip on;
+    gzip_comp_level 5;
+    gzip_min_length 512;
+    gzip_buffers 4 8k;
+    gzip_types application/json text/css text/javascript application/javascript image/svg+xml text/plain;
+
+    # Never serve dotfiles (AppleDouble ._* files, .DS_Store, .Spotlight-V100,
+    # .fseventsd ...). This regex beats the plain prefix locations below.
+    location ~ /\. { return 404; }
+
+    location = /healthz {
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    # The app: always revalidate so a redeploy shows up on the next load.
+    location / {
+        try_files $uri $uri/ =404;
+        add_header Cache-Control "no-cache";
+    }
+
+    # Library index: tiny, and must reflect a rebuild at once.
+    location = /data/library.json {
+        alias /srv/media/.kidsmedia/library.json;
+        default_type application/json;
+        add_header Cache-Control "no-cache";
+    }
+
+    # Thumbnails: the app adds ?v=<generated>, so they can be cached hard.
+    location /data/art/ {
+        alias /srv/media/.kidsmedia/art/;
+        add_header Cache-Control "public, max-age=2592000, immutable";
+    }
+
+    # Everything else under /data/ (cache.json, tmp files) stays private.
+    location /data/ { return 404; }
+
+    # The library. Range requests (206) work by default for static files and
+    # are what AVPlayer, Infuse and <video> use to seek.
+    location /media/ {
+        alias /srv/media/;
+        add_header Cache-Control "no-cache";
+    }
+}

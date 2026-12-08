@@ -3,3 +3,7 @@ deploy.conf
 baseline/
 cmdline-pre-overlay.txt
 *.local
+# local tool output
+reports/
+.DS_Store
+__pycache__/

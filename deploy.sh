@@ -61,6 +61,7 @@ echo "==> syncing $HERE -> $HOST:$DEST"
 ssh "${SSH_OPTS[@]}" "$HOST" "sudo mkdir -p $DEST"
 rsync -a --delete --chown=root:root --rsync-path="sudo rsync" \
   --exclude 'baseline/' --exclude '.git/' --exclude 'deploy.conf' \
+  --exclude 'reports/' --exclude '.DS_Store' \
   -e "ssh ${SSH_OPTS[*]}" \
   "$HERE/" "$HOST:$DEST/"
 # --exclude protects a file from --delete rather than removing it, so a copy
