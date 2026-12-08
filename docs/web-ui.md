@@ -33,7 +33,7 @@ Hand-written vanilla JS is deliberate. The app has to load fast over the Zero W'
 Wi-Fi, work with no internet, and need no build tooling on the Pi. A micro-library
 would add a vendored file and gain very little at this size.
 
-## The interface (v2.4)
+## The interface (v2.5)
 
 The v2 coverflow was retired on 2026-12-08 at the user's request (the grid is preferred). Its code and
 CSS are removed, not hidden: git history (`7c4c644`) has it, and no `#/coverflow` route exists.
@@ -85,11 +85,16 @@ CSS are removed, not hidden: git history (`7c4c644`) has it, and no `#/coverflow
   (the first episode, in show order, not yet played; the page scrolls it to the middle). A movie opens its
   page. A page cannot read Infuse's real playback position, so "played" means "the Play button or tile was
   tapped here", not "finished". A show's progress is therefore episodes tapped / episodes in the show.
-- **Progress bar** on every show poster (grid, rows and the detail page): 10% of the poster height, the
-  poster width minus an even margin (6% of the width, 4% of the height) left, right and bottom so it sits
-  inside the rounded corners, `border-radius: 9999px`, track `rgba(0,0,0,.85)`, fill opaque white growing
-  from the left. Drawn with CSS and a `--p` custom property; nothing animates. Any progress shows at least 6%
-  of the bar so a first episode is visible. Movies have no bar.
+- **Progress bar** only on the posters of the **Continue** row (not Favorites, not the grid, not search, not
+  the detail page): 10% of the poster height, the poster width minus an even margin (6% of the width, 4% of
+  the height) left, right and bottom so it sits inside the rounded corners, `border-radius: 9999px`, track
+  `rgba(0,0,0,.85)`, fill opaque white growing from the left. Drawn with CSS and a `--p` custom property;
+  nothing animates. Any progress shows at least 6% of the bar so a first episode is visible. Movies have no
+  bar. (The watched tick on an episode tile is a different thing and stays.)
+- **Poster size.** Posters across: **3 in portrait, 5 in landscape** (`--n` in `web/app.css`, set by
+  `@media (orientation: landscape)`; no JavaScript). Each card is the row width minus the gutters, divided by
+  `--n`, in the Continue row, the Favorites row and the main grid. The two rows scroll sideways beyond that
+  with scroll-snap. Titles are bold, at least 20 px, clamped to two lines.
 - **Show page.** Poster on the left; to its right the title, "n seasons - n episodes", and the season buttons
   (big round numbers, one pressed). The episode tiles start below, full width. A big Back button, and Back
   works with the browser history: every screen is a hash route (`#/`, `#/movie/<id>`,
@@ -117,16 +122,25 @@ with no immediate repeat, next unwatched, favourites toggle, recent list, storag
   tapping it again switches it off, and several can be on at once. A small dashed "Show all" button appears
   only while a filter is on. There is no per-season page and no hard segmentation. An old link
   `#/show/<id>/<season index>` still works: it opens with that one season switched on.
-- **Sort row** (big pills, one row that scrolls sideways on a phone): **1-2-3** (season, then episode;
-  default), **A-Z** (title, ignoring "The"/"A"/"An" and case), **Year**, **Score**. Tapping another pill
-  starts at its default direction (1-2-3 and A-Z up, Year newest first, Score best first); tapping the active
-  pill flips the direction (the arrow shows which). The order is filter first, then sort. The sort is stable;
-  ties fall back to season, episode, then title; an episode with no year or no score is **always last**,
-  in both directions. The logic is pure functions in `web/lib.js` (`sortRows`, `nextSort`, `filterSeasons`,
-  `toggleSeason`, `showEpisodes`) with tests in `tests/lib.test.mjs`, including a 255-episode list.
-- **Home grid.** Same control with **A-Z** (default), **Year**, **Score**; under Year or Score each card
-  shows the value. The choice is remembered per view (all, TV, movies, show page) in the `km.v1.sort`
-  storage entry, in memory when storage is blocked.
+- **Sort control.** One segmented pill, `[ label v | arrow ]`. The label opens a springy menu of the keys; the
+  arrow flips direction (arrow up = ascending: A to Z, oldest first, lowest first; arrow down = descending),
+  turning with a spring. Choosing a key starts at that key's default direction: **A-Z up, Year down (newest
+  first), Score down (best first)**, Season/Episode up. The order is filter first, then sort. The sort is
+  stable; ties fall back to season, episode, then title; an item with no year or no score is **always last**,
+  in both directions. Pure functions in `web/lib.js` (`sortRows`, `chooseSort`, `flipSort`, `readSort`,
+  `filterSeasons`, `toggleSeason`, `showEpisodes`) with tests in `tests/lib.test.mjs`, including a
+  255-episode list.
+- **Home screens.** The control floats in the **upper-left corner**, the mirror image of the search button
+  (same height, same distance from the top and from its side edge, bright mint, soft shadow, no header
+  strip). Keys: **A-Z** (default), **Year**, **Score**; under Year or Score each card shows the value. It sorts
+  the main grid of the Home, TV and Movies views; Continue and Favorites keep their own order. It fades away
+  while the search bar is open and is not used on detail pages.
+- **Show page.** The same component sits inline in the info column under the season buttons, with
+  **Season/Episode** (default), **A-Z**, **Year**, **Score**.
+- **Remembered sort.** Stored per view (`all`, `shows`, `movies`, `show`) in the `km.v1.sort` entry as
+  `{ <view>: { key, dir } }`, in memory when storage is blocked. The shape did not change since v2.2, so an
+  old value reads as it is; a value that is missing, malformed, has a key the screen does not offer, or has a
+  bad direction falls back to the screen's default without an error (`readSort`).
 - **Score chips.** Episode tiles show `★ 8.4` under the title (clear of the tick, the play icon and the
   Play-here button; no chip when the score is unknown). Show and movie pages show the same chip; movies also
   show `🍅 92%` (Rotten Tomatoes percent) when known.
@@ -298,8 +312,8 @@ library with the new fields added, 247 on a library built by this script).
     "rating": "PG",                   // optional: US content rating; absent when unknown
     "score": 7.0, "scoreSource": "imdb", "votes": 47818,   // optional: 0 to 10, one decimal; scoreSource imdb | tvmaze
     "rt": 83,                         // optional (movies): Rotten Tomatoes percent
-    "poster": "art/m-up.jpg",         // relative to /data/, or null
-    "posterHi": "art/hi/m-up.jpg",    // optional: big poster, <= 1500 px tall, <= 250 KB; absent when the source is small
+    "poster": "art/m-up.jpg?v=0123abcd", // relative to /data/, or null; ?v= is the first 8 hex of the file's sha256
+    "posterHi": "art/hi/m-up.jpg?v=89abcdef", // optional: big poster, <= 1500 px tall, <= 250 KB; absent when the source is small
     "color": "#3a9bd6",               // optional: dominant colour of the poster, "#rrggbb"
     "files": [{
       "path": "Movies/Up/Up (1080p HD).mp4", // relative to the library root, no leading slash
@@ -312,8 +326,8 @@ library with the new fields added, 247 on a library built by this script).
     "title": "Bluey",
     "year": 2018,                     // optional: first-air year
     "rating": "TV-G",                 // optional: US TV content rating
-    "poster": "art/s-bluey.jpg",      // or null
-    "posterHi": "art/hi/s-bluey.jpg", // optional, as for movies
+    "poster": "art/s-bluey.jpg?v=b01a575a", // or null
+    "posterHi": "art/hi/s-bluey.jpg?v=01635fee", // optional, as for movies
     "color": "#7cc4d8",               // optional
     "seasons": [{
       "number": 1,                    // integer, or null for a non-numbered folder or loose files
@@ -335,8 +349,8 @@ library with the new fields added, 247 on a library built by this script).
 `build-site.py` rejects: a wrong `version`; a missing or empty `title`, `files`,
 `seasons` or `episodes`; a duplicate `id`; a `path` that is absolute, contains `..`
 or does not exist under the root; a negative or non-numeric duration or bitrate; a
-`poster` that is not `art/<id>.jpg`, is missing on disk, or is over 40 KB; a `posterHi` that is
-not `art/hi/<id>.jpg`, is missing or is over 300 KB; a `color` that is not `#rrggbb`; a `year` outside 1881 to 2199; an empty `rating`.
+`poster` that is not `art/<id>.jpg?v=<hash>`, whose `?v=` is not the file's sha256 prefix, is missing on disk, or is over 40 KB; a `posterHi` that is
+not `art/hi/<id>.jpg?v=<hash>`, is missing or is over 300 KB; a `color` that is not `#rrggbb`; a `year` outside 1881 to 2199; an empty `rating`.
 
 Sorting: titles ignore a leading "The", "A" or "An" (so "A Close Shave" sorts under C).
 Seasons sort by number. Episodes sort by episode number, then by natural title order.
@@ -419,7 +433,7 @@ nginx routes (`rootfs/etc/nginx/sites-available/kidsmedia`):
 |---|---|---|
 | `/` | `/opt/kidsmedia/web` | revalidate every time |
 | `/data/library.json` | `/srv/media/.kidsmedia/library.json` | `no-cache` |
-| `/data/art/*` | `/srv/media/.kidsmedia/art/` | 30 days, immutable (the app adds `?v=<generated>`) |
+| `/data/art/*` | `/srv/media/.kidsmedia/art/` | 30 days, immutable. Every poster url in `library.json` carries `?v=<first 8 hex of the file's sha256>`, so a changed picture gets a new url and an old copy in the browser cache is never reused. nginx ignores the query. |
 | `/data/*` (anything else, such as `cache.json`) | 404 | |
 | `/media/*` | `/srv/media/` | Range requests, 206 |
 | `/healthz` | `ok` | |
