@@ -3,8 +3,7 @@
 A small, offline poster-grid site for young children, served by the Pi's nginx, and installable on
 the iPad or iPhone home screen. Home is a grid of big posters with a Continue row and a Favorites row
 on top. Tap a movie for a huge Play button. Tap a show for its seasons and a grid of episode tiles. Play
-opens the file in [Infuse](https://firecore.com/infuse), which streams it from the Pi. A smaller "Play
-here" button plays it in the page itself.
+always plays in the browser, in a full-screen video player that streams the file from the Pi.
 
 There is no server-side code on the Pi. The page is static files, the library
 index is one JSON file, and nginx serves the video.
@@ -33,7 +32,7 @@ Hand-written vanilla JS is deliberate. The app has to load fast over the Zero W'
 Wi-Fi, work with no internet, and need no build tooling on the Pi. A micro-library
 would add a vendored file and gain very little at this size.
 
-## The interface (v2.5)
+## The interface (v2.6)
 
 The v2 coverflow was retired on 2026-12-08 at the user's request (the grid is preferred). Its code and
 CSS are removed, not hidden: git history (`7c4c644`) has it, and no `#/coverflow` route exists.
@@ -78,13 +77,11 @@ CSS are removed, not hidden: git history (`7c4c644`) has it, and no `#/coverflow
   "The"). The rows appear only on Home, and only when they have something in them.
 - **Favorites.** A heart button on every detail page. Tapping a favourite **movie** opens its page. Tapping a
   favourite **show** launches a **random episode** of it at once: uniform over every episode of the show,
-  never the episode picked last time (`pickRandomEpisode` in `web/lib.js`). The tile is a real Infuse link,
-  chosen when the row is drawn, so the browser follows it inside the tap itself; the next pick is made
-  right after.
+  never the episode picked last time (`pickRandomEpisode` in `web/lib.js`). The tile is a play link chosen when
+  the row is drawn, so the player opens inside the tap itself; the next pick is made right after.
 - **Continue.** The titles played in this browser, newest first. A show opens at its next unwatched episode
   (the first episode, in show order, not yet played; the page scrolls it to the middle). A movie opens its
-  page. A page cannot read Infuse's real playback position, so "played" means "the Play button or tile was
-  tapped here", not "finished". A show's progress is therefore episodes tapped / episodes in the show.
+  page. The page cannot see how far a video got, so "played" means "playback started here", not "finished". A show's progress is therefore episodes tapped / episodes in the show.
 - **Progress bar** only on the posters of the **Continue** row (not Favorites, not the grid, not search, not
   the detail page): 10% of the poster height, the poster width minus an even margin (6% of the width, 4% of
   the height) left, right and bottom so it sits inside the rounded corners, `border-radius: 9999px`, track
@@ -98,18 +95,17 @@ CSS are removed, not hidden: git history (`7c4c644`) has it, and no `#/coverflow
 - **Show page.** Poster on the left; to its right the title, "n seasons - n episodes", and the season buttons
   (big round numbers, one pressed). The episode tiles start below, full width. A big Back button, and Back
   works with the browser history: every screen is a hash route (`#/`, `#/movie/<id>`,
-  `#/show/<id>[/<season index>|/next]`) so the iOS edge swipe and the on-screen button agree.
+  `#/show/<id>[/<season index>|/next]`, `#/play/<file path>`) so the iOS edge swipe and the on-screen button agree.
   `history.state` carries a depth counter; Back goes back when there is somewhere to go, else home.
-- **Episode tiles.** The show's poster art on top (a 4:3 crop of the big poster; no invented per-episode
-  stills) with a big play icon in the middle, then "Title (S01E01)" and "22 min - 1991 - TV-G" (runtime, year,
-  rating; an unknown part is left out with no stray dash). The whole tile is the Play link. A small round
-  button in the corner plays in the page. A green check marks a played episode. A file above 12 Mbps gets an
-  "Extra big" badge. Grid: 2 columns in portrait, 3 in landscape, 1 below 380 px.
+- **Episode tiles.** One shape for every tile, 16:9. The picture is the episode's own **still** when the library
+  has one (`still` in `library.json`), else the show's poster cropped to fill, so a grid that mixes the two does
+  not jump. A big play icon sits in the middle, then "Title (S01E01)", a score chip and "22 min - 1991 - TV-G"
+  (runtime, year, rating; an unknown part is left out with no stray dash). The whole tile is the play link. A
+  green check marks a played episode. Grid: 2 columns in portrait, 3 in landscape, 1 below 380 px.
 - **Looks.** `ui-rounded, system-ui`, weight 800, dark theme, sizes from `clamp()` and `vw` so the type and
   buttons fill the width. Touch targets 64 px or more, text 20 px or more. No `:hover` rules (touch has no
   hover); states are `:active` and `:focus-visible`. Only `transform` and `opacity` are ever animated.
-- **Wording for children.** "Extra big movie. It might get jumpy on Wi-Fi." and "Oops! This one won't play
-  here. Try the big Play button."
+- **Wording for children.** "Oops, this one won't play here." when a video cannot play.
 - **Search** is the round icon in the top right; it opens a type-a-name box with results below.
 
 Tests: `node --test tests/lib.test.mjs` covers the pure helpers in `web/lib.js` (progress, bar fill, random pick
@@ -240,6 +236,19 @@ Measured, cold, on the Mac with both roots: 116 movies, 13 shows, 1273 episodes,
 126 big posters took about 14 s. Big posters: 21.4 MB in all, 170 KB on average, 249 KB at most.
 Cards: 4.0 MB, 31 KB on average.
 
+### Episode stills
+
+`claudedocs/research/2026-12-08-web-ui-coverflow/capture-stills.py` (`@pocTriage`, deterministic, no model call)
+reads the pilot's winning frames (`results/sel_final_<show>.json` in `2026-12-08-episode-stills`), re-extracts
+each from the video at the same time at 640 px wide (progressive JPEG, quality 80 stepping down to 50 until it is
+40 KB or less) and writes `<dir>/<episode-id>.jpg` and `<dir>/stills.json`; a tracked copy is `stills-manifest.json`
+(source video, time, quality, bytes, sha256 per still, and a replay record with input, code and output hashes).
+The cached frame name `tNNNNNN.jpg` holds the time in **tenths of a second** (`t011220` is 1122.0 s). Run
+`build-site.py --stills <dir>` to add `still` (`art/ep/<id>.jpg?v=<hash>`, additive and optional) to the episode
+with that show id, season and episode number; it reports any that do not map. The pilot covers Batman: The
+Animated Series season 1 (10 stills) and Bluey season 1 (10), 20 in all, 20 mapped, 639 KB (668 KB on disk).
+Without `--stills` the build is unchanged.
+
 ### Where the scores come from
 
 `claudedocs/research/2026-12-08-web-ui-coverflow/capture-scores.py` (`@pocTriage`, deterministic, never
@@ -339,6 +348,7 @@ library with the new fields added, 247 on a library built by this script).
         "year": 2018,                 // optional: the file's date tag, else the show's first-air year
         "episodeEnd": 3,              // optional: set on combined files such as "S02 E05-E06"
         "durationMin": 7,
+        "still": "art/ep/s-bluey-s01e02.jpg?v=89abcdef", // optional: the episode's own picture, 640 px wide, <= 40 KB
         "bitrateMbps": 8.6
       }]
     }]
@@ -367,46 +377,27 @@ How an episode is read:
   some combined-episode files carry the title of only one episode, or a stray `E06 -`
   prefix, in the tag.
 
-## Play links
+## Playing in the browser
 
-The Play button is an ordinary link:
+There is one way to play: in the page. Tapping an episode tile, a movie's Play button or a favourite show opens
+the player, a full-screen overlay and a history route, `#/play/<percent-encoded file path>`, so Back, the browser
+button and the iOS edge swipe close it (a reload or a shared link opens the title's page with the player on top).
+The link is handled inside the tap, which is what lets iOS start the video with sound.
 
-```
-infuse://x-callback-url/play?url=<percent-encoded http URL of the file>&filename=<percent-encoded file name>
-```
-
-The file URL is `location.origin + '/media/' + each path segment encoded`. Every
-segment goes through `encodeURIComponent`, plus `! ' ( ) * ` which that function
-leaves alone. The whole URL is then encoded again as the `url` value. Real output
-for `Movies/Mr. Peabody & Sherman/Mr. Peabody & Sherman (1080p HD).mp4` served from
-`http://127.0.0.1:8098`:
-
-```
-infuse://x-callback-url/play?url=http%3A%2F%2F127.0.0.1%3A8098%2Fmedia%2FMovies%2FMr.%2520Peabody%2520%2526%2520Sherman%2FMr.%2520Peabody%2520%2526%2520Sherman%2520%25281080p%2520HD%2529.mp4&filename=Mr.%20Peabody%20%26%20Sherman%20(1080p%20HD).mp4
-```
-
-Decoding the `url` value once gives
-`http://127.0.0.1:8098/media/Movies/Mr.%20Peabody%20%26%20Sherman/Mr.%20Peabody%20%26%20Sherman%20%281080p%20HD%29.mp4`,
-a valid URL in which `&` is `%26` and a space is `%20`. Because the link uses
-`location.origin`, it works at any address the Pi has: its home-network name or IP,
-or the hotspot address.
-
-Source: Firecore, "API for Third-Party Apps & Services",
-<https://support.firecore.com/hc/en-us/articles/215090997-Callback-URLs-iOS->
-(read 2026-12-07). The play action is `infuse://x-callback-url/play?url=<video-url>`.
-`filename` (optional) improves metadata matching, `position` (seconds) and `sub`
-(subtitle URL) are optional, and `x-success` / `x-error` are optional callbacks. The
-article says values should be URL-encoded and asks for Infuse 8.4.7 or later. The app
-sends `url` and `filename` only.
-
-The "Play in browser" button opens a full-screen `<video controls playsinline>` on
-`/media/...` (same origin). Closing it stops the download. Safari plays H.264 MP4/M4V
-with AAC audio. Other codecs may not play there, which is what Infuse is for.
-
-A file with `bitrateMbps` above 12 shows "Extra big movie. It might get jumpy on Wi-Fi."
-
-The page keeps favorites, what was played and the chosen view in `localStorage` (see "Where the data is
-kept" above).
+- **Video.** `<video controls playsinline autoplay>` with `src` the relative URL `/media/<each path segment
+  encoded>` (nginx serves Range, so seeking works). The episode's still or the show's poster is shown over the
+  video until it is really playing. If the browser refuses to autoplay, a big yellow Play button appears over
+  the picture. If the file cannot play, "Oops, this one won't play here." appears; the screen is never blank.
+- **Layout.** A 72 px close button top-left, the title and the episode code in big bold type next to it, the
+  video filling the rest. Safe-area padding on all sides; works in landscape.
+- **Close.** Pauses, removes `src` and calls `load()`, which releases the connection to the Pi.
+- **Recorded.** When playback starts, the file goes into `km.v1.played` and the title into `km.v1.recent`.
+  There is no auto-next and no resume position.
+- **Limits.** Safari plays H.264 MP4/M4V with AAC; another codec will show the "Oops" line. The box is plain
+  `http`, so do not rely on picture-in-picture or AirPlay behaving as they do on `https`. The Pi Zero W's
+  Wi-Fi (about 29 Mbps in all, shared) is the bandwidth limit. No file in the catalog is above 12 Mbps (the
+  highest is 11.1), so there is no "extra big" warning any more.
+- **The Shortcut keeps its Infuse links.** It is a separate feature (`shortcuts/`), unchanged.
 
 ## Deploy
 
@@ -471,21 +462,10 @@ returns 206, `/.DS_Store`, `/media/.DS_Store` and `/data/cache.json` return 404.
 
 ## Known limits
 
-- **Wi-Fi is the bottleneck.** The Zero W moves about 29 Mbps in total. Files above
-  roughly 12 Mbps (in the staging library: Zootopia 2 at 24.5 Mbps, Moana at 20.5,
-  Minions and Monsters at 16.4) can stutter
-  or buffer, and two people streaming at once will share that. The note in the app
-  is a warning, not a block.
-- **Infuse and plain HTTP.** The Firecore article lists no setting for the `play`
-  action and does not say whether `http://` (as opposed to `https://`) URLs are
-  accepted. Its own encoding example uses an `http://` LAN address. This has not been
-  tested on a device. If Infuse refuses the URL, look in Infuse's settings for a
-  direct-URL or network-access allowance, and check that the iPad is on the Pi's
-  network and can reach the Pi's IP or name. A `.local` name resolves in Safari more
-  reliably than in other apps, so the Pi's IP address is the safe fallback to type.
-- **Infuse needs to be installed** (8.4.7 or later). The link does nothing on a
-  device without it. "Play in browser" still works there.
-- **No resume position, watched marks or accounts.** Infuse keeps its own history.
+- **Wi-Fi is the bottleneck.** The Zero W moves about 29 Mbps in total, shared by everyone streaming. The
+  highest bitrate in the catalog is 11.1 Mbps, so one stream should fit; two at once may stutter.
+- **Browser codecs only.** The player plays what Safari plays (H.264 with AAC). Nothing else is offered.
+- **No resume position, auto-next or accounts.** A watched check means playback started, nothing more.
 - **Search matches titles (and years),** not episode titles or plots.
 - **Rebuild is manual.** New media does not appear until you rerun `build-site.py`
   with the T7 on the Mac.
