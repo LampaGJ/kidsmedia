@@ -603,7 +603,7 @@ function initStrip() {
 }
 
 // ----------------------------------------------------------------- spoken prompt --
-// 'Type letters or tap microphone to ask', rendered once with macOS say + afconvert (web/audio/, tools/make-prompt-audio.sh).
+// Siri voice Nora saying "What do you want to watch?" (web/audio/search-prompt.m4a, rendered once by tools/make-prompt-audio-siri.sh).
 // One persistent <audio>, created lazily inside the first tap that opens the search (iOS only starts sound inside a gesture),
 // then reused: a second tap restarts it, so two plays never overlap. A failure (blocked, missing file) is swallowed.
 let promptAudio = null;

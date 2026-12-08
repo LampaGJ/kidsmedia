@@ -353,11 +353,12 @@ prints a key) writes `scores.json`; `build-site.py --scores` merges it into `lib
 
 ### Spoken prompt (v2.9)
 
-Opening the search bar plays a spoken hint, "Type letters or tap microphone to ask" (`web/audio/search-prompt.m4a`, about
-3 s of AAC). The clip comes from macOS `say` and `afconvert`, the same recipe as the TTS in the homebridge `mcp-atv`
-project (`tools/make-prompt-audio.sh`; the Pi only serves the finished file). To change the voice run
-`tools/make-prompt-audio.sh <slug>` and open `/voices.html` on the iPad to listen to the candidates first. The page keeps
-one `<audio id="promptAudio">`, created inside the first search tap (iOS starts sound only inside a user gesture) and
+Opening the search bar plays a spoken hint, "What do you want to watch?" (`web/audio/search-prompt.m4a`), spoken by the
+Siri voice Nora. The clip is an authored capture: `tools/make-prompt-audio-siri.sh <siri-tts binary>` renders it once with
+siri-tts-cli (hash-pinned in `web/audio/MANIFEST-siri.json`; the Pi only serves the finished file). One-off render of a
+different wording or voice: `PROMPT_TEXT="..." ONLY=siri-nora OUT=/some/dir tools/make-prompt-audio-siri.sh <binary>`;
+a new voice or wording is a new hash. `web/voices.html` is the old listening page for the retired macOS `say` candidates.
+The page keeps one `<audio id="promptAudio">`, created inside the first search tap (iOS starts sound only inside a user gesture) and
 reused, so a second tap restarts the clip and two never overlap; the file is not fetched at page load. The clip stops when a
 character is typed, when the bar closes, when a result is tapped and when the player opens. A failed play (blocked,
 missing file) is swallowed with one `console.debug`. A quiet speaker button (44 px glyph, 64 px tap box) at the right end
