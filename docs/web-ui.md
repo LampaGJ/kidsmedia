@@ -1,8 +1,8 @@
 # Web UI
 
 A small, offline poster-grid site for young children, served by the Pi's nginx, and installable on
-the iPad or iPhone home screen. Home is a grid of big posters with a Continue row and a Favorites row
-on top. Tap a movie for a huge Play button. Tap a show for its seasons and a grid of episode tiles. Play
+the iPad or iPhone home screen. Home is a grid of big posters with a strip of recently played titles beside the sort control and a Favorites row
+(posters only, no heading) on top. Tap a movie for a huge Play button. Tap a show for its seasons and a grid of episode tiles. Play
 always plays in the browser, in a full-screen video player that streams the file from the Pi.
 
 There is no server-side code on the Pi. The page is static files, the library
@@ -37,13 +37,13 @@ would add a vendored file and gain very little at this size.
 The v2 coverflow was retired on 2026-12-08 at the user's request (the grid is preferred). Its code and
 CSS are removed, not hidden: git history (`7c4c644`) has it, and no `#/coverflow` route exists.
 
-- **Footer.** The 📺 TV / 🍿 Movies pill is fixed to the bottom of the screen: centred, at most 680 px
+- **Footer.** The 📺 TV Shows / 🍿 Movies pill is fixed to the bottom of the screen: centred, at most 680 px
   wide, padded by `env(safe-area-inset-bottom)`, 64 px or taller targets (68 px on iPhone portrait, 79 px on
   iPad). It has its own dark pill background and no full-width strip. Every page keeps bottom padding equal to
   the measured footer height (`--dock`), so the last row is never hidden behind it. On a detail page the
-  footer stays and shows the tab of that page's kind (a show presses TV); tapping a tab leaves the page for
+  footer stays and shows the tab of that page's kind (a show presses TV Shows); tapping a tab leaves the page for
   that tab's grid.
-- **Home is "neither tab selected".** The brand button is gone. Home (Continue, Favorites, then everything) is
+- **Home is "neither tab selected".** The brand button is gone. Home (Favorites, then everything) is
   the state with neither tab pressed, and it is where the app opens on every launch (the tab is no longer
   remembered). Tapping the pressed tab again deselects it and returns Home. That replaces the KidsMedia
   button. Logic: `nextScope` and `pressedTab` in `web/lib.js`.
@@ -73,25 +73,40 @@ CSS are removed, not hidden: git history (`7c4c644`) has it, and no `#/coverflow
 - **HTTPS (not set up).** The Pi serves plain `http` on the LAN, which is not a secure context on a real iPad.
   Offline use (a service worker) and any future speech feature would need `https`. The shortest route is
   `tailscale serve` with a Tailscale certificate, or a certificate from a local CA that the iPad trusts.
-- **Home.** Continue row, Favorites row, then the grid of everything (movies and shows mixed, A to Z ignoring
+- **Home.** Favorites row, then the grid of everything (movies and shows mixed, A to Z ignoring
   "The"). The rows appear only on Home, and only when they have something in them.
+- **Favorites row.** Posters only, no heading, same card size as the grid, newest favorited first, and no space at all when there are none (the section is `hidden`; measured 0 px). The name is only the accessible label. Tapping shows below.
 - **Favorites.** A heart sits at the END of the title on every show and movie page (`titleWithHeart` in `web/app.js`: the last word and the button share a `nowrap` span, so the heart never wraps alone). Inactive it is a bare 2.5 px outline in the pale secondary-text lavender (`--muted`, no circle, no background); active it is filled `--pink` (`#ff7ab8`) with a soft pink `drop-shadow` glow and a springy pop (the existing spring easing; off under `prefers-reduced-motion`). The glyph is .9em of the title, the tap box is at least 64 x 64 px (invisible padding), and the label reads 'Add to favorites' or 'Remove from favorites'. Contrast of `#ff7ab8` measured: 7.27:1 against `--bg` (#1b1140), 5.95:1 against `--bg2` (#2c1a6b), and 3.37:1 against the rendered background beside the heart on the Bluey page (pixel #444e75 sampled from the Simulator screenshot, where the title colour glow lightens the background). The first choice, `#ff5fa2`, gave 2.86:1 there, so it was lightened. A very bright title colour (for example a yellow hint) lightens that glow further; that case was not measured on screen. Movie pages use the same heart, so the position is the same everywhere. Tapping a favourite **movie** opens its page. Tapping a
   favourite **show** launches a **random episode** of it at once: uniform over every episode of the show,
   never the episode picked last time (`pickRandomEpisode` in `web/lib.js`). The tile is a play link chosen when
   the row is drawn, so the player opens inside the tap itself; the next pick is made right after.
-- **Continue.** The titles played in this browser, newest first. A show opens at its next unwatched episode
-  (the first episode, in show order, not yet played; the page scrolls it to the middle). A movie opens its
-  page. The page cannot see how far a video got, so "played" means "playback started here", not "finished". A show's progress is therefore episodes tapped / episodes in the show.
-- **Progress bar** only on the posters of the **Continue** row (not Favorites, not the grid, not search, not
-  the detail page): 10% of the poster height, the poster width minus an even margin (6% of the width, 4% of
-  the height) left, right and bottom so it sits inside the rounded corners, `border-radius: 9999px`, track
-  `rgba(0,0,0,.85)`, fill opaque white growing from the left. Drawn with CSS and a `--p` custom property;
-  nothing animates. Any progress shows at least 6% of the bar so a first episode is visible. Movies have no
-  bar. (The watched tick on an episode tile is a different thing and stays.)
+- **Recents strip (v3.0).** The band between the sort control (left) and the search button (right) on Home, TV Shows and
+  Movies holds mini tiles of what was played last (`renderStrip` in `web/app.js`; the pure parts `stripRows`, `stripFit`,
+  `onePerTitle`, `pressReducer` are in `web/lib.js` and tested). Newest play at the left; it never scrolls and is never
+  clipped. Each tile is exactly as tall as the sort control (measured equal to 0 px), 12 px from the sort control and from
+  the search button, 8 px between tiles; only the tiles that fit whole are drawn (re-measured by a `ResizeObserver` on the
+  sort control and on rotation), in recency order: if the newest tile does not fit, nothing is drawn rather than skipping
+  to a narrower, older one. There is one tile per show or movie (the newest play). A **movie** tile is the 2:3 poster; a
+  **TV** tile is 16:9: the still of the episode that was played (`p` in the `recent:` entry, `{ "t", "p" }`), else the show
+  poster cropped with `object-fit: cover` and the focus on the upper third. Tiles use the 300 px images (`art/`,
+  `art/ep/`), never the hi-res art. A rounded corner and a 1 px `rgba(255,255,255,.18)` ring; no text, bar or badge. It is
+  hidden on detail pages and while the search is open.
+  - **Tap** opens the title page; for a show it scrolls to the played episode and lights it briefly (`#/show/<id>/at/<path>`).
+  - **Hold 450 ms** plays: a movie from the beginning, a show a random episode other than the one on the tile (the only
+    one if there is just one). The hold is cancelled by a finger movement over 8 px, `pointercancel` or an earlier release.
+    While held the tile shrinks to .94 over the 450 ms and a pink-white ring fills clockwise (a `conic-gradient` driven by
+    an `@property` angle, CSS only); at the trigger it pops to 1.06. The click that follows a hold is swallowed.
+    The iOS callout, text selection, image drag and the context menu are off on the tiles and `touch-action: manipulation`.
+  - **Keyboard and screen reader.** Tiles are links: Enter opens, Shift+Enter does the hold action. Labels read
+    'Bluey, tap to open, hold to play a random episode' and 'Up, tap to open, hold to play from the start'.
+  - Plays from a tile write the same `played:` and `recent:` entries as any other play.
+- **No Continue row, no progress bar.** The old Continue row, its Clear link and the progress bar on posters are gone
+  (their CSS and JS are deleted). The page cannot see how far a video got, so a progress bar was only ever "episodes
+  tapped / episodes in the show"; the strip replaces it. The watched tick on an episode tile stays.
 - **Spacing (v2.8).** Page side margin `--padx`: `clamp(24px, 5vw, 40px)` plus the safe-area inset (was 16 px): 24 px on an iPhone in portrait, 40 px on iPad and in landscape. Column gap `--gap` 18 px (21 px in landscape; was 12 and 14), grid row gap 30 px (was 20), episode tile gap `clamp(21px, 3.6vw, 33px)` (was `clamp(14px, 2.4vw, 22px)`). The rows share the grid's left edge (measured 0 px difference). The footer pill, the sort control and the search button use the same `--padx`.
 - **Poster size.** Posters across: **3 in portrait, 5 in landscape** (`--n` in `web/app.css`, set by
   `@media (orientation: landscape)`; no JavaScript). Each card is the row width minus the gutters, divided by
-  `--n`, in the Continue row, the Favorites row and the main grid. The two rows scroll sideways beyond that
+  `--n`, in the Favorites row and the main grid. The row scrolls sideways beyond that
   with scroll-snap. Titles are bold, at least 20 px, clamped to two lines.
 - **Show page.** Poster on the left; to its right the title, "n seasons - n episodes", and the season buttons
   (big round numbers, one pressed). The episode tiles start below, full width. A big Back button, and Back
@@ -130,7 +145,7 @@ with no immediate repeat, next unwatched, favourites toggle, recent list, storag
 - **Home screens.** The control floats in the **upper-left corner**, the mirror image of the search button
   (same height, same distance from the top and from its side edge, bright mint, soft shadow, no header
   strip). Keys: **A-Z** (default), **Year**, **Score**; under Year or Score each card shows the value. It sorts
-  the main grid of the Home, TV and Movies views; Continue and Favorites keep their own order. It fades away
+  the main grid of the Home, TV and Movies views; The Favorites row keeps its own order (newest favorited first). It fades away
   while the search bar is open and is not used on detail pages.
 - **Show page.** The same component sits inline in the info column under the season buttons, with
   **Season/Episode** (default), **A-Z**, **Year**, **Score**.
@@ -147,7 +162,7 @@ with no immediate repeat, next unwatched, favourites toggle, recent list, storag
 ### Who is using it, and where the data is kept (v2.7)
 
 Every **device** is a user and nobody chooses, creates or manages anything: there is no profile screen, no avatar and no
-switching in the UI. State lives on the Pi per profile, so a device sees the same favorites, Continue row and sorts on every
+switching in the UI. State lives on the Pi per profile, so a device sees the same favorites, recents strip and sorts on every
 address (`http://192.168.68.54`, `http://10.42.0.1`, `http://kidsmedia.local`, the home-screen app). `localStorage` is only
 the instant cache. Each page talks to its own origin's `/state/v1/` (contract: `docs/state-api.md`).
 
@@ -168,7 +183,7 @@ the instant cache. Each page talks to its own origin's `/state/v1/` (contract: `
   waiting to save, grey not connected; its aria-label says it in words.
 - **What is stored where.** On the Pi, per profile, as entries `key -> { v, at }`: `fav:<show|movie>:<id>`
   (true, or null when removed), `played:<file path>` (true; a path outside printable ASCII is percent-encoded),
-  `recent:<show|movie>:<id>` (`{ "t": unix seconds }`; the Continue row is the newest 20 by `t`),
+  `recent:<show|movie>:<id>` (`{ "t": unix seconds }`; the strip shows the newest 20 titles by `t`, one tile per title; `p` is the played file, optional),
   `pref:sort:<view>` (`{ key, dir }`), `pref:ui`. Per profile in `localStorage` as `km.v1.p.<id>.<name>`: `state`
   (the cache the page reads), `outbox` (changes not yet acknowledged), `migrated`, `lastpick` (the last random
   episode, which stays on this device). Per origin: `km.v1.device` (the mirrored profile id).
