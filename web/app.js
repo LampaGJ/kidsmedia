@@ -250,6 +250,14 @@ function metaSpans(parts) {
   return h('span', { class: 'epmeta' }, ps.flatMap((x, i) => [h('span', { class: 'nw' }, i < ps.length - 1 ? x + ' -' : String(x)), i < ps.length - 1 ? ' ' : null]));
 }
 
+/** The movie page's facts line with the score chips inline at its end: the last fact and the chips share one nowrap piece, so the
+ *  chips wrap together with it and never sit alone on a line. Same text as metaLine(). */
+function movieFacts(parts, chipNodes) {
+  const ps = parts.filter((x) => x !== null && x !== undefined && x !== '' && x !== 0);
+  const pieces = ps.map((x, i) => (i < ps.length - 1 ? [h('span', { class: 'nw' }, x + ' -'), ' '] : [h('span', { class: 'nw' }, String(x), ...chipNodes)])).flat();
+  return h('p', { class: 'meta mfacts' }, ...(pieces.length ? pieces : [h('span', { class: 'nw' }, ...chipNodes)]));
+}
+
 // ------------------------------------------------------------------ play --
 // The one way to play: a full-screen overlay with an HTML5 video. It is a history route (#/play/<path>), so Back and
 // the iOS edge swipe close it. The video src is the relative /media/ url (nginx serves Range). Tapping a play link
@@ -395,8 +403,7 @@ function openMovie(rec) {
   // .moviehead and .movieinfo are display: contents in portrait (the page is the single stacked column it always was); in landscape
   // .moviehead is the same two-column grid as the show page's head: poster left, this column right.
   page.replaceChildren(backBtn(), h('div', { class: 'moviehead' }, hero(rec), h('div', { class: 'movieinfo' }, ...[titleWithHeart(rec),
-    h('p', { class: 'meta' }, metaLine([rec.year, runtime(f0.durationMin), rec.rating])),
-    chips(rec).length ? h('div', { class: 'chips center' }, chips(rec)) : null,
+    movieFacts([rec.year, runtime(f0.durationMin), rec.rating], chips(rec)),
     actions,
     ...more.map((f) => h('div', {},
       h('p', { class: 'fname' }, f.path.split('/').pop().replace(/\.[^.]+$/, '')),

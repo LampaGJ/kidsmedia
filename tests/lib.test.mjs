@@ -1015,3 +1015,11 @@ test('player: only a movie gets the poster-left layout; an episode keeps the pic
   const p = src.slice(src.indexOf('function openPlayer('), src.indexOf('function closePlayer('));
   assert.ok(/isMovie = m\.kind === 'movie' && !!rec/.test(p) && /class: 'pposter'/.test(p) && /class: 'pinfo'/.test(p));
 });
+
+test('movie page (#26): the poster size comes from the shared tokens, and the score chips end the facts line', () => {
+  assert.ok(/--mscale-l:\s*\.75/.test(CSS) && /--mscale-p:\s*\.85/.test(CSS));
+  assert.ok(/--mpw:\s*calc\(min\(var\(--pw\)[^;]*\* var\(--mscale-l\)\)/.test(CSS));
+  assert.ok(/\.moviehead \.hero \{ height: calc\(min\(40dvh, 112vw\) \* var\(--mscale-p\)\); \}/.test(CSS));
+  const src = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
+  assert.ok(/movieFacts\(\[rec\.year, runtime\(f0\.durationMin\), rec\.rating\], chips\(rec\)\)/.test(src) && !/chips center/.test(src));
+});

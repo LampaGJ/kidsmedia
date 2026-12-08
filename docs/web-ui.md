@@ -723,3 +723,10 @@ orientation; the movie head (`.moviehead`) and the movie player (`.pinfo`) use t
   which has an unfinished episode), before to after: iPad 1180x820 0 to 3, iPad 1024x768 0 to 3, iPhone 844x390 0 to 0 (2 partly,
   the first starts at y 280 where the footer pill covers y 302 and below), iPhone 932x430 0 to 0 (2 partly). On a phone on its
   side (`max-height: 500px`) the tiles lie down, two across, still left and words right.
+- **Movie page, smaller poster and inline score (v4.4, #26).** The score chips (star score, tomato) are no longer a row of their own:
+  they end the facts line (year, runtime, rating) and wrap together with its last piece (`movieFacts` in `web/app.js`: the last fact
+  and the chips share one nowrap piece). The poster comes from two tokens: `--mscale-l: .75` multiplies the landscape column `--mpw`
+  and `--mscale-p: .85` the portrait height. Poster width before to after: iPhone portrait 227 to 193 px, iPad portrait 318 to 271,
+  iPad landscape 340 to 255, iPhone landscape 187 to 140. The chips share the facts line on all four sizes (both titles). The big PLAY
+  moved up on every size (iPhone portrait: bottom edge 763 to 692 px for Up, 931 to 860 for Star Wars Episode V, which is still just
+  below an 852 px screen). Above the poster the portrait captures differ by at most 3 levels of brightness (the poster's glow).
