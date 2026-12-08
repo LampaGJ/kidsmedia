@@ -234,7 +234,7 @@ export const scoreText = (s) => (typeof s === 'number' && s >= 0 && s <= 10 ? '�
 /** '🍅 92%', or '' when unknown. */
 export const rtText = (p) => (typeof p === 'number' && p >= 0 && p <= 100 ? '🍅 ' + Math.round(p) + '%' : '');
 
-// ------------------------------------------------------------ footer tabs + voice --
+// ------------------------------------------------------------ footer tabs --
 /**
  * Footer tab state. scope is 'all' (Home: neither tab selected), 'shows' or 'movies'.
  * On Home, tapping the selected tab again deselects it (back to Home). On a detail page the tap always leaves the
@@ -249,19 +249,13 @@ export function pressedTab(view, scope) {
   return view === 'movie' ? 'movies' : view === 'show' ? 'shows' : scope === 'shows' || scope === 'movies' ? scope : null;
 }
 
-/**
- * Which voice path the search bar takes. 'live': the page can run speech recognition itself (needs the API and a
- * secure context: https or localhost). 'keyboard': it cannot, so the page keeps the keyboard open and points at the
- * keyboard's own dictation key (a page cannot press that key).
- */
-export function voicePath(env) {
-  const api = env && (env.SpeechRecognition || env.webkitSpeechRecognition);
-  return api && env.isSecureContext === true ? 'live' : 'keyboard';
+// ------------------------------------------------------------ search results --
+/** Titles whose folded name contains the folded query (case, accents and "The" ignored), at most `limit`. */
+export function searchHits(items, text, limit = 12) {
+  const t = fold(String(text || '').trim());
+  return t ? items.filter((r) => fold(r.title).includes(t)).slice(0, limit) : [];
 }
-/** Kid-friendly message for a speech-recognition error code; fallback true when the page should drop to the keyboard path. */
-export function voiceError(code) {
-  if (code === 'not-allowed' || code === 'service-not-allowed') return { text: 'The microphone is off. Tap the little microphone on the keyboard.', fallback: true };
-  if (code === 'no-speech') return { text: 'I did not hear anything. Tap the microphone and try again.', fallback: false };
-  if (code === 'aborted') return { text: '', fallback: false };
-  return { text: 'Hmm, that did not work. Try the microphone again.', fallback: false };
+/** Second line of a result row: type and year ("TV - 1989", "Movie", "Movie - 2019"). */
+export function hitMeta(rec) {
+  return [rec.seasons ? 'TV' : 'Movie', rec.year || null].filter(Boolean).join(' - ');
 }

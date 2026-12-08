@@ -4,7 +4,7 @@
 import {
   h, infuseUrl, mediaPath, fold, sortKey, runtime, isHeavy, epCode, metaLine,
   makeStore, KEYS, favKey, toggleFavorite, pushRecent, progressOf, barRatio, pickRandomEpisode, nextUnwatched, allEpisodes,
-  defaultSort, nextSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, episodeRows, nextScope, pressedTab, voicePath, voiceError,
+  defaultSort, nextSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, episodeRows, nextScope, pressedTab, searchHits, hitMeta,
 } from './lib.js';
 
 const $ = (s) => document.querySelector(s);
@@ -298,94 +298,57 @@ function buildTile(rec, { ep, season }) {
 
 // ----------------------------------------------------------------- search --
 // One fixed element (#finder). Closed it is the round corner button; open, CSS grows it leftward to the full width
-// (the magnifier is its first child, so it rides the left edge). The mic takes one of two paths, chosen on load:
-//   live     SpeechRecognition exists and the page is a secure context: recognise here, write words into the box.
-//   keyboard otherwise (plain http on the LAN): keep the keyboard open and point at its own dictation key, because a
-//            page cannot press that key.
+// (the magnifier is its first child, so it rides the left edge). Results are rows: poster, title, type and year.
 let closeSearch = () => {};
+
+/** One result row: the whole row is the link. */
+function hitRow(rec) {
+  const thumb = h('span', { class: 'thumb', style: rec.color ? `--pc:${rec.color}` : null });
+  if (rec.poster) {
+    const img = h('img', { src: art(rec.poster), alt: '', decoding: 'async', draggable: 'false', loading: 'lazy' });
+    img.addEventListener('load', () => img.classList.add('in'));
+    img.addEventListener('error', () => img.remove());
+    thumb.append(img);
+  }
+  return h('li', {}, h('a', { class: 'hit', href: `#/${kindOf(rec)}/${rec.id}` }, thumb,
+    h('span', { class: 'htext' }, h('b', { class: 'ht' }, rec.title),
+      h('span', { class: 'hm' }, hitMeta(rec), ...chips(rec).slice(0, 1)))));
+}
+
 function initSearch() {
-  const bar = $('#finder'), btn = $('#searchBtn'), q = $('#q'), out = $('#found'), res = $('#sresults');
-  const hint = $('#shint'), hintText = $('#shintText'), mic = $('#smic'), x = $('#sx');
-  const inner = [q, x, mic];
-  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let voice = voicePath({ SpeechRecognition: window.SpeechRecognition, webkitSpeechRecognition: window.webkitSpeechRecognition, isSecureContext: window.isSecureContext });
-  const setVoice = (v) => { voice = v; document.body.dataset.voice = v; mic.setAttribute('aria-label', v === 'live' ? 'Talk to search' : 'Search with the keyboard microphone'); };
-  setVoice(voice);
-  let rec = null, note = null;                      // note: {kind, text} shown in the hint box
+  const bar = $('#finder'), btn = $('#searchBtn'), q = $('#q'), out = $('#found'), res = $('#sresults'), x = $('#sx');
+  const inner = [q, x];
   const isOpen = () => bar.dataset.open === 'true';
-
-  const paint = () => {                             // hint box: a note, else the keyboard pointer while the box is empty
-    const show = isOpen() && !q.value && (note || voice === 'keyboard');
-    hint.hidden = !show;
-    if (show) {
-      const n = note || { kind: 'keyboard', text: 'Tap the little microphone on the keyboard' };
-      hint.dataset.kind = n.kind; hintText.textContent = n.text;
-      hint.querySelector('.arrow').textContent = n.kind === 'listening' ? '●' : n.kind === 'message' ? '!' : '⬇';
-    }
-    res.hidden = !isOpen() || (hint.hidden && !out.children.length);
-  };
   const results = () => {
-    const t = fold(q.value.trim());
-    const hits = !t ? [] : S.items.filter((r) => fold(r.title).includes(t)).slice(0, 12);
-    out.replaceChildren(...hits.map((r) => h('li', {}, h('a', { href: `#/${kindOf(r)}/${r.id}` },
-      r.title, kindOf(r) === 'show' ? h('small', {}, 'TV') : null))));
-    paint();
+    const text = q.value.trim(), hits = searchHits(S.items, text);
+    out.replaceChildren(...(hits.length ? hits.map(hitRow) : text ? [h('li', { class: 'snone' }, 'Hmm, nothing found. Try another name!')] : []));
+    res.hidden = !isOpen() || !out.children.length;
+    res.scrollTop = 0;
   };
-  const listening = (on) => { mic.dataset.listening = String(on); if (!on) rec = null; };
-
-  const stopVoice = () => { if (rec) { try { rec.stop(); } catch { /* already stopped */ } } };
-  const startVoice = () => {
-    note = null;
-    try {
-      rec = new Rec();
-      rec.continuous = false; rec.interimResults = true; rec.lang = navigator.language || 'en-US';
-      rec.onresult = (e) => { q.value = [...e.results].map((r) => r[0].transcript).join(' '); results(); };
-      rec.onerror = (e) => {
-        const v = voiceError(e.error);
-        if (v.text) note = { kind: 'message', text: v.text };
-        if (v.fallback) setVoice('keyboard');
-        listening(false); paint();
-      };
-      rec.onend = () => { listening(false); if (note && note.kind === 'listening') note = null; paint(); };
-      rec.start();
-      note = { kind: 'listening', text: 'I am listening...' };
-      listening(true); paint();
-    } catch {
-      rec = null; setVoice('keyboard'); listening(false); paint();
-    }
-  };
-
   const open = () => {
     if (isOpen()) return;
-    q.value = ''; out.replaceChildren(); note = null;
+    q.value = ''; out.replaceChildren(); res.hidden = true;
     for (const el of inner) el.inert = false;       // before focus(): an inert box cannot take focus, and iOS wants it inside the tap
     bar.dataset.open = 'true'; document.body.dataset.search = 'open';
     btn.setAttribute('aria-expanded', 'true');
     q.focus({ preventScroll: true });
-    paint();
   };
   closeSearch = () => {
     if (!isOpen()) return;
-    stopVoice(); listening(false); note = null;
     bar.dataset.open = 'false'; delete document.body.dataset.search;
     btn.setAttribute('aria-expanded', 'false');
-    q.blur(); q.value = ''; out.replaceChildren();
+    q.blur(); q.value = ''; out.replaceChildren(); res.hidden = true;
     for (const el of inner) el.inert = true;
-    paint();
   };
 
   btn.addEventListener('click', () => { if (!isOpen()) open(); else q.focus({ preventScroll: true }); });
   x.addEventListener('click', () => closeSearch());
+  x.addEventListener('pointerdown', (e) => e.preventDefault());   // keep the keyboard up
   $('#sscrim').addEventListener('click', () => closeSearch());
-  for (const b of [x, mic]) b.addEventListener('pointerdown', (e) => e.preventDefault());   // keep the keyboard up
-  mic.addEventListener('click', () => {
-    if (voice === 'live') { if (rec) stopVoice(); else startVoice(); }
-    else { note = null; q.focus({ preventScroll: true }); paint(); hint.style.animation = 'none'; void hint.offsetWidth; hint.style.animation = ''; }
-  });
   bar.addEventListener('submit', (e) => { e.preventDefault(); q.blur(); });
   res.addEventListener('click', (e) => { if (e.target.closest('a')) closeSearch(); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSearch(); });
-  q.addEventListener('input', () => { if (q.value) note = null; results(); });
+  q.addEventListener('input', results);
 }
 
 // ----------------------------------------------------------------- router --

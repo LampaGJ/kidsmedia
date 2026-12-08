@@ -199,8 +199,8 @@ test('score labels', () => {
   assert.equal(rtText(92), '🍅 92%'); assert.equal(rtText(null), ''); assert.equal(rtText(0), '🍅 0%');
 });
 
-// ------------------------------------------------------------ footer tabs + voice --
-import { nextScope, pressedTab, voicePath, voiceError } from '../web/lib.js';
+// ------------------------------------------------------------ footer tabs + search rows --
+import { nextScope, pressedTab, searchHits, hitMeta } from '../web/lib.js';
 
 test('footer: Home is the state with neither tab; tapping the selected tab again returns Home', () => {
   assert.equal(nextScope('all', 'shows'), 'shows');
@@ -219,20 +219,16 @@ test('footer on a detail page: a tab tap always opens that tab grid', () => {
   assert.equal(pressedTab('movie', 'shows'), 'movies');
 });
 
-test('voice path: live only with the API and a secure context', () => {
-  assert.equal(voicePath({ webkitSpeechRecognition: function () {}, isSecureContext: true }), 'live');
-  assert.equal(voicePath({ SpeechRecognition: function () {}, isSecureContext: true }), 'live');
-  assert.equal(voicePath({ webkitSpeechRecognition: function () {}, isSecureContext: false }), 'keyboard');
-  assert.equal(voicePath({ isSecureContext: true }), 'keyboard');
-  assert.equal(voicePath({}), 'keyboard');
-  assert.equal(voicePath(undefined), 'keyboard');
-});
-
-test('voice errors: permission errors fall back to the keyboard, others only talk', () => {
-  assert.equal(voiceError('not-allowed').fallback, true);
-  assert.equal(voiceError('service-not-allowed').fallback, true);
-  assert.equal(voiceError('no-speech').fallback, false);
-  assert.ok(voiceError('no-speech').text.length > 0);
-  assert.equal(voiceError('aborted').text, '');
-  assert.ok(voiceError('network').text.length > 0);
+test('search rows: matches fold case, accents and The; limited; meta line is type and year', () => {
+  const items = [{ title: 'The Lion King', year: 2019 }, { title: 'Bluey', seasons: [], year: 2018 }, { title: 'Blue Planet' }, { title: 'Pokémon' }];
+  assert.deepEqual(searchHits(items, 'LION').map((r) => r.title), ['The Lion King']);
+  assert.deepEqual(searchHits(items, 'blu').map((r) => r.title), ['Bluey', 'Blue Planet']);
+  assert.deepEqual(searchHits(items, 'pokemon').map((r) => r.title), ['Pokémon']);
+  assert.deepEqual(searchHits(items, '   '), []);
+  assert.deepEqual(searchHits(items, 'zzz'), []);
+  assert.equal(searchHits(Array.from({ length: 30 }, (_, i) => ({ title: 'Ab ' + i })), 'ab').length, 12);
+  assert.equal(searchHits(Array.from({ length: 30 }, (_, i) => ({ title: 'Ab ' + i })), 'ab', 5).length, 5);
+  assert.equal(hitMeta(items[1]), 'TV - 2018');
+  assert.equal(hitMeta(items[0]), 'Movie - 2019');
+  assert.equal(hitMeta(items[2]), 'Movie');
 });

@@ -94,35 +94,30 @@ body[data-search="open"] .sscrim { opacity: 1; pointer-events: auto; }
 .sbar input { text-overflow: ellipsis; }                       /* long typed text only */
 .sbar input::placeholder { color: rgba(43,26,0,.5); opacity: 1; text-overflow: clip; }   /* the placeholder is short and is never cut */
 .sbar input::-webkit-search-cancel-button, .sbar input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
-.s-x, .s-mic { flex: none; width: 64px; height: 64px; margin-right: 4px; border-radius: 50%; display: grid; place-items: center; position: relative; transition: transform .12s; }
-.s-x svg, .s-mic svg { width: 48%; height: 48%; stroke-width: 3.2; }
-.s-x { background: rgba(43,26,0,.12); }
-.s-mic { margin-right: calc((var(--sb) - 64px) / 2); background: var(--coral); color: #fff; }
-.s-x:active, .s-mic:active { transform: scale(.92); }
-body[data-voice="keyboard"] .s-mic { background: transparent; color: #2b1a00; box-shadow: inset 0 0 0 4px #2b1a00; }   /* no live dictation here: points at the keyboard's own mic */
-.s-mic::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 5px var(--coral); opacity: 0; pointer-events: none; }
-.s-mic[data-listening="true"]::after { animation: mic-pulse 1s ease-out infinite; }
-.s-mic[data-listening="true"] { background: #e8334a; }
-@keyframes mic-pulse { from { transform: scale(1); opacity: .9; } to { transform: scale(1.7); opacity: 0; } }
+.s-x { flex: none; width: 64px; height: 64px; margin-right: 4px; border-radius: 50%; display: grid; place-items: center; position: relative; transition: transform .12s; }
+.s-x svg { width: 48%; height: 48%; stroke-width: 3.2; }
+.s-x { background: rgba(43,26,0,.12); margin-right: calc((var(--sb) - 64px) / 2); }
+.s-x:active { transform: scale(.92); }
 /* the three inner controls fade in once the bar is wide; inert keeps them out of tab order and taps while collapsed */
-.sbar > input, .sbar > .s-x, .sbar > .s-mic { opacity: 0; transition: opacity .2s; }
-.sbar[data-open="true"] > input, .sbar[data-open="true"] > .s-x, .sbar[data-open="true"] > .s-mic { opacity: 1; transition: opacity .25s .2s; }
+.sbar > input, .sbar > .s-x { opacity: 0; transition: opacity .2s; }
+.sbar[data-open="true"] > input, .sbar[data-open="true"] > .s-x { opacity: 1; transition: opacity .25s .2s; }
 
-.sresults { position: fixed; z-index: 29; left: var(--padx); right: var(--padx); top: calc(var(--sat) + 12px + var(--sb) + 14px); max-height: calc(100dvh - var(--sat) - var(--sb) - 40px); overflow: auto; overscroll-behavior: contain; }
-.shint { display: flex; align-items: center; gap: 14px; padding: 16px 22px; border-radius: 30px; background: var(--coral); color: #fff; font-size: var(--fs-big); line-height: 1.15; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
-.shint .arrow { flex: none; font-size: 1.4em; animation: bounce .9s ease-in-out infinite; }
-.shint[data-kind="listening"] .arrow { animation: mic-pulse 1s ease-out infinite; }
-@keyframes bounce { 50% { transform: translateY(.35em); } }
-.found { list-style: none; padding: 0; display: grid; gap: 10px; }
-.shint:not([hidden]) + .found { margin-top: 12px; }
-.found a { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 8px 22px; border-radius: 26px; background: #2c1a6b; box-shadow: 0 0 0 2px rgba(255,255,255,.18); font-size: var(--fs-big); }
-.found a:active { transform: scale(.98); }
-.found small { color: var(--muted); font-size: var(--fs-small); }
+.sresults { position: fixed; z-index: 29; left: var(--padx); right: var(--padx); top: calc(var(--sat) + 12px + var(--sb) + 14px); max-height: calc(100dvh - var(--sat) - var(--sb) - var(--dock) - 56px); overflow: auto; overscroll-behavior: contain; }
+.found { list-style: none; padding: 0; display: grid; gap: 12px; }
+.hit { display: flex; align-items: center; gap: 18px; min-height: 96px; padding: 10px 20px 10px 10px; border-radius: 28px; background: #2c1a6b; box-shadow: 0 0 0 2px rgba(255,255,255,.18), 0 6px 18px rgba(0,0,0,.35); }
+.hit:active { transform: scale(.98); }
+.hit .thumb { flex: none; width: clamp(96px, 26vw, 120px); aspect-ratio: 2 / 3; border-radius: 18px; overflow: hidden; background: var(--pc, #6b4bd8); }
+.hit .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .2s; }
+.hit .thumb img.in { opacity: 1; }
+.hit .htext { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.hit .ht { font-size: var(--fs-big); line-height: 1.1; font-weight: 900; overflow-wrap: anywhere; }
+.hit .hm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: var(--muted); font-size: var(--fs-small); }
+.hit .hm .chip { font-size: var(--fs-small); }
+.snone { padding: 28px 24px; border-radius: 28px; background: #2c1a6b; box-shadow: 0 0 0 2px rgba(255,255,255,.18); text-align: center; font-size: var(--fs-big); line-height: 1.15; }
 @media (prefers-reduced-motion: reduce) {
   .sbar { transition: none; }
   .sbar[data-open="true"] { animation: sfade .2s ease-out; }
-  .sbar > input, .sbar > .s-x, .sbar > .s-mic, .sscrim { transition: none; }
-  .shint .arrow { animation: none; }
+  .sbar > input, .sbar > .s-x, .sscrim { transition: none; }
 }
 @keyframes sfade { from { opacity: 0; } }
 
