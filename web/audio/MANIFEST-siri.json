@@ -1,0 +1,55 @@
+{
+ "author": "siri-tts-cli 2.0.0 (6e818c5) via Apple SiriTTSService",
+ "clips": {
+  "siri-aaron": {
+   "bytes": 40374,
+   "sha256": "6e37e3d459dc9f62ba7fcbd5e267397ce235929048953c97ed0cbaad9baf4ace"
+  },
+  "siri-aaron-expressive": {
+   "bytes": 35849,
+   "sha256": "3fe7272dd74edaa943555908efc092ffa2ce0e6f87c02f4005e96f8ca41afdae"
+  },
+  "siri-damon": {
+   "bytes": 43126,
+   "sha256": "f395c06be73672d912b483762d1ab28f9d185dada5d806d797913806c5d0ac85"
+  },
+  "siri-damon-expressive": {
+   "bytes": 39896,
+   "sha256": "e46deb608a2e1917f79569c2068905e54df9d9cb4a04201cb90cb560d66cd453"
+  },
+  "siri-f-expressive": {
+   "bytes": 35648,
+   "sha256": "fabae7d7ad9b35775cc9b025be08109f1ae265c74083488c3c273e13655b81ba"
+  },
+  "siri-g-expressive": {
+   "bytes": 37609,
+   "sha256": "8a6f89dd27568132a7006f40d8c4558bc183fc18d12bb0935490fa11a8f5e45c"
+  },
+  "siri-nora": {
+   "bytes": 40085,
+   "sha256": "328b4fc28065e19d511944ea6112705673869e820e18919364afbef0afee6dd3"
+  },
+  "siri-nora-expressive": {
+   "bytes": 37182,
+   "sha256": "d9c9cb0af0d84fd686d069061488b905a7e0321aa85db84ccc101986ca185638"
+  },
+  "siri-quinn": {
+   "bytes": 43747,
+   "sha256": "4b355f0005e91009d28a62d912a00c98a511ed27e8f6ce401f0ee3c1fc52ea95"
+  },
+  "siri-quinn-expressive": {
+   "bytes": 33547,
+   "sha256": "6678ca8a5497340bc7758b2000e1184ee821f642583baef22033d9d80e1765b4"
+  },
+  "siri-simone": {
+   "bytes": 39867,
+   "sha256": "2feb1ac45b18b573d9a7c220fa13abc29b19cc9d5b3769eacd4d6238c8a9a0cb"
+  },
+  "siri-simone-expressive": {
+   "bytes": 33099,
+   "sha256": "b96fab78c4bfb168cd9f1c06bd2e88f127ec76f87d5e704b19683e3ab3d9d452"
+  }
+ },
+ "engine": "siri",
+ "text": "What do you want to watch? Type or tap microphone."
+}
