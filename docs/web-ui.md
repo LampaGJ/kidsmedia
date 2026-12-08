@@ -133,7 +133,7 @@ with no immediate repeat, next unwatched, favourites toggle, recent list, storag
   while the search bar is open and is not used on detail pages.
 - **Show page.** The same component sits inline in the info column under the season buttons, with
   **Season/Episode** (default), **A-Z**, **Year**, **Score**.
-- **Remembered sort.** Stored per view (`all`, `shows`, `movies`, `show`) in the `km.v1.sort` entry as
+- **Remembered sort.** Stored per view (`all`, `shows`, `movies`, `show`) in the profile's `pref:sort:<view>` entries as
   `{ <view>: { key, dir } }`, in memory when storage is blocked. The shape did not change since v2.2, so an
   old value reads as it is; a value that is missing, malformed, has a key the screen does not offer, or has a
   bad direction falls back to the screen's default without an error (`readSort`).
@@ -143,16 +143,43 @@ with no immediate repeat, next unwatched, favourites toggle, recent list, storag
 - **Long lists.** The 255-episode Simpsons list builds each tile once and only re-orders them. Tiles use
   `content-visibility: auto` and lazy images; no animation touches layout.
 
-### Where the data is kept (read this before testing on two devices)
+### Profiles and where the data is kept (v2.7)
 
-There are no accounts, so "per user" means **per browser profile**. Favorites and what was played live in
-`localStorage`, one entry each for favorites, played, recent, lastpick and prefs, all named with the prefix
-`km.v1.` (the version is part of the name, so a later format can coexist). If storage is unavailable (private mode) the page keeps working, in memory, for that session.
+State belongs to a **profile** and lives on the Pi, so it is the same on every address and every device
+(`http://192.168.68.54`, `http://10.42.0.1`, `http://kidsmedia.local`, a second iPad). Each page talks to its own
+origin's `/state/v1/` (contract: `docs/state-api.md`). `localStorage` is only the instant cache.
 
-`localStorage` is per **origin** (scheme, host and port). `http://192.168.68.54` and `http://kidsmedia.local`
-are two separate stores, and the home-screen app has its own store, separate from Safari's. Pick one address,
-open it in Safari, and add that to the home screen; use the home-screen icon from then on. Favorites made in
-Safari before installing do not carry over.
+- **Who is watching.** The first launch on an origin (no `km.v1.profile`) shows a full screen of big round avatars,
+  2 across on a phone and 3 from 700 px; the last tile (+) adds a profile (a big name field, 12 emoji, 8 colours;
+  the id is the name as `[a-z0-9-]`, at most 24 characters, numbered when taken: `slugId` in `web/lib.js`). The
+  chosen id is remembered per origin. The round avatar at the right end of the footer pill (at least 68 px) reopens
+  the picker; a different choice reloads the page on that profile. Profiles cannot be deleted.
+- **Sync dot** on the avatar: green saved on the box, amber changes waiting, grey not connected (the aria-label
+  says it in words).
+- **What is stored where.** On the Pi, per profile, as entries `key -> { v, at }`: `fav:<show|movie>:<id>`
+  (true, or null when removed), `played:<file path>` (true; a path outside printable ASCII is percent-encoded),
+  `recent:<show|movie>:<id>` (`{ "t": unix seconds }`; the Continue row is the newest 20 by `t`),
+  `pref:sort:<view>` (`{ key, dir }`), `pref:ui`. Per profile in `localStorage` as `km.v1.p.<id>.<name>`: `state`
+  (the cache the page reads), `outbox` (changes not yet acknowledged), `migrated`, `lastpick` (the last random
+  episode, which stays on this device). Per origin: `km.v1.profile` (active id), `km.v1.profiles` (the last list the
+  server gave, so the picker works offline).
+- **Sync.** Every change is written to the cache and the outbox at once (the UI never waits). A cycle POSTs the
+  outbox to `/merge` (in chunks under the 64 KB cap), replaces the cache with the merged state it gets back, and
+  clears only the outbox entries the server acknowledged (a newer change to the same key stays). The greater `at`
+  wins per key, so `at` is the clock but always above the key's previous `at` on this device. A cycle runs at start,
+  when the page becomes visible, on `online`, 800 ms after a change, and every 30 s while visible; the screen
+  redraws only when something differs. Another tab of the same profile is told by the `storage` event.
+- **Offline.** A failed cycle (network error or a non-2xx answer) keeps the outbox, retries after 2 s, 4 s ... 60 s
+  with jitter, and never shows an error or blocks the UI. A remembered profile starts the app at once from its
+  cache. With no remembered profile and no way to reach the Pi, a "Can't reach KidsMedia" card offers Try again and
+  Use without a profile: the local-only `guest` profile (cached data, never pushed, not remembered).
+- **Migration.** The old per-browser stores (`km.v1.favorites|played|recent|sort|prefs`) become entries of the first
+  profile chosen on an origin, once (`km.v1.p.<id>.migrated`; favorites and sorts at `at = 1`, so anything the server
+  already holds wins; played and recent keep their own times). A profile created later starts clean, so one child's
+  history is not copied to the others. The old keys are never deleted: they stay as a backup.
+- **Clocks.** Last writer wins by device clock. A device whose clock is far behind loses ties to others; the server
+  clamps a clock that is ahead by more than 60 s. Two devices changing the same key within the same second is rare
+  and harmless (a favorite toggled twice).
 
 ### Home-screen app (PWA)
 
@@ -401,7 +428,7 @@ The link is handled inside the tap, which is what lets iOS start the video with 
 - **Layout.** A 72 px close button top-left, the title and the episode code in big bold type next to it, the
   video filling the rest. Safe-area padding on all sides; works in landscape.
 - **Close.** Pauses, removes `src` and calls `load()`, which releases the connection to the Pi.
-- **Recorded.** When playback starts, the file goes into `km.v1.played` and the title into `km.v1.recent`.
+- **Recorded.** When playback starts, the file goes into the profile's `played:` entries and the title into its `recent:` entries.
   There is no auto-next and no resume position.
 - **Limits.** Safari plays H.264 MP4/M4V with AAC; another codec will show the "Oops" line. The box is plain
   `http`, so do not rely on picture-in-picture or AirPlay behaving as they do on `https`. The Pi Zero W's

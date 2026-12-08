@@ -597,3 +597,16 @@ test('profile state: a change made while a request is in flight is not lost', as
   assert.equal(s.pending(), 0);
   assert.equal(server['fav:show:a'].v, null); assert.equal(server['fav:show:b'].v, true);
 });
+
+test('profile state: two tabs of one profile do not lose each other\'s changes (adopt)', () => {
+  const raw = {}; const mk = () => makeStore(() => ({ getItem: (k) => (k in raw ? raw[k] : null), setItem: (k, v) => { raw[k] = v; } }));
+  let seen = 0; const io = { now: () => 100, fetchFn: async () => { throw new Error('x'); }, onChange: () => { seen++; } };
+  const a = createProfileState({ store: mk(), id: 'mia', io }), b = createProfileState({ store: mk(), id: 'mia', io });
+  b.set('fav:show:b', true);                       // tab B writes the shared cache
+  a.set('fav:show:a', true);                       // tab A writes its own copy over it
+  assert.equal(JSON.parse(raw[pkey('mia', 'outbox')])['fav:show:b'], undefined);   // the clobber the adopt step repairs
+  assert.ok(b.adopt());                            // B is told (a storage event) and takes in A's change
+  assert.equal(b.get('fav:show:a'), true); assert.equal(b.get('fav:show:b'), true); assert.equal(b.pending(), 2);
+  assert.ok(!b.adopt());                           // nothing new: no redraw
+  assert.ok(seen >= 1);
+});

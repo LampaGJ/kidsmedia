@@ -1,11 +1,13 @@
 // @pocTriage: browser UI for the KidsMedia appliance (routing + rendering over library.json); not a data pipeline step.
-// A poster grid, a detail page per movie or show, episode tiles. State (favourites, what was played) is kept in
-// localStorage on this browser only: there are no accounts, so "per user" means per browser profile.
+// A poster grid, a detail page per movie or show, episode tiles. State (favourites, what was played, sorts) belongs to a
+// PROFILE and lives on the Pi (/state/v1/); localStorage is the instant cache and an outbox feeds the sync (lib.js).
 import {
   h, mediaPath, fold, sortKey, runtime, epCode, metaLine,
-  makeStore, KEYS, favKey, toggleFavorite, pushRecent, progressOf, barRatio, pickRandomEpisode, nextUnwatched, allEpisodes,
+  makeStore, KEYS, favKey, toggleFavorite, progressOf, barRatio, pickRandomEpisode, nextUnwatched, allEpisodes,
   defaultSort, nextSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, episodeRows, nextScope, pressedTab, searchHits, hitMeta,
   GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry, stillOf, buildMediaIndex,
+  PROFILE_KEY, PROFILES_CACHE, GUEST, pkey, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, favoritesOf, recentOf, sortsOf, playedMap,
+  backoffMs, slugId, cleanName, validProfile, pickerDecision, migrationEntries, createProfileState,
 } from './lib.js';
 
 const $ = (s) => document.querySelector(s);
@@ -27,14 +29,21 @@ const icon = (name) => {
   return s;
 };
 
-const S = { media: new Map(), under: null, playing: false, cb: null, lib: null, v: '', movies: [], shows: [], items: [], byKey: new Map(), cards: new Map(), scope: 'all', cur: null, i: null, homeY: 0 };
+const S = { ps: null, profiles: [], media: new Map(), under: null, playing: false, cb: null, lib: null, v: '', movies: [], shows: [], items: [], byKey: new Map(), cards: new Map(), scope: 'all', cur: null, i: null, homeY: 0 };
 const art = (p) => artUrl(p, S.v);        // library.json urls carry ?v=<file hash>; old ones get the library version
 const setColor = (c) => document.body.style.setProperty('--c', c || DEFAULT_C);
-const played = () => store.get(KEYS.played, {});
-const favorites = () => store.get(KEYS.favorites, []);
-const recent = () => store.get(KEYS.recent, []);
-const sortOf = (view, allowed, dflt) => readSort(store.get(KEYS.sort, {}), view, allowed.map((x) => x[0]), dflt);
-const saveSort = (view, sort) => store.set(KEYS.sort, { ...store.get(KEYS.sort, {}), [view]: sort });
+// Reads are synchronous on the profile's cached state (S.ps); every write is also queued for the Pi.
+let pmemo = { state: null, n: -1, map: null };
+const played = () => {                                    // { path: at } for every file of the catalogue marked played
+  const st = S.ps.state();
+  if (pmemo.state !== st || pmemo.n !== S.media.size) pmemo = { state: st, n: S.media.size, map: playedMap(st, S.media.keys()) };
+  return pmemo.map;
+};
+const favorites = () => favoritesOf(S.ps.state());
+const recent = () => recentOf(S.ps.state());
+const sortOf = (view, allowed, dflt) => readSort(sortsOf(S.ps.state()), view, allowed.map((x) => x[0]), dflt);
+const saveSort = (view, sort) => { S.ps.set(sortEntryKey(view), { key: sort.key, dir: sort.dir }); };
+const lastPicks = () => store.get(pkey(S.ps.id, 'lastpick'), {});     // the last random pick per show stays on this device
 
 /**
  * Segmented sort control: [ label v | arrow ] in one rounded pill. The label opens a springy menu of the keys; the
@@ -77,8 +86,8 @@ const chips = (rec) => [scoreText(rec.score) && h('span', { class: 'chip' }, sco
 
 // ---------------------------------------------------------------- state --
 function recordPlayed(rec, kind, path) {
-  const p = played(); p[path] = Date.now(); store.set(KEYS.played, p);
-  store.set(KEYS.recent, pushRecent(recent(), { kind, id: rec.id, ts: Date.now() }));
+  S.ps.set(playedEntryKey(path), true);
+  S.ps.set(recentEntryKey(kind + ':' + rec.id), { t: Math.floor(Date.now() / 1000) });
   const li = document.querySelector(`.ep[data-path="${CSS.escape(path)}"] .shot`);
   if (li && !li.querySelector('.seen-mark')) li.append(h('span', { class: 'seen-mark', 'aria-label': 'Watched' }, '✓'));
   updateBars();
@@ -134,7 +143,7 @@ function buildGrid() {
 /** Footer: Home has neither tab pressed; a detail page presses the tab of its own kind. */
 function updateTabs() {
   const on = pressedTab(document.body.dataset.view, S.scope);
-  for (const b of document.querySelectorAll('#tabs button')) b.setAttribute('aria-pressed', String(b.dataset.tab === on));
+  for (const b of document.querySelectorAll('#tabs button[data-tab]')) b.setAttribute('aria-pressed', String(b.dataset.tab === on));
 }
 
 function applyScope() {
@@ -191,7 +200,7 @@ function renderRows() {
   }));
   $('#recent').hidden = !all || !rec.length;
 
-  const last = store.get(KEYS.lastPick, {});
+  const last = lastPicks();
   const favs = favorites().filter((k) => S.byKey.has(k));
   $('#favRow').replaceChildren(...favs.map((k) => {
     const it = S.byKey.get(k);
@@ -201,7 +210,7 @@ function renderRows() {
     const ep = pickRandomEpisode(it, last[it.id]);
     const a = smallCard(it, playHash(ep.path), 'Surprise me!', { 'data-path': ep.path });
     a.addEventListener('click', () => {
-      store.set(KEYS.lastPick, { ...store.get(KEYS.lastPick, {}), [it.id]: a.dataset.path });
+      store.set(pkey(S.ps.id, 'lastpick'), { ...lastPicks(), [it.id]: a.dataset.path });
       setTimeout(renderRows, 0);
     });
     return a;
@@ -276,9 +285,10 @@ function goBack() {
 
 function heartBtn(rec) {
   const key = favKey(kindOf(rec), rec.id);
-  const b = h('button', { class: 'round heart', 'aria-label': 'Favorite', 'aria-pressed': String(favorites().includes(key)) }, icon('heart'));
+  const b = h('button', { class: 'round heart', 'data-key': key, 'aria-label': 'Favorite', 'aria-pressed': String(favorites().includes(key)) }, icon('heart'));
   b.addEventListener('click', () => {
-    const next = toggleFavorite(favorites(), key); store.set(KEYS.favorites, next);
+    const next = toggleFavorite(favorites(), key);
+    S.ps.set(favEntryKey(key), next.includes(key) ? true : null);
     b.setAttribute('aria-pressed', String(next.includes(key)));
   });
   return b;
@@ -465,10 +475,191 @@ function showDetail(kind, rec, seasonIdx, scrollToNext) {
   if (kind === 'movie') openMovie(rec); else openShow(rec, seasonIdx, scrollToNext);
 }
 
+// --------------------------------------------------------------- profiles --
+// Who is watching: a profile lives on the Pi, the id of the active one is remembered per origin. The picker is a full
+// screen of big round avatars. Without the server (offline first load) the child gets a friendly card, with a
+// local-only 'guest' profile as the way in.
+const EMOJIS = ['🦊', '🐼', '🐸', '🦁', '🐙', '🦄', '🐯', '🐵', '🐰', '🐧', '🐶', '🐱'];
+const COLORS = ['#ffd23f', '#ff6b6b', '#4ee6c0', '#9b6bff', '#4dabf7', '#ff9f43', '#f78fb3', '#7bd389'];
+const GUEST_PROFILE = { id: GUEST, name: 'Guest', emoji: '🙂', color: '#9aa0a6' };
+
+/** fetch with a time limit; a hung connection must never hang the app. */
+async function fetchT(url, init = {}, ms = 8000) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
+  try { return await fetch(url, { ...init, signal: ctl.signal }); } finally { clearTimeout(t); }
+}
+/** The server's profile list, or null when it cannot be reached. */
+async function fetchProfiles() {
+  try {
+    const r = await fetchT('/state/v1/profiles', { cache: 'no-store' }, 6000);
+    if (!r.ok) return null;
+    const j = await r.json();
+    return Array.isArray(j.profiles) ? j.profiles.filter(validProfile) : null;
+  } catch { return null; }
+}
+const guestSession = () => { try { return sessionStorage.getItem('km.v1.guest') === '1'; } catch { return false; } };
+const profileOf = (id) => (id === GUEST ? GUEST_PROFILE : S.profiles.find((p) => p.id === id)) || null;
+
+function avatar(p, cls = '') {
+  return h('span', { class: 'av ' + cls, style: `--pc:${p.color}`, 'aria-hidden': 'true' }, h('span', { class: 'ave' }, p.emoji));
+}
+
+/** The full-screen picker. Resolves with a profile id, or null when cancelled (only when `cancelable`). */
+function showPicker({ cancelable, current }) {
+  return new Promise((resolve) => {
+    const box = $('#who');
+    const done = (id) => { box.hidden = true; box.replaceChildren(); document.body.classList.remove('whoopen'); resolve(id); };
+    const grid = () => {
+      const tiles = S.profiles.map((p) => h('button', { class: 'wtile', 'aria-label': p.name, 'aria-current': String(p.id === current), onclick: () => done(p.id) },
+        avatar(p, 'big'), h('span', { class: 'wname' }, p.name)));
+      tiles.push(h('button', { class: 'wtile add', 'aria-label': 'Add a new profile', onclick: addForm },
+        h('span', { class: 'av big plus', 'aria-hidden': 'true' }, h('span', { class: 'ave' }, '+')), h('span', { class: 'wname' }, 'New')));
+      box.replaceChildren(...[cancelable ? h('button', { class: 'round wclose', 'aria-label': 'Close', onclick: () => done(null) }, icon('close')) : null,
+        h('h1', {}, "Who's watching?"), h('div', { class: 'wgrid' }, tiles)].filter(Boolean));
+      box.scrollTop = 0;
+    };
+    const addForm = () => {
+      let emoji = EMOJIS[0], color = COLORS[0];
+      const name = h('input', { id: 'wname', type: 'text', maxlength: '24', placeholder: 'Your name', autocomplete: 'off', autocapitalize: 'words', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'done', 'aria-label': 'Your name' });
+      const prev = h('span', { class: 'wprev' });
+      const msg = h('p', { class: 'wmsg', role: 'status' });
+      const paintPrev = () => prev.replaceChildren(avatar({ emoji, color }, 'big'));
+      const pick = (list, get, set, label) => h('div', { class: label === 'emoji' ? 'wpick emo' : 'wpick col', role: 'radiogroup', 'aria-label': label === 'emoji' ? 'Pick a picture' : 'Pick a colour' },
+        ...list.map((x) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(get() === x), 'aria-label': label === 'emoji' ? x : 'Colour ' + x, style: label === 'emoji' ? null : `--pc:${x}`,
+          onclick: (e) => { set(x); for (const b of e.currentTarget.parentNode.children) b.setAttribute('aria-checked', String(b === e.currentTarget)); paintPrev(); } }, label === 'emoji' ? x : '')));
+      const save = h('button', { class: 'big', type: 'submit' }, 'Save');
+      const form = h('form', { class: 'wform', onsubmit: async (e) => {
+        e.preventDefault();
+        const nm = cleanName(name.value), id = slugId(nm, S.profiles.map((p) => p.id));
+        if (!nm || !id) { msg.textContent = 'Type a name with letters or numbers'; name.focus(); return; }
+        save.disabled = true; msg.textContent = '';
+        try {
+          const rec = { name: nm, emoji, color };
+          const r = await fetchT('/state/v1/profiles/' + id, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(rec) });
+          if (!r.ok) throw new Error(r.status);
+          S.profiles = [...S.profiles.filter((p) => p.id !== id), { id, ...rec }];
+          store.set(PROFILES_CACHE, S.profiles);
+          done(id);
+        } catch { save.disabled = false; msg.textContent = "Can't save right now. Try again!"; }
+      } }, prev, name, pick(EMOJIS, () => emoji, (x) => { emoji = x; }, 'emoji'), pick(COLORS, () => color, (x) => { color = x; }, 'color'), msg,
+        h('div', { class: 'wbtns' }, save, h('button', { class: 'link big2', type: 'button', onclick: grid }, 'Back')));
+      box.replaceChildren(h('h1', {}, 'New profile'), form);
+      paintPrev(); box.scrollTop = 0;
+    };
+    box.hidden = false; document.body.classList.add('whoopen');
+    grid();
+  });
+}
+
+/** The 'Can't reach KidsMedia' card. Resolves 'retry' or 'guest'. */
+function showUnreachable() {
+  return new Promise((resolve) => {
+    const box = $('#who');
+    const go = (v) => { box.hidden = true; box.replaceChildren(); document.body.classList.remove('whoopen'); resolve(v); };
+    box.replaceChildren(h('div', { class: 'wcard' }, h('div', { class: 'wsad', 'aria-hidden': 'true' }, '😴'),
+      h('h1', {}, "Can't reach KidsMedia"), h('p', {}, 'Is the box on? Is this the right Wi-Fi?'),
+      h('button', { class: 'big', onclick: () => go('retry') }, 'Try again'),
+      h('button', { class: 'link big2', onclick: () => go('guest') }, 'Use without a profile')));
+    box.hidden = false; document.body.classList.add('whoopen');
+  });
+}
+
+/** Decide who is watching: the stored profile, a pick, or a guest. Resolves with the profile id. */
+async function chooseProfile() {
+  let active = store.get(PROFILE_KEY, null);
+  if (typeof active !== 'string') active = null;
+  if (!active && guestSession()) return GUEST;
+  const cached = store.get(PROFILES_CACHE, null);
+  S.profiles = Array.isArray(cached) ? cached.filter(validProfile) : [];
+  for (;;) {
+    // With a remembered profile the app starts at once and the list is refreshed behind it; without one the list is awaited.
+    const fetched = active ? null : await fetchProfiles();
+    if (fetched) { S.profiles = fetched; store.set(PROFILES_CACHE, fetched); }
+    const d = pickerDecision({ active, fetched, cached: S.profiles });
+    if (d === 'enter') { refreshProfilesLater(active); return active; }
+    if (d === 'pick') {
+      const id = await showPicker({ cancelable: false, current: null });
+      store.set(PROFILE_KEY, id); return id;
+    }
+    if ((await showUnreachable()) === 'guest') { try { sessionStorage.setItem('km.v1.guest', '1'); } catch { /* memory only */ } return GUEST; }
+  }
+}
+/** Behind a running app: re-read the list; if the server does not know the stored id (a wiped Pi), ask who is watching. */
+async function refreshProfilesLater(active) {
+  if (active === GUEST) return;
+  const list = await fetchProfiles();
+  if (!list) return;
+  S.profiles = list; store.set(PROFILES_CACHE, list); paintMe();
+  if (pickerDecision({ active, fetched: list, cached: list }) === 'pick') await switchProfile(false);
+}
+/** Open the picker over the running app; a different choice reloads the page on that profile (the safest way to swap every cache). */
+async function switchProfile(cancelable = true) {
+  const now = S.ps ? S.ps.id : null;
+  const list = await fetchProfiles(); if (list) { S.profiles = list; store.set(PROFILES_CACHE, list); }
+  const id = await showPicker({ cancelable, current: now });
+  if (!id || id === now) return;
+  store.set(PROFILE_KEY, id); try { sessionStorage.removeItem('km.v1.guest'); } catch { /* ignore */ }
+  history.replaceState(null, '', location.pathname + location.search); location.reload();
+}
+
+// ------------------------------------------------------------------- sync --
+const SYNC = { fails: 0, timer: null, deb: null };
+const SYNC_TEXT = { synced: 'saved on the box', pending: 'waiting to save', offline: 'not connected' };
+function paintMe() {
+  const b = $('#meBtn'); if (!b || !S.ps) return;
+  const p = profileOf(S.ps.id) || { name: S.ps.id, emoji: (S.ps.id[0] || '?').toUpperCase(), color: GUEST_PROFILE.color };
+  const st = S.ps.status();
+  b.style.setProperty('--pc', p.color);
+  b.querySelector('.ave').textContent = p.emoji;
+  b.dataset.sync = st;
+  b.setAttribute('aria-label', `${p.name}. ${SYNC_TEXT[st]}. Tap to change who is watching`);
+}
+async function runSync() {
+  if (!S.ps || S.ps.guest) return;
+  clearTimeout(SYNC.timer);
+  const r = await S.ps.cycle();
+  if (r.ok) SYNC.fails = 0;
+  else { SYNC.fails++; SYNC.timer = setTimeout(() => { if (!document.hidden) runSync(); }, backoffMs(SYNC.fails)); }
+  paintMe();
+}
+function startSync() {
+  const kick = () => { clearTimeout(SYNC.deb); SYNC.deb = setTimeout(runSync, 800); paintMe(); };
+  SYNC.kick = kick;
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) runSync(); });
+  addEventListener('storage', (e) => { if (e.key && e.key.startsWith('km.v1.p.' + S.ps.id + '.') && S.ps.adopt()) { /* onChange redraws */ } else if (e.key && e.key.startsWith('km.v1.p.' + S.ps.id + '.outbox')) kick(); });
+  addEventListener('online', runSync);
+  addEventListener('offline', paintMe);
+  setInterval(() => { if (!document.hidden && SYNC.fails === 0) runSync(); }, 30000);
+  runSync();
+}
+/** The server brought something new: redraw what depends on the profile state. */
+function refreshFromState() {
+  paintMe();
+  if (!S.lib) return;
+  renderRows(); updateBars();
+  if (gridSort && document.body.dataset.view === 'home') applySort();
+  const p = played();
+  for (const b of document.querySelectorAll('.round.heart[data-key]')) b.setAttribute('aria-pressed', String(favorites().includes(b.dataset.key)));
+  for (const shot of document.querySelectorAll('.ep[data-path] .shot')) {
+    const on = !!p[shot.closest('.ep').dataset.path], mark = shot.querySelector('.seen-mark');
+    if (on && !mark) shot.append(h('span', { class: 'seen-mark', 'aria-label': 'Watched' }, '✓')); else if (!on && mark) mark.remove();
+  }
+}
+/** One time: the old per-browser stores become entries of the first profile chosen on this origin. They stay in place as a backup. */
+function migrateOnce(id) {
+  const flag = pkey(id, 'migrated'), origin = 'km.v1.migrated-origin';
+  if (store.get(flag, false)) return;
+  store.set(flag, true);
+  if (store.get(origin, null)) return;                       // another profile already took the old data: a new child starts clean
+  store.set(origin, id);
+  const old = { favorites: store.get(KEYS.favorites, null), played: store.get(KEYS.played, null), recent: store.get(KEYS.recent, null), sort: store.get(KEYS.sort, null), prefs: store.get(KEYS.prefs, null) };
+  S.ps.putMany(migrationEntries(old));
+}
+
 // ------------------------------------------------------------------- boot --
 async function boot() {
   $('#tabs').addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b) return;
+    const b = e.target.closest('button[data-tab]'); if (!b) return;
     const onDetail = document.body.dataset.view !== 'home';
     S.homeY = 0;
     setScope(nextScope(S.scope, b.dataset.tab, onDetail));
@@ -480,7 +671,7 @@ async function boot() {
     if (!a || e.defaultPrevented) return;
     e.preventDefault(); location.hash = a.getAttribute('href'); route();
   });
-  $('#clearRecent').addEventListener('click', () => { store.set(KEYS.recent, []); renderRows(); });
+  $('#clearRecent').addEventListener('click', () => { for (const r of recentOf(S.ps.state(), Infinity)) S.ps.set(recentEntryKey(r.kind + ':' + r.id), null); renderRows(); });
   $('#retry').addEventListener('click', () => location.reload());
   addEventListener('hashchange', route);
   addEventListener('popstate', route);
@@ -488,14 +679,15 @@ async function boot() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && S.lib) { renderRows(); updateBars(); } });
   const dock = $('#dock');                    // keep the bottom padding equal to the real footer height, so nothing hides behind it
   new ResizeObserver(() => { if (dock.offsetHeight) document.documentElement.style.setProperty('--dock', dock.offsetHeight + 'px'); }).observe(dock);
-  let lib;
-  try {
-    const r = await fetch('/data/library.json', { cache: 'no-cache' });
-    if (!r.ok) throw new Error(r.status);
-    lib = await r.json();
-  } catch {
-    $('#loading').hidden = true; $('#error').hidden = false; return;
-  }
+  const libP = (async () => {
+    try { const r = await fetch('/data/library.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return await r.json(); } catch { return null; }
+  })();
+  const id = await chooseProfile();
+  S.ps = createProfileState({ store, id, io: { fetchFn: (u, i) => fetchT(u, i, 10000), onChange: refreshFromState, onDirty: () => { if (SYNC.kick) SYNC.kick(); } } });
+  migrateOnce(id);
+  $('#meBtn').addEventListener('click', () => switchProfile(true));
+  const lib = await libP;
+  if (!lib) { $('#loading').hidden = true; $('#error').hidden = false; paintMe(); startSync(); return; }
   S.lib = lib; S.v = encodeURIComponent(lib.generated);
   const by = (a, b) => (sortKey(a.title) < sortKey(b.title) ? -1 : 1);
   S.movies = [...lib.movies]; S.shows = [...lib.shows];
@@ -509,5 +701,6 @@ async function boot() {
   applyScope();
   initSearch();
   route();
+  paintMe(); startSync();
 }
 boot();

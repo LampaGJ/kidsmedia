@@ -591,6 +591,21 @@ export function createProfileState({ store, id, io }) {
       if (n) { save(); if (io.onDirty) io.onDirty(); }
       return n;
     },
+    /**
+     * Another tab of this profile wrote the cache (the 'storage' event): take in what it knows without losing anything
+     * either tab holds. State and outbox are merged (the greater at wins); a stale outbox entry is only sent again, which
+     * the server's merge makes harmless.
+     */
+    adopt() {
+      if (guest) return false;
+      const before = state;
+      state = mergeMaps(state, plain(store.get(kState, {})));
+      outbox = mergeMaps(outbox, plain(store.get(kOut, {})));
+      for (const m of [state, outbox]) for (const k of Object.keys(m)) if (!validEntry(k, m[k])) delete m[k];
+      const changed = !sameMaps(before, state);
+      if (changed && io.onChange) io.onChange();
+      return changed;
+    },
     /** One sync cycle: send the whole outbox (in chunks), take the merged state back. Never throws. */
     async cycle() {
       if (guest) return { ok: false, guest: true };
