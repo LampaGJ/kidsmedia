@@ -953,3 +953,30 @@ test('css: horizontal scrollers hold padding for what their children paint outsi
   assert.ok(/padding:\s*14px var\(--rx\) 34px/.test(row.body) && /margin:\s*-10px calc\(var\(--rx\) \* -1\) -24px/.test(row.body));
   assert.ok(/scroll-padding-inline:\s*var\(--rx\)/.test(row.body));
 });
+
+// ------------------------------------------------------------------ long-press menu: dismissal guard (#24) --
+import { shouldCloseMenu, MENU_GUARD_MS, MENU_SCROLL_PX } from '../web/lib.js';
+test('menu guard: nothing dismisses a menu inside the guard window, whatever the event (a real iPad raises these on opening)', () => {
+  const st = { openedAt: 1000, pointerId: 7, scrollY: 0 };
+  for (const type of ['pointerdown', 'touchmove', 'wheel', 'scroll'])
+    assert.equal(shouldCloseMenu(st, { type, t: 1000 + MENU_GUARD_MS - 1, pointerId: 9, scrollY: 500 }), false, type);
+});
+test('menu guard: the finger that opened the menu never closes it; another finger does', () => {
+  const st = { openedAt: 1000, pointerId: 7, scrollY: 0 }, t = 1000 + MENU_GUARD_MS + 1;
+  assert.equal(shouldCloseMenu(st, { type: 'pointerdown', t, pointerId: 7 }), false);
+  assert.equal(shouldCloseMenu(st, { type: 'pointerdown', t, pointerId: 8 }), true);
+  assert.equal(shouldCloseMenu({ ...st, pointerId: undefined }, { type: 'pointerdown', t, pointerId: undefined }), true);   // keyboard-opened: no opener finger
+});
+test('menu guard: a scroll event closes it only when the page really moved', () => {
+  const st = { openedAt: 1000, pointerId: null, scrollY: 120 }, t = 5000;
+  assert.equal(shouldCloseMenu(st, { type: 'scroll', t, scrollY: 120 }), false);
+  assert.equal(shouldCloseMenu(st, { type: 'scroll', t, scrollY: 120 + MENU_SCROLL_PX }), false);
+  assert.equal(shouldCloseMenu(st, { type: 'scroll', t, scrollY: 120 + MENU_SCROLL_PX + 1 }), true);
+  assert.equal(shouldCloseMenu(st, { type: 'touchmove', t }), true);
+  assert.equal(shouldCloseMenu(st, { type: 'wheel', t }), true);
+});
+test('css: the long-press menu has no scroll lock on body and sits above the footer and the scrim above the strip', () => {
+  assert.ok(!/body\.menu-open\s*\{[^}]*overflow/.test(CSS));
+  const z = Object.fromEntries([...CSS.matchAll(/--z-([a-z-]+):\s*(-?\d+)/g)].map((m) => [m[1], +m[2]]));
+  assert.ok(z.menu > z['menu-scrim'] && z['menu-scrim'] > z.controls && z['menu-scrim'] > z.dock && z['menu-scrim'] > z.strip);
+});

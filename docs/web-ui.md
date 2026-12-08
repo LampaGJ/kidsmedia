@@ -607,12 +607,12 @@ returns 206, `/.DS_Store`, `/media/.DS_Store` and `/data/cache.json` return 404.
 
 ## Top bar, playback positions, the long-press menu and the big PLAY (v4.0)
 
-- **Top bar.** The sort control and the search button are 80 px tall (`--sb`, was 72 to 88), 8 px from the viewport edges plus the
+- **Top bar.** The sort control and the search button are 80 px tall (`--sb`, was 72 to 88), 4 px from the viewport edges (v4.2; was 8) plus the
   notch (`--edgeL`, `--edgeR`: `env(safe-area-inset-left/right) + 8px`) and 10 px under the safe area (`--ctop`; 12 px looked far).
   The sort label is 30 px bold, its caret 32 px, the menu rows 72 px with a 30 px label; the Back button on the detail pages uses the
   same size and edges. The grid keeps its own margins (`--padx`: 24 px on a phone, 40 px on iPad).
 - **Recents strip.** Tiles are 80 px tall (movie 53 x 80, TV 142 x 80). Placement is unchanged (`stripPlacement`): in the corner gap
-  when 2 or more tiles fit there, otherwise its own row under the controls with the controls' 8 px side margins (the strip's
+  when 2 or more tiles fit there, otherwise its own row under the controls with the controls' 4 px side margins (the strip's
   margins cancel the page padding, so it lines up with the controls), 12 px below them and 12 px above the next section.
   Measured with the newest plays TV, TV, TV, movie, movie: iPhone 393 px and SE 320 px: own row, 2 tiles (the third is a TV tile
   that does not fit, and the order is never changed); iPad portrait: gap, 3 tiles; iPad landscape: gap, 5; iPhone landscape: gap, 4.
@@ -632,7 +632,7 @@ returns 206, `/.DS_Store`, `/media/.DS_Store` and `/data/cache.json` return 404.
   episode whose position was written last, at its `t`; else the episode after the one whose played mark is newest, from 0 (when
   that was the last episode, the first one not yet finished, else the first); else episode one.
 - **Long-press menu.** Hold a strip tile 450 ms (same ring as before): the menu opens under the tile (above if there is room
-  there, always 8 px inside the viewport; with the strip at the top of a very short screen it can overlap the tile), the page is
+  there, always 4 px inside the viewport; with the strip at the top of a very short screen it can overlap the tile), the page is
   dimmed 40% and does not scroll. Rows are 72 px, 26 px bold, 32 px icons, 24 px card, springy (no spring under reduced motion).
   Play = the resume target at its position; Restart = the file the tile shows from 0; Random (TV tiles only) = another
   episode, uniformly among the others, from 0. It stays open after release; it closes on a tap outside, a scroll attempt,

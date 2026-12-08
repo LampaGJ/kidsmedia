@@ -14,7 +14,7 @@
   --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px);
   --padx: calc(max(var(--sal), var(--sar)) + clamp(24px, 5vw, 40px));   /* page side margin: 24 px on a phone, 40 px on iPad and landscape; symmetric, so the nav pill stays centred */
   --sb: 80px;                                              /* the search button, the sort control and the strip tiles: all this tall (v4.0, was 72 to 88) */
-  --edgeL: calc(var(--sal) + 8px); --edgeR: calc(var(--sar) + 8px);   /* the top-bar buttons sit 8 px from the viewport edges, plus the notch in landscape */
+  --edgeL: calc(var(--sal) + 4px); --edgeR: calc(var(--sar) + 4px);   /* the top-bar buttons sit 4 px from the viewport edges (their 3 px white ring 1 px), plus the notch in landscape */
   --ctop: 10px;                                            /* the top-bar buttons sit this far under the safe area */
   --n: 3; --gap: 18px;                                     /* posters across: 3 in portrait, 5 in landscape */
   --sdur: 450ms;                                           /* search expand time (the test harness slows it down) */
@@ -401,7 +401,7 @@ body:not([data-view="home"]) .strip, body[data-search="open"] .strip { opacity: 
 
 /* ------------------------------------------------------------------ long-press menu on a strip tile (v4.0)
    Anchored under the tile (above it near the bottom), kept 8 px inside the viewport; the page is dimmed 40% and does not scroll. */
-body.menu-open { overflow: hidden; }
+/* no scroll lock on <body> while the menu is open: on iOS it moves the viewport and raises scroll events under the finger; the scrim's touch-action: none and shouldCloseMenu hold the page still */
 .tscrim { position: fixed; inset: 0; z-index: var(--z-menu-scrim); background: rgba(0,0,0,.4); touch-action: none; overscroll-behavior: contain; }
 .tmenu {
   position: fixed; z-index: var(--z-menu); display: flex; flex-direction: column; gap: 6px; padding: 8px; min-width: 260px; border-radius: 24px;

@@ -8,7 +8,7 @@ import {
   GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry, stillOf, buildMediaIndex,
   DEVICE_KEY, GUEST, deviceFingerprint, startProfile, readIdentity, identityDecision, pkey, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, favoritesOf, recentOf, sortsOf, playedMap,
   voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, STRIP_PAD, LONGPRESS_MS, backoffMs, migrationEntries, createProfileState,
-  posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, MENU_LABEL,
+  posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, shouldCloseMenu, MENU_LABEL,
 } from './lib.js';
 
 const $ = (s) => document.querySelector(s);
@@ -526,7 +526,7 @@ function menuHint(opt, row, rec) {
   }
   return opt === 'restart' ? 'from the start' : 'pick another episode';
 }
-function openTileMenu(tile, row, rec) {
+function openTileMenu(tile, row, rec, opener = {}) {
   closeTileMenu(false); closeMenus();
   const scrim = h('div', { class: 'tscrim' });
   const el = h('div', { class: 'tmenu', role: 'menu', 'aria-label': rec.title, style: 'visibility:hidden' },
@@ -536,11 +536,14 @@ function openTileMenu(tile, row, rec) {
   document.body.append(scrim, el); document.body.classList.add('menu-open');
   const r = tile.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = innerHeight;
   const sortR = document.querySelector('#sortHost .sortseg'), findR = $('#finder');
-  const edge = Math.max(8, sortR ? sortR.getBoundingClientRect().left : 8, findR ? vw - findR.getBoundingClientRect().right : 8);   // 8 px plus the notch, as the controls
+  const edge = Math.max(4, sortR ? sortR.getBoundingClientRect().left : 4, findR ? vw - findR.getBoundingClientRect().right : 4);   // 4 px plus the notch, as the controls
   const pos = menuPosition(r, el.offsetWidth, el.offsetHeight, vw, vh, edge);
   el.style.cssText = `top:${pos.top}px;left:${pos.left}px;transform-origin:${Math.round(r.left + r.width / 2 - pos.left)}px ${pos.flipped ? '100%' : '0'}`;
-  menu = { el, scrim, tile, at: performance.now() };
-  const stop = (e) => { e.preventDefault(); closeTileMenu(); };
+  menu = { el, scrim, tile, at: performance.now(), pointerId: opener.pointerId, scrollY: scrollY };
+  const stop = (e) => {                                       // every dismissal goes through shouldCloseMenu (lib.js): guard window, opener finger, real scroll
+    if (!menu || menu.el !== el || !shouldCloseMenu({ openedAt: menu.at, pointerId: menu.pointerId, scrollY: menu.scrollY }, { type: e.type, t: performance.now(), pointerId: e.pointerId, scrollY })) return;
+    e.preventDefault(); closeTileMenu();
+  };
   scrim.addEventListener('pointerdown', stop);                // a tap outside closes it
   scrim.addEventListener('touchmove', stop, { passive: false }); scrim.addEventListener('wheel', stop, { passive: false });   // a scroll attempt closes it
   el.addEventListener('keydown', (e) => {
@@ -549,11 +552,20 @@ function openTileMenu(tile, row, rec) {
     if (e.key === 'ArrowDown' || (e.key === 'Tab' && !e.shiftKey)) { e.preventDefault(); items[(i + 1) % items.length].focus(); }
     if (e.key === 'ArrowUp' || (e.key === 'Tab' && e.shiftKey)) { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
   });
-  requestAnimationFrame(() => { el.style.visibility = ''; el.classList.add('open'); });
+  requestAnimationFrame(() => {
+    el.style.visibility = ''; el.classList.add('open');
+    requestAnimationFrame(() => {                             // the card must be what is on top at its own centre; if anything covers it, re-append it last
+      if (!menu || menu.el !== el) return;
+      const b = el.getBoundingClientRect(), top = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+      if (!top || !el.contains(top)) document.body.append(scrim, el);
+    });
+  });
   el.querySelector('.tmitem').focus({ preventScroll: true });
 }
 addEventListener('keydown', (e) => { if (e.key === 'Escape') closeTileMenu(); });
-addEventListener('scroll', () => closeTileMenu(false), { passive: true });
+addEventListener('scroll', () => {                            // closes only on a real scroll of the page, never inside the guard window
+  if (menu && shouldCloseMenu({ openedAt: menu.at, pointerId: null, scrollY: menu.scrollY }, { type: 'scroll', t: performance.now(), scrollY })) closeTileMenu(false);
+}, { passive: true });
 addEventListener('pagehide', () => { if (S.flushPos) S.flushPos(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && S.flushPos) S.flushPos(); });
 
@@ -568,16 +580,18 @@ function attachPress(tile, row, rec) {
       case 'fire': case 'fire-swallow':
         clear(); tile.classList.add('fired'); setTimeout(() => tile.classList.remove('fired'), 320);
         if (r.effect === 'fire-swallow') swallow();
-        openTileMenu(tile, row, rec); break;
+        openTileMenu(tile, row, rec, { pointerId: lastId }); break;
       case 'swallow': clear(); swallow(); break;
       case 'abort': case 'tap': clear(); break;
       default: break;
     }
   };
+  let lastId = null;
   const optionAt = (e) => { const el = menu && document.elementFromPoint(e.clientX, e.clientY); return el && el.closest ? el.closest('.tmitem') : null; };
   tile.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     try { tile.setPointerCapture(e.pointerId); } catch { /* not capturable: moves still arrive on the tile */ }
+    lastId = e.pointerId;
     dispatch({ type: 'down', x: e.clientX, y: e.clientY, t: performance.now() });
   });
   tile.addEventListener('pointermove', (e) => {

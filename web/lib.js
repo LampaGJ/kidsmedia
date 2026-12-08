@@ -863,6 +863,19 @@ export const unfinishedPaths = (rec, state) =>
 /** The rows of the long-press menu, in order: Random exists only for a TV tile. */
 export const menuOptions = (kind) => (kind === 'show' ? ['play', 'restart', 'random'] : ['play', 'restart']);
 export const MENU_LABEL = { play: 'Play', restart: 'Restart', random: 'Random' };
+/** A just-opened menu ignores "dismiss" signals for this long: on a real iPad the finger is still down, and the opening itself
+ *  (the scroll lock, the new layer under the finger, the release) can raise scroll, pointer and touch events that are not a dismissal. */
+export const MENU_GUARD_MS = 600;
+export const MENU_SCROLL_PX = 6;
+/** Should this event close the open long-press menu? st = { openedAt, pointerId, scrollY } (taken when it opened);
+ *  ev = { type: 'pointerdown' | 'touchmove' | 'wheel' | 'scroll', t, pointerId, scrollY }. Inside the guard window: never. The finger
+ *  that opened the menu never closes it. A scroll closes it only when the page actually moved. */
+export function shouldCloseMenu(st, ev) {
+  if (ev.t - st.openedAt < MENU_GUARD_MS) return false;
+  if (ev.type === 'pointerdown' && st.pointerId != null && ev.pointerId === st.pointerId) return false;
+  if (ev.type === 'scroll') return Math.abs(ev.scrollY - st.scrollY) > MENU_SCROLL_PX;
+  return true;
+}
 /** Where a menu of height mh anchored to a tile (rect) goes: below, flipping above when it would leave the viewport; 8 px inside the edges. */
 export function menuPosition(rect, mw, mh, vw, vh, edge = 8, gap = 10) {
   let top = rect.bottom + gap;
