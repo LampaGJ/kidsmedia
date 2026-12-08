@@ -56,7 +56,7 @@ CSS are removed, not hidden: git history (`7c4c644`) has it, and no `#/coverflow
   grows the same fixed element leftward to the full width minus the page margin: a `width` transition,
   450 ms, `cubic-bezier(.34, 1.2, .64, 1)` (overshoots about 1%, then springs back). The magnifier is the
   element's first child, so it rides the left edge. The open bar is cream with a bold 32 to 46 px dark input,
-  an X (closes; so do tapping the dimmed page and Escape) and a 64 px microphone on the right. The input
+  and an X on the right (closes; so do tapping the dimmed page and Escape). The input
   takes focus inside the tap so the keyboard opens at once. With `prefers-reduced-motion` the bar appears
   with a plain fade. Results list over the dimmed page, as before.
   Measured in the iOS Simulator (iPhone 17 Pro, 402 px): width 112 px at 18 ms, 293 at 133 ms, 359 at
