@@ -393,8 +393,8 @@ body:not([data-view="home"]) .sortfix, body[data-search="open"] .sortfix { opaci
 /* Too narrow a gap for 2 tiles (phones in portrait): the notch is a full-width row under the controls, with the same side margins and rounded
    all round; it is out of the flow (the page reserves its room from body[data-strip], set from the first paint) so nothing jumps. */
 .strip[data-mode="row"] { background: linear-gradient(180deg, #000 0, rgba(0,0,0,var(--notch-a)) 100%); position: absolute; left: var(--edgeL); right: var(--edgeR); top: calc(var(--sat) + var(--ctop) + var(--sb) + 12px); align-items: center; padding: 0 8px; border-radius: 28px; }
-.stplay {                                          /* v5.12 (#44): just a large yellow triangle, no disc and no ring; the button is a transparent 72 x tile-height tap target */
-  flex: none; display: grid; place-items: center; width: 72px; height: var(--th, 80px); margin-right: 2px; pointer-events: auto; background: none; color: var(--sun);
+.stplay {                                          /* v5.12 (#44): just a large yellow triangle, no disc and no ring; the button is a transparent 72 x tile-height tap target. v5.15 (#47): its margins (set by app.js from playLayout) put the triangle's ink 16 px from the wall and 32 px from the first recent: its transparent left slack reaches past the wall, the glyph is not moved */
+  flex: none; display: grid; place-items: center; width: 72px; height: var(--th, 80px); margin-left: var(--play-ml, 0px); margin-right: var(--play-mr, 0px); pointer-events: auto; background: none; color: var(--sun);
 }
 .stplay:disabled { opacity: .4; }
 .stplay svg { width: 68px; height: 68px; fill: var(--sun); stroke: var(--sun); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; translate: 1.9px 0; }   /* a 36.8 x 42.5 px triangle plus its rounded 8.5 px stroke; 1.9 px right puts its centroid, not its box, on the button's centre */

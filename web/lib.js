@@ -749,7 +749,7 @@ export const motionMs = (base, spd) => Math.round(base * (Number.isFinite(spd) &
 // ====================================================================== recents strip --
 // The row of mini tiles between the sort control and the search button: the newest play of each title, newest on the left,
 // as tall as the sort control, only as many as fully fit, one tile per show or movie, tap opens, hold plays.
-export const STRIP_GAP = 8;            // between tiles
+export const STRIP_GAP = 14;           // between tiles (v5.15, #47: was 8 px)
 export const STRIP_PAD = 12;           // from the sort control and from the search button
 // The notch (v4.6, #28): the recents sit in a black 80% tab attached to the top edge between the sort and search buttons, wider at the
 // top (the slanted ends), flat bottom with rounded corners, a Play button at its left end, then the tiles.
@@ -757,18 +757,30 @@ export const NOTCH_GAP = 24;           // v5.11.1 (#43): the most air between a 
 export const NOTCH_BAND_MIN = 8;       // the thinnest black band along the top edge (the arcs run flat into its lower edge): 8 px, because iOS 26's sampler coloured its chrome black 3 of 3 times at 6 px and above and 2 of 3 at 4 px
 export const NOTCH_RADIUS = 26;        // the rounded bottom corners
 export const NOTCH_PAD = 16;           // inside the notch body, left and right (v5.4: the slanted ends are gone, the walls are the arcs around the buttons)
+export const ROW_PAD = 8;              // the phone row's side padding
 export const NOTCH_BELOW = 8;          // from the bottom of the tiles to the bottom of the notch (equal to NOTCH_EXTRA, so the tile row is centred on the controls' centre line)
 export const NOTCH_EXTRA = 8;          // v5.12 (#44): the notch hangs this much lower than the controls (it was 40 in 5.4.0): its tile row is centred on the controls' centre line, so it hangs NOTCH_BELOW under them
 export const NOTCH_TILE_GROW = 0;      // ...and its tiles are as tall as the controls (80 px; they were 112 in 5.4.0), so the Play triangle, the tiles, the sort icon and the search glass share one centre line
-export const NOTCH_PLAY = 72;          // the Play triangle's tap target (72 px wide, as tall as the tiles; no disc), then NOTCH_PLAY_GAP before the first tile
-export const NOTCH_PLAY_GAP = 10;
+export const NOTCH_PLAY = 72;          // the Play triangle's tap target (72 px wide, as tall as the tiles; no disc): invisible padding round the ink, so the target stays at least 44 px wide however close the glyph sits to the wall
+// v5.15 (#47): the Play triangle sits close to the notch's wall and far from the first recent. Three spacings, measured from the triangle's INK (not its box), as tokens:
+export const NOTCH_PLAY_WALL = 16;     // from the notch's wall to the triangle's left edge (was 39.5 px)
+export const NOTCH_PLAY_TILE = 32;     // from the triangle's right edge to the first recent (was 13.5 px)
+export const NOTCH_PLAY_INK = { left: 23.5, width: 45 };   // where the triangle's ink lies inside its 72 px button (measured from pixels at four viewports: 23.5 to 23.7 and 45.0; the glyph itself is not moved)
+/**
+ * The margins that put the Play button's ink `wall` px from the wall and `tile` px from the first recent, given the flex `gap` between the tiles and how far the row's own
+ * padding already sits from the wall (`padFromWall`: 0 in the gap notch, whose box starts at the wall; 8 in the phone row). ml is negative: the button's transparent left slack reaches past the wall.
+ */
+export function playLayout(padFromWall = 0, gap = STRIP_GAP, wall = NOTCH_PLAY_WALL, tile = NOTCH_PLAY_TILE) {
+  const slackR = NOTCH_PLAY - NOTCH_PLAY_INK.left - NOTCH_PLAY_INK.width;
+  return { ml: wall - NOTCH_PLAY_INK.left - padFromWall, mr: tile - slackR - gap, lead: wall + NOTCH_PLAY_INK.width + tile };
+}
 /**
  * Where the notch goes, from the sort control (sr) and the search button (br) rects: 'gap' is the tab between them, attached to the top
  * edge; 'row' is the full-width fallback under the controls. room is the width the tiles may use in each case.
  */
 export function notchGeometry(sr, br) {
   const a = notchArc(sr, br), left = a.x1, right = a.x2, w = Math.max(0, right - left);
-  const fixed = NOTCH_PAD * 2 + NOTCH_PLAY + NOTCH_PLAY_GAP, rowFixed = 8 * 2 + NOTCH_PLAY + NOTCH_PLAY_GAP;
+  const fixed = playLayout().lead + NOTCH_PAD, rowFixed = playLayout(ROW_PAD).lead + ROW_PAD;   // before the first recent, then the right padding
   const h = sr.bottom - sr.top;
   return {
     left, width: w, height: sr.bottom + NOTCH_EXTRA, tileH: h + NOTCH_TILE_GROW, rowTileH: h, arc: a,

@@ -7,10 +7,10 @@ import {
   defaultSort, nextSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, episodeRows, nextScope, pressedTab, searchHits, hitMeta,
   sortMenuModel, pullOffset, pullReady, pullFrame, PULL_SPIN_MS, markRefresh, takeRefresh, calmRoute, pullAxis, pullMayStart, PULL_FIRE, GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry, stillOf, buildMediaIndex, playerTitleParts, playerTitleText, playsInline, fullscreenRoutes,
   DEVICE_KEY, GUEST, deviceFingerprint, startProfile, readIdentity, identityDecision, pkey, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, favoritesOf, recentOf, sortsOf, playedMap,
-  voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, tabPad, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPath, notchMode, stripFit, NOTCH_PAD, NOTCH_PLAY, NOTCH_PLAY_GAP, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
+  voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, tabPad, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPath, notchMode, stripFit, NOTCH_PAD, playLayout, ROW_PAD, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
   posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, shouldCloseMenu, MENU_LABEL,
   motionMs, withSfxPref, sfxOn, sfxVolume, sameSequence, notchShouldShow, notchStep, PRESS_DOWN, pressSoundEvent, VIEWPORT_META, VIEWPORT_NUDGE, isZoomed, mashDue, isPalm, touchState, touchStep, tapAllowed, shouldReturnHome, anchorAction, GROWNUPS_HASH, SFX_LEVELS, sfxLevelOf, withSfxLevel,
-} from './lib.js?b=5.14.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
+} from './lib.js?b=5.15.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
 window.__kmBoot = 1;           // the watchdog in index.html reads this: the module graph linked and this file is running
 
 // Sound is optional. sfx.js is loaded on its own, after the page works, so a missing, stale or broken sfx.js (or no Web Audio at all) can only mean
@@ -32,7 +32,7 @@ const sfx = (event) => { try { return !quiet && sfxPlay ? sfxPlay(event) : false
 const sfxDown = (event) => { try { return !quiet && sfxDownPlay ? sfxDownPlay(event) : false; } catch { return false; } };
 function startSfx() {
   try {
-    import('./sfx.js?b=5.14.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; }).catch(() => { /* silent */ });
+    import('./sfx.js?b=5.15.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; }).catch(() => { /* silent */ });
   } catch { /* an engine without dynamic import: silent */ }
 }
 
@@ -700,11 +700,13 @@ function renderStrip() {
   box.dataset.mode = mode; box.dataset.count = String(n);
   if (mode === 'gap') {                                      // the notch: one black shape, band along the top plus the body between the buttons (notchPath), full width so the band reaches both screen edges
     const np = notchPath(g.vw, g.sr, g.br, g.height), hh = Math.round(g.height);
-    box.style.cssText = `left:0;top:0;width:${g.vw}px;height:${hh}px;gap:${STRIP_GAP}px;padding:0 ${Math.round(g.vw - np.x2 + NOTCH_PAD)}px ${NOTCH_BELOW}px ${Math.round(np.x1 + NOTCH_PAD)}px;--th:${th}px;` +
+    const pl = playLayout(0);                                // #47: the Play triangle sits NOTCH_PLAY_WALL from the wall, the first recent NOTCH_PLAY_TILE from the triangle (margins on the button; the row's padding starts at the wall)
+    box.style.cssText = `left:0;top:0;width:${g.vw}px;height:${hh}px;gap:${STRIP_GAP}px;padding:0 ${Math.round(g.vw - np.x2 + NOTCH_PAD)}px ${NOTCH_BELOW}px ${Math.round(np.x1)}px;--th:${th}px;--play-ml:${pl.ml}px;--play-mr:${pl.mr}px;` +
       `clip-path:path('${np.d}')`;
     box.style.setProperty('-webkit-clip-path', box.style.clipPath);
   } else {                                                   // phone portrait: a full-width black row under the controls, which scrolls away with the page
-    box.style.cssText = `height:${Math.round(th + 2 * NOTCH_BELOW)}px;gap:${STRIP_GAP}px;--th:${th}px`;
+    const pl = playLayout(ROW_PAD);
+    box.style.cssText = `height:${Math.round(th + 2 * NOTCH_BELOW)}px;gap:${STRIP_GAP}px;--th:${th}px;--play-ml:${pl.ml}px;--play-mr:${pl.mr}px`;
   }
   const first = shown[0], rec0 = first && S.byKey.get(first.kind + ':' + first.id);
   const play = first

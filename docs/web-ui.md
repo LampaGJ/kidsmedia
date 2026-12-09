@@ -888,7 +888,7 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
   requests; that file is not part of this change.
 - **Start-up is failure-safe (black-screen fix, 2026-12-09).** The owner's device showed only black after v5.1 was deployed; the simulator
   never reproduced it (details and evidence: `claudedocs/research/2026-12-09-black-screen/README.md`). Four rules now hold, each with a
-  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.14.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
+  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.15.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
   watchdog's `B`), `app.js` (`lib.js?b=`, `sfx.js?b=`) and `sfx.js` (`lib.js?b=`); a browser that holds an old `lib.js` under another url
   can never pair it with a new `app.js`. **Change the id in all six places when a web file changes in a way an older copy of another file
   would break (a new export, a new element id); the test fails if they differ.** (2) Sound is optional: `app.js` loads `sfx.js` with a
@@ -1151,3 +1151,21 @@ Owner, 2026-12-09 (5.13.0 on a real iPad): "on page load in safari the top ui ba
 **6. Testing method.** Playwright WebKit with device viewports (iPhone 393x852 and 844x390, iPad 834x1194 and 1180x820), not the Simulator (off limits this run) and not Safari Responsive Design Mode (it cannot be scripted; macOS Safari automation needs Develop > Allow Remote Automation, and capture needs Screen Recording permission). Not shown: real touch, momentum, iOS chrome or toolbar tint in the installed app, the real tab-bar colour in macOS Safari. The owner retests the tab bar colour in Responsive Design Mode.
 
 **7. Tests** (`tests/lib.test.mjs`): the strip element is the first child of `body` in `index.html` with an inline rule and one CSS rule, no display, visibility, opacity, transform or animation rule on it or on `html` or `body`, at top level (no media query), `--z-band` above `--z-player` and `--z-strip`; one theme-color `#000000`; `notchPath` is the notch part only (starts at the top between the circle centres, no band of its own, tangent arcs); the notch gradient is opaque down to `--tb`; the `#ptr` rule set and `pullFrame`.
+
+## The Play triangle close to the wall, the recents further apart (5.15.0, #47)
+
+Owner, 2026-12-09: "the play button in recents notch area should shift leftwards to give less spacing from notch edge and more spacing before the recents. give more spacing between each recent."
+
+Three spacings, all measured from the triangle's ink (the yellow pixels), not its box, and all tokens in `web/lib.js`:
+
+| spacing | before (5.14.0) | after (5.15.0) | token |
+|---|---|---|---|
+| notch wall to the triangle | 39.5 px | 16.5 px (iPad 834 and 1180, 16.8 on the 844 px phone landscape) | `NOTCH_PLAY_WALL` = 16 |
+| triangle to the first recent | 13.5 px | 31.5 px (31.2 on the phone landscape) | `NOTCH_PLAY_TILE` = 32 |
+| between recents | 8 px | 14 px | `STRIP_GAP` = 14 |
+
+- **How.** The glyph is not moved. The button stays a transparent 72 x tile-height target (`NOTCH_PLAY`) with the 45 px triangle inside it (`NOTCH_PLAY_INK`: ink left 23.5 px, width 45, measured from pixels at four viewports). `playLayout(padFromWall)` returns the button's margins: a negative `margin-left` (its transparent left slack reaches past the wall, 7.5 px in the gap notch, 15.5 px in the phone row, whose own padding is 8) and a positive `margin-right`; `renderStrip` writes them as `--play-ml` and `--play-mr` on `#strip`, and `.stplay` reads them. The part of the button inside the wall is still at least 44 px wide (64.5 px). The box padding on the left is the wall itself (it was the wall plus 16).
+- **Clear of the corner.** The triangle is 51 px tall about the controls' centre line; the rounded bottom corner (radius 26) starts 22 px below that line, and its curve is 0.24 px from the wall at the triangle's lowest point, so a 16 px gap clears it (tested).
+- **Whole tiles that fit** (`stripFit` over 40 movie tiles, room = the notch between its walls minus the leading spacing and the right padding; before gap 8 and 114 px fixed, after gap 14 and 109 px fixed): iPad portrait 7 to 6 (room 433 to 438 px), iPad landscape 12 to 11 (779 to 784), iPhone landscape 7 to 6 (443 to 448), iPhone portrait (the full-width row) 4 to 4 (267 to 264). One tile fewer on three layouts is the price of the wider gaps (a tile is 53.3 px, the gap 14 px). The notch still shows only whole tiles.
+- **Kept.** The centre-line alignment of #44 (triangle centroid minus the controls' centre line: -0.5 px on both iPads, -0.33 px on the phone landscape, all within 0.5 px), tap and long-press, the playback bars, the 80% notch fade, the arcs and the top strip: untouched.
+- **Method.** Playwright WebKit at 393x852, 834x1194, 1180x820 and 844x390 with the recents profile seeded (4 recents), not the Simulator and not Safari Responsive Design Mode; `claudedocs/research/2026-12-09-notch-spacing/` holds `spacing.mjs`, the before and after JSON and before-after crops. Pure tests: `notch spacing (#47)` in `tests/lib.test.mjs`.
