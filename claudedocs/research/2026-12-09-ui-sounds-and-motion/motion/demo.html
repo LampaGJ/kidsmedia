@@ -188,6 +188,7 @@ main.rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(1
   --dur-fade-slow:    calc(520ms * var(--spd));          /* was .3 s (poster image) */
   --dur-pop:          calc(480ms * var(--spd));          /* was .32 s (hold pop) */
   --dur-jelly:        calc(560ms * var(--spd));          /* new */
+  --dur-spin:         calc(800ms * var(--spd));          /* v5.14 (#46): one turn of the pull-to-refresh spinner, linear */
   --dur-heart:        calc(640ms * var(--spd));          /* was .45 s */
   --dur-menu:         calc(520ms * var(--spd));          /* was .38 s */
   --dur-menu-out:     calc(240ms * var(--spd));          /* was 0 (long-press menu) and .38 s (sort menu) */
@@ -418,12 +419,9 @@ body { transition: --c var(--dur-glow) ease-in-out; }
 
 /* ====================================================================== a refresh is calm (v5.13, #45)
    After a pull to refresh (or the boot watchdog's reload) that lands on Home, app.js sets html[data-calm] until the first click or hashchange. While it is set, every intro animation
-   of the Home screen is off and the page comes back in ONE plain fade of the whole page (body.calmfade, 180 ms at speed 1). The list is the entrances only: presses, menus, hearts and the
+   of the Home screen is off and the page simply appears, fully drawn, in place (v5.14, #46: the plain fade of the whole body is gone, because a body that starts at opacity 0 would hide the thin black top band for Safari's tint sampler). The list is the entrances only: presses, menus, hearts and the
    scroll-linked row tilt are untouched. The override is by selector and not on `*`, so the animations that are not intros keep running; the persistent `.enter` class is removed by endCalm()
    before the attribute goes, so that releasing it cannot start an entrance. A transition does not start when the override is lifted (no value changes), only an animation-name does. */
-:root { --dur-calm: calc(180ms * var(--spd)); }
-@keyframes calm-in { from { opacity: 0; } }
-body.calmfade { animation: calm-in var(--dur-calm) ease-out backwards; }
 html[data-calm] :is(.card.enter .poster, .tiles .ep.enter, .strip.arrive, .arrive .stplay, .arrive .mini, .hero, .page h1, .page h1 .heart, .pstage.in) { animation: none; }
 html[data-calm] .arrive .mbar::before { animation: none; }
 html[data-calm] :is(.poster img, .poster img.hi, .hero img.hi, .hit .thumb img) { transition: none; }
@@ -601,17 +599,12 @@ row({ id: 36, title: 'Voice button', sound: 'tap', sel: '.vbtn:not([hidden]), .v
   html: () => `<button class="vbtn" type="button" aria-pressed="true" aria-label="Spoken hint" style="position:static">${ic('spk')}</button>`,
   play: async (s) => { const v = $('.vbtn', s); v.setAttribute('aria-pressed', 'false'); rehide(v); await sleep(900); v.setAttribute('aria-pressed', 'true'); } });
 
-row({ id: 37, title: 'Pull to refresh', sound: 'page-forward (at release)', sel: '#ptr', cur: 'a disc with a spinning glyph, a ready colour and two transitions', now: 'ONE circle follows the finger, arrow to check at the threshold, one 560 ms spin on release (short release: slide up and fade 220 ms)', extra: 'one thing moves at a time',
-  html: () => `<style>#ptr-d { position: relative; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--sun); color: #2b1a00; box-shadow: 0 6px 18px rgba(0,0,0,.45); transform: translateY(-64px); opacity: 0; } #ptr-d svg { width: 38px; height: 38px; fill: none; stroke: currentColor; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; } #ptr-d svg.dn { transform: rotate(180deg); } #ptr-d.back { transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out); } #ptr-d.firing { animation: ptr-spin-d var(--dur-jelly) var(--ease-inout) backwards; } @keyframes ptr-spin-d { to { rotate: calc(360deg * var(--mv)); } }</style><div style="height:120px;display:grid;place-items:start center"><div id="ptr-d">${ic('arrow', 'dn')}</div></div>`, stageCls: 'col',
-  play: async (s) => { const p = $('#ptr-d', s);
-    p.className = ''; p.style.transform = ''; p.style.opacity = ''; p.innerHTML = ic('arrow', 'dn'); await sleep(300);
-    for (let i = 0; i <= 20; i++) { p.style.transform = `translateY(${-64 + i * 5}px)`; p.style.opacity = Math.min(1, i / 8); if (i === 14) p.innerHTML = ic('check'); await sleep(28); }
-    await sleep(300); p.classList.add('firing'); await sleep(1200 * (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spd')) || 1) / 2); p.classList.remove('firing');
-    await sleep(500); p.classList.add('back'); p.style.transform = 'translateY(-64px)'; p.style.opacity = 0; } });
-
-row({ id: 38, title: 'Refresh: calm', sound: '(none until the first touch)', sel: 'html[data-calm], body.calmfade', cur: 'a refresh replays the whole intro: notch drop, tile stagger, 12 poster pop-ins, bar wipes, 131 image fades, sounds', now: 'one plain 180 ms fade of the whole page; everything else is already in place', extra: 'looks still; a cold launch keeps its intro',
+row({ id: 37, title: 'Pull to refresh', sound: 'page-forward (at release)', sel: '#ptr', cur: 'a yellow circle that follows the finger, flips to a check and spins', now: 'the conventional 12-spoke spinner: it only fades in with the pull, spins steadily on release (or fades out), nothing else moves', extra: 'the least surprising indicator',
+  html: () => `<style>#ptr-d { width: 28px; height: 28px; color: rgba(255,255,255,.88); opacity: 0; } #ptr-d svg { display: block; width: 28px; height: 28px; } #ptr-d.back { transition: opacity var(--dur-fast) var(--ease-out); } #ptr-d.firing { animation: ptr-spin-d var(--dur-spin) linear infinite; } @keyframes ptr-spin-d { to { rotate: calc(360deg * var(--mv)); } }</style><div style="height:70px;display:grid;place-items:center"><div id="ptr-d"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">${[...Array(12).keys()].map((k) => `<line x1="14" y1="3.2" x2="14" y2="8.4" transform="rotate(${k * 30} 14 14)" opacity="${(1 - k * 0.07).toFixed(2)}"/>`).join('')}</svg></div></div>`, stageCls: 'col',
+  play: async (s) => { const p = $('#ptr-d', s); p.className = ''; p.style.opacity = '0'; await sleep(300); for (let i = 0; i <= 15; i++) { p.style.opacity = Math.min(1, i / 12); await sleep(30); } await sleep(300); p.classList.add('firing'); await sleep(1600 * (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spd')) || 1) / 2); p.classList.remove('firing'); await sleep(300); p.classList.add('back'); p.style.opacity = '0'; } });
+row({ id: 38, title: 'Refresh: calm', sound: '(none until the first touch)', sel: 'html[data-calm], body.calmfade', cur: 'a refresh replays the whole intro: notch drop, tile stagger, 12 poster pop-ins, bar wipes, 131 image fades, sounds', now: 'nothing animates: the page appears drawn, in place (no body fade: it would hide the top band)', extra: 'looks still; a cold launch keeps its intro',
   html: () => `<div id="calm-d" style="padding:18px;border-radius:24px;background:#2c1a6b;font-weight:900;font-size:22px;text-align:center">The page, already drawn</div>`, stageCls: 'col',
-  play: (s) => { const b = $('#calm-d', s); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = 'calm-in var(--dur-calm) ease-out backwards'; } });
+  play: () => {} });
 
 document.addEventListener('click', (e) => { if (e.target.closest('a[href="#"]')) e.preventDefault(); });
 /* ---- build the page */

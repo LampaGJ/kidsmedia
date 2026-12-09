@@ -10,7 +10,7 @@ import {
   voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, tabPad, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPath, notchMode, stripFit, NOTCH_PAD, NOTCH_PLAY, NOTCH_PLAY_GAP, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
   posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, shouldCloseMenu, MENU_LABEL,
   motionMs, withSfxPref, sfxOn, sfxVolume, sameSequence, notchShouldShow, notchStep, PRESS_DOWN, pressSoundEvent, VIEWPORT_META, VIEWPORT_NUDGE, isZoomed, mashDue, isPalm, touchState, touchStep, tapAllowed, shouldReturnHome, anchorAction, GROWNUPS_HASH, SFX_LEVELS, sfxLevelOf, withSfxLevel,
-} from './lib.js?b=5.13.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
+} from './lib.js?b=5.14.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
 window.__kmBoot = 1;           // the watchdog in index.html reads this: the module graph linked and this file is running
 
 // Sound is optional. sfx.js is loaded on its own, after the page works, so a missing, stale or broken sfx.js (or no Web Audio at all) can only mean
@@ -32,7 +32,7 @@ const sfx = (event) => { try { return !quiet && sfxPlay ? sfxPlay(event) : false
 const sfxDown = (event) => { try { return !quiet && sfxDownPlay ? sfxDownPlay(event) : false; } catch { return false; } };
 function startSfx() {
   try {
-    import('./sfx.js?b=5.13.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; }).catch(() => { /* silent */ });
+    import('./sfx.js?b=5.14.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; }).catch(() => { /* silent */ });
   } catch { /* an engine without dynamic import: silent */ }
 }
 
@@ -1082,28 +1082,24 @@ async function identify() {
 // long-press going; not from the notch, the sort control, the footer or a button; a sideways or upward start ends it; the finger must travel
 // PULL_FIRE px (lib.js) and the first PULL_START px decide the direction. The non-passive touchmove exists only while a pull is being tracked.
 function initPull() {
-  const ind = h('div', { id: 'ptr', 'aria-hidden': 'true' }, icon('arrow'));        // the one element: a yellow circle with one glyph (v5.13, #45)
+  // ONE element (v5.14, #46): the conventional activity indicator, 12 thin spokes fading round, grey-white, no disc. It stays where it is; only its opacity follows the pull.
+  const spokes = Array.from({ length: 12 }, (_, k) => `<line x1="14" y1="3.2" x2="14" y2="8.4" transform="rotate(${k * 30} 14 14)" opacity="${(1 - k * 0.07).toFixed(2)}"/>`).join('');
+  const ind = h('div', { id: 'ptr', 'aria-hidden': 'true' });
+  ind.innerHTML = `<svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">${spokes}</svg>`;
   document.body.append(ind);
-  const mv = () => { const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mv')); return Number.isFinite(v) ? v : 1; };
-  let st = null, glyph = 'arrow', fired = false;                 // fired: one reload, so a second pull while the first is spinning does nothing
-  const setGlyph = (g) => { if (g !== glyph) { glyph = g; ind.replaceChildren(icon(g)); } };       // the one state change: the arrow becomes a check at the threshold
-  const paintPull = (dy) => {
-    const f = pullFrame(dy, mv());
-    ind.style.transform = `translateY(${f.y}px)`; ind.style.opacity = String(f.opacity);
-    setGlyph(f.ready ? 'check' : 'arrow');
-  };
+  let st = null, fired = false;                              // fired: one reload, so a second pull while the first is spinning does nothing
+  const paintPull = (dy) => { ind.style.opacity = String(pullFrame(dy).opacity); };
   const end = (fire) => {
     if (!st) return;
     document.removeEventListener('touchmove', onMove);
     const active = st.active; st = null;
     if (active && fire) {                                    // stays where it is and spins once (CSS .firing), then the reload
-      fired = true; ind.classList.add('firing');       // S.holdDraw stays on: the page is about to be replaced
+      fired = true; ind.style.opacity = '1'; ind.classList.add('firing');       // S.holdDraw stays on: the page is about to be replaced
       sfx('page-forward');
       wait(PULL_SPIN_MS, () => { if (window.__kmRefresh) window.__kmRefresh(); else { markRefresh(sessionStorage, Date.now()); location.reload(); } });
-    } else if (active) {                                    // short of the threshold: slide up and fade out, then the arrow is back for the next pull
-      const f = pullFrame(0, mv());
-      ind.classList.add('back'); ind.style.transform = `translateY(${f.y}px)`; ind.style.opacity = '0';
-      wait(260, () => { ind.classList.remove('back'); setGlyph('arrow'); });
+    } else if (active) {                                    // short of the threshold: fade out
+      ind.classList.add('back'); ind.style.opacity = '0';
+      wait(260, () => ind.classList.remove('back'));
       S.holdDraw = false; if (S.drawPending) { S.drawPending = false; renderRows(); }
     }
   };
@@ -1314,7 +1310,7 @@ async function boot() {
   addEventListener('orientationchange', scheduleCaptions);
   scheduleCaptions();
   route();
-  if (calmOn) { scrollTo(0, 0); S.homeY = 0; burst(document.body, 'calmfade', 200); }      // a refresh comes back from the top, in one plain short fade of the whole page
+  if (calmOn) { scrollTo(0, 0); S.homeY = 0; }      // a refresh comes back from the top; the page just appears, drawn (no fade: a body fade would hide the top band at first paint, #46)
   startSync(); identify();                                   // behind the running app: who is this device, then sync
 }
 // A boot that throws must never leave the page blank: say so with the page's own error panel (Try again reloads).

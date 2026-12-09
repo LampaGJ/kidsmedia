@@ -459,9 +459,9 @@ test('sync: the status dot', () => {
   assert.equal(syncStatus({ pending: 0, lastOk: false }), 'offline'); assert.equal(syncStatus({ pending: 0, lastOk: null }), 'offline');
 });
 
-const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.13.05 (KHTML, like Gecko) Version/26.0 Safari/605.13.05';
-const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.13.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
-const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.13.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.14.05 (KHTML, like Gecko) Version/26.0 Safari/605.14.05';
+const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.14.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.14.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
 const ipadEnv = { ua: IPAD_MAC_UA, maxTouchPoints: 5, screenWidth: 834, screenHeight: 1194, dpr: 2, cores: 8, colorDepth: 24, language: 'en-US' };
 
 test('fingerprint: an iPad that presents a Mac UA is an iPad, an iPhone is an iPhone, a Mac without touch is a Mac', () => {
@@ -1110,7 +1110,7 @@ test('player title parts (#29): Show - Episode - S01E37, only the code is kept w
 });
 test('fullscreen routes (#29): iPhone drops playsinline so play() itself goes full screen; the video element routes are tried in order', () => {
   assert.equal(playsInline('Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)'), false);
-  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.13.05'), true);   // iPad reports a Mac
+  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.14.05'), true);   // iPad reports a Mac
   assert.equal(playsInline(''), true);
   assert.deepEqual(fullscreenRoutes({ requestFullscreen() {}, webkitEnterFullscreen() {} }), ['requestFullscreen', 'webkitEnterFullscreen']);
   assert.deepEqual(fullscreenRoutes({}), []); assert.deepEqual(fullscreenRoutes(null), []);
@@ -1158,15 +1158,15 @@ test('notch arc (#43): the scoop is tangent to the top band, concentric with the
   const none = notchArc({ left: 0, right: 100, top: 0, bottom: 80 }, { left: 200, right: 280, top: 0, bottom: 80 });
   assert.equal(none.gap, 0); assert.ok(none.tb <= 0 || none.tb >= 0);                                                // no room above: no gap, never negative
 });
-test('notch path (#35, #43): one closed shape, arcs that end tangent at the top band, a hard band edge, no rounded top corner, rounded bottom', () => {
+test('notch path (#35, #43, #46): the notch part only: one closed shape that runs up under the static top strip, arcs that end tangent at the strip, rounded bottom', () => {
   const vw = 834, bottom = 140, n = notchPath(vw, SR, BR, bottom), a = notchArc(SR, BR);
   assert.equal(n.R, a.R); assert.equal(n.gap, a.gap);
-  assert.ok(n.d.startsWith('M0 0H834V8H780') && n.d.endsWith('H0Z') && (n.d.match(/M/g) || []).length === 1, 'one subpath, starting square at the corner, band 8 px, then the arc from the top of the right circle');
+  assert.ok(n.d.startsWith(`M${a.cxL} 0H${a.cxR}V8A`) && n.d.endsWith('Z') && !n.d.includes('H0') && !n.d.includes('H834') && (n.d.match(/M/g) || []).length === 1, 'one subpath: from the viewport top between the two circle centres (under the strip), down to the strip\'s lower edge (8 px), then the arc from the top of the right circle; no band of its own');
   const arcs = n.d.match(/A[\d. ]+ 0 [01] [01] [\d.-]+ [\d.-]+/g);
   assert.equal(arcs.length, 4);
   assert.ok(arcs.filter((x) => x.startsWith(`A${a.R} ${a.R} 0 0 0`)).length === 2 && arcs.filter((x) => x.includes(' 0 0 1 ')).length === 2);
   // the right scoop ends at the circle's left point and starts at its top: its start tangent is horizontal because the radius there is vertical
-  assert.ok(n.d.includes(`H${a.cxR}A${a.R} ${a.R} 0 0 0 ${a.x2} ${a.cy}`) && n.d.includes(`${a.cxL} ${a.tb}H0Z`));
+  assert.ok(n.d.includes(`V${a.tb}A${a.R} ${a.R} 0 0 0 ${a.x2} ${a.cy}`) && n.d.endsWith(`${a.cxL} ${a.tb}Z`), 'the arcs start and end on the strip\'s lower edge, tangent');
   const tan = Math.atan2(a.R - 0, 0) * 180 / Math.PI;                                                                // radius vector at the top of the circle is (0, -R): tangent is perpendicular, 0 degrees to the top edge
   assert.equal(Math.round(Math.abs(90 - tan)), 0);
   assert.ok(n.r <= NOTCH_RADIUS && n.d.includes(`V${bottom - n.r}`));
@@ -1177,7 +1177,7 @@ test('notch path (#35, #43): one closed shape, arcs that end tangent at the top 
 test('css (#35, #44, #45): the notch is black fading to 80% at its bottom edge, no blur, its own stacking context; a bare yellow triangle, 72 px wide; the page padding follows the notch; the top band', () => {
   const rule = (sel) => rulesOf(CSS).find((r) => r.sel === sel);
   const st = rule('.strip');
-  assert.ok(/background:\s*linear-gradient\(180deg, #000 0, rgba\(0,0,0,var\(--notch-a\)\) 100%\)/.test(st.body) && !/backdrop-filter/.test(st.body) && /isolation:\s*isolate/.test(st.body) && /transform-origin:\s*50% 0/.test(st.body));
+  assert.ok(/background:\s*linear-gradient\(180deg, #000 var\(--tb\), rgba\(0,0,0,var\(--notch-a\)\) 100%\)/.test(st.body) && !/backdrop-filter/.test(st.body) && /isolation:\s*isolate/.test(st.body) && /transform-origin:\s*50% 0/.test(st.body));
   const pl = rule('.stplay');
   assert.ok(new RegExp(`width:\\s*${NOTCH_PLAY}px;\\s*height:\\s*var\\(--th`).test(pl.body) && /background:\s*none/.test(pl.body) && /color:\s*var\(--sun\)/.test(pl.body) && !/border-radius|box-shadow/.test(pl.body), 'no disc, no ring');
   const sv = rule('.stplay svg'); assert.ok(/fill: var\(--sun\)/.test(sv.body) && /stroke: var\(--sun\)/.test(sv.body) && /stroke-linejoin: round/.test(sv.body) && /width: 68px/.test(sv.body));
@@ -1187,8 +1187,8 @@ test('css (#35, #44, #45): the notch is black fading to 80% at its bottom edge, 
   assert.ok(/body\[data-strip="row"\]:not\(\[data-notch="off"\]\) #home \{ padding-top: calc\(var\(--sat\) \+ var\(--ctop\) \+ var\(--sb\) \+ 12px \+ var\(--sb\) \+ 16px \+ var\(--ngap\)\); \}/.test(CSS));
   assert.equal(NOTCH_PLAY_GAP - 8, 2);                            // the 2 px margin-right on .stplay (the tile gap is 8)
   assert.equal(Number(CSS.match(/--nextra:\s*(\d+)px/)[1]), NOTCH_EXTRA); assert.equal(Number(CSS.match(/--ngap:\s*(\d+)px/)[1]), 16);
-  assert.ok(/\.strip\[data-empty="true"\] \{ display: none; \}/.test(CSS) && /data-notch="off"\] \.topband \{ display: block; \}/.test(CSS), 'no recents: no notch, the thin band stays');
-  assert.ok(/\.topband \{[^}]*position: fixed[^}]*background: #000/.test(CSS) && /id="topband"/.test(readFileSync(new URL('../web/index.html', import.meta.url), 'utf8')));
+  assert.ok(/\.strip\[data-empty="true"\] \{ display: none; \}/.test(CSS) && !/display:\s*none[^}]*\}[^}]*topband/.test(CSS), 'no recents: no notch, the thin band stays (it is static, see #46)');
+  assert.ok(/\.topband \{[^}]*position: fixed[^}]*background: #000/.test(CSS));
   const html = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8'), man = JSON.parse(readFileSync(new URL('../web/manifest.webmanifest', import.meta.url), 'utf8'));
   assert.ok(/<meta name="theme-color" content="#000000">/.test(html) && /apple-mobile-web-app-status-bar-style" content="black(-translucent)?"/.test(html));
   assert.equal(man.theme_color, '#000000'); assert.equal(man.background_color.toLowerCase(), '#1b1140');
@@ -1408,7 +1408,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.13.0', 'app.js?b=5.13.0', 'lib.js?b=5.13.0', 'sfx.js?b=5.13.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.14.0', 'app.js?b=5.14.0', 'lib.js?b=5.14.0', 'sfx.js?b=5.14.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -1552,7 +1552,7 @@ test('#33: the close button is a red disc with a heavy white X, at least 44 px, 
   assert.ok(!/\.s-x svg[^{]*\{[^}]*rotate/.test(CSS) && !/\.s-go svg[^{]*\{[^}]*(rotate|transform)/.test(CSS));
 });
 
-// ============================================ the speaker and music buttons are gone; the grown-ups sheet (#40, 5.13.0) --
+// ============================================ the speaker and music buttons are gone; the grown-ups sheet (#40, 5.14.0) --
 import { GROWNUPS_HASH, SFX_LEVELS as GU_LEVELS, sfxLevelOf, withSfxLevel, sfxOn as guSfxOn, sfxVolume as guVol, voicePromptOn as guVoice, withVoicePref as guWithVoice } from '../web/lib.js';
 test('#40: #voiceBtn and #sfxBtn no longer exist anywhere in the child UI', () => {
   const html = readCss(new URL('../web/index.html', import.meta.url), 'utf8');
@@ -1588,7 +1588,7 @@ test('#40: the grown-ups sheet is reached only by the hash, has no button anywhe
   assert.ok(/\.gu-seg button \{ flex: 1 1 0; min-height: 68px;/.test(CSS));
 });
 
-// ============================================ the open search bar's ring stays on screen and is gold (#41, 5.13.0) --
+// ============================================ the open search bar's ring stays on screen and is gold (#41, 5.14.0) --
 test('#41: the open bar sits its ring plus a gap in from each screen edge, so the whole gold ring shows; no purple', () => {
   const root = CSS.slice(CSS.indexOf(':root'), CSS.indexOf('}', CSS.indexOf(':root')));
   const ring = +/--sring:\s*(\d+)px/.exec(root)[1], gap = +/--sgap:\s*(\d+)px/.exec(root)[1];
@@ -1751,7 +1751,7 @@ test('#44 glyph shifts: the CSS carries exactly the measured numbers in GLYPH_SH
   assert.ok(!/\.seg-arrow\[data-dir="desc"\] svg \{[^}]*translate[^}]*transform/.test(CSS), 'translate and the arrow turn stay separate properties');
 });
 
-import { TOGGLE_SCALE, NOTCH_ALPHA_BOTTOM, pullFrame, PULL_SIZE, PULL_FOLLOW, PULL_SPIN_MS, PULL_FIRE as PF45 } from '../web/lib.js';
+import { TOGGLE_SCALE, NOTCH_ALPHA_BOTTOM, pullFrame, PULL_SIZE, PULL_DEAD, PULL_MIN, PULL_SPIN_MS, PULL_FIRE as PF45 } from '../web/lib.js';
 test('#45 footer toggle: every length is its v5.12 value times one scale token, the pill is a black to dark gray gradient at 80% over a blur, on the pill itself', () => {
   const tg = rulesOf(CSS).find((r) => r.sel === '.toggle');
   assert.equal(Number(tg.body.match(/--ts:\s*([\d.]+)/)[1]), TOGGLE_SCALE); assert.equal(TOGGLE_SCALE, 0.8);
@@ -1773,25 +1773,25 @@ test('#45 notch: one gradient on the one clipped shape, alpha 1 at the top and N
   const app = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
   assert.ok(/clip-path:path\('\$\{np\.d\}'\)/.test(app), 'still one path');
 });
-test('#45 pull to refresh: one element, pullFrame, one state change, one spin, reduced motion is a fade', () => {
-  const f0 = pullFrame(0), f1 = pullFrame(60), f2 = pullFrame(PF45 - 1), f3 = pullFrame(PF45);
-  assert.equal(f0.y, -PULL_SIZE); assert.equal(f0.opacity, 0); assert.equal(f0.ready, false);
-  assert.ok(f1.y > f0.y && f1.opacity > 0 && f1.opacity <= 1 && !f1.ready, 'follows the finger and fades in');
-  assert.ok(f2.ready === false && f3.ready === true, 'ready exactly at PULL_FIRE');
-  assert.ok(f3.y > f2.y - 1 && f3.opacity === 1, 'fully visible at the threshold');
-  assert.equal(PULL_SIZE, 64); assert.equal(PULL_FOLLOW, 1.5); assert.equal(PULL_SPIN_MS, 560);
-  for (const dy of [0, 20, 80, PF45, 400]) { const r = pullFrame(dy, 0); assert.equal(r.y, pullFrame(PF45, 0).y, 'mv 0: it does not move'); assert.equal(r.opacity, pullFrame(dy).opacity, 'mv 0: it still fades'); }
-  let last = -Infinity; for (const dy of [0, 10, 40, 90, 150, 300, 900]) { const y = pullFrame(dy).y; assert.ok(y >= last); last = y; }
+test('#46 pull to refresh: the conventional spinner: one element, no disc, fades in after a dead zone, spins steadily on release, fades out short of the threshold, nothing else moves', () => {
+  assert.equal(pullFrame(0).opacity, 0); assert.equal(pullFrame(PULL_DEAD).opacity, 0, 'nothing inside the dead zone'); assert.ok(pullFrame(PULL_DEAD + 1).opacity > 0);
+  assert.equal(pullFrame(PF45).opacity, 1); assert.equal(pullFrame(PF45 + 400).opacity, 1); assert.equal(pullFrame(PF45 - 1).ready, false); assert.equal(pullFrame(PF45).ready, true);
+  let last = -1; for (const dy of [-5, 0, 10, 30, 60, 100, 149, 150, 600]) { const o = pullFrame(dy).opacity; assert.ok(o >= last && o >= 0 && o <= 1); last = o; }
+  assert.equal(pullFrame(NaN).opacity, 0);
+  assert.deepEqual(Object.keys(pullFrame(50)).sort(), ['opacity', 'ready'], 'opacity only: no y, no scale');
+  assert.equal(PULL_SIZE, 28); assert.ok(PF45 >= PULL_MIN && PULL_MIN === 80, 'no fire from a stray swipe shorter than 80 px'); assert.ok(PULL_DEAD < PULL_MIN);
   const app = readCss(new URL('../web/app.js', import.meta.url), 'utf8'), body = app.slice(app.indexOf('function initPull()'), app.indexOf('// ------------------------------------------------------------------- sync --'));
   assert.equal((body.match(/h\('div'/g) || []).length, 1, 'one element created');
-  assert.ok(!/ptr-i|classList\.add\('ready'\)|spin\./.test(body), 'no inner spinner, no ring, no ready colour');
+  assert.equal((body.match(/<line /g) || []).length, 1, 'built from one line template'); assert.ok(/length: 12/.test(body), '12 spokes');
+  assert.ok(!/translateY|setGlyph|icon\(|'check'|style\.transform/.test(body), 'it never moves and has no glyph, check or arrow');
   assert.ok(/fired = true/.test(body) && /if \(fired \|\| e\.touches\.length !== 1\) return;/.test(body), 'one reload');
   assert.ok(/sfx\('page-forward'\)/.test(body) && /wait\(PULL_SPIN_MS/.test(body));
   const rs = rulesOf(CSS).filter((r) => /^#ptr/.test(r.sel));
-  assert.deepEqual(rs.map((r) => r.sel), ['#ptr', '#ptr svg', '#ptr svg[data-g="arrow"]', '#ptr.back', '#ptr.firing'], 'no other pull rules');
-  assert.ok(/transition: transform var\(--dur-fast\) var\(--ease-out\), opacity var\(--dur-fast\)/.test(rs[3].body) && /animation: ptr-spin var\(--dur-jelly\) var\(--ease-inout\) backwards/.test(rs[4].body));
+  assert.deepEqual(rs.map((r) => r.sel), ['#ptr', '#ptr svg', '#ptr.back', '#ptr.firing'], 'no other pull rules');
+  assert.ok(!/background|border-radius|box-shadow|transform|scale/.test(rs[0].body), 'no disc, no shadow box, no transform or scale');
+  assert.ok(/transition: opacity var\(--dur-fast\) var\(--ease-out\)/.test(rs[2].body) && /animation: ptr-spin var\(--dur-spin\) linear infinite/.test(rs[3].body));
   assert.ok(/@keyframes ptr-spin \{ to \{ rotate: calc\(360deg \* var\(--mv\)\); \} \}/.test(CSS), 'rotate only, none at --mv 0');
-  assert.ok(!/ptr-(i|pulse|ring|trail)/.test(CSS));
+  assert.ok(/--dur-spin:\s+calc\(800ms \* var\(--spd\)\)/.test(CSS));
 });
 
 import { CALM_KEY, CALM_WINDOW_MS, markRefresh, takeRefresh, calmRoute } from '../web/lib.js';
@@ -1818,7 +1818,7 @@ test('#45 a refresh is calm: one central switch in the CSS, the intros off, one 
   assert.ok(/takeRefresh\(sessionStorage, Date\.now\(\)\) && calmRoute\(location\.hash\)/.test(app) && /document\.documentElement\.dataset\.calm = '1'/.test(app));
   assert.ok(/if \(calmOn\) return;\s*\/\/ a refresh: the posters simply appear/.test(app) && /if \(calmOn\) return;\s*\/\/ a refresh: the notch is there, drawn, without the drop/.test(app));
   assert.ok(/!quiet && sfxDownPlay/.test(app) && /\['pointerdown', 'touchstart', 'keydown'\]/.test(app), 'sounds stay quiet until the first touch');
-  assert.ok(/scrollTo\(0, 0\); S\.homeY = 0; burst\(document\.body, 'calmfade', 200\)/.test(app), 'back at the top, one fade');
+  assert.ok(/scrollTo\(0, 0\); S\.homeY = 0; \}/.test(app) && !/calmfade/.test(app), 'back at the top; no fade of the body (it would hide the top band, #46)');
   assert.ok(/document\.addEventListener\('click', endCalm, true\); addEventListener\('hashchange', endCalm, true\)/.test(app));
   assert.ok(/for \(const e of document\.querySelectorAll\('\.enter'\)\) e\.classList\.remove\('enter'\)/.test(app), 'lifting the override cannot start an entrance');
   const rs = rulesOf(CSS);
@@ -1826,9 +1826,29 @@ test('#45 a refresh is calm: one central switch in the CSS, the intros off, one 
   assert.ok(off && /animation: none/.test(off.body) && /\.card\.enter \.poster/.test(off.sel) && /\.strip\.arrive/.test(off.sel) && /\.arrive \.stplay/.test(off.sel) && /\.hero/.test(off.sel));
   assert.ok(rs.some((r) => r.sel === 'html[data-calm] .arrive .mbar::before' && /animation: none/.test(r.body)));
   assert.ok(rs.some((r) => /^html\[data-calm\] :is\(\.poster img/.test(r.sel) && /transition: none/.test(r.body)));
-  const fade = rs.find((r) => r.sel === 'body.calmfade'); assert.ok(fade && /animation: calm-in var\(--dur-calm\) ease-out backwards/.test(fade.body));
-  assert.ok(/@keyframes calm-in \{ from \{ opacity: 0; \} \}/.test(CSS) && /--dur-calm: calc\(180ms \* var\(--spd\)\)/.test(CSS));
+  assert.ok(!/calmfade|calm-in|dur-calm/.test(CSS), 'no body fade');
   assert.ok(!/html\[data-calm\] \*/.test(CSS), 'selectors, not a blanket: only the intros');
   assert.ok(!/\.row \.card\.small \.poster[^{]*\{[^}]*animation: none/.test(rs.filter((r) => /data-calm/.test(r.sel)).map((r) => r.sel + '{' + r.body + '}').join('')), 'the scroll-linked tilt is not an intro');
   assert.ok(/if \(S\.holdDraw\) \{ S\.drawPending = true; return; \}/.test(app) && /S\.holdDraw = true;/.test(app) && /S\.holdDraw = false; if \(S\.drawPending\)/.test(app), 'no redraw under a pull');
+});
+
+test('#46 the thin black top band is static: in index.html as the first child of body, in every state, and no CSS hides, moves, fades or masks it or its ancestors', () => {
+  const html = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
+  const bodyAt = html.indexOf('<body'), band = html.indexOf('id="topband"');
+  assert.ok(band > bodyAt && html.slice(html.indexOf('>', bodyAt) + 1, band).replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, '') === '<divclass="topband"', 'first element in body');
+  assert.ok(/<style>\.topband \{ position: fixed; left: 0; right: 0; top: 0; height: 8px; background: #000; z-index: 200; \}<\/style>\s*<style>body \{ background: #1b1140; color: #fff; \}<\/style>\s*<link rel="stylesheet"/.test(html), 'painted before app.css loads');
+  const rs = rulesOf(CSS);
+  const mine = rs.filter((r) => /topband/.test(r.sel));
+  assert.equal(mine.length, 1, 'one rule names it: no state or breakpoint variant');
+  assert.ok(!/display|visibility|opacity|transform|clip-path|mask|filter|animation|transition/.test(mine[0].body), 'nothing hides, moves or fades it');
+  assert.ok(/position: fixed/.test(mine[0].body) && /background: #000/.test(mine[0].body) && /z-index: var\(--z-band\)/.test(mine[0].body) && /height: var\(--tb\)/.test(mine[0].body));
+  assert.ok(Number(CSS.match(/--z-band:\s*(\d+)/)[1]) > Number(CSS.match(/--z-player:\s*(\d+)/)[1]), 'above every layer, the player included');
+  assert.ok(Number(CSS.match(/--z-band:\s*(\d+)/)[1]) > Number(CSS.match(/--z-strip:\s*(\d+)/)[1]), 'the notch part is painted below the strip, so it slides in from under it with no seam');
+  assert.ok(/#000 var\(--tb\)/.test(CSS), 'the notch gradient is opaque down to the strip\'s lower edge (--tb), then fades');
+  // no @media, @supports or state rule re-declares it, and no ancestor of it (html, body) carries a transform, opacity, filter or animation
+  { const at = CSS.indexOf('.topband {'); const before = CSS.slice(0, at); assert.equal((before.match(/\{/g) || []).length, (before.match(/\}/g) || []).length, 'the rule is at the top level: in no @media or @supports'); assert.equal(CSS.split('topband').length - 1, 1, 'named once'); }
+  for (const r of rs) for (const one of r.sel.split(',').map((x) => x.trim())) if (one === 'body' || one === 'html' || /^body\.[\w-]+$/.test(one)) assert.ok(!/(^|[;\s])(transform|opacity|filter|animation|visibility|display)\s*:/.test(r.body.replace(/backdrop-filter/g, '')), `no ${one} rule may hide or move the band: ${r.body.trim().slice(0, 60)}`);
+  assert.ok(/--tb: max\(8px/.test(CSS), 'a thin band: 8 px');
+  assert.ok(/\[\?&\]band=/.test(html) && html.includes("setProperty('--tb'"), 'the ?band= tuning knob');
+  assert.ok(/<meta name="theme-color" content="#000000">/.test(html) && (html.match(/name="theme-color"/g) || []).length === 1, 'one theme-color, black, no media variant');
 });

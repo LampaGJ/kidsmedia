@@ -26,7 +26,7 @@
   --top: calc(var(--sat) + var(--ctop) + var(--sb) + 8px); /* clear zone under the corner buttons */
   /* z-index scale: one place, in paint order. A fixed layer takes its number from here, never a literal. */
   --z-glow: -1; --z-under: -1; --z-grid: 1; --z-back: 15; --z-dock: 18; --z-strip: 20; --z-scrim: 25; --z-results: 29; --z-controls: 30; --z-search: 31;
-  --z-pop: 5; --z-menu-scrim: 59; --z-menu: 60; --z-player: 100; --z-ptr: 40; --z-grown: 80;   /* --z-ptr: the pull-to-refresh disc, above the corner buttons; it only exists with no menu or search open */
+  --z-pop: 5; --z-menu-scrim: 59; --z-menu: 60; --z-player: 100; --z-ptr: 40; --z-band: 200; --z-grown: 80;   /* --z-ptr: the pull-to-refresh disc, above the corner buttons; it only exists with no menu or search open */
   --fs-h1: clamp(40px, 8.4vw, 80px);
   --fs-big: clamp(26px, 5.2vw, 44px);
   --fs-body: clamp(22px, 3.4vw, 30px);
@@ -388,11 +388,11 @@ body:not([data-view="home"]) .sortfix, body[data-search="open"] .sortfix { opaci
 .strip {
   position: fixed; z-index: var(--z-strip); isolation: isolate; display: flex; align-items: flex-end; pointer-events: none;
   --notch-a: .8;                                   /* NOTCH_ALPHA_BOTTOM (web/lib.js): v5.13 (#45) the shape is opaque at its top (the join with the black top band) and this opaque at its bottom edge, one gradient on the one clipped shape, so there is no seam */
-  background: linear-gradient(180deg, #000 0, rgba(0,0,0,var(--notch-a)) 100%); transform-origin: 50% 0;
+  background: linear-gradient(180deg, #000 var(--tb), rgba(0,0,0,var(--notch-a)) 100%); transform-origin: 50% 0;   /* #46: 100% under the strip and down to its lower edge (the join), then to --notch-a at the bottom */
 }
 /* Too narrow a gap for 2 tiles (phones in portrait): the notch is a full-width row under the controls, with the same side margins and rounded
    all round; it is out of the flow (the page reserves its room from body[data-strip], set from the first paint) so nothing jumps. */
-.strip[data-mode="row"] { position: absolute; left: var(--edgeL); right: var(--edgeR); top: calc(var(--sat) + var(--ctop) + var(--sb) + 12px); align-items: center; padding: 0 8px; border-radius: 28px; }
+.strip[data-mode="row"] { background: linear-gradient(180deg, #000 0, rgba(0,0,0,var(--notch-a)) 100%); position: absolute; left: var(--edgeL); right: var(--edgeR); top: calc(var(--sat) + var(--ctop) + var(--sb) + 12px); align-items: center; padding: 0 8px; border-radius: 28px; }
 .stplay {                                          /* v5.12 (#44): just a large yellow triangle, no disc and no ring; the button is a transparent 72 x tile-height tap target */
   flex: none; display: grid; place-items: center; width: 72px; height: var(--th, 80px); margin-right: 2px; pointer-events: auto; background: none; color: var(--sun);
 }
@@ -473,14 +473,13 @@ body:not([data-view="home"]) .strip:not(.leaving), body[data-search="open"] .str
 .epair svg { width: 30px; height: 30px; stroke-width: 2.6; }
 .ep .eptext { padding-bottom: 64px; }
 .airv { position: fixed; left: 0; bottom: 0; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
-/* pull to refresh (#45, v5.13): ONE element, one glyph. It follows the finger down (inline transform and opacity, from pullFrame), its arrow becomes a check at the threshold,
-   released past it it spins once (the individual `rotate` property, so the inline transform is untouched), released short it slides up and fades (a transition). Transform, rotate and opacity only. */
-#ptr { position: fixed; z-index: var(--z-ptr); left: 50%; top: calc(var(--sat) + 12px); width: 64px; height: 64px; margin-left: -32px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--sun); color: #2b1a00; box-shadow: 0 6px 18px rgba(0,0,0,.45); transform: translateY(-64px); opacity: 0; pointer-events: none; }
-#ptr svg { width: 38px; height: 38px; stroke-width: 3.6; }
-#ptr svg[data-g="arrow"] { transform: rotate(180deg); }
-#ptr.back { transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out); }
-#ptr.firing { animation: ptr-spin var(--dur-jelly) var(--ease-inout) backwards; }
+/* pull to refresh (#46, v5.14): ONE element, the conventional 12-spoke activity indicator: thin, grey-white, no disc, no colour, no text, 28 px. It does not move or scale; its opacity follows the pull (inline, from pullFrame);
+   released past the threshold it spins steadily (the individual `rotate`, linear, until the reload), released short it fades out (a transition). It sits centred between the two corner buttons, on the controls' centre line, under the top strip and over nothing else (v5.14: it first sat over the notch tiles); a soft shadow keeps it readable on a light poster. */
+#ptr { position: fixed; z-index: var(--z-ptr); left: 50%; top: calc(var(--sat) + var(--ctop) + var(--sb) / 2 - 14px); width: 28px; height: 28px; margin-left: -14px; color: rgba(255,255,255,.88); opacity: 0; pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.55)); }
+#ptr svg { display: block; width: 28px; height: 28px; }
+#ptr.back { transition: opacity var(--dur-fast) var(--ease-out); }
+#ptr.firing { animation: ptr-spin var(--dur-spin) linear infinite; }
 @keyframes ptr-spin { to { rotate: calc(360deg * var(--mv)); } }
 .contlabel { display: none; color: var(--sun); font-size: var(--fs-small); font-weight: 900; }
 .ep.unfinished .contlabel { display: block; }
@@ -542,12 +541,11 @@ body:not([data-view="home"]) .strip:not(.leaving), body[data-search="open"] .str
   #show .eptitle { font-size: clamp(22px, 2.8vw, 26px); -webkit-line-clamp: 2; }
 }
 
-/* Phone portrait (the notch is a row under the controls): the black still runs along the very top, as a REAL fixed element (iOS 26 colours its top bar from a fixed element at the top edge:
-   a ::after was not sampled, and one 4 px tall did not count; 16 px did, measured in the simulator, so the band is at least 20 px): as tall as the safe area plus the gap above the buttons. */
-.topband { position: fixed; z-index: var(--z-strip); left: 0; right: 0; top: 0; height: var(--tb); background: #000; pointer-events: none; display: none; }   /* the band is the element: 8 px, with a hard lower edge. Tested in the Simulator, 3 runs each, chrome colour: 8, 12 and 20 px black 3 of 3; 6 px 3 of 3; 4 px 2 of 3 (purple once); an element taller than the visible band, clipped with clip-path, 2 of 3 (the sampler is not reliable below about 6 px and ignores the clip), so there is no clip */
-body[data-view="home"][data-strip="row"] .topband, body[data-view="home"][data-notch="off"] .topband { display: block; }   /* a phone's row notch, or no notch at all: the thin black band still supplies the browser chrome colour */
+/* The thin black top band (#46, replaces the #35 and #44 band): a STATIC element in index.html, first child of body, shown on every size, view and state (notch or none, home, detail pages, search open, player) and black from the very first paint
+   (index.html also carries the same rule inline, so it is there before this file loads). Safari colours its top bar from what is painted at the top edge when the page loads and does not look again, so nothing may hide, move, fade or create it: no display or
+   visibility rule, no transform or opacity on it or any ancestor, not inside #home or the notch. Height --tb: 8 px, or the safe area plus the gap where the buttons sit lower (the notch's tangent arcs end on its lower edge). Above every other layer (--z-band). */
+.topband { position: fixed; z-index: var(--z-band); left: 0; right: 0; top: 0; height: var(--tb); background: #000; pointer-events: none; }
 .strip[data-empty="true"] { display: none; }
-body[data-search="open"] .topband { visibility: hidden; }
 
 /* Top-row glyph alignment (v5.12, #44): each glyph's INK centroid, measured from rendered pixels, is moved onto the row's centre line (GLYPH_SHIFT in lib.js, claudedocs/research/2026-12-09-glyph-align).
    The individual `translate` property is applied before any rotate or transform, so the arrow's turn and the icon swap are unaffected. */
@@ -591,6 +589,7 @@ body[data-search="open"] .topband { visibility: hidden; }
   --dur-fade-slow:    calc(520ms * var(--spd));          /* was .3 s (poster image) */
   --dur-pop:          calc(480ms * var(--spd));          /* was .32 s (hold pop) */
   --dur-jelly:        calc(560ms * var(--spd));          /* new */
+  --dur-spin:         calc(800ms * var(--spd));          /* v5.14 (#46): one turn of the pull-to-refresh spinner, linear */
   --dur-heart:        calc(640ms * var(--spd));          /* was .45 s */
   --dur-menu:         calc(520ms * var(--spd));          /* was .38 s */
   --dur-menu-out:     calc(240ms * var(--spd));          /* was 0 (long-press menu) and .38 s (sort menu) */
@@ -821,12 +820,9 @@ body { transition: --c var(--dur-glow) ease-in-out; }
 
 /* ====================================================================== a refresh is calm (v5.13, #45)
    After a pull to refresh (or the boot watchdog's reload) that lands on Home, app.js sets html[data-calm] until the first click or hashchange. While it is set, every intro animation
-   of the Home screen is off and the page comes back in ONE plain fade of the whole page (body.calmfade, 180 ms at speed 1). The list is the entrances only: presses, menus, hearts and the
+   of the Home screen is off and the page simply appears, fully drawn, in place (v5.14, #46: the plain fade of the whole body is gone, because a body that starts at opacity 0 would hide the thin black top band for Safari's tint sampler). The list is the entrances only: presses, menus, hearts and the
    scroll-linked row tilt are untouched. The override is by selector and not on `*`, so the animations that are not intros keep running; the persistent `.enter` class is removed by endCalm()
    before the attribute goes, so that releasing it cannot start an entrance. A transition does not start when the override is lifted (no value changes), only an animation-name does. */
-:root { --dur-calm: calc(180ms * var(--spd)); }
-@keyframes calm-in { from { opacity: 0; } }
-body.calmfade { animation: calm-in var(--dur-calm) ease-out backwards; }
 html[data-calm] :is(.card.enter .poster, .tiles .ep.enter, .strip.arrive, .arrive .stplay, .arrive .mini, .hero, .page h1, .page h1 .heart, .pstage.in) { animation: none; }
 html[data-calm] .arrive .mbar::before { animation: none; }
 html[data-calm] :is(.poster img, .poster img.hi, .hero img.hi, .hit .thumb img) { transition: none; }

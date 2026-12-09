@@ -30,6 +30,7 @@
   --dur-fade-slow:    calc(520ms * var(--spd));          /* was .3 s (poster image) */
   --dur-pop:          calc(480ms * var(--spd));          /* was .32 s (hold pop) */
   --dur-jelly:        calc(560ms * var(--spd));          /* new */
+  --dur-spin:         calc(800ms * var(--spd));          /* v5.14 (#46): one turn of the pull-to-refresh spinner, linear */
   --dur-heart:        calc(640ms * var(--spd));          /* was .45 s */
   --dur-menu:         calc(520ms * var(--spd));          /* was .38 s */
   --dur-menu-out:     calc(240ms * var(--spd));          /* was 0 (long-press menu) and .38 s (sort menu) */
@@ -260,12 +261,9 @@ body { transition: --c var(--dur-glow) ease-in-out; }
 
 /* ====================================================================== a refresh is calm (v5.13, #45)
    After a pull to refresh (or the boot watchdog's reload) that lands on Home, app.js sets html[data-calm] until the first click or hashchange. While it is set, every intro animation
-   of the Home screen is off and the page comes back in ONE plain fade of the whole page (body.calmfade, 180 ms at speed 1). The list is the entrances only: presses, menus, hearts and the
+   of the Home screen is off and the page simply appears, fully drawn, in place (v5.14, #46: the plain fade of the whole body is gone, because a body that starts at opacity 0 would hide the thin black top band for Safari's tint sampler). The list is the entrances only: presses, menus, hearts and the
    scroll-linked row tilt are untouched. The override is by selector and not on `*`, so the animations that are not intros keep running; the persistent `.enter` class is removed by endCalm()
    before the attribute goes, so that releasing it cannot start an entrance. A transition does not start when the override is lifted (no value changes), only an animation-name does. */
-:root { --dur-calm: calc(180ms * var(--spd)); }
-@keyframes calm-in { from { opacity: 0; } }
-body.calmfade { animation: calm-in var(--dur-calm) ease-out backwards; }
 html[data-calm] :is(.card.enter .poster, .tiles .ep.enter, .strip.arrive, .arrive .stplay, .arrive .mini, .hero, .page h1, .page h1 .heart, .pstage.in) { animation: none; }
 html[data-calm] .arrive .mbar::before { animation: none; }
 html[data-calm] :is(.poster img, .poster img.hi, .hero img.hi, .hit .thumb img) { transition: none; }

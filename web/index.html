@@ -14,10 +14,13 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5.3">
 <link rel="icon" href="favicon.svg?v=5.3" type="image/svg+xml">
+<style>.topband { position: fixed; left: 0; right: 0; top: 0; height: 8px; background: #000; z-index: 200; }</style>
 <style>body { background: #1b1140; color: #fff; }</style>
-<link rel="stylesheet" href="app.css?b=5.13.0">
+<link rel="stylesheet" href="app.css?b=5.14.0">
 </head>
 <body data-view="home" data-scope="all">
+<!-- The thin black top band (#46): STATIC, first child of body, on every size, view and state, black from the very first paint. Safari colours its top bar from what is painted at the top edge when the page loads, and not again later; so this is not made by script, is not in the notch or in #home, and nothing animates it or its ancestors. -->
+<div class="topband" id="topband" aria-hidden="true"></div>
 <nav class="dock" id="dock" aria-label="TV shows or movies">
   <div class="toggle" id="tabs" role="group" aria-label="TV shows or movies">
     <button data-tab="shows" aria-pressed="false"><span class="lbl"><span class="e" aria-hidden="true">📺</span> TV Shows</span></button>
@@ -42,7 +45,6 @@
 </div>
 
 <main id="home">
-  <div class="topband" id="topband" aria-hidden="true"></div>
   <div class="strip" id="strip" role="group" aria-label="Played recently"></div>
   <section id="favs" hidden aria-label="Favorites">
     <div class="row" id="favRow"></div>
@@ -66,7 +68,7 @@
    after 12 s, re-fetch every file from the server once (cache: 'reload' replaces the cached copy), then reload once. If that does not
    help, say so on the page, with a Try again button, instead of leaving it empty. Plain ES5 on purpose. */
 (function () {
-  var B = '5.13.0', KEY = 'km.v1.heal', FILES = ['app.js', 'lib.js', 'sfx.js', 'app.css'], done = false;
+  var B = '5.14.0', KEY = 'km.v1.heal', FILES = ['app.js', 'lib.js', 'sfx.js', 'app.css'], done = false;
   function show() {
     try {
       var l = document.getElementById('loading'), e = document.getElementById('error');
@@ -99,6 +101,7 @@
   setTimeout(function () { heal('timeout'); }, 12000);
 })();
 </script>
-<script type="module" src="app.js?b=5.13.0"></script>
+<script>/* ?band=<px> tries another thickness of the top band (tuning in Safari responsive design mode); nothing else reads it */(function () { var m = /[?&]band=(\d{1,3})\b/.exec(location.search); if (m) document.documentElement.style.setProperty('--tb', m[1] + 'px'); })();</script>
+<script type="module" src="app.js?b=5.14.0"></script>
 </body>
 </html>

@@ -793,16 +793,18 @@ export function notchArc(sr, br, gmax = NOTCH_GAP, tbmin = NOTCH_BAND_MIN) {
   return { cy, R, gap, tb: cy - R, cxL, cxR, x1: cxL + R, x2: cxR - R };
 }
 /**
- * The notch outline as ONE closed path in px, for a clip-path: path(): a black band along the whole top edge, `tb` thick with a hard lower edge, and the notch body hanging
- * from it between the two corner buttons down to `bottom`, rounded bottom corners (`rb`). The two scoops are the arcs of notchArc, tangent to the band's lower edge at the
- * top of each circle, so the curve disappears into the top edge. sr and br are the two buttons' rects (they share a row). One subpath: no seam at 1x, 2x or 3x.
+ * The NOTCH PART's outline as ONE closed path in px, for a clip-path: path() (v5.14, #46 and the owner's decision of 2026-12-09: the thin black strip along the top edge is a separate, static
+ * element in index.html and is never animated; only this part drops in and out). It is the body between the two corner buttons down to `bottom`, rounded bottom corners (`rb`), whose top
+ * runs on UP to the viewport's top edge between the two circle centres, so it overlaps the strip and slides in from under it (the strip is painted above it: the join is invisible at 1x, 2x and
+ * 3x). The two scoops are the arcs of notchArc, tangent to the strip's lower edge (y = tb) at the top of each circle, so the curve disappears into the strip. sr and br are the two buttons'
+ * rects (they share a row). One subpath: no seam.
  */
 export function notchPath(vw, sr, br, bottom, rb = NOTCH_RADIUS) {
   const a = notchArc(sr, br), { cy, R, cxL, cxR, x1, x2 } = a, yB = Math.max(0, a.tb);
   const r = Math.min(rb, Math.max(0, (x2 - x1) / 2), Math.max(0, bottom - cy));
   const f = (n) => Number(n.toFixed(2));
-  const d = [`M0 0H${f(vw)}V${f(yB)}H${f(cxR)}`, `A${f(R)} ${f(R)} 0 0 0 ${f(x2)} ${f(cy)}`, `V${f(bottom - r)}`, `A${f(r)} ${f(r)} 0 0 1 ${f(x2 - r)} ${f(bottom)}`,
-    `H${f(x1 + r)}`, `A${f(r)} ${f(r)} 0 0 1 ${f(x1)} ${f(bottom - r)}`, `V${f(cy)}`, `A${f(R)} ${f(R)} 0 0 0 ${f(cxL)} ${f(yB)}`, 'H0Z'].join('');
+  const d = [`M${f(cxL)} 0H${f(cxR)}V${f(yB)}`, `A${f(R)} ${f(R)} 0 0 0 ${f(x2)} ${f(cy)}`, `V${f(bottom - r)}`, `A${f(r)} ${f(r)} 0 0 1 ${f(x2 - r)} ${f(bottom)}`,
+    `H${f(x1 + r)}`, `A${f(r)} ${f(r)} 0 0 1 ${f(x1)} ${f(bottom - r)}`, `V${f(cy)}`, `A${f(R)} ${f(R)} 0 0 0 ${f(cxL)} ${f(yB)}`, 'Z'].join('');
   return { d, R, cy, cxL, cxR, x1, x2, bandBottom: yB, gap: a.gap, r };
 }
 export function roundedPolygon(pts, radii, steps = 10) {
@@ -1083,18 +1085,16 @@ export const pullAxis = (dx, dy) => {
   if (Math.abs(dx) > Math.abs(dy)) return 'h';
   return dy > 0 ? 'v' : 'up';
 };
-// ---- pull to refresh, simple (v5.13, #45): ONE round indicator that follows the finger down and fades in; at the threshold its arrow becomes a check; released past it, it spins once while the page reloads; released short, it slides up and fades out.
-export const PULL_SIZE = 64;          // the indicator's diameter, px
-export const PULL_FOLLOW = 1.5;       // px the indicator travels per px of rubber-banded pull (pullOffset)
-export const PULL_SPIN_MS = 560;      // the one spin and the wait before the reload, at speed 1 (= --dur-jelly in motion.css, before --spd)
-/**
- * The indicator for a pull of dy px: { y, opacity, ready }. y is its translateY from its resting place above the screen (px); opacity rises over the first 50 px of the
- * rubber-banded travel; ready = the threshold is reached (the arrow becomes a check). mv is the motion scale (--mv; 0 = reduced motion): at 0 the indicator does not move, it sits at
- * the place it would have at the threshold and only fades, so the same function draws the reduced-motion pull.
- */
-export function pullFrame(dy, mv = 1) {
-  const off = pullOffset(dy), follow = off * PULL_FOLLOW - PULL_SIZE, held = pullOffset(PULL_FIRE) * PULL_FOLLOW - PULL_SIZE, k = Number.isFinite(mv) ? Math.min(1, Math.max(0, mv)) : 1;
-  return { y: Math.round((held + (follow - held) * k) * 10) / 10, opacity: Math.round(Math.min(1, off / 50) * 1000) / 1000, ready: pullReady(dy) };
+// ---- pull to refresh, the conventional one (v5.14, #46): a small thin grey-white 12-spoke spinner, no disc, no colour, no text. It does not move and does not scale: it appears centred under the top chrome once the pull passes a
+// small dead zone, its opacity grows with the pull, released past the threshold it spins steadily (linear) until the reload, released short it fades out. Nothing else on the page moves.
+export const PULL_SIZE = 28;          // the spinner's size, px
+export const PULL_DEAD = 24;          // px of pull before anything shows
+export const PULL_MIN = 80;           // no pull may fire from less than this (a stray swipe); PULL_FIRE is above it
+export const PULL_SPIN_MS = 500;      // how long the spinner is seen spinning before the reload is asked for, at speed 1
+/** The spinner for a pull of dy px: { opacity, ready }. opacity runs from 0 at PULL_DEAD to 1 at PULL_FIRE (rounded to 0.001); ready = the threshold is reached. */
+export function pullFrame(dy) {
+  const o = Number.isFinite(dy) ? Math.min(1, Math.max(0, (dy - PULL_DEAD) / (PULL_FIRE - PULL_DEAD))) : 0;
+  return { opacity: Math.round(o * 1000) / 1000, ready: pullReady(dy) };
 }
 /** May a pull start here? Only on the Home view, scrolled to the very top, with nothing else going on; never from a control or the notch. */
 export const pullMayStart = ({ view, scrollY, menuOpen, searchOpen, holding, onControl }) =>
@@ -1217,3 +1217,90 @@ export function takeRefresh(store, now) {
 }
 /** Calm applies only when the reload lands on Home: a detail page has its own entrance and its elements keep their animation rules. */
 export const calmRoute = (hash) => !hash || hash === '#' || hash === '#/' ;
+
+// ====================================================================== wobble: tilt and shake (v5.14, #38) --
+// The device's motion sensors make the posters lean a few degrees as the iPad is tilted (tilt) and play a surprise when it is shaken (shake). Both are OFF until a grown-up turns them on in the
+// #grownups sheet, because iOS asks for permission (from a tap) and serves the sensors only to a secure page (https, or localhost). Every decision here is a pure function; app.js listens,
+// calls them and writes two CSS variables. Readings are never logged, stored or sent anywhere: they live in two small state objects that are replaced on every sample.
+export const WOBBLE_PREF = 'wobble';                                   // member of pref:ui: 0 off, 1 tilt, 2 tilt and shake
+export const WOBBLE_LEVELS = ['Off', 'Tilt', 'Tilt and shake'];
+export const wobbleOf = (ui) => { const v = uiObj(ui)[WOBBLE_PREF]; return v === 1 || v === 2 ? v : 0; };
+export const withWobble = (ui, level) => ({ ...uiObj(ui), [WOBBLE_PREF]: level === 1 || level === 2 ? level : 0 });
+/** Can this page get motion readings at all? A secure context and the two event types. (iOS additionally wants a permission, see needsMotionPermission.) */
+export const motionCapable = ({ isSecureContext, hasOrientation, hasMotion }) => !!isSecureContext && !!hasOrientation && !!hasMotion;
+/** iOS 13+ puts the permission on a static requestPermission() of the event constructor; other engines have none and need none. */
+export const needsMotionPermission = (Ctor) => !!Ctor && typeof Ctor.requestPermission === 'function';
+
+// ---- tilt
+export const TILT_MAX_DEG = 4;            // the posters lean at most this far
+export const TILT_GAIN = 0.15;            // degrees of lean per degree the device is tilted (a 27 degree tilt reaches the maximum)
+export const TILT_SMOOTH = 0.2;           // low pass: each sample moves the output this fraction of the way (0.15 to 0.25 is calm without lag)
+export const TILT_REST_RATE = 0.004;      // the resting angle follows the device this slowly, so a device held at an angle settles to level in a few seconds and only changes lean
+/** Device angles to screen axes. beta is front-back tilt, gamma left-right (both degrees, in the device frame); angle is screen.orientation.angle (0, 90, 180, 270). Returns { x, y }: x positive = leaning right on screen, y positive = top away. */
+export function orientAxes(beta, gamma, angle = 0) {
+  const b = Number.isFinite(beta) ? beta : 0, g = Number.isFinite(gamma) ? gamma : 0;
+  switch (((Math.round(angle / 90) % 4) + 4) % 4) {
+    case 1: return { x: b, y: -g };
+    case 2: return { x: -g, y: -b };
+    case 3: return { x: -b, y: g };
+    default: return { x: g, y: b };
+  }
+}
+export const tiltState = () => ({ init: false, rx: 0, ry: 0, x: 0, y: 0 });
+/** One sample. The lean is the device's angle relative to a slowly following rest angle, scaled, clamped to TILT_MAX_DEG, then low-passed. The first sample sets the rest angle (lean 0). Returns a new state; s is not changed. */
+export function tiltStep(s, beta, gamma, angle = 0) {
+  const a = orientAxes(beta, gamma, angle);
+  if (!s.init) return { init: true, rx: a.x, ry: a.y, x: 0, y: 0 };
+  const rx = s.rx + (a.x - s.rx) * TILT_REST_RATE, ry = s.ry + (a.y - s.ry) * TILT_REST_RATE;
+  const cl = (v) => Math.max(-TILT_MAX_DEG, Math.min(TILT_MAX_DEG, v));
+  const tx = cl((a.x - rx) * TILT_GAIN), ty = cl((a.y - ry) * TILT_GAIN);
+  return { init: true, rx, ry, x: s.x + (tx - s.x) * TILT_SMOOTH, y: s.y + (ty - s.y) * TILT_SMOOTH };
+}
+/** Is the lean allowed right now? mode is wobbleOf (1 or 2 means tilt); mv is the motion scale (0 = reduced motion). */
+export const tiltAllowed = ({ mode, mv, hidden, playing, searchOpen, menuOpen, sheetOpen }) => mode >= 1 && mv > 0 && !hidden && !playing && !searchOpen && !menuOpen && !sheetOpen;
+
+// ---- shake
+export const SHAKE_MS2 = 25;              // a peak is a reading of at least this much acceleration (m/s2, gravity removed): a hard shake, well above carrying or tapping
+export const SHAKE_PEAKS = 3;             // this many peaks...
+export const SHAKE_WINDOW_MS = 800;       // ...within this long make a shake
+export const SHAKE_GAP_MS = 80;           // readings closer than this belong to the same swing: one peak
+export const SHAKE_COOLDOWN_MS = 10000;   // after a shake fires, the next one is ignored for this long
+export const SHAKE_TOUCH_QUIET_MS = 1500; // never within this long of a touch: a child holding and jostling the iPad is not shaking it on purpose
+/** The acceleration of one devicemotion event, in m/s2 with gravity removed: the length of `acceleration` when the device gives it, else |length of accelerationIncludingGravity - 9.81|, else 0. */
+export function shakeMagnitude(accel, accelG) {
+  const len = (a) => (a && [a.x, a.y, a.z].every((v) => typeof v === 'number' && Number.isFinite(v)) ? Math.hypot(a.x, a.y, a.z) : null);
+  const a = len(accel); if (a !== null) return a;
+  const g = len(accelG); return g !== null ? Math.abs(g - 9.81) : 0;
+}
+export const shakeState = () => ({ peaks: [], lastPeak: -Infinity, lastFire: -Infinity });
+/** One reading (mag in m/s2 at time now in ms). Returns { state, fire }. fire is true once per shake, when the third peak lands inside the window and the cooldown is over; the peaks are then forgotten. */
+export function shakeStep(s, mag, now) {
+  let peaks = s.peaks.filter((t) => now - t <= SHAKE_WINDOW_MS), lastPeak = s.lastPeak;
+  if (Number.isFinite(mag) && mag >= SHAKE_MS2 && now - lastPeak >= SHAKE_GAP_MS) { peaks = [...peaks, now]; lastPeak = now; }
+  if (peaks.length >= SHAKE_PEAKS) {
+    if (now - s.lastFire >= SHAKE_COOLDOWN_MS) return { state: { peaks: [], lastPeak, lastFire: now }, fire: true };
+    return { state: { peaks: [], lastPeak, lastFire: s.lastFire }, fire: false };          // inside the cooldown: the swing is spent, nothing fires
+  }
+  return { state: { peaks, lastPeak, lastFire: s.lastFire }, fire: false };
+}
+/** May a shake act right now? Only in mode 2, never while a video plays, search, a menu or the grown-ups sheet is open, the page is hidden, or a finger touched within SHAKE_TOUCH_QUIET_MS (sinceTouchMs). */
+export const shakeAllowed = ({ mode, hidden, playing, searchOpen, menuOpen, sheetOpen, sinceTouchMs }) =>
+  mode === 2 && !hidden && !playing && !searchOpen && !menuOpen && !sheetOpen && Number.isFinite(sinceTouchMs) && sinceTouchMs >= SHAKE_TOUCH_QUIET_MS;
+
+// ---- what a shake plays
+/**
+ * Pick the surprise: one title uniformly at random out of every movie and show (a show is one title, however many episodes it has, so a show with 500 episodes is not 500 times as likely), never the title that
+ * was picked or played last when there is another; then, for a show, a random episode that is not the one played last, for a movie one of its files. last = { key, path } or null. rand is Math.random.
+ * Returns { kind, id, key, path } or null when there is nothing to play.
+ */
+export function shakeTarget(titles, last, rand = Math.random) {
+  const ok = (titles || []).filter((t) => (t.files ? t.files.length : t.seasons && allEpisodes(t).length) > 0);
+  const key = (t) => (t.files ? 'movie:' : 'show:') + t.id;
+  const pool = ok.length > 1 ? ok.filter((t) => !last || key(t) !== last.key) : ok;
+  if (!pool.length) return null;
+  const t = pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))];
+  let path;
+  if (t.files) path = t.files[Math.min(t.files.length - 1, Math.floor(rand() * t.files.length))].path;
+  else { const ep = pickRandomEpisode(t, last ? last.path : null, rand); path = ep && ep.path; }
+  return path ? { kind: t.files ? 'movie' : 'show', id: t.id, key: key(t), path } : null;
+}

@@ -1,0 +1,220 @@
+{
+ "iphone-portrait": {
+  "before": {
+   "op": 0,
+   "rot": "none",
+   "cls": "",
+   "rect": [
+    182.5,
+    52,
+    28,
+    28
+   ],
+   "anims": []
+  },
+  "inDeadZone": {
+   "op": 0,
+   "rot": "none",
+   "cls": "",
+   "rect": [
+    182.5,
+    52,
+    28,
+    28
+   ],
+   "anims": []
+  },
+  "pull90": {
+   "op": 0.524,
+   "rot": "none",
+   "cls": "",
+   "rect": [
+    182.5,
+    52,
+    28,
+    28
+   ],
+   "anims": []
+  },
+  "pull170": {
+   "op": 1,
+   "rot": "none",
+   "cls": "",
+   "rect": [
+    182.5,
+    52,
+    28,
+    28
+   ],
+   "anims": []
+  },
+  "rel0": {
+   "op": 1,
+   "rot": "12.375deg",
+   "cls": "firing",
+   "rect": [
+    179.8,
+    49.3,
+    33.4,
+    33.4
+   ],
+   "anims": [
+    "ptr-spin"
+   ]
+  },
+  "rel120": {
+   "op": 1,
+   "rot": "40.275deg",
+   "cls": "firing",
+   "rect": [
+    176.8,
+    46.3,
+    39.5,
+    39.5
+   ],
+   "anims": [
+    "ptr-spin"
+   ]
+  },
+  "rel300": {
+   "op": 1,
+   "rot": "82.575deg",
+   "cls": "firing",
+   "rect": [
+    180.8,
+    50.3,
+    31.4,
+    31.4
+   ],
+   "anims": [
+    "ptr-spin"
+   ]
+  },
+  "fired": 0,
+  "firedAfterSecond": 1,
+  "short": {
+   "0": {
+    "op": 0.599,
+    "cls": "back"
+   },
+   "120": {
+    "op": 0.083,
+    "cls": "back"
+   },
+   "300": {
+    "op": 0.002,
+    "cls": "back"
+   }
+  },
+  "shortFired": 0
+ },
+ "ipad-portrait": {
+  "before": {
+   "op": 0,
+   "rot": "none",
+   "cls": "",
+   "rect": [
+    403,
+    52,
+    28,
+    28
+   ],
+   "anims": []
+  },
+  "inDeadZone": {
+   "op": 0,
+   "rot": "none",
+   "cls": "",
+   "rect": [
+    403,
+    52,
+    28,
+    28
+   ],
+   "anims": []
+  },
+  "pull90": {
+   "op": 0.524,
+   "rot": "none",
+   "cls": "",
+   "rect": [
+    403,
+    52,
+    28,
+    28
+   ],
+   "anims": []
+  },
+  "pull170": {
+   "op": 1,
+   "rot": "none",
+   "cls": "",
+   "rect": [
+    403,
+    52,
+    28,
+    28
+   ],
+   "anims": []
+  },
+  "rel0": {
+   "op": 1,
+   "rot": "2.25deg",
+   "cls": "firing",
+   "rect": [
+    402.5,
+    51.5,
+    29.1,
+    29.1
+   ],
+   "anims": [
+    "ptr-spin"
+   ]
+  },
+  "rel120": {
+   "op": 1,
+   "rot": "27.9deg",
+   "cls": "firing",
+   "rect": [
+    398.1,
+    47.1,
+    37.8,
+    37.8
+   ],
+   "anims": [
+    "ptr-spin"
+   ]
+  },
+  "rel300": {
+   "op": 1,
+   "rot": "69.075deg",
+   "cls": "firing",
+   "rect": [
+    398.9,
+    47.9,
+    36.2,
+    36.2
+   ],
+   "anims": [
+    "ptr-spin"
+   ]
+  },
+  "fired": 0,
+  "firedAfterSecond": 1,
+  "short": {
+   "0": {
+    "op": 0.216,
+    "cls": "back"
+   },
+   "120": {
+    "op": 0.02,
+    "cls": "back"
+   },
+   "300": {
+    "op": 0,
+    "cls": "back"
+   }
+  },
+  "shortFired": 0
+ }
+}
