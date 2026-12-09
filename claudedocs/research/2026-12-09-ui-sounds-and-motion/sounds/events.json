@@ -649,6 +649,182 @@
      "reason": "Warner Bros 'vibrating wooden sprong' (list track 77:01): a ruler-on-the-desk twang that buzzes down.",
      "fade_out": 0.3
     }
+   ],
+   "pool": [
+    {
+     "file": "shake/shake-01.m4a",
+     "copy_of": "shake-zany.m4a",
+     "src": "Sony/Vintage Cartoon/Musical Elements/Slide Whistle Up Down 02#cartoon#vintage#instrument#music.wav",
+     "sha256": "58c28d73ff08a71d37e08a273de73adbc5f6e44ad1d670b4d2903925ec5dd911",
+     "start": 0.135,
+     "dur": 1.55,
+     "reverse": false,
+     "reason": "Slide whistle that swoops up, wobbles and slides down: the classic zany 'wheee-oop', 1.5 s so it is the big moment.",
+     "fade_out": 0.08
+    },
+    {
+     "file": "shake/shake-02.m4a",
+     "copy_of": "alt/shake-zany-1.m4a",
+     "src": "Warner Bros/Disc 0001/ad83#cartoon#instrument.mp3",
+     "sha256": "66a428c54a7faf843ec5bc33bf8a8d69a3a80d12d8d6cc19558a7d527a097d88",
+     "start": 0.415,
+     "dur": 1.95,
+     "reverse": false,
+     "reason": "Warner Bros 'slow jaw harp bouncing' (list track 83:01): three springy boing-oing bounces that end on their own silence."
+    },
+    {
+     "file": "shake/shake-03.m4a",
+     "copy_of": "alt/shake-zany-2.m4a",
+     "src": "Sony/Vintage Cartoon/Hits & Tones/Saw Wobble 05#cartoon#vintage#hit#tone.wav",
+     "sha256": "427af78ca7da38a91100d367025211f25b1104d1f2ca75b1c9bd8aa415f46686",
+     "start": 0.105,
+     "dur": 1.4,
+     "reverse": false,
+     "reason": "Musical-saw tone that wobbles and slowly dies away: a wobbly, woo-woo shake.",
+     "fade_out": 0.3
+    },
+    {
+     "file": "shake/shake-04.m4a",
+     "copy_of": "alt/shake-zany-3.m4a",
+     "src": "Sony/Vintage Cartoon/Hits & Tones/Boing Box High 02#cartoon#vintage#hit#tone.wav",
+     "sha256": "a7a59c195a4e6665f5f1c15e9ce000261c33f730dff1eac34ab172a9d26cfa94",
+     "start": 0.085,
+     "dur": 1.3,
+     "reverse": false,
+     "reason": "High boing that rises, then drops and rings out: a spring that will not sit still.",
+     "fade_out": 0.25
+    },
+    {
+     "file": "shake/shake-05.m4a",
+     "copy_of": "alt/shake-zany-4.m4a",
+     "src": "Warner Bros/Disc 0001/ad77#impact#wood#cartoon.mp3",
+     "sha256": "b83000ea4fe6d8fff88dc11cd6d2812952210981d5fdd30b955ff6dd5a84ce2c",
+     "start": 0.385,
+     "dur": 1.7,
+     "reverse": false,
+     "reason": "Warner Bros 'vibrating wooden sprong' (list track 77:01): a ruler-on-the-desk twang that buzzes down.",
+     "fade_out": 0.3
+    },
+    {
+     "file": "shake/shake-06.m4a",
+     "src": "Warner Bros/Disc 0002/129#environment.mp3",
+     "sha256": "1eab2cfd8561f92d2b3a2fc5816a7174a9fe6638376aedeeb07404784f4ca989",
+     "start": 11.185,
+     "dur": 0.85,
+     "reverse": false,
+     "reason": "Warner Bros disc 2 list 29:04 'bonk & rubber horn' (4th sound of the track): a rubbery honk that squeaks upward.",
+     "fade_out": 0.1
+    },
+    {
+     "file": "shake/shake-07.m4a",
+     "src": "Sound Ideas/1020 Musical & Percussion Instruments/Track 11#impact#crash#hit#instrument.mp3",
+     "sha256": "d0a4a6e19122884ca643158fdbecae5f1298fdef8b5695b18de321cca446cf23",
+     "start": 0.455,
+     "dur": 1.2,
+     "reverse": false,
+     "reason": "Sound Ideas 1020 list 11-1 'kazoo, downward slide, comedy': a real kazoo, a buzzy swoop down.",
+     "fade_out": 0.1
+    },
+    {
+     "file": "shake/shake-08.m4a",
+     "src": "Sound Ideas/1020 Musical & Percussion Instruments/Track 30#music#instrument.mp3",
+     "sha256": "38b59dd9b6dc586aa9d1200ab609f028313988a925bbcf387daa8f7eb1d27436",
+     "start": 0.565,
+     "dur": 1.95,
+     "reverse": false,
+     "reason": "Sound Ideas 1020 list 30-1 'party horn, one blow, noisemaker': a party blower that toots and trails off.",
+     "fade_out": 0.1
+    },
+    {
+     "file": "shake/shake-09.m4a",
+     "src": "Sound Ideas/1014 Helicopters, Horns, Hockey, GlassSounds/Track 24#impact#explosion#music.mp3",
+     "sha256": "d4a29f52e67ad8d4deaea26a378c5ae582bdb6663eccf6f2a6f7e04e5e4f7c80",
+     "start": 0.465,
+     "dur": 1.15,
+     "reverse": false,
+     "reason": "Sound Ideas 1014 list 24-1 'comedy horn, ahooga, one blast': old-car honk with a down-up wobble.",
+     "fade_out": 0.1
+    },
+    {
+     "file": "shake/shake-10.m4a",
+     "src": "Warner Bros/Disc 0002/149#environment.mp3",
+     "sha256": "52e8fa37caaa5c7bb3911aa35326ecc17e23c3e946425c915a6d1ab8b16d17fb",
+     "start": 15.13,
+     "dur": 1.5,
+     "reverse": false,
+     "reason": "Warner Bros disc 2 accordion accent (list 49, last sound of the track): a squeezebox swoop that wobbles down then up.",
+     "fade_out": 0.08
+    },
+    {
+     "file": "shake/shake-11.m4a",
+     "src": "Warner Bros/Disc 0002/173#environment.mp3",
+     "sha256": "78bdf98f08c3fe7d5dfc6ca3860d18f6bbd9aa534a1a7bbc4a877222b99477c4",
+     "start": 7.12,
+     "dur": 2.0,
+     "reverse": false,
+     "reason": "Warner Bros disc 2 list 73:02 'cartoon rapid popping': six bloopy pops in a row.",
+     "fade_out": 0.06
+    },
+    {
+     "file": "shake/shake-12.m4a",
+     "src": "Warner Bros/Disc 0001/ad83#cartoon#instrument.mp3",
+     "sha256": "66a428c54a7faf843ec5bc33bf8a8d69a3a80d12d8d6cc19558a7d527a097d88",
+     "start": 21.17,
+     "dur": 1.45,
+     "reverse": false,
+     "reason": "Warner Bros disc 1 list 83:03 'big springy bouncing' (first bounce): one long boing-oing that climbs and dies away.",
+     "fade_out": 0.08
+    },
+    {
+     "file": "shake/shake-13.m4a",
+     "src": "Sony/Vintage Cartoon/Hits & Tones/Comedic Rising Whirl 01#cartoon#vintage#hit#tone.wav",
+     "sha256": "c6fc992b4da9ff40f08bba02aec032b58e71ddb78b0b03b82c9c6f40bb137ec3",
+     "start": 0.345,
+     "dur": 2.0,
+     "reverse": false,
+     "reason": "Sony 'comedic rising whirl': a wobbly whirr that winds up in pitch.",
+     "fade_out": 0.25
+    },
+    {
+     "file": "shake/shake-14.m4a",
+     "src": "Sony/Vintage Cartoon/Hits & Tones/Zoink 03#cartoon#vintage#hit#tone.wav",
+     "sha256": "58d0cef6d248650d0e27db5e77a6fce01a9eb5c2b933983bd6bbc482d7a38156",
+     "start": 0.105,
+     "dur": 0.85,
+     "reverse": false,
+     "reason": "Sony 'zoink 03': a quick falling zoink with a rubbery tail.",
+     "fade_out": 0.05
+    },
+    {
+     "file": "shake/shake-15.m4a",
+     "src": "Sony/Vintage Cartoon/Hits & Tones/Boing Box 10#cartoon#vintage#hit#tone.wav",
+     "sha256": "10f624d39cc27d56f2a482f0d689c45b89265b00b1ad79c142890eab2015dab1",
+     "start": 0.085,
+     "dur": 1.5,
+     "reverse": false,
+     "reason": "Sony 'boing box 10': a high boing that falls apart into a wobble.",
+     "fade_out": 0.35
+    },
+    {
+     "file": "shake/shake-16.m4a",
+     "src": "Sound Ideas/1028 Water, Whistles, Wind, Zippers/Track 48#environment#wind#water#instrument.mp3",
+     "sha256": "fd7f9b2f459101c0f53b3624353e6855a0068e049218fcb9940a4b7b71e8a591",
+     "start": 3.465,
+     "dur": 2.45,
+     "reverse": false,
+     "reason": "Sound Ideas 1028 list 48-3 'slide whistle, slide down, slow': a long real slide whistle falling.",
+     "fade_out": 0.35
+    },
+    {
+     "file": "shake/shake-17.m4a",
+     "src": "Sound Ideas/1028 Water, Whistles, Wind, Zippers/Track 48#environment#wind#water#instrument.mp3",
+     "sha256": "fd7f9b2f459101c0f53b3624353e6855a0068e049218fcb9940a4b7b71e8a591",
+     "start": 7.515,
+     "dur": 2.45,
+     "reverse": false,
+     "reason": "Sound Ideas 1028 list 48-4 'slide whistle, slide up, slow': a long real slide whistle rising.",
+     "fade_out": 0.05
+    }
    ]
   }
  ]

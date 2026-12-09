@@ -6,7 +6,7 @@ gain to -20 LUFS integrated (measured on the clip padded with silence, because a
 shorter than one EBU R128 block), limiter so true peak stays at or under -3 dBFS, then AAC 64 kbit/s.
 Writes web/audio/sfx/<event>.m4a, web/audio/sfx/alt/<event>-N.m4a and measurements.json.
 """
-import hashlib, json, os, re, subprocess, sys, tempfile
+import hashlib, json, os, re, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "../../../.."))
@@ -44,6 +44,12 @@ def sha256(path):
     return h.hexdigest()
 
 def build(c, out_path, tmp):
+    if "copy_of" in c:                      # pool member that is a byte-for-byte copy of an already rendered clip
+        shutil.copyfile(os.path.join(OUT, c["copy_of"]), out_path)
+        i, tp = measure(out_path)
+        return dict(file=os.path.relpath(out_path, OUT), integrated_lufs=i, true_peak_dbtp=tp,
+                    duration_s=round(src_duration(out_path), 3), bytes=os.path.getsize(out_path),
+                    sha256=sha256(out_path), copy_of=c["copy_of"])
     src = LIB + c["src"]
     if sha256(src) != c["sha256"]:
         sys.exit("source hash mismatch: " + src)
@@ -80,6 +86,7 @@ def build(c, out_path, tmp):
 
 def main():
     os.makedirs(os.path.join(OUT, "alt"), exist_ok=True)
+    os.makedirs(os.path.join(OUT, "shake"), exist_ok=True)
     os.makedirs(PROG, exist_ok=True)
     only = set(sys.argv[1:])                # optional: build only these events and merge into measurements.json
     jobs = []
@@ -89,6 +96,8 @@ def main():
         jobs.append((e["event"], e["file"], e["choice"]))
         for a in e["alternates"]:
             jobs.append((e["event"], a["file"], a))
+        for m in e.get("pool", []):          # pool members (copies come after the clips they copy)
+            jobs.append((e["event"], m["file"], m))
     results = []
     with tempfile.TemporaryDirectory() as tmp:
         for n, (ev, fn, c) in enumerate(jobs, 1):
@@ -100,9 +109,11 @@ def main():
         old = json.load(open(os.path.join(HERE, "measurements.json")))["clips"]
         results = [m for m in old if m["event"] not in only] + results
     results.sort(key=lambda m: m["file"])
+    pool_clips = [m for m in results if m["file"].startswith("shake/")]
     main_clips = [m for m in results if "/" not in m["file"]]
     summary = dict(
-        main_clips=len(main_clips), alt_clips=len(results) - len(main_clips),
+        main_clips=len(main_clips), alt_clips=sum(1 for m in results if m["file"].startswith("alt/")),
+        pool_clips=len(pool_clips), pool_bytes=sum(m["bytes"] for m in pool_clips),
         main_bytes=sum(m["bytes"] for m in main_clips), total_bytes=sum(m["bytes"] for m in results),
         main_lufs_min=min(m["integrated_lufs"] for m in main_clips), main_lufs_max=max(m["integrated_lufs"] for m in main_clips),
         main_tp_max=max(m["true_peak_dbtp"] for m in main_clips),
@@ -110,6 +121,12 @@ def main():
         all_tp_max=max(m["true_peak_dbtp"] for m in results),
         max_duration_s=max(m["duration_s"] for m in results))
     json.dump(dict(summary=summary, clips=results), open(os.path.join(HERE, "measurements.json"), "w"), indent=1)
+    if pool_clips:                           # the app reads this list; it ends with the completion marker
+        pool_clips.sort(key=lambda m: m["file"])
+        json.dump(dict(files=[os.path.basename(m["file"]) for m in pool_clips], count=len(pool_clips),
+                       lufs={os.path.basename(m["file"]): m["integrated_lufs"] for m in pool_clips},
+                       true_peak_dbtp={os.path.basename(m["file"]): m["true_peak_dbtp"] for m in pool_clips},
+                       complete=True, stage=1), open(os.path.join(OUT, "shake/pool.json"), "w"), indent=1)
     print(json.dumps(summary, indent=1))
 
 main()

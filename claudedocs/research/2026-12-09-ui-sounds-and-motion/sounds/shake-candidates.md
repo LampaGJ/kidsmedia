@@ -24,3 +24,18 @@ Also looked at and set aside: `Slide Whistle Up Down 01` (already alternate `ful
 ## Warner Bros mapping used
 
 `Warner Bros/List.pdf` (the vendor database printout) lists items by CD track (`83:01`); file `adNN` is CD track NN, and one file holds every index of its track. Check: `ad83` is 32.12 s and the list gives 6 s + 10 s + 9 s of jaw-harp and springy bouncing, with silences found by `silencedetect` at 5.47 to 8.60 s and 18.2 to 21.0 s. `ad77` is 10.8 s: the list gives "vibrating wooden sprong" (77:01, 3 s) then "fast boings buzz by" (77:02, 3 s), and the level profile shows a decaying twang from 0.4 to 2.7 s and a rise from 5.75 to 8.0 s.
+
+# Wider search for the pool (owner follow-up, 2026-12-09)
+
+Budget 12 probes (each a batched command); used 10: library tree listing; Sound Ideas `List.pdf` keyword grep; Warner Bros `List.pdf` grep (discs 2 to 5); manifest name and tag search; level and silence segmentation of Warner Bros disc 2, then of Sound Ideas tracks; pitch and level profiles of Sony candidates and the chosen Warner Bros spots; Sound Ideas 1028 and 1011 list grep; segmentation of 1028 track 48; Warner Bros disc 3 to 5 grep. Still nobody listened.
+
+## What the searches found nothing for
+
+- File names in the 4,142-file manifest, zero hits for: rubber, kazoo, honk, bike horn, slip, trombone, whoopee, pogo, jack-in-the-box, xylophone slide, harp gliss, cartoon run, giggle. The single `chicken` hit is `Sony/Animals/Chicken Clucks`, a real chicken (not a rubber chicken, not used). `bicycle` hits are Sound Ideas bicycle riding and bell tracks (not zany). `plunger` hits are Sony Plunger Ploink 01 to 06 (0.2 to 0.4 s of live sound, too short). `bubble` has one hit (underwater bubbles). `ratchet` is the Sony Toy Ratchet Noisemaker (noisy, 3 kHz clicks). `laugh` has 101 hits, all real laughter, excluded.
+- Tag manifest: only 68 tags exist, so `#toy #comedy #funny #boing #spring #slide #whistle #squeak #honk #horn #duck #clown #party #zip #zoom #bounce #wobble #pop` match 0 files. `#cartoon` has 629 files (Sony Vintage Cartoon plus tagged Warner Bros and Sound Ideas tracks).
+- No file is named for a rubber chicken or a kazoo. The kazoo exists only as a vendor-list entry (Sound Ideas 1020 list 11-1 "KAZOO, downward slide, comedy", inside the file `Track 11`) and is in the pool (07). No rubber chicken appears in any of the three vendor lists.
+- Found only by the vendor lists (file names are `adNN`, `NNN` or `Track NN`): Sound Ideas `List.pdf` and Warner Bros `List.pdf` (1,487 items). Disc 3 (not used, a gap) also lists rubber squeaks, a springy guitar-bend stretch, horn bonks and squawks; discs 4 and 5 were not reached by keyword (the grep output filled with disc 3 rows).
+
+## Pool picks and what was left out
+
+Pool: see README. Considered and not used: Warner Bros disc 2 `129` item 5 "bonk and zing" (rises to about 3.4 kHz, shrill); Flexitone warbles (Sound Ideas 1020 tracks 56 and 57, pitch about 4 kHz); Sound Ideas 1021 track 35 "whistle comedy sting" (about 6 kHz); Sound Ideas 1014 track 23 (tagged `#laugh`, holds a "laughing horn"); Sony Boing Box 03 (steady 3 kHz tone); Sony Boing Box Short Hit 05 (dropped as a near duplicate of Boing Box 10); jaw harp single boings (Sound Ideas 1020 track 24, same instrument as pool 02 and 12); Sound Ideas 1006 track 10 toy bird (tagged `#alarm`, chirps); Sony Wet Squoosh Pop 03 and 04 (hiss at -40 dB); Raspy String Can Pull; Sony cuckoos (silent gap inside the clip); Sound Ideas 1011 warbling tones (sci-fi, steady high pitch); wood xylophone glisses and piano glisses on Warner Bros disc 2 (tracks 53 to 61, not tried within the budget).

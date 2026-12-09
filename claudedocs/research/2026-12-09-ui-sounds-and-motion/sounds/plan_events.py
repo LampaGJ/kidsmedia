@@ -135,10 +135,40 @@ EVENTS = [
    clip(WB+"ad77", 1.70, "Warner Bros 'vibrating wooden sprong' (list track 77:01): a ruler-on-the-desk twang that buzzes down.", fade_out=0.30)]),
 ]
 
+# ---- shake pool (issue #38): members 1-5 are the five committed shake clips (copied byte for byte),
+# members 6+ are new. The app plays a random member on each hard shake.
+SI20 = "Sound Ideas/1020 Musical & Percussion Instruments/"
+SI14 = "Sound Ideas/1014 Helicopters, Horns, Hockey, GlassSounds/"
+SI28 = "Sound Ideas/1028 Water, Whistles, Wind, Zippers/"
+W2 = "Warner Bros/Disc 0002/"
+POOL_NEW = [
+  clip(W2+"129", 0.85, "Warner Bros disc 2 list 29:04 'bonk & rubber horn' (4th sound of the track): a rubbery honk that squeaks upward.", fade_out=0.10, start=11.185),
+  clip(SI20+"Track 11", 1.20, "Sound Ideas 1020 list 11-1 'kazoo, downward slide, comedy': a real kazoo, a buzzy swoop down.", fade_out=0.10, start=0.455),
+  clip(SI20+"Track 30", 1.95, "Sound Ideas 1020 list 30-1 'party horn, one blow, noisemaker': a party blower that toots and trails off.", fade_out=0.10, start=0.565),
+  clip(SI14+"Track 24", 1.15, "Sound Ideas 1014 list 24-1 'comedy horn, ahooga, one blast': old-car honk with a down-up wobble.", fade_out=0.10, start=0.465),
+  clip(W2+"149", 1.50, "Warner Bros disc 2 accordion accent (list 49, last sound of the track): a squeezebox swoop that wobbles down then up.", fade_out=0.08, start=15.13),
+  clip(W2+"173", 2.00, "Warner Bros disc 2 list 73:02 'cartoon rapid popping': six bloopy pops in a row.", fade_out=0.06, start=7.12),
+  clip(WB+"ad83", 1.45, "Warner Bros disc 1 list 83:03 'big springy bouncing' (first bounce): one long boing-oing that climbs and dies away.", fade_out=0.08, start=21.17),
+  clip(HT+"Comedic Rising Whirl 01", 2.00, "Sony 'comedic rising whirl': a wobbly whirr that winds up in pitch.", fade_out=0.25),
+  clip(HT+"Zoink 03", 0.85, "Sony 'zoink 03': a quick falling zoink with a rubbery tail.", fade_out=0.05),
+  clip(HT+"Boing Box 10", 1.50, "Sony 'boing box 10': a high boing that falls apart into a wobble.", fade_out=0.35),
+  clip(SI28+"Track 48", 2.45, "Sound Ideas 1028 list 48-3 'slide whistle, slide down, slow': a long real slide whistle falling.", fade_out=0.35, start=3.465),
+  clip(SI28+"Track 48", 2.45, "Sound Ideas 1028 list 48-4 'slide whistle, slide up, slow': a long real slide whistle rising.", fade_out=0.05, start=7.515),
+]
+
 FILE_STEM = {"shake": "shake-zany"}   # clip file stem where it differs from the event name
 out = []
 for ev, label, ch, alts in EVENTS:
     out.append(dict(event=ev, label=label, file="%s.m4a" % FILE_STEM.get(ev, ev), choice=ch,
                     alternates=[dict(file="alt/%s-%d.m4a" % (FILE_STEM.get(ev, ev), i + 1), **a) for i, a in enumerate(alts)]))
+shake = next(e for e in out if e["event"] == "shake")
+first5 = [(shake["file"], shake["choice"])] + [(a["file"], a) for a in shake["alternates"]]
+pool = []
+for i, (srcfile, c) in enumerate(first5):
+    c = {k: v for k, v in c.items() if k != "file"}
+    pool.append(dict(file="shake/shake-%02d.m4a" % (i + 1), copy_of=srcfile, **c))
+for j, c in enumerate(POOL_NEW):
+    pool.append(dict(file="shake/shake-%02d.m4a" % (len(first5) + j + 1), **c))
+shake["pool"] = pool
 json.dump(dict(spec="kidsmedia ui sfx v1", library=LIB, events=out), open(HERE + "/events.json", "w"), indent=1, ensure_ascii=False)
 print("events:", len(out), "alternates:", sum(len(e["alternates"]) for e in out))

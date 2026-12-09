@@ -78,3 +78,35 @@ Event `shake`: a child shakes the iPad hard, the zany sound plays, then a random
 - Added bytes: 69,550 B (pick 13,858 B). Only the pick needs to be in the PWA cache.
 - Candidates, exclusions and the Warner Bros track mapping: `shake-candidates.md`. No file is named for a rubber chicken or a kazoo, so the picks are the slide whistle, spring, boing and wobble family.
 - Tooling changes: `plan_events.py` takes optional `fade_out` and `start` per clip and a `FILE_STEM` map (the shake clips are named `shake-zany`, not `shake`); `make_sfx.py` takes an optional list of events (`python3 -I make_sfx.py shake`) to build only those and merge into `measurements.json`. The 18 existing events regenerate unchanged (`events.json` first 18 entries identical, no existing `.m4a` touched).
+
+### Shake pool (owner follow-up, 2026-12-09)
+
+Owner: "search for other options and lets use them all and pick at random". The app plays one random clip from a pool on each hard shake. The pool is `web/audio/sfx/shake/` (17 clips `shake-01.m4a` to `shake-17.m4a` plus `pool.json`). Members 1 to 5 are byte-for-byte copies of the five first clips (`shake-zany.m4a`, `alt/shake-zany-1..4.m4a`, which stay where they are); 6 to 17 are new. Nobody listened to these; audition `listen.html` (the shake block lists all 17 and has a Random button).
+
+| # | Source | Length | Character | LUFS | dBTP |
+|---|---|---|---|---|---|
+| 01 | Sony, Slide Whistle Up Down 02 | 1.55 s | slide whistle up, wobble, down | -20.0 | -9.6 |
+| 02 | Warner Bros disc 1 `ad83` (jaw harp bounces) | 1.95 s | three springy bounces | -20.1 | -3.5 |
+| 03 | Sony, Saw Wobble 05 | 1.40 s | wobbling saw tone | -20.0 | -10.8 |
+| 04 | Sony, Boing Box High 02 | 1.30 s | boing that rings out | -20.0 | -3.3 |
+| 05 | Warner Bros disc 1 `ad77` (wooden sprong) | 1.70 s | ruler twang | -20.1 | -3.3 |
+| 06 | Warner Bros disc 2 `129` (bonk and rubber horn) | 0.85 s | honk, squeaks up | -20.1 | -3.0 |
+| 07 | Sound Ideas 1020 track 11 (kazoo, downward slide) | 1.20 s | kazoo, falling | -20.0 | -7.5 |
+| 08 | Sound Ideas 1020 track 30 (party horn, one blow) | 1.95 s | party-blower toot | -20.0 | -7.7 |
+| 09 | Sound Ideas 1014 track 24 (ahooga, one blast) | 1.15 s | old-car honk | -20.4 | -4.9 |
+| 10 | Warner Bros disc 2 `149` (accordion accent) | 1.50 s | squeezebox swoop | -20.0 | -13.3 |
+| 11 | Warner Bros disc 2 `173` (rapid popping) | 2.00 s | six bloopy pops | -20.1 | -3.4 |
+| 12 | Warner Bros disc 1 `ad83` (big springy bouncing) | 1.45 s | one long boing-oing, rising | -20.0 | -8.0 |
+| 13 | Sony, Comedic Rising Whirl 01 | 2.00 s | wobbly rising whirr | -20.1 | -4.8 |
+| 14 | Sony, Zoink 03 | 0.77 s | quick falling zoink | -20.0 | -7.9 |
+| 15 | Sony, Boing Box 10 | 1.50 s | falling boing, wobbles | -20.0 | -5.0 |
+| 16 | Sound Ideas 1028 track 48 (slide whistle, down, slow) | 2.45 s | long slide whistle, falling | -20.0 | -11.2 |
+| 17 | Sound Ideas 1028 track 48 (slide whistle, up, slow) | 2.45 s | long slide whistle, rising | -20.0 | -12.8 |
+
+- Mix: rising 12, 13, 17; falling 07, 14, 15, 16; bouncing 02, 12; wobbling 03, 13, 15; honking 06, 08, 09; popping 11; twang 05; swoop 01, 10.
+- LUFS and dBTP: house method (padded with 1 s of silence), from `measurements.json`; every clip is within 0.4 LU of -20 and at most -3.0 dBTP, nothing needed an exception. A plain unpadded `ebur128` reads 0.2 to 2.3 LU different for decaying clips (03, 04, 05, 15 run softer: -20.1, -22.3, -22.0, -22.1); the pool therefore may not feel perfectly level.
+- Size: 17 clips 245,611 B plus `pool.json` 1,244 B (limit 600 KB). Only the pool needs to be in the PWA cache; the five originals stay for the `shake: 'shake-zany.m4a'` mapping.
+- `pool.json`: `{"files": [...], "count": 17, "lufs": {...}, "true_peak_dbtp": {...}, "complete": true, "stage": 1}`.
+- Near-duplicate check (`dedupe.py`; `segment.py` finds the sounds inside the long Warner Bros and Sound Ideas tracks; method: 50 ms loudness and pitch contours resampled to 24 points, plus length ratio): one pair failed (Boing Box 10 and Boing Box Short Hit 05, envelope 0.87, pitch 0.69, length 0.94), so Short Hit 05 was dropped. Closest remaining pairs: 04 and 05 (both decaying rings, different timbre), 06 and 09 (two honks, rubber against klaxon).
+- Cautions: Warner Bros disc 2 and Sound Ideas members are located by their position in the vendor `List.pdf` track, so which listed item a clip is was inferred from the order and the silences (checked against the track length and item count where possible), not heard. Brightest clips (squeaky honk 06 rises to about 3 kHz, kazoo 07 and ahooga 09 around 1.5 to 2.7 kHz): turn them up on an iPad before approving. Library tags are wrong for some files (`ahooga` is tagged `#explosion`, kazoo `#crash#hit`, 1014 track 23 `#laugh`); the clips used contain none of that.
+- Rebuild: `python3 -I plan_events.py && python3 -I make_sfx.py shake && python3 -I gen_listen.py`.
