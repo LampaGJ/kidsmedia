@@ -137,6 +137,8 @@ server {
         # The service maps this address to the device's MAC through /proc/net/arp and
         # trusts the header only because the connection comes from this nginx.
         proxy_set_header X-Real-IP $remote_addr;
+        # http or https: the setup-progress routes count a request as proof of https trust only when it says https here.
+        proxy_set_header X-Forwarded-Proto $scheme;
         proxy_cache off;
         proxy_buffering off;
         gzip off;
