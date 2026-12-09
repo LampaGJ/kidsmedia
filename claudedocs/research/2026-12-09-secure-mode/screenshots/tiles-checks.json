@@ -1,0 +1,842 @@
+{
+ "iphone-portrait": {
+  "http": {
+   "sw": 393,
+   "vw": 393,
+   "small": 22,
+   "tiles": [
+    {
+     "w": 123,
+     "h": 150,
+     "top": 174,
+     "wordFits": true,
+     "ww": 119,
+     "cw": 119,
+     "icon": 64
+    },
+    {
+     "w": 123,
+     "h": 150,
+     "top": 174,
+     "wordFits": true,
+     "ww": 120,
+     "cw": 120,
+     "icon": 64
+    },
+    {
+     "w": 123,
+     "h": 150,
+     "top": 174,
+     "wordFits": true,
+     "ww": 120,
+     "cw": 120,
+     "icon": 64
+    }
+   ],
+   "h1": 44,
+   "lead": false,
+   "sameRow": true,
+   "minTarget": 64,
+   "state": {
+    "tiles": [
+     [
+      "red",
+      "http"
+     ],
+     [
+      "red",
+      "Motion\nUnavailable"
+     ],
+     [
+      "red",
+      "Camera\nUnavailable"
+     ]
+    ],
+    "note": ""
+   },
+   "redTapNote": "Open this page at https://kidsmedia.local after step 3.",
+   "redTapNote2": "Open this page at https://kidsmedia.local after step 3.",
+   "errs": []
+  },
+  "https": {
+   "sw": 393,
+   "vw": 393,
+   "small": 22,
+   "tiles": [
+    {
+     "w": 123,
+     "h": 150,
+     "top": 174,
+     "wordFits": true,
+     "ww": 119,
+     "cw": 119,
+     "icon": 64
+    },
+    {
+     "w": 123,
+     "h": 150,
+     "top": 174,
+     "wordFits": true,
+     "ww": 119,
+     "cw": 119,
+     "icon": 64
+    },
+    {
+     "w": 123,
+     "h": 150,
+     "top": 174,
+     "wordFits": true,
+     "ww": 119,
+     "cw": 119,
+     "icon": 64
+    }
+   ],
+   "h1": 44,
+   "lead": false,
+   "sameRow": true,
+   "minTarget": 64,
+   "state": {
+    "tiles": [
+     [
+      "green",
+      "https"
+     ],
+     [
+      "orange",
+      "Motion\nOff"
+     ],
+     [
+      "orange",
+      "Camera\nOff"
+     ]
+    ],
+    "note": "Only asks permission. Nothing is recorded."
+   },
+   "noteWhileOrange": "Only asks permission. Nothing is recorded.",
+   "afterMotion": [
+    [
+     "green",
+     "https"
+    ],
+    [
+     "green",
+     "Motion\nOn"
+    ],
+    [
+     "orange",
+     "Camera\nOff"
+    ]
+   ],
+   "motionAsked": 1,
+   "afterCamera": {
+    "tiles": [
+     [
+      "green",
+      "https"
+     ],
+     [
+      "green",
+      "Motion\nOn"
+     ],
+     [
+      "green",
+      "Camera\nOn"
+     ]
+    ],
+    "note": ""
+   },
+   "gum": [
+    1,
+    2
+   ],
+   "checkState": "bad",
+   "errs": []
+  },
+  "granted": {
+   "sw": 393,
+   "vw": 393,
+   "small": 22,
+   "tiles": [
+    {
+     "w": 123,
+     "h": 150,
+     "top": 174,
+     "wordFits": true,
+     "ww": 119,
+     "cw": 119,
+     "icon": 64
+    },
+    {
+     "w": 123,
+     "h": 150,
+     "top": 174,
+     "wordFits": true,
+     "ww": 119,
+     "cw": 119,
+     "icon": 64
+    },
+    {
+     "w": 123,
+     "h": 150,
+     "top": 174,
+     "wordFits": true,
+     "ww": 119,
+     "cw": 119,
+     "icon": 64
+    }
+   ],
+   "h1": 44,
+   "lead": false,
+   "sameRow": true,
+   "minTarget": 64,
+   "state": {
+    "tiles": [
+     [
+      "green",
+      "https"
+     ],
+     [
+      "green",
+      "Motion\nOn"
+     ],
+     [
+      "green",
+      "Camera\nOn"
+     ]
+    ],
+    "note": ""
+   },
+   "errs": []
+  }
+ },
+ "ipad-portrait": {
+  "http": {
+   "sw": 834,
+   "vw": 834,
+   "small": 22,
+   "tiles": [
+    {
+     "w": 221,
+     "h": 158,
+     "top": 178,
+     "wordFits": true,
+     "ww": 217,
+     "cw": 217,
+     "icon": 72
+    },
+    {
+     "w": 221,
+     "h": 158,
+     "top": 178,
+     "wordFits": true,
+     "ww": 217,
+     "cw": 217,
+     "icon": 72
+    },
+    {
+     "w": 221,
+     "h": 158,
+     "top": 178,
+     "wordFits": true,
+     "ww": 217,
+     "cw": 217,
+     "icon": 72
+    }
+   ],
+   "h1": 48,
+   "lead": false,
+   "sameRow": true,
+   "minTarget": 64,
+   "state": {
+    "tiles": [
+     [
+      "red",
+      "http"
+     ],
+     [
+      "red",
+      "Motion\nUnavailable"
+     ],
+     [
+      "red",
+      "Camera\nUnavailable"
+     ]
+    ],
+    "note": ""
+   },
+   "redTapNote": "Open this page at https://kidsmedia.local after step 3.",
+   "redTapNote2": "Open this page at https://kidsmedia.local after step 3.",
+   "errs": []
+  },
+  "https": {
+   "sw": 834,
+   "vw": 834,
+   "small": 22,
+   "tiles": [
+    {
+     "w": 221,
+     "h": 158,
+     "top": 178,
+     "wordFits": true,
+     "ww": 217,
+     "cw": 217,
+     "icon": 72
+    },
+    {
+     "w": 221,
+     "h": 158,
+     "top": 178,
+     "wordFits": true,
+     "ww": 217,
+     "cw": 217,
+     "icon": 72
+    },
+    {
+     "w": 221,
+     "h": 158,
+     "top": 178,
+     "wordFits": true,
+     "ww": 217,
+     "cw": 217,
+     "icon": 72
+    }
+   ],
+   "h1": 48,
+   "lead": false,
+   "sameRow": true,
+   "minTarget": 64,
+   "state": {
+    "tiles": [
+     [
+      "green",
+      "https"
+     ],
+     [
+      "orange",
+      "Motion\nOff"
+     ],
+     [
+      "orange",
+      "Camera\nOff"
+     ]
+    ],
+    "note": "Only asks permission. Nothing is recorded."
+   },
+   "noteWhileOrange": "Only asks permission. Nothing is recorded.",
+   "afterMotion": [
+    [
+     "green",
+     "https"
+    ],
+    [
+     "green",
+     "Motion\nOn"
+    ],
+    [
+     "orange",
+     "Camera\nOff"
+    ]
+   ],
+   "motionAsked": 1,
+   "afterCamera": {
+    "tiles": [
+     [
+      "green",
+      "https"
+     ],
+     [
+      "green",
+      "Motion\nOn"
+     ],
+     [
+      "green",
+      "Camera\nOn"
+     ]
+    ],
+    "note": ""
+   },
+   "gum": [
+    1,
+    2
+   ],
+   "checkState": "bad",
+   "errs": []
+  },
+  "granted": {
+   "sw": 834,
+   "vw": 834,
+   "small": 22,
+   "tiles": [
+    {
+     "w": 221,
+     "h": 158,
+     "top": 178,
+     "wordFits": true,
+     "ww": 217,
+     "cw": 217,
+     "icon": 72
+    },
+    {
+     "w": 221,
+     "h": 158,
+     "top": 178,
+     "wordFits": true,
+     "ww": 217,
+     "cw": 217,
+     "icon": 72
+    },
+    {
+     "w": 221,
+     "h": 158,
+     "top": 178,
+     "wordFits": true,
+     "ww": 217,
+     "cw": 217,
+     "icon": 72
+    }
+   ],
+   "h1": 48,
+   "lead": false,
+   "sameRow": true,
+   "minTarget": 64,
+   "state": {
+    "tiles": [
+     [
+      "green",
+      "https"
+     ],
+     [
+      "green",
+      "Motion\nOn"
+     ],
+     [
+      "green",
+      "Camera\nOn"
+     ]
+    ],
+    "note": ""
+   },
+   "errs": []
+  }
+ },
+ "ipad-landscape": {
+  "http": {
+   "sw": 1180,
+   "vw": 1180,
+   "small": 22,
+   "tiles": [
+    {
+     "w": 221,
+     "h": 158,
+     "top": 178,
+     "wordFits": true,
+     "ww": 217,
+     "cw": 217,
+     "icon": 72
+    },
+    {
+     "w": 221,
+     "h": 158,
+     "top": 178,
+     "wordFits": true,
+     "ww": 217,
+     "cw": 217,
+     "icon": 72
+    },
+    {
+     "w": 221,
+     "h": 158,
+     "top": 178,
+     "wordFits": true,
+     "ww": 217,
+     "cw": 217,
+     "icon": 72
+    }
+   ],
+   "h1": 48,
+   "lead": false,
+   "sameRow": true,
+   "minTarget": 64,
+   "state": {
+    "tiles": [
+     [
+      "red",
+      "http"
+     ],
+     [
+      "red",
+      "Motion\nUnavailable"
+     ],
+     [
+      "red",
+      "Camera\nUnavailable"
+     ]
+    ],
+    "note": ""
+   },
+   "redTapNote": "Open this page at https://kidsmedia.local after step 3.",
+   "redTapNote2": "Open this page at https://kidsmedia.local after step 3.",
+   "errs": []
+  },
+  "https": {
+   "sw": 1180,
+   "vw": 1180,
+   "small": 22,
+   "tiles": [
+    {
+     "w": 221,
+     "h": 158,
+     "top": 178,
+     "wordFits": true,
+     "ww": 217,
+     "cw": 217,
+     "icon": 72
+    },
+    {
+     "w": 221,
+     "h": 158,
+     "top": 178,
+     "wordFits": true,
+     "ww": 217,
+     "cw": 217,
+     "icon": 72
+    },
+    {
+     "w": 221,
+     "h": 158,
+     "top": 178,
+     "wordFits": true,
+     "ww": 217,
+     "cw": 217,
+     "icon": 72
+    }
+   ],
+   "h1": 48,
+   "lead": false,
+   "sameRow": true,
+   "minTarget": 64,
+   "state": {
+    "tiles": [
+     [
+      "green",
+      "https"
+     ],
+     [
+      "orange",
+      "Motion\nOff"
+     ],
+     [
+      "orange",
+      "Camera\nOff"
+     ]
+    ],
+    "note": "Only asks permission. Nothing is recorded."
+   },
+   "noteWhileOrange": "Only asks permission. Nothing is recorded.",
+   "afterMotion": [
+    [
+     "green",
+     "https"
+    ],
+    [
+     "green",
+     "Motion\nOn"
+    ],
+    [
+     "orange",
+     "Camera\nOff"
+    ]
+   ],
+   "motionAsked": 1,
+   "afterCamera": {
+    "tiles": [
+     [
+      "green",
+      "https"
+     ],
+     [
+      "green",
+      "Motion\nOn"
+     ],
+     [
+      "green",
+      "Camera\nOn"
+     ]
+    ],
+    "note": ""
+   },
+   "gum": [
+    1,
+    2
+   ],
+   "checkState": "bad",
+   "errs": []
+  },
+  "granted": {
+   "sw": 1180,
+   "vw": 1180,
+   "small": 22,
+   "tiles": [
+    {
+     "w": 221,
+     "h": 158,
+     "top": 178,
+     "wordFits": true,
+     "ww": 217,
+     "cw": 217,
+     "icon": 72
+    },
+    {
+     "w": 221,
+     "h": 158,
+     "top": 178,
+     "wordFits": true,
+     "ww": 217,
+     "cw": 217,
+     "icon": 72
+    },
+    {
+     "w": 221,
+     "h": 158,
+     "top": 178,
+     "wordFits": true,
+     "ww": 217,
+     "cw": 217,
+     "icon": 72
+    }
+   ],
+   "h1": 48,
+   "lead": false,
+   "sameRow": true,
+   "minTarget": 64,
+   "state": {
+    "tiles": [
+     [
+      "green",
+      "https"
+     ],
+     [
+      "green",
+      "Motion\nOn"
+     ],
+     [
+      "green",
+      "Camera\nOn"
+     ]
+    ],
+    "note": ""
+   },
+   "errs": []
+  }
+ },
+ "iphone-landscape": {
+  "http": {
+   "sw": 844,
+   "vw": 844,
+   "small": 22,
+   "tiles": [
+    {
+     "w": 221,
+     "h": 158,
+     "top": 178,
+     "wordFits": true,
+     "ww": 217,
+     "cw": 217,
+     "icon": 72
+    },
+    {
+     "w": 221,
+     "h": 158,
+     "top": 178,
+     "wordFits": true,
+     "ww": 217,
+     "cw": 217,
+     "icon": 72
+    },
+    {
+     "w": 221,
+     "h": 158,
+     "top": 178,
+     "wordFits": true,
+     "ww": 217,
+     "cw": 217,
+     "icon": 72
+    }
+   ],
+   "h1": 48,
+   "lead": false,
+   "sameRow": true,
+   "minTarget": 64,
+   "state": {
+    "tiles": [
+     [
+      "red",
+      "http"
+     ],
+     [
+      "red",
+      "Motion\nUnavailable"
+     ],
+     [
+      "red",
+      "Camera\nUnavailable"
+     ]
+    ],
+    "note": ""
+   },
+   "redTapNote": "Open this page at https://kidsmedia.local after step 3.",
+   "redTapNote2": "Open this page at https://kidsmedia.local after step 3.",
+   "errs": []
+  },
+  "https": {
+   "sw": 844,
+   "vw": 844,
+   "small": 22,
+   "tiles": [
+    {
+     "w": 221,
+     "h": 158,
+     "top": 178,
+     "wordFits": true,
+     "ww": 217,
+     "cw": 217,
+     "icon": 72
+    },
+    {
+     "w": 221,
+     "h": 158,
+     "top": 178,
+     "wordFits": true,
+     "ww": 217,
+     "cw": 217,
+     "icon": 72
+    },
+    {
+     "w": 221,
+     "h": 158,
+     "top": 178,
+     "wordFits": true,
+     "ww": 217,
+     "cw": 217,
+     "icon": 72
+    }
+   ],
+   "h1": 48,
+   "lead": false,
+   "sameRow": true,
+   "minTarget": 64,
+   "state": {
+    "tiles": [
+     [
+      "green",
+      "https"
+     ],
+     [
+      "orange",
+      "Motion\nOff"
+     ],
+     [
+      "orange",
+      "Camera\nOff"
+     ]
+    ],
+    "note": "Only asks permission. Nothing is recorded."
+   },
+   "noteWhileOrange": "Only asks permission. Nothing is recorded.",
+   "afterMotion": [
+    [
+     "green",
+     "https"
+    ],
+    [
+     "green",
+     "Motion\nOn"
+    ],
+    [
+     "orange",
+     "Camera\nOff"
+    ]
+   ],
+   "motionAsked": 1,
+   "afterCamera": {
+    "tiles": [
+     [
+      "green",
+      "https"
+     ],
+     [
+      "green",
+      "Motion\nOn"
+     ],
+     [
+      "green",
+      "Camera\nOn"
+     ]
+    ],
+    "note": ""
+   },
+   "gum": [
+    1,
+    2
+   ],
+   "checkState": "bad",
+   "errs": []
+  },
+  "granted": {
+   "sw": 844,
+   "vw": 844,
+   "small": 22,
+   "tiles": [
+    {
+     "w": 221,
+     "h": 158,
+     "top": 178,
+     "wordFits": true,
+     "ww": 217,
+     "cw": 217,
+     "icon": 72
+    },
+    {
+     "w": 221,
+     "h": 158,
+     "top": 178,
+     "wordFits": true,
+     "ww": 217,
+     "cw": 217,
+     "icon": 72
+    },
+    {
+     "w": 221,
+     "h": 158,
+     "top": 178,
+     "wordFits": true,
+     "ww": 217,
+     "cw": 217,
+     "icon": 72
+    }
+   ],
+   "h1": 48,
+   "lead": false,
+   "sameRow": true,
+   "minTarget": 64,
+   "state": {
+    "tiles": [
+     [
+      "green",
+      "https"
+     ],
+     [
+      "green",
+      "Motion\nOn"
+     ],
+     [
+      "green",
+      "Camera\nOn"
+     ]
+    ],
+    "note": ""
+   },
+   "errs": []
+  }
+ }
+}

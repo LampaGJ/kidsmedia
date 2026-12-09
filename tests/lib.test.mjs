@@ -1406,7 +1406,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.22.0', 'app.js?b=5.22.0', 'lib.js?b=5.22.0', 'sfx.js?b=5.22.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.23.0', 'app.js?b=5.23.0', 'lib.js?b=5.23.0', 'sfx.js?b=5.23.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -2149,11 +2149,69 @@ test('secure mode (#54): /secure is standalone, big and plain; its Check calls t
   assert.ok(!/download=/.test(html), 'no download attribute: that would save a file instead of offering a profile');
   for (const t of ['Profile Downloaded', 'Install', 'Not Signed', 'Certificate Trust Settings', 'KidsMedia Local CA', 'the step people miss', 'Secure mode is on', 'Not trusted yet: step 3?']) assert.ok(html.includes(t) || html.toLowerCase().includes(t.toLowerCase()), t);
   assert.ok(/fetch\('https:\/\/kidsmedia\.local\/healthz', \{ mode: 'no-cors'/.test(html) && /AbortController/.test(html) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 8000\)/.test(html), 'a short timeout, and no-cors: only a trusted certificate lets the request complete');
-  assert.ok(/location\.protocol/.test(html) && /DeviceMotionEvent\.requestPermission/.test(html), 'it shows the page\'s protocol and whether motion permission exists');
+  assert.ok(/import \{ secureState, NOTE_CAMERA_ASK \} from '\.\/secure-state\.js\?b=5\.23\.0'/.test(html), 'the page reads its state table from secure-state.js, cache-busted with the build id');
+  assert.ok(!/<p class="lead"/.test(html) && !/unlocks tilt and shake/.test(html), 'v5.23: no line under the title');
   assert.ok(/font: 800 26px\/1\.3 ui-rounded/.test(html) && /min-height: 80px/.test(html) && !/<link[^>]+(stylesheet|font)/.test(html) && !/@import|url\(http/.test(html), 'big rounded text, 80 px buttons, nothing fetched');
   const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
   assert.ok(/h\('a', \{ class: 'gu-link', href: '\/secure' \}, 'Set up secure mode'\)/.test(app), 'a row in the grown-ups sheet, opening in the same tab');
   assert.equal((app.match(/href: '\/secure'/g) || []).length, 1, 'only there');
   assert.ok(!/secure/.test(WEBF('index.html').replace(/<!--[\s\S]*?-->/g, '')), 'nothing on the child screens points at it');
   assert.ok(/\.gu-link \{[^}]*min-height: 68px/.test(CSS));
+});
+
+// ============================================ the three-up status row on /secure (#54, 5.23.0)
+import { secureState, HINT_HTTPS, HINT_CAMERA_DENIED, NOTE_CAMERA_ASK } from '../web/secure-state.js';
+test('secure state (#54): the owner\'s three examples', () => {
+  const base = { isSecureContext: true, hasMotionApi: true, hasRequestPermission: true, motionSeen: false, motionPermission: null, hasGetUserMedia: true, cameraState: 'prompt' };
+  const pick = (r) => [r.shield, r.motion, r.camera].map((x) => [x.state, x.word]);
+  assert.deepEqual(pick(secureState({ ...base, isSecureContext: false })), [['red', 'http'], ['red', 'Motion Unavailable'], ['red', 'Camera Unavailable']], 'http: red, red, red');
+  assert.deepEqual(pick(secureState(base)), [['green', 'https'], ['orange', 'Motion Off'], ['orange', 'Camera Off']], 'https, nothing switched on: green, orange, orange');
+  assert.deepEqual(pick(secureState({ ...base, motionPermission: 'granted', cameraState: 'granted' })), [['green', 'https'], ['green', 'Motion On'], ['green', 'Camera On']], 'everything on: green, green, green');
+});
+test('secure state (#54): every row of the table', () => {
+  const b = { isSecureContext: true, hasMotionApi: true, hasRequestPermission: true, motionSeen: false, motionPermission: null, hasGetUserMedia: true, cameraState: 'prompt' };
+  const m = (o) => { const r = secureState({ ...b, ...o }).motion; return [r.state, r.word, r.tap]; };
+  const c = (o) => { const r = secureState({ ...b, ...o }).camera; return [r.state, r.word, r.tap]; };
+  const sh = (o) => { const r = secureState({ ...b, ...o }).shield; return [r.state, r.word]; };
+  assert.deepEqual(sh({ isSecureContext: true }), ['green', 'https']); assert.deepEqual(sh({ isSecureContext: false }), ['red', 'http']);
+  // motion
+  assert.deepEqual(m({ isSecureContext: false }), ['red', 'Motion Unavailable', 'explain'], 'not a secure context');
+  assert.deepEqual(m({ hasMotionApi: false, hasRequestPermission: false }), ['red', 'Motion Unavailable', 'explain'], 'no api');
+  assert.deepEqual(m({ motionPermission: 'denied' }), ['red', 'Motion Denied', 'explain']);
+  assert.deepEqual(m({ motionPermission: 'denied', isSecureContext: false }), ['red', 'Motion Denied', 'explain'], 'denied wins');
+  assert.deepEqual(m({}), ['orange', 'Motion Off', 'ask'], 'secure, the iPad can ask, nothing yet');
+  assert.deepEqual(m({ motionPermission: 'prompt' }), ['orange', 'Motion Off', 'ask']);
+  assert.deepEqual(m({ motionPermission: 'granted' }), ['green', 'Motion On', 'none']);
+  assert.deepEqual(m({ motionSeen: true, hasRequestPermission: false }), ['green', 'Motion On', 'none'], 'events with data arrived: on, with or without a permission call');
+  assert.deepEqual(m({ hasRequestPermission: false }), ['red', 'Motion Unavailable', 'explain'], 'an api, nothing to ask, no data: no sensor');
+  assert.deepEqual(m({ isSecureContext: false, motionSeen: true }), ['red', 'Motion Unavailable', 'explain'], 'never on over http');
+  // camera
+  assert.deepEqual(c({ isSecureContext: false }), ['red', 'Camera Unavailable', 'explain']);
+  assert.deepEqual(c({ hasGetUserMedia: false }), ['red', 'Camera Unavailable', 'explain']);
+  assert.deepEqual(c({ cameraState: 'denied' }), ['red', 'Camera Denied', 'explain']);
+  assert.deepEqual(c({ cameraState: 'prompt' }), ['orange', 'Camera Off', 'ask']);
+  assert.deepEqual(c({ cameraState: null }), ['orange', 'Camera Off', 'ask'], 'no permissions query (Safari before 16): treated as prompt once secure');
+  assert.deepEqual(c({ cameraState: 'granted' }), ['green', 'Camera On', 'none']);
+  assert.deepEqual(c({ cameraState: 'granted', isSecureContext: false }), ['red', 'Camera Unavailable', 'explain']);
+  // hints
+  const http = secureState({ ...b, isSecureContext: false });
+  assert.equal(http.shield.hint, HINT_HTTPS); assert.equal(http.shield.hint, 'Open this page at https://kidsmedia.local after step 3.');
+  assert.equal(secureState({ ...b, cameraState: 'denied' }).camera.hint, HINT_CAMERA_DENIED); assert.ok(secureState(b).camera.hint === '' && secureState(b).motion.hint === '', 'an orange tile\'s explanation is the tap itself');
+  assert.equal(NOTE_CAMERA_ASK, 'Only asks permission. Nothing is recorded.');
+  // the function is pure: no mutation, same answer twice
+  const inp = Object.freeze({ ...b }); assert.deepEqual(secureState(inp), secureState(inp));
+});
+test('secure page (#54): the tiles ask inside the tap, stop the camera at once, and re-check', () => {
+  const html = readFileSync(new URL('../web/secure.html', import.meta.url), 'utf8');
+  const ask = html.slice(html.indexOf('function ask(k)'), html.indexOf("['shield', 'motion', 'camera'].forEach(function (k) {\n  $('t-'"));
+  assert.ok(/DeviceMotionEvent\.requestPermission\(\)/.test(ask) && /DeviceOrientationEvent\.requestPermission\(\)/.test(ask) && ask.indexOf('requestPermission()') < ask.indexOf('.then'), 'both permission calls are made synchronously in the tap');
+  assert.ok(/getUserMedia\(\{ video: \{ facingMode: 'user' \}, audio: false \}\)/.test(ask) && /getTracks\(\)\.forEach\(function \(t\) \{ t\.stop\(\); \}\)/.test(ask), 'the stream is stopped at once');
+  assert.ok(!/srcObject|createObjectURL|MediaRecorder|\.play\(\)/.test(html), 'nothing recorded or shown');
+  assert.ok(/permissions\.query\(\{ name: 'camera' \}\)/.test(html) && /p\.onchange/.test(html) && /visibilitychange/.test(html) && /n >= 5/.test(html) && /2000\)/.test(html), 'permission change, coming back from Settings, 2 s for 10 s');
+  assert.ok(/removeEventListener\('devicemotion', onMotion\)/.test(html), 'the motion listener is brief');
+  assert.ok(/<svg viewBox="0 0 48 48"/.test(html) && !/<img|url\(|href="http/.test(html), 'inline icons, nothing fetched');
+  for (const w of ['green', 'red', 'orange']) assert.ok(new RegExp('g-' + w).test(html), 'a badge glyph for ' + w + ': never colour alone');
+  assert.ok(/--coral: #ff6b6b; --amber: #ff8a3d/.test(html) && /--mint: #4ee6c0/.test(html));
+  assert.ok(/\.tile\.pop \{ animation: pop calc\(480ms \* var\(--spd\)\) var\(--ease-spring\); \}/.test(html) && /prefers-reduced-motion: reduce\) \{ \.tile\.pop \{ animation: none; \} \}/.test(html), 'the spring pop, off under reduced motion');
+  assert.ok(html.indexOf('Get the Shortcut') > html.indexOf('id="note"') && html.indexOf('Get the Shortcut') < html.indexOf('aria-labelledby="h1"'), 'room kept for one more card above the steps');
 });
