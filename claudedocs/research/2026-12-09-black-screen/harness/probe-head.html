@@ -1,0 +1,22 @@
+<script>
+(function(){
+  var T = new URLSearchParams(location.search).get('t') || 'x';
+  function send(k, v){ try { new Image().src = 'http://127.0.0.1:8124/b?' + encodeURIComponent(T + ' | ' + k + ' | ' + v); } catch (e) {} }
+  window.__send = send;
+  addEventListener('error', function(e){ send('error', (e.message||'') + ' @' + (e.filename||'') + ':' + (e.lineno||'')); }, true);
+  addEventListener('unhandledrejection', function(e){ send('rejection', String(e.reason && (e.reason.stack || e.reason.message || e.reason))); });
+  send('ua', navigator.userAgent);
+  setTimeout(function(){
+    var q = function(s){ return document.querySelector(s); };
+    var cs = function(el, p){ return el ? getComputedStyle(el)[p] : 'n/a'; };
+    var home = q('#home');
+    send('state', JSON.stringify({
+      bodyBg: cs(document.body,'backgroundColor'), bodyOpacity: cs(document.body,'opacity'), homeOpacity: cs(home,'opacity'), homeVis: cs(home,'visibility'),
+      loadingHidden: q('#loading') && q('#loading').hidden, loadingColor: cs(q('#loading'),'color'), errorHidden: q('#error') && q('#error').hidden,
+      cards: document.querySelectorAll('#grid .card').length, spd: getComputedStyle(document.documentElement).getPropertyValue('--spd'),
+      dock: !!q('#dock'), dockOpacity: cs(q('#dock'),'opacity'), w: innerWidth, h: innerHeight,
+      linear: CSS.supports('transition-timing-function','linear(0,1)'), view: CSS.supports('animation-timeline','view()'), prop: !!(window.CSS && CSS.registerProperty), cmix: CSS.supports('color','color-mix(in srgb, red 50%, blue)')
+    }));
+  }, 4000);
+})();
+</script>

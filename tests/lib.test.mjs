@@ -1238,3 +1238,110 @@ test('motion (#32): the sound switch is a real button in index.html, and sfx.js 
   assert.ok(!/AudioContext/.test(app), 'app.js only calls sfx()');
   assert.ok(fileThere(new URL('../web/audio/sfx/tap-poster.m4a', import.meta.url)));
 });
+
+// ============================================================ black-screen regression (#32, 2026-12-09) --
+// v5.1 (bd86757) went to the Pi and the owner's device showed only black. The simulator Safari did not reproduce it, so these tests pin the
+// structural causes it could have had: files of two builds mixing, an optional feature (sound) able to stop the app, and a start-up path that
+// can end with nothing on screen. Sim reproduction of the mix: claudedocs/research/2026-12-09-black-screen/README.md.
+import vm from 'node:vm';
+const WEBF = (f) => readCss(new URL('../web/' + f, import.meta.url), 'utf8');
+
+test('black screen: one build id ties index.html, app.css, app.js, lib.js and sfx.js together, so cached files of two builds cannot mix', () => {
+  const html = WEBF('index.html'), app = WEBF('app.js'), sfx = WEBF('sfx.js');
+  const ids = [
+    ...html.match(/href="app\.css\?b=([^"]+)"/) .slice(1), ...html.match(/src="app\.js\?b=([^"]+)"/).slice(1), ...html.match(/var B = '([^']+)'/).slice(1),
+    ...app.match(/from '\.\/lib\.js\?b=([^']+)'/).slice(1), ...app.match(/import\('\.\/sfx\.js\?b=([^']+)'\)/).slice(1), ...sfx.match(/from '\.\/lib\.js\?b=([^']+)'/).slice(1),
+  ];
+  assert.equal(ids.length, 6);
+  assert.equal(new Set(ids).size, 1, 'the build id differs between files: ' + ids.join(' '));
+  assert.ok(/^[0-9][0-9A-Za-z.-]*$/.test(ids[0]));
+  for (const [name, src] of [['app.js', app], ['sfx.js', sfx]]) assert.ok(!/from '\.\/(lib|sfx)\.js'/.test(src), name + ' has an import without the build id');
+  assert.ok(!/<link[^>]+href="app\.css"/.test(html) && !/src="app\.js"/.test(html));
+});
+
+test('black screen: sound is optional. app.js never links sfx.js statically, sfx() cannot throw, and boot() cannot end in a blank page', () => {
+  const app = WEBF('app.js');
+  assert.ok(!/^import [^\n]*['"]\.\/sfx\.js/m.test(app), 'a static import of sfx.js lets one broken file stop the whole app');
+  assert.ok(/import\('\.\/sfx\.js\?b=[^']+'\)\.then\(/.test(app) && /\.catch\(\(\) => \{ \/\* silent \*\/ \}\)/.test(app));
+  assert.ok(/const sfx = \(event\) => \{ try \{ return sfxPlay \? sfxPlay\(event\) : false; \} catch \{ return false; \} \};/.test(app));
+  assert.ok(/^boot\(\)\.catch\(/m.test(app) && /\$\('#error'\)\.hidden = false/.test(app.slice(app.lastIndexOf('boot().catch'))));
+  assert.ok(app.indexOf('window.__kmBoot = 1;') > app.indexOf("from './lib.js?b=") && app.indexOf('window.__kmBoot = 1;') < app.indexOf('const $ = '), 'the watchdog flag is set as soon as the graph links');
+  const sfxSrc = WEBF('sfx.js');
+  assert.ok(!/^import [^\n]*from '\.\/(?!lib\.js)/m.test(sfxSrc), 'sfx.js imports lib.js only');
+});
+
+/** Run the classic watchdog script from index.html in a sandbox that records what it does. */
+function watchdog({ booted = false, last = null, noFetch = false, noStorage = false } = {}) {
+  const html = WEBF('index.html'), m = html.match(/<script>([\s\S]*?)<\/script>/);
+  assert.ok(m && /__kmBoot/.test(m[1]), 'the first inline classic script is the watchdog');
+  const log = { fetched: [], reloads: 0, timers: [], listeners: [], storage: {} };
+  if (last != null) log.storage['km.v1.heal'] = String(last);
+  const els = { loading: { hidden: false }, error: { hidden: true } };
+  const ctx = {
+    Date, Promise, Number, String, RegExp, console,
+    setTimeout: (fn, ms) => { log.timers.push({ fn, ms }); return 1; },
+    addEventListener: (type, fn, cap) => log.listeners.push({ type, fn, cap }),
+    document: { getElementById: (id) => els[id] || null },
+    location: { pathname: '/', reload: () => { log.reloads++; } },
+    sessionStorage: noStorage ? { getItem() { throw new Error('denied'); }, setItem() { throw new Error('denied'); } } : { getItem: (k) => (k in log.storage ? log.storage[k] : null), setItem: (k, v) => { log.storage[k] = v; } },
+  };
+  if (!noFetch) ctx.fetch = (url, opts) => { log.fetched.push([url, opts && opts.cache]); return Promise.resolve({}); };
+  ctx.window = ctx; if (booted) ctx.__kmBoot = 1;
+  vm.runInNewContext(m[1], ctx);
+  return { log, els, ctx };
+}
+const tick = () => new Promise((r) => setTimeout(r, 5));
+
+test('black screen: the watchdog heals a failed module graph once (re-fetch every file, then reload) and then shows the error panel', async () => {
+  const w = watchdog();
+  const err = w.log.listeners.find((l) => l.type === 'error');
+  assert.ok(err && err.cap === true, 'a capturing error listener sees script load errors, which do not bubble');
+  err.fn({ target: { tagName: 'IMG' } });                                   // a poster 404 is not a boot failure
+  err.fn({ target: { tagName: 'LINK', rel: 'icon' } });
+  await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
+  err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
+  await tick();
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.1.1', 'app.js?b=5.1.1', 'lib.js?b=5.1.1', 'sfx.js?b=5.1.1'].sort());
+  assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
+  assert.equal(w.log.reloads, 1);
+  err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
+  assert.equal(w.log.reloads, 1);
+  const again = watchdog({ last: Date.now() - 1000 });                       // reloaded just now and still broken: tell the child, do not loop
+  again.log.listeners.find((l) => l.type === 'error').fn({ target: { tagName: 'SCRIPT' } }); await tick();
+  assert.equal(again.log.reloads, 0); assert.equal(again.els.error.hidden, false); assert.equal(again.els.loading.hidden, true);
+});
+
+test('black screen: the watchdog does nothing once app.js has started, fires a 12 s timer otherwise, and survives an engine without fetch', async () => {
+  const ok = watchdog({ booted: true });
+  ok.log.listeners.find((l) => l.type === 'error').fn({ target: { tagName: 'SCRIPT' } });
+  for (const t of ok.log.timers) t.fn();
+  await tick(); assert.equal(ok.log.reloads, 0); assert.equal(ok.els.error.hidden, true);
+  const slow = watchdog(); const t = slow.log.timers.find((x) => x.ms === 12000);
+  assert.ok(t); t.fn(); await tick(); assert.equal(slow.log.reloads, 1);
+  const priv = watchdog({ noStorage: true }); priv.log.listeners.find((l) => l.type === 'error').fn({ target: { tagName: 'SCRIPT' } }); await tick();
+  assert.equal(priv.log.reloads, 0, 'a page that cannot remember its one try must not reload (it could loop)'); assert.equal(priv.els.error.hidden, false);
+  const old = watchdog({ noFetch: true }); old.log.timers.find((x) => x.ms === 12000).fn(); await tick();
+  assert.equal(old.log.reloads, 0); assert.equal(old.els.error.hidden, false);
+});
+
+test('black screen: the page is never left empty by a motion or a newer CSS feature', () => {
+  const css = CSS;
+  // 1. The pre-CSS and blank state is the brand colour, not the dark-scheme black. It is on body, not html: a background on html stops body's from propagating to the canvas, and body's own box would then paint over body::before (the glow, z-index -1).
+  assert.ok(!/<style>[^<]*\bhtml\s*\{[^}]*background/.test(WEBF('index.html')));
+  assert.ok(!/(^|\})\s*html\s*\{[^}]*\bbackground\b/.test(css), 'app.css must not paint html either');
+  assert.ok(/<style>body \{ background: #1b1140; color: #fff; \}<\/style>\s*<link rel="stylesheet"/.test(WEBF('index.html')));
+  // 2. Nothing that holds the page starts at opacity 0 (only controls and images that a state turns on do).
+  for (const [, sel] of css.matchAll(/(^|\})\s*([^{}@]+)\{[^{}]*\bopacity:\s*0\s*[;}]/g)) {
+    for (const holder of ['html', 'body', 'main', '#home', '.page', '.grid', '.dock', '.toggle', '.strip', '.card', '.hero', '.tiles', '.ep'])
+      assert.ok(!sel.split(',').some((x) => x.trim() === holder), `${holder} must not start at opacity 0`);
+  }
+  // 3. Every entrance keyframe animation fills only backwards, so if it never runs the element is simply there: only the scroll-driven row-tilt and the hold ring (a pseudo-element that is hidden until .holding) keep a fill.
+  for (const [, v] of css.matchAll(/animation:\s*([^;]*\b(?:both|forwards)\b[^;]*);/g)) assert.ok(/row-tilt|ringfill/.test(v), 'fill-mode both or forwards: ' + v);
+  // 4. Newer features sit inside @supports (or have an earlier fallback declaration).
+  const rest = css.replace(/@supports[^{]*\{(?:[^{}]|\{[^{}]*\})*\}/g, '');
+  assert.ok(!/animation-timeline/.test(rest), 'animation-timeline needs @supports');
+  assert.ok(!/(?<![a-z-])linear\(\s*0/.test(rest), 'linear() easing needs @supports');
+  assert.ok(/--ease-spring:\s*cubic-bezier/.test(rest), 'the spring tokens have a cubic-bezier fallback outside @supports');
+  const decls = css.split(/[;{}]/).map((d) => d.trim());                      // the declaration before each color-mix one must be a plain background
+  decls.forEach((d, k) => { if (/^background:/.test(d) && /color-mix\(/.test(d)) assert.ok(/^background:/.test(decls[k - 1]) && !/color-mix\(/.test(decls[k - 1]), 'color-mix needs a plain background fallback right before it: ' + d.slice(0, 70)); });
+});

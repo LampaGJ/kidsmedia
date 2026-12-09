@@ -14,7 +14,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="app.css">
+<style>body { background: #1b1140; color: #fff; }</style>
+<link rel="stylesheet" href="app.css?b=5.1.1">
 </head>
 <body data-view="home" data-scope="all">
 <nav class="dock" id="dock" aria-label="TV shows or movies">
@@ -67,6 +68,37 @@
 <main id="show" class="page" hidden></main>
 <div id="player" class="player" role="dialog" aria-modal="true" aria-label="Video" hidden></div>
 <noscript><p class="state">KidsMedia needs JavaScript.</p></noscript>
-<script type="module" src="app.js"></script>
+<script>
+/* Boot watchdog (a classic script, so it runs even when the module graph fails). app.js sets window.__kmBoot when it starts.
+   If a module fails to load or link (a stale cached file from another build, a 404, a syntax the engine lacks) or app.js has not started
+   after 12 s, re-fetch every file from the server once (cache: 'reload' replaces the cached copy), then reload once. If that does not
+   help, say so on the page, with a Try again button, instead of leaving it empty. Plain ES5 on purpose. */
+(function () {
+  var B = '5.1.1', KEY = 'km.v1.heal', FILES = ['app.js', 'lib.js', 'sfx.js', 'app.css'], done = false;
+  function show() {
+    try {
+      var l = document.getElementById('loading'), e = document.getElementById('error');
+      if (l) l.hidden = true;
+      if (e) e.hidden = false;
+    } catch (x) { /* nothing left to show */ }
+  }
+  function heal(why) {
+    if (done || window.__kmBoot) return;
+    done = true;
+    var last = 0, stamp = String(Date.now()), kept = false;
+    try { last = Number(sessionStorage.getItem(KEY)) || 0; sessionStorage.setItem(KEY, stamp); kept = sessionStorage.getItem(KEY) === stamp; } catch (x) { /* no storage */ }
+    if (!kept || Date.now() - last < 300000 || !window.fetch) { show(); return; }   // no storage to remember the try (it could loop), or already tried within 5 minutes
+    var jobs = FILES.map(function (f) { return fetch(f + '?b=' + B, { cache: 'reload' }).catch(function () {}); });
+    jobs.push(fetch(location.pathname, { cache: 'reload' }).catch(function () {}));
+    Promise.all(jobs).then(function () { location.reload(); }, show);
+  }
+  addEventListener('error', function (ev) {
+    var t = ev && ev.target, tag = t && t.tagName;
+    if (tag === 'SCRIPT' || (tag === 'LINK' && t.rel === 'stylesheet') || (!tag && ev && /import|module|export|binding/i.test(String(ev.message)))) heal('error');
+  }, true);
+  setTimeout(function () { heal('timeout'); }, 12000);
+})();
+</script>
+<script type="module" src="app.js?b=5.1.1"></script>
 </body>
 </html>

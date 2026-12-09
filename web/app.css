@@ -39,6 +39,7 @@ body {
 }
 body::before {                                              /* soft glow in the title's colour */
   content: ""; position: fixed; inset: 0; z-index: var(--z-glow); pointer-events: none;
+  background: linear-gradient(180deg, var(--bg), var(--bg2));   /* where color-mix is missing (before iOS 16.2) the glow is just the plain gradient */
   background:
     radial-gradient(90% 45% at 50% 22%, color-mix(in srgb, var(--c) 55%, transparent), transparent 72%),
     linear-gradient(180deg, var(--bg), var(--bg2));
@@ -157,7 +158,7 @@ body[data-strip="row"] #home { padding-top: calc(var(--top) + var(--sb) + 56px);
   position: relative; isolation: isolate; aspect-ratio: 2 / 3; overflow: hidden; border-radius: clamp(12px, 2.4vw, 22px);
   box-shadow: 0 8px 22px rgba(0,0,0,.4);
 }
-.poster::before, .hero::before, .shot::before { content: ""; position: absolute; inset: .5px; z-index: var(--z-under); border-radius: inherit; background: linear-gradient(160deg, color-mix(in srgb, var(--pc, var(--c)) 80%, #fff 8%), color-mix(in srgb, var(--pc, var(--c)) 45%, #000)); }   /* the fill sits 0.5 px inside the clip, so no hairline of it shows at a rounded corner */
+.poster::before, .hero::before, .shot::before { content: ""; position: absolute; inset: .5px; z-index: var(--z-under); border-radius: inherit; background: var(--pc, var(--c)); background: linear-gradient(160deg, color-mix(in srgb, var(--pc, var(--c)) 80%, #fff 8%), color-mix(in srgb, var(--pc, var(--c)) 45%, #000)); }   /* the fill sits 0.5 px inside the clip, so no hairline of it shows at a rounded corner */
 .poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; opacity: 0; }
 .poster img.in { opacity: 1; }
 .tile { position: absolute; inset: 0; display: grid; place-items: center; padding: 8%; text-align: center; color: #fff; font-size: clamp(22px, 4vw, 34px); line-height: 1.05; overflow-wrap: anywhere; }
@@ -373,7 +374,7 @@ body:not([data-view="home"]) .strip, body[data-search="open"] .strip { opacity: 
   box-shadow: 0 0 0 1px rgba(255,255,255,.18);
   -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; touch-action: manipulation;
 }
-.mini::before { content: ""; position: absolute; inset: .5px; z-index: var(--z-under); border-radius: inherit; background: linear-gradient(160deg, color-mix(in srgb, var(--pc, #6b4bd8) 80%, #fff 8%), color-mix(in srgb, var(--pc, #6b4bd8) 45%, #000)); }
+.mini::before { content: ""; position: absolute; inset: .5px; z-index: var(--z-under); border-radius: inherit; background: var(--pc, #6b4bd8); background: linear-gradient(160deg, color-mix(in srgb, var(--pc, #6b4bd8) 80%, #fff 8%), color-mix(in srgb, var(--pc, #6b4bd8) 45%, #000)); }
 .mini img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; border-radius: inherit; -webkit-user-drag: none; pointer-events: none; }
 .mini .ministub { display: block; width: 100%; height: 100%; border-radius: inherit; }
 .mini::after {                                              /* the ring: a conic gradient shown only on the 3 px edge */

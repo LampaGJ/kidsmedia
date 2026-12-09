@@ -10,8 +10,18 @@ import {
   voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, tabPad, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPolygon, NOTCH_SLANT, NOTCH_PAD, NOTCH_PLAY, NOTCH_PLAY_GAP, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
   posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, shouldCloseMenu, MENU_LABEL,
   motionMs, withSfxPref, sfxOn, sfxVolume,
-} from './lib.js';
-import { initSfx, sfx } from './sfx.js';
+} from './lib.js?b=5.1.1';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
+window.__kmBoot = 1;           // the watchdog in index.html reads this: the module graph linked and this file is running
+
+// Sound is optional. sfx.js is loaded on its own, after the page works, so a missing, stale or broken sfx.js (or no Web Audio at all) can only mean
+// silence: it can never stop app.js from starting, and `sfx()` never throws.
+let sfxPlay = null;
+const sfx = (event) => { try { return sfxPlay ? sfxPlay(event) : false; } catch { return false; } };
+function startSfx() {
+  try {
+    import('./sfx.js?b=5.1.1').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; }).catch(() => { /* silent */ });
+  } catch { /* an engine without dynamic import: silent */ }
+}
 
 const $ = (s) => document.querySelector(s);
 const store = makeStore();
@@ -974,7 +984,7 @@ function migrateGuest(toId) {
 
 // ------------------------------------------------------------------- boot --
 async function boot() {
-  initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null));
+  startSfx();
   // A press that has no sound of its own: a poster, a sort label, the small switches. On click (the release), never on pointerdown: a swipe that starts on a poster must stay silent.
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.card:not([data-path]), .seg-label, .vbtn:not(#sfxBtn)')) sfx('tap-poster'); }, true);
   document.addEventListener('fullscreenchange', settleStage);
@@ -1032,4 +1042,7 @@ async function boot() {
   paintMe();
   startSync(); identify();                                   // behind the running app: who is this device, then sync
 }
-boot();
+// A boot that throws must never leave the page blank: say so with the page's own error panel (Try again reloads).
+boot().catch((e) => {
+  try { console.error('boot failed:', e); $('#loading').hidden = true; $('#error').hidden = false; } catch { /* nothing left to show */ }
+});

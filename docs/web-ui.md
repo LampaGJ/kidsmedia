@@ -883,6 +883,20 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
   held by the HTTP cache alone, and `location /` sends `Cache-Control: no-cache`, which makes the browser revalidate each clip with a
   tiny conditional request once per load. A long `immutable` cache header for `/audio/sfx/` in the nginx file would remove those 18
   requests; that file is not part of this change.
+- **Start-up is failure-safe (black-screen fix, 2026-12-09).** The owner's device showed only black after v5.1 was deployed; the simulator
+  never reproduced it (details and evidence: `claudedocs/research/2026-12-09-black-screen/README.md`). Four rules now hold, each with a
+  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.1.1`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
+  watchdog's `B`), `app.js` (`lib.js?b=`, `sfx.js?b=`) and `sfx.js` (`lib.js?b=`); a browser that holds an old `lib.js` under another url
+  can never pair it with a new `app.js`. **Change the id in all six places when a web file changes in a way an older copy of another file
+  would break (a new export, a new element id); the test fails if they differ.** (2) Sound is optional: `app.js` loads `sfx.js` with a
+  dynamic `import()` after the page works, and `sfx()` swallows every error, so a missing or broken `sfx.js` means silence, never a dead app.
+  (3) A classic inline script in `index.html` (the boot watchdog) waits for `window.__kmBoot`, which `app.js` sets as soon as its imports
+  link. On a script load error, a link error ("Importing binding name ... is not found") or 12 s without the flag, it re-fetches every file
+  with `cache: 'reload'` and reloads once (remembered 5 minutes in `sessionStorage`; with no storage it never reloads, so it cannot loop);
+  if that fails too it shows the page's own "The shows are asleep" panel with Try again. `boot()` has a `.catch` that does the same.
+  (4) CSS: `html` has an inline `#1b1140` background before the stylesheet, nothing that holds the page starts at `opacity: 0`, every
+  entrance keyframe fills `backwards` only, `linear()` and `animation-timeline` sit inside `@supports`, and each `color-mix()` background
+  has a plain background declaration right before it.
 - **Where each event plays** (in `web/app.js`): a poster, a sort label or a small switch on `click` (the release, so a swipe that starts
   on a poster stays silent): `tap-poster`; a recents tile held 200 ms: `long-press-start`; the long-press menu opening:
   `long-press-menu-open`; a menu choice: `menu-choose`; a heart: `favorite-on` or `favorite-off`; the sort arrow, a sort choice, a season
