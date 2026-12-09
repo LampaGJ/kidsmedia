@@ -14,11 +14,11 @@
 
 Helps a grown-up make this iPad trust the KidsMedia box, so its secure (https) address works.
 
-iOS does not let a Shortcut install the profile or switch on trust. You do the taps; the Shortcut shows each step, opens the right page and then checks the result.
+iOS does not let a Shortcut install the profile or switch on trust. You do the taps; the Shortcut opens the right page, tells the box what ran, and then checks the result.
 
-Menu: Set up secure mode (3 steps and a check), or Check secure mode.
+Run it by hand for the guided steps (a menu, 3 steps and a check). The KidsMedia /secure page runs it with a short text (ping, profile, settings or trust); then it does that one thing, asks nothing and gives its answer back to the page.
 
-Needs: the KidsMedia box on the same Wi-Fi, and the Console app (it keeps a log of the steps for fixing problems).</string>
+Needs: the KidsMedia box on the same Wi-Fi. The first time, iOS asks whether Shortcuts may use the local network. Say OK.</string>
 			</dict>
 		</dict>
 		<dict>
@@ -31,47 +31,7 @@ Needs: the KidsMedia box on the same Wi-Fi, and the Console app (it keeps a log 
 
 This shortcut was created via the following user prompt:
 
-&gt; Build an iPad Shortcut named KidsMedia Secure Setup. iOS cannot install a profile or switch on trust from a Shortcut, so it guides the grown-up and checks the result: send Safari to http://kidsmedia.local/ca/KidsMedia-Local-CA.mobileconfig for the profile download, show the Settings steps (a best-effort Settings link and a plain Open Settings button for each), then call https://kidsmedia.local/healthz with Get Contents of URL, which fails while the certificate is not trusted. Plain, short, kind wording. No secrets, no private key.</string>
-			</dict>
-		</dict>
-		<dict>
-			<key>WFWorkflowActionIdentifier</key>
-			<string>com.alexhay.Console.StartLoggingIntent</string>
-			<key>WFWorkflowActionParameters</key>
-			<dict>
-				<key>AppIntentDescriptor</key>
-				<dict>
-					<key>AppIntentIdentifier</key>
-					<string>StartLoggingIntent</string>
-					<key>BundleIdentifier</key>
-					<string>com.alexhay.Console</string>
-					<key>Name</key>
-					<string>Logger</string>
-					<key>TeamIdentifier</key>
-					<string>QRVYSKD5TN</string>
-				</dict>
-				<key>UUID</key>
-				<string>D4C70ED6-1970-4749-9AEB-F2C904A1F33E</string>
-			</dict>
-		</dict>
-		<dict>
-			<key>WFWorkflowActionIdentifier</key>
-			<string>com.alexhay.Console.LogDeviceDetailsIntent</string>
-			<key>WFWorkflowActionParameters</key>
-			<dict>
-				<key>AppIntentDescriptor</key>
-				<dict>
-					<key>AppIntentIdentifier</key>
-					<string>LogDeviceDetailsIntent</string>
-					<key>BundleIdentifier</key>
-					<string>com.alexhay.Console</string>
-					<key>Name</key>
-					<string>Logger</string>
-					<key>TeamIdentifier</key>
-					<string>QRVYSKD5TN</string>
-				</dict>
-				<key>UUID</key>
-				<string>7FDD4D41-3D96-4CD7-8E1E-F764634AC493</string>
+&gt; Build an iPad Shortcut named KidsMedia Secure Setup. iOS cannot install a profile or switch on trust from a Shortcut, so it opens the right pages, tells the box what ran, and checks the result. Run with the text ping it calls http://kidsmedia.local/state/v1/setup/seen?step=shortcut with Get Contents of URL and outputs pong, and nothing else. Run with the text profile, settings or trust it opens that page first (the profile on the box, or Settings at its install page or its About page), then makes the same call, and outputs the word; trust also calls https://kidsmedia.local/state/v1/setup/seen?step=trust; no alert in those modes. Run with no input it makes the first call and then guides the grown-up: send Safari to http://kidsmedia.local/state/v1/setup/profile, show the Settings steps (a best-effort Settings link and a plain Open Settings button for each), then call https://kidsmedia.local/state/v1/setup/seen?step=trust, which answers only while the certificate is trusted. Plain, short, kind wording. No secrets, no private key, no Console app.</string>
 			</dict>
 		</dict>
 		<dict>
@@ -90,9 +50,9 @@ The only addresses this Shortcut uses. The box answers on kidsmedia.local. The t
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>55A8EEDC-A4B6-43EB-ADB6-1EE5A4DBDBA2</string>
+				<string>ADDBEEF5-591E-46D8-A60D-3335A78DFB24</string>
 				<key>WFURLActionURL</key>
-				<string>https://kidsmedia.local/healthz</string>
+				<string>http://kidsmedia.local/state/v1/setup/seen?step=shortcut</string>
 			</dict>
 		</dict>
 		<dict>
@@ -101,7 +61,7 @@ The only addresses this Shortcut uses. The box answers on kidsmedia.local. The t
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>E1EDD6AB-C961-4D9A-8341-CB7C517D48F9</string>
+				<string>44864636-3604-4431-83ED-CD708BC24CA5</string>
 				<key>WFInput</key>
 				<dict>
 					<key>Value</key>
@@ -109,7 +69,7 @@ The only addresses this Shortcut uses. The box answers on kidsmedia.local. The t
 						<key>OutputName</key>
 						<string>URL</string>
 						<key>OutputUUID</key>
-						<string>55A8EEDC-A4B6-43EB-ADB6-1EE5A4DBDBA2</string>
+						<string>ADDBEEF5-591E-46D8-A60D-3335A78DFB24</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -117,7 +77,7 @@ The only addresses this Shortcut uses. The box answers on kidsmedia.local. The t
 					<string>WFTextTokenAttachment</string>
 				</dict>
 				<key>WFVariableName</key>
-				<string>Health URL</string>
+				<string>Seen Shortcut URL</string>
 			</dict>
 		</dict>
 		<dict>
@@ -126,9 +86,9 @@ The only addresses this Shortcut uses. The box answers on kidsmedia.local. The t
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>2545ED49-C971-4693-BDF9-0BF67B07E2E7</string>
+				<string>3A338A5C-C9A9-484F-8819-1C3FDB2F2D49</string>
 				<key>WFURLActionURL</key>
-				<string>http://kidsmedia.local/ca/KidsMedia-Local-CA.mobileconfig</string>
+				<string>https://kidsmedia.local/state/v1/setup/seen?step=trust</string>
 			</dict>
 		</dict>
 		<dict>
@@ -137,7 +97,7 @@ The only addresses this Shortcut uses. The box answers on kidsmedia.local. The t
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>126BC4CF-F692-4152-9463-E63F72767443</string>
+				<string>9C5C3FB0-EC67-4A36-AF3B-3277EE2E40A5</string>
 				<key>WFInput</key>
 				<dict>
 					<key>Value</key>
@@ -145,7 +105,43 @@ The only addresses this Shortcut uses. The box answers on kidsmedia.local. The t
 						<key>OutputName</key>
 						<string>URL</string>
 						<key>OutputUUID</key>
-						<string>2545ED49-C971-4693-BDF9-0BF67B07E2E7</string>
+						<string>3A338A5C-C9A9-484F-8819-1C3FDB2F2D49</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+				<key>WFVariableName</key>
+				<string>Seen Trust URL</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.url</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>A14EA050-FAF5-45ED-B624-0EF883250936</string>
+				<key>WFURLActionURL</key>
+				<string>http://kidsmedia.local/state/v1/setup/profile</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.setvariable</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>A19E45B4-E89D-43D2-BC39-9AE15082FFF3</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputName</key>
+						<string>URL</string>
+						<key>OutputUUID</key>
+						<string>A14EA050-FAF5-45ED-B624-0EF883250936</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -162,7 +158,7 @@ The only addresses this Shortcut uses. The box answers on kidsmedia.local. The t
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>0EA224BE-B9F4-4A66-BB61-086E5A221ABF</string>
+				<string>F2A823D2-05CF-4356-8022-381BB2CF26DE</string>
 				<key>WFURLActionURL</key>
 				<string>prefs:root=General&amp;path=ManagedConfigurationList/PurgatoryInstallRequested</string>
 			</dict>
@@ -173,7 +169,7 @@ The only addresses this Shortcut uses. The box answers on kidsmedia.local. The t
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>C9188932-F801-4771-B345-32C47D789181</string>
+				<string>857216C7-0AE7-4A79-9B00-6807C6FACE61</string>
 				<key>WFInput</key>
 				<dict>
 					<key>Value</key>
@@ -181,7 +177,7 @@ The only addresses this Shortcut uses. The box answers on kidsmedia.local. The t
 						<key>OutputName</key>
 						<string>URL</string>
 						<key>OutputUUID</key>
-						<string>0EA224BE-B9F4-4A66-BB61-086E5A221ABF</string>
+						<string>F2A823D2-05CF-4356-8022-381BB2CF26DE</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -198,7 +194,7 @@ The only addresses this Shortcut uses. The box answers on kidsmedia.local. The t
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>5ED3575B-5B67-442A-B099-CCC8EA961F3B</string>
+				<string>721B2E08-AC14-496E-8CE9-126C9CA47CAB</string>
 				<key>WFURLActionURL</key>
 				<string>prefs:root=General&amp;path=About</string>
 			</dict>
@@ -209,7 +205,7 @@ The only addresses this Shortcut uses. The box answers on kidsmedia.local. The t
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>E6977FD7-7405-480B-B400-0B80D1A0B716</string>
+				<string>1858A24D-1F5C-4DF2-856A-0CA17631AB60</string>
 				<key>WFInput</key>
 				<dict>
 					<key>Value</key>
@@ -217,7 +213,7 @@ The only addresses this Shortcut uses. The box answers on kidsmedia.local. The t
 						<key>OutputName</key>
 						<string>URL</string>
 						<key>OutputUUID</key>
-						<string>5ED3575B-5B67-442A-B099-CCC8EA961F3B</string>
+						<string>721B2E08-AC14-496E-8CE9-126C9CA47CAB</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -230,26 +226,129 @@ The only addresses this Shortcut uses. The box answers on kidsmedia.local. The t
 		</dict>
 		<dict>
 			<key>WFWorkflowActionIdentifier</key>
-			<string>com.alexhay.Console.LogMessageIntent</string>
+			<string>is.workflow.actions.comment</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
-				<key>AppIntentDescriptor</key>
-				<dict>
-					<key>AppIntentIdentifier</key>
-					<string>LogMessageIntent</string>
-					<key>BundleIdentifier</key>
-					<string>com.alexhay.Console</string>
-					<key>Name</key>
-					<string>Logger</string>
-					<key>TeamIdentifier</key>
-					<string>QRVYSKD5TN</string>
-				</dict>
+				<key>WFCommentActionText</key>
+				<string>--- TEXT MODE: ping ---
+- If the Shortcut Input is ping, Get Contents of URL on the Seen Shortcut URL variable tells the box that the Shortcut ran
+- Then Stop and Output pong
+- No alert and no app opens. Shortcuts cannot skip a failed call, so a failure ends the run; that failure is the answer: this Shortcut cannot reach the box
+- Stop and Output ends the run, so nothing below runs</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>E3E41B24-C7F7-4920-B7D3-5F95E1F25841</string>
 				<key>UUID</key>
-				<string>014335FC-54E4-4F9C-BD86-25EA8B5167E5</string>
-				<key>messages</key>
-				<string>KidsMedia Secure Setup started.</string>
-				<key>title</key>
-				<string>Start</string>
+				<string>40537888-09CC-4AB8-BB47-443F37FC5F88</string>
+				<key>WFCondition</key>
+				<integer>4</integer>
+				<key>WFConditionalActionString</key>
+				<string>ping</string>
+				<key>WFControlFlowMode</key>
+				<integer>0</integer>
+				<key>WFInput</key>
+				<dict>
+					<key>Type</key>
+					<string>Variable</string>
+					<key>Variable</key>
+					<dict>
+						<key>Value</key>
+						<dict>
+							<key>Type</key>
+							<string>ExtensionInput</string>
+						</dict>
+						<key>WFSerializationType</key>
+						<string>WFTextTokenAttachment</string>
+					</dict>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.downloadurl</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>ShowHeaders</key>
+				<false/>
+				<key>UUID</key>
+				<string>DD5ABDD4-AA4F-42B4-891F-DEB84D2CD7B2</string>
+				<key>WFHTTPMethod</key>
+				<string>GET</string>
+				<key>WFURL</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>Type</key>
+								<string>Variable</string>
+								<key>VariableName</key>
+								<string>Seen Shortcut URL</string>
+							</dict>
+						</dict>
+						<key>string</key>
+						<string>￼</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.gettext</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>5CC95DC0-0256-47CB-BBA8-BB73E58E570A</string>
+				<key>WFTextActionText</key>
+				<string>pong</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.output</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>DA90573E-2B1F-40F6-83EE-332F3BF7821D</string>
+				<key>WFNoOutputSurfaceBehavior</key>
+				<string>Do Nothing</string>
+				<key>WFOutput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputName</key>
+						<string>Text</string>
+						<key>OutputUUID</key>
+						<string>5CC95DC0-0256-47CB-BBA8-BB73E58E570A</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>E3E41B24-C7F7-4920-B7D3-5F95E1F25841</string>
+				<key>UUID</key>
+				<string>CF28C71A-2D99-4107-838D-1E2E0A2F0330</string>
+				<key>WFControlFlowMode</key>
+				<integer>2</integer>
 			</dict>
 		</dict>
 		<dict>
@@ -258,7 +357,519 @@ The only addresses this Shortcut uses. The box answers on kidsmedia.local. The t
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>WFCommentActionText</key>
-				<string>--- MAIN MENU ---</string>
+				<string>--- TEXT MODE: profile ---
+- If the Shortcut Input is profile, Open URL sends Safari to the profile on the box, which records the download
+- Get Contents of URL on the Seen Shortcut URL variable comes after the Open URL, so a failed call cannot stop the page opening
+- Then Stop and Output profile
+- No alert: the page shows the instructions</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>CB4869C2-0728-46B8-8CDB-0BE8491C7428</string>
+				<key>UUID</key>
+				<string>5EC68DD0-A3AB-4A4D-B4EA-A9F5C0069027</string>
+				<key>WFCondition</key>
+				<integer>4</integer>
+				<key>WFConditionalActionString</key>
+				<string>profile</string>
+				<key>WFControlFlowMode</key>
+				<integer>0</integer>
+				<key>WFInput</key>
+				<dict>
+					<key>Type</key>
+					<string>Variable</string>
+					<key>Variable</key>
+					<dict>
+						<key>Value</key>
+						<dict>
+							<key>Type</key>
+							<string>ExtensionInput</string>
+						</dict>
+						<key>WFSerializationType</key>
+						<string>WFTextTokenAttachment</string>
+					</dict>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.openurl</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>2186B16B-5005-4242-8748-FB6D75879446</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>Type</key>
+						<string>Variable</string>
+						<key>VariableName</key>
+						<string>Profile URL</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.downloadurl</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>ShowHeaders</key>
+				<false/>
+				<key>UUID</key>
+				<string>4E4A44C0-C515-4C8B-A5A3-7C572EC8DF13</string>
+				<key>WFHTTPMethod</key>
+				<string>GET</string>
+				<key>WFURL</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>Type</key>
+								<string>Variable</string>
+								<key>VariableName</key>
+								<string>Seen Shortcut URL</string>
+							</dict>
+						</dict>
+						<key>string</key>
+						<string>￼</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.gettext</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>1AD57F71-0771-44F7-A042-7C567133F647</string>
+				<key>WFTextActionText</key>
+				<string>profile</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.output</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>F896FFD9-830A-4763-A6BA-55A9FF872B10</string>
+				<key>WFNoOutputSurfaceBehavior</key>
+				<string>Do Nothing</string>
+				<key>WFOutput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputName</key>
+						<string>Text</string>
+						<key>OutputUUID</key>
+						<string>1AD57F71-0771-44F7-A042-7C567133F647</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>CB4869C2-0728-46B8-8CDB-0BE8491C7428</string>
+				<key>UUID</key>
+				<string>F12CAFEB-5C2A-44C8-95A8-9B730D6E845E</string>
+				<key>WFControlFlowMode</key>
+				<integer>2</integer>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.comment</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFCommentActionText</key>
+				<string>--- TEXT MODE: settings ---
+- If the Shortcut Input is settings, Open URL opens Settings at the profile install page (a link Apple does not document)
+- Then the same call as in profile, after the Open URL
+- Then Stop and Output settings
+- No alert and no fallback: a Shortcut cannot tell whether the link worked</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>F7F6AED4-DA58-45C5-A2AF-A084204CA899</string>
+				<key>UUID</key>
+				<string>750958DD-8563-44B9-96CD-65EA66C4F4E5</string>
+				<key>WFCondition</key>
+				<integer>4</integer>
+				<key>WFConditionalActionString</key>
+				<string>settings</string>
+				<key>WFControlFlowMode</key>
+				<integer>0</integer>
+				<key>WFInput</key>
+				<dict>
+					<key>Type</key>
+					<string>Variable</string>
+					<key>Variable</key>
+					<dict>
+						<key>Value</key>
+						<dict>
+							<key>Type</key>
+							<string>ExtensionInput</string>
+						</dict>
+						<key>WFSerializationType</key>
+						<string>WFTextTokenAttachment</string>
+					</dict>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.openurl</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>1593214D-D41C-4B7B-83F9-9F008A3718DD</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>Type</key>
+						<string>Variable</string>
+						<key>VariableName</key>
+						<string>Settings Profile Link</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.downloadurl</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>ShowHeaders</key>
+				<false/>
+				<key>UUID</key>
+				<string>00FC575D-33D8-4CB7-8E4A-0C1ABA8F02CC</string>
+				<key>WFHTTPMethod</key>
+				<string>GET</string>
+				<key>WFURL</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>Type</key>
+								<string>Variable</string>
+								<key>VariableName</key>
+								<string>Seen Shortcut URL</string>
+							</dict>
+						</dict>
+						<key>string</key>
+						<string>￼</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.gettext</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>6F34D89F-1DF7-43D6-A2C2-80A56801F718</string>
+				<key>WFTextActionText</key>
+				<string>settings</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.output</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>7349028B-D02C-409F-A3C3-9D635691FF8E</string>
+				<key>WFNoOutputSurfaceBehavior</key>
+				<string>Do Nothing</string>
+				<key>WFOutput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputName</key>
+						<string>Text</string>
+						<key>OutputUUID</key>
+						<string>6F34D89F-1DF7-43D6-A2C2-80A56801F718</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>F7F6AED4-DA58-45C5-A2AF-A084204CA899</string>
+				<key>UUID</key>
+				<string>3BEB0819-0930-4D5A-B04F-943191381D0E</string>
+				<key>WFControlFlowMode</key>
+				<integer>2</integer>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.comment</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFCommentActionText</key>
+				<string>--- TEXT MODE: trust ---
+- If the Shortcut Input is trust, Open URL opens Settings at About (a link Apple does not document)
+- Then the same call as in profile, then Get Contents of URL on the Seen Trust URL variable. That https call works only once the certificate is trusted, so it can fail here; it comes last, so it cannot stop Settings opening
+- Then Stop and Output trust
+- No alert and no fallback, as for settings</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>ED154342-FAF7-4716-88D1-95C9305647B9</string>
+				<key>UUID</key>
+				<string>CA82115F-3981-4598-B48E-21AEE631A4FF</string>
+				<key>WFCondition</key>
+				<integer>4</integer>
+				<key>WFConditionalActionString</key>
+				<string>trust</string>
+				<key>WFControlFlowMode</key>
+				<integer>0</integer>
+				<key>WFInput</key>
+				<dict>
+					<key>Type</key>
+					<string>Variable</string>
+					<key>Variable</key>
+					<dict>
+						<key>Value</key>
+						<dict>
+							<key>Type</key>
+							<string>ExtensionInput</string>
+						</dict>
+						<key>WFSerializationType</key>
+						<string>WFTextTokenAttachment</string>
+					</dict>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.openurl</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>EF021914-9B72-4C80-A2A3-F9F8EA9B15C0</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>Type</key>
+						<string>Variable</string>
+						<key>VariableName</key>
+						<string>Settings About Link</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.downloadurl</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>ShowHeaders</key>
+				<false/>
+				<key>UUID</key>
+				<string>30AFD071-B4EC-4CB3-9E53-94CAFB4C61AA</string>
+				<key>WFHTTPMethod</key>
+				<string>GET</string>
+				<key>WFURL</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>Type</key>
+								<string>Variable</string>
+								<key>VariableName</key>
+								<string>Seen Shortcut URL</string>
+							</dict>
+						</dict>
+						<key>string</key>
+						<string>￼</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.downloadurl</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>ShowHeaders</key>
+				<false/>
+				<key>UUID</key>
+				<string>545E5F62-987F-4E45-AE04-E44F101B0469</string>
+				<key>WFHTTPMethod</key>
+				<string>GET</string>
+				<key>WFURL</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>Type</key>
+								<string>Variable</string>
+								<key>VariableName</key>
+								<string>Seen Trust URL</string>
+							</dict>
+						</dict>
+						<key>string</key>
+						<string>￼</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.gettext</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>50D5F7E9-6F08-4395-8A4D-AD510FB46196</string>
+				<key>WFTextActionText</key>
+				<string>trust</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.output</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>C0600C95-1B62-4B5A-B819-EB8886F2FF54</string>
+				<key>WFNoOutputSurfaceBehavior</key>
+				<string>Do Nothing</string>
+				<key>WFOutput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputName</key>
+						<string>Text</string>
+						<key>OutputUUID</key>
+						<string>50D5F7E9-6F08-4395-8A4D-AD510FB46196</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>ED154342-FAF7-4716-88D1-95C9305647B9</string>
+				<key>UUID</key>
+				<string>F0CF6A6C-2DE6-4D9E-B2B4-08BFD1F29D1D</string>
+				<key>WFControlFlowMode</key>
+				<integer>2</integer>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.comment</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFCommentActionText</key>
+				<string>--- GUIDED WALKTHROUGH ---
+Runs when there is no input, or any other text.
+- Get Contents of URL on the Seen Shortcut URL variable comes first and tells the box that the Shortcut ran. If the box cannot be reached the walkthrough cannot finish, so it stops here, before the grown-up has done any taps</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.downloadurl</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>ShowHeaders</key>
+				<false/>
+				<key>UUID</key>
+				<string>1FF07E9E-DEF4-424B-93F8-68BF88BA1EEE</string>
+				<key>WFHTTPMethod</key>
+				<string>GET</string>
+				<key>WFURL</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>Type</key>
+								<string>Variable</string>
+								<key>VariableName</key>
+								<string>Seen Shortcut URL</string>
+							</dict>
+						</dict>
+						<key>string</key>
+						<string>￼</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
 			</dict>
 		</dict>
 		<dict>
@@ -278,9 +889,9 @@ The only addresses this Shortcut uses. The box answers on kidsmedia.local. The t
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>A0E9899A-935E-4F3B-A16D-403F48C91EC2</string>
+				<string>D5FBDFDE-A7B8-4E5B-99FF-E337AD216F63</string>
 				<key>UUID</key>
-				<string>12EA18AE-8EB7-49EA-A225-7E5B6C37FD88</string>
+				<string>7391C7B9-C2C9-4D08-948A-E37FD8861ECC</string>
 				<key>WFControlFlowMode</key>
 				<integer>0</integer>
 				<key>WFMenuItems</key>
@@ -300,37 +911,13 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>A0E9899A-935E-4F3B-A16D-403F48C91EC2</string>
+				<string>D5FBDFDE-A7B8-4E5B-99FF-E337AD216F63</string>
 				<key>UUID</key>
-				<string>CF67ED7D-83BA-46F3-90C8-BD60DD90E75A</string>
+				<string>D9839950-889F-418E-A19C-F2E2E079AC53</string>
 				<key>WFControlFlowMode</key>
 				<integer>1</integer>
 				<key>WFMenuItemTitle</key>
 				<string>Set up secure mode</string>
-			</dict>
-		</dict>
-		<dict>
-			<key>WFWorkflowActionIdentifier</key>
-			<string>com.alexhay.Console.LogMessageIntent</string>
-			<key>WFWorkflowActionParameters</key>
-			<dict>
-				<key>AppIntentDescriptor</key>
-				<dict>
-					<key>AppIntentIdentifier</key>
-					<string>LogMessageIntent</string>
-					<key>BundleIdentifier</key>
-					<string>com.alexhay.Console</string>
-					<key>Name</key>
-					<string>Logger</string>
-					<key>TeamIdentifier</key>
-					<string>QRVYSKD5TN</string>
-				</dict>
-				<key>UUID</key>
-				<string>762BE403-4158-4AB4-BA19-B3B6F6CA1A31</string>
-				<key>messages</key>
-				<string>Chose Set up secure mode.</string>
-				<key>title</key>
-				<string>Menu</string>
 			</dict>
 		</dict>
 		<dict>
@@ -340,7 +927,7 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 			<dict>
 				<key>WFCommentActionText</key>
 				<string>--- STEP 1 OF 3: DOWNLOAD THE PROFILE ---
-- Open URL uses the Profile URL variable
+- Open URL uses the Profile URL variable, the profile on the box, which also records the download
 - Wait to Return pauses the Shortcut until you come back to it</string>
 			</dict>
 		</dict>
@@ -359,53 +946,11 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 		</dict>
 		<dict>
 			<key>WFWorkflowActionIdentifier</key>
-			<string>com.alexhay.Console.LogMessageIntent</string>
-			<key>WFWorkflowActionParameters</key>
-			<dict>
-				<key>AppIntentDescriptor</key>
-				<dict>
-					<key>AppIntentIdentifier</key>
-					<string>LogMessageIntent</string>
-					<key>BundleIdentifier</key>
-					<string>com.alexhay.Console</string>
-					<key>Name</key>
-					<string>Logger</string>
-					<key>TeamIdentifier</key>
-					<string>QRVYSKD5TN</string>
-				</dict>
-				<key>UUID</key>
-				<string>7F48FD95-DB4D-44ED-8DD5-9F7BDAF32B23</string>
-				<key>messages</key>
-				<dict>
-					<key>Value</key>
-					<dict>
-						<key>attachmentsByRange</key>
-						<dict>
-							<key>{26, 1}</key>
-							<dict>
-								<key>Type</key>
-								<string>Variable</string>
-								<key>VariableName</key>
-								<string>Profile URL</string>
-							</dict>
-						</dict>
-						<key>string</key>
-						<string>Opening the profile link: ￼</string>
-					</dict>
-					<key>WFSerializationType</key>
-					<string>WFTextTokenString</string>
-				</dict>
-				<key>title</key>
-				<string>Step 1</string>
-			</dict>
-		</dict>
-		<dict>
-			<key>WFWorkflowActionIdentifier</key>
 			<string>is.workflow.actions.openurl</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>401084BF-96E6-4E97-ADB5-771D135B470C</string>
+				<string>85A34844-F1C1-4DE0-9047-BE1B440E87DF</string>
 				<key>WFInput</key>
 				<dict>
 					<key>Value</key>
@@ -426,31 +971,7 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>7C621843-4350-4932-89DC-6CBC6799C2AD</string>
-			</dict>
-		</dict>
-		<dict>
-			<key>WFWorkflowActionIdentifier</key>
-			<string>com.alexhay.Console.LogMessageIntent</string>
-			<key>WFWorkflowActionParameters</key>
-			<dict>
-				<key>AppIntentDescriptor</key>
-				<dict>
-					<key>AppIntentIdentifier</key>
-					<string>LogMessageIntent</string>
-					<key>BundleIdentifier</key>
-					<string>com.alexhay.Console</string>
-					<key>Name</key>
-					<string>Logger</string>
-					<key>TeamIdentifier</key>
-					<string>QRVYSKD5TN</string>
-				</dict>
-				<key>UUID</key>
-				<string>6C39F4AC-9CF2-4D81-B227-0AB7E6EB3CF7</string>
-				<key>messages</key>
-				<string>Back in Shortcuts after the profile link.</string>
-				<key>title</key>
-				<string>Step 1 done</string>
+				<string>9E72B762-665B-43A2-A11E-D48DAD5E3CD4</string>
 			</dict>
 		</dict>
 		<dict>
@@ -479,9 +1000,9 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>57560271-F491-466A-8160-759FC506B3F7</string>
+				<string>45345A99-84AA-484C-A5EF-3A7714550581</string>
 				<key>UUID</key>
-				<string>0FAFD742-2767-4550-A7E2-B0035AEA0F9C</string>
+				<string>736FB8A5-46B7-41AB-99A8-D807E1F65A0C</string>
 				<key>WFControlFlowMode</key>
 				<integer>0</integer>
 				<key>WFMenuItems</key>
@@ -499,9 +1020,9 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>57560271-F491-466A-8160-759FC506B3F7</string>
+				<string>45345A99-84AA-484C-A5EF-3A7714550581</string>
 				<key>UUID</key>
-				<string>46C6670C-1520-4C99-80BD-51EBE0D6ECF3</string>
+				<string>1BA43571-EB75-42FF-A6E3-A3BFF4754A92</string>
 				<key>WFControlFlowMode</key>
 				<integer>1</integer>
 				<key>WFMenuItemTitle</key>
@@ -510,53 +1031,11 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 		</dict>
 		<dict>
 			<key>WFWorkflowActionIdentifier</key>
-			<string>com.alexhay.Console.LogMessageIntent</string>
-			<key>WFWorkflowActionParameters</key>
-			<dict>
-				<key>AppIntentDescriptor</key>
-				<dict>
-					<key>AppIntentIdentifier</key>
-					<string>LogMessageIntent</string>
-					<key>BundleIdentifier</key>
-					<string>com.alexhay.Console</string>
-					<key>Name</key>
-					<string>Logger</string>
-					<key>TeamIdentifier</key>
-					<string>QRVYSKD5TN</string>
-				</dict>
-				<key>UUID</key>
-				<string>1A7A9590-F7F1-46BF-8C28-E5CE0E225D43</string>
-				<key>messages</key>
-				<dict>
-					<key>Value</key>
-					<dict>
-						<key>attachmentsByRange</key>
-						<dict>
-							<key>{26, 1}</key>
-							<dict>
-								<key>Type</key>
-								<string>Variable</string>
-								<key>VariableName</key>
-								<string>Settings Profile Link</string>
-							</dict>
-						</dict>
-						<key>string</key>
-						<string>Trying the Settings link: ￼</string>
-					</dict>
-					<key>WFSerializationType</key>
-					<string>WFTextTokenString</string>
-				</dict>
-				<key>title</key>
-				<string>Step 2</string>
-			</dict>
-		</dict>
-		<dict>
-			<key>WFWorkflowActionIdentifier</key>
 			<string>is.workflow.actions.openurl</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>74477C1D-7A2E-40BD-A990-15A1B57CF696</string>
+				<string>A032091B-AEC1-48D5-B86D-28CE3822DA9C</string>
 				<key>WFInput</key>
 				<dict>
 					<key>Value</key>
@@ -577,7 +1056,7 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>4B1BD6CE-64E0-4908-B0B5-EDAD1D451CF5</string>
+				<string>0EE0C896-B69B-4A35-BEA8-82B199E1A376</string>
 			</dict>
 		</dict>
 		<dict>
@@ -586,9 +1065,9 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>57560271-F491-466A-8160-759FC506B3F7</string>
+				<string>45345A99-84AA-484C-A5EF-3A7714550581</string>
 				<key>UUID</key>
-				<string>5E1769CE-C06E-4DE8-A9FB-A5E5E457F512</string>
+				<string>84593139-8368-40AC-9CB8-32D41F55ADC7</string>
 				<key>WFControlFlowMode</key>
 				<integer>1</integer>
 				<key>WFMenuItemTitle</key>
@@ -597,35 +1076,11 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 		</dict>
 		<dict>
 			<key>WFWorkflowActionIdentifier</key>
-			<string>com.alexhay.Console.LogMessageIntent</string>
-			<key>WFWorkflowActionParameters</key>
-			<dict>
-				<key>AppIntentDescriptor</key>
-				<dict>
-					<key>AppIntentIdentifier</key>
-					<string>LogMessageIntent</string>
-					<key>BundleIdentifier</key>
-					<string>com.alexhay.Console</string>
-					<key>Name</key>
-					<string>Logger</string>
-					<key>TeamIdentifier</key>
-					<string>QRVYSKD5TN</string>
-				</dict>
-				<key>UUID</key>
-				<string>6D1F7317-5B75-48E1-9037-BB6F6DC0A9A6</string>
-				<key>messages</key>
-				<string>Opening the Settings app.</string>
-				<key>title</key>
-				<string>Step 2</string>
-			</dict>
-		</dict>
-		<dict>
-			<key>WFWorkflowActionIdentifier</key>
 			<string>is.workflow.actions.openapp</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>D97DE686-3E0A-484B-A0EE-A3778687F419</string>
+				<string>DD8883B1-681B-4CF4-BD6D-00DF7C467AF0</string>
 				<key>WFAppIdentifier</key>
 				<string>com.apple.Preferences</string>
 				<key>WFSelectedApp</key>
@@ -645,7 +1100,7 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>DD2304EE-B3F6-4D49-BC69-0EA56BC7CF85</string>
+				<string>B2C73AC3-7E83-4F4A-9384-5F047D599D0A</string>
 			</dict>
 		</dict>
 		<dict>
@@ -654,35 +1109,11 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>57560271-F491-466A-8160-759FC506B3F7</string>
+				<string>45345A99-84AA-484C-A5EF-3A7714550581</string>
 				<key>UUID</key>
-				<string>1EAE7485-A74D-4DA6-A12A-2D1278524788</string>
+				<string>AD2B29E0-ADF7-4E94-960C-382C3F383135</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
-			</dict>
-		</dict>
-		<dict>
-			<key>WFWorkflowActionIdentifier</key>
-			<string>com.alexhay.Console.LogMessageIntent</string>
-			<key>WFWorkflowActionParameters</key>
-			<dict>
-				<key>AppIntentDescriptor</key>
-				<dict>
-					<key>AppIntentIdentifier</key>
-					<string>LogMessageIntent</string>
-					<key>BundleIdentifier</key>
-					<string>com.alexhay.Console</string>
-					<key>Name</key>
-					<string>Logger</string>
-					<key>TeamIdentifier</key>
-					<string>QRVYSKD5TN</string>
-				</dict>
-				<key>UUID</key>
-				<string>9197B8E3-8F16-41C3-8E92-B4F6A5C785F3</string>
-				<key>messages</key>
-				<string>Back in Shortcuts after Settings.</string>
-				<key>title</key>
-				<string>Step 2 done</string>
 			</dict>
 		</dict>
 		<dict>
@@ -711,9 +1142,9 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>9E0FBB78-DBAE-4269-82EC-F10113EBDB7A</string>
+				<string>B27548D8-DDA8-416F-BDD7-23DEC84280DC</string>
 				<key>UUID</key>
-				<string>A2DB9BB1-41E2-4C4A-8A69-059D51D1DF54</string>
+				<string>8822F4EC-CED8-4AE3-BE43-4A544831705D</string>
 				<key>WFControlFlowMode</key>
 				<integer>0</integer>
 				<key>WFMenuItems</key>
@@ -731,9 +1162,9 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>9E0FBB78-DBAE-4269-82EC-F10113EBDB7A</string>
+				<string>B27548D8-DDA8-416F-BDD7-23DEC84280DC</string>
 				<key>UUID</key>
-				<string>BFF50A69-9C51-423D-A470-8DB16646145B</string>
+				<string>217B9DB0-111A-4ED4-ACC2-544077858A74</string>
 				<key>WFControlFlowMode</key>
 				<integer>1</integer>
 				<key>WFMenuItemTitle</key>
@@ -742,53 +1173,11 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 		</dict>
 		<dict>
 			<key>WFWorkflowActionIdentifier</key>
-			<string>com.alexhay.Console.LogMessageIntent</string>
-			<key>WFWorkflowActionParameters</key>
-			<dict>
-				<key>AppIntentDescriptor</key>
-				<dict>
-					<key>AppIntentIdentifier</key>
-					<string>LogMessageIntent</string>
-					<key>BundleIdentifier</key>
-					<string>com.alexhay.Console</string>
-					<key>Name</key>
-					<string>Logger</string>
-					<key>TeamIdentifier</key>
-					<string>QRVYSKD5TN</string>
-				</dict>
-				<key>UUID</key>
-				<string>68FBAEFE-2891-4F0F-ACD0-F24666E3026F</string>
-				<key>messages</key>
-				<dict>
-					<key>Value</key>
-					<dict>
-						<key>attachmentsByRange</key>
-						<dict>
-							<key>{26, 1}</key>
-							<dict>
-								<key>Type</key>
-								<string>Variable</string>
-								<key>VariableName</key>
-								<string>Settings About Link</string>
-							</dict>
-						</dict>
-						<key>string</key>
-						<string>Trying the Settings link: ￼</string>
-					</dict>
-					<key>WFSerializationType</key>
-					<string>WFTextTokenString</string>
-				</dict>
-				<key>title</key>
-				<string>Step 3</string>
-			</dict>
-		</dict>
-		<dict>
-			<key>WFWorkflowActionIdentifier</key>
 			<string>is.workflow.actions.openurl</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>58918D58-361D-4F73-AF87-550D26FD484A</string>
+				<string>507A4CE7-72BB-4D80-8781-C6CA45FF51E9</string>
 				<key>WFInput</key>
 				<dict>
 					<key>Value</key>
@@ -809,7 +1198,7 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>82D1B4A4-4C7A-4163-9EF1-109FDF2800AF</string>
+				<string>76CF3605-CBD5-45DA-B25B-BF850BFD5B36</string>
 			</dict>
 		</dict>
 		<dict>
@@ -818,9 +1207,9 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>9E0FBB78-DBAE-4269-82EC-F10113EBDB7A</string>
+				<string>B27548D8-DDA8-416F-BDD7-23DEC84280DC</string>
 				<key>UUID</key>
-				<string>3714FAB3-5C18-48D9-A799-5A8D2D8B455B</string>
+				<string>0414E83C-3915-4782-B06E-701F682A4A61</string>
 				<key>WFControlFlowMode</key>
 				<integer>1</integer>
 				<key>WFMenuItemTitle</key>
@@ -829,35 +1218,11 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 		</dict>
 		<dict>
 			<key>WFWorkflowActionIdentifier</key>
-			<string>com.alexhay.Console.LogMessageIntent</string>
-			<key>WFWorkflowActionParameters</key>
-			<dict>
-				<key>AppIntentDescriptor</key>
-				<dict>
-					<key>AppIntentIdentifier</key>
-					<string>LogMessageIntent</string>
-					<key>BundleIdentifier</key>
-					<string>com.alexhay.Console</string>
-					<key>Name</key>
-					<string>Logger</string>
-					<key>TeamIdentifier</key>
-					<string>QRVYSKD5TN</string>
-				</dict>
-				<key>UUID</key>
-				<string>4E1633B0-49B4-4481-949F-A41660349957</string>
-				<key>messages</key>
-				<string>Opening the Settings app.</string>
-				<key>title</key>
-				<string>Step 3</string>
-			</dict>
-		</dict>
-		<dict>
-			<key>WFWorkflowActionIdentifier</key>
 			<string>is.workflow.actions.openapp</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>C0A88295-9BCC-44F8-A7D5-A32D63D1F339</string>
+				<string>B1FBDB52-8F08-4AF0-88F7-449D517355EA</string>
 				<key>WFAppIdentifier</key>
 				<string>com.apple.Preferences</string>
 				<key>WFSelectedApp</key>
@@ -877,7 +1242,7 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>278F8F21-B3A5-434C-8C22-255D64A688B6</string>
+				<string>6129C913-B50C-4E42-BC47-9E001A0A628A</string>
 			</dict>
 		</dict>
 		<dict>
@@ -886,35 +1251,11 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>9E0FBB78-DBAE-4269-82EC-F10113EBDB7A</string>
+				<string>B27548D8-DDA8-416F-BDD7-23DEC84280DC</string>
 				<key>UUID</key>
-				<string>353955F2-D7D6-4E94-AAF7-5304A3D59D22</string>
+				<string>E41BCF50-37C7-4B38-971F-D176D6B16A4A</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
-			</dict>
-		</dict>
-		<dict>
-			<key>WFWorkflowActionIdentifier</key>
-			<string>com.alexhay.Console.LogMessageIntent</string>
-			<key>WFWorkflowActionParameters</key>
-			<dict>
-				<key>AppIntentDescriptor</key>
-				<dict>
-					<key>AppIntentIdentifier</key>
-					<string>LogMessageIntent</string>
-					<key>BundleIdentifier</key>
-					<string>com.alexhay.Console</string>
-					<key>Name</key>
-					<string>Logger</string>
-					<key>TeamIdentifier</key>
-					<string>QRVYSKD5TN</string>
-				</dict>
-				<key>UUID</key>
-				<string>F4C14023-BCC4-4A82-96A7-A2B365BD8E9B</string>
-				<key>messages</key>
-				<string>Back in Shortcuts after Settings.</string>
-				<key>title</key>
-				<string>Step 3 done</string>
 			</dict>
 		</dict>
 		<dict>
@@ -924,7 +1265,7 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 			<dict>
 				<key>WFCommentActionText</key>
 				<string>--- CHECK ---
-- Get Contents of URL uses the Health URL variable
+- Get Contents of URL uses the Seen Trust URL variable, an https address that answers only once the certificate is trusted
 - Shortcuts has no try and catch: if the certificate is not trusted yet, Shortcuts shows its own error and stops, so the alert before the request says what an error means
 - Text copies the reply so the If can test it</string>
 			</dict>
@@ -944,55 +1285,13 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 		</dict>
 		<dict>
 			<key>WFWorkflowActionIdentifier</key>
-			<string>com.alexhay.Console.LogMessageIntent</string>
-			<key>WFWorkflowActionParameters</key>
-			<dict>
-				<key>AppIntentDescriptor</key>
-				<dict>
-					<key>AppIntentIdentifier</key>
-					<string>LogMessageIntent</string>
-					<key>BundleIdentifier</key>
-					<string>com.alexhay.Console</string>
-					<key>Name</key>
-					<string>Logger</string>
-					<key>TeamIdentifier</key>
-					<string>QRVYSKD5TN</string>
-				</dict>
-				<key>UUID</key>
-				<string>A8BDD12B-1A51-4ED5-9CFF-951522F0653B</string>
-				<key>messages</key>
-				<dict>
-					<key>Value</key>
-					<dict>
-						<key>attachmentsByRange</key>
-						<dict>
-							<key>{7, 1}</key>
-							<dict>
-								<key>Type</key>
-								<string>Variable</string>
-								<key>VariableName</key>
-								<string>Health URL</string>
-							</dict>
-						</dict>
-						<key>string</key>
-						<string>Asking ￼</string>
-					</dict>
-					<key>WFSerializationType</key>
-					<string>WFTextTokenString</string>
-				</dict>
-				<key>title</key>
-				<string>Check</string>
-			</dict>
-		</dict>
-		<dict>
-			<key>WFWorkflowActionIdentifier</key>
 			<string>is.workflow.actions.downloadurl</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>ShowHeaders</key>
 				<false/>
 				<key>UUID</key>
-				<string>A50C8855-EBFC-4B30-B494-CBBE2668C5E1</string>
+				<string>B46AED31-C5F8-46CF-A68D-F49054AE9DA6</string>
 				<key>WFHTTPMethod</key>
 				<string>GET</string>
 				<key>WFURL</key>
@@ -1006,7 +1305,7 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 								<key>Type</key>
 								<string>Variable</string>
 								<key>VariableName</key>
-								<string>Health URL</string>
+								<string>Seen Trust URL</string>
 							</dict>
 						</dict>
 						<key>string</key>
@@ -1023,7 +1322,7 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>FD3FF610-31BB-41C5-B5A6-90C65D368FC0</string>
+				<string>E2EE881A-A235-4A09-956E-1064A3585D75</string>
 				<key>WFTextActionText</key>
 				<dict>
 					<key>Value</key>
@@ -1035,7 +1334,7 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 								<key>OutputName</key>
 								<string>Contents of URL</string>
 								<key>OutputUUID</key>
-								<string>A50C8855-EBFC-4B30-B494-CBBE2668C5E1</string>
+								<string>B46AED31-C5F8-46CF-A68D-F49054AE9DA6</string>
 								<key>Type</key>
 								<string>ActionOutput</string>
 							</dict>
@@ -1054,7 +1353,7 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>DD74909C-61C2-4B5E-856B-C44BEA2D4D74</string>
+				<string>C095F3B5-C3E6-448B-A3DD-C59CE1460DE5</string>
 				<key>WFInput</key>
 				<dict>
 					<key>Value</key>
@@ -1062,7 +1361,7 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 						<key>OutputName</key>
 						<string>Text</string>
 						<key>OutputUUID</key>
-						<string>FD3FF610-31BB-41C5-B5A6-90C65D368FC0</string>
+						<string>E2EE881A-A235-4A09-956E-1064A3585D75</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -1070,49 +1369,7 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 					<string>WFTextTokenAttachment</string>
 				</dict>
 				<key>WFVariableName</key>
-				<string>Health Reply</string>
-			</dict>
-		</dict>
-		<dict>
-			<key>WFWorkflowActionIdentifier</key>
-			<string>com.alexhay.Console.LogMessageIntent</string>
-			<key>WFWorkflowActionParameters</key>
-			<dict>
-				<key>AppIntentDescriptor</key>
-				<dict>
-					<key>AppIntentIdentifier</key>
-					<string>LogMessageIntent</string>
-					<key>BundleIdentifier</key>
-					<string>com.alexhay.Console</string>
-					<key>Name</key>
-					<string>Logger</string>
-					<key>TeamIdentifier</key>
-					<string>QRVYSKD5TN</string>
-				</dict>
-				<key>UUID</key>
-				<string>136BA751-6B9C-4C71-B199-9B5B2DA8EAA4</string>
-				<key>messages</key>
-				<dict>
-					<key>Value</key>
-					<dict>
-						<key>attachmentsByRange</key>
-						<dict>
-							<key>{12, 1}</key>
-							<dict>
-								<key>Type</key>
-								<string>Variable</string>
-								<key>VariableName</key>
-								<string>Health Reply</string>
-							</dict>
-						</dict>
-						<key>string</key>
-						<string>Reply text: ￼</string>
-					</dict>
-					<key>WFSerializationType</key>
-					<string>WFTextTokenString</string>
-				</dict>
-				<key>title</key>
-				<string>Check reply</string>
+				<string>Trust Reply</string>
 			</dict>
 		</dict>
 		<dict>
@@ -1131,9 +1388,9 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>223078FB-CFE6-4156-94D0-5B1828083EA2</string>
+				<string>C6F35292-BE2A-4BAB-8881-9CB02559D71B</string>
 				<key>UUID</key>
-				<string>04FCA0E0-43F8-4E50-8D49-F364116799D7</string>
+				<string>B2D0B958-1ABC-4225-9F2C-00D989C72125</string>
 				<key>WFCondition</key>
 				<integer>100</integer>
 				<key>WFControlFlowMode</key>
@@ -1149,36 +1406,12 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 							<key>Type</key>
 							<string>Variable</string>
 							<key>VariableName</key>
-							<string>Health Reply</string>
+							<string>Trust Reply</string>
 						</dict>
 						<key>WFSerializationType</key>
 						<string>WFTextTokenAttachment</string>
 					</dict>
 				</dict>
-			</dict>
-		</dict>
-		<dict>
-			<key>WFWorkflowActionIdentifier</key>
-			<string>com.alexhay.Console.LogMessageIntent</string>
-			<key>WFWorkflowActionParameters</key>
-			<dict>
-				<key>AppIntentDescriptor</key>
-				<dict>
-					<key>AppIntentIdentifier</key>
-					<string>LogMessageIntent</string>
-					<key>BundleIdentifier</key>
-					<string>com.alexhay.Console</string>
-					<key>Name</key>
-					<string>Logger</string>
-					<key>TeamIdentifier</key>
-					<string>QRVYSKD5TN</string>
-				</dict>
-				<key>UUID</key>
-				<string>71B69DA0-2558-4E67-A499-9FCC797C8296</string>
-				<key>messages</key>
-				<string>Trusted: the https request worked.</string>
-				<key>title</key>
-				<string>Check result</string>
 			</dict>
 		</dict>
 		<dict>
@@ -1200,35 +1433,11 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>223078FB-CFE6-4156-94D0-5B1828083EA2</string>
+				<string>C6F35292-BE2A-4BAB-8881-9CB02559D71B</string>
 				<key>UUID</key>
-				<string>FBFC8FA6-6064-4A5E-9E54-F391D76C4148</string>
+				<string>9DA7EBCF-EAE6-4B9C-9DBD-FD5574C5F174</string>
 				<key>WFControlFlowMode</key>
 				<integer>1</integer>
-			</dict>
-		</dict>
-		<dict>
-			<key>WFWorkflowActionIdentifier</key>
-			<string>com.alexhay.Console.LogMessageIntent</string>
-			<key>WFWorkflowActionParameters</key>
-			<dict>
-				<key>AppIntentDescriptor</key>
-				<dict>
-					<key>AppIntentIdentifier</key>
-					<string>LogMessageIntent</string>
-					<key>BundleIdentifier</key>
-					<string>com.alexhay.Console</string>
-					<key>Name</key>
-					<string>Logger</string>
-					<key>TeamIdentifier</key>
-					<string>QRVYSKD5TN</string>
-				</dict>
-				<key>UUID</key>
-				<string>3A3B0235-FB86-448B-983F-A76F7FD348AD</string>
-				<key>messages</key>
-				<string>Not trusted: the reply was empty.</string>
-				<key>title</key>
-				<string>Check result</string>
 			</dict>
 		</dict>
 		<dict>
@@ -1250,9 +1459,9 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>223078FB-CFE6-4156-94D0-5B1828083EA2</string>
+				<string>C6F35292-BE2A-4BAB-8881-9CB02559D71B</string>
 				<key>UUID</key>
-				<string>C67902BF-FC50-4FB0-98B2-CD8D03C8CCE0</string>
+				<string>E23343C0-C8BB-4059-B5B1-8F99829C18E1</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 			</dict>
@@ -1263,37 +1472,13 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>A0E9899A-935E-4F3B-A16D-403F48C91EC2</string>
+				<string>D5FBDFDE-A7B8-4E5B-99FF-E337AD216F63</string>
 				<key>UUID</key>
-				<string>460579F4-1EBD-427A-904B-0ED1E9EC3EE5</string>
+				<string>EE5ADC43-8BFE-4806-A62F-CBB686663EDD</string>
 				<key>WFControlFlowMode</key>
 				<integer>1</integer>
 				<key>WFMenuItemTitle</key>
 				<string>Check secure mode</string>
-			</dict>
-		</dict>
-		<dict>
-			<key>WFWorkflowActionIdentifier</key>
-			<string>com.alexhay.Console.LogMessageIntent</string>
-			<key>WFWorkflowActionParameters</key>
-			<dict>
-				<key>AppIntentDescriptor</key>
-				<dict>
-					<key>AppIntentIdentifier</key>
-					<string>LogMessageIntent</string>
-					<key>BundleIdentifier</key>
-					<string>com.alexhay.Console</string>
-					<key>Name</key>
-					<string>Logger</string>
-					<key>TeamIdentifier</key>
-					<string>QRVYSKD5TN</string>
-				</dict>
-				<key>UUID</key>
-				<string>9B3B88A4-4F9A-4538-954C-307A73706119</string>
-				<key>messages</key>
-				<string>Chose Check secure mode.</string>
-				<key>title</key>
-				<string>Menu</string>
 			</dict>
 		</dict>
 		<dict>
@@ -1303,7 +1488,7 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 			<dict>
 				<key>WFCommentActionText</key>
 				<string>--- CHECK ---
-- Get Contents of URL uses the Health URL variable
+- Get Contents of URL uses the Seen Trust URL variable, an https address that answers only once the certificate is trusted
 - Shortcuts has no try and catch: if the certificate is not trusted yet, Shortcuts shows its own error and stops, so the alert before the request says what an error means
 - Text copies the reply so the If can test it</string>
 			</dict>
@@ -1323,55 +1508,13 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 		</dict>
 		<dict>
 			<key>WFWorkflowActionIdentifier</key>
-			<string>com.alexhay.Console.LogMessageIntent</string>
-			<key>WFWorkflowActionParameters</key>
-			<dict>
-				<key>AppIntentDescriptor</key>
-				<dict>
-					<key>AppIntentIdentifier</key>
-					<string>LogMessageIntent</string>
-					<key>BundleIdentifier</key>
-					<string>com.alexhay.Console</string>
-					<key>Name</key>
-					<string>Logger</string>
-					<key>TeamIdentifier</key>
-					<string>QRVYSKD5TN</string>
-				</dict>
-				<key>UUID</key>
-				<string>3827FF98-A7DB-4A96-BD0D-37EA2C2DC3BA</string>
-				<key>messages</key>
-				<dict>
-					<key>Value</key>
-					<dict>
-						<key>attachmentsByRange</key>
-						<dict>
-							<key>{7, 1}</key>
-							<dict>
-								<key>Type</key>
-								<string>Variable</string>
-								<key>VariableName</key>
-								<string>Health URL</string>
-							</dict>
-						</dict>
-						<key>string</key>
-						<string>Asking ￼</string>
-					</dict>
-					<key>WFSerializationType</key>
-					<string>WFTextTokenString</string>
-				</dict>
-				<key>title</key>
-				<string>Check</string>
-			</dict>
-		</dict>
-		<dict>
-			<key>WFWorkflowActionIdentifier</key>
 			<string>is.workflow.actions.downloadurl</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>ShowHeaders</key>
 				<false/>
 				<key>UUID</key>
-				<string>1A060DF4-52C0-4ECC-A3AA-2016371C7AAD</string>
+				<string>363A4B5D-73DA-4679-8948-0044C4880E08</string>
 				<key>WFHTTPMethod</key>
 				<string>GET</string>
 				<key>WFURL</key>
@@ -1385,7 +1528,7 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 								<key>Type</key>
 								<string>Variable</string>
 								<key>VariableName</key>
-								<string>Health URL</string>
+								<string>Seen Trust URL</string>
 							</dict>
 						</dict>
 						<key>string</key>
@@ -1402,7 +1545,7 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>3E9F7CB6-0ECC-4442-B800-CD45E2361667</string>
+				<string>86E6EC8B-C983-4433-BF24-26CC69B28EB8</string>
 				<key>WFTextActionText</key>
 				<dict>
 					<key>Value</key>
@@ -1414,7 +1557,7 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 								<key>OutputName</key>
 								<string>Contents of URL</string>
 								<key>OutputUUID</key>
-								<string>1A060DF4-52C0-4ECC-A3AA-2016371C7AAD</string>
+								<string>363A4B5D-73DA-4679-8948-0044C4880E08</string>
 								<key>Type</key>
 								<string>ActionOutput</string>
 							</dict>
@@ -1433,7 +1576,7 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>7A82F483-EC2F-44E7-91B0-414AFCB92C3B</string>
+				<string>8F51EE4F-7778-4FA8-B7CD-759A1709E088</string>
 				<key>WFInput</key>
 				<dict>
 					<key>Value</key>
@@ -1441,7 +1584,7 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 						<key>OutputName</key>
 						<string>Text</string>
 						<key>OutputUUID</key>
-						<string>3E9F7CB6-0ECC-4442-B800-CD45E2361667</string>
+						<string>86E6EC8B-C983-4433-BF24-26CC69B28EB8</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -1449,49 +1592,7 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 					<string>WFTextTokenAttachment</string>
 				</dict>
 				<key>WFVariableName</key>
-				<string>Health Reply</string>
-			</dict>
-		</dict>
-		<dict>
-			<key>WFWorkflowActionIdentifier</key>
-			<string>com.alexhay.Console.LogMessageIntent</string>
-			<key>WFWorkflowActionParameters</key>
-			<dict>
-				<key>AppIntentDescriptor</key>
-				<dict>
-					<key>AppIntentIdentifier</key>
-					<string>LogMessageIntent</string>
-					<key>BundleIdentifier</key>
-					<string>com.alexhay.Console</string>
-					<key>Name</key>
-					<string>Logger</string>
-					<key>TeamIdentifier</key>
-					<string>QRVYSKD5TN</string>
-				</dict>
-				<key>UUID</key>
-				<string>AEE76243-39A0-4213-AF63-6C9F8370A8F8</string>
-				<key>messages</key>
-				<dict>
-					<key>Value</key>
-					<dict>
-						<key>attachmentsByRange</key>
-						<dict>
-							<key>{12, 1}</key>
-							<dict>
-								<key>Type</key>
-								<string>Variable</string>
-								<key>VariableName</key>
-								<string>Health Reply</string>
-							</dict>
-						</dict>
-						<key>string</key>
-						<string>Reply text: ￼</string>
-					</dict>
-					<key>WFSerializationType</key>
-					<string>WFTextTokenString</string>
-				</dict>
-				<key>title</key>
-				<string>Check reply</string>
+				<string>Trust Reply</string>
 			</dict>
 		</dict>
 		<dict>
@@ -1510,9 +1611,9 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>85718179-5F1B-4AF9-869A-B0C94D6784A5</string>
+				<string>A3904F99-F52D-4919-93F7-769032C2C949</string>
 				<key>UUID</key>
-				<string>7D61A43D-D20C-486B-A7A7-49F1178E2035</string>
+				<string>849BDFAA-062F-49CF-B495-27AB4F88119F</string>
 				<key>WFCondition</key>
 				<integer>100</integer>
 				<key>WFControlFlowMode</key>
@@ -1528,36 +1629,12 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 							<key>Type</key>
 							<string>Variable</string>
 							<key>VariableName</key>
-							<string>Health Reply</string>
+							<string>Trust Reply</string>
 						</dict>
 						<key>WFSerializationType</key>
 						<string>WFTextTokenAttachment</string>
 					</dict>
 				</dict>
-			</dict>
-		</dict>
-		<dict>
-			<key>WFWorkflowActionIdentifier</key>
-			<string>com.alexhay.Console.LogMessageIntent</string>
-			<key>WFWorkflowActionParameters</key>
-			<dict>
-				<key>AppIntentDescriptor</key>
-				<dict>
-					<key>AppIntentIdentifier</key>
-					<string>LogMessageIntent</string>
-					<key>BundleIdentifier</key>
-					<string>com.alexhay.Console</string>
-					<key>Name</key>
-					<string>Logger</string>
-					<key>TeamIdentifier</key>
-					<string>QRVYSKD5TN</string>
-				</dict>
-				<key>UUID</key>
-				<string>7FEBAD0C-1ACD-4B1B-8F8A-18BE497B3AAE</string>
-				<key>messages</key>
-				<string>Trusted: the https request worked.</string>
-				<key>title</key>
-				<string>Check result</string>
 			</dict>
 		</dict>
 		<dict>
@@ -1579,35 +1656,11 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>85718179-5F1B-4AF9-869A-B0C94D6784A5</string>
+				<string>A3904F99-F52D-4919-93F7-769032C2C949</string>
 				<key>UUID</key>
-				<string>C42E14B5-654C-4777-8079-68F8542A4A9A</string>
+				<string>DC867BA7-BE21-4A09-82AF-459A7D0DE1BE</string>
 				<key>WFControlFlowMode</key>
 				<integer>1</integer>
-			</dict>
-		</dict>
-		<dict>
-			<key>WFWorkflowActionIdentifier</key>
-			<string>com.alexhay.Console.LogMessageIntent</string>
-			<key>WFWorkflowActionParameters</key>
-			<dict>
-				<key>AppIntentDescriptor</key>
-				<dict>
-					<key>AppIntentIdentifier</key>
-					<string>LogMessageIntent</string>
-					<key>BundleIdentifier</key>
-					<string>com.alexhay.Console</string>
-					<key>Name</key>
-					<string>Logger</string>
-					<key>TeamIdentifier</key>
-					<string>QRVYSKD5TN</string>
-				</dict>
-				<key>UUID</key>
-				<string>2B896DBC-3172-4D5F-9F4A-0470B73BAB43</string>
-				<key>messages</key>
-				<string>Not trusted: the reply was empty.</string>
-				<key>title</key>
-				<string>Check result</string>
 			</dict>
 		</dict>
 		<dict>
@@ -1629,9 +1682,9 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>85718179-5F1B-4AF9-869A-B0C94D6784A5</string>
+				<string>A3904F99-F52D-4919-93F7-769032C2C949</string>
 				<key>UUID</key>
-				<string>5D03CDB5-D41A-4227-914C-2E17902A0527</string>
+				<string>F9F1EEC5-F888-4AFB-AC88-71F5130E9B4F</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 			</dict>
@@ -1642,9 +1695,9 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>A0E9899A-935E-4F3B-A16D-403F48C91EC2</string>
+				<string>D5FBDFDE-A7B8-4E5B-99FF-E337AD216F63</string>
 				<key>UUID</key>
-				<string>BD1182CA-C5F1-4EFA-A56B-CA52C6B24A22</string>
+				<string>B1A44392-7E93-4CEE-A093-55E2870BCED2</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 			</dict>
@@ -1654,6 +1707,8 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 	<string>2700.0.4</string>
 	<key>WFWorkflowHasOutputFallback</key>
 	<false/>
+	<key>WFWorkflowHasShortcutInputVariables</key>
+	<true/>
 	<key>WFWorkflowIcon</key>
 	<dict>
 		<key>WFWorkflowIconGlyphNumber</key>
@@ -1664,7 +1719,9 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 	<key>WFWorkflowImportQuestions</key>
 	<array/>
 	<key>WFWorkflowInputContentItemClasses</key>
-	<array/>
+	<array>
+		<string>WFStringContentItem</string>
+	</array>
 	<key>WFWorkflowMinimumClientVersion</key>
 	<integer>900</integer>
 	<key>WFWorkflowMinimumClientVersionString</key>
@@ -1672,7 +1729,9 @@ This lets your iPad trust the KidsMedia box. It takes 3 steps. What would you li
 	<key>WFWorkflowName</key>
 	<string>KidsMedia Secure Setup</string>
 	<key>WFWorkflowOutputContentItemClasses</key>
-	<array/>
+	<array>
+		<string>WFStringContentItem</string>
+	</array>
 	<key>WFWorkflowTypes</key>
 	<array/>
 </dict>

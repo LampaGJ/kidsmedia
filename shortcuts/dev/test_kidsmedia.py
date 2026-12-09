@@ -17,11 +17,14 @@ The site dir holds data/library.json. Dummy media files are written under <site-
 --no-return expects a Shortcut built with RETURN_TO_SHORTCUT = False (no ?x-success=...&x-cancel=... on the link).
 
 The same run also checks the KidsMedia Secure Setup Shortcut (issue #54), whatever XML was passed above:
-../KidsMedia-Secure-Setup.xml and its signed .shortcut. That Shortcut guides a grown-up through installing the CA profile
-and then asks https://kidsmedia.local/healthz. It needs no server here: every request is answered by a function in this
-file, and nothing ever contacts kidsmedia.local. The checks cover the URLs the plist may hold, the Console logger actions,
-the alert words, the menu and Wait to Return structure, the runs for a trusted, an empty and a failing request, a match
-of the XML with what gen_secure_setup.py writes (UUIDs aside), and the signed file.
+../KidsMedia-Secure-Setup.xml and its signed .shortcut. That Shortcut has two ways to run. The /secure page runs it with a
+text input (ping, profile, settings or trust): each of those four modes does one thing and ends in Stop and Output, with
+no alert. Run by hand with no input, or with any other text, it guides a grown-up through installing the CA profile and
+then asks https://kidsmedia.local/healthz. It needs no server here: every request is answered by a function in this file,
+and nothing ever contacts kidsmedia.local. The checks cover the URLs the plist may hold, that no other app (the Console
+app) is needed, the four modes (each tested first, each ending in an output, none showing anything), the alert words, the
+menu and Wait to Return structure, the runs for each input and for a trusted, an empty and a failing request, a match of
+the XML with what gen_secure_setup.py writes (UUIDs aside), and the signed file.
 """
 import json
 import os
@@ -98,13 +101,15 @@ def url_encode(s, mode):
 
 
 class Runtime:
-    def __init__(self, actions, base, hotspot, answers, enc="strict", fetch=None, seed=7):
+    def __init__(self, actions, base, hotspot, answers, enc="strict", fetch=None, seed=7, shortcut_input=None):
         self.A = actions
         self.base = base
         self.hotspot = hotspot
         self.answers = list(answers)
         self.enc = enc
         self.fetch = fetch
+        self.shortcut_input = shortcut_input  # the text a caller sends as the Shortcut Input; None is no input
+        self.output = None  # what Stop and Output gave back to the caller (the page reads it as ?result=)
         self.vars = {}
         self.outs = {}
         self.frames = []
@@ -112,7 +117,7 @@ class Runtime:
         self.alerts = []
         self.opened = []
         self.error = None
-        self.timeline = []  # every menu choice, alert, open, wait, request and log line, in the order they happen
+        self.timeline = []  # every menu choice, alert, open, wait, request and output, in the order they happen
         self.steps = 0
         self.rng = random.Random(seed)
         self.groups = {}
@@ -154,6 +159,8 @@ class Runtime:
             if t["OutputUUID"] not in self.outs:
                 raise Halt("output %r read before its action ran" % t.get("OutputName"))
             v = self.outs[t["OutputUUID"]]
+        elif typ == "ExtensionInput":  # Shortcut Input
+            v = self.shortcut_input
         else:
             raise Halt("unsupported token type %r" % typ)
         for ag in t.get("Aggrandizements", []):
@@ -337,6 +344,10 @@ class Runtime:
             self.timeline.append(("alert",) + al)
         elif short == "exit":
             raise Stop()
+        elif short == "output":  # Stop and Output: the run ends here and the caller gets the value
+            self.output = render(self.val(p["WFOutput"]))
+            self.timeline.append(("output", self.output))
+            raise Stop()
         elif short == "getvalueforkey":
             res = dict_get(self.val(p["WFInput"]), p["WFDictionaryKey"])
         elif short == "count":
@@ -415,12 +426,6 @@ class Runtime:
             self.timeline.append(("wait",))
         elif short == "openapp":
             self.timeline.append(("app", p["WFAppIdentifier"]))
-        elif ident.startswith("com.alexhay.Console."):  # the Console app's logger actions
-            kind = ident.rsplit(".", 1)[1]
-            if kind == "LogMessageIntent":
-                self.timeline.append(("log", render(self.val(p["title"])), render(self.val(p["messages"]))))
-            else:
-                self.timeline.append(("log", kind, ""))
         else:
             raise Halt("action not covered by the test runtime: %s" % ident)
         if uid is not None:
@@ -616,15 +621,25 @@ SECURE_XML = os.path.normpath(os.path.join(HERE, os.pardir, "KidsMedia-Secure-Se
 SECURE_SIGNED = SECURE_XML[:-len(".xml")] + ".shortcut"
 SECURE_GEN = os.path.join(HERE, "gen_secure_setup.py")
 S_NAME = "KidsMedia Secure Setup"
-S_HEALTH = "https://kidsmedia.local/healthz"
-S_PROFILE = "http://kidsmedia.local/ca/KidsMedia-Local-CA.mobileconfig"
-S_PAGE = "http://kidsmedia.local/secure"  # allowed in the plist; the Shortcut does not use it
+S_SEEN_SHORTCUT = "http://kidsmedia.local/state/v1/setup/seen?step=shortcut"
+S_SEEN_TRUST = "https://kidsmedia.local/state/v1/setup/seen?step=trust"
+S_PROFILE = "http://kidsmedia.local/state/v1/setup/profile"
 S_PREFS_PROFILE = "prefs:root=General&path=ManagedConfigurationList/PurgatoryInstallRequested"
 S_PREFS_ABOUT = "prefs:root=General&path=About"
-S_ALLOWED = {S_HEALTH, S_PROFILE, S_PAGE, S_PREFS_PROFILE, S_PREFS_ABOUT}
+S_ALLOWED = {S_SEEN_SHORTCUT, S_SEEN_TRUST, S_PROFILE, S_PREFS_PROFILE, S_PREFS_ABOUT}
 S_SETTINGS = "com.apple.Preferences"
+S_REPLY = b'{"v":1,"recorded":true}'  # what the box's state service answers to both seen calls
 S_URL_RE = re.compile(r"[A-Za-z][A-Za-z0-9+.\-]*:[^\s\"'<>￼]+")
 S_UUID_RE = re.compile(r"[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}")
+# The contract with the /secure page, written out here by hand as an oracle: the four texts the page sends as the Shortcut
+# Input (in the order they are tested), what each gives back (the page reads it as ?result=), and what each opens first.
+S_MODES = ["ping", "profile", "settings", "trust"]
+S_OUT = {"ping": "pong", "profile": "profile", "settings": "settings", "trust": "trust"}
+S_OPEN = {"ping": None, "profile": S_PROFILE, "settings": S_PREFS_PROFILE, "trust": S_PREFS_ABOUT}
+# The variable each address is kept in (the ADDRESSES block), and the variable each mode opens.
+S_VARS = {"Seen Shortcut URL": S_SEEN_SHORTCUT, "Seen Trust URL": S_SEEN_TRUST, "Profile URL": S_PROFILE,
+          "Settings Profile Link": S_PREFS_PROFILE, "Settings About Link": S_PREFS_ABOUT}
+S_MODE_VAR = {"profile": "Profile URL", "settings": "Settings Profile Link", "trust": "Settings About Link"}
 # The words the grown-up reads, written out here by hand. The steps and the two "secure mode is on" lines are the
 # owner's wording from issue #54; the menu, the hints and the Check path's "not on yet" line are the builder's.
 S_MENU = ["Set up secure mode", "Check secure mode"]
@@ -660,6 +675,18 @@ def s_strings(x):
             yield from s_strings(v)
 
 
+def s_values(x, key):
+    """Every value stored under the key, anywhere in the plist."""
+    if isinstance(x, dict):
+        for k, v in x.items():
+            if k == key:
+                yield v
+            yield from s_values(v, key)
+    elif isinstance(x, list):
+        for v in x:
+            yield from s_values(v, key)
+
+
 def s_uuid_normalized(doc):
     """The plist as JSON with each UUID replaced by the order it first appears in, so two builds can be compared."""
     seen = {}
@@ -667,8 +694,26 @@ def s_uuid_normalized(doc):
                          json.dumps(doc, sort_keys=True, ensure_ascii=False))
 
 
+def s_dig(x, *path):
+    """x[path[0]][path[1]]... or None when a step is missing, so a broken file fails a check instead of crashing."""
+    for k in path:
+        x = x.get(k) if isinstance(x, dict) else None
+    return x
+
+
+def s_is_input(inp):
+    """True when an If's input is the Shortcut Input magic variable inside the Type=Variable wrapper the validator wants."""
+    return (s_dig(inp, "Type") == "Variable" and s_dig(inp, "Variable", "WFSerializationType") == "WFTextTokenAttachment"
+            and s_dig(inp, "Variable", "Value") == {"Type": "ExtensionInput"})
+
+
+def s_get_var(p):
+    """The name of the variable a Get Contents of URL action fetches, when the URL is only that variable."""
+    return s_dig(p, "WFURL", "Value", "attachmentsByRange", "{0, 1}", "VariableName")
+
+
 def secure_setup_checks():
-    print("12 KidsMedia Secure Setup: file, URLs, logger, structure, signed file")
+    print("12 KidsMedia Secure Setup: file, URLs, no other app, text modes, phone-home calls, structure, signed file")
     if not check(os.path.isfile(SECURE_XML), "the unsigned XML exists", SECURE_XML):
         return
     raw = open(SECURE_XML, "rb").read()
@@ -676,38 +721,43 @@ def secure_setup_checks():
     actions = doc["WFWorkflowActions"]
     idents = [a["WFWorkflowActionIdentifier"] for a in actions]
     prm = [a["WFWorkflowActionParameters"] for a in actions]
-    CMT, LOGP = "is.workflow.actions.comment", "com.alexhay.Console."
-    logged = any(i.startswith(LOGP) for i in idents)
-
-    def real(i):  # neither a Comment nor a logger action
-        return idents[i] != CMT and not idents[i].startswith(LOGP)
+    P = "is.workflow.actions."
+    CMT, COND, OUTP, OPEN, URLA = P + "comment", P + "conditional", P + "output", P + "openurl", P + "url"
+    SETV, TXT, DL, MENU = P + "setvariable", P + "gettext", P + "downloadurl", P + "choosefrommenu"
+    SHOW = {P + "alert", MENU, P + "waittoreturn", P + "openapp"}
 
     check(doc.get("WFWorkflowName") == S_NAME, "the Shortcut is named exactly " + S_NAME, repr(doc.get("WFWorkflowName")))
+    check(urllib.parse.quote(S_NAME, safe="") == "KidsMedia%20Secure%20Setup" and "+" not in S_NAME,
+          "the name the page sends is KidsMedia%20Secure%20Setup: spaces, never a plus")
     icon = doc.get("WFWorkflowIcon", {})
     check(isinstance(icon.get("WFWorkflowIconGlyphNumber"), int) and isinstance(icon.get("WFWorkflowIconStartColor"), int),
           "the icon glyph and colour are set", repr(icon))
     check(idents[:2] == [CMT, CMT] and prm[1]["WFCommentActionText"].startswith(
         "Shortcuts generated by Shortcuts Playground. May contain mistakes."),
           "the first two actions are Comments and the second carries the generated-by line")
-    other = sorted({i for i in idents if not (i.startswith("is.workflow.actions.") or i.startswith(LOGP))})
-    check(other == [], "every action is a built-in Shortcuts action or a Console logger action", repr(other))
+    other = sorted({i for i in idents if not i.startswith(P)})
+    check(other == [] and b"com.alexhay" not in raw and b"AppIntentDescriptor" not in raw,
+          "every action is a built-in Shortcuts action: no Console or other app is needed", repr(other))
     check(plistlib.loads(plistlib.dumps(doc, fmt=plistlib.FMT_BINARY)) == doc
           and plistlib.dumps(doc, fmt=plistlib.FMT_XML, sort_keys=True) == raw,
           "the plist round-trips (XML to binary and back) and the file is the plist writer's own XML")
+    check(doc.get("WFWorkflowInputContentItemClasses") == ["WFStringContentItem"]
+          and doc.get("WFWorkflowOutputContentItemClasses") == ["WFStringContentItem"]
+          and doc.get("WFWorkflowHasShortcutInputVariables") is True and doc.get("WFWorkflowTypes") == [],
+          "it takes text, gives text back, says it reads the Shortcut Input, and is not offered in the Share Sheet")
 
-    # -- URLs: only the three kidsmedia.local URLs and the two prefs: links; no key; no callbacks
+    # -- URLs: only the three kidsmedia.local state URLs and the two prefs: links; no key; no callbacks
     found = {}
     for s in s_strings(doc):
         for m in S_URL_RE.finditer(s):
             u = m.group(0).rstrip(".,;:)")
             found[u] = found.get(u, 0) + 1
-    check(set(found) <= S_ALLOWED, "every URL in the plist is one of the three kidsmedia.local URLs or the two prefs: links",
-          repr(sorted(set(found) - S_ALLOWED)))
-    for u in (S_HEALTH, S_PROFILE, S_PREFS_PROFILE, S_PREFS_ABOUT):
-        check(u in found, "the plist holds " + u)
+    check(set(found) == S_ALLOWED,
+          "the plist holds exactly these five URLs: seen?step=shortcut (http), seen?step=trust (https), the profile "
+          "(http) and the two prefs: links", repr(sorted(set(found) ^ S_ALLOWED)))
     check(not re.search(rb"PRIVATE KEY|BEGIN CERTIFICATE|BEGIN RSA|BEGIN EC", raw), "no private key or certificate text in the file")
     check(b"shortcuts://" not in raw and b"x-callback" not in raw and b"x-error" not in raw,
-          "no callback links: the Shortcut never asks to be called back")
+          "no callback links: the page calls the Shortcut, the Shortcut never calls anything back")
 
     # -- UUIDs
     uu = [p["UUID"] for p in prm if "UUID" in p]
@@ -730,11 +780,11 @@ def secure_setup_checks():
     def shape(mem):
         modes = [m for m, _ in mem]
         return modes[0] == 0 and modes[-1] == 2 and modes.count(0) == 1 and modes.count(2) == 1
-    check(len(groups) == 5 and all(shape(m) for m in groups.values()),
-          "five groups (3 menus, 2 Ifs), each with one start and one end in order", repr(len(groups)))
+    check(len(groups) == 9 and all(shape(m) for m in groups.values()),
+          "nine groups (3 menus, 6 Ifs), each with one start and one end in order", repr(len(groups)))
     menus = {}
     for mem in groups.values():
-        if idents[mem[0][1]] == "is.workflow.actions.choosefrommenu":
+        if idents[mem[0][1]] == MENU:
             st = prm[mem[0][1]]
             pr = st["WFMenuPrompt"] if isinstance(st["WFMenuPrompt"], str) else repr(st["WFMenuPrompt"])
             menus[pr] = (st["WFMenuItems"], [prm[i]["WFMenuItemTitle"] for m, i in mem if m == 1])
@@ -743,77 +793,121 @@ def secure_setup_checks():
     check(menus.get(S_MENU_PROMPT, ([], []))[0] == S_MENU, "the main menu offers Set up secure mode and Check secure mode")
     check(menus.get(S_STEP2, ([], []))[0] == [S_DEEP2, S_PLAIN], "step 2 is a menu: the profile page link, or Open Settings")
     check(menus.get(S_STEP3, ([], []))[0] == [S_DEEP3, S_PLAIN], "step 3 is a menu: the About page link, or Open Settings")
+
+    # -- the four text modes: tested first, each ends in Stop and Output, none shows anything
+    starts = [i for i, (x, p) in enumerate(zip(idents, prm)) if x == COND and p["WFControlFlowMode"] == 0]
+    mode_ifs = [i for i in starts if s_is_input(prm[i].get("WFInput"))]
+    check([(prm[i].get("WFCondition"), prm[i].get("WFConditionalActionString")) for i in mode_ifs] == [(4, m) for m in S_MODES],
+          "four Ifs test the Shortcut Input with Is (code 4) against ping, profile, settings and trust, in that order",
+          repr([(prm[i].get("WFCondition"), prm[i].get("WFConditionalActionString")) for i in mode_ifs]))
+    check(sum(1 for s in s_strings(doc) if s == "ExtensionInput") == len(mode_ifs),
+          "the Shortcut Input is read only by those Ifs")
+    check(bool(mode_ifs) and set(idents[:mode_ifs[0]]) <= {CMT, URLA, SETV},
+          "only Comments, address URLs and Set Variable come before the ping test: nothing is shown, opened or "
+          "requested first")
+
+    def end_of(i):
+        return groups[prm[i]["GroupingIdentifier"]][-1][1]
+    last_mode_end = max((end_of(i) for i in mode_ifs), default=-1)
+    first_show = min((i for i, x in enumerate(idents) if x in SHOW), default=len(idents))
+    check(bool(mode_ifs) and last_mode_end < first_show,
+          "no alert, menu, Open App or Wait to Return comes before the four modes have been tested, or inside them")
+    bodies = {}
+    for m, i in zip(S_MODES, mode_ifs):
+        bodies[m] = ([idents[j].replace(P, "") for j in range(i + 1, end_of(i))]
+                     if len(groups[prm[i]["GroupingIdentifier"]]) == 2 else None)
+    want_bodies = {"ping": ["downloadurl", "gettext", "output"],
+                   "profile": ["openurl", "downloadurl", "gettext", "output"],
+                   "settings": ["openurl", "downloadurl", "gettext", "output"],
+                   "trust": ["openurl", "downloadurl", "downloadurl", "gettext", "output"]}
+    check(bodies == want_bodies, "each mode does only this: ping a request, a Text and Stop and Output; profile and "
+          "settings Open URL, a request, a Text and Stop and Output; trust Open URL, two requests, a Text and Stop and "
+          "Output; no alert, menu, wait or Otherwise branch", repr(bodies))
+    check((bodies.get("ping") or [None])[0] == "downloadurl" and all((bodies.get(m) or [None])[0] == "openurl" for m in S_MODES[1:]),
+          "ping tells the box first; profile, settings and trust open their page before any request, so a failed "
+          "request cannot stop Safari or Settings from opening")
+    calls = {}
+    for m, i in zip(S_MODES, mode_ifs):
+        calls[m] = [s_get_var(prm[j]) for j in range(i + 1, end_of(i)) if idents[j] == DL]
+    want_calls = {"ping": ["Seen Shortcut URL"], "profile": ["Seen Shortcut URL"], "settings": ["Seen Shortcut URL"],
+                  "trust": ["Seen Shortcut URL", "Seen Trust URL"]}
+    check(calls == want_calls, "every mode tells the box the Shortcut ran (the Seen Shortcut URL variable), and trust then "
+          "makes the https call (the Seen Trust URL variable)", repr(calls))
+    used = set(s_values(doc, "OutputUUID"))
+    mode_dls = [j for i in mode_ifs for j in range(i + 1, end_of(i)) if idents[j] == DL]
+    check(len(mode_dls) == 5 and all(prm[j].get("WFHTTPMethod") == "GET" and prm[j]["UUID"] not in used for j in mode_dls),
+          "the five requests in the modes are GET, and nothing reads their replies", repr(len(mode_dls)))
+    wired = []
+    for m, i in zip(S_MODES, mode_ifs):
+        o, t = end_of(i) - 1, end_of(i) - 2
+        wired.append(idents[o] == OUTP and idents[t] == TXT and prm[t].get("WFTextActionText") == S_OUT[m]
+                     and s_dig(prm[o], "WFOutput", "WFSerializationType") == "WFTextTokenAttachment"
+                     and s_dig(prm[o], "WFOutput", "Value", "Type") == "ActionOutput"
+                     and s_dig(prm[o], "WFOutput", "Value", "OutputUUID") == prm[t].get("UUID")
+                     and prm[o].get("WFNoOutputSurfaceBehavior") == "Do Nothing")
+    check(len(wired) == 4 and all(wired),
+          "the last action of each mode is Stop and Output of a Text that holds pong, profile, settings or trust, "
+          "with Do Nothing when nothing takes the output", repr(wired))
+    check(idents.count(OUTP) == 4, "Stop and Output appears four times, once for each mode and nowhere else")
+    opens = [idents[i + 1] == OPEN and s_dig(prm[i + 1], "WFInput", "Value", "VariableName") == S_MODE_VAR[m]
+             for m, i in zip(S_MODES[1:], mode_ifs[1:])]
+    check(len(opens) == 3 and all(opens), "profile, settings and trust each open their own link variable first", repr(opens))
+
+    def holds(name, url):
+        js = [j for j, p in enumerate(prm) if idents[j] == SETV and p.get("WFVariableName") == name]
+        return (len(js) == 1 and js[0] > 0 and idents[js[0] - 1] == URLA and prm[js[0] - 1].get("WFURLActionURL") == url
+                and s_dig(prm[js[0]], "WFInput", "Value", "OutputUUID") == prm[js[0] - 1].get("UUID")
+                and len(mode_ifs) == 4 and js[0] < mode_ifs[0])
+    check(all(holds(n, u) for n, u in S_VARS.items()),
+          "the five address variables hold exactly the two seen URLs, the profile URL and the two prefs: links, set "
+          "before the modes that use them", repr({n: holds(n, u) for n, u in S_VARS.items()}))
+
+    # -- the walkthrough: the same first call, alerts, Ifs on the reply, requests, waits, Open URL, Open App
+    m_starts = [i for i, (x, p) in enumerate(zip(idents, prm)) if x == MENU and p["WFControlFlowMode"] == 0]
+    j = (m_starts[0] - 1) if m_starts else -1
+    while j >= 0 and idents[j] == CMT:
+        j -= 1
+    check(bool(m_starts) and j > last_mode_end and idents[j] == DL and s_get_var(prm[j]) == "Seen Shortcut URL"
+          and prm[j].get("UUID") not in used and all(idents[k] == CMT for k in range(last_mode_end + 1, j)),
+          "the walkthrough starts with the same call to the box, straight after the four modes and before the main menu")
     al = [(p["WFAlertActionTitle"], p["WFAlertActionMessage"], p["WFAlertActionCancelButtonShown"])
-          for i, p in zip(idents, prm) if i == "is.workflow.actions.alert"]
-    check(sorted(m for _, m, _ in al) == sorted([S_STEP1, S_HINT_SETUP, S_HINT_CHECK, S_ON_ALREADY, S_ON_DONE,
-                                                 S_OFF_SETUP, S_OFF_CHECK]),
-          "the seven alerts say exactly these words", repr(sorted(m for _, m, _ in al)))
+          for i, p in zip(idents, prm) if i == P + "alert"]
+    said = sorted(m if isinstance(m, str) else repr(m) for _, m, _ in al)  # a token dict would be a reading of something
+    check(said == sorted([S_STEP1, S_HINT_SETUP, S_HINT_CHECK, S_ON_ALREADY, S_ON_DONE, S_OFF_SETUP, S_OFF_CHECK]),
+          "the seven alerts say exactly these words", repr(said))
     check(all(t == S_NAME and c is False for t, _, c in al), "every alert is titled with the Shortcut's name and has only an OK button")
-    conds = [p for i, p in zip(idents, prm) if i == "is.workflow.actions.conditional" and p["WFControlFlowMode"] == 0]
-    check(len(conds) == 2 and all(p["WFCondition"] == 100 for p in conds),
-          "both Ifs test 'has any value' (code 100)", repr([p["WFCondition"] for p in conds]))
-    check(all(p["WFInput"]["Variable"]["Value"].get("VariableName") == "Health Reply" for p in conds),
-          "both Ifs test the Health Reply text copy")
-    check(not any("WFConditionalActionString" in p or "WFNumberValue" in p for p in prm),
-          "no If compares anything with a literal, so the reply is never text-tested (REPLY_CONTRACT rule 2)")
-    dl = [i for i, x in enumerate(idents) if x == "is.workflow.actions.downloadurl"]
-    check(len(dl) == 2 and all(prm[i].get("WFHTTPMethod") == "GET" for i in dl), "two Get Contents of URL actions, both GET")
-    check(all(prm[i]["WFURL"]["Value"]["string"] == "￼"
-              and prm[i]["WFURL"]["Value"]["attachmentsByRange"]["{0, 1}"].get("VariableName") == "Health URL" for i in dl),
-          "both requests fetch the Health URL variable and nothing else")
-    check(all(idents[i + 1] == "is.workflow.actions.gettext"
-              and prm[i + 1]["WFTextActionText"]["Value"]["attachmentsByRange"]["{0, 1}"]["OutputUUID"] == prm[i]["UUID"]
-              for i in dl), "right after each request a Text action copies the reply, so the If tests a Text copy")
-    waits = [i for i, x in enumerate(idents) if x == "is.workflow.actions.waittoreturn"]
+    conds = [p for i, p in zip(idents, prm) if i == COND and p["WFControlFlowMode"] == 0]
+    replies = [p for p in conds if not s_is_input(p.get("WFInput"))]
+    check(len(conds) == 6 and len(replies) == 2, "six Ifs: the four mode tests and the two tests of the reply")
+    check(all(p["WFCondition"] == 100 for p in replies), "both Ifs on the reply test 'has any value' (code 100)",
+          repr([p["WFCondition"] for p in replies]))
+    check(all(s_dig(p, "WFInput", "Variable", "Value", "VariableName") == "Trust Reply" for p in replies),
+          "both Ifs on the reply test the Trust Reply text copy")
+    check(not any("WFConditionalActionString" in p or "WFNumberValue" in p for p in replies),
+          "no If on the reply compares it with a literal, so the reply is never text-tested (REPLY_CONTRACT rule 2); "
+          "only the four mode Ifs compare, and they compare the Shortcut Input, which the caller types")
+    dl = [i for i, x in enumerate(idents) if x == DL]
+    check(len(dl) == 8 and all(prm[i].get("WFHTTPMethod") == "GET" for i in dl),
+          "eight Get Contents of URL actions, all GET: five in the modes, one starting the walkthrough, two in its checks",
+          repr(len(dl)))
+    reply_dl = [i for i in dl if i + 1 < len(idents) and idents[i + 1] == TXT
+                and s_dig(prm[i + 1], "WFTextActionText", "Value", "attachmentsByRange", "{0, 1}", "OutputUUID") == prm[i].get("UUID")]
+    check(len(reply_dl) == 2 and all(s_get_var(prm[i]) == "Seen Trust URL" for i in reply_dl),
+          "the two requests in the walkthrough's checks fetch the Seen Trust URL variable and nothing else, and a "
+          "Text action copies each reply, so the If tests a Text copy", repr(len(reply_dl)))
+    waits = [i for i, x in enumerate(idents) if x == P + "waittoreturn"]
 
     def prev_real(i):
-        j = i - 1
-        while j >= 0 and not real(j):
-            j -= 1
-        return idents[j] if j >= 0 else None
-    check(len(waits) == 5 and all(prev_real(i) in ("is.workflow.actions.openurl", "is.workflow.actions.openapp") for i in waits),
+        k = i - 1
+        while k >= 0 and idents[k] == CMT:
+            k -= 1
+        return idents[k] if k >= 0 else None
+    check(len(waits) == 5 and all(prev_real(i) in (OPEN, P + "openapp") for i in waits),
           "five Wait to Return actions, each straight after an Open URL or an Open App", repr(len(waits)))
-    apps = [p for i, p in zip(idents, prm) if i == "is.workflow.actions.openapp"]
+    apps = [p for i, p in zip(idents, prm) if i == P + "openapp"]
     check(len(apps) == 2 and all(p["WFAppIdentifier"] == S_SETTINGS and p["WFSelectedApp"]["BundleIdentifier"] == S_SETTINGS
                                  for p in apps), "both Open App actions open Settings (" + S_SETTINGS + ")")
-    check(idents.count("is.workflow.actions.openurl") == 3, "three Open URL actions: the profile link and the two prefs: links")
-
-    # -- the logger (Console app): Start Logging and Log Device Details first, a line around every outside step
-    if logged:
-        lg = [i for i, x in enumerate(idents) if x.startswith(LOGP)]
-        names = [idents[i].rsplit(".", 1)[1] for i in lg]
-        once = names.count("StartLoggingIntent") == 1 and names.count("LogDeviceDetailsIntent") == 1
-        check(once, "one Start Logging and one Log Device Details")
-        first_real = next(i for i in range(len(idents)) if real(i))
-        check(once and lg[names.index("StartLoggingIntent")] < lg[names.index("LogDeviceDetailsIntent")] < first_real,
-              "Start Logging, then Log Device Details, come right after the leading Comments")
-        check(all(prm[i]["AppIntentDescriptor"] == {"AppIntentIdentifier": idents[i].rsplit(".", 1)[1],
-                                                    "BundleIdentifier": "com.alexhay.Console", "Name": "Logger",
-                                                    "TeamIdentifier": "QRVYSKD5TN"} for i in lg),
-              "every logger action carries the Console descriptor (bundle com.alexhay.Console, team QRVYSKD5TN)")
-        lm = [prm[i] for i in lg if idents[i].endswith("LogMessageIntent")]
-
-        def text_of(m):
-            return m if isinstance(m, str) else m["Value"]["string"]
-        check(len(lm) >= 10 and all(p["title"].strip() and text_of(p["messages"]).replace("￼", "").strip() for p in lm),
-              "no Log Message has an empty title or message", repr(len(lm)))
-        check(all(idents[i - 1].endswith("LogMessageIntent") for i in dl), "a Log Message comes right before each request")
-
-        def has_var(p, name):
-            m = p["messages"]
-            return not isinstance(m, str) and any(t.get("VariableName") == name
-                                                  for t in m["Value"]["attachmentsByRange"].values())
-        check(all(idents[i + 3].endswith("LogMessageIntent") and has_var(prm[i + 3], "Health Reply") for i in dl),
-              "the reply text is logged right after each request")
-        outside = [i for i, x in enumerate(idents) if x in ("is.workflow.actions.openurl", "is.workflow.actions.openapp")]
-        check(all(idents[i - 1].endswith("LogMessageIntent") for i in outside), "a Log Message comes right before each Open URL and Open App")
-        marks = [i for i, x in enumerate(idents)
-                 if (x == "is.workflow.actions.choosefrommenu" and prm[i]["WFControlFlowMode"] == 1)
-                 or (x == "is.workflow.actions.conditional" and prm[i]["WFControlFlowMode"] in (0, 1))]
-        check(len(marks) == 10 and all(idents[i + 1].endswith("LogMessageIntent") for i in marks),
-              "each Menu case and each If branch starts with a Log Message (6 menu cases, 2 Ifs with an Otherwise)", repr(len(marks)))
-    else:
-        check(not any(i.startswith(LOGP) for i in idents), "built without the logger: no Console action is left in the file")
+    check(idents.count(OPEN) == 6, "six Open URL actions: three in the modes and three in the walkthrough")
 
     # -- the XML is what the generator writes (UUIDs aside)
     tmpd = tempfile.mkdtemp(prefix="km-secure-")
@@ -834,34 +928,40 @@ def secure_setup_checks():
         check(sraw != raw, "the signed file is not the unsigned XML")
 
     # -- runs: every request is answered here, nothing contacts kidsmedia.local
-    print("13 KidsMedia Secure Setup: runs for a trusted, an empty and a failing request")
+    print("13 KidsMedia Secure Setup: runs for each input, and for a trusted, an empty, an untrusted and an unreachable box")
 
-    def trusted(url):
-        return b"ok"
+    def box_ok(url):  # the box answers both seen calls with its JSON
+        return S_REPLY
 
-    def empty(url):
-        return b""
+    def empty_trust(url):  # the https call completes with no text
+        return b"" if url.startswith("https://") else S_REPLY
 
-    def failing(url):
-        raise NetError("the certificate for this server is not trusted")
+    def untrusted(url):  # the box answers over http, but the https call fails: the certificate is not trusted yet
+        if url.startswith("https://"):
+            raise NetError("the certificate for this server is not trusted")
+        return S_REPLY
+
+    def box_off(url):  # nothing answers: box off, no Wi-Fi, or Local Network access refused
+        raise NetError("could not connect to the server")
 
     def ev(rt):
-        return [e for e in rt.timeline if e[0] != "log"]
+        return list(rt.timeline)
 
     T = S_NAME
-    start = [("menu", S_MENU[0]), ("alert", T, S_STEP1), ("open", S_PROFILE), ("wait",)]
+    call1 = [("fetch", S_SEEN_SHORTCUT)]
+    start = call1 + [("menu", S_MENU[0]), ("alert", T, S_STEP1), ("open", S_PROFILE), ("wait",)]
     deep2 = [("menu", S_DEEP2), ("open", S_PREFS_PROFILE), ("wait",)]
     plain2 = [("menu", S_PLAIN), ("app", S_SETTINGS), ("wait",)]
     deep3 = [("menu", S_DEEP3), ("open", S_PREFS_ABOUT), ("wait",)]
     plain3 = [("menu", S_PLAIN), ("app", S_SETTINGS), ("wait",)]
 
     def finish(hint, last=None):
-        return [("alert", T, hint), ("fetch", S_HEALTH)] + ([("alert", T, last)] if last else [])
+        return [("alert", T, hint), ("fetch", S_SEEN_TRUST)] + ([("alert", T, last)] if last else [])
 
     runs = []
 
-    def scenario(label, answers, fetch, want, error=None):
-        rt = Runtime(actions, "http://127.0.0.1:9", "http://127.0.0.1:9", answers, fetch=fetch)
+    def scenario(label, answers, fetch, want, error=None, shortcut_input=None):
+        rt = Runtime(actions, "http://127.0.0.1:9", "http://127.0.0.1:9", answers, fetch=fetch, shortcut_input=shortcut_input)
         rt.run()
         runs.append(rt)
         if error:
@@ -869,24 +969,35 @@ def secure_setup_checks():
         else:
             check(rt.error is None, label + ": no runtime error", repr(rt.error))
         check(rt.answers == [], label + ": every scripted answer was used", repr(rt.answers))
-        check(ev(rt) == want, label + ": menus, alerts, opens, waits and the request happen in this order", repr(ev(rt)))
+        check(ev(rt) == want, label + ": requests, menus, alerts, opens and waits happen in this order", repr(ev(rt)))
+        check(rt.output is None, label + ": the walkthrough gives no output", repr(rt.output))
         return rt
 
-    r1 = scenario("setup, both deep links, trusted", [S_MENU[0], S_DEEP2, S_DEEP3], trusted,
+    # run by hand: no input
+    r1 = scenario("setup, both deep links, trusted", [S_MENU[0], S_DEEP2, S_DEEP3], box_ok,
                   start + deep2 + deep3 + finish(S_HINT_SETUP, S_ON_DONE))
-    scenario("setup, both Open Settings buttons, trusted", [S_MENU[0], S_PLAIN, S_PLAIN], trusted,
+    scenario("setup, both Open Settings buttons, trusted", [S_MENU[0], S_PLAIN, S_PLAIN], box_ok,
              start + plain2 + plain3 + finish(S_HINT_SETUP, S_ON_DONE))
-    scenario("setup, deep link then Open Settings, trusted", [S_MENU[0], S_DEEP2, S_PLAIN], trusted,
+    scenario("setup, deep link then Open Settings, trusted", [S_MENU[0], S_DEEP2, S_PLAIN], box_ok,
              start + deep2 + plain3 + finish(S_HINT_SETUP, S_ON_DONE))
-    scenario("setup, Open Settings then deep link, trusted", [S_MENU[0], S_PLAIN, S_DEEP3], trusted,
+    scenario("setup, Open Settings then deep link, trusted", [S_MENU[0], S_PLAIN, S_DEEP3], box_ok,
              start + plain2 + deep3 + finish(S_HINT_SETUP, S_ON_DONE))
-    scenario("check, trusted", [S_MENU[1]], trusted, [("menu", S_MENU[1])] + finish(S_HINT_CHECK, S_ON_ALREADY))
-    r6 = scenario("check, empty reply", [S_MENU[1]], empty, [("menu", S_MENU[1])] + finish(S_HINT_CHECK, S_OFF_CHECK))
-    scenario("setup, empty reply", [S_MENU[0], S_DEEP2, S_DEEP3], empty,
+    scenario("check, trusted", [S_MENU[1]], box_ok, call1 + [("menu", S_MENU[1])] + finish(S_HINT_CHECK, S_ON_ALREADY))
+    scenario("check, empty reply", [S_MENU[1]], empty_trust, call1 + [("menu", S_MENU[1])] + finish(S_HINT_CHECK, S_OFF_CHECK))
+    scenario("setup, empty reply", [S_MENU[0], S_DEEP2, S_DEEP3], empty_trust,
              start + deep2 + deep3 + finish(S_HINT_SETUP, S_OFF_SETUP))
-    r8 = scenario("check, request fails", [S_MENU[1]], failing, [("menu", S_MENU[1])] + finish(S_HINT_CHECK), NetError)
-    r9 = scenario("setup, request fails", [S_MENU[0], S_DEEP2, S_DEEP3], failing,
+    r8 = scenario("check, https call fails", [S_MENU[1]], untrusted, call1 + [("menu", S_MENU[1])] + finish(S_HINT_CHECK),
+                  NetError)
+    r9 = scenario("setup, https call fails", [S_MENU[0], S_DEEP2, S_DEEP3], untrusted,
                   start + deep2 + deep3 + finish(S_HINT_SETUP), NetError)
+    r10 = scenario("box unreachable", [], box_off, call1, NetError)
+    # any other text is not a mode, so it runs the same walkthrough: an empty text, a word that is not a mode, and
+    # near misses of two modes (Is must not be Contains or Begins With)
+    for text_in in ("", "hello", "pings", "profiles", "untrusted"):
+        scenario("setup, the text %r is not a mode, trusted" % text_in, [S_MENU[0], S_DEEP2, S_DEEP3], box_ok,
+                 start + deep2 + deep3 + finish(S_HINT_SETUP, S_ON_DONE), shortcut_input=text_in)
+    scenario("check, the text 'pong' is not a mode, trusted", [S_MENU[1]], box_ok,
+             call1 + [("menu", S_MENU[1])] + finish(S_HINT_CHECK, S_ON_ALREADY), shortcut_input="pong")
 
     mp = prompts(r1, "menu")
     check([p for p, _ in mp] == [S_MENU_PROMPT, S_STEP2, S_STEP3],
@@ -896,36 +1007,67 @@ def secure_setup_checks():
     for lbl, rt in (("failing check", r8), ("failing setup", r9)):
         evs = ev(rt)
         check(not any("Secure mode is" in e[2] for e in rt.timeline if e[0] == "alert"), lbl + ": no 'Secure mode is on' alert is shown")
-        check(bool(rt.timeline) and rt.timeline[-1] == ("fetch", S_HEALTH), lbl + ": the request is the last thing that ran")
+        check(bool(rt.timeline) and rt.timeline[-1] == ("fetch", S_SEEN_TRUST), lbl + ": the https request is the last thing that ran")
         check(len(evs) >= 2 and evs[-2][0] == "alert" and "shows an error" in evs[-2][2],
-              lbl + ": the alert that says what an error means came just before the request")
-    check({e[1] for rt in runs for e in rt.timeline if e[0] == "fetch"} == {S_HEALTH},
-          "the only request any run makes is Get Contents of URL on " + S_HEALTH)
-    check(all(sum(1 for e in rt.timeline if e[0] == "fetch") == 1 for rt in runs), "each run makes exactly one request")
-    check({e[1] for rt in runs for e in rt.timeline if e[0] == "open"} == {S_PROFILE, S_PREFS_PROFILE, S_PREFS_ABOUT},
-          "Open URL goes only to the profile link and the two prefs: links")
+              lbl + ": the alert that says what an error means came just before the https request")
+    check(ev(r10) == call1 and not r10.ui_log and not r10.alerts,
+          "when the box cannot be reached the walkthrough stops at its first call, before any menu or alert", repr(ev(r10)))
+    check(all(ev(rt)[:1] == call1 for rt in runs), "every walkthrough run starts with the call that tells the box the Shortcut ran")
+    check({e[1] for rt in runs for e in rt.timeline if e[0] == "fetch"} == {S_SEEN_SHORTCUT, S_SEEN_TRUST},
+          "the only requests a walkthrough run makes are the two seen calls")
+    check(all(sum(1 for e in rt.timeline if e == ("fetch", S_SEEN_SHORTCUT)) == 1
+              and sum(1 for e in rt.timeline if e == ("fetch", S_SEEN_TRUST)) <= 1 for rt in runs),
+          "each walkthrough run makes the first call once and the https call at most once")
     check({e[1] for rt in runs for e in rt.timeline if e[0] == "app"} == {S_SETTINGS}, "Open App goes only to Settings")
 
     def waits_follow(rt):
         kinds = [e[0] for e in ev(rt)]
         return all(i > 0 and kinds[i - 1] in ("open", "app") for i, k in enumerate(kinds) if k == "wait")
     check(all(waits_follow(rt) for rt in runs), "in every run each Wait to Return comes straight after an Open URL or an Open App")
-    def logs_of(rt):
-        return [e for e in rt.timeline if e[0] == "log"]
-    if logged:
-        lg1 = logs_of(r1)
-        check(lg1[:2] == [("log", "StartLoggingIntent", ""), ("log", "LogDeviceDetailsIntent", "")],
-              "the log starts with Start Logging and Log Device Details")
-        check(("log", "Check reply", "Reply text: ok") in r1.timeline, "the reply text goes to the log")
-        check(lg1[-1:] == [("log", "Check result", "Trusted: the https request worked.")],
-              "the last log line of a good run says Trusted")
-        check(logs_of(r6)[-1:] == [("log", "Check result", "Not trusted: the reply was empty.")],
-              "the last log line of an empty-reply run says Not trusted")
-        check(logs_of(r8)[-1:] == [("log", "Check", "Asking " + S_HEALTH)],
-              "after a failed request the last log line is the one before the request, so the log names the step that stopped",
-              repr(logs_of(r8)[-1:]))
-        check(all(e[1] and e[2] for rt in runs for e in rt.timeline if e[0] == "log"
-                  and e[1] not in ("StartLoggingIntent", "LogDeviceDetailsIntent")), "no Log Message is empty in any run")
+
+    # run by the /secure page: each of the four texts, with no answers to give, so a menu or a prompt would stop the run
+    mruns, bad_runs = [], []
+
+    def mode_run(word, fetch, want, error=None):
+        rt = Runtime(actions, "http://127.0.0.1:9", "http://127.0.0.1:9", [], fetch=fetch, shortcut_input=word)
+        rt.run()
+        (bad_runs if error else mruns).append(rt)
+        tag = "text %s, %s" % (word, "box unreachable" if fetch is box_off else "https call fails" if fetch is untrusted
+                               else "box answers")
+        if error:
+            check(isinstance(rt.error, error) and rt.output is None, tag + ": Shortcuts stops with its own error and gives "
+                  "no output", repr((rt.error, rt.output)))
+        else:
+            check(rt.error is None, tag + ": no runtime error", repr(rt.error))
+            check(rt.output == S_OUT[word], tag + ": the output the page reads is %r" % S_OUT[word], repr(rt.output))
+        check(ev(rt) == want, tag + ": it does only this, in this order", repr(ev(rt)))
+        return rt
+
+    s1, s2 = ("fetch", S_SEEN_SHORTCUT), ("fetch", S_SEEN_TRUST)
+    rp = mode_run("ping", box_ok, [s1, ("output", "pong")])
+    mode_run("profile", box_ok, [("open", S_PROFILE), s1, ("output", "profile")])
+    mode_run("settings", box_ok, [("open", S_PREFS_PROFILE), s1, ("output", "settings")])
+    mode_run("trust", box_ok, [("open", S_PREFS_ABOUT), s1, s2, ("output", "trust")])
+    # a failed request can never stop the page opening: in the three open modes the Open URL is already done
+    mode_run("ping", box_off, [s1], NetError)
+    mode_run("profile", box_off, [("open", S_PROFILE), s1], NetError)
+    mode_run("settings", box_off, [("open", S_PREFS_PROFILE), s1], NetError)
+    mode_run("trust", box_off, [("open", S_PREFS_ABOUT), s1], NetError)
+    mode_run("trust", untrusted, [("open", S_PREFS_ABOUT), s1, s2], NetError)
+    allm = mruns + bad_runs
+    check(rp.timeline == [s1, ("output", "pong")] and rp.ui_log == [] and rp.alerts == [] and rp.opened == [],
+          "ping tells the box and outputs pong: no alert, no menu, no Open URL, no app switch", repr(rp.timeline))
+    check(all(rt.ui_log == [] and rt.alerts == [] for rt in allm), "no mode shows an alert or asks a question, even when a request fails")
+    check(not any(e[0] in ("wait", "app", "menu", "alert") for rt in allm for e in rt.timeline),
+          "no mode opens an app or waits for a return")
+    check(all(ev(rt)[:1] == [("open", S_OPEN[rt.shortcut_input])] for rt in allm if rt.shortcut_input != "ping"),
+          "in profile, settings and trust the page is always opened first, whether or not the requests then work")
+    check({e[1] for rt in runs + allm for e in rt.timeline if e[0] == "open"} == {S_PROFILE, S_PREFS_PROFILE, S_PREFS_ABOUT},
+          "Open URL goes only to the profile link and the two prefs: links, in the walkthrough and in the modes")
+    fetched = [e[1] for rt in runs + allm for e in rt.timeline if e[0] == "fetch"]
+    check(set(fetched) == {S_SEEN_SHORTCUT, S_SEEN_TRUST} and all(u.startswith("https://") == (u == S_SEEN_TRUST) for u in fetched),
+          "Get Contents of URL goes only to the two seen URLs, and only the trust call uses https")
+    check(sorted(str(rt.output) for rt in mruns) == sorted(S_OUT.values()), "the four modes give back four different words")
 
 
 def main():

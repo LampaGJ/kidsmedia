@@ -6,7 +6,7 @@ Files here:
 
 - `KidsMedia.shortcut`: the signed Shortcut (signing mode "anyone"). Open this one.
 - `KidsMedia.xml`: the unsigned source of the same Shortcut, for diffing.
-- `KidsMedia-Secure-Setup.shortcut`: the signed second Shortcut, "KidsMedia Secure Setup" (signing mode "anyone"). It guides a grown-up through making the iPad trust the box's certificate. See "KidsMedia Secure Setup" below.
+- `KidsMedia-Secure-Setup.shortcut`: the signed second Shortcut, "KidsMedia Secure Setup" (signing mode "anyone"). It helps make the iPad trust the box's certificate: the `/secure` page runs it with a short text (ping, profile, settings or trust), and run by hand it guides a grown-up through the steps. See "KidsMedia Secure Setup" below.
 - `KidsMedia-Secure-Setup.xml`: the unsigned source of that Shortcut, for diffing.
 - `dev/`: the generators (`gen_kidsmedia.py`, `gen_secure_setup.py`) and the offline test (see "Test" below). Not needed to use the Shortcuts.
 
@@ -78,30 +78,80 @@ The address is set in the first block of the Shortcut, under the comment "ADDRES
 
 ## KidsMedia Secure Setup
 
-A second Shortcut, `KidsMedia-Secure-Setup.shortcut` (issue #54). It helps a grown-up make an iPad trust the box's certificate, so the box's https address works. Tilt and shake need that. Its name in the Shortcuts app is "KidsMedia Secure Setup".
+A second Shortcut, `KidsMedia-Secure-Setup.shortcut` (issue #54). It helps make an iPad trust the box's certificate, so the box's https address works. Tilt and shake need that. Its name in the Shortcuts app is "KidsMedia Secure Setup".
 
-iOS does not let a Shortcut install a configuration profile or switch on full trust for a root certificate. Only an MDM can. So the Shortcut shows each step, opens the right page, and then checks the result. The grown-up does the taps.
+iOS does not let a Shortcut install a configuration profile or switch on full trust for a root certificate. Only an MDM can. So the Shortcut opens the right pages, tells the box what ran, and checks the result. The grown-up does the taps. It needs only Shortcuts and Safari, and the box on the same Wi-Fi. The first time, iOS asks whether Shortcuts may use the local network: say OK. It does not use the Console app.
 
-What it does:
+It runs in one of two ways, chosen by the text it is given (the Shortcut Input). It tests that text first, before it shows anything.
+
+### Run by the /secure page: four text modes
+
+The box's `/secure` page runs the Shortcut with a short text. Each mode does one thing, shows no alert, asks nothing, and ends in Stop and Output, so the page gets an answer. Every mode also tells the box that the Shortcut ran (see "Phoning home" below).
+
+| Text | What it does, in this order | Output |
+| --- | --- | --- |
+| `ping` | Calls `http://kidsmedia.local/state/v1/setup/seen?step=shortcut`. No alert, no app opens. The page learns that the Shortcut is installed and can reach the box. | `pong` |
+| `profile` | Open URL on `http://kidsmedia.local/state/v1/setup/profile`: Safari offers the profile, and the box records the download. Then the same call as in `ping`. | `profile` |
+| `settings` | Open URL on `prefs:root=General&path=ManagedConfigurationList/PurgatoryInstallRequested`: Settings, on the install page. Then the same call. | `settings` |
+| `trust` | Open URL on `prefs:root=General&path=About`: Settings, on the About page. Then the same call, then `https://kidsmedia.local/state/v1/setup/seen?step=trust`. | `trust` |
+
+The page calls it like this. The same call, with a text in and a text out, ran from page JavaScript on macOS and on an iPhone in the stopthemadness spike (`claudedocs/research/2026-12-06-shortcuts-roundtrip/findings.md` in that repo):
+
+```
+shortcuts://x-callback-url/run-shortcut?name=KidsMedia%20Secure%20Setup&input=text&text=ping&x-success=<url>&x-error=<url>
+```
+
+When the run ends, Shortcuts opens `x-success` with the output added as `?result=pong`. On an error it opens `x-error` with `?errorMessage=` and `?errorCode=`. The page has to follow these rules:
+
+- Write the spaces of the name as `%20`, never `+`. `URLSearchParams` writes `+`, and the scheme does not decode it. The name then matches nothing, and nothing happens, with no error callback. So a missing Shortcut cannot be told apart by `x-error` alone.
+- For `ping`, pass `x-success` and `x-error`. `?result=pong` means installed and able to reach the box. `?errorMessage=` means installed, but the call to the box failed (box off, or Shortcuts not allowed to use the local network). Coming back with neither means the Shortcut is missing.
+- For `profile`, `settings` and `trust`, pass neither. Each opens its page first and calls the box after, and either callback would open the page again at once and pull Safari back over the profile prompt or over Settings. Let the page notice the owner's return by itself and ask the box what it has recorded. This is not verified on a device.
+- Use Safari. It asks "Open in Shortcuts?". Another default browser may swallow `shortcuts://` without a prompt.
+- It is a navigation round trip: the page reloads at `x-success`. Keep state in `sessionStorage` or in the return URL. The `x-success` address must be reachable from the iPad (`kidsmedia.local`, not `127.0.0.1`).
+- The profile address no longer ends in `.mobileconfig`. Safari decides from the reply's Content-Type (`application/x-apple-aspen-config`), so the box has to send it.
+- A Shortcut cannot tell whether a `prefs:` link worked, so these modes have no "Open Settings" fallback button. They open the link and end. The page shows the taps in words.
+- Any other text, and no text at all, runs the walkthrough below. The x-callback-url scheme is the page's way into the Shortcut. The `prefs:` links go to Settings and are not callbacks.
+
+### Phoning home
+
+The Shortcut tells the box what ran with plain Get Contents of URL calls, not over SSH (that would put a Pi login on the iPad). The box's state service answers:
+
+| Call | Meaning |
+| --- | --- |
+| `GET http://kidsmedia.local/state/v1/setup/seen?step=shortcut` | The Shortcut ran on this device. |
+| `GET https://kidsmedia.local/state/v1/setup/seen?step=trust` | Trust is on. This call completes only if the certificate is trusted. The reply is JSON, `{"v":1,"recorded":true}`. |
+| `http://kidsmedia.local/state/v1/setup/profile` | Serves the profile and records the download. It is opened in Safari (Open URL), not fetched. |
+
+Shortcuts has no try and catch, so a failed call cannot be skipped. It stops the run with Shortcuts' own error (or calls the page's `x-error`). Only a transport failure counts: box off, no Wi-Fi, local network refused, certificate not trusted. An HTTP error page such as a 404 is just a reply. So each call sits where a failure does the least harm:
+
+- `ping` and the walkthrough make the call first. In `ping` a failure is the answer: the Shortcut is installed but cannot reach the box. The walkthrough cannot finish without the box, so it stops at once, before the grown-up has done any taps. The first call also brings up iOS's local network question while Shortcuts is in front.
+- `profile`, `settings` and `trust` open their page first and call after, so a failed call can never stop Safari or Settings from opening. A call after Open URL runs while Shortcuts is in the background: it may run late, or only when you come back to Shortcuts. This is not verified on a device.
+- `trust` also makes the https call, after the other. While trust is still off, which is the usual case when this mode runs, that call fails and the run ends in Shortcuts' error, always after Settings has opened. The page's own https request is the reliable trust test.
+- Nothing reads a reply except the walkthrough's check, and that only tests that some text came back.
+
+### Run by hand: the guided walkthrough
+
+Open the Shortcut from the Shortcuts app. It first makes the `ping` call, then shows a menu and numbered steps:
 
 1. A menu offers "Set up secure mode" and "Check secure mode".
-2. Set up, step 1: an alert, then Open URL on `http://kidsmedia.local/ca/KidsMedia-Local-CA.mobileconfig`. Safari asks to allow the profile download. Wait to Return pauses the Shortcut until you come back to it.
-3. Step 2 (install): a menu shows the taps in words, with two buttons. "Open the profile page" opens `prefs:root=General&path=ManagedConfigurationList/PurgatoryInstallRequested`. "Open Settings" opens the Settings app (`com.apple.Preferences`). Both wait for you to come back.
-4. Step 3 (trust): the same, with "Open the About page" (`prefs:root=General&path=About`) and "Open Settings". The written path is Settings > General > About > Certificate Trust Settings > KidsMedia Local CA.
-5. The check: an alert, then Get Contents of URL on `https://kidsmedia.local/healthz`, then the alert "Secure mode is on" (or "Not trusted yet" when the reply is empty). "Check secure mode" runs only this part.
+2. Set up, step 1: an alert, then Open URL on the profile address. Safari asks to allow the profile download. Wait to Return pauses the Shortcut until you come back to it.
+3. Step 2 (install): a menu shows the taps in words, with two buttons. "Open the profile page" opens the `settings` link above. "Open Settings" opens the Settings app (`com.apple.Preferences`). Both wait for you to come back.
+4. Step 3 (trust): the same, with "Open the About page" (the `trust` link above) and "Open Settings". The written path is Settings > General > About > Certificate Trust Settings > KidsMedia Local CA.
+5. The check: an alert, then Get Contents of URL on `https://kidsmedia.local/state/v1/setup/seen?step=trust`, then the alert "Secure mode is on" (or "Not trusted yet" when the reply is empty). "Check secure mode" runs only this part.
 
-A completed https request is the proof that the certificate is trusted, so the Shortcut does not compare the reply with `ok`. `/healthz` answers plain text, so there is no key to read, and the Shortcuts Playground reply rule (REPLY_CONTRACT.md) forbids a text test on a URL reply. The reply is written to the log.
+A completed https request is the proof that the certificate is trusted, so the Shortcut does not compare the reply with anything: the If only tests that some text came back (the reply is JSON, `{"v":1,"recorded":true}`). The Shortcuts Playground reply rule (REPLY_CONTRACT.md) forbids a text test on a URL reply. The four mode tests compare the Shortcut Input, a typed value the page sends, not a reply, so that rule does not touch them.
 
-Install: open `KidsMedia-Secure-Setup.shortcut` in Safari or Shortcuts. It is signed with mode "anyone". Shortcuts may take the name from the file name: rename it to "KidsMedia Secure Setup" in the Shortcuts app if it shows hyphens. The Shortcut writes a log with the Console app's actions, so a run that stopped can be read afterwards. Install the Console app on the iPad first, or set `LOGGING = False` in `dev/gen_secure_setup.py`, rebuild, validate and sign again.
+Install: open `KidsMedia-Secure-Setup.shortcut` in Safari or Shortcuts. It is signed with mode "anyone", the same as `KidsMedia.shortcut`. The imported name may follow the file name (not verified): if the Shortcut shows `KidsMedia-Secure-Setup`, the page's call finds nothing. Rename it to "KidsMedia Secure Setup" in the Shortcuts app, or serve the file under the name `KidsMedia Secure Setup.shortcut` (a `Content-Disposition` header does that).
 
 Known limits:
 
-- Shortcuts has no try and catch. While the certificate is not trusted, Get Contents of URL shows Shortcuts' own error and stops the run. The "Not trusted yet" alert shows only when a reply comes back empty. So the check is a menu choice (a check first would stop a fresh iPad before the guide starts), and an alert before each check says what an error means. After such a run the last line in the Console log is "Check".
-- The two `prefs:` links are undocumented. Apple documents no link to the profile install screen, and many such links are reported to have stopped working on iOS 18 (not checked here). Settings may open on another page or on its first page. That is why every step names the taps and has an "Open Settings" button. The x-callback-url scheme is not part of this: it returns to a Shortcut, and these links go to Settings.
+- Shortcuts has no try and catch. While the certificate is not trusted, Get Contents of URL shows Shortcuts' own error and stops the run. The "Not trusted yet" alert shows only when a reply comes back empty. So the check is a menu choice (a check first would stop a fresh iPad before the guide starts), and an alert before each check says what an error means. The page does not have this problem: it can ask the box what it has recorded.
+- The two `prefs:` links are undocumented. Apple documents no link to the profile install screen, and many such links are reported to have stopped working on iOS 18 (not checked here). Settings may open on another page or on its first page. That is why every walkthrough step names the taps and has an "Open Settings" button.
 - Wait to Return is meant to resume when you come back to Shortcuts. If the run is lost while you are in Settings, run the Shortcut again and choose "Check secure mode".
-- The file holds only these addresses: the profile link, `https://kidsmedia.local/healthz` and the two `prefs:` links. It holds no key and no certificate. The box's `/secure` page is not used.
+- The file holds only these addresses: the two `seen` calls, the profile address and the two `prefs:` links. It holds no key and no certificate, no link to the `/secure` page, and no `shortcuts://` link: the page calls the Shortcut, and the Shortcut never calls anything back.
+- The Console logging of the first build is gone, because the owner's devices have no Console app. That build is in git history (commit `20cfc01`).
 
-After a change, run `python3 -I shortcuts/dev/gen_secure_setup.py shortcuts/KidsMedia-Secure-Setup.xml`, then validate (`validate-shortcut --target-platform ios`) and sign (`sign-shortcut`, or `shortcuts sign --mode anyone`) the XML, and save the signed file as `shortcuts/KidsMedia-Secure-Setup.shortcut`. Every build writes new action UUIDs.
+After a change, run `python3 -I shortcuts/dev/gen_secure_setup.py shortcuts/KidsMedia-Secure-Setup.xml`, then validate (`validate-shortcut --target-platform ios`) and sign (`sign-shortcut`, or `shortcuts sign --mode anyone`) the XML, and save the signed file as `shortcuts/KidsMedia-Secure-Setup.shortcut` with mode 0644. Every build writes new action UUIDs. A copy of the signed file served by the box (for example under `web/`) has to be copied again after each build.
 
 ## Test
 
@@ -122,10 +172,10 @@ python3 -I /tmp/gen-off.py /tmp/KidsMedia-off.xml
 python3 -I shortcuts/dev/test_kidsmedia.py /tmp/KidsMedia-off.xml /tmp/km-site --no-return
 ```
 
-The same command also checks KidsMedia Secure Setup (sections 12 and 13 of its output; 91 checks, run whatever XML is passed). They cover: the URLs the plist may hold (the three `kidsmedia.local` URLs and the two `prefs:` links, nothing else), no key and no callback link, the Console logger actions, the alert and menu words, Wait to Return after every open, and the runs for a trusted, an empty and a failing request. Every request there is answered by a function in the test; nothing contacts `kidsmedia.local`. They also check that the XML is what `gen_secure_setup.py` writes (UUIDs aside) and that the signed file is an Apple Encrypted Archive.
+The same command also checks KidsMedia Secure Setup (sections 12 and 13 of its output; 155 checks, run whatever XML is passed). They cover: the URLs the plist may hold (exactly the two `seen` URLs, the profile URL and the two `prefs:` links, nothing else); no key, no certificate text and no `shortcuts://` link; that no other app (no Console action) is needed; the four text modes (each tested before anything is shown, each ending in Stop and Output of `pong`, `profile`, `settings` or `trust`, none showing an alert, a menu or a wait, the compare being Is and not Contains or Begins With, and every call to the box where it should be: first in `ping` and in the walkthrough, after the Open URL in the other three); the alert and menu words; Wait to Return after every open; and runs for each input (no input, an empty text, a word that is not a mode, a near miss of a mode, each of the four modes) and for a box that answers, one that answers with no text, one whose https call fails, and one that cannot be reached. Every request there is answered by a function in the test; nothing contacts `kidsmedia.local`. They also check that the XML is what `gen_secure_setup.py` writes (UUIDs aside) and that the signed file is an Apple Encrypted Archive.
 
-Last run: 485 checks, 0 failed on `dev/sample` (5 movies, 2 shows, 11 episodes, with a combined file, a null year, a null season number, a null episode number and a title whose path holds `?`). 483 checks, 0 failed on a `library.json` written by the real `tools/build-site.py` from tiny test videos (`dev/make-real-fixture.sh`). 459 checks, 0 failed on `dev/sample` for a build with `RETURN_TO_SHORTCUT = False` and `--no-return`. Before the Secure Setup checks these were 394, 392 and 368.
+Last run: 549 checks, 0 failed on `dev/sample` (5 movies, 2 shows, 11 episodes, with a combined file, a null year, a null season number, a null episode number and a title whose path holds `?`). 547 checks, 0 failed on a `library.json` written by the real `tools/build-site.py` from tiny test videos (`dev/make-real-fixture.sh`). 523 checks, 0 failed on `dev/sample` for a build with `RETURN_TO_SHORTCUT = False` and `--no-return`. Before the Secure Setup checks these were 394, 392 and 368; with the first Secure Setup build (a guided walkthrough only), 485, 483 and 459.
 
 Not tested: import and run inside Shortcuts.app or on a device; Safari opening the link; the callback round trip (the page going to `shortcuts://run-shortcut?name=KidsMedia`, any confirmation Safari asks for first, and Shortcuts starting again); playback in the web app; `.local` name lookup; and how the Shortcuts URL Encode action treats `'`, `(`, `)` and `,` on a device. The test runs both a strict and a lenient encoder; the link is valid with either.
 
-Not tested for KidsMedia Secure Setup (needs an iPad): importing the signed file, and whether the iPad needs "Allow Untrusted Shortcuts" for a file signed with mode "anyone" (expected no, not seen); the Safari profile prompt after Open URL; the Settings steps; both `prefs:` links on iOS 26 (undocumented, unverified); that Open App opens Settings on iPadOS; that Wait to Return resumes after Safari or Settings; whether Get Contents of URL really fails on an untrusted certificate in the Shortcuts app on that iOS version, and how it fails (an error that stops the run, or an empty reply); the Local Network prompt for `kidsmedia.local`; and the Console app's actions on the iPad.
+Not tested for KidsMedia Secure Setup (needs an iPad): importing the signed file, which name it gets (the plist name or the file name), and whether the iPad needs "Allow Untrusted Shortcuts" for a file signed with mode "anyone" (expected no, not seen); Shortcuts' Local Network permission prompt for the first call to `kidsmedia.local`, and what a refusal does (the call fails; in `ping` the page should get `x-error`); whether a failing Get Contents of URL in `ping` really calls `x-error` with the error message, and whether an unknown Shortcut name calls it (the spike saw a wrong name do nothing and call nothing); whether the page's `ping` really gets `?result=pong` back through `x-success` on this iOS (the spike proved the round trip with another Shortcut, on an iPhone), and whether Stop and Output with "Do Nothing" for nowhere to output leaves that callback alone; whether the call after Open URL in `profile`, `settings` and `trust` completes while Shortcuts is in the background, or only when you come back to it; what the owner sees when the https call in `trust` fails (it fails while trust is off); whether Safari asks "Open in Shortcuts?" on every call; whether Stop and Output imports as written (`WFOutput` as a variable, `WFNoOutputSurfaceBehavior` "Do Nothing"; the validator accepts it, and the bundled references have no example of it); whether the Is test on the Shortcut Input matches the text the page sends, and whether a run with no input goes to the walkthrough (and not to a "Stop and Respond" or an input prompt); the Safari profile prompt after Open URL on the new profile address (it ends in `profile`, so the box has to send the profile Content-Type); the Settings steps; both `prefs:` links on iOS 26 (undocumented, unverified); that Open App opens Settings on iPadOS; that Wait to Return resumes after Safari or Settings; and whether Get Contents of URL really fails on an untrusted certificate in the Shortcuts app on that iOS version, and how it fails (an error that stops the run, or an empty reply).
