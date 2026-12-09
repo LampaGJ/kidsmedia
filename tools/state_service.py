@@ -58,7 +58,7 @@ SETUP_MAX_FILE = 256 * 1024       # the CA files are a few KB; refuse anything a
 DEFAULT_WEB_ROOT = "/opt/kidsmedia/web"
 SETUP_STEPS = ("shortcut", "profile", "trusted")
 SETUP_SEEN_STEPS = {"shortcut": "shortcut", "trust": "trusted"}   # ?step= value -> fact
-SETUP_FILES = {"profile": ("KidsMedia-Local-CA.mobileconfig", "application/x-apple-aseprofile"),
+SETUP_FILES = {"profile": ("KidsMedia-Local-CA.mobileconfig", "application/x-apple-aspen-config"),
                "crt": ("KidsMedia-Local-CA.crt", "application/x-x509-ca-cert")}
 
 PROFILE_ID_RE = re.compile(r"[a-z0-9-]{1,24}")

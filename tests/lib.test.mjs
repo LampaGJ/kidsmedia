@@ -2133,13 +2133,13 @@ test('secure mode (#54): both nginx sites serve the profile as a profile, the ce
   assert.ok(a.includes('    server_name _;') && b.includes('    server_name _;'));
   assert.equal(after(a), after(b), 'verify/check-all.sh diffs everything after server_name');
   for (const s of [a, b]) {
-    assert.ok(/location = \/ca\/KidsMedia-Local-CA\.mobileconfig \{\s*default_type application\/x-apple-aseprofile;\s*add_header Cache-Control "no-cache";\s*\}/.test(s));
+    assert.ok(/location = \/ca\/KidsMedia-Local-CA\.mobileconfig \{\s*default_type application\/x-apple-aspen-config;\s*add_header Cache-Control "no-cache";\s*\}/.test(s));
     assert.ok(/location = \/ca\/KidsMedia-Local-CA\.crt \{\s*default_type application\/x-x509-ca-cert;\s*add_header Cache-Control "no-cache";\s*\}/.test(s));
     assert.ok(/location = \/secure \{\s*try_files \/secure\.html =404;/.test(s));
     assert.ok(!/add_header Content-Disposition/i.test(s), 'Safari must treat the profile as a profile, not save it as a file');
   }
   const dev = readFileSync(new URL('../tools/dev-server.py', import.meta.url), 'utf8');
-  assert.ok(/add_type\("application\/x-apple-aseprofile", "\.mobileconfig"\)/.test(dev) && /add_type\("application\/x-x509-ca-cert", "\.crt"\)/.test(dev) && /"secure\.html" if path == "\/secure"/.test(dev), 'the dev server answers like nginx');
+  assert.ok(/add_type\("application\/x-apple-aspen-config", "\.mobileconfig"\)/.test(dev) && /add_type\("application\/x-x509-ca-cert", "\.crt"\)/.test(dev) && /"secure\.html" if path == "\/secure"/.test(dev), 'the dev server answers like nginx');
 });
 test('secure mode (#54 v2): the Shortcut file on the Pi is a byte-identical copy of shortcuts/, served as a Shortcut by both sites and the dev server', () => {
   const sha = (u) => createHash('sha256').update(readFileSync(new URL(u, import.meta.url))).digest('hex');

@@ -225,7 +225,7 @@ from ARP for a directly attached client, else the client IP nginx passes in
 | Method and path | Reply |
 |---|---|
 | `GET /state/v1/setup/status` | `{"v":1,"shortcut":bool,"profile":bool,"trusted":bool,"at":{"shortcut":ms\|null,"profile":ms\|null,"trusted":ms\|null}}` for the calling device |
-| `GET /state/v1/setup/profile` | the bytes of `<web root>/ca/KidsMedia-Local-CA.mobileconfig`, `application/x-apple-aseprofile`, `Cache-Control: no-cache`, no `Content-Disposition`. A `GET` records `profile`; a `HEAD` does not. 404 JSON when the file is missing |
+| `GET /state/v1/setup/profile` | the bytes of `<web root>/ca/KidsMedia-Local-CA.mobileconfig`, `application/x-apple-aspen-config`, `Cache-Control: no-cache`, no `Content-Disposition`. A `GET` records `profile`; a `HEAD` does not. 404 JSON when the file is missing |
 | `GET /state/v1/setup/profile.crt` | the same for `KidsMedia-Local-CA.crt`, `application/x-x509-ca-cert`; never records |
 | `GET` or `POST /state/v1/setup/seen?step=shortcut` | records `shortcut`; reply `{"v":1,"recorded":true}` |
 | `GET` or `POST /state/v1/setup/seen?step=trust` | records `trusted` only when nginx sent `X-Forwarded-Proto: https`; over http the reply is `{"v":1,"recorded":false}`, because a request that arrived over http proves nothing about trust |

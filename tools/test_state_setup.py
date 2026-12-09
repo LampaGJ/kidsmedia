@@ -83,7 +83,7 @@ class SetupHttp(unittest.TestCase):
     def test_profile_get_serves_and_records(self):
         status, data, r = self.raw("GET", "/state/v1/setup/profile")
         self.assertEqual((status, data), (200, PROFILE_BYTES))
-        self.assertEqual(r.getheader("Content-Type"), "application/x-apple-aseprofile")
+        self.assertEqual(r.getheader("Content-Type"), "application/x-apple-aspen-config")
         self.assertEqual(r.getheader("Cache-Control"), "no-cache")
         self.assertIsNone(r.getheader("Content-Disposition"))
         s = self.status()
@@ -94,7 +94,7 @@ class SetupHttp(unittest.TestCase):
     def test_profile_head_does_not_record_and_crt_never_records(self):
         status, data, r = self.raw("HEAD", "/state/v1/setup/profile")
         self.assertEqual((status, data), (200, b""))
-        self.assertEqual(r.getheader("Content-Type"), "application/x-apple-aseprofile")
+        self.assertEqual(r.getheader("Content-Type"), "application/x-apple-aspen-config")
         self.assertEqual(r.getheader("Content-Length"), str(len(PROFILE_BYTES)))
         self.assertFalse(self.status()["profile"])
         status, data, r = self.raw("GET", "/state/v1/setup/profile.crt")
