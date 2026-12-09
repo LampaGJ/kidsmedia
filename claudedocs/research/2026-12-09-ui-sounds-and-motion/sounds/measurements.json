@@ -1,16 +1,16 @@
 {
  "summary": {
-  "main_clips": 18,
-  "alt_clips": 36,
-  "main_bytes": 91679,
-  "total_bytes": 266005,
+  "main_clips": 19,
+  "alt_clips": 40,
+  "main_bytes": 105537,
+  "total_bytes": 335555,
   "main_lufs_min": -20.4,
   "main_lufs_max": -19.9,
   "main_tp_max": -3.0,
   "all_lufs_min": -22.2,
   "all_lufs_max": -19.9,
   "all_tp_max": -3.0,
-  "max_duration_s": 1.0
+  "max_duration_s": 1.95
  },
  "clips": [
   {
@@ -302,6 +302,42 @@
    "event": "search-open"
   },
   {
+   "file": "alt/shake-zany-1.m4a",
+   "integrated_lufs": -20.1,
+   "true_peak_dbtp": -3.5,
+   "duration_s": 1.95,
+   "bytes": 13851,
+   "sha256": "77bff566bf8b36c99484cb9f30c9442e69047135ec98b828997e9bc6a1e3ea60",
+   "event": "shake"
+  },
+  {
+   "file": "alt/shake-zany-2.m4a",
+   "integrated_lufs": -20.0,
+   "true_peak_dbtp": -10.8,
+   "duration_s": 1.4,
+   "bytes": 12542,
+   "sha256": "0822b044cda58491979673697b9341b00a2f8e71c1056d4bd523a93f75f4a0aa",
+   "event": "shake"
+  },
+  {
+   "file": "alt/shake-zany-3.m4a",
+   "integrated_lufs": -20.0,
+   "true_peak_dbtp": -3.3,
+   "duration_s": 1.3,
+   "bytes": 11790,
+   "sha256": "26163866083e837c5b70ddb14a35f5b50818227ca48baa3eabbd87cfd9aba4d2",
+   "event": "shake"
+  },
+  {
+   "file": "alt/shake-zany-4.m4a",
+   "integrated_lufs": -20.1,
+   "true_peak_dbtp": -3.3,
+   "duration_s": 1.7,
+   "bytes": 17509,
+   "sha256": "7bd06c2713c7a693797878f926870b6fd64a1c28831a56dc1cab5aa34e0366b4",
+   "event": "shake"
+  },
+  {
    "file": "alt/sort-change-1.m4a",
    "integrated_lufs": -20.1,
    "true_peak_dbtp": -7.8,
@@ -480,6 +516,15 @@
    "bytes": 5306,
    "sha256": "4d5f7a61df727cbe0e609a4704329567fcc1313f6958e5409658f0eeaa2daf63",
    "event": "search-open"
+  },
+  {
+   "file": "shake-zany.m4a",
+   "integrated_lufs": -20.0,
+   "true_peak_dbtp": -9.6,
+   "duration_s": 1.55,
+   "bytes": 13858,
+   "sha256": "2ebc43a575621692c246b1709cc04e3ae0ceaf6b49a7e061ad0f7476510a3782",
+   "event": "shake"
   },
   {
    "file": "sort-change.m4a",

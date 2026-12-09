@@ -61,3 +61,20 @@ Regenerate everything: `bash make-sfx.sh` (needs the library mounted and an ffmp
 - Short percussive clips (temple block, cowbell, key tick) are peak-limited, so a few sit up to 0.4 LU under -20 LUFS; `alt/footer-toggle-2` is 22.2 LUFS for the same reason.
 - The reversed clips (`favorite-off` alt 1, `search-close`, `page-back` alt 1) are a deterministic ffmpeg `areverse`; the source files are unchanged.
 - Probe budget: about 17 reads, greps and ffprobe scans before the first clip.
+
+## Shake event (issue #38, added 2026-12-09)
+
+Event `shake`: a child shakes the iPad hard, the zany sound plays, then a random video starts. One pick and four alternates, longer than the tap sounds because it is the big moment. Nobody listened to these; audition `listen.html` (last block, "Violent shake").
+
+| File | Source (library) | Length | Why | LUFS | dBTP |
+|---|---|---|---|---|---|
+| `web/audio/sfx/shake-zany.m4a` (pick) | Sony Vintage Cartoon, Slide Whistle Up Down 02 | 1.55 s | Slide whistle that swoops up, wobbles and falls | -20.0 | -9.6 |
+| `alt/shake-zany-1.m4a` | Warner Bros Disc 0001 `ad83` (list 83:01, jaw harp bouncing) | 1.95 s | Three springy boing bounces | -20.1 | -3.5 |
+| `alt/shake-zany-2.m4a` | Sony, Saw Wobble 05 | 1.40 s | Wobbling saw tone, dies away | -20.0 | -10.8 |
+| `alt/shake-zany-3.m4a` | Sony, Boing Box High 02 | 1.30 s | High boing, drops and rings out | -20.0 | -3.3 |
+| `alt/shake-zany-4.m4a` | Warner Bros Disc 0001 `ad77` (list 77:01, wooden sprong) | 1.70 s | Ruler twang that buzzes down | -20.1 | -3.3 |
+
+- LUFS and dBTP use the house method (clip padded with 1 s of silence each side), from `measurements.json`. A plain `ebur128` on the unpadded file reads -19.1, -19.7, -20.1, -22.3 and -22.0 LUFS for the pick and alternates 1 to 4 (peaks unchanged), because the decaying tails fall outside whole 400 ms blocks; alternates 3 and 4 may sound about 2 LU softer.
+- Added bytes: 69,550 B (pick 13,858 B). Only the pick needs to be in the PWA cache.
+- Candidates, exclusions and the Warner Bros track mapping: `shake-candidates.md`. No file is named for a rubber chicken or a kazoo, so the picks are the slide whistle, spring, boing and wobble family.
+- Tooling changes: `plan_events.py` takes optional `fade_out` and `start` per clip and a `FILE_STEM` map (the shake clips are named `shake-zany`, not `shake`); `make_sfx.py` takes an optional list of events (`python3 -I make_sfx.py shake`) to build only those and merge into `measurements.json`. The 18 existing events regenerate unchanged (`events.json` first 18 entries identical, no existing `.m4a` touched).

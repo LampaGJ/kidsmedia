@@ -595,6 +595,61 @@
      "reason": "Damped mid cowbell."
     }
    ]
+  },
+  {
+   "event": "shake",
+   "label": "Violent shake: zany sound before a random video (issue #38)",
+   "file": "shake-zany.m4a",
+   "choice": {
+    "src": "Sony/Vintage Cartoon/Musical Elements/Slide Whistle Up Down 02#cartoon#vintage#instrument#music.wav",
+    "sha256": "58c28d73ff08a71d37e08a273de73adbc5f6e44ad1d670b4d2903925ec5dd911",
+    "start": 0.135,
+    "dur": 1.55,
+    "reverse": false,
+    "reason": "Slide whistle that swoops up, wobbles and slides down: the classic zany 'wheee-oop', 1.5 s so it is the big moment.",
+    "fade_out": 0.08
+   },
+   "alternates": [
+    {
+     "file": "alt/shake-zany-1.m4a",
+     "src": "Warner Bros/Disc 0001/ad83#cartoon#instrument.mp3",
+     "sha256": "66a428c54a7faf843ec5bc33bf8a8d69a3a80d12d8d6cc19558a7d527a097d88",
+     "start": 0.415,
+     "dur": 1.95,
+     "reverse": false,
+     "reason": "Warner Bros 'slow jaw harp bouncing' (list track 83:01): three springy boing-oing bounces that end on their own silence."
+    },
+    {
+     "file": "alt/shake-zany-2.m4a",
+     "src": "Sony/Vintage Cartoon/Hits & Tones/Saw Wobble 05#cartoon#vintage#hit#tone.wav",
+     "sha256": "427af78ca7da38a91100d367025211f25b1104d1f2ca75b1c9bd8aa415f46686",
+     "start": 0.105,
+     "dur": 1.4,
+     "reverse": false,
+     "reason": "Musical-saw tone that wobbles and slowly dies away: a wobbly, woo-woo shake.",
+     "fade_out": 0.3
+    },
+    {
+     "file": "alt/shake-zany-3.m4a",
+     "src": "Sony/Vintage Cartoon/Hits & Tones/Boing Box High 02#cartoon#vintage#hit#tone.wav",
+     "sha256": "a7a59c195a4e6665f5f1c15e9ce000261c33f730dff1eac34ab172a9d26cfa94",
+     "start": 0.085,
+     "dur": 1.3,
+     "reverse": false,
+     "reason": "High boing that rises, then drops and rings out: a spring that will not sit still.",
+     "fade_out": 0.25
+    },
+    {
+     "file": "alt/shake-zany-4.m4a",
+     "src": "Warner Bros/Disc 0001/ad77#impact#wood#cartoon.mp3",
+     "sha256": "b83000ea4fe6d8fff88dc11cd6d2812952210981d5fdd30b955ff6dd5a84ce2c",
+     "start": 0.385,
+     "dur": 1.7,
+     "reverse": false,
+     "reason": "Warner Bros 'vibrating wooden sprong' (list track 77:01): a ruler-on-the-desk twang that buzzes down.",
+     "fade_out": 0.3
+    }
+   ]
   }
  ]
 }

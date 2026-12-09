@@ -40,14 +40,19 @@ def sha(path):
             h.update(c)
     return h.hexdigest()
 
-def clip(stem, dur, reason, reverse=False):
+def clip(stem, dur, reason, reverse=False, fade_out=None, start=None):
+    """fade_out (s) and start (s) are optional: default fade 20 ms, default start from the measured onset."""
     p = resolve(stem)
-    return dict(src=p, sha256=sha(p), start=onset(p), dur=dur, reverse=reverse, reason=reason)
+    c = dict(src=p, sha256=sha(p), start=onset(p) if start is None else start, dur=dur, reverse=reverse, reason=reason)
+    if fade_out is not None:
+        c["fade_out"] = fade_out
+    return c
 
 VC = SVC + "Musical Elements/"
 HT = SVC + "Hits & Tones/"
 DP = SVC + "Drums & Percussion/"
 SE = "Sound Effects/"
+WB = "Warner Bros/Disc 0001/"
 
 EVENTS = [
  ("tap-poster", "Tap on a poster",
@@ -122,11 +127,18 @@ EVENTS = [
   clip(HT+"Soft Chime", .70, "Soft low chime: gentler than the poster tap so a row of small tiles is not shouty."),
   [clip(DP+"Temple Block Hit 01", .30, "Soft wooden tok."),
    clip(DP+"Cowbell Mid 1 Damp 01", .30, "Damped mid cowbell.")]),
+ ("shake", "Violent shake: zany sound before a random video (issue #38)",
+  clip(VC+"Slide Whistle Up Down 02", 1.55, "Slide whistle that swoops up, wobbles and slides down: the classic zany 'wheee-oop', 1.5 s so it is the big moment.", fade_out=0.08),
+  [clip(WB+"ad83", 1.95, "Warner Bros 'slow jaw harp bouncing' (list track 83:01): three springy boing-oing bounces that end on their own silence.", start=0.415),
+   clip(HT+"Saw Wobble 05", 1.40, "Musical-saw tone that wobbles and slowly dies away: a wobbly, woo-woo shake.", fade_out=0.30),
+   clip(HT+"Boing Box High 02", 1.30, "High boing that rises, then drops and rings out: a spring that will not sit still.", fade_out=0.25),
+   clip(WB+"ad77", 1.70, "Warner Bros 'vibrating wooden sprong' (list track 77:01): a ruler-on-the-desk twang that buzzes down.", fade_out=0.30)]),
 ]
 
+FILE_STEM = {"shake": "shake-zany"}   # clip file stem where it differs from the event name
 out = []
 for ev, label, ch, alts in EVENTS:
-    out.append(dict(event=ev, label=label, file="%s.m4a" % ev, choice=ch,
-                    alternates=[dict(file="alt/%s-%d.m4a" % (ev, i + 1), **a) for i, a in enumerate(alts)]))
+    out.append(dict(event=ev, label=label, file="%s.m4a" % FILE_STEM.get(ev, ev), choice=ch,
+                    alternates=[dict(file="alt/%s-%d.m4a" % (FILE_STEM.get(ev, ev), i + 1), **a) for i, a in enumerate(alts)]))
 json.dump(dict(spec="kidsmedia ui sfx v1", library=LIB, events=out), open(HERE + "/events.json", "w"), indent=1, ensure_ascii=False)
 print("events:", len(out), "alternates:", sum(len(e["alternates"]) for e in out))

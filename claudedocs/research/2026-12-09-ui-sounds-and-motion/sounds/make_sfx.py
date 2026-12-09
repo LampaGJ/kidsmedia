@@ -48,9 +48,10 @@ def build(c, out_path, tmp):
     if sha256(src) != c["sha256"]:
         sys.exit("source hash mismatch: " + src)
     dur = min(c["dur"], round(src_duration(src) - c["start"], 3))
-    fade_out = max(0.0, dur - 0.020)
+    fo = c.get("fade_out", 0.020)           # optional per-clip fade-out (s); default 20 ms
+    fade_out = max(0.0, dur - fo)
     chain = ["aresample=48000"] + (["areverse"] if c["reverse"] else []) + \
-            ["afade=t=in:d=0.005", "afade=t=out:st=%.3f:d=0.020" % fade_out]
+            ["afade=t=in:d=0.005", "afade=t=out:st=%.3f:d=%.3f" % (fade_out, fo)]
     base = os.path.join(tmp, "base.wav")
     run(["-ss", "%.3f" % c["start"], "-t", "%.3f" % dur, "-i", src, "-ac", "1", "-af", ",".join(chain),
          "-c:a", "pcm_f32le", base])
@@ -80,8 +81,11 @@ def build(c, out_path, tmp):
 def main():
     os.makedirs(os.path.join(OUT, "alt"), exist_ok=True)
     os.makedirs(PROG, exist_ok=True)
+    only = set(sys.argv[1:])                # optional: build only these events and merge into measurements.json
     jobs = []
     for e in spec["events"]:
+        if only and e["event"] not in only:
+            continue
         jobs.append((e["event"], e["file"], e["choice"]))
         for a in e["alternates"]:
             jobs.append((e["event"], a["file"], a))
@@ -92,6 +96,9 @@ def main():
             m["event"] = ev
             results.append(m)
             json.dump(dict(job="ui-sfx", done=n, total=len(jobs), last=fn), open(os.path.join(PROG, "ui-sfx.json"), "w"))
+    if only:                                 # keep the stored measurements of the clips not rebuilt
+        old = json.load(open(os.path.join(HERE, "measurements.json")))["clips"]
+        results = [m for m in old if m["event"] not in only] + results
     results.sort(key=lambda m: m["file"])
     main_clips = [m for m in results if "/" not in m["file"]]
     summary = dict(
