@@ -490,7 +490,7 @@ function buildTile(rec, { ep, season }) {
 // whole are drawn (stripFit), re-measured when the sort control changes size or the screen rotates; none fits, none drawn.
 // Tap opens the title (a show scrolls to the episode that was played); hold 450 ms plays (a movie from the start, a show a
 // random other episode). The press itself is a pure reducer (pressReducer); this part only draws and listens.
-const imageOf = (rec, ep) => (ep && ep.still) || rec.poster || null;      // the 300 px thumbnails, never the hi-res art
+const imageOf = (rec) => rec.poster || null;      // the vertical poster thumbnail (300 px), never an episode still or the hi-res art (#30)
 function stripGeometry() {
   const sort = document.querySelector('#sortHost .sortseg'), bar = $('#finder');
   if (!sort || !bar || bar.dataset.open === 'true') return null;
@@ -501,9 +501,8 @@ function stripGeometry() {
 /** The file a strip tile stands for: the episode that was played, or the movie's file. */
 const tilePath = (row, rec) => (row.kind === 'movie' ? (S.media.get(row.p) ? row.p : rec.files[0].path) : row.p);
 function miniTile(row, rec, h0) {
-  const ep = row.kind === 'show' && row.p ? (S.media.get(row.p) || {}).ep : null;
-  const pic = imageOf(rec, ep);
-  const w = row.kind === 'movie' ? (h0 * 2) / 3 : (h0 * 16) / 9;
+  const pic = imageOf(rec);
+  const w = tileWidth(row.kind, h0);
   const href = `#/${row.kind}/${rec.id}`;                    // a show page opens at its top: poster, title, the big PLAY, the season buttons
   const path = tilePath(row, rec), pr = path ? progressOf(path) : { frac: 0 };
   const a = h('a', { class: 'mini ' + row.kind, href, draggable: 'false', 'aria-label': tileLabel(row.kind, rec.title), style: `width:${w}px;height:${h0}px;--pc:${rec.color || DEFAULT_C}` },
@@ -513,10 +512,10 @@ function miniTile(row, rec, h0) {
   return a;
 }
 let stripSig = '';
-// The mode of the last strip on this screen width is kept, so the first paint of the page already reserves the room (no jump when the
-// recents arrive): body[data-strip] is 'row', 'gap' or 'none'.
+// The notch is always drawn, full width, whatever the number of recents (#30), so its shape and place come from the controls alone. Its mode
+// is kept per screen width, so the first paint of the page already reserves the room: body[data-strip] is 'row' or 'gap'.
 const stripKey = () => 'km.v1.stripmode.' + innerWidth;
-try { document.body.dataset.strip = localStorage.getItem(stripKey()) || 'none'; } catch { document.body.dataset.strip = 'none'; }
+try { document.body.dataset.strip = localStorage.getItem(stripKey()) || (innerWidth < 560 ? 'row' : 'gap'); } catch { document.body.dataset.strip = innerWidth < 560 ? 'row' : 'gap'; }
 function renderStrip() {
   const box = $('#strip');
   if (!box || !S.ps || !S.lib) return;
@@ -529,22 +528,21 @@ function renderStrip() {
   const sig = [mode, Math.round(g.left), Math.round(g.width), Math.round(g.height), Math.round(g.tileH), Math.round(g.rowWidth), ...shown.map((r, i) => `${r.kind}:${r.id}:${r.p || ''}:${fr[i].toFixed(3)}`)].join('|');
   if (sig === stripSig) return;                              // nothing changed: no DOM work, so a resize that changes nothing cannot flash
   stripSig = sig;
-  const kind = n ? mode : 'none';
-  document.body.dataset.strip = kind;
-  try { localStorage.setItem(stripKey(), kind); } catch { /* private mode: no reserve next time */ }
+  document.body.dataset.strip = mode;
+  try { localStorage.setItem(stripKey(), mode); } catch { /* private mode: the width guess next time */ }
   box.dataset.mode = mode; box.dataset.count = String(n);
-  if (!n) { box.replaceChildren(); box.style.cssText = 'display:none'; box.style.clipPath = ''; return; }
-  if (mode === 'gap') {                                      // a tab fitted to its content, attached to the top edge: slanted ends, flat rounded bottom
-    const tiles = shown.reduce((w, r, i) => w + tileWidth(r.kind, g.tileH) + (i ? STRIP_GAP : 0), 0);
-    const w = Math.round(2 * (NOTCH_SLANT + NOTCH_PAD) + NOTCH_PLAY + NOTCH_PLAY_GAP + tiles), hh = Math.round(g.height);
+  if (mode === 'gap') {                                      // the tab between the sort and search buttons, edge to edge: slanted ends, rounded corners, spare room is background
+    const w = Math.round(g.width), hh = Math.round(g.height);
     box.style.cssText = `left:${g.left}px;top:0;width:${w}px;height:${hh}px;gap:${STRIP_GAP}px;padding:0 ${NOTCH_SLANT + NOTCH_PAD}px ${NOTCH_BELOW}px;` +
       `clip-path:polygon(${notchPolygon(w, hh).map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',')})`;
     box.style.setProperty('-webkit-clip-path', box.style.clipPath);
-  } else {                                                   // phone portrait: the same notch as a full-width row under the controls
+  } else {                                                   // phone portrait: the same notch as the full second row under the controls
     box.style.cssText = `height:${Math.round(g.tileH + 2 * NOTCH_BELOW)}px;gap:${STRIP_GAP}px`;
   }
-  const first = shown[0], rec0 = S.byKey.get(first.kind + ':' + first.id);
-  const play = h('button', { type: 'button', class: 'stplay', 'aria-label': `Play ${rec0.title}, ${menuHint('play', first, rec0)}`, onclick: () => menuAction('play', first, rec0) }, icon('play'));
+  const first = shown[0], rec0 = first && S.byKey.get(first.kind + ':' + first.id);
+  const play = first
+    ? h('button', { type: 'button', class: 'stplay', 'aria-label': `Play ${rec0.title}, ${menuHint('play', first, rec0)}`, onclick: () => menuAction('play', first, rec0) }, icon('play'))
+    : h('button', { type: 'button', class: 'stplay', disabled: true, 'aria-label': 'Play, nothing played yet' }, icon('play'));     // nothing to resume yet: the button stays, dimmed
   box.replaceChildren(play, ...shown.map((r) => miniTile(r, S.byKey.get(r.kind + ':' + r.id), g.tileH)));
 }
 

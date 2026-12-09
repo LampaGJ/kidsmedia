@@ -691,6 +691,7 @@ export const STRIP_PAD = 12;           // from the sort control and from the sea
 export const NOTCH_OUT = 6;            // from the sort control and from the search button, at the top edge of the notch
 export const NOTCH_SLANT = 22;         // how far each end leans in from the top edge to the flat bottom
 export const NOTCH_RADIUS = 26;        // the rounded bottom corners
+export const NOTCH_TOP_RADIUS = 12;    // the rounded corners where the slanted ends meet the top edge
 export const NOTCH_PAD = 8;            // inside the flat bottom, left and right
 export const NOTCH_BELOW = 8;          // from the bottom of the controls to the bottom of the notch
 export const NOTCH_PLAY = 64;          // the Play button (a 64 px tap target), then NOTCH_PLAY_GAP before the first tile
@@ -732,14 +733,14 @@ export function roundedPolygon(pts, radii, steps = 10) {
   }
   return out;
 }
-/** The notch outline for a box w x h: wide at the top edge, `slant` in from each side at the bottom, rounded bottom corners. */
-export function notchPolygon(w, h, slant = NOTCH_SLANT, radius = NOTCH_RADIUS) {
-  return roundedPolygon([[0, 0], [w, 0], [w - slant, h], [slant, h]], [0, 0, radius, radius]);
+/** The notch outline for a box w x h: wide at the top edge, `slant` in from each side at the bottom, all four corners rounded (the top ones by `top`). */
+export function notchPolygon(w, h, slant = NOTCH_SLANT, radius = NOTCH_RADIUS, top = NOTCH_TOP_RADIUS) {
+  return roundedPolygon([[0, 0], [w, 0], [w - slant, h], [slant, h]], [top, top, radius, radius]);
 }
 export const LONGPRESS_MS = 450;       // the hold that plays
 export const LONGPRESS_SLOP = 8;       // finger movement (px) that turns a hold into nothing
-/** A movie tile is the 2:3 poster, a TV tile is 16:9, both h tall. */
-export const tileWidth = (kind, h) => (kind === 'movie' ? (h * 2) / 3 : (h * 16) / 9);
+/** Every recents tile is the vertical 2:3 poster of its movie or show (#30), h tall; the kind no longer changes the shape. */
+export const tileWidth = (_kind, h) => (h * 2) / 3;
 /** How many of these tiles (kinds, newest first) fit whole into `width`, in order: the prefix that fits, 0 when nothing does. */
 export function stripFit(kinds, h, width, gap = STRIP_GAP) {
   if (!(h > 0) || !(width > 0)) return 0;
@@ -752,15 +753,15 @@ export function stripFit(kinds, h, width, gap = STRIP_GAP) {
   return n;
 }
 /**
- * Where the strip goes: in the gap between the sort control and the search button ('gap') or, when that gap is too narrow
- * to show at least 2 tiles, on its own full-width row under the corner controls ('row'). Fewer than 2 titles in total only
- * need 1 to fit. The order is never changed to squeeze more in: n is always the longest newest-first prefix that fits.
+ * Which notch the controls leave room for (#30), from the screen alone, never from how many recents there are, so the notch has the same
+ * shape and place with 0, 1 or 8 of them and nothing jumps when they load: 'gap' (the tab between the sort control and the search
+ * button) when its tile room holds at least 2 tiles, else 'row' (the full-width second row under the controls).
  */
-export function stripPlacement(kinds, h, gapWidth, rowWidth, gap = STRIP_GAP) {
-  if (!kinds.length) return { mode: 'gap', n: 0 };
-  const inGap = stripFit(kinds, h, gapWidth, gap);
-  if (inGap >= Math.min(2, kinds.length)) return { mode: 'gap', n: inGap };
-  return { mode: 'row', n: stripFit(kinds, h, rowWidth, gap) };
+export const notchMode = (h, gapRoom, gap = STRIP_GAP) => (stripFit(['movie', 'movie'], h, gapRoom, gap) >= 2 ? 'gap' : 'row');
+/** The notch's mode and how many of the tiles (kinds, newest first) fit whole into its room; the order is never changed to squeeze more in. */
+export function stripPlacement(kinds, h, gapRoom, rowRoom, gap = STRIP_GAP) {
+  const mode = notchMode(h, gapRoom, gap);
+  return { mode, n: stripFit(kinds, h, mode === 'gap' ? gapRoom : rowRoom, gap) };
 }
 /** One tile per show or movie: the newest row of each (rows come newest first). */
 export function onePerTitle(rows) {

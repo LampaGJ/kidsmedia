@@ -658,21 +658,21 @@ test('spoken prompt: the pref is stored as a small object that keeps the other m
 });
 
 // ----------------------------------------------------------------------- recents strip --
-import { stripPlacement, tileWidth, stripFit, onePerTitle, stripRows, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, LONGPRESS_SLOP } from '../web/lib.js';
+import { notchMode, NOTCH_TOP_RADIUS, stripPlacement, tileWidth, stripFit, onePerTitle, stripRows, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, LONGPRESS_SLOP } from '../web/lib.js';
 
-test('strip: a movie tile is 2:3 and a TV tile is 16:9, both as tall as the sort control', () => {
-  assert.equal(tileWidth('movie', 72), 48); assert.equal(tileWidth('show', 72), 128); assert.equal(tileWidth('show', 90), 160);
+test('strip (#30): every tile, movie or show, is the vertical 2:3 poster as tall as the sort control', () => {
+  assert.equal(tileWidth('movie', 72), 48); assert.equal(tileWidth('show', 72), 48); assert.equal(tileWidth('show', 90), 60);
 });
 
 test('strip fit: only the tiles that fit whole, newest first, in order; nothing fits gives zero, never an overflow', () => {
-  const H = 72;                                              // movie 48, TV 128, gap 8
-  assert.equal(stripFit(['show', 'show', 'show'], H, 128), 1);
-  assert.equal(stripFit(['show', 'show', 'show'], H, 263), 1);       // two need 128 + 8 + 128 = 264
-  assert.equal(stripFit(['show', 'show', 'show'], H, 264), 2);
+  const H = 72;                                              // every tile 48 wide, gap 8
+  assert.equal(stripFit(['show', 'show', 'show'], H, 48), 1);
+  assert.equal(stripFit(['show', 'show', 'show'], H, 103), 1);       // two need 48 + 8 + 48 = 104
+  assert.equal(stripFit(['show', 'show', 'show'], H, 104), 2);
   assert.equal(stripFit(['movie', 'movie', 'movie', 'movie'], H, 48 * 4 + 8 * 3), 4);
   assert.equal(stripFit(['movie', 'movie', 'movie', 'movie'], H, 48 * 4 + 8 * 3 - 1), 3);
-  assert.equal(stripFit(['movie', 'show', 'movie'], H, 48 + 8 + 128), 2);
-  assert.equal(stripFit(['show', 'movie'], H, 127), 0);              // the first tile does not fit: nothing renders, the narrower one behind it is not promoted
+  assert.equal(stripFit(['movie', 'show', 'movie'], H, 48 + 8 + 48), 2);
+  assert.equal(stripFit(['show', 'movie'], H, 47), 0);               // the first tile does not fit: nothing renders
   assert.equal(stripFit(['movie'], H, 47.9), 0);
   assert.equal(stripFit([], H, 500), 0); assert.equal(stripFit(['movie'], 0, 500), 0); assert.equal(stripFit(['movie'], H, -5), 0); assert.equal(stripFit(['movie'], H, NaN), 0);
   assert.equal(STRIP_GAP, 8);
@@ -731,28 +731,18 @@ test('long-press reducer: 450 ms hold fires, a shorter hold is a tap, more than 
   assert.equal(run([{ type: 'down', x: 0, y: 0, t: 0 }, { type: 'timer', t: 450 }, { type: 'up', t: 460 }]).st.phase, 'idle');
 });
 
-test('strip placement: in the corner gap when 2 tiles fit there, else its own row; order never changes', () => {
-  const H = 72;                                   // movie 48, TV 128, gap 8
-  // iPad: a wide gap keeps the in-gap placement
-  assert.deepEqual(stripPlacement(['show', 'show', 'movie', 'movie'], H, 443, 700), { mode: 'gap', n: 4 });
-  assert.deepEqual(stripPlacement(['movie', 'movie'], H, 104, 700), { mode: 'gap', n: 2 });          // exactly two movies fit
-  // iPhone portrait: a 54 px gap holds at most one movie tile, so the row is used (342 px wide)
-  assert.deepEqual(stripPlacement(['show', 'show', 'movie', 'movie'], H, 54, 342), { mode: 'row', n: 3 });    // 128 + 8 + 128 + 8 + 48 = 320 fits, a fourth tile would make 376
-  assert.deepEqual(stripPlacement(['show', 'show', 'show'], H, 54, 342), { mode: 'row', n: 2 });
-  assert.deepEqual(stripPlacement(['movie', 'show', 'movie'], H, 54, 342), { mode: 'row', n: 3 });
-  // one movie fits the gap but a second does not: still the row
-  assert.deepEqual(stripPlacement(['movie', 'movie', 'movie'], H, 54, 342).mode, 'row');
-  // the SE: 320 wide, 272 row
-  assert.deepEqual(stripPlacement(['show', 'show', 'movie'], H, -19, 272), { mode: 'row', n: 2 });
-  // order is never rearranged to squeeze more in: a wide first tile that does not fit blocks the narrower ones behind it
-  assert.deepEqual(stripPlacement(['show', 'movie', 'movie'], H, 54, 120), { mode: 'row', n: 0 });
-  // a single title in total needs only one to fit the gap
-  assert.deepEqual(stripPlacement(['movie'], H, 54, 342), { mode: 'gap', n: 1 });
-  assert.deepEqual(stripPlacement(['show'], H, 54, 342), { mode: 'row', n: 1 });
-  assert.deepEqual(stripPlacement([], H, 54, 342), { mode: 'gap', n: 0 });
-  // boundary: the gap just short of two tiles
-  assert.equal(stripPlacement(['movie', 'movie'], H, 103, 342).mode, 'row');
-  assert.equal(stripPlacement(['movie', 'movie'], H, 104, 342).mode, 'gap');
+test('notch placement (#30): the mode comes from the screen alone, never from how many recents there are', () => {
+  const H = 72;                                   // every tile 48 wide, gap 8: two need 104
+  assert.equal(notchMode(H, 104), 'gap'); assert.equal(notchMode(H, 103), 'row');
+  assert.equal(notchMode(H, 0), 'row'); assert.equal(notchMode(H, -19), 'row');
+  for (const kinds of [[], ['movie'], ['show', 'movie', 'show', 'movie', 'show', 'show', 'movie']]) {      // 0, 1 and many: one mode
+    assert.equal(stripPlacement(kinds, H, 443, 700).mode, 'gap'); assert.equal(stripPlacement(kinds, H, 54, 342).mode, 'row');
+  }
+  assert.deepEqual(stripPlacement([], H, 443, 700), { mode: 'gap', n: 0 });
+  assert.deepEqual(stripPlacement(['movie'], H, 443, 700), { mode: 'gap', n: 1 });
+  assert.deepEqual(stripPlacement(Array(20).fill('show'), H, 443, 700), { mode: 'gap', n: 8 });      // 8 * 48 + 7 * 8 = 440
+  assert.deepEqual(stripPlacement(Array(20).fill('show'), H, 54, 342), { mode: 'row', n: 6 });       // 6 * 48 + 5 * 8 = 328; a seventh makes 384
+  assert.deepEqual(stripPlacement(['movie', 'show', 'movie'], H, 54, 120), { mode: 'row', n: 2 });   // 48 + 8 + 48 = 104 fits, a third would make 160
 });
 
 // -------------------------------------------------------------------- poster captions --
@@ -902,11 +892,10 @@ test('menu options per kind and menu placement', () => {
   assert.ok(menuPosition({ ...r, top: 0, bottom: 80 }, 300, 900, 390, 844).top >= 8);
 });
 
-test('strip placement with the 80 px tiles: movie 53 x 80, TV 142 x 80', () => {
-  assert.equal(Math.round(tileWidth('movie', 80) * 10) / 10, 53.3); assert.equal(Math.round(tileWidth('show', 80) * 10) / 10, 142.2);
-  assert.deepEqual(stripPlacement(['show', 'show', 'show'], 80, 40, 374), { mode: 'row', n: 2 });             // 390 px phone: 374 wide row, a 40 px gap: 142 + 8 + 142 = 292, a third TV tile would be 442
-  assert.deepEqual(stripPlacement(['movie', 'movie', 'show', 'show'], 80, 40, 374), { mode: 'row', n: 3 });    // 53 + 8 + 53 + 8 + 142 = 264; the next TV tile makes 414
-  assert.deepEqual(stripPlacement(['show', 'show', 'show', 'movie'], 80, 450, 800), { mode: 'gap', n: 3 });             // 142 * 3 + 16 = 442 fits, a movie would make 503
+test('strip placement with the 80 px tiles: every tile 53 x 80', () => {
+  assert.equal(Math.round(tileWidth('movie', 80) * 10) / 10, 53.3); assert.equal(Math.round(tileWidth('show', 80) * 10) / 10, 53.3);
+  assert.deepEqual(stripPlacement(Array(8).fill('show'), 80, 40, 374), { mode: 'row', n: 6 });     // 6 * 53.3 + 5 * 8 = 360; a seventh makes 421
+  assert.deepEqual(stripPlacement(Array(8).fill('show'), 80, 450, 800), { mode: 'gap', n: 7 });     // 7 * 53.3 + 6 * 8 = 421; an eighth makes 482
   assert.deepEqual(stripPlacement(['movie', 'movie'], 80, 120, 374), { mode: 'gap', n: 2 });
 });
 
@@ -1073,15 +1062,17 @@ test('notch geometry: between the sort control and the search button, the tiles 
   assert.equal(g.rowWidth, 794); assert.equal(g.rowRoom, 794 - 2 * NOTCH_PAD - NOTCH_PLAY - NOTCH_PLAY_GAP);
   assert.equal(notchGeometry({ left: 0, right: 500, top: 0, bottom: 80 }, { left: 510, right: 600 }).gapRoom, 0);   // never negative
 });
-test('notch polygon: wide at the top edge, narrower flat bottom, rounded bottom corners, inside its box', () => {
+test('notch polygon (#30): wide at the top edge, narrower flat bottom, all four corners rounded, inside its box', () => {
   const p = notchPolygon(300, 98);
-  assert.deepEqual(p[0], [0, 0]); assert.deepEqual(p[1], [300, 0]);
   const xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);
-  assert.equal(Math.min(...xs), 0); assert.equal(Math.max(...xs), 300); assert.equal(Math.min(...ys), 0); assert.ok(Math.abs(Math.max(...ys) - 98) < 1e-9);
+  assert.ok(Math.abs(Math.min(...ys)) < 1e-9 && Math.abs(Math.max(...ys) - 98) < 1e-9);
+  assert.ok(Math.min(...xs) >= -1e-9 && Math.max(...xs) <= 300 + 1e-9);
+  assert.ok(!p.some((q) => q[0] === 0 && q[1] === 0) && !p.some((q) => q[0] === 300 && q[1] === 0));      // the top corners are rounded off, not sharp
+  const top = p.filter((q) => Math.abs(q[1]) < 1e-6);                                                      // the flat top edge ends inside the box, short of each corner
+  assert.ok(top.length >= 2 && Math.min(...top.map((q) => q[0])) > 0 && Math.max(...top.map((q) => q[0])) < 300);
   const bottom = p.filter((q) => Math.abs(q[1] - 98) < 1e-6);            // the flat bottom: strictly inside the top width, by at least the slant
   assert.ok(bottom.length >= 2 && Math.min(...bottom.map((q) => q[0])) >= NOTCH_SLANT && Math.max(...bottom.map((q) => q[0])) <= 300 - NOTCH_SLANT);
-  assert.ok(p.length > 20);                                              // the two corners are sampled arcs, not sharp points
-  assert.ok(p.every((q) => q[0] >= 0 && q[0] <= 300 && q[1] >= 0 && q[1] <= 98 + 1e-9));
+  assert.ok(p.length > 40 && NOTCH_TOP_RADIUS === 12);                  // four sampled arcs, not sharp points
   assert.equal(roundedPolygon([[0, 0], [10, 0], [10, 10], [0, 10]], [0, 0, 0, 0]).length, 4);   // radius 0 keeps the vertices
 });
 test('css: the notch is 80% black with a 10 px blur (both spellings), its own stacking context, 64 px Play, and the page reserves room under it', () => {
@@ -1095,3 +1086,18 @@ test('css: the notch is 80% black with a 10 px blur (both spellings), its own st
   assert.ok(/\.seg-stack \{ display: inline-grid; \}/.test(CSS) && /\.seg-stack > span \{ grid-area: 1 \/ 1; visibility: hidden; \}/.test(CSS));
   assert.equal(NOTCH_RADIUS, 26); assert.equal(NOTCH_PLAY_GAP - 8, 2);                            // the 2 px margin-right on .stplay (the tile gap is 8)
 });
+
+// ------------------------------------------------------ the notch always full width, poster tiles (#30) --
+test('notch (#30): every tile is the poster thumbnail, the notch is drawn even with no recents, and Play is dimmed then', () => {
+  const src = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
+  assert.ok(/const imageOf = \(rec\) => rec\.poster \|\| null;/.test(src) && !/\.still/.test(src.slice(src.indexOf('const imageOf'), src.indexOf('function stripGeometry'))));
+  const mini = src.slice(src.indexOf('function miniTile('), src.indexOf('let stripSig'));
+  assert.ok(/imageOf\(rec\)/.test(mini) && /tileWidth\(row\.kind, h0\)/.test(mini) && !/ep\.still|16 \/ 9|\* 16/.test(mini));
+  const draw = src.slice(src.indexOf('function renderStrip('), src.indexOf('// ---- the long-press menu'));
+  assert.ok(!/display:none/.test(draw) && !/if \(!n\)/.test(draw));                       // never hidden for lack of recents
+  assert.ok(/width = Math\.round\(g\.width\)|const w = Math\.round\(g\.width\)/.test(draw));  // the gap notch is the whole gap, not its content
+  assert.ok(/disabled: true, 'aria-label': 'Play, nothing played yet'/.test(draw));
+  assert.ok(/\.stplay:disabled \{ opacity: \.4; \}/.test(CSS) && !/\.stplay \{[^}]*box-shadow: 0 4px/.test(CSS));   // the disc has an inset ring, not an outer shadow the notch would clip
+  assert.ok(/\.strip\[data-mode="row"\] \{[^}]*border-radius: 28px/.test(CSS));
+});
+

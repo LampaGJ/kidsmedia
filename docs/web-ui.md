@@ -806,3 +806,27 @@ fullscreen first.
   6177 / 8039 before, 852 / 1194 / 820 / 390 after (each equal to the viewport height); video box 345x624 / 754x937 / 1100x689 /
   764x212 before, 345x758 / 754x1100 / 1100x726 / 764x296 after, all inside the screen; the title is one line (height 28 / 43 / 52 / 43 px for
   a 22 / 33 / 40 / 34 px font) at every size.
+
+## Poster tiles and a notch that is always full width (v4.9, #30)
+
+- **Poster tiles only.** Every recents tile, movie or TV show, is the vertical 2:3 poster thumbnail of the title (`imageOf(rec)` =
+  `rec.poster`, the 300 px `art/<id>.jpg`), never an episode still and never a wide frame; `tileWidth` is `2h/3` for both kinds (53 px
+  for the 80 px tall control row). One tile per show, tap = info page, hold = menu, playback bars: unchanged. Because the tiles are
+  narrower, more fit (iPad landscape 5 to 10, iPad portrait 3 to 6).
+- **Always there, always full width.** The notch is drawn for 0, 1 or any number of recents. In the gap between the sort and search
+  buttons it is the whole gap (`left` = sort right + 6, `width` = the gap), edge to edge, tiles left-aligned after the Play button,
+  the spare room is notch background. On iPhone portrait it is the full second row (`--edgeL` to `--edgeR`). Which of the two is a
+  function of the controls alone (`notchMode`: the gap when its tile room holds 2 tiles), not of the number of recents, and the mode
+  is kept per screen width (`body[data-strip]`, first guess `row` below 560 px), so the page reserves the same room from the first
+  paint: the first poster is at the same y for 0, 1 and the maximum (238 px on iPhone portrait, 126 px elsewhere). With no recents the
+  Play button stays at the left end, dimmed (`disabled`, "Play, nothing played yet").
+- **Rounded corners, no artifacts.** The gap notch is a clip-path polygon (`notchPolygon`): the two top corners where the slanted ends
+  meet the top edge are rounded (12 px, `NOTCH_TOP_RADIUS`), the two bottom corners 26 px (`NOTCH_RADIUS`); the row is `border-radius:
+  28px` on all four. The Play disc had an outer shadow, which the notch's clip would cut (rule 12); it is now an inset ring.
+  Blur, clip and `isolation: isolate` stay on the one element (rule 8).
+- **Measured** (iPhone 393x852 | iPad 834x1194 | iPad 1180x820 | iPhone 844x390; 0, 1 and the maximum recents of the 10 set):
+  notch box 385x96 at (4,102) | 507x98 at (236.9,0) | 853x98 | 517x98, identical for 0, 1 and 10 on each; tiles drawn at 10 recents
+  4 | 6 | 10 | 6 (0 and 1 for the other two states); background `rgba(0, 0, 0, 0.8)`, `blur(10px)`; computed `border-top-left-radius`
+  28 px on the row (the gap notch's corners are in the polygon: 12 and 26 px); every tile 0.667 wide to tall; tile images
+  `/data/art/<show-id>.jpg?v=...` (for example `s-bluey.jpg`), none under `art/ep/`; no console errors. Screenshots `v50-*-0|1|max.jpg`
+  in the research folder (twelve: four sizes by three states).
