@@ -12,10 +12,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=5.3">
+<link rel="icon" href="favicon.svg?v=5.3" type="image/svg+xml">
 <style>body { background: #1b1140; color: #fff; }</style>
-<link rel="stylesheet" href="app.css?b=5.2.0">
+<link rel="stylesheet" href="app.css?b=5.3.0">
 </head>
 <body data-view="home" data-scope="all">
 <nav class="dock" id="dock" aria-label="TV shows or movies">
@@ -30,7 +30,7 @@
 <div class="sscrim" id="sscrim" aria-hidden="true"></div>
 <form class="sbar" id="finder" role="search" data-open="false">
   <button type="button" class="s-go" id="searchBtn" aria-label="Find a title" aria-expanded="false">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5"/></svg>
+    <svg viewBox="1.1 1.5 24 24" aria-hidden="true"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5"/></svg>
   </button>
   <input id="q" type="search" placeholder="Search" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Find a title" inert>
   <button type="button" class="s-x" id="sx" aria-label="Close search" inert>
@@ -73,7 +73,7 @@
    after 12 s, re-fetch every file from the server once (cache: 'reload' replaces the cached copy), then reload once. If that does not
    help, say so on the page, with a Try again button, instead of leaving it empty. Plain ES5 on purpose. */
 (function () {
-  var B = '5.2.0', KEY = 'km.v1.heal', FILES = ['app.js', 'lib.js', 'sfx.js', 'app.css'], done = false;
+  var B = '5.3.0', KEY = 'km.v1.heal', FILES = ['app.js', 'lib.js', 'sfx.js', 'app.css'], done = false;
   function show() {
     try {
       var l = document.getElementById('loading'), e = document.getElementById('error');
@@ -91,6 +91,12 @@
     jobs.push(fetch(location.pathname, { cache: 'reload' }).catch(function () {}));
     Promise.all(jobs).then(function () { location.reload(); }, show);
   }
+  /* Pull to refresh (app.js) calls this: the same re-fetch with cache: 'reload', then a reload, without the 5-minute guard (the child asked for it). */
+  window.__kmRefresh = function () {
+    var jobs = FILES.map(function (f) { return fetch(f + '?b=' + B, { cache: 'reload' }).catch(function () {}); });
+    jobs.push(fetch(location.pathname, { cache: 'reload' }).catch(function () {}));
+    Promise.all(jobs).then(function () { location.reload(); }, function () { location.reload(); });
+  };
   addEventListener('error', function (ev) {
     var t = ev && ev.target, tag = t && t.tagName;
     if (tag === 'SCRIPT' || (tag === 'LINK' && t.rel === 'stylesheet') || (!tag && ev && /import|module|export|binding/i.test(String(ev.message)))) heal('error');
@@ -98,6 +104,6 @@
   setTimeout(function () { heal('timeout'); }, 12000);
 })();
 </script>
-<script type="module" src="app.js?b=5.2.0"></script>
+<script type="module" src="app.js?b=5.3.0"></script>
 </body>
 </html>

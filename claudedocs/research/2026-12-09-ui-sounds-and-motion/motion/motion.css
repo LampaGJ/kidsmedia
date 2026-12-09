@@ -60,12 +60,12 @@
    press is the :active one (a transition takes the timing of the state it goes TO). */
 .round, .vbtn, .stplay, .s-go, .s-x, .bigplay, .seg-arrow { --sx: 1.07; --sy: .88; }
 .toggle button, .pill, .seg-label                         { --sx: 1.04; --sy: .90; }
-.play, .alt, .resume, .restart                            { --sx: 1;    --sy: .92; }
+.play, .alt, .resume, .restart, .mplay, .air                  { --sx: 1;    --sy: .92; }   /* v5.3: the movie row's Play and the AirPlay buttons */
 .poster, .eplink                                          { --sx: .93;  --sy: .93; }
 .round, .vbtn, .stplay, .s-go, .s-x, .bigplay, .seg-arrow, .toggle button, .pill, .seg-label,
-.play, .alt, .resume, .restart, .poster, .eplink { transition: transform var(--dur-release) var(--ease-spring-big); }
+.play, .alt, .resume, .restart, .mplay, .air, .poster, .eplink { transition: transform var(--dur-release) var(--ease-spring-big); }
 .round:active, .vbtn:active, .stplay:active, .sbar:not([data-open="true"]) .s-go:active, .s-x:active, .bigplay:active, .seg-arrow:active,
-.toggle button:active, .pill:active, .seg-label:active, .play:active, .alt:active, .resume:active, .restart:active,
+.toggle button:active, .pill:active, .seg-label:active, .play:active, .alt:active, .resume:active, .restart:active, .mplay:active, .air:active,
 .card:active .poster, .eplink:active {
   transform: scale(calc(1 + (var(--sx) - 1) * var(--mv)), calc(1 + (var(--sy) - 1) * var(--mv)));
   transition: transform var(--dur-press) var(--ease-press);
@@ -142,9 +142,7 @@ body[data-search="open"] .sscrim { transition-delay: 0s; }
   transition: transform var(--dur-menu) var(--ease-spring), opacity var(--dur-fade) var(--ease-out), visibility 0s; }
 .smenu .smitem:nth-child(2) { --i: 1; } .smenu .smitem:nth-child(3) { --i: 2; }
 .sortseg[data-open="true"] .smitem { animation: item-in var(--dur-pop) var(--ease-spring) backwards; animation-delay: calc(60ms * var(--spd) + var(--i, 0) * var(--stagger)); }
-.seg-stack > span.cur { animation: label-in var(--dur-pop) var(--ease-spring) backwards; }
 .seg-label > svg { animation: icon-swap var(--dur-jelly) var(--ease-spring-big) backwards; }
-@keyframes label-in { from { opacity: 0; transform: translateY(calc(var(--mv) * -16px)) scale(calc(1 - .25 * var(--mv))); } }
 @keyframes icon-swap { from { transform: rotate(calc(var(--mv) * 40deg)) scale(calc(1 - .6 * var(--mv))); } }
 .seg-arrow svg { transition: transform var(--dur-flip) var(--ease-spring); }
 
@@ -231,7 +229,7 @@ body { transition: --c var(--dur-glow) ease-in-out; }
   html { scroll-behavior: auto; }                        /* kept from the old global block (nothing sets smooth scrolling, so it is a guard) */
   :root { --mv: 0; --spd: 1; --ease-spring-tiny: var(--ease-out); --ease-spring-soft: var(--ease-out); --ease-spring: var(--ease-out); --ease-spring-big: var(--ease-out); --ease-in-back: var(--ease-out); --ease-inout: var(--ease-out); }
   .round:active, .vbtn:active, .stplay:active, .s-x:active, .bigplay:active, .seg-arrow:active, .toggle button:active, .pill:active, .seg-label:active,
-  .play:active, .alt:active, .resume:active, .restart:active, .card:active .poster, .eplink:active { opacity: .78; }
+  .play:active, .alt:active, .resume:active, .restart:active, .mplay:active, .air:active, .card:active .poster, .eplink:active { opacity: .78; }
   .sbar { transition: none; }
   .sbar:not([data-open="true"]) { transition: none; }
   .sbar[data-open="true"] { animation: sfade calc(200ms * var(--spd)) ease-out; }

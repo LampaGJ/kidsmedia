@@ -177,6 +177,7 @@ test('score labels', () => {
 
 // ------------------------------------------------------------ footer tabs + search rows --
 import { nextScope, pressedTab, searchHits, hitMeta } from '../web/lib.js';
+import { sortMenuModel, pullOffset, pullReady, pullAxis, pullMayStart, PULL_MAX, PULL_FIRE, PULL_START } from '../web/lib.js';
 
 test('footer: Home is the state with neither tab; tapping the selected tab again returns Home', () => {
   assert.equal(nextScope('all', 'shows'), 'shows');
@@ -458,9 +459,9 @@ test('sync: the status dot', () => {
   assert.equal(syncStatus({ pending: 0, lastOk: false }), 'offline'); assert.equal(syncStatus({ pending: 0, lastOk: null }), 'offline');
 });
 
-const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.2.05 (KHTML, like Gecko) Version/26.0 Safari/605.2.05';
-const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.2.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
-const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.2.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.3.05 (KHTML, like Gecko) Version/26.0 Safari/605.3.05';
+const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.3.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.3.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
 const ipadEnv = { ua: IPAD_MAC_UA, maxTouchPoints: 5, screenWidth: 834, screenHeight: 1194, dpr: 2, cores: 8, colorDepth: 24, language: 'en-US' };
 
 test('fingerprint: an iPad that presents a Mac UA is an iPad, an iPhone is an iPhone, a Mac without touch is a Mac', () => {
@@ -970,15 +971,99 @@ test('css: the long-press menu has no scroll lock on body and sits above the foo
   assert.ok(z.menu > z['menu-scrim'] && z['menu-scrim'] > z.controls && z['menu-scrim'] > z.dock && z['menu-scrim'] > z.strip);
 });
 
-test('sort control: no chevron in the label, symbols for the modes, and the menu is built from the modes that are not current (#24)', () => {
+test('sort control (#34): the closed control is the mode icon and the arrow only; the pop-out lists every mode, the current one marked', () => {
   const src = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
   const body = src.slice(src.indexOf('function sortControl('), src.indexOf("document.addEventListener('pointerdown', (e) => { for (const c of [...openMenus])"));
-  assert.ok(!/icon\('caret'\)/.test(body));
-  assert.ok(/filter\(\(\[key\]\) => key !== sort\.key\)/.test(body));
+  assert.ok(!/icon\('caret'\)/.test(body) && !/seg-stack/.test(body));
+  assert.ok(/label\.replaceChildren\(icon\(SORT_ICON\[sort\.key\]\)\)/.test(body), 'the label holds the icon and nothing else');
+  assert.ok(/sortMenuModel\(defs, sort\.key\)\.map/.test(body) && !/key !== sort\.key/.test(body), 'the current mode is in the list');
+  assert.ok(/role: 'menuitemradio', 'aria-checked'/.test(body) && /m\.selected \? icon\('check'\)/.test(body), 'marked by a class and a tick, not by colour alone');
   assert.ok(/SORT_ICON = \{ title: 'book', year: 'calendar', score: 'star'/.test(src));
-  assert.ok(!/seg-label svg \{ transition/.test(CSS) && !/data-open="true"\] \.seg-label svg/.test(CSS));
+  assert.ok(/\.sortseg \{ --cell: var\(--sb\); --gl: 40px; \}/.test(CSS) && /\.seg-label svg, \.seg-arrow svg \{[^}]*width: var\(--gl\); height: var\(--gl\); stroke-width: 3\.6/.test(CSS), 'equal glyph boxes and strokes');
+  assert.ok(/\.seg-label, \.seg-arrow \{[^}]*width: var\(--cell\)/.test(CSS), 'two cells of equal width');
+  assert.ok(/\.smitem\.sel \{ background: #2b1a00;[^}]*inset 0 0 0 3px/.test(CSS));
+  assert.ok(!/seg-stack|label-in/.test(CSS));
 });
 
+test('sortMenuModel (#34): every mode, in order, exactly one selected', () => {
+  const m = sortMenuModel(GRID_SORTS, 'year');
+  assert.deepEqual(m.map((x) => x.key), ['title', 'year', 'score']);
+  assert.deepEqual(m.map((x) => x.selected), [false, true, false]);
+  assert.equal(sortMenuModel(SHOW_SORTS, 'order').filter((x) => x.selected).length, 1);
+  assert.equal(sortMenuModel(GRID_SORTS, 'nope').filter((x) => x.selected).length, 0);
+  assert.deepEqual(m[0], { key: 'title', label: 'A-Z', selected: false });
+});
+
+test('pull to refresh (#34): rubber band, fire threshold, direction and the places a pull may not start', () => {
+  assert.equal(pullOffset(0), 0); assert.equal(pullOffset(-30), 0);
+  let last = 0;
+  for (const dy of [10, 40, 80, 150, 300, 1000]) { const o = pullOffset(dy); assert.ok(o > last && o < PULL_MAX, 'rising but never past the maximum at ' + dy); last = o; }
+  assert.ok(pullOffset(150) < 150 * 0.5, 'resistance: the indicator travels well under half the finger');
+  assert.equal(pullReady(PULL_FIRE - 1), false); assert.equal(pullReady(PULL_FIRE), true); assert.equal(PULL_FIRE, 150); assert.equal(PULL_START, 10);
+  assert.equal(pullAxis(2, 3), ''); assert.equal(pullAxis(0, 12), 'v'); assert.equal(pullAxis(0, -12), 'up'); assert.equal(pullAxis(14, 6), 'h'); assert.equal(pullAxis(-14, 6), 'h');
+  const ok = { view: 'home', scrollY: 0, menuOpen: false, searchOpen: false, holding: false, onControl: false };
+  assert.equal(pullMayStart(ok), true);
+  for (const bad of [{ view: 'movie' }, { view: 'show' }, { scrollY: 1 }, { menuOpen: true }, { searchOpen: true }, { holding: true }, { onControl: true }]) assert.equal(pullMayStart({ ...ok, ...bad }), false, JSON.stringify(bad));
+  const src = readCss(new URL('../web/app.js', import.meta.url), 'utf8'), body = src.slice(src.indexOf('function initPull()'), src.indexOf('// ------------------------------------------------------------------- sync --'));
+  assert.ok(/addEventListener\('touchmove', onMove, \{ passive: false \}\)/.test(body) && /removeEventListener\('touchmove', onMove\)/.test(body), 'non-passive touchmove only while a pull is tracked');
+  assert.ok(/#strip, \.sortfix, #dock, #finder/.test(body) && /e\.touches\.length !== 1/.test(body));
+  assert.ok(/__kmRefresh/.test(body));
+  const html = readCss(new URL('../web/index.html', import.meta.url), 'utf8');
+  assert.ok(/window\.__kmRefresh = function/.test(html) && /cache: 'reload'/.test(html));
+  const r = rulesOf(CSS).find((x) => x.sel === '#ptr');
+  assert.ok(/position: fixed; z-index: var\(--z-ptr\)/.test(r.body) && !/(^|[;\s])(top|left|width|height|margin)[^;]*transition/.test(r.body));
+  assert.ok(!/#home\s*\{[^}]*transform/.test(CSS));
+});
+
+test('movie row (#36): Play, Restart and AirPlay are one non-wrapping row, Play grows in the highlight colour, Restart keeps its slot', () => {
+  const row = rulesOf(CSS).find((x) => x.sel === '.mrow');
+  assert.ok(/display: flex; flex-wrap: nowrap; align-items: stretch/.test(row.body) && /--mh: clamp\(88px, 12vw, 120px\)/.test(row.body), 'same height, at least 88 px');
+  const pl = rulesOf(CSS).find((x) => x.sel === '.mplay');
+  assert.ok(/flex: 1 1 0/.test(pl.body) && /background: var\(--sun\)/.test(pl.body));
+  assert.ok(/\.mrow \.bl \{ display: none; \}/.test(CSS) && /@media \(min-width: 700px\) and \(orientation: portrait\) \{ \.mrow \.restart, \.mrow \.air \{ width: auto; padding: 0 26px; \} \.mrow \.bl \{ display: inline; \} \}/.test(CSS), 'icon only under 700 px and in landscape');
+  const src = readCss(new URL('../web/app.js', import.meta.url), 'utf8'), mv = src.slice(src.indexOf('function openMovie('), src.indexOf('// ------------------------------------------------------------------- show --'));
+  assert.ok(/h\('div', \{ class: 'actions mrow' \}, play, restart, air\)/.test(mv));
+  assert.ok(/restart\.removeAttribute\('href'\); restart\.setAttribute\('aria-disabled', 'true'\)/.test(mv), 'no progress: the slot stays, dimmed');
+  assert.ok(/if \(key === shown\) return;/.test(mv), 'a sync that changes nothing touches nothing');
+  assert.ok(!/\.actions\.resuming/.test(CSS));
+});
+
+test('AirPlay and the episode card buttons (#34): hidden without the WebKit API, a stopPropagation tap, 56 px targets, the heart is the show favourite', () => {
+  const src = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
+  assert.ok(/AIR = \{ ok: typeof HTMLVideoElement !== 'undefined' && typeof HTMLVideoElement\.prototype\.webkitShowPlaybackTargetPicker === 'function'/.test(src));
+  assert.ok(/hidden: !AIR\.ok/.test(src) && /b\.disabled = AIR\.avail === false/.test(src) && /webkitplaybacktargetavailabilitychanged/.test(src));
+  assert.ok(/e\.preventDefault\(\); e\.stopPropagation\(\); airplay\(b\.dataset\.path\)/.test(src));
+  assert.ok(/v\.webkitShowPlaybackTargetPicker\(\)/.test(src) && !/await[^;\n]*webkitShowPlaybackTargetPicker/.test(src));
+  assert.ok(/h\('div', \{ class: 'epacts' \}, heartBtn\(rec, 'epheart'\), airplayBtn\(ep\.path, 'epair'\)\)/.test(src), 'the card heart is heartBtn(rec): the show');
+  assert.ok(/\.epacts \.heart, \.epair \{ width: 56px; height: 56px;/.test(CSS) && /\.ep \.eptext \{ padding-bottom: 64px; \}/.test(CSS));
+  assert.ok(/'\.heart\[data-key="' \+ key \+ '"\]'/.test(src), 'one favourite, every heart of it follows');
+  assert.ok(!/<script/.test(src));
+});
+
+test('detail pages (#34): the poster starts at the screen edge and the page top; the Back button is ringed and sits on it', () => {
+  assert.ok(/#movie\.page, #show\.page \{ padding-top: var\(--ptop\); \}/.test(CSS));
+  assert.ok(/\.moviehead, \.showhead \{ margin-left: calc\(var\(--edgeL\) - var\(--lead\)\); \}/.test(CSS) && /\.showhead \{ display: grid;[^}]*margin-left: calc\(var\(--edgeL\) - var\(--lead\)\)/.test(CSS));
+  assert.ok(!/padding-left: var\(--clear-back\)/.test(CSS));
+  const bk = rulesOf(CSS).filter((r) => r.sel === '.round.back').map((r) => r.body).join(' ');
+  assert.ok(/z-index: var\(--z-back\)/.test(bk) && /0 0 0 3px rgba\(255,255,255,\.92\)/.test(bk) && /width: var\(--sb\); height: var\(--sb\)/.test(bk));
+});
+
+test('search glyph (#34): bigger, with the lens shifted up and left by the viewBox, not by a transform', () => {
+  const html = readCss(new URL('../web/index.html', import.meta.url), 'utf8');
+  assert.ok(/id="searchBtn"[^>]*>\s*<svg viewBox="1\.1 1\.5 24 24"/.test(html));
+  assert.ok(/\.s-go svg \{ width: 54px; height: 54px; stroke-width: 3\.2; \}/.test(CSS) && !/\.s-go svg[^{]*\{[^}]*transform/.test(CSS));
+});
+
+test('icons (#34): make-icon.py places the play triangle by its centroid, left of centre, and the manifest and links carry a version', () => {
+  const py = readCss(new URL('../tools/make-icon.py', import.meta.url), 'utf8');
+  assert.ok(/TRI_S = 1\.3/.test(py) && /TRI_DX = -0\.8/.test(py) && /safe zone/.test(py));
+  const svg = readCss(new URL('../web/favicon.svg', import.meta.url), 'utf8');
+  assert.ok(/M10 6\.9l15\.6 9\.1-15\.6 9\.1z/.test(svg));
+  const man = readCss(new URL('../web/manifest.webmanifest', import.meta.url), 'utf8');
+  assert.equal([...man.matchAll(/\.png\?v=5\.3"/g)].length, 4);
+  const html = readCss(new URL('../web/index.html', import.meta.url), 'utf8');
+  assert.ok(/apple-touch-icon\.png\?v=5\.3/.test(html) && /favicon\.svg\?v=5\.3/.test(html));
+});
 test('show page: opens at the top, no scroll-to-episode and no flash (#24)', () => {
   const src = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
   const open = src.slice(src.indexOf('function openShow('), src.indexOf('function buildTile('));
@@ -1025,7 +1110,7 @@ test('player title parts (#29): Show - Episode - S01E37, only the code is kept w
 });
 test('fullscreen routes (#29): iPhone drops playsinline so play() itself goes full screen; the video element routes are tried in order', () => {
   assert.equal(playsInline('Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)'), false);
-  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.2.05'), true);   // iPad reports a Mac
+  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.3.05'), true);   // iPad reports a Mac
   assert.equal(playsInline(''), true);
   assert.deepEqual(fullscreenRoutes({ requestFullscreen() {}, webkitEnterFullscreen() {} }), ['requestFullscreen', 'webkitEnterFullscreen']);
   assert.deepEqual(fullscreenRoutes({}), []); assert.deepEqual(fullscreenRoutes(null), []);
@@ -1036,8 +1121,8 @@ test('fullscreen routes (#29): iPhone drops playsinline so play() itself goes fu
 });
 
 test('movie page (#26): the poster size comes from the shared tokens, and the score chips end the facts line', () => {
-  assert.ok(/--mscale-l:\s*\.75/.test(CSS) && /--mscale-p:\s*\.85/.test(CSS));
-  assert.ok(/--mpw:\s*calc\(min\(var\(--pw\)[^;]*\* var\(--mscale-l\)\)/.test(CSS));
+  assert.ok(/--mscale-p:\s*1\.25/.test(CSS) && !/--mscale-l/.test(CSS));
+  assert.ok(/--mpw:\s*min\(44vw, calc\(\(100dvh - var\(--ptop\) - 12px\) \* 2 \/ 3\)\)/.test(CSS));
   assert.ok(/\.moviehead \.hero \{ height: calc\(min\(40dvh, 112vw\) \* var\(--mscale-p\)\); \}/.test(CSS));
   const src = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
   assert.ok(/movieFacts\(\[rec\.year, runtime\(f0\.durationMin\), rec\.rating\], chips\(rec\)\)/.test(src) && !/chips center/.test(src));
@@ -1083,7 +1168,6 @@ test('css: the notch is 80% black with a 10 px blur (both spellings), its own st
   assert.ok(new RegExp(`width:\\s*${NOTCH_PLAY}px;\\s*height:\\s*${NOTCH_PLAY}px`).test(pl.body));
   assert.ok(/#home \{[^}]*padding:\s*calc\(var\(--top\) \+ 24px\)/.test(CSS));                       // 24 px more under the controls
   assert.ok(/body\[data-strip="row"\] #home \{ padding-top: calc\(var\(--top\) \+ var\(--sb\) \+ 56px\); \}/.test(CSS));
-  assert.ok(/\.seg-stack \{ display: inline-grid; \}/.test(CSS) && /\.seg-stack > span \{ grid-area: 1 \/ 1; visibility: hidden; \}/.test(CSS));
   assert.equal(NOTCH_RADIUS, 26); assert.equal(NOTCH_PLAY_GAP - 8, 2);                            // the 2 px margin-right on .stplay (the tile gap is 8)
 });
 
@@ -1301,7 +1385,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.2.0', 'app.js?b=5.2.0', 'lib.js?b=5.2.0', 'sfx.js?b=5.2.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.3.0', 'app.js?b=5.3.0', 'lib.js?b=5.3.0', 'sfx.js?b=5.3.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal

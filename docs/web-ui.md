@@ -888,7 +888,7 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
   requests; that file is not part of this change.
 - **Start-up is failure-safe (black-screen fix, 2026-12-09).** The owner's device showed only black after v5.1 was deployed; the simulator
   never reproduced it (details and evidence: `claudedocs/research/2026-12-09-black-screen/README.md`). Four rules now hold, each with a
-  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.2.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
+  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.3.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
   watchdog's `B`), `app.js` (`lib.js?b=`, `sfx.js?b=`) and `sfx.js` (`lib.js?b=`); a browser that holds an old `lib.js` under another url
   can never pair it with a new `app.js`. **Change the id in all six places when a web file changes in a way an older copy of another file
   would break (a new export, a new element id); the test fails if they differ.** (2) Sound is optional: `app.js` loads `sfx.js` with a
@@ -975,3 +975,34 @@ bar (x) button should have red background and bolder 800 weight, larger white x.
   box and a white X drawn 22 px across with a 4.4 unit (about 8 px) round-capped stroke. Before: 64 px grey disc, 30.7 px icon box, X 15 px across, stroke about 4 px.
   The press squash and spring pop and the close sound are unchanged; no spin.
 - **Build id** is `5.2.0` in the six places.
+
+## Balance, detail posters, AirPlay, one movie row, pull to refresh (5.3.0, #34 and #36)
+
+Owner, 2026-12-09, on 5.2.0 (verbatim in issue #34 and #36): a larger, optically centred search icon; a larger, further-left play triangle in the app icon; the detail poster
+extending further left and down with the Back button on top of it; a sort control that shows only the current option's icon and the arrow, with the current option listed in the
+pop-out; a heart and an AirPlay button on the episode cards and an AirPlay button beside the movie Play; a pull-down refresh; and one row for Play, Restart and AirPlay.
+
+- **Search glyph.** 54 px box (the ink is 45 px of the 80 px button; it was 26 px), the viewBox shifted to `1.1 1.5 24 24` so the lens (the heavy end) sits up and left without a CSS transform
+  (the magnifier still never moves). Ink centroid offset from the button centre, measured on the element's own screenshot (`claudedocs/research/2026-12-09-balance-and-pull/ink.py`): before
+  (-0.16, +0.63) px, after (-2.20, -3.08) px (iPhone, 3x) and (-2.16, -3.09) px (iPad, 2x), the same closed and open. The geometric centroid of the stock glyph is already near the box centre,
+  so the up-left offset is a deliberate optical correction, not a measurement of imbalance.
+- **App icon.** `tools/make-icon.py`: the triangle is 1.3 times larger (190x222 to 248x290 px on the 512 icon) and placed by its centroid, 0.8 of 32 units left of centre. Centroid offset on the 512 icon: +9.6 px
+  (right) before, -13.1 px after; maskable +6.1 before, -8.4 after (its triangle is asserted inside the 40 percent radius safe zone). Same bytes on a rerun. `favicon.svg` matches. The manifest icon urls
+  and the two `<link>` icons carry `?v=5.3`, so iOS fetches them again; an installed home-screen icon is only replaced by deleting and re-adding the app.
+- **Detail posters.** `#movie` and `#show` start at `--ptop` (the Back button no longer pushes them down); the head leaves `.page`'s margin with `margin-left: calc(var(--edgeL) - var(--lead))`, so the poster starts 4 px
+  from the screen edge (no transform on any container). Sizes and positions are in `poster-and-row-rects.json` (393x852: movie 193x290 at (100,108) became 284x426 at (55,10); show 130x195 at (24,108)
+  became 157x236 at (4,10); iPad landscape: movie 255x383 at (98,10) became 519x779 at (4,10)). The Back button is nearly solid with a 3 px white ring (`z-index: var(--z-back)`, 80 px target) and sits over the poster.
+  The show title column starts under the search button in portrait (`.showinfo` padding-top) and stops short of it in landscape.
+- **Sort control.** Closed: two 80 px cells, the mode icon and the arrow, 163x80 for every mode; both glyphs are 40 px boxes with stroke 3.6; ink boxes 28 to 35 px (icons) and 29 px (arrow), each centred
+  in its cell within 1 px. The pop-out lists every mode with its icon and name; the current one is a dark filled pill with a ring and a tick (`aria-checked`). The show page's inline control is 72 px (64 px on a phone on its side).
+  Resolving the owner's sketch "(1)(2)(3)(4)(book A-Z | ^)": the closed control is the icon and the arrow; the names are in the pop-out.
+- **Movie row (#36).** `.mrow`: Play (grows, `--sun`, the same yellow as the show page's resume button), Restart and AirPlay on one non-wrapping row, all at least 88 px tall (`clamp(88px, 12vw, 120px)`). Under 700 px and in landscape
+  Restart and AirPlay are icon only (aria-labels carry the words); portrait from 700 px they carry a label. Restart keeps its slot with no progress (dimmed, no href). Row boxes (one top for all three) are in the json.
+- **Episode cards.** A heart (the SHOW's favourite: favourites are per show; every heart of that show updates) and an AirPlay button, 56 px each, lower right, beside the play link rather than inside it, so a tap never plays.
+- **AirPlay.** WebKit only offers `webkitShowPlaybackTargetPicker()` on a real `<video>`, inside a tap. One hidden video (`.airv`, created at start so `webkitplaybacktargetavailabilitychanged` is heard) is pointed at the tapped file and the picker opens in the same tap;
+  when a TV is chosen it starts at the saved place. No API: the buttons are hidden. WebKit reports no target: they are disabled. Proven in the Simulator: the API exists, the buttons render and tapping them does not navigate.
+  Not provable without a real AirPlay target on a real device: the picker listing, the cast itself, the "casting" state.
+- **Pull to refresh.** `initPull()` in `web/app.js`; maths in `web/lib.js` (`pullOffset`, `pullReady`, `pullAxis`, `pullMayStart`). Home view only, scroll 0, one finger, not from the notch, sort control, footer, search bar, results or a
+  button, nothing open, no long press. The first 10 px decide the direction (sideways or up ends it); the finger must go 150 px (`PULL_FIRE`); the indicator moves with rubber-band resistance (it never passes 110 px, about a third of the finger's travel at 150) by transform and
+  opacity on one fixed disc (`#ptr`, `--z-ptr`), not on `#home`. Release past the line: `window.__kmRefresh()` (index.html: the boot watchdog's re-fetch with `cache: 'reload'`, then `location.reload()`); release short of it springs back. The touchmove
+  listener is non-passive only while a pull is tracked. Simulator, synthetic touches: a 200 px pull fires once, a 90 px pull and a pull from the sort control, with two fingers, or after scrolling do not. Only a real finger can show the feel and the interplay with iOS's own bounce.

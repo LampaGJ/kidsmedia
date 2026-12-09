@@ -5,12 +5,12 @@ import {
   h, mediaPath, fold, sortKey, runtime, epCode, metaLine,
   makeStore, KEYS, favKey, toggleFavorite, pickRandomEpisode, allEpisodes,
   defaultSort, nextSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, episodeRows, nextScope, pressedTab, searchHits, hitMeta,
-  GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry, stillOf, buildMediaIndex, playerTitleParts, playerTitleText, playsInline, fullscreenRoutes,
+  sortMenuModel, pullOffset, pullReady, pullAxis, pullMayStart, PULL_FIRE, GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry, stillOf, buildMediaIndex, playerTitleParts, playerTitleText, playsInline, fullscreenRoutes,
   DEVICE_KEY, GUEST, deviceFingerprint, startProfile, readIdentity, identityDecision, pkey, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, favoritesOf, recentOf, sortsOf, playedMap,
   voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, tabPad, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPolygon, NOTCH_SLANT, NOTCH_PAD, NOTCH_PLAY, NOTCH_PLAY_GAP, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
   posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, shouldCloseMenu, MENU_LABEL,
   motionMs, withSfxPref, sfxOn, sfxVolume, sameSequence,
-} from './lib.js?b=5.2.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
+} from './lib.js?b=5.3.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
 window.__kmBoot = 1;           // the watchdog in index.html reads this: the module graph linked and this file is running
 
 // Sound is optional. sfx.js is loaded on its own, after the page works, so a missing, stale or broken sfx.js (or no Web Audio at all) can only mean
@@ -19,7 +19,7 @@ let sfxPlay = null;
 const sfx = (event) => { try { return sfxPlay ? sfxPlay(event) : false; } catch { return false; } };
 function startSfx() {
   try {
-    import('./sfx.js?b=5.2.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; }).catch(() => { /* silent */ });
+    import('./sfx.js?b=5.3.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; }).catch(() => { /* silent */ });
   } catch { /* an engine without dynamic import: silent */ }
 }
 
@@ -54,6 +54,8 @@ const ICONS = {
   list: ['', 'M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01'],
   restart: ['', 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5'],
   dice: ['', 'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM8.5 7.5h.01M15.5 7.5h.01M8.5 12h.01M15.5 12h.01M8.5 16.5h.01M15.5 16.5h.01'],
+  check: ['', 'M5 12.5l4.5 4.5L19 7'],
+  airplay: ['', 'M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1M12 15l5 6H7z'],
   heart: ['', 'M12 20.5s-8-4.9-8-11a4.5 4.5 0 018-2.8 4.5 4.5 0 018 2.8c0 6.1-8 11-8 11z'],
 };
 const icon = (name) => {
@@ -86,7 +88,7 @@ const lastPicks = () => store.get(pkey(S.ps.id, 'lastpick'), {});     // the las
  */
 const openMenus = new Set();
 function closeMenus(except) { for (const c of openMenus) if (c !== except) c.setOpen(false); }
-const SORT_ICON = { title: 'book', year: 'calendar', score: 'star', order: 'list' };   // Book A-Z, Calendar Year, Star Score; the show page's own order is a list
+const SORT_ICON = { title: 'book', year: 'calendar', score: 'star', order: 'list' };   // Book A-Z, Calendar Year, Star Score; the show page's own order is a list (the closed control shows only this icon)
 function sortControl(defs, cur, onChange, cls = '') {
   const el = h('div', { class: 'sortseg ' + cls, 'data-open': 'false' });
   const label = h('button', { type: 'button', class: 'seg-label', 'aria-haspopup': 'menu', 'aria-expanded': 'false' });
@@ -111,13 +113,14 @@ function sortControl(defs, cur, onChange, cls = '') {
   const paintMode = (sort) => {
     shownKey = sort.key;
     const text = defs.find((d) => d[0] === sort.key)[1];
-    // The mode's symbol and name; no chevron. Every name sits in one grid cell and only the current one shows, so the control is as wide as
-    // its widest name whichever mode is chosen and never changes size (#28).
-    label.replaceChildren(icon(SORT_ICON[sort.key]), h('span', { class: 'seg-stack' }, ...defs.map(([k, t]) => h('span', { class: k === sort.key ? 'cur' : '' }, t.replace('/', '/\u200b')))));
+    // The closed control shows only the current mode's ICON (book, calendar, star, list) and the direction arrow: no label, so it is the same
+    // size whichever mode is chosen (#28, #34). The names live in the pop-out, which lists every mode, the current one marked and ticked.
+    label.replaceChildren(icon(SORT_ICON[sort.key]));
     label.setAttribute('aria-label', 'Sort by ' + text + '. Tap to choose');
-    menu.replaceChildren(...defs.filter(([key]) => key !== sort.key).map(([key, t]) => h('button', {   // only the OTHER modes
-      type: 'button', role: 'menuitem', class: 'smitem', 'data-key': key,
-      onclick: () => { sfx('sort-change'); onChange(chooseSort(cur, key)); setOpen(false); } }, icon(SORT_ICON[key]), h('span', {}, t))));
+    menu.replaceChildren(...sortMenuModel(defs, sort.key).map((m) => h('button', {
+      type: 'button', role: 'menuitemradio', 'aria-checked': String(m.selected), class: 'smitem' + (m.selected ? ' sel' : ''), 'data-key': m.key,
+      onclick: () => { setOpen(false); if (!m.selected) { sfx('sort-change'); onChange(chooseSort(cur, m.key)); } } },
+      icon(SORT_ICON[m.key]), h('span', { class: 'smname' }, m.label), m.selected ? icon('check') : null)));
   };
   el.append(label, h('span', { class: 'seg-bar', 'aria-hidden': 'true' }), arrow, menu);
   el.paint(cur);
@@ -433,15 +436,15 @@ function goBack() {
   location.hash = m && m.rec ? `#/${m.kind}/${m.rec.id}` : '#/';
 }
 
-function heartBtn(rec) {
+function heartBtn(rec, extra = '') {
   const key = favKey(kindOf(rec), rec.id);
   const label = (on) => (on ? 'Remove from favorites' : 'Add to favorites');
   const on0 = favorites().includes(key);
-  const b = h('button', { class: 'heart', type: 'button', 'data-key': key, 'aria-label': label(on0), 'aria-pressed': String(on0) }, icon('heart'));
+  const b = h('button', { class: 'heart' + (extra ? ' ' + extra : ''), type: 'button', 'data-key': key, 'aria-label': label(on0), 'aria-pressed': String(on0) }, icon('heart'));
   b.addEventListener('click', () => {
     const next = toggleFavorite(favorites(), key), on = next.includes(key);
     S.ps.set(favEntryKey(key), on ? true : null);
-    b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', label(on));
+    for (const o of document.querySelectorAll('.heart[data-key="' + key + '"]')) { o.setAttribute('aria-pressed', String(on)); o.setAttribute('aria-label', label(on)); }   // the title's heart and every episode card's heart are one favourite
     b.classList.remove('pop-on', 'pop-off'); burst(b, on ? 'pop-on' : 'pop-off', 700);   // the spring pop (motion.css); the sound starts with it
     sfx(on ? 'favorite-on' : 'favorite-off');
   });
@@ -451,6 +454,49 @@ function heartBtn(rec) {
 function titleWithHeart(rec) {
   const words = rec.title.split(/\s+/).filter(Boolean), last = words.pop() || rec.title;
   return h('h1', {}, ...(words.length ? [words.join(' ') + ' '] : []), h('span', { class: 'nw' }, last, heartBtn(rec)));
+}
+
+// ------------------------------------------------------------------ AirPlay (v5.3, #34) --
+// AirPlay on the web is WebKit's own: HTMLVideoElement.webkitShowPlaybackTargetPicker(), which must be called from inside a tap and only works on a
+// real <video>. A card has no video, so one hidden, muted-until-cast <video> is kept for the page (created once at start so WebKit can report
+// webkitplaybacktargetavailabilitychanged), its src is pointed at the tapped file, and the picker opens in the same tap. When the child picks a
+// TV the element is "wireless" and we start it at the saved place. Where the API is missing (not WebKit) the buttons are hidden; where WebKit says
+// no target is around they are dimmed and disabled. Nothing here can be proved without a real AirPlay target on a real device.
+const AIR = { ok: typeof HTMLVideoElement !== 'undefined' && typeof HTMLVideoElement.prototype.webkitShowPlaybackTargetPicker === 'function', avail: null, video: null, path: '' };
+function paintAir() {
+  const wireless = !!(AIR.video && AIR.video.webkitCurrentPlaybackTargetIsWireless);
+  for (const b of document.querySelectorAll('.air')) {
+    b.hidden = !AIR.ok; b.disabled = AIR.avail === false;
+    b.classList.toggle('casting', wireless && b.dataset.path === AIR.path);
+  }
+}
+function airVideo() {
+  if (AIR.video) return AIR.video;
+  const v = h('video', { class: 'airv', playsinline: '', preload: 'none', 'aria-hidden': 'true', tabindex: '-1' });
+  v.setAttribute('x-webkit-airplay', 'allow');
+  v.addEventListener('webkitplaybacktargetavailabilitychanged', (e) => { AIR.avail = e.availability === 'available'; paintAir(); });
+  v.addEventListener('webkitcurrentplaybacktargetiswirelesschanged', () => {
+    if (v.webkitCurrentPlaybackTargetIsWireless) {
+      const t = startAt(null, true, fileProgress(S.ps.state(), AIR.path));
+      const go = () => { if (t > 0) v.currentTime = t; v.play().catch(() => {}); };
+      if (v.readyState >= 1) go(); else v.addEventListener('loadedmetadata', go, { once: true });
+    } else v.pause();
+    paintAir();
+  });
+  document.body.append(v); AIR.video = v; return v;
+}
+function airplay(path) {
+  if (!AIR.ok) return;
+  const v = airVideo();
+  if (AIR.path !== path) { AIR.path = path; v.src = mediaPath(path); v.preload = 'metadata'; }
+  sfx('tap-poster');
+  try { v.webkitShowPlaybackTargetPicker(); } catch (e) { console.debug('airplay picker', e); }   // inside the tap, no await before it
+}
+function airplayBtn(path, cls, label) {
+  const b = h('button', { type: 'button', class: 'air ' + cls, 'data-path': path, 'aria-label': 'Show on a TV with AirPlay', hidden: !AIR.ok },
+    icon('airplay'), label ? h('span', { class: 'bl' }, label) : null);
+  b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); airplay(b.dataset.path); });
+  return b;
 }
 
 // ------------------------------------------------------------ resume (the big PLAY) --
@@ -475,11 +521,25 @@ function resumeNodes(kind, rec) {
 function openMovie(rec) {
   const page = $('#movie');
   const [f0, ...more] = rec.files;
-  const actions = h('div', { class: 'actions' });
-  const paint = () => {                                      // unfinished: the big PLAY with Restart; otherwise the page as it was
-    const r = resumeNodes('movie', rec);
-    actions.classList.toggle('resuming', r.shown);
-    actions.replaceChildren(...(r.shown ? r.nodes : [h('a', { class: 'play', href: playHash(f0.path) + '?resume=1' }, icon('play'), 'Play')]));
+  // One row, always: [Play (grows) | Restart | AirPlay] (#36). The three nodes are built once; a paint only changes attributes and, when the state changes, the
+  // Play label, so a sync never re-inserts a node (and never restarts an entrance). Restart keeps its slot when there is nothing to restart (dimmed, no href).
+  const play = h('a', { class: 'mplay', draggable: 'false' });
+  const restart = h('a', { class: 'restart', draggable: 'false', 'aria-disabled': 'true', tabindex: '-1' }, icon('restart'), h('span', { class: 'bl' }, 'Restart'));
+  const air = airplayBtn(f0.path, 'airbtn', 'AirPlay');
+  const actions = h('div', { class: 'actions mrow' }, play, restart, air);
+  let shown = null;
+  const paint = () => {
+    const state = S.ps.state();
+    const tg = unfinishedPaths(rec, state).length ? resumeTarget('movie', rec, state) : null;
+    const key = tg ? 'r' + tg.path + '|' + clock(tg.t) : 'p';
+    air.dataset.path = tg ? tg.path : f0.path;
+    if (key === shown) return;
+    shown = key;
+    play.href = playHash(tg ? tg.path : f0.path) + '?resume=1';
+    play.setAttribute('aria-label', tg ? `Play, Continue at ${clock(tg.t)}` : 'Play');
+    play.replaceChildren(icon('play'), h('span', { class: 'rtext' }, h('b', {}, tg ? 'PLAY' : 'Play'), tg ? h('span', { class: 'rsub' }, `Continue at ${clock(tg.t)}`) : null));
+    if (tg) { restart.href = playHash(tg.path); restart.removeAttribute('aria-disabled'); restart.removeAttribute('tabindex'); restart.setAttribute('aria-label', 'Restart from the beginning'); }
+    else { restart.removeAttribute('href'); restart.setAttribute('aria-disabled', 'true'); restart.tabIndex = -1; restart.setAttribute('aria-label', 'Restart, nothing to restart yet'); }
   };
   // .moviehead and .movieinfo are display: contents in portrait (the page is the single stacked column it always was); in landscape
   // .moviehead is the same two-column grid as the show page's head: poster left, this column right.
@@ -559,7 +619,8 @@ function buildTile(rec, { ep, season }) {
     h('div', { class: 'eptext' }, h('b', { class: 'eptitle' }, title),
       scoreText(ep.score) ? h('span', { class: 'chip', 'aria-label': 'Score ' + ep.score.toFixed(1) + ' out of 10' }, scoreText(ep.score)) : null,
       metaSpans([runtime(ep.durationMin), ep.year || rec.year, rec.rating]),
-      h('span', { class: 'contlabel' }, 'Continue'))));
+      h('span', { class: 'contlabel' }, 'Continue'))),
+    h('div', { class: 'epacts' }, heartBtn(rec, 'epheart'), airplayBtn(ep.path, 'epair')));   // beside the link, not inside it: a tap here never plays
   return li;
 }
 
@@ -975,6 +1036,59 @@ async function identify() {
   } finally { ID.busy = false; }
 }
 
+// ----------------------------------------------------------- pull to refresh (v5.3, #34) --
+// A deliberate pull-down on the Home view, from scroll position 0, reloads the app for real (the boot watchdog's routine, window.__kmRefresh: re-fetch the
+// build files with cache 'reload', then location.reload()), so the installed app never needs deleting to pick up a new build. The indicator is a
+// fixed element moved with transform and opacity only (never #home). Rules: one finger; the Home view; scrolled to the very top; no menu, search or
+// long-press going; not from the notch, the sort control, the footer or a button; a sideways or upward start ends it; the finger must travel
+// PULL_FIRE px (lib.js) and the first PULL_START px decide the direction. The non-passive touchmove exists only while a pull is being tracked.
+function initPull() {
+  const ind = h('div', { id: 'ptr', 'aria-hidden': 'true' }, h('span', { class: 'ptr-i' }, icon('restart')));
+  document.body.append(ind);
+  const spin = ind.firstChild;
+  let st = null;
+  const paintPull = (dy, ready) => {
+    ind.style.transform = `translateY(${Math.round(pullOffset(dy) * 1.5 - 150)}px)`;
+    ind.style.opacity = String(Math.min(1, pullOffset(dy) / 50));
+    spin.style.transform = `rotate(${Math.round(pullOffset(dy) * 3)}deg)`;
+    ind.classList.toggle('ready', ready);
+  };
+  const end = (fire) => {
+    if (!st) return;
+    document.removeEventListener('touchmove', onMove);
+    const active = st.active; st = null;
+    if (active && fire) {
+      ind.classList.add('firing'); ind.style.transform = 'translateY(0px)'; ind.style.opacity = '1';
+      sfx('page-forward');
+      wait(520, () => { if (window.__kmRefresh) window.__kmRefresh(); else location.reload(); });
+    } else if (active) { ind.classList.add('back'); ind.style.transform = ''; ind.style.opacity = ''; spin.style.transform = ''; ind.classList.remove('ready'); wait(560, () => ind.classList.remove('back')); }
+  };
+  const onMove = (e) => {
+    if (!st) return;
+    if (e.touches.length !== 1) { end(false); return; }
+    const t = e.touches[0], dx = t.clientX - st.x, dy = t.clientY - st.y;
+    if (!st.axis) { st.axis = pullAxis(dx, dy); if (st.axis && st.axis !== 'v') { end(false); return; } }
+    if (st.axis !== 'v') return;
+    if (scrollY > 0) { end(false); return; }
+    st.active = true; st.dy = dy;
+    e.preventDefault();                                      // no native bounce: we draw the pull ourselves
+    paintPull(dy, pullReady(dy));
+  };
+  document.addEventListener('touchstart', (e) => {
+    if (st) { end(false); return; }
+    if (e.touches.length !== 1) return;
+    const tg = e.target instanceof Element ? e.target : null;
+    if (!pullMayStart({
+      view: document.body.dataset.view, scrollY, menuOpen: openMenus.size > 0 || document.body.classList.contains('menu-open'),
+      searchOpen: document.body.dataset.search === 'open', holding: !!document.querySelector('.holding'),
+      onControl: !tg || !!tg.closest('#strip, .sortfix, #dock, #finder, .sresults, .tmenu, .tscrim, .round, .vbtn, #ptr') })) return;
+    st = { x: e.touches[0].clientX, y: e.touches[0].clientY, axis: '', active: false, dy: 0 };
+    document.addEventListener('touchmove', onMove, { passive: false });
+  }, { passive: true });
+  document.addEventListener('touchend', () => end(!!st && st.active && pullReady(st.dy)), { passive: true });
+  document.addEventListener('touchcancel', () => end(false), { passive: true });
+}
+
 // ------------------------------------------------------------------- sync --
 const SYNC = { fails: 0, timer: null, deb: null };
 async function runSync() {
@@ -1076,7 +1190,7 @@ async function boot() {
   $('#loading').hidden = true;
   buildGrid();
   applyScope();
-  initSearch();
+  initSearch(); initPull(); if (AIR.ok) airVideo();
   initStrip();
   new ResizeObserver(scheduleCaptions).observe($('#grid'));      // shown, hidden, resized or rotated: refit the captions
   addEventListener('orientationchange', scheduleCaptions);

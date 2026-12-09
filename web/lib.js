@@ -1008,3 +1008,28 @@ export function menuPosition(rect, mw, mh, vw, vh, edge = 8, gap = 10) {
   const left = Math.min(Math.max(rect.left + rect.width / 2 - mw / 2, edge), Math.max(edge, vw - edge - mw));
   return { top, left, flipped: rect.bottom + gap + mh > vh - edge };
 }
+
+// ------------------------------------------------------------ sort control menu and pull to refresh (v5.3, #34) --
+/**
+ * The sort pop-out: every mode, in order, each with its key and label, and the current one marked. (Before v5.3 the current mode was left
+ * out of the list; the closed control now shows only its icon, so the list is where the names are, the chosen one included.)
+ */
+export const sortMenuModel = (defs, curKey) => defs.map(([key, label]) => ({ key, label, selected: key === curKey }));
+
+/**
+ * Pull to refresh. The finger travels `dy` px; the indicator follows with rubber-band resistance: the offset climbs fast at first and
+ * flattens towards PULL_MAX (an exponential, so it never passes it). The reload fires when the FINGER has gone PULL_FIRE px, which the
+ * indicator shows by turning "ready" a little before the release.
+ */
+export const PULL_MAX = 110, PULL_FIRE = 150, PULL_START = 10;
+export const pullOffset = (dy) => (dy > 0 ? Math.round(PULL_MAX * (1 - Math.exp(-dy / (PULL_MAX * 1.4))) * 100) / 100 : 0);
+export const pullReady = (dy) => dy >= PULL_FIRE;
+/** Which way a touch is going once it has moved PULL_START px: 'v' (down: a pull), 'h' (a swipe: leave it alone), 'up' (scrolling), '' (not decided yet). */
+export const pullAxis = (dx, dy) => {
+  if (Math.hypot(dx, dy) < PULL_START) return '';
+  if (Math.abs(dx) > Math.abs(dy)) return 'h';
+  return dy > 0 ? 'v' : 'up';
+};
+/** May a pull start here? Only on the Home view, scrolled to the very top, with nothing else going on; never from a control or the notch. */
+export const pullMayStart = ({ view, scrollY, menuOpen, searchOpen, holding, onControl }) =>
+  view === 'home' && scrollY <= 0 && !menuOpen && !searchOpen && !holding && !onControl;

@@ -21,7 +21,7 @@
   --top: calc(var(--sat) + var(--ctop) + var(--sb) + 8px); /* clear zone under the corner buttons */
   /* z-index scale: one place, in paint order. A fixed layer takes its number from here, never a literal. */
   --z-glow: -1; --z-under: -1; --z-grid: 1; --z-back: 15; --z-dock: 18; --z-strip: 20; --z-scrim: 25; --z-results: 29; --z-controls: 30; --z-search: 31;
-  --z-pop: 5; --z-menu-scrim: 59; --z-menu: 60; --z-player: 100;
+  --z-pop: 5; --z-menu-scrim: 59; --z-menu: 60; --z-player: 100; --z-ptr: 40;   /* --z-ptr: the pull-to-refresh disc, above the corner buttons; it only exists with no menu or search open */
   --fs-h1: clamp(40px, 8.4vw, 80px);
   --fs-big: clamp(26px, 5.2vw, 44px);
   --fs-body: clamp(22px, 3.4vw, 30px);
@@ -109,7 +109,7 @@ body[data-search="open"] .sscrim {
 .sbar[data-open="true"] { width: calc(100vw - var(--edgeL) - var(--edgeR)); }
 .sbar:focus-within { box-shadow: 0 8px 22px rgba(0,0,0,.5), 0 0 0 5px var(--violet); }
 .s-go { flex: none; width: var(--sb); height: var(--sb); display: grid; place-items: center; border-radius: 50%; color: var(--bg); }
-.s-go svg { width: 46%; height: 46%; stroke-width: 3.2; }
+.s-go svg { width: 54px; height: 54px; stroke-width: 3.2; }   /* v5.3 (#34): glyph ink 26 to 44 px; the viewBox is shifted in index.html so the lens (the heavy end) sits up and left of the circle's centre */
 .sbar input {
   flex: 1; min-width: 0; height: 100%; padding: 0 6px 0 0; border: 0; background: transparent; color: var(--bg); outline: none;
   -webkit-appearance: none; appearance: none; font-size: clamp(32px, 6vw, 46px); font-weight: 900; letter-spacing: .01em;
@@ -193,7 +193,7 @@ body[data-strip="row"] #home { padding-top: calc(var(--top) + var(--sb) + 56px);
 }
 .alt svg { width: 1em; height: 1em; }
 .round.back { position: fixed; z-index: var(--z-back); top: calc(var(--sat) + var(--ctop)); width: var(--sb); height: var(--sb); background: rgba(27,17,64,.72); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-.round.back { left: var(--edgeL); }
+.round.back { left: var(--edgeL); background: rgba(27,17,64,.86); box-shadow: 0 6px 18px rgba(0,0,0,.5), 0 0 0 3px rgba(255,255,255,.92); }   /* v5.3: it can sit on the poster, so it is ringed and nearly solid */
 /* The favorite heart sits at the END of the title, inside a nowrap span with the last word, so it never wraps alone. Inactive:
    a bare outline (no circle, no background) in the pale secondary-text lavender. Active: filled pink with a soft glow.
    The box is at least 64 x 64 px so a finger finds it; the glyph is .9em of the title, the rest is invisible padding. */
@@ -210,6 +210,7 @@ body[data-strip="row"] #home { padding-top: calc(var(--top) + var(--sb) + 56px);
 
 /* ------------------------------------------------------------------ detail pages */
 .page { min-height: 100dvh; padding: calc(var(--top) + 10px) var(--padx) calc(var(--dock) + 32px); max-width: 1100px; margin: 0 auto; }
+#movie.page, #show.page { padding-top: var(--ptop); }   /* v5.3: the page starts at the top; the Back button sits on the poster instead of pushing it down */
 .hero {
   position: relative; isolation: isolate; margin: 0 auto 20px; aspect-ratio: 2 / 3; overflow: hidden; border-radius: clamp(20px, 4vw, 32px);
   height: min(40dvh, 112vw);
@@ -232,9 +233,10 @@ body[data-strip="row"] #home { padding-top: calc(var(--top) + var(--sb) + 56px);
 .eptext .chip { align-self: flex-start; margin: 4px 0 2px; }   /* under the title, clear of the play icon and the tick */
 
 /* show page: poster left; title, "n seasons - n episodes" and the season buttons to its right */
-.showhead { display: grid; grid-template-columns: var(--pw) minmax(0, 1fr); gap: var(--pgap); align-items: start; }
+.showhead { display: grid; grid-template-columns: var(--pw) minmax(0, 1fr); gap: var(--pgap); align-items: start; margin-left: calc(var(--edgeL) - var(--lead)); }
 .showhead .hero { height: auto; width: 100%; margin: 0; }
 .showhead h1 { text-align: left; font-size: var(--h1-2c); margin-bottom: 6px; }
+.showinfo { padding-top: calc(var(--sb) + 4px); }   /* portrait: the title column starts under the search button, which sits over the top right (v5.3) */
 .showhead .meta { text-align: left; margin-bottom: 16px; font-size: var(--meta-2c); }
 .moviehead .hero { height: calc(min(40dvh, 112vw) * var(--mscale-p)); }      /* portrait: 15% smaller; the landscape rule below sets height: auto */
 .moviehead, .movieinfo { display: contents; }               /* portrait: no box of their own; landscape rules are at the end of the file */
@@ -309,16 +311,15 @@ body:not([data-view="home"]) .sortfix, body[data-search="open"] .sortfix { opaci
   position: relative; display: inline-flex; align-items: stretch; height: var(--sb); border-radius: 999px; background: var(--mint); color: #2b1a00;
   box-shadow: 0 8px 22px rgba(0,0,0,.5), 0 0 0 3px rgba(255,255,255,.92);
 }
-.seg-label, .seg-arrow { display: flex; align-items: center; justify-content: center; color: #2b1a00; }
-.seg-label { gap: 10px; padding: 0 8px 0 24px; border-radius: 999px 0 0 999px; font-size: 30px; font-weight: 900; text-align: left; line-height: 1.05; }
-.seg-label svg { flex: none; width: 32px; height: 32px; stroke-width: 3.4; }
-.seg-stack { display: inline-grid; }                       /* every name in one cell: the widest decides the width, the current one shows */
-.seg-stack > span { grid-area: 1 / 1; visibility: hidden; }
-.seg-stack > span.cur { visibility: visible; }
-.sortseg.corner .seg-stack > span { white-space: nowrap; }
+/* v5.3 (#34): the closed control is two equal cells, [mode icon | direction arrow], and nothing else: no label, so it is the same size for every mode.
+   Both glyphs are the same box (--gl) and the same stroke, each centred in a cell as wide as the control is tall, so the side padding is equal and
+   the two carry the same visual weight. */
+.sortseg { --cell: var(--sb); --gl: 40px; }
+.seg-label, .seg-arrow { display: flex; align-items: center; justify-content: center; color: #2b1a00; flex: none; width: var(--cell); }
+.seg-label { border-radius: 999px 0 0 999px; }
+.seg-label svg, .seg-arrow svg { flex: none; width: var(--gl); height: var(--gl); stroke-width: 3.6; }
 .seg-bar { flex: none; align-self: center; width: 3px; height: 54%; border-radius: 2px; background: rgba(43,26,0,.28); }
-.seg-arrow { flex: none; width: 64px; border-radius: 0 999px 999px 0; }
-.seg-arrow svg { width: 44%; height: 44%; stroke-width: 3.6; }
+.seg-arrow { border-radius: 0 999px 999px 0; }
 .seg-arrow[data-dir="desc"] svg { transform: rotate(180deg); }
 .smenu {
   position: absolute; top: calc(100% + 12px); left: 0; z-index: var(--z-pop); min-width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 8px;
@@ -327,10 +328,10 @@ body:not([data-view="home"]) .sortfix, body[data-search="open"] .sortfix { opaci
 }
 .smitem { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 0 28px 0 22px; border-radius: 36px; color: #2b1a00; font-size: 30px; font-weight: 900; text-align: left; white-space: nowrap; }
 .smitem svg { flex: none; width: 32px; height: 32px; stroke-width: 3.4; }
+.smname { flex: 1; }
+.smitem.sel { background: #2b1a00; color: #fff7dc; box-shadow: inset 0 0 0 3px #fff7dc; }   /* the current mode: a filled dark pill with a ring and a tick, not colour alone */
 .smitem:active { transform: scale(.96); }
-.sortseg.inline { display: flex; margin-top: 16px; width: 100%; height: 72px; }
-.sortseg.inline .seg-label { flex: 1; min-width: 0; justify-content: flex-start; padding: 0 6px 0 20px; font-size: clamp(22px, 4.2vw, 32px); }
-.sortseg.inline .seg-arrow { width: 64px; }
+.sortseg.inline { --cell: 72px; display: inline-flex; margin-top: 16px; height: 72px; }
 .sortseg.inline .smenu { left: auto; right: 0; transform-origin: calc(100% - 36px) 0; min-width: 0; width: max-content; }
 
 /* The sync light that sat inside the footer pill is gone (#33): the owner has no newness indicator. The sync itself (app.js runSync) is unchanged. */
@@ -426,10 +427,40 @@ body:not([data-view="home"]) .strip, body[data-search="open"] .strip { opacity: 
 .resume .rtext { display: flex; flex-direction: column; min-width: 0; }
 .resume b { font-size: 34px; font-weight: 900; line-height: 1.05; letter-spacing: .02em; }
 .resume .rsub { font-size: clamp(20px, 3.2vw, 26px); font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
-.actions.resuming { display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
-.actions.resuming .resume { min-height: clamp(112px, 16vw, 150px); border-radius: 40px; }
-.restart { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 76px; border-radius: 30px; background: rgba(255,255,255,.16); font-size: var(--fs-big); font-weight: 900; }
-.restart svg { width: 1em; height: 1em; }
+/* The movie page's one action row (#36): [Play (grows) | Restart | AirPlay], same height, never wrapping. Play is the prominent one in the app's
+   highlight colour (--sun, the same yellow as the show page's resume button and the notch's Play disc). Restart and AirPlay are quiet dark glass with a
+   ring: icon only below 700 px and in landscape (their aria-labels carry the words), icon and a short label in portrait from 700 px up. */
+.mrow { --mh: clamp(88px, 12vw, 120px); display: flex; flex-wrap: nowrap; align-items: stretch; gap: 12px; }
+.mrow > * { min-height: var(--mh); }
+.mplay { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 14px; border-radius: 32px; background: var(--sun); color: #2b1a00; box-shadow: 0 10px 28px -6px rgba(255,210,63,.55); }
+.mplay svg { flex: none; width: 36px; height: 36px; }
+.mplay .rtext { display: flex; flex-direction: column; min-width: 0; text-align: left; }
+.mplay b { font-size: clamp(34px, 6vw, 56px); font-weight: 900; line-height: 1.05; letter-spacing: .02em; }
+.mplay .rsub { font-size: clamp(18px, 2.6vw, 24px); font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+.mrow .restart, .mrow .air { flex: none; width: var(--mh); display: flex; align-items: center; justify-content: center; gap: 12px; border-radius: 32px; background: rgba(27,17,64,.55); box-shadow: inset 0 0 0 3px rgba(255,255,255,.3); color: #fff; font-size: 28px; font-weight: 900; }
+.mrow .restart svg, .mrow .air svg { flex: none; width: 40px; height: 40px; stroke-width: 3; }
+.mrow .bl { display: none; }
+@media (min-width: 700px) and (orientation: portrait) { .mrow .restart, .mrow .air { width: auto; padding: 0 26px; } .mrow .bl { display: inline; } }   /* landscape: the info column is narrow, so Play keeps the room */
+.restart[aria-disabled="true"], .air:disabled { opacity: .38; pointer-events: none; }
+.air.casting { color: var(--mint); }
+/* an episode card's two corner buttons (#34): the heart (the SHOW's favourite) and AirPlay, 56 px each, beside the play link, not inside it */
+.epacts { position: absolute; right: 6px; bottom: 6px; display: flex; }
+.epacts .heart, .epair { width: 56px; height: 56px; display: grid; place-items: center; margin: 0; top: 0; }
+.epacts .heart { --hbox: 56px; font-size: 32px; }
+.epair { border-radius: 50%; color: var(--muted); }
+.epair svg { width: 30px; height: 30px; stroke-width: 2.6; }
+.ep .eptext { padding-bottom: 64px; }
+.airv { position: fixed; left: 0; bottom: 0; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
+/* pull to refresh (#34): one fixed disc, moved by transform and opacity only */
+#ptr { position: fixed; z-index: var(--z-ptr); left: 50%; top: calc(var(--sat) + var(--ctop)); width: 88px; height: 88px; margin-left: -44px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--sun); color: #2b1a00; box-shadow: 0 10px 28px rgba(0,0,0,.5), 0 0 0 4px rgba(255,255,255,.92); transform: translateY(-150px); opacity: 0; pointer-events: none; }
+#ptr .ptr-i { display: grid; place-items: center; }
+#ptr .ptr-i svg { width: 48px; height: 48px; stroke-width: 3.4; }
+#ptr.ready { background: var(--pink); }
+#ptr.back { transition: transform var(--dur-pop) var(--ease-spring), opacity var(--dur-fade) var(--ease-out); }
+#ptr.firing { transition: transform var(--dur-fast) var(--ease-spring); }
+#ptr.firing .ptr-i { animation: ptr-spin var(--dur-jelly) linear infinite; }
+@keyframes ptr-spin { to { transform: rotate(360deg); } }
 .contlabel { display: none; color: var(--sun); font-size: var(--fs-small); font-weight: 900; }
 .ep.unfinished .contlabel { display: block; }
 
@@ -439,19 +470,19 @@ body:not([data-view="home"]) .strip, body[data-search="open"] .strip { opacity: 
 :root {
   --z-pressed: 1;                                            /* inside the footer pill: the selected oval over its neighbour */
   --z-pclose: 2;                                             /* inside the player: the close button over the video */
-  --pw: clamp(130px, 33vw, 340px);                           /* poster column */
+  --pw: clamp(150px, 40vw, 360px);                           /* poster column (v5.3: bigger, and it starts at the screen edge) */
+  --lead: calc((100vw - min(100vw, 1100px)) / 2 + var(--padx));   /* from the viewport edge to the page content's left edge */
   --pgap: clamp(16px, 3vw, 32px);                            /* gap between the poster and the info column */
   --h1-2c: clamp(34px, 7.4vw, 76px);                         /* title in a two-column head */
   --meta-2c: clamp(22px, 4vw, 38px);
   --ptop: calc(var(--sat) + var(--ctop));                    /* landscape: the head starts level with the Back button, not under it */
   --clear-back: max(0px, calc(var(--edgeL) + var(--sb) + 14px - ((100vw - min(100vw, 1100px)) / 2 + var(--padx))));   /* ...and to its right */
-  --mscale-l: .75;                                           /* the movie page's poster, landscape: 25% narrower than the show head's column (v4.4) */
-  --mscale-p: .85;                                           /* ...and portrait: 15% smaller */
-  --mpw: calc(min(var(--pw), calc((100dvh - var(--ptop) - var(--dock) - 12px) * 2 / 3)) * var(--mscale-l));   /* a 2:3 poster never taller than the room above the footer */
+  --mscale-p: 1.25;                                          /* the movie page's poster, portrait: min(50dvh, 140vw) tall (v5.3; it was 85% of min(40dvh, 112vw)) */
+  --mpw: min(44vw, calc((100dvh - var(--ptop) - 12px) * 2 / 3));   /* landscape (v5.3): as tall as the screen below the page top, under the footer; the Back button sits on it */
 }
 @media (orientation: landscape) {
   #movie.page, #show.page { padding-top: var(--ptop); }
-  .moviehead, .showhead { padding-left: var(--clear-back); }
+  .moviehead, .showhead { margin-left: calc(var(--edgeL) - var(--lead)); }   /* the poster starts at the screen edge; the Back button no longer decides where it goes (v5.3) */
   .moviehead { display: grid; grid-template-columns: var(--mpw) minmax(0, 1fr); gap: var(--pgap); align-items: start; }
   .movieinfo { display: block; min-width: 0; }
   .moviehead .hero { height: auto; width: 100%; margin: 0; }
@@ -459,16 +490,17 @@ body:not([data-view="home"]) .strip, body[data-search="open"] .strip { opacity: 
   .moviehead .meta { text-align: left; margin-bottom: 16px; font-size: var(--meta-2c); }
   .moviehead .fname { text-align: left; }
   /* the show's poster is a thumbnail here: its own column, a third of the movie poster or less */
-  .showhead { --pw: clamp(84px, 9.6vw, 116px); }
+  .showhead { --pw: clamp(150px, 22vw, 300px); }
   .showhead .hero { border-radius: 18px; }
-  .showinfo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-width: 0; }
+  .showinfo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-width: 0; padding-top: 0; }
+  .moviehead h1, .showinfo h1 { padding-right: calc(var(--sb) + 8px); }   /* landscape: the title stops short of the search button instead */
   .showinfo h1 { order: 1; flex: 1 1 100%; margin: 0; }                  /* full size (--h1-2c) wherever the screen is tall; the compact size is in the phone-on-its-side block below */
   .showinfo .meta { order: 2; margin: 0; font-size: clamp(22px, 2.6vw, 30px); }
   .showinfo .chips { order: 2; margin: 0; }
   .showinfo .resumebox { order: 3; flex: 1 1 300px; margin: 0; }
   .showinfo .resumebox .resume { min-height: 76px; border-radius: 32px; }
   .showinfo .pills { order: 4; flex: 0 1 auto; }
-  .showinfo .sortseg.inline { order: 4; flex: 1 1 240px; width: auto; margin-top: 0; }
+  .showinfo .sortseg.inline { order: 4; flex: none; margin-top: 0; }
   .showinfo .resume .rsub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* one line: the episode and the time */
   #show .tiles { margin-top: 18px; }
 }
@@ -478,14 +510,9 @@ body:not([data-view="home"]) .strip, body[data-search="open"] .strip { opacity: 
 @media (orientation: landscape) and (max-height: 500px) {
   .moviehead h1, .showinfo h1 { font-size: clamp(44px, 5vw, 60px); }       /* the same compact title for the movie and show heads */
   .moviehead .meta { font-size: clamp(22px, 2.6vw, 30px); margin-bottom: 10px; }
-  .moviehead .actions.resuming { flex-direction: row; align-items: stretch; }   /* PLAY and Restart side by side: both stay above the footer */
-  .moviehead .actions.resuming .resume { flex: 1 1 auto; min-height: 96px; border-radius: 32px; }
-  .moviehead .restart { flex: 0 0 auto; min-height: 96px; padding: 0 22px; gap: 10px; border-radius: 32px; font-size: 28px; }
-  .moviehead .resume .rsub { font-size: 22px; }
   .showinfo .resumebox .resume { min-height: 64px; padding-block: 8px; }
   .showinfo .resume .rtext { flex-direction: row; align-items: baseline; gap: 14px; }   /* PLAY and its line side by side */
-  .showinfo .sortseg.inline { height: 64px; }
-  .showinfo .sortseg.inline .seg-label { font-size: 22px; white-space: nowrap; }
+  .showinfo .sortseg.inline { --cell: 64px; --gl: 36px; height: 64px; }
   .showhead .pills .pill { min-width: 64px; min-height: 64px; }
   #show .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
   #show .eplink { flex-direction: row; align-items: stretch; }
@@ -557,12 +584,12 @@ body:not([data-view="home"]) .strip, body[data-search="open"] .strip { opacity: 
    press is the :active one (a transition takes the timing of the state it goes TO). */
 .round, .vbtn, .stplay, .s-go, .s-x, .bigplay, .seg-arrow { --sx: 1.07; --sy: .88; }
 .toggle button, .pill, .seg-label                         { --sx: 1.04; --sy: .90; }
-.play, .alt, .resume, .restart                            { --sx: 1;    --sy: .92; }
+.play, .alt, .resume, .restart, .mplay, .air                  { --sx: 1;    --sy: .92; }   /* v5.3: the movie row's Play and the AirPlay buttons */
 .poster, .eplink                                          { --sx: .93;  --sy: .93; }
 .round, .vbtn, .stplay, .s-go, .s-x, .bigplay, .seg-arrow, .toggle button, .pill, .seg-label,
-.play, .alt, .resume, .restart, .poster, .eplink { transition: transform var(--dur-release) var(--ease-spring-big); }
+.play, .alt, .resume, .restart, .mplay, .air, .poster, .eplink { transition: transform var(--dur-release) var(--ease-spring-big); }
 .round:active, .vbtn:active, .stplay:active, .sbar:not([data-open="true"]) .s-go:active, .s-x:active, .bigplay:active, .seg-arrow:active,
-.toggle button:active, .pill:active, .seg-label:active, .play:active, .alt:active, .resume:active, .restart:active,
+.toggle button:active, .pill:active, .seg-label:active, .play:active, .alt:active, .resume:active, .restart:active, .mplay:active, .air:active,
 .card:active .poster, .eplink:active {
   transform: scale(calc(1 + (var(--sx) - 1) * var(--mv)), calc(1 + (var(--sy) - 1) * var(--mv)));
   transition: transform var(--dur-press) var(--ease-press);
@@ -639,9 +666,7 @@ body[data-search="open"] .sscrim { transition-delay: 0s; }
   transition: transform var(--dur-menu) var(--ease-spring), opacity var(--dur-fade) var(--ease-out), visibility 0s; }
 .smenu .smitem:nth-child(2) { --i: 1; } .smenu .smitem:nth-child(3) { --i: 2; }
 .sortseg[data-open="true"] .smitem { animation: item-in var(--dur-pop) var(--ease-spring) backwards; animation-delay: calc(60ms * var(--spd) + var(--i, 0) * var(--stagger)); }
-.seg-stack > span.cur { animation: label-in var(--dur-pop) var(--ease-spring) backwards; }
 .seg-label > svg { animation: icon-swap var(--dur-jelly) var(--ease-spring-big) backwards; }
-@keyframes label-in { from { opacity: 0; transform: translateY(calc(var(--mv) * -16px)) scale(calc(1 - .25 * var(--mv))); } }
 @keyframes icon-swap { from { transform: rotate(calc(var(--mv) * 40deg)) scale(calc(1 - .6 * var(--mv))); } }
 .seg-arrow svg { transition: transform var(--dur-flip) var(--ease-spring); }
 
@@ -728,7 +753,7 @@ body { transition: --c var(--dur-glow) ease-in-out; }
   html { scroll-behavior: auto; }                        /* kept from the old global block (nothing sets smooth scrolling, so it is a guard) */
   :root { --mv: 0; --spd: 1; --ease-spring-tiny: var(--ease-out); --ease-spring-soft: var(--ease-out); --ease-spring: var(--ease-out); --ease-spring-big: var(--ease-out); --ease-in-back: var(--ease-out); --ease-inout: var(--ease-out); }
   .round:active, .vbtn:active, .stplay:active, .s-x:active, .bigplay:active, .seg-arrow:active, .toggle button:active, .pill:active, .seg-label:active,
-  .play:active, .alt:active, .resume:active, .restart:active, .card:active .poster, .eplink:active { opacity: .78; }
+  .play:active, .alt:active, .resume:active, .restart:active, .mplay:active, .air:active, .card:active .poster, .eplink:active { opacity: .78; }
   .sbar { transition: none; }
   .sbar:not([data-open="true"]) { transition: none; }
   .sbar[data-open="true"] { animation: sfade calc(200ms * var(--spd)) ease-out; }
