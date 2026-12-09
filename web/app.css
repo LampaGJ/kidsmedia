@@ -32,12 +32,16 @@
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+/* Child-proof touch (#37): no pinch zoom and no double-tap zoom anywhere (pan only), no long-press callout, no text selection or image drag except in an input. touch-action is
+   not inherited, and a scroller ends the chain, so it is set on every element; the one rule that sets another value (.tscrim: none) stays. */
+html, body, * { touch-action: pan-x pan-y; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+input, textarea { -webkit-user-select: text; user-select: text; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; min-height: 100%; overscroll-behavior: contain; }
 body {
   margin: 0; min-height: 100dvh; background: var(--bg); color: var(--text);
   font: 800 var(--fs-body)/1.25 var(--font); letter-spacing: .005em;
-  touch-action: manipulation; overscroll-behavior: contain;
+  overscroll-behavior: contain;
   --c: #6b4bd8;
 }
 body::before {                                              /* soft glow in the title's colour */
@@ -382,7 +386,7 @@ body:not([data-view="home"]) .sortfix, body[data-search="open"] .sortfix { opaci
 .strip[data-mode="row"] { position: absolute; left: var(--edgeL); right: var(--edgeR); top: calc(var(--sat) + var(--ctop) + var(--sb) + 12px); align-items: center; padding: 0 8px; border-radius: 28px; }
 .stplay {
   flex: none; display: grid; place-items: center; width: 64px; height: 64px; margin-right: 2px; margin-bottom: 8px; border-radius: 50%; pointer-events: auto;
-  background: var(--sun); color: #2b1a00; box-shadow: inset 0 0 0 2px rgba(0,0,0,.2); touch-action: manipulation;
+  background: var(--sun); color: #2b1a00; box-shadow: inset 0 0 0 2px rgba(0,0,0,.2);
 }
 .strip[data-mode="row"] .stplay { margin-bottom: 0; }
 .strip[data-mode="gap"] .stplay { margin-bottom: calc((var(--th, 112px) - 64px) / 2); }   /* centred on the taller tiles */
@@ -393,7 +397,7 @@ body:not([data-view="home"]) .strip:not(.leaving), body[data-search="open"] .str
 .mini {
   position: relative; isolation: isolate; flex: none; display: block; pointer-events: auto; overflow: visible; border-radius: clamp(10px, 1.6vw, 14px);
   box-shadow: 0 0 0 1px rgba(255,255,255,.18);
-  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; touch-action: manipulation;
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none;
 }
 .mini::before { content: ""; position: absolute; inset: .5px; z-index: var(--z-under); border-radius: inherit; background: var(--pc, #6b4bd8); background: linear-gradient(160deg, color-mix(in srgb, var(--pc, #6b4bd8) 80%, #fff 8%), color-mix(in srgb, var(--pc, #6b4bd8) 45%, #000)); }
 .mini img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; border-radius: inherit; -webkit-user-drag: none; pointer-events: none; }

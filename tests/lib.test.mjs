@@ -459,9 +459,9 @@ test('sync: the status dot', () => {
   assert.equal(syncStatus({ pending: 0, lastOk: false }), 'offline'); assert.equal(syncStatus({ pending: 0, lastOk: null }), 'offline');
 });
 
-const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.4.05 (KHTML, like Gecko) Version/26.0 Safari/605.4.05';
-const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.4.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
-const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.4.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.6.05 (KHTML, like Gecko) Version/26.0 Safari/605.6.05';
+const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.6.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.6.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
 const ipadEnv = { ua: IPAD_MAC_UA, maxTouchPoints: 5, screenWidth: 834, screenHeight: 1194, dpr: 2, cores: 8, colorDepth: 24, language: 'en-US' };
 
 test('fingerprint: an iPad that presents a Mac UA is an iPad, an iPhone is an iPhone, a Mac without touch is a Mac', () => {
@@ -1110,7 +1110,7 @@ test('player title parts (#29): Show - Episode - S01E37, only the code is kept w
 });
 test('fullscreen routes (#29): iPhone drops playsinline so play() itself goes full screen; the video element routes are tried in order', () => {
   assert.equal(playsInline('Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)'), false);
-  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.4.05'), true);   // iPad reports a Mac
+  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.6.05'), true);   // iPad reports a Mac
   assert.equal(playsInline(''), true);
   assert.deepEqual(fullscreenRoutes({ requestFullscreen() {}, webkitEnterFullscreen() {} }), ['requestFullscreen', 'webkitEnterFullscreen']);
   assert.deepEqual(fullscreenRoutes({}), []); assert.deepEqual(fullscreenRoutes(null), []);
@@ -1400,7 +1400,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.4.0', 'app.js?b=5.4.0', 'lib.js?b=5.4.0', 'sfx.js?b=5.4.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.6.0', 'app.js?b=5.6.0', 'lib.js?b=5.6.0', 'sfx.js?b=5.6.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -1544,7 +1544,7 @@ test('#33: the close button is a red disc with a heavy white X, at least 44 px, 
   assert.ok(!/\.s-x svg[^{]*\{[^}]*rotate/.test(CSS) && !/\.s-go svg[^{]*\{[^}]*(rotate|transform)/.test(CSS));
 });
 
-// ============================================ the speaker and music buttons are gone; the grown-ups sheet (#40, 5.4.0) --
+// ============================================ the speaker and music buttons are gone; the grown-ups sheet (#40, 5.6.0) --
 import { GROWNUPS_HASH, SFX_LEVELS as GU_LEVELS, sfxLevelOf, withSfxLevel, sfxOn as guSfxOn, sfxVolume as guVol, voicePromptOn as guVoice, withVoicePref as guWithVoice } from '../web/lib.js';
 test('#40: #voiceBtn and #sfxBtn no longer exist anywhere in the child UI', () => {
   const html = readCss(new URL('../web/index.html', import.meta.url), 'utf8');
@@ -1580,7 +1580,7 @@ test('#40: the grown-ups sheet is reached only by the hash, has no button anywhe
   assert.ok(/\.gu-seg button \{ flex: 1 1 0; min-height: 68px;/.test(CSS));
 });
 
-// ============================================ the open search bar's ring stays on screen and is gold (#41, 5.4.0) --
+// ============================================ the open search bar's ring stays on screen and is gold (#41, 5.6.0) --
 test('#41: the open bar sits its ring plus a gap in from each screen edge, so the whole gold ring shows; no purple', () => {
   const root = CSS.slice(CSS.indexOf(':root'), CSS.indexOf('}', CSS.indexOf(':root')));
   const ring = +/--sring:\s*(\d+)px/.exec(root)[1], gap = +/--sgap:\s*(\d+)px/.exec(root)[1];
@@ -1617,4 +1617,44 @@ test('shake pool (#38): 17 clips on disk and in pool.json, shakePick is uniform 
   assert.equal(shakePick(['a'], 0, () => 0.9), 0);
   assert.ok(!SHAKE_POOL.some((f) => Object.values(SFX_FILES).includes(f)));     // lazy: not in the start-up set
   assert.ok(readFileSync(new URL('../web/sfx.js', import.meta.url), 'utf8').includes('loadShakePool'));
+});
+
+// ------------------------------------------------------------------ child-proof touch (#37) --
+import { VIEWPORT_META, VIEWPORT_NUDGE, ZOOM_EPS, MASH_MS, PALM_RADIUS, RETURN_HOME_MS, isZoomed, mashDue, isPalm, touchState, touchStep, tapAllowed, shouldReturnHome, anchorAction } from '../web/lib.js';
+test('#37 pure parts: zoom, mashing lock, palm, one primary finger, return home, history anchor', () => {
+  assert.equal(isZoomed(1), false); assert.equal(isZoomed(ZOOM_EPS), false); assert.equal(isZoomed(1.5), true); assert.equal(isZoomed(NaN), false); assert.equal(isZoomed(undefined), false);
+  assert.equal(MASH_MS, 350);
+  assert.equal(mashDue(null, 100), true); assert.equal(mashDue(1000, 1000 + MASH_MS - 1), false); assert.equal(mashDue(1000, 1000 + MASH_MS), true); assert.equal(mashDue(1000, 500), true);   // a clock that went backwards never locks
+  assert.equal(isPalm(20, 20), false); assert.equal(isPalm(PALM_RADIUS, 0), false); assert.equal(isPalm(PALM_RADIUS + 1, 0), true); assert.equal(isPalm(0, 90), true); assert.equal(isPalm(undefined, undefined), false); assert.equal(isPalm(0, 0), false);
+  let s = touchState(); assert.equal(tapAllowed(s), true);
+  s = touchStep(s, { type: 'down', id: 1 }); assert.equal(tapAllowed(s), true);
+  s = touchStep(s, { type: 'up', id: 1 }); assert.equal(tapAllowed(s), true);               // one finger: a tap
+  s = touchStep(s, { type: 'down', id: 2 }); s = touchStep(s, { type: 'down', id: 3 });
+  assert.equal(tapAllowed(s), false); assert.deepEqual(s.ids, [2, 3]);                       // a second finger while the first is down: not a tap
+  s = touchStep(s, { type: 'up', id: 2 }); s = touchStep(s, { type: 'cancel', id: 3 });
+  assert.deepEqual(s.ids, []); assert.equal(tapAllowed(s), false);                           // still no tap for the click that follows the lift
+  s = touchStep(s, { type: 'down', id: 4 }); assert.equal(tapAllowed(s), true);              // the next single finger clears it
+  assert.equal(touchStep(s, { type: 'down', id: 4 }), s);                                    // a repeated down for the same id changes nothing
+  assert.equal(shouldReturnHome(null, 1e9, false), false);
+  assert.equal(shouldReturnHome(0, RETURN_HOME_MS - 1, false), false); assert.equal(shouldReturnHome(0, RETURN_HOME_MS, false), true); assert.equal(shouldReturnHome(0, RETURN_HOME_MS, true), false);
+  assert.equal(RETURN_HOME_MS, 180000);
+  assert.equal(anchorAction(null, false), 'seed'); assert.equal(anchorAction({ i: 3 }, false), 'none'); assert.equal(anchorAction({ i: 0, anchor: true }, false), 'none');
+  assert.equal(anchorAction({ i: 0, anchor: true }, true), 'bounce'); assert.equal(anchorAction({ i: 1 }, true), 'none'); assert.equal(anchorAction(null, true), 'none');
+});
+test('#37 static: strict viewport meta, pan-only touch-action everywhere, callout and selection off, 16 px inputs, gesture events stopped, contextmenu stopped, anchor and bounce wired', () => {
+  const html = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8'), app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
+  const meta = html.match(/<meta name="viewport" content="([^"]*)"/)[1];
+  assert.equal(meta, VIEWPORT_META);
+  for (const k of ['initial-scale=1', 'minimum-scale=1', 'maximum-scale=1', 'user-scalable=no', 'viewport-fit=cover']) assert.ok(meta.includes(k), k);
+  assert.notEqual(VIEWPORT_NUDGE, VIEWPORT_META); assert.ok(VIEWPORT_NUDGE.includes('maximum-scale=1') && VIEWPORT_NUDGE.includes('user-scalable=no'));
+  assert.ok(/html, body, \* \{ touch-action: pan-x pan-y; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;/.test(CSS));
+  assert.ok(!/touch-action:\s*manipulation/.test(CSS) && !/touch-action:\s*(auto|pinch-zoom)/.test(CSS), 'no rule lets a pinch through');
+  assert.ok(/input, textarea \{ -webkit-user-select: text; user-select: text; \}/.test(CSS));
+  const inp = rulesOf(CSS).filter((r) => r.sel === '.sbar input').map((r) => r.body).join(' ');
+  assert.ok(/font-size:\s*clamp\((\d+)px/.test(inp) && Number(inp.match(/font-size:\s*clamp\((\d+)px/)[1]) >= 16, 'iOS zooms into a field under 16 px');
+  for (const e of ['gesturestart', 'gesturechange', 'gestureend', 'contextmenu', 'dragstart', 'selectstart']) assert.ok(app.includes(`'${e}'`), e);
+  assert.ok(/e\.touches\.length > 1\) e\.preventDefault\(\)/.test(app));
+  assert.ok(/anchorAction\(history\.state, false\)/.test(app) && /history\.go\(1\)/.test(app) && /S\.i > 1\) \{ history\.back\(\)/.test(app));
+  assert.ok(/mashDue\(lastNav, now\)/.test(app) && /tapAllowed\(ts\)/.test(app) && /shouldReturnHome\(/.test(app) && /isZoomed\(vv\.scale\)/.test(app) && /isPalm\(t\.radiusX, t\.radiusY\)/.test(app));
+  assert.ok(/^\s*initGuard\(\);/m.test(app.slice(app.indexOf('async function boot()'))));
 });

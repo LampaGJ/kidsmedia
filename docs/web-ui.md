@@ -888,7 +888,7 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
   requests; that file is not part of this change.
 - **Start-up is failure-safe (black-screen fix, 2026-12-09).** The owner's device showed only black after v5.1 was deployed; the simulator
   never reproduced it (details and evidence: `claudedocs/research/2026-12-09-black-screen/README.md`). Four rules now hold, each with a
-  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.4.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
+  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.6.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
   watchdog's `B`), `app.js` (`lib.js?b=`, `sfx.js?b=`) and `sfx.js` (`lib.js?b=`); a browser that holds an old `lib.js` under another url
   can never pair it with a new `app.js`. **Change the id in all six places when a web file changes in a way an older copy of another file
   would break (a new export, a new element id); the test fails if they differ.** (2) Sound is optional: `app.js` loads `sfx.js` with a
@@ -1030,3 +1030,23 @@ pop-out; a heart and an AirPlay button on the episode cards and an AirPlay butto
   the manifest `background_color` and the page background stay purple `#1b1140` (the splash and the page). `apple-mobile-web-app-status-bar-style` stays `black-translucent` (the page draws under the status bar, so the safe-area layout is unchanged), and in a home-screen app the black comes from the band. The bottom toolbar of Safari tints from the page background at the bottom edge, which is the purple page (the footer pill is a floating pill over it), not the notch.
 - **Motion** (`motion.css`, rows 31, 31b, 31c): the shape drops in over 1100 ms x `--spd`, lands at 34% stretched 10% (`scaleY`, top anchored), rebounds four times with falling amplitude, then the Play button and tiles drop in one at a time; leaving Home it hangs 7% lower for a beat and pulls up and out fast (`.leaving`, ends hidden). Only transform and opacity (plus the discrete `visibility` at the end of the out), durations all through `--spd`, `--mv: 0` is a plain fade, and each animation starts once (the Simulator counted one `notch-drop` and five `drop-in` starts).
 - **Shake sound pool (#38 part).** `SHAKE_POOL` (17 clips in `web/audio/sfx/shake/`) and the pure `shakePick(pool, last, rand)` are in `lib.js`; `sfx.js` loads the pool lazily once the first touch has unlocked the audio context and plays one clip with `playShake()`. The wiring to the shake detector is the #38 commit.
+
+## Child-proof touch (5.6.0, #37)
+
+Owner, 2026-12-09: assume multitouch, prevent unintended zooming, and anticipate the swipes and long presses young children make. Every decision is a pure, tested function in `web/lib.js`; `initGuard()` in `web/app.js` (called first in `boot`) only listens.
+**A web page cannot stop the system gestures** (the home-bar swipe, the app switcher, Control Centre, the notification shade). **Guided Access** (Settings, Accessibility, Guided Access, triple-click the side or home button) is the real mitigation: it locks the device to this app and can turn touch off for the edges. This layer removes everything a page can.
+
+| Hazard | What the page does | Where |
+|---|---|---|
+| Pinch zoom, double-tap zoom | viewport `minimum-scale=1, maximum-scale=1, user-scalable=no` (iOS 10 and later ignores `user-scalable=no` for pinch, so it is not relied on); `touch-action: pan-x pan-y` on every element (the old `manipulation` allowed a pinch, so it is gone); `gesturestart`, `gesturechange`, `gestureend` and a two-finger `touchmove` are cancelled | `index.html`, `app.css`, `initGuard` |
+| A pinch that still got through | `visualViewport.scale` above 1.02 with all fingers up swaps the viewport meta to `VIEWPORT_NUDGE` and back after 120 ms, which makes iOS re-lay out at scale 1 | `isZoomed`, `initGuard` |
+| Keyboard zoom into a field | the search field is at least 32 px (iOS zooms into anything under 16 px) | `app.css`, test |
+| Long press: callout, link preview, text loupe, image drag | `-webkit-touch-callout: none`, `user-select: none`, `-webkit-user-drag: none` on every element (an input keeps `text`); `contextmenu`, `selectstart` and `dragstart` are cancelled outside an input | `app.css`, `initGuard` |
+| Several fingers | first finger down is the primary; a second one down while it is still down makes the whole gesture a non-tap, and its click is dropped (`touchStep`, `tapAllowed`) | `lib.js` |
+| A palm | a touch whose `radiusX` or `radiusY` is above 46 px is cancelled (`isPalm`); where Safari reports no radius it is 0 and never a palm (not verified on a device) | `lib.js` |
+| Mashing | after one tap is accepted, the next is dropped for 350 ms (`MASH_MS`, `mashDue`), page wide, outside the player and the grown-ups sheet; opens of the sheet and the menus are already one-at-a-time | `initGuard` |
+| Edge swipe back | at start the first history entry is marked as an anchor and the page is pushed after it, so a swipe back from Home lands on the anchor and `history.go(1)` brings the child back (`anchorAction`); the on-screen Back goes back only while there is an app entry to go to (`S.i > 1`), else Home | `lib.js`, `goBack` |
+| Walked away | hidden (locked, another app) for 3 minutes or more (`RETURN_HOME_MS`): coming back lands on Home, no sound, menus and search closed; the playing position is already saved on hide | `shouldReturnHome` |
+
+Always-recoverable exits: the search X, the player's close, the menu scrim, the grown-ups Close and Escape each close their overlay; nothing is a trap. Measured in the Simulator (iPad Pro 11-inch, Safari 26.5): viewport meta as set, computed `touch-action` `pan-x pan-y` on the body and a card, callout `none`, a cancelled `contextmenu` on a card and on nothing in the input, a cancelled `gesturestart`, three clicks in a row on a poster gave one navigation, a click after the lock went through, `history.back()` from Home stayed on Home with the state back at entry 1, no console errors.
+**Only a real hand can verify:** an actual two-finger pinch and its snap back, double-tap zoom, the palm radius numbers Safari reports, the force-touch preview, the home-bar and edge gestures with Guided Access on, and the 3-minute return after a real lock.

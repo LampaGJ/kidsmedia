@@ -9,8 +9,8 @@ import {
   DEVICE_KEY, GUEST, deviceFingerprint, startProfile, readIdentity, identityDecision, pkey, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, favoritesOf, recentOf, sortsOf, playedMap,
   voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, tabPad, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPath, notchMode, stripFit, NOTCH_PAD, NOTCH_PLAY, NOTCH_PLAY_GAP, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
   posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, shouldCloseMenu, MENU_LABEL,
-  motionMs, withSfxPref, sfxOn, sfxVolume, sameSequence, GROWNUPS_HASH, SFX_LEVELS, sfxLevelOf, withSfxLevel,
-} from './lib.js?b=5.4.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
+  motionMs, withSfxPref, sfxOn, sfxVolume, sameSequence, VIEWPORT_META, VIEWPORT_NUDGE, isZoomed, mashDue, isPalm, touchState, touchStep, tapAllowed, shouldReturnHome, anchorAction, GROWNUPS_HASH, SFX_LEVELS, sfxLevelOf, withSfxLevel,
+} from './lib.js?b=5.6.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
 window.__kmBoot = 1;           // the watchdog in index.html reads this: the module graph linked and this file is running
 
 // Sound is optional. sfx.js is loaded on its own, after the page works, so a missing, stale or broken sfx.js (or no Web Audio at all) can only mean
@@ -19,7 +19,7 @@ let sfxPlay = null;
 const sfx = (event) => { try { return sfxPlay ? sfxPlay(event) : false; } catch { return false; } };
 function startSfx() {
   try {
-    import('./sfx.js?b=5.4.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; }).catch(() => { /* silent */ });
+    import('./sfx.js?b=5.6.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; }).catch(() => { /* silent */ });
   } catch { /* an engine without dynamic import: silent */ }
 }
 
@@ -431,7 +431,7 @@ function closePlayer() {
 const backBtn = () => h('button', { class: 'round back', 'aria-label': 'Go back', onclick: goBack }, icon('back'));
 function goBack() {
   S.backHint = true;
-  if (S.i > 0) { history.back(); return; }
+  if (S.i > 1) { history.back(); return; }          // entry 0 is the anchor (initGuard), entry 1 the page itself: below 2 there is nothing in the app to go back to
   const m = S.playing && S.media.get(parsePlayHash(location.hash));
   location.hash = m && m.rec ? `#/${m.kind}/${m.rec.id}` : '#/';
 }
@@ -1155,7 +1155,62 @@ function migrateGuest(toId) {
 }
 
 // ------------------------------------------------------------------- boot --
+// ---------------------------------------------------------------- child-proof touch (#37) --
+// A young child pinches, mashes, long-presses, drags with a palm, swipes from the edge and walks away. This listens for all of it; every decision is a pure
+// function in lib.js (tested). A page cannot stop the system gestures; Guided Access is the real mitigation (docs/web-ui.md says so).
+function initGuard() {
+  const stop = (e) => { e.preventDefault(); };
+  for (const t of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(t, stop, { passive: false });   // WebKit's pinch events
+  document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });       // two fingers never scroll or zoom
+  document.addEventListener('contextmenu', (e) => { if (!(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault(); });
+  document.addEventListener('dragstart', stop);
+  document.addEventListener('selectstart', (e) => { if (!(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault(); });
+  // one primary finger; a palm is not a tap; a second finger makes the gesture no tap
+  let ts = touchState();
+  const down = (e) => { ts = touchStep(ts, { type: 'down', id: e.pointerId }); };
+  const up = (e) => { ts = touchStep(ts, { type: 'up', id: e.pointerId }); };
+  document.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') down(e); }, true);
+  document.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') up(e); }, true);
+  document.addEventListener('pointercancel', (e) => { if (e.pointerType === 'touch') up(e); }, true);
+  document.addEventListener('touchstart', (e) => { for (const t of e.changedTouches) if (isPalm(t.radiusX, t.radiusY)) { e.preventDefault(); return; } }, { capture: true, passive: false });
+  // the mashing lock: one navigation tap through per MASH_MS; a tap that was part of a multi-finger gesture is dropped
+  let lastNav = null;
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest ? e.target.closest('a[href], button, [role="button"], .card, .ep') : null;
+    if (!t || t.closest('.player, .gu, input')) return;
+    if (!tapAllowed(ts)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    const now = performance.now();
+    if (!mashDue(lastNav, now)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    lastNav = now;
+  }, true);
+  // a pinch that got through: when the fingers are up, put the page back at scale 1
+  const vv = window.visualViewport;
+  if (vv) {
+    let fixing = 0;
+    const unzoom = () => {
+      if (!isZoomed(vv.scale) || ts.ids.length || fixing) return;
+      const m = document.querySelector('meta[name="viewport"]'); if (!m) return;
+      fixing = 1; m.setAttribute('content', VIEWPORT_NUDGE);
+      setTimeout(() => { m.setAttribute('content', VIEWPORT_META); fixing = 0; }, 120);
+    };
+    vv.addEventListener('resize', unzoom); vv.addEventListener('scroll', unzoom);
+    document.addEventListener('pointerup', () => setTimeout(unzoom, 200), true);
+  }
+  // away a long time: come back to Home, quietly (the playing position is already saved on hide)
+  let hiddenAt = null;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    const at = hiddenAt; hiddenAt = null;
+    if (shouldReturnHome(at, Date.now(), location.hash === '#/' || location.hash === '')) { closeMenus(); closeSearch(); location.hash = '#/'; }
+  });
+  // the history anchor: an edge swipe back on the first page stays in the app
+  const seed = anchorAction(history.state, false);
+  if (seed === 'seed') { history.replaceState({ i: 0, anchor: true }, '', location.href); history.pushState({ i: 1 }, '', location.href); }
+  addEventListener('popstate', (e) => { if (anchorAction(e.state, true) === 'bounce') { e.stopImmediatePropagation(); history.go(1); } });
+}
+
 async function boot() {
+  initGuard();
   startSfx();
   // A press that has no sound of its own: a poster, a sort label, the small switches. On click (the release), never on pointerdown: a swipe that starts on a poster must stay silent.
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.card:not([data-path]), .seg-label')) sfx('tap-poster'); }, true);

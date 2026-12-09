@@ -1070,3 +1070,48 @@ export const GROWNUPS_HASH = '#grownups';
 export const SFX_LEVELS = [[1, 'Loud'], [0.5, 'Quiet'], [0, 'Off']];
 export const sfxLevelOf = (ui) => (!sfxOn(ui) ? 2 : sfxVolume(ui) < 1 ? 1 : 0);
 export const withSfxLevel = (ui, level) => (level === 2 ? withSfxPref(ui, { on: false }) : withSfxPref(ui, { on: true, vol: SFX_LEVELS[level] ? SFX_LEVELS[level][0] : 1 }));
+
+// ====================================================================== child-proof touch (v5.6, #37) --
+// Small hands: a second finger, a palm, a pinch, a mash of taps, a long press, an edge swipe back, a long time away. Every decision is a pure function here;
+// app.js initGuard() only listens and calls them. The honest limit: a web page cannot stop the system gestures (the home-bar swipe, the app switcher, the
+// notification shade). Guided Access (Settings, Accessibility) is the real mitigation; this layer removes everything a page CAN remove.
+/** The strictest viewport iOS will take: no scaling asked for. (iOS 10 and later ignores user-scalable=no for pinch; touch-action and the gesture events do that work.) */
+export const VIEWPORT_META = 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
+/** The same viewport with a different initial-scale: swapping it in and back out makes iOS re-lay out at scale 1, the way a programmatic zoom reset works. */
+export const VIEWPORT_NUDGE = 'width=device-width, initial-scale=1.0001, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
+export const ZOOM_EPS = 1.02;             // visualViewport.scale above this is a zoomed-in page (1.0 plus a little for rounding)
+export const MASH_MS = 350;               // after one navigation tap is accepted, the next is dropped for this long
+export const PALM_RADIUS = 46;            // a touch contact radius (px) above this is a palm or a fist, not a finger (a finger is about 10 to 25)
+export const RETURN_HOME_MS = 180000;     // away from the page this long (hidden, locked, another app): coming back lands on Home
+/** Is the page pinched in? scale is visualViewport.scale (1 when it is not there). */
+export const isZoomed = (scale) => Number.isFinite(scale) && scale > ZOOM_EPS;
+/** The mashing lock: true when a navigation tap may go through, false when it lands within MASH_MS of the last accepted one. last is null before the first. */
+export const mashDue = (last, now, ms = MASH_MS) => last == null || !Number.isFinite(last) || now - last >= ms || now < last;
+/** A contact that big is a palm or a fist: radiusX and radiusY come from a Touch (0 where the browser reports nothing, which is never a palm). */
+export const isPalm = (rx, ry, max = PALM_RADIUS) => (Number.isFinite(rx) && rx > max) || (Number.isFinite(ry) && ry > max);
+/**
+ * The one-primary-finger rule. The first finger down is the primary; a second one down while it is still down marks the whole gesture `multi`, and a multi
+ * gesture never counts as a tap (its click is dropped). `multi` is kept after the fingers lift so the click that follows can still see it, and clears when
+ * the next first finger lands. ev = { type: 'down' | 'up' | 'cancel', id }.
+ */
+export const touchState = () => ({ ids: [], multi: false });
+export function touchStep(s, ev) {
+  if (ev.type === 'down') {
+    if (s.ids.includes(ev.id)) return s;
+    return s.ids.length === 0 ? { ids: [ev.id], multi: false } : { ids: [...s.ids, ev.id], multi: true };
+  }
+  return { ids: s.ids.filter((i) => i !== ev.id), multi: s.multi };
+}
+export const tapAllowed = (s) => !s.multi;
+/** Coming back to the page after hiddenAt (ms, null when it was not hidden): go Home when it was away RETURN_HOME_MS or longer and is not already there. */
+export const shouldReturnHome = (hiddenAt, now, onHome, ms = RETURN_HOME_MS) => hiddenAt != null && Number.isFinite(hiddenAt) && now - hiddenAt >= ms && !onHome;
+/**
+ * The history anchor. A page opened from a link has nothing before it in history, so an edge swipe back on Home would leave the app (in Safari: to the previous
+ * site). At start the first entry is marked { i: 0, anchor: true } and the page's own entry is pushed after it as { i: 1 }. 'seed' = do that; 'bounce' = the user
+ * has just gone back onto the anchor: go forward again, stay put; 'none' = nothing to do.
+ */
+export function anchorAction(state, isPopstate) {
+  if (state && state.anchor === true) return isPopstate ? 'bounce' : 'none';
+  if (!isPopstate && !(state && typeof state.i === 'number')) return 'seed';
+  return 'none';
+}
