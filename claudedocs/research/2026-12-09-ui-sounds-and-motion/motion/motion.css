@@ -120,7 +120,8 @@
 .sbar[data-open="true"] > .s-x { transition: opacity var(--dur-fade) var(--ease-out) calc(220ms * var(--spd)), transform var(--dur-release) var(--ease-spring-big);
   animation: pop-in var(--dur-pop) var(--ease-spring) calc(300ms * var(--spd)) backwards; }
 .sbar > .s-x:active { transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-press) var(--ease-press); }
-.sscrim { transition: opacity var(--dur-fade) var(--ease-out); }
+.sscrim { transition: background-color var(--dur-fade) var(--ease-out), -webkit-backdrop-filter var(--dur-fade) var(--ease-out), backdrop-filter var(--dur-fade) var(--ease-out), visibility 0s linear var(--dur-fade); }   /* the blur and the dim fade; the layer is never opacity-animated (H03) */
+body[data-search="open"] .sscrim { transition-delay: 0s; }
 .vbtn:not([hidden]) { animation: pop-in var(--dur-pop) var(--ease-spring) calc(260ms * var(--spd)) backwards; }
 .vbtn[aria-pressed="true"] .wave { animation: wave-in var(--dur-pop) var(--ease-spring) backwards; }
 @keyframes pop-in { from { opacity: 0; transform: scale(calc(1 - .7 * var(--mv))) rotate(calc(var(--mv) * -90deg)); } }

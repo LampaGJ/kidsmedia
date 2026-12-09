@@ -458,9 +458,9 @@ test('sync: the status dot', () => {
   assert.equal(syncStatus({ pending: 0, lastOk: false }), 'offline'); assert.equal(syncStatus({ pending: 0, lastOk: null }), 'offline');
 });
 
-const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.25 (KHTML, like Gecko) Version/26.0 Safari/605.1.25';
-const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.25 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
-const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.1.25 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.2.05 (KHTML, like Gecko) Version/26.0 Safari/605.2.05';
+const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.2.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.2.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
 const ipadEnv = { ua: IPAD_MAC_UA, maxTouchPoints: 5, screenWidth: 834, screenHeight: 1194, dpr: 2, cores: 8, colorDepth: 24, language: 'en-US' };
 
 test('fingerprint: an iPad that presents a Mac UA is an iPad, an iPhone is an iPhone, a Mac without touch is a Mac', () => {
@@ -922,12 +922,12 @@ test('css: a ring on a row is painted inside it (inset), never as an outer sprea
   }
 });
 
-test('css: the results scroller is padded for the shadow, pulled back by the same amount, and ends in a mask fade with the -webkit- prefix', () => {
+test('css: the results scroller is padded for the shadow and pulled back by the same amount, with no mask and no fade at either end (#33)', () => {
   const r = rulesOf(CSS).find((x) => x.sel === '.sresults');
   assert.ok(/--sh-x:\s*18px/.test(r.body) && /--sh-t:\s*12px/.test(r.body) && /--sh-b:\s*24px/.test(r.body));
   assert.ok(/padding:\s*var\(--sh-t\) var\(--sh-x\) var\(--sh-b\)/.test(r.body));
   assert.ok(/left:\s*calc\(var\(--edgeL\) - var\(--sh-x\)\)/.test(r.body) && /right:\s*calc\(var\(--edgeR\) - var\(--sh-x\)\)/.test(r.body));
-  assert.ok(/-webkit-mask-image:\s*linear-gradient/.test(r.body) && /(^|[^-])mask-image:\s*linear-gradient/.test(r.body));
+  assert.ok(!/mask/.test(r.body) && !/--fade/.test(r.body) && !/mask-image/.test(CSS), 'no mask-image anywhere: the top and bottom fades are gone');
 });
 
 test('css: backdrop-filter and mask always come with the -webkit- spelling', () => {
@@ -1025,7 +1025,7 @@ test('player title parts (#29): Show - Episode - S01E37, only the code is kept w
 });
 test('fullscreen routes (#29): iPhone drops playsinline so play() itself goes full screen; the video element routes are tried in order', () => {
   assert.equal(playsInline('Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)'), false);
-  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.25'), true);   // iPad reports a Mac
+  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.2.05'), true);   // iPad reports a Mac
   assert.equal(playsInline(''), true);
   assert.deepEqual(fullscreenRoutes({ requestFullscreen() {}, webkitEnterFullscreen() {} }), ['requestFullscreen', 'webkitEnterFullscreen']);
   assert.deepEqual(fullscreenRoutes({}), []); assert.deepEqual(fullscreenRoutes(null), []);
@@ -1115,7 +1115,7 @@ test('toggle css (#31): no gap, the second oval overlaps the first by --tp, the 
   assert.ok(/\.toggle button \+ button \{ margin-left: calc\(-\.5 \* var\(--tp\)\); \}/.test(CSS));
   assert.ok(/\.toggle button \{[^}]*padding: 0 var\(--tp\)/.test(CSS) && !/\.toggle \{[^}]*gap: 6px/.test(CSS));
   assert.ok(/\.toggle button\[aria-pressed="true"\] \{ z-index: var\(--z-pressed\); \}/.test(CSS));
-  assert.ok(/\.dock \{[^}]*padding: 0 var\(--edgeR\) calc\(var\(--sab\) \+ 12px\) var\(--edgeL\);/.test(CSS) && !/\.dock \{[^}]*var\(--padx\)/.test(CSS));
+  assert.ok(/\.dock \{[^}]*padding: 0 var\(--edgeR\) calc\(var\(--sab\) \+ 12px\) var\(--edgeL\);/.test(CSS), 'the base rule keeps the header inset (landscape, iPad)');
   const app = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
   assert.ok(/tabPad\(tabs\.clientWidth - 12, l1, l2\)/.test(app));
   assert.equal((readCss(new URL('../web/index.html', import.meta.url), 'utf8').match(/class="lbl"/g) || []).length, 2);
@@ -1301,7 +1301,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.1.2', 'app.js?b=5.1.2', 'lib.js?b=5.1.2', 'sfx.js?b=5.1.2'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.2.0', 'app.js?b=5.2.0', 'lib.js?b=5.2.0', 'sfx.js?b=5.2.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -1401,4 +1401,46 @@ test('restart fix: the hold ring does not flash on a tap, and a hold clears the 
   const app = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
   assert.ok(/case 'start': tile\.parentNode && tile\.parentNode\.classList\.remove\('arrive'\)/.test(app));
   assert.ok(/now - settledAt < 400/.test(app), 'one fullscreen change settles once');
+});
+
+// ============================================================ search is modal, no fades, no sync light, a red close button (#33, v5.2) --
+test('#33: search is modal: one full-viewport blur layer between the footer and the results, a body-level sibling, taps closed off', () => {
+  const base = rulesOf(CSS).find((r) => r.sel === '.sscrim');
+  assert.ok(/position: fixed; inset: 0; z-index: var\(--z-scrim\)/.test(base.body) && /visibility: hidden/.test(base.body));
+  const open = rulesOf(CSS).find((r) => r.sel === 'body[data-search="open"] .sscrim');
+  assert.ok(/-webkit-backdrop-filter: blur\(14px\); backdrop-filter: blur\(14px\)/.test(open.body) && /pointer-events: auto/.test(open.body) && /visibility: visible/.test(open.body));
+  assert.ok(/-webkit-backdrop-filter: blur\(0\); backdrop-filter: blur\(0\)/.test(base.body), 'the blur is what animates, never the layer\'s opacity (iOS drops a blur whose element fades)');
+  assert.ok(!/\.sscrim \{[^}]*opacity/.test(CSS));
+  const z = Object.fromEntries([...CSS.slice(CSS.indexOf(':root'), CSS.indexOf('}', CSS.indexOf(':root'))).matchAll(/--z-([a-z-]+):\s*(-?\d+)/g)].map((m) => [m[1], +m[2]]));
+  assert.ok(z.scrim > z.dock && z.scrim > z.strip && z.scrim > z.grid && z.scrim < z.results && z.scrim < z.controls, 'above the footer and the notch, below the results and the bar');
+  const html = readCss(new URL('../web/index.html', import.meta.url), 'utf8');
+  assert.ok(/<\/nav>\s*<div class="sortfix"[^>]*><\/div>\s*<div class="sscrim" id="sscrim" aria-hidden="true"><\/div>/.test(html) || /<div class="sscrim" id="sscrim" aria-hidden="true"><\/div>\s*<form class="sbar"/.test(html), 'a direct child of body, not inside a page');
+  const app = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
+  assert.ok(/\$\('#dock'\)\.inert = true/.test(app) && /\$\('#dock'\)\.inert = false/.test(app), 'the footer takes no tap and no focus while search is open');
+});
+
+test('#33: the sync light is gone from the footer; the sync itself still runs', () => {
+  const html = readCss(new URL('../web/index.html', import.meta.url), 'utf8');
+  const app = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
+  assert.ok(!/syncDot|sdot/.test(html) && !/\.sdot|syncDot/.test(CSS) && !/syncDot|paintMe|SYNC_TEXT/.test(app));
+  assert.ok(/async function runSync\(\)/.test(app) && /function startSync\(\)/.test(app) && /S\.ps\.cycle\(\)/.test(app));
+});
+
+test('#33: on portrait phones and small tablets the footer pill ends midway between the viewport edge and the page margin', () => {
+  assert.ok(/@media \(orientation: portrait\) and \(max-width: 744px\) \{ \.dock \{ padding-left: calc\(var\(--padx\) \/ 2\); padding-right: calc\(var\(--padx\) \/ 2\); \} \}/.test(CSS));
+  assert.ok(CSS.indexOf('.dock {') < CSS.indexOf('(max-width: 744px) { .dock'), 'the media rule follows the base rule');
+});
+
+test('#33: the close button is a red disc with a heavy white X, at least 44 px, and white on it passes WCAG AA', () => {
+  const root = CSS.slice(CSS.indexOf(':root'), CSS.indexOf('}', CSS.indexOf(':root')));
+  const hex = /--red:\s*(#[0-9a-f]{6})/i.exec(root)[1];
+  const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const ratio = (1 + 0.05) / (lum(hex) + 0.05);
+  assert.ok(ratio >= 4.5, 'white on ' + hex + ' is ' + ratio.toFixed(2) + ':1');
+  const x = rulesOf(CSS).find((r) => r.sel === '.s-x' && /background: var\(--red\)/.test(r.body));
+  assert.ok(x && /width: 68px; height: 68px; border-radius: 50%/.test(x.body) && /color: #fff/.test(x.body));
+  const g = rulesOf(CSS).find((r) => r.sel === '.s-x svg');
+  assert.ok(/width: 44px; height: 44px; stroke-width: 4\.4; stroke-linecap: round/.test(g.body));
+  assert.ok(/\.sbar > \.s-x \{ transition: opacity var\(--dur-fast\) var\(--ease-out\), transform var\(--dur-release\) var\(--ease-spring-big\)/.test(CSS), 'the pop is kept');
+  assert.ok(!/\.s-x svg[^{]*\{[^}]*rotate/.test(CSS) && !/\.s-go svg[^{]*\{[^}]*(rotate|transform)/.test(CSS));
 });

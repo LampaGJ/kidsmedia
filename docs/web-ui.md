@@ -58,7 +58,7 @@ CSS are removed, not hidden: git history (`7c4c644`) has it, and no `#/coverflow
   element's first child, so it rides the left edge. The open bar is white with a bold 32 to 46 px dark input,
   and an X on the right (closes; so do tapping the dimmed page and Escape). The input
   takes focus inside the tap so the keyboard opens at once. With `prefers-reduced-motion` the bar appears
-  with a plain fade. The magnifier never spins or ticks (v5.1, owner). Results list over the dimmed page, as before.
+  with a plain fade. The magnifier never spins or ticks (v5.1, owner). Search is modal (v5.2, #33): the results list sits over a blurred, dimmed full-viewport layer (see the v5.2 section).
   Measured in the iOS Simulator (iPhone 17 Pro, 402 px): width 112 px at 18 ms, 293 at 133 ms, 359 at
   233 ms, peak 373.7 at 333 ms, rest 370 px; the icon stays at offset 0 from the bar's left edge every frame;
   the content below moved 0 px and the page height changed 0 px.
@@ -200,8 +200,10 @@ the instant cache. Each page talks to its own origin's `/state/v1/` (contract: `
   device's profile (created the first time, named after the device kind). The returned id is mirrored in `km.v1.device` for
   offline use only: the fingerprint, not storage, is the identity (clear the storage and the same profile comes back, and its
   state is pulled again). If whoami fails the page keeps the mirrored id, or stays on `guest`, and asks again with the back-off.
-- **Sync dot.** A 10 px dot inside the footer pill at its far right edge (it does not touch the buttons): green saved, amber
-  waiting to save, grey not connected; its aria-label says it in words.
+- **Sync dot (removed in v5.2, #33).** It was a 10 px dot inside the footer pill at its far right edge: green saved, amber waiting to
+  save, grey not connected (`S.ps.status()`: `synced`, `pending`, `offline`). The owner did not know what it was for and wants no
+  newness indicator. The element, its styles and `paintMe()` are gone; the sync itself (`runSync`, `startSync`, the 30 s timer,
+  `S.ps.cycle()`) is unchanged.
 - **What is stored where.** On the Pi, per profile, as entries `key -> { v, at }`: `fav:<show|movie>:<id>`
   (true, or null when removed), `played:<file path>` (true; a path outside printable ASCII is percent-encoded),
   `recent:<show|movie>:<id>` (`{ "t": unix seconds }`; the strip shows the newest 20 titles by `t`, one tile per title; `p` is the played file, optional),
@@ -664,8 +666,9 @@ Do these; each has its reason. Rules marked (test) are checked by `tests/lib.tes
    instead of against its edge. `.sresults`: 18 px at the sides, 12 at the top, 24 at the bottom (an 18 px blur with a 6 px
    offset); `.row`: 24 px at the sides, 14 at the top, 34 at the bottom (a 22 px blur with an 8 px offset), with
    `scroll-padding-inline` so snapping still lines the first card up with the grid. (test)
-3. **End a clipped list with a mask fade, not a hard edge.** `mask-image: linear-gradient` with the `-webkit-` spelling next to it.
-   Why: a hard cut through a row looks like a rendering fault. (test)
+3. **No fade at the ends of a clipped list (v5.2, #33; was: end it with a mask fade).** The owner saw the mask at the foot of the
+   search results as a fade before the footer and the one at the top as a blurred fade over the controls. There is no `mask-image` on
+   a page or list now; a `mask-image` that is added needs the `-webkit-` spelling next to it. (test)
 4. **Use a lighter fill, not `transform: scale()`, as the press state of a ringed element.** Why: a scaled 2 px ring is resampled and
    blurs. (`.hit:active`.) Elements that only have a shadow, and the 450 ms hold on a strip tile (a 1 px ring, momentary), keep the scale.
 5. **Keep radii concentric: outer radius = inner radius + the padding between them.** `.hit` 28 = thumb 18 + 10; the sort menu 44 =
@@ -885,7 +888,7 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
   requests; that file is not part of this change.
 - **Start-up is failure-safe (black-screen fix, 2026-12-09).** The owner's device showed only black after v5.1 was deployed; the simulator
   never reproduced it (details and evidence: `claudedocs/research/2026-12-09-black-screen/README.md`). Four rules now hold, each with a
-  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.1.2`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
+  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.2.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
   watchdog's `B`), `app.js` (`lib.js?b=`, `sfx.js?b=`) and `sfx.js` (`lib.js?b=`); a browser that holds an old `lib.js` under another url
   can never pair it with a new `app.js`. **Change the id in all six places when a web file changes in a way an older copy of another file
   would break (a new export, a new element id); the test fails if they differ.** (2) Sound is optional: `app.js` loads `sfx.js` with a
@@ -947,4 +950,28 @@ animation name changing on a standing node: both restart a CSS animation. Eviden
 - **Measured** (Simulator, 393x852; starts, then cancels, before to after): back to Home 15 to 11 starts, redraw on `pageshow` 6 to 0, season
   pills 38 to 26, show-page sort 36 to 11, direction arrow 2 to 1, player close 2 to 0 (the hero no longer replays), footer toggle 9
   cancels to 2. No console errors in 14 runs. Not reproduced: a real press (`:active`) cannot be driven by synthetic events.
-- **Build id** is `5.1.2` in the six places; change it again with any web file whose older copy would break the new one.
+- **Build id** was `5.1.2` in the six places (v5.2: `5.2.0`); change it again with any web file whose older copy would break the new one.
+
+## Modal search, no fades, a red close button, the footer inset on phones (5.2.0, #33)
+
+Owner, 2026-12-09, on build 5.1.2: "the blurred fade-in effect used at top of viewport conflicts with various design elements. also when
+scrolling search results, there is a fade out before the tv shows/movies view. undo this ... search becomes modal ... remove green indicator
+... on medium-small vertical screens the tv shows / movies toggle should end midway between viewport edge and page margin", then "the search
+bar (x) button should have red background and bolder 800 weight, larger white x. very very obvious affordance".
+
+- **Fades removed.** The only `mask-image` in the app was on `.sresults` (transparent at both ends); it is deleted with its `--fade` variable.
+  No other top scrim, mask or gradient band exists on the home, show or movie page. The notch (`#strip`, 80% black, 10 px blur, from #28) and the
+  footer pill (`#tabs`) are the only `backdrop-filter` elements left on the home page; the Back button has one on the detail pages. They are controls, not fades.
+- **Modal search.** `#sscrim` is one fixed, body-level layer (`.sscrim`, `z-index: var(--z-scrim)`, 25): above the footer (`--z-dock` 18),
+  the notch (`--z-strip` 20) and the grid; below the results (`--z-results` 29) and the bar (`--z-controls` 30). Open (`body[data-search="open"]`):
+  `backdrop-filter: blur(14px)` and a 60% dark dim, `pointer-events: auto`, `visibility: visible`. Closed: `visibility: hidden`, blur 0. The blur
+  and dim transition; the layer's opacity is never animated (iOS drops a blur whose element fades). A tap on it closes search, as before. `app.js`
+  also sets `#dock.inert` while search is open, so the footer takes no focus either. The layer is not inside any page container and nothing under it has a transform.
+- **Footer inset on portrait phones.** `@media (orientation: portrait) and (max-width: 744px)`: `.dock` padding left and right are `--padx / 2`
+  (12 px at 24 px `--padx`). 744 px is the iPad mini portrait width, so every iPhone and the smallest iPad in portrait follow it; wider portrait screens
+  (iPad 11 inch, 834 px) and all landscape screens keep the 4 px header inset and the 680 px cap from #31, because there the pill is centred and
+  capped and its edges are nowhere near the poster edge.
+- **Close button.** `#sx` is a 68 px round disc, solid `--red` `#d62828` (white on it is 5.01:1, WCAG AA; `--coral` `#ff6b6b` is 2.78:1 and fails), with a 44 px icon
+  box and a white X drawn 22 px across with a 4.4 unit (about 8 px) round-capped stroke. Before: 64 px grey disc, 30.7 px icon box, X 15 px across, stroke about 4 px.
+  The press squash and spring pop and the close sound are unchanged; no spin.
+- **Build id** is `5.2.0` in the six places.

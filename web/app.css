@@ -7,7 +7,7 @@
 :root {
   color-scheme: dark;
   --bg: #1b1140; --bg2: #2c1a6b; --text: #fff; --muted: #d6cfff;
-  --sun: #ffd23f; --pink: #ff7ab8; --coral: #ff6b6b; --mint: #4ee6c0; --violet: #9b6bff; --ring: #fff;
+  --sun: #ffd23f; --pink: #ff7ab8; --coral: #ff6b6b; --red: #d62828; --mint: #4ee6c0; --violet: #9b6bff; --ring: #fff;
   --grad: linear-gradient(135deg, #ff6b6b, #ffb23f);
   --font: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
@@ -63,6 +63,10 @@ svg.fill { fill: currentColor; stroke: none; }
   position: fixed; z-index: var(--z-dock); left: 0; right: 0; bottom: 0; display: flex; justify-content: center; pointer-events: none;
   padding: 0 var(--edgeR) calc(var(--sab) + 12px) var(--edgeL);        /* the same inset as the sort and search buttons above, not the poster grid's --padx (#31) */
 }
+/* Portrait phones and small tablets (#33, v5.2): the pill ends midway between the viewport edge and the page margin, so its left and right edges sit at
+   half of --padx (12 px on a phone; --padx is 24 px at 393 wide and grows to 37 px at 744, iPad mini portrait). This replaces the 4 px header inset of #31
+   for them. Up to 744 px is the narrowest iPad in portrait; above that, and in landscape, the inset and the 680 px cap are as before. */
+@media (orientation: portrait) and (max-width: 744px) { .dock { padding-left: calc(var(--padx) / 2); padding-right: calc(var(--padx) / 2); } }
 /* The two ovals overlap by half their end padding (--tp, measured in app.js so the labels fill the pill): the space between the labels with
    neither selected is then 1.5 --tp (it was about 4 and 1.7 times the padding), and the neighbouring label stands 0.5 --tp clear of the
    selected oval. The selected oval is painted (and hit) on top. */
@@ -85,8 +89,17 @@ svg.fill { fill: currentColor; stroke: none; }
 .round { flex: none; width: clamp(64px, 8vw, 84px); height: clamp(64px, 8vw, 84px); border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.16); }
 .round svg { width: 44%; height: 44%; }
 
-.sscrim { position: fixed; inset: 0; z-index: var(--z-scrim); background: rgba(12,6,34,.6); opacity: 0; pointer-events: none; }
-body[data-search=\"open\"] .sscrim { opacity: 1; pointer-events: auto; }
+/* Search is modal (#33, v5.2): while it is open one full-viewport layer, a fixed sibling at the body level (never inside a page container), blurs and dims
+   everything under the bar and the results, the footer included, and takes every tap (a tap on it closes search). It is z-scrim: above the footer
+   (z-dock) and the notch (z-strip), below the results and the bar (z-results, z-controls). Closed it is visibility: hidden, blur 0. */
+.sscrim {
+  position: fixed; inset: 0; z-index: var(--z-scrim); pointer-events: none; visibility: hidden;
+  background: rgba(12,6,34,0); -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0);
+}
+body[data-search="open"] .sscrim {
+  pointer-events: auto; visibility: visible;
+  background: rgba(12,6,34,.6); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
 .sbar {
   position: fixed; z-index: var(--z-controls); top: calc(var(--sat) + var(--ctop)); right: var(--edgeR); height: var(--sb); width: var(--sb);
   display: flex; align-items: center; border-radius: 999px; background: #fff; color: var(--bg); margin: 0;
@@ -104,9 +117,10 @@ body[data-search=\"open\"] .sscrim { opacity: 1; pointer-events: auto; }
 .sbar input { text-overflow: ellipsis; }                       /* long typed text only */
 .sbar input::placeholder { color: rgba(27,17,64,.55); opacity: 1; text-overflow: clip; }   /* the placeholder is short and is never cut */
 .sbar input::-webkit-search-cancel-button, .sbar input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
-.s-x { flex: none; width: 64px; height: 64px; margin-right: 4px; border-radius: 50%; display: grid; place-items: center; position: relative; }
-.s-x svg { width: 48%; height: 48%; stroke-width: 3.2; }
-.s-x { background: rgba(27,17,64,.1); margin-right: calc((var(--sb) - 64px) / 2); }
+/* The close button (#33): a solid red disc (--red #d62828: white on it is 5.01:1, AA; --coral would be 2.78:1) with a heavy white X, 68 px so
+   it is the obvious way out at a glance. The X is 22 px across and 8 px thick (it was 15 px and 4 px on a 64 px grey disc): a 44 px icon box, 12 of its 24 units across, stroke 4.4 units. */
+.s-x { flex: none; width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center; position: relative; background: var(--red); color: #fff; margin-right: calc((var(--sb) - 68px) / 2); }
+.s-x svg { width: 44px; height: 44px; stroke-width: 4.4; stroke-linecap: round; }
 /* the three inner controls fade in once the bar is wide; inert keeps them out of tab order and taps while collapsed */
 .sbar > input, .sbar > .s-x { opacity: 0; }
 .sbar[data-open="true"] > input, .sbar[data-open="true"] > .s-x { opacity: 1; }
@@ -114,15 +128,13 @@ body[data-search=\"open\"] .sscrim { opacity: 1; pointer-events: auto; }
 /* The results scroller. A scroller clips to its padding box on both axes, so anything a row paints outside itself (a ring, a
    shadow) is cut along the sides and the top. Rules: the ring is painted INSIDE the row (inset), and the scroller carries
    padding equal to the shadow's extent (18 px blur: 18 at the sides, 12 at the top after the 6 px offset, 24 at the bottom) and is
-   pulled back by the same amount, so the rows keep their alignment and the shadow fades out inside the scroller. The end of the
-   list fades with a mask instead of a hard cut. */
+   pulled back by the same amount, so the rows keep their alignment and the shadow fades out inside the scroller. No mask and no fade at
+   either end (#33: the fade before the footer and the blurred top edge are gone). */
 .sresults {
-  --sh-x: 18px; --sh-t: 12px; --sh-b: 24px; --fade: 36px;
+  --sh-x: 18px; --sh-t: 12px; --sh-b: 24px;
   position: fixed; z-index: var(--z-results); left: calc(var(--edgeL) - var(--sh-x)); right: calc(var(--edgeR) - var(--sh-x));
   top: calc(var(--sat) + var(--ctop) + var(--sb) + 14px - var(--sh-t)); padding: var(--sh-t) var(--sh-x) var(--sh-b);
   max-height: calc(100dvh - var(--sat) - var(--sb) - var(--dock) - 56px + var(--sh-t) + var(--sh-b)); overflow: auto; overscroll-behavior: contain;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 calc(var(--sh-t) - 6px), #000 calc(100% - var(--fade)), transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 calc(var(--sh-t) - 6px), #000 calc(100% - var(--fade)), transparent 100%);
 }
 .found { list-style: none; padding: 0; display: grid; gap: 12px; }
 .hit { display: flex; align-items: center; gap: 18px; min-height: 96px; padding: 10px 20px 10px 10px; border-radius: 28px; background: #2c1a6b; box-shadow: inset 0 0 0 2px rgba(255,255,255,.18), 0 6px 18px rgba(0,0,0,.35); }
@@ -321,13 +333,8 @@ body:not([data-view="home"]) .sortfix, body[data-search="open"] .sortfix { opaci
 .sortseg.inline .seg-arrow { width: 64px; }
 .sortseg.inline .smenu { left: auto; right: 0; transform-origin: calc(100% - 36px) 0; min-width: 0; width: max-content; }
 
-/* ------------------------------------------------------------------ sync dot
-   There is no profile UI: every device is identified by its fingerprint. The only trace is a 10 px dot inside the footer pill at its
-   far right edge (green saved, amber waiting to save, grey not connected; the aria-label says it in words). */
+/* The sync light that sat inside the footer pill is gone (#33): the owner has no newness indicator. The sync itself (app.js runSync) is unchanged. */
 .toggle { position: relative; }
-.sdot { position: absolute; right: 18px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: #9aa0a6; pointer-events: none; }
-.sdot[data-sync="synced"] { background: #3ddc84; }
-.sdot[data-sync="pending"] { background: #ffb23f; }
 .toggle button[data-tab] { font-size: clamp(22px, 5.2vw, 44px); white-space: nowrap; }
 
 /* ------------------------------------------------------------------ spoken search prompt switch (v2.9)
@@ -610,7 +617,8 @@ body:not([data-view="home"]) .strip, body[data-search="open"] .strip { opacity: 
 .sbar[data-open="true"] > .s-x { transition: opacity var(--dur-fade) var(--ease-out) calc(220ms * var(--spd)), transform var(--dur-release) var(--ease-spring-big);
   animation: pop-in var(--dur-pop) var(--ease-spring) calc(300ms * var(--spd)) backwards; }
 .sbar > .s-x:active { transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-press) var(--ease-press); }
-.sscrim { transition: opacity var(--dur-fade) var(--ease-out); }
+.sscrim { transition: background-color var(--dur-fade) var(--ease-out), -webkit-backdrop-filter var(--dur-fade) var(--ease-out), backdrop-filter var(--dur-fade) var(--ease-out), visibility 0s linear var(--dur-fade); }   /* the blur and the dim fade; the layer is never opacity-animated (H03) */
+body[data-search="open"] .sscrim { transition-delay: 0s; }
 .vbtn:not([hidden]) { animation: pop-in var(--dur-pop) var(--ease-spring) calc(260ms * var(--spd)) backwards; }
 .vbtn[aria-pressed="true"] .wave { animation: wave-in var(--dur-pop) var(--ease-spring) backwards; }
 @keyframes pop-in { from { opacity: 0; transform: scale(calc(1 - .7 * var(--mv))) rotate(calc(var(--mv) * -90deg)); } }

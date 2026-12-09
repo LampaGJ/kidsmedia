@@ -15,14 +15,13 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>body { background: #1b1140; color: #fff; }</style>
-<link rel="stylesheet" href="app.css?b=5.1.2">
+<link rel="stylesheet" href="app.css?b=5.2.0">
 </head>
 <body data-view="home" data-scope="all">
 <nav class="dock" id="dock" aria-label="TV shows or movies">
   <div class="toggle" id="tabs" role="group" aria-label="TV shows or movies">
     <button data-tab="shows" aria-pressed="false"><span class="lbl"><span class="e" aria-hidden="true">📺</span> TV Shows</span></button>
     <button data-tab="movies" aria-pressed="false"><span class="lbl"><span class="e" aria-hidden="true">🍿</span> Movies</span></button>
-    <span id="syncDot" class="sdot" role="img" aria-label="Not connected to the box" data-sync="offline"></span>
   </div>
 </nav>
 
@@ -74,7 +73,7 @@
    after 12 s, re-fetch every file from the server once (cache: 'reload' replaces the cached copy), then reload once. If that does not
    help, say so on the page, with a Try again button, instead of leaving it empty. Plain ES5 on purpose. */
 (function () {
-  var B = '5.1.2', KEY = 'km.v1.heal', FILES = ['app.js', 'lib.js', 'sfx.js', 'app.css'], done = false;
+  var B = '5.2.0', KEY = 'km.v1.heal', FILES = ['app.js', 'lib.js', 'sfx.js', 'app.css'], done = false;
   function show() {
     try {
       var l = document.getElementById('loading'), e = document.getElementById('error');
@@ -99,6 +98,6 @@
   setTimeout(function () { heal('timeout'); }, 12000);
 })();
 </script>
-<script type="module" src="app.js?b=5.1.2"></script>
+<script type="module" src="app.js?b=5.2.0"></script>
 </body>
 </html>

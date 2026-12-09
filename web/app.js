@@ -10,7 +10,7 @@ import {
   voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, tabPad, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPolygon, NOTCH_SLANT, NOTCH_PAD, NOTCH_PLAY, NOTCH_PLAY_GAP, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
   posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, shouldCloseMenu, MENU_LABEL,
   motionMs, withSfxPref, sfxOn, sfxVolume, sameSequence,
-} from './lib.js?b=5.1.2';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
+} from './lib.js?b=5.2.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
 window.__kmBoot = 1;           // the watchdog in index.html reads this: the module graph linked and this file is running
 
 // Sound is optional. sfx.js is loaded on its own, after the page works, so a missing, stale or broken sfx.js (or no Web Audio at all) can only mean
@@ -19,7 +19,7 @@ let sfxPlay = null;
 const sfx = (event) => { try { return sfxPlay ? sfxPlay(event) : false; } catch { return false; } };
 function startSfx() {
   try {
-    import('./sfx.js?b=5.1.2').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; }).catch(() => { /* silent */ });
+    import('./sfx.js?b=5.2.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; }).catch(() => { /* silent */ });
   } catch { /* an engine without dynamic import: silent */ }
 }
 
@@ -835,13 +835,14 @@ function initSearch() {
     paintVoice(); paintSfx(); prefsHidden(false);
     for (const el of inner) el.inert = false;       // before focus(): an inert box cannot take focus, and iOS wants it inside the tap
     bar.dataset.open = 'true'; document.body.dataset.search = 'open';
+    $('#dock').inert = true;                        // search is modal: the footer under the blur takes no tap and no focus
     btn.setAttribute('aria-expanded', 'true');
     q.focus({ preventScroll: true });
   };
   closeSearch = () => {
     if (!isOpen()) return;
     sfx('search-close'); stopPrompt(); prefsHidden(true);
-    bar.dataset.open = 'false'; delete document.body.dataset.search;
+    bar.dataset.open = 'false'; delete document.body.dataset.search; $('#dock').inert = false;
     btn.setAttribute('aria-expanded', 'false');
     q.blur(); q.value = ''; out.replaceChildren(); res.hidden = true;
     for (const el of inner) el.inert = true;
@@ -969,20 +970,13 @@ async function identify() {
     if (d.switched) { S.ps = newProfileState(d.id); SYNC.fails = 0; if (known) migrateOnce(d.id); }
     if (d.migrateGuest) migrateGuest(d.id);
     if (d.switched) { refreshFromState(); }
-    if (known) { ID.fails = 0; paintMe(); runSync(); }
+    if (known) { ID.fails = 0; runSync(); }
     else { ID.fails++; ID.timer = setTimeout(() => { if (!document.hidden) identify(); }, backoffMs(ID.fails)); }
   } finally { ID.busy = false; }
 }
 
 // ------------------------------------------------------------------- sync --
 const SYNC = { fails: 0, timer: null, deb: null };
-const SYNC_TEXT = { synced: 'Saved on the box', pending: 'Waiting to save', offline: 'Not connected to the box' };
-/** The 10 px sync dot at the far right inside the footer pill: green saved, amber waiting, grey not connected. */
-function paintMe() {
-  const d = $('#syncDot'); if (!d || !S.ps) return;
-  const st = S.ps.status();
-  d.dataset.sync = st; d.setAttribute('aria-label', SYNC_TEXT[st]);
-}
 async function runSync() {
   if (!S.ps) return;
   if (S.ps.guest) { identify(); return; }                    // not yet known: ask the Pi again instead of syncing
@@ -990,21 +984,18 @@ async function runSync() {
   const r = await S.ps.cycle();
   if (r.ok) SYNC.fails = 0;
   else { SYNC.fails++; SYNC.timer = setTimeout(() => { if (!document.hidden) runSync(); }, backoffMs(SYNC.fails)); }
-  paintMe();
 }
 function startSync() {
-  const kick = () => { clearTimeout(SYNC.deb); SYNC.deb = setTimeout(runSync, 800); paintMe(); };
+  const kick = () => { clearTimeout(SYNC.deb); SYNC.deb = setTimeout(runSync, 800); };
   SYNC.kick = kick;
   document.addEventListener('visibilitychange', () => { if (!document.hidden) runSync(); });
   addEventListener('storage', (e) => { if (e.key && e.key.startsWith('km.v1.p.' + S.ps.id + '.') && S.ps.adopt()) { /* onChange redraws */ } else if (e.key && e.key.startsWith('km.v1.p.' + S.ps.id + '.outbox')) kick(); });
   addEventListener('online', runSync);
-  addEventListener('offline', paintMe);
   setInterval(() => { if (!document.hidden && SYNC.fails === 0) runSync(); }, 30000);
   runSync();
 }
 /** The server brought something new: redraw what depends on the profile state. */
 function refreshFromState() {
-  paintMe();
   if (!S.lib) return;
   renderRows();
   if (S.paintDetail && document.body.dataset.view !== 'home' && !S.playing) S.paintDetail();     // the big PLAY follows positions that arrived from the Pi
@@ -1073,7 +1064,7 @@ async function boot() {
   S.ps = newProfileState(startProfile(storedDevice()));      // the cache of the last known profile, or the guest namespace: no waiting
   if (!S.ps.guest) migrateOnce(S.ps.id);
   const lib = await libP;
-  if (!lib) { $('#loading').hidden = true; $('#error').hidden = false; paintMe(); startSync(); identify(); return; }
+  if (!lib) { $('#loading').hidden = true; $('#error').hidden = false; startSync(); identify(); return; }
   S.lib = lib; S.v = encodeURIComponent(lib.generated);
   const by = (a, b) => (sortKey(a.title) < sortKey(b.title) ? -1 : 1);
   S.movies = [...lib.movies]; S.shows = [...lib.shows];
@@ -1091,7 +1082,6 @@ async function boot() {
   addEventListener('orientationchange', scheduleCaptions);
   scheduleCaptions();
   route();
-  paintMe();
   startSync(); identify();                                   // behind the running app: who is this device, then sync
 }
 // A boot that throws must never leave the page blank: say so with the page's own error panel (Try again reloads).

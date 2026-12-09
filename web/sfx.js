@@ -6,7 +6,7 @@
 //     where Safari has it, so a clip never takes the audio focus from a playing video). Silent when the child's pref is off and under
 //     prefers-reduced-motion, so nothing sounds without its motion.
 //   - A clip that is not decoded yet, or a context that is not running, is skipped; there is no queue and no retry loop.
-import { SFX_FILES, sfxAllowed, sfxGain, sfxDue } from './lib.js?b=5.1.2';
+import { SFX_FILES, sfxAllowed, sfxGain, sfxDue } from './lib.js?b=5.2.0';
 
 const BASE = 'audio/sfx/';
 const AC = typeof window !== 'undefined' ? (window.AudioContext || window.webkitAudioContext) : null;
