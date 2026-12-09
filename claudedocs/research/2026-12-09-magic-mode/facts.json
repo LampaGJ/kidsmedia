@@ -1,0 +1,43 @@
+{
+  "fetched": "2026-12-09",
+  "source": "https://api.github.com/search/repositories?q=repo:muxinc/media-chrome+repo:vidstack/player+repo:sampotts/plyr+repo:videojs/video.js+repo:shaka-project/shaka-player+repo:mediaelement/mediaelement+repo:video-dev/hls.js+repo:Dash-Industry-Forum/dash.js&per_page=20",
+  "note": "License NOASSERTION means GitHub could not detect one from the repo files; it is not a licence. Release dates were not fetched (pushed_at is the last push, not a release).",
+  "repos": [
+    { "full_name": "videojs/video.js", "stars": 40304, "license_spdx": "NOASSERTION", "pushed_at": "2026-12-09T20:14:05Z", "archived": false },
+    { "full_name": "sampotts/plyr", "stars": 29961, "license_spdx": "MIT", "pushed_at": "2026-12-01T05:37:53Z", "archived": false },
+    { "full_name": "video-dev/hls.js", "stars": 17087, "license_spdx": "NOASSERTION", "pushed_at": "2026-12-09T01:06:27Z", "archived": false, "readme_license": "Apache 2.0 (hls.js README, https://raw.githubusercontent.com/video-dev/hls.js/master/README.md)" },
+    { "full_name": "mediaelement/mediaelement", "stars": 8297, "license_spdx": "MIT", "pushed_at": "2026-11-30T09:18:15Z", "archived": false },
+    { "full_name": "shaka-project/shaka-player", "stars": 8294, "license_spdx": "Apache-2.0", "pushed_at": "2026-12-09T20:43:08Z", "archived": false },
+    { "full_name": "Dash-Industry-Forum/dash.js", "stars": 5557, "license_spdx": "NOASSERTION", "pushed_at": "2026-12-09T17:02:33Z", "archived": false },
+    { "full_name": "vidstack/player", "stars": 3732, "license_spdx": "MIT", "pushed_at": "2026-10-07T20:09:44Z", "archived": false },
+    { "full_name": "muxinc/media-chrome", "stars": 2774, "license_spdx": "MIT", "pushed_at": "2026-11-12T17:29:58Z", "archived": false }
+  ],
+  "hlsjs_readme": {
+    "url": "https://raw.githubusercontent.com/video-dev/hls.js/master/README.md",
+    "mse_only": "only compatible with browsers supporting MediaSource extensions (MSE) with video/MP4 inputs",
+    "ios": "Managed Media Source where MSE is not available (Safari on iOS 17.1+), since hls.js 1.5.0",
+    "inputs": "VOD, Live and Low-Latency HLS made of fMP4, MPEG-2 TS or packed audio segments; embed example passes an .m3u8 URL to loadSource()",
+    "abr": "manual and auto quality switching, emergency switch down when bandwidth drops",
+    "bundle_size_in_readme": null
+  },
+  "webkit_bugs": {
+    "206854": { "title": "Add Fullscreen API to iOS", "reported": "2020-01-27", "last_modified": "2026-10-30", "status": "NEW", "note": "comment 11 (2026-06-08) by a user: nothing for element fullscreen on iPhone in the WWDC26 Safari 27 beta notes (the user's reading, not Apple's text)" },
+    "310661": { "title": "iPhone is missing support for the Full Screen API", "reported": "2026-03-24", "status": "RESOLVED DUPLICATE of 206854", "description": "Only video elements can be taken full screen on iPhones." },
+    "221754": { "title": "iOS 14: HLS live stream playback is getting extremely jerky permanently while microphone capture is enabled via getUserMedia", "reported": "2021-02-11", "status": "NEW", "note": "Problem does not occur with camera-only capture (reporter)" }
+  },
+  "mediapipe_selfie_segmenter": {
+    "url": "https://developers.google.com/edge/mediapipe/solutions/vision/image_segmenter/web_js",
+    "inputs": "square 256x256 and landscape 144x256, float16",
+    "pixel6_latency_ms": { "square_cpu": 33.46, "square_gpu": 35.15, "landscape_cpu": 34.19, "landscape_gpu": 33.55 },
+    "model_file_size_on_page": null
+  },
+  "cutout_local_measurements": {
+    "file": "/Volumes/Local Files/Projects/cutout/README.md",
+    "lines": "80-87",
+    "mac_studio_chromium_fps": 30,
+    "mac_studio_ms_per_frame": 1.3,
+    "macbook_neo_a18pro_ms_per_frame_about": 2,
+    "safari_or_ipad_measured": false
+  },
+  "not_measured_this_run": ["mediapipe wasm total bytes", "esbuild bundle bytes of cutout + tasks-vision", "gzip sizes of the controls libraries", "latest release dates", "Safari/iPad frame rate with 1080p playing"]
+}
