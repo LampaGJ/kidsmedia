@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KidsMedia motion proof (#32)</title>
+<style>
+/* ===== mock base: just enough of web/app.css to make each row look like the app. Not part of the spec. ===== */
+@property --c { syntax: "<color>"; inherits: true; initial-value: #6b4bd8; }
+@property --ring { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+:root { color-scheme: dark; --bg: #1b1140; --bg2: #2c1a6b; --muted: #d6cfff; --sun: #ffd23f; --pink: #ff7ab8; --coral: #ff6b6b; --mint: #4ee6c0; --violet: #9b6bff; --ring-color: #fff;
+  --grad: linear-gradient(135deg, #ff6b6b, #ffb23f); --z-under: -1; --z-pop: 5; --z-pclose: 2; --sb: 80px; --fs-big: clamp(24px, 5vw, 36px); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100dvh; background: linear-gradient(180deg, var(--bg), var(--bg2)) fixed; color: #fff;
+  font: 800 20px/1.25 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif; touch-action: manipulation; padding-bottom: 80px; }
+button, a, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; -webkit-user-select: none; user-select: none; }
+a { text-decoration: none; }
+h1, h2, p, ul { margin: 0; }
+svg { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.round { flex: none; width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.16); }
+.round svg { width: 44%; height: 44%; }
+.round.back { background: rgba(27,17,64,.72); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.pill { min-width: 68px; min-height: 68px; padding: 0 18px; border-radius: 999px; background: rgba(255,255,255,.16); font-size: 30px; font-weight: 900; }
+.pill[aria-pressed="true"] { background: var(--sun); color: #2b1a00; }
+.play { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; min-height: 112px; border-radius: 40px; background: var(--grad); color: #2b0f00; font-size: 56px; font-weight: 900; box-shadow: 0 14px 36px -6px rgba(255,107,107,.6); }
+.play svg, .resume svg { width: .9em; height: .9em; }
+.resume { display: flex; align-items: center; gap: 18px; width: 100%; min-height: 88px; padding: 12px 28px; border-radius: 28px; background: var(--sun); color: #2b1a00; text-align: left; box-shadow: 0 10px 28px -6px rgba(255,210,63,.55); }
+.resume b { font-size: 30px; font-weight: 900; } .resume svg { width: 40px; height: 40px; }
+.resume .rsub { font-size: 20px; display: block; }
+.restart { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 76px; border-radius: 30px; background: rgba(255,255,255,.16); font-size: 28px; font-weight: 900; }
+.alt { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 76px; border-radius: 30px; background: rgba(255,255,255,.16); font-size: 28px; }
+.alt svg, .restart svg { width: 1em; height: 1em; }
+/* posters and cards */
+.card { position: relative; display: block; min-width: 0; color: inherit; }
+.poster { position: relative; isolation: isolate; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 16px; box-shadow: 0 8px 22px rgba(0,0,0,.4); }
+.poster::before, .hero::before, .shot::before { content: ""; position: absolute; inset: .5px; z-index: var(--z-under); border-radius: inherit; background: linear-gradient(160deg, color-mix(in srgb, var(--pc, #6b4bd8) 80%, #fff 8%), color-mix(in srgb, var(--pc, #6b4bd8) 45%, #000)); }
+.poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; opacity: 0; }
+.poster img.in { opacity: 1; }
+.tile { position: absolute; inset: 0; display: grid; place-items: center; padding: 8%; text-align: center; font-size: 22px; line-height: 1.05; font-weight: 900; }
+.t { margin-top: 8px; font-size: 20px; font-weight: 800; }
+.hero { position: relative; isolation: isolate; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 26px; box-shadow: 0 24px 60px -10px rgba(0,0,0,.6), 0 0 60px -20px var(--pc, #6b4bd8); }
+.hero .tile { font-size: 34px; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 14px; width: min(100%, 420px); }
+.row { --rx: 24px; display: flex; gap: 14px; overflow-x: auto; padding: 14px var(--rx) 34px; scroll-snap-type: x mandatory; scrollbar-width: none; width: 100%; }
+.row::-webkit-scrollbar { display: none; }
+.card.small { flex: 0 0 34%; scroll-snap-align: start; }
+/* heart */
+.nw { white-space: nowrap; }
+.heart { --hbox: 64px; display: inline-grid; place-items: center; width: var(--hbox); height: var(--hbox); vertical-align: middle; position: relative; margin-left: 6px; color: var(--muted); border-radius: 50%; }
+.heart svg { width: 44px; height: 44px; stroke-width: 2.5px; overflow: visible; }
+.heart[aria-pressed="true"] { color: var(--pink); }
+.heart[aria-pressed="true"] svg { fill: currentColor; filter: drop-shadow(0 0 .22em rgba(255,122,184,.7)); }
+.page h1 { font-size: 44px; line-height: 1.05; text-align: center; }
+.meta { text-align: center; color: var(--muted); font-size: 24px; margin: 6px 0 14px; }
+.page { padding: 10px 6px; }
+.page .hero { height: 190px; margin: 0 auto 14px; }
+.tiles { list-style: none; padding: 0; margin-top: 16px; display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ep { position: relative; min-width: 0; content-visibility: auto; contain-intrinsic-size: auto 150px; }
+.eplink { position: relative; isolation: isolate; display: flex; flex-direction: column; height: 100%; border-radius: 22px; background: rgba(255,255,255,.13); overflow: hidden; color: inherit; }
+.shot { position: relative; isolation: isolate; border-radius: 22px 22px 0 0; aspect-ratio: 16 / 9; overflow: hidden; }
+.playicon { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; display: grid; place-items: center; border-radius: 50%; background: rgba(27,17,64,.68); }
+.playicon svg { width: 52%; height: 52%; margin-left: 6%; }
+.eptext { padding: 8px 12px 12px; } .eptitle { font-size: 22px; line-height: 1.1; } .epmeta { color: var(--muted); font-size: 18px; }
+.pills { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+/* toggle (footer) */
+.toggle { --tp: 24px; position: relative; isolation: isolate; width: min(100%, 420px); display: flex; justify-content: center; padding: 6px; border-radius: 999px; background: rgba(27,17,64,.9); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 8px 28px rgba(0,0,0,.5), 0 0 0 2px rgba(255,255,255,.16); }
+.toggle button { position: relative; flex: none; min-height: 80px; padding: 0 var(--tp); border-radius: 999px; font-size: 32px; font-weight: 900; color: var(--muted); display: flex; align-items: center; justify-content: center; }
+.toggle button + button { margin-left: calc(-1 * var(--tp)); }
+.toggle button[aria-pressed="true"] { z-index: 1; color: #2b1a00; }
+.toggle .e svg { width: 1em; height: 1em; stroke-width: 3; }
+.toggle .lbl { display: inline-flex; align-items: center; gap: .3em; white-space: nowrap; } .toggle .e { font-size: 1.1em; }
+/* search */
+.sbar { position: absolute; right: 14px; top: 14px; height: var(--sb); width: var(--sb); display: flex; align-items: center; border-radius: 999px; background: #fff; color: var(--bg); overflow: hidden; overflow: clip; box-shadow: 0 8px 22px rgba(0,0,0,.5), 0 0 0 3px rgba(255,255,255,.92); }
+.sbar[data-open="true"] { width: calc(100% - 28px); }
+.s-go { flex: none; width: var(--sb); height: var(--sb); display: grid; place-items: center; border-radius: 50%; color: var(--bg); }
+.s-go svg { width: 46%; height: 46%; stroke-width: 3.2; }
+.sbar input { flex: 1; min-width: 0; height: 100%; padding: 0 6px 0 0; border: 0; background: transparent; color: var(--bg); outline: none; font-size: 34px; font-weight: 900; opacity: 0; }
+.sbar input::placeholder { color: rgba(27,17,64,.55); opacity: 1; }
+.sbar[data-open="true"] input { opacity: 1; }
+.s-x { flex: none; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: rgba(27,17,64,.1); margin-right: 8px; opacity: 0; }
+.s-x svg { width: 48%; height: 48%; stroke-width: 3.2; }
+.sbar[data-open="true"] .s-x { opacity: 1; }
+.vbtn { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; color: var(--muted); }
+.vbtn svg { width: 44px; height: 44px; stroke-width: 2.4; } .vbtn .cone { fill: none; } .vbtn[aria-pressed="true"] .cone { fill: currentColor; }
+.vbtn[aria-pressed="false"] .wave { display: none; }
+.found { list-style: none; padding: 0; display: grid; gap: 12px; width: 100%; }
+.hit { display: flex; align-items: center; gap: 14px; min-height: 84px; padding: 8px 18px 8px 8px; border-radius: 26px; background: #2c1a6b; box-shadow: inset 0 0 0 2px rgba(255,255,255,.18), 0 6px 18px rgba(0,0,0,.35); }
+.hit .thumb { flex: none; width: 52px; aspect-ratio: 2 / 3; border-radius: 12px; background: var(--pc, #6b4bd8); } .hit b { font-size: 26px; }
+.snone { width: 100%; padding: 22px 20px; border-radius: 26px; background: #2c1a6b; box-shadow: inset 0 0 0 2px rgba(255,255,255,.18); text-align: center; font-size: 26px; line-height: 1.15; }
+/* sort control */
+.sortseg { position: relative; display: inline-flex; align-items: stretch; height: var(--sb); border-radius: 999px; background: var(--mint); color: #2b1a00; box-shadow: 0 8px 22px rgba(0,0,0,.5), 0 0 0 3px rgba(255,255,255,.92); }
+.seg-label, .seg-arrow { display: flex; align-items: center; justify-content: center; color: #2b1a00; }
+.seg-label { gap: 10px; padding: 0 8px 0 24px; border-radius: 999px 0 0 999px; font-size: 30px; font-weight: 900; }
+.seg-label svg { flex: none; width: 32px; height: 32px; stroke-width: 3.4; }
+.seg-stack { display: inline-grid; } .seg-stack > span { grid-area: 1 / 1; visibility: hidden; } .seg-stack > span.cur { visibility: visible; }
+.seg-bar { flex: none; align-self: center; width: 3px; height: 54%; border-radius: 2px; background: rgba(43,26,0,.28); }
+.seg-arrow { flex: none; width: 64px; border-radius: 0 999px 999px 0; } .seg-arrow svg { width: 44%; height: 44%; stroke-width: 3.6; }
+.seg-arrow[data-dir="desc"] svg { transform: rotate(180deg); }
+.smenu { position: absolute; top: calc(100% + 12px); left: 0; z-index: var(--z-pop); min-width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 44px; background: #fff7dc; box-shadow: 0 12px 30px rgba(0,0,0,.55), 0 0 0 3px rgba(255,255,255,.92); transform-origin: 40px 0; }
+.smitem { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 0 28px 0 22px; border-radius: 36px; color: #2b1a00; font-size: 30px; font-weight: 900; white-space: nowrap; }
+.smitem svg { flex: none; width: 32px; height: 32px; stroke-width: 3.4; }
+.sortseg[data-open="true"] .smenu { transform: none; }
+/* strip, tiles, long-press menu */
+.strip { position: relative; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 28px; background: rgba(0,0,0,.8); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); isolation: isolate; }
+.stplay { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--sun); color: #2b1a00; box-shadow: inset 0 0 0 2px rgba(0,0,0,.2); }
+.stplay svg { width: 46%; height: 46%; margin-left: 6%; }
+.mini { position: relative; isolation: isolate; flex: none; display: block; width: 96px; height: 54px; border-radius: 12px; box-shadow: 0 0 0 1px rgba(255,255,255,.18); -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+.mini::before { content: ""; position: absolute; inset: .5px; z-index: var(--z-under); border-radius: inherit; background: linear-gradient(160deg, color-mix(in srgb, var(--pc, #6b4bd8) 80%, #fff 8%), color-mix(in srgb, var(--pc, #6b4bd8) 45%, #000)); }
+.mini .ministub { display: grid; place-items: center; width: 100%; height: 100%; border-radius: inherit; font-size: 15px; font-weight: 900; }
+.mini::after { content: ""; position: absolute; inset: -4px; border-radius: 16px; padding: 3px; pointer-events: none; opacity: 0;
+  background: conic-gradient(from 0deg, #ffd6ec var(--ring), transparent var(--ring)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.mini.holding::after { opacity: 1; animation: ringfill var(--hold) linear forwards; }
+@keyframes ringfill { from { --ring: 0deg; } to { --ring: 360deg; } }
+.mbar { position: absolute; left: 6px; right: 6px; bottom: 6px; height: 12px; border-radius: 999px; background: rgba(0,0,0,.85); overflow: hidden; pointer-events: none; }
+.mbar::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--p, 0) * 100%); border-radius: 999px; background: #fff; }
+.tmenu { position: absolute; display: flex; flex-direction: column; gap: 6px; padding: 8px; min-width: 250px; border-radius: 24px; background: #fff7dc; color: #2b1a00; box-shadow: 0 16px 40px rgba(0,0,0,.6), 0 0 0 3px rgba(255,255,255,.92); transform-origin: 46px 0; }
+.tmitem { display: flex; align-items: center; gap: 16px; min-height: 66px; padding: 0 22px 0 18px; border-radius: 16px; font-size: 26px; font-weight: 900; color: #2b1a00; }
+.tmitem svg { flex: none; width: 32px; height: 32px; stroke-width: 2.5; } .tmitem.picked { background: var(--mint); }
+.tscrim { position: absolute; inset: 0; border-radius: inherit; background: rgba(0,0,0,.4); pointer-events: none; }
+/* player */
+.player { position: absolute; inset: 0; background: #000; color: #fff; overflow: hidden; border-radius: 22px; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 10px; padding: 10px; }
+.player .round.close { position: relative; z-index: var(--z-pclose); width: 56px; height: 56px; background: rgba(255,255,255,.18); } .player .round.close svg { stroke-width: 3.4; }
+.ptitle { align-self: center; font-size: 24px; white-space: nowrap; overflow: hidden; } .ptitle .keep { color: var(--sun); }
+.pstage { grid-column: 1 / -1; position: relative; isolation: isolate; min-height: 0; margin-top: 8px; border-radius: 14px; overflow: hidden; background: linear-gradient(160deg, #34307a, #12103a); }
+.bigplay { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; display: grid; place-items: center; background: var(--sun); color: #2b1a00; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+.bigplay svg { width: 52%; height: 52%; margin-left: 6%; }
+.perr { position: absolute; left: 12px; right: 12px; bottom: 12px; padding: 14px 18px; border-radius: 22px; background: rgba(27,17,64,.92); text-align: center; color: var(--sun); font-size: 24px; line-height: 1.15; }
+@keyframes sfade { from { opacity: 0; } }
+.glowbox { height: 150px; width: 100%; border-radius: 22px; --c: #6b4bd8; transition: --c var(--dur-glow) ease-in-out; background: radial-gradient(90% 90% at 50% 30%, color-mix(in srgb, var(--c) 70%, transparent), transparent 80%), var(--bg); box-shadow: inset 0 0 0 2px rgba(255,255,255,.12); display: grid; place-items: center; font-size: 26px; }
+
+/* ===== the demo shell ===== */
+header.top { position: static; top: 0; z-index: 50; padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px 12px; background: rgba(27,17,64,.92); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 2px 0 rgba(255,255,255,.1); }
+header.top h1 { font-size: 24px; }
+header.top .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 8px; font-size: 18px; }
+header.top label { display: inline-flex; align-items: center; gap: 8px; }
+header.top input[type=range] { width: 200px; }
+.btn { padding: 8px 18px; min-height: 44px; border-radius: 999px; background: var(--sun); color: #2b1a00; font-weight: 900; font-size: 18px; }
+.btn.ghost { background: rgba(255,255,255,.16); color: #fff; }
+@media (min-width: 700px) and (min-height: 700px) { header.top { position: sticky; } }
+main.rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 16px; padding: 16px; }
+.demo-row { padding: 12px; border-radius: 22px; background: rgba(255,255,255,.07); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.demo-row header { display: flex; align-items: center; gap: 10px; }
+.demo-row .n { flex: none; min-width: 36px; padding: 2px 8px; border-radius: 999px; background: var(--violet); text-align: center; font-size: 16px; }
+.demo-row h2 { font-size: 20px; flex: 1; min-width: 0; }
+.demo-row .rb { margin-left: auto; flex: none; padding: 6px 14px; min-height: 40px; border-radius: 999px; background: var(--mint); color: #2b1a00; font-weight: 900; font-size: 16px; }
+.demo-row .info { font-size: 14px; font-weight: 700; color: var(--muted); line-height: 1.3; }
+.demo-row .info code { color: #fff; font: 700 13px/1.3 ui-monospace, Menlo, monospace; }
+.snd { display: inline-block; padding: 1px 9px; border-radius: 999px; background: rgba(255,210,63,.18); color: var(--sun); font-size: 13px; font-weight: 900; }
+.stage { position: relative; min-height: 190px; padding: 14px; border-radius: 18px; background: rgba(0,0,0,.28); display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; isolation: isolate; }
+.stage.tall { min-height: 330px; align-items: flex-start; } .stage.top { align-items: flex-start; }
+.stage.col { flex-direction: column; align-items: stretch; }
+.stage.dark { background: #0b0820; }
+.quiet, .quiet *, .quiet *::before, .quiet *::after { transition: none !important; animation: none !important; }
+.noenter .pstage:not(.settle), .noenter .round.close, .noenter .ptitle { animation: none !important; }
+.note { font-size: 14px; color: var(--sun); }
+
+/* KidsMedia motion kit (#32, Phase A). Paste AFTER the existing rules of web/app.css, then delete the declarations listed in
+   motion-spec.md section 5 ("Replace"). Every selector is the app's own. Transform and opacity only, except where the spec names
+   an exception (width on .sbar, clip-path on .mbar::before, the --c tween on body, the existing --ring angle).
+   --spd scales every duration (1 = spec); --mv scales every distance, scale and angle (1 = full, 0 = reduced motion: fades only).
+   No will-change anywhere in this file. No z-index literal (the app's test forbids one). No animation uses fill-mode forwards or both
+   (the one exception: row-tilt, a scroll-driven animation), so no element keeps a layer or a stacking context after its motion. */
+
+:root {
+  --spd: 1;
+  --mv: 1;
+
+  /* springs, fallback first (iOS before 17.2 has no linear()): a cubic-bezier whose peak matches the spring's overshoot */
+  --ease-spring-tiny: cubic-bezier(.34, 1.22, .64, 1);   /* 1.5% overshoot: the search bar width (a screen edge is 4 px away) */
+  --ease-spring-soft: cubic-bezier(.34, 1.49, .64, 1);   /* 7.8%: pages, hero, result rows */
+  --ease-spring:      cubic-bezier(.34, 1.81, .64, 1);   /* 17.9%: pops, menus, tiles */
+  --ease-spring-big:  cubic-bezier(.34, 2.22, .64, 1);   /* 33.3%: heart, press release, jelly */
+  /* plain curves */
+  --ease-out:     cubic-bezier(.16, 1, .3, 1);           /* entrances with no bounce, fades */
+  --ease-press:   cubic-bezier(.22, 1, .36, 1);          /* a finger going down: quick start, soft landing */
+  --ease-in-back: cubic-bezier(.36, 0, .66, -.56);       /* exits: a small pull back, then away */
+  --ease-inout:   cubic-bezier(.65, 0, .35, 1);          /* closing the search bar, the hold */
+
+  --hold: 450ms;                                         /* = LONGPRESS_MS (web/lib.js:740). NOT scaled by --spd: the hold is behaviour */
+  --dur-press:        calc(180ms * var(--spd));          /* was .12 to .15 s */
+  --dur-release:      calc(380ms * var(--spd));          /* was .12 to .15 s (no bounce) */
+  --dur-fast:         calc(220ms * var(--spd));          /* was .15 to .2 s */
+  --dur-fade:         calc(260ms * var(--spd));          /* was .15 to .25 s */
+  --dur-fade-slow:    calc(520ms * var(--spd));          /* was .3 s (poster image) */
+  --dur-pop:          calc(480ms * var(--spd));          /* was .32 s (hold pop) */
+  --dur-jelly:        calc(560ms * var(--spd));          /* new */
+  --dur-heart:        calc(640ms * var(--spd));          /* was .45 s */
+  --dur-menu:         calc(520ms * var(--spd));          /* was .38 s */
+  --dur-menu-out:     calc(240ms * var(--spd));          /* was 0 (long-press menu) and .38 s (sort menu) */
+  --dur-search:       calc(640ms * var(--spd));          /* was 450 ms */
+  --dur-search-close: calc(580ms * var(--spd));          /* was 450 ms */
+  --dur-flip:         calc(560ms * var(--spd));          /* was .38 s */
+  --dur-page:         calc(640ms * var(--spd));          /* was .35 s */
+  --dur-card:         calc(420ms * var(--spd));          /* new */
+  --dur-tile:         calc(370ms * var(--spd));          /* new */
+  --dur-shake:        calc(640ms * var(--spd));          /* new */
+  --dur-glow:         calc(900ms * var(--spd));          /* was .6 s */
+  --dur-bar:          calc(700ms * var(--spd));          /* new */
+  --stagger:          calc(60ms * var(--spd));           /* menu items, result rows */
+  --stagger-card:     calc(25ms * var(--spd));           /* home posters: --i capped at 11 */
+  --stagger-tile:     calc(28ms * var(--spd));           /* episode tiles and notch tiles: --i capped at 6 */
+  --sdur: var(--dur-search);                             /* the name the test harness already overrides */
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring-tiny: linear(0, 0.045, 0.151, 0.283, 0.421, 0.551, 0.665, 0.76, 0.836, 0.895, 0.938, 0.969, 0.99, 1.003, 1.011, 1.014, 1.015, 1.014, 1.013, 1.011, 1.009, 1);
+    --ease-spring-soft: linear(0, 0.045, 0.157, 0.303, 0.459, 0.61, 0.743, 0.853, 0.939, 1.002, 1.043, 1.067, 1.077, 1.077, 1.071, 1.061, 1.049, 1.036, 1.025, 1.016, 1.008, 1.002, 0.998, 0.996, 0.994, 0.994, 0.994, 1);
+    --ease-spring: linear(0, 0.06, 0.209, 0.404, 0.608, 0.796, 0.951, 1.065, 1.138, 1.173, 1.178, 1.161, 1.131, 1.095, 1.059, 1.027, 1.002, 0.984, 0.973, 0.968, 0.969, 0.973, 0.978, 0.985, 0.991, 0.997, 1.001, 1.004, 1.005, 1.006, 1.005, 1);
+    --ease-spring-big: linear(0, 0.082, 0.288, 0.555, 0.826, 1.057, 1.223, 1.313, 1.332, 1.294, 1.22, 1.129, 1.04, 0.967, 0.917, 0.892, 0.891, 0.906, 0.933, 0.964, 0.992, 1.015, 1.03, 1.037, 1.036, 1.03, 1.02, 1.01, 1.001, 0.994, 0.989, 0.988, 0.988, 0.991, 0.994, 0.997, 1, 1.003, 1.004, 1);
+  }
+}
+
+/* ---- rows 1-4, 30, 36: press. Squash fast on the way down, spring back slow. Release is the element's own transition,
+   press is the :is(:active, .is-pressed) one (a transition takes the timing of the state it goes TO). */
+.round, .vbtn, .stplay, .s-go, .s-x, .bigplay, .seg-arrow { --sx: 1.07; --sy: .88; }
+.toggle button, .pill, .seg-label                         { --sx: 1.04; --sy: .90; }
+.play, .alt, .resume, .restart                            { --sx: 1;    --sy: .92; }
+.poster, .eplink                                          { --sx: .93;  --sy: .93; }
+.round, .vbtn, .stplay, .s-go, .s-x, .bigplay, .seg-arrow, .toggle button, .pill, .seg-label,
+.play, .alt, .resume, .restart, .poster, .eplink { transition: transform var(--dur-release) var(--ease-spring-big); }
+.round:is(:active, .is-pressed), .vbtn:is(:active, .is-pressed), .stplay:is(:active, .is-pressed), .sbar:not([data-open="true"]) .s-go:is(:active, .is-pressed), .s-x:is(:active, .is-pressed), .bigplay:is(:active, .is-pressed), .seg-arrow:is(:active, .is-pressed),
+.toggle button:is(:active, .is-pressed), .pill:is(:active, .is-pressed), .seg-label:is(:active, .is-pressed), .play:is(:active, .is-pressed), .alt:is(:active, .is-pressed), .resume:is(:active, .is-pressed), .restart:is(:active, .is-pressed),
+.card:is(:active, .is-pressed) .poster, .eplink:is(:active, .is-pressed) {
+  transform: scale(calc(1 + (var(--sx) - 1) * var(--mv)), calc(1 + (var(--sy) - 1) * var(--mv)));
+  transition: transform var(--dur-press) var(--ease-press);
+}
+/* Back button: backdrop-filter surface. Never transform it (iOS drops the blur); squash and nudge its arrow instead. */
+.round.back, .round.back:is(:active, .is-pressed) { transform: none; transition: none; }
+.round.back svg { transition: transform var(--dur-release) var(--ease-spring-big); }
+.round.back:is(:active, .is-pressed) svg { transform: translateX(calc(var(--mv) * -7px)) scale(calc(1 - .18 * var(--mv))); transition: transform var(--dur-press) var(--ease-press); }
+.player .round.close:is(:active, .is-pressed) svg { transform: rotate(calc(var(--mv) * 90deg)); }
+.player .round.close svg { transition: transform var(--dur-release) var(--ease-spring-big); }
+
+/* ---- row 31: the notch arrival. Listed BEFORE .mini.fired so that, at equal specificity, the pop wins if .arrive is still on. */
+.arrive .stplay, .arrive .mini { animation: drop-in var(--dur-pop) var(--ease-spring) backwards; animation-delay: calc(min(var(--i, 0), 5) * var(--stagger-tile)); }   /* app.js removes .arrive after 800 ms, and adds it on the first draw and on returning to Home, never on a resize */
+@keyframes drop-in { from { opacity: 0; transform: translateY(calc(var(--mv) * -22px)) scale(calc(1 - .4 * var(--mv))); } }
+
+/* ---- rows 5-7: the recents tile. Tap springs back; hold shrinks, shakes and fills the ring; the pop is two chained springs. */
+.mini { transition: transform var(--dur-release) var(--ease-spring); }
+.mini.holding {
+  transform: scale(calc(1 - .14 * var(--mv))); transition: transform var(--hold) var(--ease-inout);
+  animation: hold-shake 110ms ease-in-out 200ms infinite alternate backwards;      /* the shake starts at 200 ms, when it is clearly a hold; ends when .holding does */
+}
+@keyframes hold-shake { from { rotate: calc(var(--mv) * -2.6deg); } to { rotate: calc(var(--mv) * 2.6deg); } }   /* the individual rotate property: it composes with the scale above */
+.mini.fired { animation: minipop var(--dur-pop) var(--ease-spring); }
+@keyframes minipop { 0% { transform: scale(calc(1 - .14 * var(--mv))); } 38% { transform: scale(calc(1 + .12 * var(--mv))); } 100% { transform: none; } }   /* peak 1.12 (+ spring 1.13): the notch leaves 8 px above and below the tile */
+.mini.fired::after { --ring: 360deg; opacity: 0; animation: ring-burst var(--dur-pop) var(--ease-out); }
+@keyframes ring-burst { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(calc(1 + .08 * var(--mv))); } }
+
+/* ---- rows 8-9: the long-press menu (its transform-origin is set inline by app.js) */
+.tmenu { transform: scale(calc(1 - .5 * var(--mv))); opacity: 0; transition: transform var(--dur-menu) var(--ease-spring), opacity var(--dur-fade) var(--ease-out); }
+.tmenu.open { transform: none; opacity: 1; }
+.tmenu.closing { transform: scale(calc(1 - .3 * var(--mv))); opacity: 0; pointer-events: none;
+  transition: transform var(--dur-menu-out) var(--ease-in-back), opacity var(--dur-menu-out) var(--ease-out); }
+.tmenu .tmitem:nth-child(2) { --i: 1; } .tmenu .tmitem:nth-child(3) { --i: 2; }
+.tmenu.open .tmitem { animation: item-in var(--dur-pop) var(--ease-spring) backwards; animation-delay: calc(60ms * var(--spd) + var(--i, 0) * var(--stagger)); }
+.tmenu.open .tmitem svg { animation: icon-wiggle var(--dur-jelly) var(--ease-spring-big) backwards; animation-delay: calc(160ms * var(--spd) + var(--i, 0) * var(--stagger)); }
+.tmenu.open .tmitem.picked { animation: item-picked var(--dur-pop) var(--ease-spring); animation-delay: 0s; }
+.tscrim { animation: fade-in var(--dur-fade) var(--ease-out) backwards; }
+@keyframes item-in { from { opacity: 0; transform: translateY(calc(var(--mv) * 16px)) scale(calc(1 - .3 * var(--mv))); } }
+@keyframes icon-wiggle { from { transform: rotate(calc(var(--mv) * -28deg)) scale(calc(1 - .5 * var(--mv))); } }
+@keyframes item-picked { 0%, 100% { transform: none; } 35% { transform: scale(calc(1 + .1 * var(--mv))); } }
+@keyframes fade-in { from { opacity: 0; } }
+
+/* ---- rows 10-13: search. Width is the one layout-property tween (kept: the bar is fixed, nothing reflows, measured 0 px moved). */
+.sbar { transition: width var(--sdur) var(--ease-spring-tiny); }
+@media (min-width: 700px) { .sbar { transition-timing-function: var(--ease-out); } }     /* iPad: 1.5% of ~1000 px would leave the screen edge */
+.sbar:not([data-open="true"]) { transition: width var(--dur-search-close) var(--ease-inout); }   /* closing never undershoots the 80 px circle */
+.s-go svg { transition: transform var(--dur-flip) var(--ease-spring); }
+.sbar[data-open="true"] .s-go svg { transform: rotate(calc(var(--mv) * -360deg)); }     /* one full spin, ends upright */
+.sbar.tick .s-go svg { animation: key-tick var(--dur-fast) var(--ease-spring); }
+@keyframes key-tick { from { transform: rotate(calc(var(--mv) * -360deg)) scale(calc(1 + .22 * var(--mv))); } }
+.sbar > input { transition: opacity var(--dur-fast) var(--ease-out); }
+.sbar[data-open="true"] > input { transition: opacity var(--dur-fade) var(--ease-out) calc(220ms * var(--spd)); }
+.sbar > .s-x { transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-release) var(--ease-spring-big); }   /* the old rule here replaced the press transition: keep both */
+.sbar[data-open="true"] > .s-x { transition: opacity var(--dur-fade) var(--ease-out) calc(220ms * var(--spd)), transform var(--dur-release) var(--ease-spring-big);
+  animation: pop-in var(--dur-pop) var(--ease-spring) calc(300ms * var(--spd)) backwards; }
+.sbar > .s-x:is(:active, .is-pressed) { transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-press) var(--ease-press); }
+.sscrim { transition: opacity var(--dur-fade) var(--ease-out); }
+.vbtn:not([hidden]) { animation: pop-in var(--dur-pop) var(--ease-spring) calc(260ms * var(--spd)) backwards; }
+.vbtn[aria-pressed="true"] .wave { animation: wave-in var(--dur-pop) var(--ease-spring) backwards; }
+@keyframes pop-in { from { opacity: 0; transform: scale(calc(1 - .7 * var(--mv))) rotate(calc(var(--mv) * -90deg)); } }
+@keyframes wave-in { from { opacity: 0; transform: translateX(calc(var(--mv) * -8px)); } }
+.found.fresh .hit { animation: row-in var(--dur-pop) var(--ease-spring-soft) backwards; animation-delay: calc(var(--i, 0) * var(--stagger)); }   /* translate only: a scaled .hit would blur its inset ring (rule 4) */
+.found .hit:nth-child(2) { --i: 1; } .found .hit:nth-child(3) { --i: 2; } .found .hit:nth-child(4) { --i: 3; } .found .hit:nth-child(5) { --i: 4; } .found .hit:nth-child(n+6) { --i: 5; }
+@keyframes row-in { from { opacity: 0; transform: translateY(calc(var(--mv) * 28px)); } }
+.snone { animation: snone-in var(--dur-shake) ease-in-out backwards; }
+@keyframes snone-in {
+  0% { opacity: 0; transform: scale(calc(1 - .1 * var(--mv))); } 30% { opacity: 1; transform: translateX(calc(var(--mv) * -12px)); }
+  45% { transform: translateX(calc(var(--mv) * 10px)); } 60% { transform: translateX(calc(var(--mv) * -7px)); } 75% { transform: translateX(calc(var(--mv) * 4px)); } 100% { transform: none; }
+}
+
+/* ---- rows 15-17: sort control */
+.smenu { transform: scale(calc(1 - .55 * var(--mv))) translateY(calc(var(--mv) * -12px)); opacity: 0; visibility: hidden;
+  transition: transform var(--dur-menu-out) var(--ease-in-back), opacity var(--dur-menu-out) var(--ease-out), visibility 0s linear var(--dur-menu-out); }
+.sortseg[data-open="true"] .smenu { transform: none; opacity: 1; visibility: visible;
+  transition: transform var(--dur-menu) var(--ease-spring), opacity var(--dur-fade) var(--ease-out), visibility 0s; }
+.smenu .smitem:nth-child(2) { --i: 1; } .smenu .smitem:nth-child(3) { --i: 2; }
+.sortseg[data-open="true"] .smitem { animation: item-in var(--dur-pop) var(--ease-spring) backwards; animation-delay: calc(60ms * var(--spd) + var(--i, 0) * var(--stagger)); }
+.seg-stack > span.cur { animation: label-in var(--dur-pop) var(--ease-spring) backwards; }
+.seg-label > svg { animation: icon-swap var(--dur-jelly) var(--ease-spring-big) backwards; }
+@keyframes label-in { from { opacity: 0; transform: translateY(calc(var(--mv) * -16px)) scale(calc(1 - .25 * var(--mv))); } }
+@keyframes icon-swap { from { transform: rotate(calc(var(--mv) * 40deg)) scale(calc(1 - .6 * var(--mv))); } }
+.seg-arrow svg { transition: transform var(--dur-flip) var(--ease-spring); }
+
+/* ---- rows 18-19: favorite heart (the JS adds .pop-on or .pop-off, never both; the old .pop is removed) */
+.heart::after { content: ""; position: absolute; inset: 20%; border-radius: 50%; border: 4px solid var(--pink); opacity: 0; pointer-events: none; }
+.heart.pop-on svg { animation: heart-on var(--dur-heart) var(--ease-spring-big); }
+.heart.pop-on::after { animation: heart-ring var(--dur-heart) var(--ease-out); }
+.heart.pop-off svg { animation: heart-off var(--dur-jelly) var(--ease-spring); }
+@keyframes heart-on { from { transform: scale(calc(1 - .8 * var(--mv))) rotate(calc(var(--mv) * -26deg)); } }
+@keyframes heart-ring { from { opacity: .9; transform: scale(calc(1 - .5 * var(--mv))); } to { opacity: 0; transform: scale(calc(1 + 1.4 * var(--mv))); } }
+@keyframes heart-off { from { transform: scale(calc(1 + .25 * var(--mv)), calc(1 - .3 * var(--mv))) rotate(calc(var(--mv) * 10deg)); } }
+
+/* ---- row 20: footer toggle. The yellow moves from the button to its ::before so it can pop; the animated parts are inside
+   the backdrop-filter pill, never the pill itself. */
+.toggle button::before { content: ""; position: absolute; inset: 0; z-index: var(--z-under); border-radius: inherit; background: var(--sun); opacity: 0; }
+.toggle button[aria-pressed="true"] { background: none; }
+.toggle button[aria-pressed="true"]::before { opacity: 1; animation: blob-in var(--dur-jelly) var(--ease-spring-big) backwards; }
+.toggle button[aria-pressed="true"] .lbl { animation: jelly var(--dur-jelly) var(--ease-spring-big) backwards; }
+.toggle button[aria-pressed="true"] .e { animation: emoji-hop var(--dur-jelly) var(--ease-spring-big) backwards; }
+@keyframes blob-in { from { opacity: 0; transform: scale(calc(1 - .5 * var(--mv)), calc(1 - .7 * var(--mv))); } }
+@keyframes jelly { from { transform: scale(calc(1 - .22 * var(--mv)), calc(1 + .3 * var(--mv))); } }
+@keyframes emoji-hop { from { transform: translateY(calc(var(--mv) * -14px)) rotate(calc(var(--mv) * -20deg)); } }
+
+/* ---- rows 21, 22-24: pages and lists. Animate the LEAVES only: never #home, .page, .player (they hold fixed children). */
+.card.enter .poster { animation: card-in var(--dur-card) var(--ease-spring) backwards; animation-delay: calc(min(var(--i, 0), 11) * var(--stagger-card)); }
+.card.enter:nth-child(even) .poster { --tilt: 3deg; }
+@keyframes card-in { from { opacity: 0; transform: translateY(calc(var(--mv) * 40px)) scale(calc(1 - .2 * var(--mv))) rotate(calc(var(--mv) * var(--tilt, -3deg))); } }
+.hero { animation: hero-in var(--dur-page) var(--ease-spring-soft) backwards; }
+body[data-nav="back"] .hero { animation-name: hero-in-back; }
+@keyframes hero-in { from { opacity: 0; transform: translateY(calc(var(--mv) * 56px)) scale(calc(1 - .3 * var(--mv))) rotate(calc(var(--mv) * -5deg)); } }
+@keyframes hero-in-back { from { opacity: 0; transform: translateX(calc(var(--mv) * -64px)) scale(calc(1 - .2 * var(--mv))) rotate(calc(var(--mv) * 4deg)); } }
+.page h1 { animation: rise var(--dur-pop) var(--ease-spring) calc(90ms * var(--spd)) backwards; }
+.page :is(.meta, .chips) { animation: rise var(--dur-pop) var(--ease-spring) calc(150ms * var(--spd)) backwards; }
+.page :is(.actions, .resumebox, .pills, .sortseg.inline) { animation: rise var(--dur-pop) var(--ease-spring) calc(210ms * var(--spd)) backwards; }
+.page h1 .heart { animation: pop-in var(--dur-pop) var(--ease-spring-big) calc(330ms * var(--spd)) backwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(calc(var(--mv) * 28px)); } }
+.tiles .ep:nth-child(-n+12) { animation: ep-in var(--dur-tile) var(--ease-spring) backwards; animation-delay: calc(160ms * var(--spd) + min(var(--i, 0), 6) * var(--stagger-tile)); }
+@keyframes ep-in { from { opacity: 0; transform: translateY(calc(var(--mv) * 44px)) scale(calc(1 - .12 * var(--mv))); } }
+.ep { padding: 10px; margin: -10px; }                     /* content-visibility: auto clips to the box: room for the press overshoot (rule 2) */
+.pill[aria-pressed="true"] { animation: pill-pop var(--dur-pop) var(--ease-spring-big) backwards; }
+@keyframes pill-pop { from { transform: scale(calc(1 - .2 * var(--mv)), calc(1 + .25 * var(--mv))); } }
+
+/* ---- rows 25-29: the player. No opacity, filter or will-change on .player, .pstage or video (iOS drops frames). */
+.player:not([hidden]) .pstage { animation: stage-in var(--dur-page) var(--ease-spring-soft) backwards; }
+.player:not([hidden]) .round.close { animation: pop-in var(--dur-pop) var(--ease-spring-big) calc(160ms * var(--spd)) backwards; }
+.player:not([hidden]) .ptitle { animation: rise var(--dur-pop) var(--ease-spring) calc(120ms * var(--spd)) backwards; }
+.player.closing { pointer-events: none; }
+.player.closing .pstage { transform: scale(calc(1 - .12 * var(--mv))); transition: transform var(--dur-menu-out) var(--ease-in-back); }
+.pstage.settle { animation: stage-settle var(--dur-pop) var(--ease-spring); }
+@keyframes stage-in { from { transform: scale(calc(1 - .14 * var(--mv))); } }
+@keyframes stage-settle { from { transform: scale(calc(1 - .06 * var(--mv))); } }
+.bigplay { animation: bigplay-pulse calc(1400ms * var(--spd)) var(--ease-inout) 3; }     /* 3 runs, 4.2 s: under the 5 s that WCAG 2.2.2 allows without a stop control */
+@keyframes bigplay-pulse { 50% { transform: scale(calc(1 + .1 * var(--mv))); } }
+.perr { animation: err-in var(--dur-shake) ease-out backwards; }
+@keyframes err-in {
+  0% { opacity: 0; transform: translateY(calc(var(--mv) * 40px)); } 40% { opacity: 1; transform: translateY(calc(var(--mv) * -6px)); }
+  55% { transform: translateX(calc(var(--mv) * -12px)); } 68% { transform: translateX(calc(var(--mv) * 9px)); } 80% { transform: translateX(calc(var(--mv) * -5px)); } 100% { transform: none; }
+}
+
+/* ---- rows 31-35: notch arrival, bars, images, glow, row scroll */
+.mbar::before { animation: bar-fill var(--dur-bar) var(--ease-out) calc(200ms * var(--spd)) backwards; }
+@keyframes bar-fill { from { clip-path: inset(0 100% 0 0 round 999px); } to { clip-path: inset(0 0 0 0 round 999px); } }   /* both ends are inset(): none would not interpolate */
+.poster img { transform: scale(calc(1 + .08 * var(--mv))); transition: opacity var(--dur-fade-slow) var(--ease-out), transform var(--dur-fade-slow) var(--ease-out); }
+.poster img.in { transform: none; }
+.poster img.hi, .hero img.hi { transition-duration: calc(600ms * var(--spd)); }
+.hit .thumb img { transition: opacity var(--dur-fade) var(--ease-out); }
+body { transition: --c var(--dur-glow) ease-in-out; }
+@supports (animation-timeline: view()) {                  /* Safari 26 and later; elsewhere the row is simply still */
+  .row .card.small .poster { animation: row-tilt linear both; animation-timeline: view(inline); }
+}
+@keyframes row-tilt {
+  0%   { rotate: 0 1 0 calc(var(--mv) * 38deg);  scale: calc(1 - .12 * var(--mv)); opacity: .55; }
+  22%, 78% { rotate: 0 1 0 0deg; scale: 1; opacity: 1; }
+  100% { rotate: 0 1 0 calc(var(--mv) * -38deg); scale: calc(1 - .12 * var(--mv)); opacity: .55; }
+}
+
+/* ---- reduced motion: the tokens do the work. --mv 0 removes every distance, scale and angle, so each entrance becomes a fade
+   and each squash becomes nothing; springs become a plain ease-out. What stays: fades (presence), the hold ring (progress),
+   a dimmer pressed state (feedback). What goes: loops, shakes, tilts, the bar fill, the width tween. */
+@media (prefers-reduced-motion: reduce) {
+  :root { --mv: 0; --spd: .5; --ease-spring-tiny: var(--ease-out); --ease-spring-soft: var(--ease-out); --ease-spring: var(--ease-out); --ease-spring-big: var(--ease-out); --ease-in-back: var(--ease-out); --ease-inout: var(--ease-out); }
+  .round:is(:active, .is-pressed), .vbtn:is(:active, .is-pressed), .stplay:is(:active, .is-pressed), .s-x:is(:active, .is-pressed), .bigplay:is(:active, .is-pressed), .seg-arrow:is(:active, .is-pressed), .toggle button:is(:active, .is-pressed), .pill:is(:active, .is-pressed), .seg-label:is(:active, .is-pressed),
+  .play:is(:active, .is-pressed), .alt:is(:active, .is-pressed), .resume:is(:active, .is-pressed), .restart:is(:active, .is-pressed), .card:is(:active, .is-pressed) .poster, .eplink:is(:active, .is-pressed) { opacity: .78; }
+  .sbar { transition: none; }
+  .sbar:not([data-open="true"]) { transition: none; }
+  .sbar[data-open="true"] { animation: sfade .2s ease-out; }
+  .mini.holding { animation: none; }
+  .bigplay, .mbar::before, .row .card.small .poster { animation: none; }
+  .snone, .perr { animation-duration: calc(260ms * var(--spd)); }
+}
+
+/* demo only: the reduced-motion block above, mirrored under :root[data-rm] for the preview checkbox */
+:root[data-rm] { --mv: 0; --spd: .5; --ease-spring-tiny: var(--ease-out); --ease-spring-soft: var(--ease-out); --ease-spring: var(--ease-out); --ease-spring-big: var(--ease-out); --ease-in-back: var(--ease-out); --ease-inout: var(--ease-out); }
+:root[data-rm] .round:is(:active, .is-pressed),
+:root[data-rm] .vbtn:is(:active, .is-pressed),
+:root[data-rm] .stplay:is(:active, .is-pressed),
+:root[data-rm] .s-x:is(:active, .is-pressed),
+:root[data-rm] .bigplay:is(:active, .is-pressed),
+:root[data-rm] .seg-arrow:is(:active, .is-pressed),
+:root[data-rm] .toggle button:is(:active, .is-pressed),
+:root[data-rm] .pill:is(:active, .is-pressed),
+:root[data-rm] .seg-label:is(:active, .is-pressed),
+:root[data-rm] .play:is(:active, .is-pressed),
+:root[data-rm] .alt:is(:active, .is-pressed),
+:root[data-rm] .resume:is(:active, .is-pressed),
+:root[data-rm] .restart:is(:active, .is-pressed),
+:root[data-rm] .card:is(:active, .is-pressed) .poster,
+:root[data-rm] .eplink:is(:active, .is-pressed) { opacity: .78; }
+:root[data-rm] .sbar { transition: none; }
+:root[data-rm] .sbar:not([data-open="true"]) { transition: none; }
+:root[data-rm] .sbar[data-open="true"] { animation: sfade .2s ease-out; }
+:root[data-rm] .mini.holding { animation: none; }
+:root[data-rm] .bigplay,
+:root[data-rm] .mbar::before,
+:root[data-rm] .row .card.small .poster { animation: none; }
+:root[data-rm] .snone,
+:root[data-rm] .perr { animation-duration: calc(260ms * var(--spd)); }
+
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>KidsMedia motion proof <span class="snd">#32 Phase A</span></h1>
+  <div class="ctl">
+    <label>Speed <input id="spd" type="range" min="0.5" max="3" step="0.1" value="1"> <b id="spdv">1.0x</b> <small>(1.0 = the spec; higher = slower)</small></label>
+    <label><input id="rm" type="checkbox"> Preview reduced motion</label>
+    <button class="btn" id="all" type="button">Replay all</button>
+    <small>Press the real buttons too: every pressed state is live.</small>
+  </div>
+</header>
+<main class="rows" id="rows"></main>
+<script>
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+const ICONS = {
+  search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>', close: '<path d="M6 6l12 12M18 6 6 18"/>', back: '<path d="M15 5l-7 7 7 7"/>',
+  heart: '<path d="M12 20.5s-7.5-4.6-9-9.3C2 8 4 5.2 7 5.2c2 0 3.6 1.2 5 3 1.4-1.8 3-3 5-3 3 0 5 2.8 4 6-1.5 4.7-9 9.3-9 9.3z"/>',
+  play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/>', arrow: '<path d="M12 19V5M5 12l7-7 7 7"/>',
+  book: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>', star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  cal: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>', shuffle: '<path d="M4 7h4l8 10h4M4 17h4l3-4M16 7h4M18 5l2 2-2 2M18 15l2 2-2 2"/>',
+  spk: '<path class="cone" d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7"/><path class="wave" d="M19 6a8.5 8.5 0 0 1 0 12"/>',
+};
+const ic = (n, c = '') => `<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+const art = (a, b) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="200" height="300" fill="url(#g)"/><circle cx="100" cy="120" r="46" fill="#ffffff55"/><rect x="40" y="200" width="120" height="14" rx="7" fill="#ffffff88"/></svg>`);
+const COL = ['#ff6b6b', '#4ee6c0', '#9b6bff', '#ffb23f', '#5aa9ff', '#ff7ab8', '#7bd88f', '#c586ff', '#ffd23f', '#3fc1c9', '#ff8a65', '#8ea2ff'];
+const poster = (i, extra = '') => `<div class="card ${extra}" style="--i:${i}"><div class="poster" style="--pc:${COL[i % 12]}"><div class="tile">Show ${i + 1}</div></div><div class="t">Show ${i + 1}</div></div>`;
+const epTile = (i) => `<li class="ep" style="--i:${i}"><a class="eplink" href="#"><div class="shot" style="--pc:${COL[(i + 3) % 12]}"><div class="playicon">${ic('play')}</div></div><div class="eptext"><div class="eptitle">Episode ${i + 1}</div><div class="epmeta">S01E0${i + 1}</div></div></a></li>`;
+const press = (el, ms = 240) => { el.classList.add('is-pressed'); return sleep(ms).then(() => el.classList.remove('is-pressed')); };
+const restart = (el, cls, ms) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); if (ms) setTimeout(() => el.classList.remove(cls), ms); };
+const rehide = (el) => { el.hidden = true; void el.offsetWidth; el.hidden = false; };
+/* put a stage into a start state without animating, then run `then` in the same task that re-enables motion */
+async function reset(stage, setup, then) { stage.classList.add('quiet'); setup(); void stage.offsetWidth; await frame(); stage.classList.remove('quiet'); if (then) then(); }
+const strip = (n, extra = '') => `<div class="strip ${extra}"><button class="stplay" type="button" aria-label="Play">${ic('play')}</button>${[0, 1, 2, 3].slice(0, n).map((i) => `<a class="mini" href="#" style="--pc:${COL[i + 2]};--i:${i + 1}"><span class="ministub">${['Bluey', 'Moana', 'Shrek', 'Cars'][i]}</span></a>`).join('')}</div>`;
+const menuHtml = `<div class="tscrim" hidden></div><div class="tmenu" role="menu"><button class="tmitem" type="button">${ic('play')}<span>Play</span></button><button class="tmitem" type="button">${ic('back')}<span>Restart</span></button><button class="tmitem" type="button">${ic('shuffle')}<span>Random</span></button></div>`;
+const sortHtml = (dir) => `<div class="sortseg corner" data-open="false"><button class="seg-label" type="button">${ic('book')}<span class="seg-stack"><span class="cur">A-Z</span><span>Year</span><span>Score</span></span></button><span class="seg-bar"></span><button class="seg-arrow" type="button" data-dir="${dir || 'asc'}">${ic('arrow')}</button><div class="smenu"><button class="smitem" type="button">${ic('cal')}<span>Year</span></button><button class="smitem" type="button">${ic('star')}<span>Score</span></button></div></div>`;
+const playerHtml = (cls = '') => `<div class="player ${cls}"><button class="round close" type="button" aria-label="Close">${ic('close')}</button><h1 class="ptitle"><span>Bluey</span> - <span>Hospital</span> - <span class="keep">S01E02</span></h1><div class="pstage"><button class="bigplay" type="button" aria-label="Play">${ic('play')}</button></div></div>`;
+const pageHtml = `<main class="page"><div class="hero" style="--pc:#4ee6c0"><div class="tile">Bluey</div></div><h1><span class="nw">Bluey <button class="heart" type="button" aria-pressed="true" aria-label="Favorite">${ic('heart')}</button></span></h1><p class="meta">3 seasons - 151 episodes</p><div class="resumebox"><button class="resume" type="button">${ic('play')}<span><b>PLAY</b><span class="rsub">S01E02 Hospital - 4:30 left</span></span></button></div><ul class="tiles">${[0, 1, 2, 3].map(epTile).join('')}</ul></main>`;
+
+const ROWS = [];
+const row = (o) => ROWS.push(o);
+
+row({ id: 1, title: 'Press: round buttons', sound: 'tap', sel: '.round .vbtn .stplay .s-go .s-x .bigplay .seg-arrow', cur: '120-150 ms linear to .92-.94', now: 'down 180 ms ease-press, up 380 ms spring-big', extra: 'squash 1.07 x .88, jelly release',
+  html: () => `<button class="round" type="button">${ic('search')}</button><button class="round" type="button">${ic('close')}</button><button class="stplay" type="button" style="margin:0">${ic('play')}</button><button class="vbtn" type="button" style="position:static">${ic('spk')}</button>`,
+  play: (s) => Promise.all([...s.querySelectorAll('button')].map((b, i) => sleep(i * 120).then(() => press(b)))) });
+row({ id: 2, title: 'Press: pills and labels', sound: 'tap', sel: '.toggle button .pill .seg-label', cur: '120-150 ms to .94', now: 'down 180, up 380 spring-big', extra: 'squash 1.04 x .90',
+  html: () => `<button class="pill" type="button">1</button><button class="pill" type="button">2</button><div class="sortseg"><button class="seg-label" type="button">${ic('book')}<span class="seg-stack"><span class="cur">A-Z</span></span></button></div>`,
+  play: (s) => Promise.all([...s.querySelectorAll('button')].map((b, i) => sleep(i * 120).then(() => press(b)))) });
+row({ id: 3, title: 'Press: wide buttons', sound: 'tap', sel: '.play .alt .resume .restart', cur: '120 ms to .96-.97', now: 'down 180, up 380 spring-big', extra: 'flatten 1 x .92, bounce back to 1.03 tall',
+  html: () => `<div style="width:100%"><button class="play" type="button" style="min-height:96px;font-size:44px">${ic('play')}PLAY</button></div><div style="width:100%"><button class="resume" type="button">${ic('play')}<span><b>PLAY</b><span class="rsub">S01E02 - 4:30 left</span></span></button></div>`,
+  stageCls: 'col', play: (s) => Promise.all([...s.querySelectorAll('button')].map((b, i) => sleep(i * 160).then(() => press(b, 260)))) });
+row({ id: 4, title: 'Press: poster and episode tile', sound: 'tap', sel: '.card .poster, .eplink', cur: '150 ms to .96; 120 ms to .97', now: 'down 180, up 380 spring-big', extra: 'uniform .93, release bounce to 1.02',
+  html: () => `<div style="width:120px">${poster(1)}</div><ul class="tiles" style="width:200px;margin:0">${epTile(0)}</ul>`,
+  play: async (s) => { const c = $('.card', s), e = $('.eplink', s); await press(c, 260); await sleep(150); await press(e, 260); } });
+row({ id: 5, title: 'Recents tile: tap', sound: 'recents-tap', sel: '.mini', cur: '450 ms linear back', now: 'spring back 380 ms', extra: 'bounces back after a tap',
+  html: () => strip(3), stageCls: 'dark',
+  play: async (s) => { for (const m of s.querySelectorAll('.mini')) { m.classList.add('holding'); await sleep(110); m.classList.remove('holding'); await sleep(260); } } });
+row({ id: 6, title: 'Recents tile: the hold', sound: 'longpress-start', sel: '.mini.holding', cur: '450 ms linear to .94, ring 450 ms', now: '450 ms (= LONGPRESS_MS) ease-inout to .86, shake from 200 ms, ring 450 ms', extra: 'shrink + shake as the ring fills',
+  html: () => strip(3), stageCls: 'dark', play: async (s) => { const m = $$('.mini', s)[1]; m.classList.add('holding'); await sleep(450); m.classList.remove('holding'); } });
+row({ id: 7, title: 'Recents tile: hold completes', sound: 'menu-open (shared with row 8, one play)', sel: '.mini.fired', cur: '320 ms, 1.06', now: '480 ms, two chained springs to 1.12, ring burst', extra: 'pop and ring burst',
+  html: () => strip(3), stageCls: 'dark', play: async (s) => { const m = $$('.mini', s)[1]; m.classList.add('holding'); await sleep(450); m.classList.remove('holding'); restart(m, 'fired', 700); } });
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+row({ id: 8, title: 'Long-press menu opens', sound: 'menu-open', sel: '.tmenu .tmitem', cur: '380 ms scale .6 spring', now: '520 ms scale .5 spring + items 480 ms, 60 ms stagger', extra: 'items pop in one by one, icons wiggle',
+  html: () => `<div class="stage-inner" style="position:relative;width:100%;height:300px">${strip(3)}${menuHtml.replace('class="tmenu"', 'class="tmenu" style="left:60px;top:84px"')}</div>`, stageCls: 'tall',
+  play: async (s) => { const m = $('.tmenu', s), sc = $('.tscrim', s); m.className = 'tmenu'; m.style.visibility = 'hidden'; sc.hidden = true; void sc.offsetWidth; sc.hidden = false; void m.offsetWidth; await frame(); m.style.visibility = ''; m.classList.add('open'); } });
+row({ id: 9, title: 'Long-press menu: choose and close', sound: 'menu-choose', sel: '.tmitem.picked, .tmenu.closing', cur: 'none: removed at once', now: 'pick pop 480 ms, menu exit 240 ms ease-in-back', extra: 'chosen row pops, the card shrinks away',
+  html: () => `<div style="position:relative;width:100%;height:300px">${strip(3)}${menuHtml.replace('class="tmenu"', 'class="tmenu noanim" style="left:60px;top:84px"')}</div>`, stageCls: 'tall',
+  play: async (s) => { const m = $('.tmenu', s), sc = $('.tscrim', s); m.className = 'tmenu'; m.style.visibility = 'hidden'; sc.hidden = false; void m.offsetWidth; await frame(); m.style.visibility = ''; m.classList.add('open'); await sleep(900);
+    $$('.tmitem', m)[1].classList.add('picked'); await sleep(140); m.classList.add('closing'); sc.hidden = true; } });
+row({ id: 10, title: 'Search opens', sound: 'search-open', sel: '.sbar', cur: '450 ms width, 1% overshoot', now: '640 ms width tiny spring (iPad: ease-out), spin, X pops', extra: 'magnifier spins once, X pops in',
+  html: () => `<div class="sbar" data-open="false"><button class="s-go" type="button">${ic('search')}</button><input type="search" placeholder="Search" tabindex="-1"><button class="s-x" type="button">${ic('close')}</button></div>`, stageCls: 'top',
+  play: (s) => { const b = $('.sbar', s); b.classList.remove('tick'); return reset(s, () => { b.dataset.open = 'false'; }, () => { b.dataset.open = 'true'; }); } });
+row({ id: 11, title: 'Search: a key tick', sound: 'key', sel: '.sbar.tick .s-go svg', cur: 'none', now: '220 ms spring, 1.22 to 1', extra: 'the magnifier ticks on every key',
+  html: () => `<div class="sbar" data-open="true"><button class="s-go" type="button">${ic('search')}</button><input type="search" placeholder="Search" tabindex="-1"><button class="s-x" type="button">${ic('close')}</button></div>`, stageCls: 'top',
+  play: async (s) => { const b = $('.sbar', s); for (let i = 0; i < 4; i++) { restart(b, 'tick'); await sleep(260); } b.classList.remove('tick'); } });
+row({ id: 12, title: 'Search closes', sound: 'search-close', sel: '.sbar:not([data-open])', cur: '450 ms same spring back', now: '580 ms ease-inout, no undershoot, spin back', extra: 'spins back, X fades first',
+  html: () => `<div class="sbar" data-open="true"><button class="s-go" type="button">${ic('search')}</button><input type="search" placeholder="Search" tabindex="-1"><button class="s-x" type="button">${ic('close')}</button></div>`, stageCls: 'top',
+  play: (s) => { const b = $('.sbar', s); return reset(s, () => { b.dataset.open = 'true'; }, () => { b.dataset.open = 'false'; }); } });
+row({ id: 13, title: 'Search results rows', sound: 'key', sel: '.found.fresh .hit', cur: 'none', now: '480 ms soft spring, 60 ms stagger, translate only', extra: 'rows hop up one by one (first results only)',
+  html: () => `<ul class="found fresh">${['Bluey', 'Blippi', 'Bluey Movie'].map((t, i) => `<li class="hit" style="--pc:${COL[i]}"><span class="thumb"></span><b>${t}</b></li>`).join('')}</ul>`, stageCls: 'col',
+  play: (s) => { const f = $('.found', s); f.classList.remove('fresh'); void f.offsetWidth; f.classList.add('fresh'); } });
+row({ id: 14, title: 'Search: nothing found', sound: 'error (the softest variant)', sel: '.snone', cur: 'none', now: '640 ms shake that settles', extra: 'a gentle uh-oh wobble',
+  html: () => `<div class="snone">Hmm, nothing found. Try another name!</div>`, stageCls: 'col', play: (s) => rehide($('.snone', s)) });
+row({ id: 15, title: 'Sort menu opens', sound: 'menu-open', sel: '.smenu .smitem', cur: '380 ms spring, same both ways', now: 'open 520 spring, close 240 ease-in-back, items 60 ms stagger', extra: 'items pop in; closing pulls back first',
+  html: () => sortHtml(), stageCls: 'tall', play: (s) => { const o = $('.sortseg', s); return reset(s, () => { o.dataset.open = 'false'; }, () => { o.dataset.open = 'true'; setTimeout(() => { o.dataset.open = 'false'; }, 1700); }); } });
+row({ id: 16, title: 'Sort: label swaps', sound: 'sort-change', sel: '.seg-stack > .cur, .seg-label > svg', cur: 'instant', now: '480 ms spring drop-in, icon spins in 560 ms', extra: 'new name drops in, icon twirls',
+  html: () => sortHtml(), stageCls: 'top',
+  play: (s) => { const st = $('.seg-stack', s), spans = [...st.children], k = (spans.findIndex((x) => x.classList.contains('cur')) + 1) % spans.length; spans.forEach((x, i) => x.classList.toggle('cur', i === k)); const l = $('.seg-label', s), old = $('svg', l); const n = document.createElement('div'); n.innerHTML = ic(['book', 'cal', 'star'][k]); old.replaceWith(n.firstChild); } });
+row({ id: 17, title: 'Sort: direction arrow', sound: 'sort-change', sel: '.seg-arrow svg', cur: '380 ms spring 180 deg', now: '560 ms spring 180 deg (peak 212 deg)', extra: 'overshoots and wobbles into place',
+  html: () => sortHtml(), stageCls: 'top', play: (s) => { const a = $('.seg-arrow', s); a.dataset.dir = a.dataset.dir === 'desc' ? 'asc' : 'desc'; } });
+const heartBtn = (on) => `<h1 style="width:100%;font-size:44px;text-align:center"><span class="nw">Bluey <button class="heart" type="button" aria-pressed="${on}" aria-label="Favorite">${ic('heart')}</button></span></h1>`;
+const heartPlay = (to, cls) => (s) => { const h = $('.heart', s); return reset(s, () => { h.setAttribute('aria-pressed', String(!to)); h.classList.remove('pop-on', 'pop-off'); }, () => { h.setAttribute('aria-pressed', String(to)); restart(h, cls, 900); }); };
+row({ id: 18, title: 'Favorite on', sound: 'favorite-on', sel: '.heart.pop-on', cur: '450 ms, 1.25', now: '640 ms spring-big from .2, tilt, ring burst', extra: 'big bounce, tilt, ring pulse',
+  html: () => heartBtn(false), play: heartPlay(true, 'pop-on') });
+row({ id: 19, title: 'Favorite off', sound: 'favorite-off', sel: '.heart.pop-off', cur: 'same pop as on', now: '560 ms squash and droop', extra: 'a sad little sigh',
+  html: () => heartBtn(true), play: heartPlay(false, 'pop-off') });
+row({ id: 20, title: 'Footer toggle', sound: 'footer-toggle', sel: '.toggle button[aria-pressed]', cur: 'instant colour', now: '560 ms spring-big: yellow blob pops, label jellies, emoji hops', extra: 'jelly label, emoji hop',
+  html: () => `<div class="toggle" role="group"><button type="button" aria-pressed="true"><span class="lbl"><span class="e">${ic('cal')}</span> TV</span></button><button type="button" aria-pressed="false"><span class="lbl"><span class="e">${ic('star')}</span> Movies</span></button></div>`,
+  play: (s) => { const [a, b] = $$('button', s), on = a.getAttribute('aria-pressed') === 'true'; a.setAttribute('aria-pressed', String(!on)); b.setAttribute('aria-pressed', String(on)); } });
+row({ id: 21, title: 'Home posters arrive', sound: 'footer-toggle (tab change); silent on first load', sel: '.card.enter .poster', cur: 'none', now: '420 ms spring, 25 ms stagger, first 12', extra: 'posters rise, tilt left and right',
+  html: () => `<div class="grid">${[...Array(9).keys()].map((i) => poster(i, 'enter')).join('')}</div>`, stageCls: 'tall',
+  play: (s) => { const cs = $$('.card', s); cs.forEach((c) => c.classList.remove('enter')); void s.offsetWidth; cs.forEach((c) => c.classList.add('enter')); } });
+row({ id: 22, title: 'Detail page opens (forward)', sound: 'page-forward, then open at 280 ms', sel: '.hero .page h1 .meta .resumebox .heart', cur: 'hero 350 ms ease-out; rest instant', now: 'hero 640 soft spring; text rises 90-210 ms; heart pops 330 ms; tiles stagger', extra: 'poster swoops in with a tilt, heart pops last',
+  html: () => pageHtml, stageCls: 'tall', play: (s) => { delete document.body.dataset.nav; rehide($('.page', s)); } });
+row({ id: 23, title: 'Back to the page (back)', sound: 'page-back', sel: 'body[data-nav=back] .hero', cur: 'same as forward', now: 'hero from the left, tilt the other way', extra: 'the poster slides back in from the left',
+  html: () => pageHtml, stageCls: 'tall', play: async (s) => { document.body.dataset.nav = 'back'; rehide($('.page', s)); await sleep(900); delete document.body.dataset.nav; } });
+row({ id: 24, title: 'Season pills and episode tiles', sound: 'sort-change (season filter)', sel: '.pill[aria-pressed=true], .tiles .ep:nth-child(-n+12)', cur: 'none', now: 'pill pop 480; tiles 370 ms, 28 ms stagger, first 12', extra: 'tiles hop in; the new pill jellies',
+  html: () => `<div class="pills" style="width:100%">${[1, 2, 3].map((n) => `<button class="pill" type="button" aria-pressed="${n === 1}">${n}</button>`).join('')}</div><ul class="tiles" style="width:100%">${[0, 1, 2, 3].map(epTile).join('')}</ul>`, stageCls: 'tall col',
+  play: (s) => { const ps = $$('.pill', s), k = (ps.findIndex((p) => p.getAttribute('aria-pressed') === 'true') + 1) % ps.length; ps.forEach((p, i) => p.setAttribute('aria-pressed', String(i === k))); $('.tiles', s).innerHTML = [0, 1, 2, 3].map(epTile).join(''); } });
+row({ id: 25, title: 'Play: the player opens', sound: 'play', sel: '.player .pstage .round.close .ptitle', cur: 'instant', now: 'stage 640 soft spring from .86; close spins in; title rises', extra: 'the picture bounces in; no opacity on the video box',
+  html: () => playerHtml(), stageCls: 'dark', play: (s) => rehide($('.player', s)) });
+row({ id: 26, title: 'Fullscreen exit settles', sound: 'fullscreen', sel: '.pstage.settle', cur: 'none (native)', now: '480 ms spring from .94', extra: 'the picture settles like a pillow',
+  html: () => playerHtml('noenter'), stageCls: 'dark', play: (s) => restart($('.pstage', s), 'settle', 700) });
+row({ id: 27, title: 'Player closes', sound: 'page-back', sel: '.player.closing .pstage, .round.close:active svg', cur: 'instant', now: 'close spins 90 deg, stage shrinks 240 ms ease-in-back', extra: 'optional exit; instant if reduced',
+  html: () => playerHtml('noenter'), stageCls: 'dark', play: async (s) => { const p = $('.player', s); p.classList.remove('closing'); p.hidden = false; await sleep(300); await press($('.close', s), 260); p.classList.add('closing'); await sleep(260); p.hidden = true; await sleep(500); p.classList.remove('closing'); p.hidden = false; } });
+row({ id: 28, title: 'Player error banner', sound: 'error', sel: '.perr', cur: 'none', now: '640 ms rise, bounce, shake', extra: 'banner lands and shakes its head',
+  html: () => `<div class="pstage" style="width:100%;height:170px;margin:0"><div class="perr">Hmm, that did not play. Try again!</div></div>`, stageCls: 'dark', play: (s) => rehide($('.perr', s)) });
+row({ id: 29, title: 'Big play: idle pulse', sound: '(none; the tap is row 25)', sel: '.bigplay', cur: 'none', now: '1400 ms x 3 (4.2 s), then rests', extra: 'breathes three times, then stops',
+  html: () => `<div class="pstage" style="width:100%;height:170px;margin:0"><button class="bigplay" type="button">${ic('play')}</button></div>`, stageCls: 'dark', play: (s) => rehide($('.bigplay', s)) });
+row({ id: 30, title: 'Back button', sound: 'page-back', sel: '.round.back:active svg', cur: '150 ms scale .94 on the blurred button', now: 'only the arrow moves: nudge left, squash, spring back', extra: 'the arrow bumps left',
+  html: () => `<div style="position:absolute;inset:0;border-radius:18px;background:linear-gradient(120deg,#ff6b6b,#5aa9ff,#4ee6c0)"></div><button class="round back" type="button" style="position:relative">${ic('back')}</button>`,
+  play: (s) => press($('.back', s), 280) });
+row({ id: 31, title: 'Notch tiles arrive', sound: '(none)', sel: '.arrive .mini, .arrive .stplay', cur: 'opacity .2 s on the strip', now: '480 ms spring drop, 28 ms stagger', extra: 'tiles drop in from the ceiling',
+  html: () => strip(4, 'arrive'), stageCls: 'dark', play: (s) => { const t = $('.strip', s); t.classList.remove('arrive'); void t.offsetWidth; t.classList.add('arrive'); } });
+row({ id: 32, title: 'Progress bar fills', sound: '(none)', sel: '.mbar::before', cur: 'static', now: '700 ms ease-out reveal (clip-path)', extra: 'the white bar wipes in from the left',
+  html: () => `<a class="mini" href="#" style="--pc:#5aa9ff;width:140px;height:80px"><span class="ministub">Bluey</span><span class="mbar" style="--p:.62"></span></a><a class="mini" href="#" style="--pc:#ff7ab8;width:140px;height:80px"><span class="ministub">Moana</span><span class="mbar" style="--p:.25"></span></a>`, stageCls: 'dark',
+  play: (s) => $$('.mbar', s).forEach(rehide) });
+row({ id: 33, title: 'Poster image fades in', sound: '(none)', sel: '.poster img.in', cur: '300 ms opacity', now: '520 ms opacity + settle from 1.08', extra: 'the picture settles like a lens focusing',
+  html: () => `<div style="width:130px" class="card"><div class="poster" style="--pc:#5aa9ff"><img alt="" src="${art('#ff6b6b', '#5aa9ff')}"></div></div><div style="width:130px" class="card"><div class="poster" style="--pc:#9b6bff"><img alt="" src="${art('#4ee6c0', '#9b6bff')}"></div></div>`,
+  play: async (s) => { const ims = $$('img', s); await reset(s, () => ims.forEach((i) => i.classList.remove('in')), () => ims.forEach((i) => i.classList.add('in'))); } });
+row({ id: 34, title: 'Glow colour changes', sound: '(none)', sel: 'body { transition: --c }', cur: '600 ms', now: '900 ms ease-in-out (main thread: see spec)', extra: 'a slow colour bloom',
+  html: () => `<div class="glowbox" id="glow">Title colour</div>`, play: (s) => { const g = $('#glow', s), now = g.style.getPropertyValue('--c'); g.style.setProperty('--c', now === '#ff6b6b' ? '#4ee6c0' : '#ff6b6b'); } });
+row({ id: 35, title: 'Row scroll tilt (optional)', sound: '(none)', sel: '.row .card.small .poster', cur: 'plain scroll', now: 'scroll-driven: edge posters tilt 38 deg, shrink, dim', extra: 'posters swing as they pass; needs Safari 26',
+  html: () => `${CSS.supports('animation-timeline: view()') ? '' : '<div class="note">This browser has no scroll-driven animations: the row stays still (the fallback).</div>'}<div class="row" style="padding-bottom:20px">${[...Array(8).keys()].map((i) => poster(i, 'small')).join('')}</div>`, stageCls: 'col',
+  play: async (s) => { const r = $('.row', s); r.scrollTo({ left: r.scrollWidth, behavior: 'smooth' }); await sleep(1400); r.scrollTo({ left: 0, behavior: 'smooth' }); } });
+row({ id: 36, title: 'Voice button', sound: 'tap', sel: '.vbtn:not([hidden]), .vbtn .wave', cur: 'press only', now: 'pops in 480 ms; waves slide in when turned on', extra: 'spins in, waves ripple on',
+  html: () => `<button class="vbtn" type="button" aria-pressed="true" aria-label="Spoken hint" style="position:static">${ic('spk')}</button>`,
+  play: async (s) => { const v = $('.vbtn', s); v.setAttribute('aria-pressed', 'false'); rehide(v); await sleep(900); v.setAttribute('aria-pressed', 'true'); } });
+
+document.addEventListener('click', (e) => { if (e.target.closest('a[href="#"]')) e.preventDefault(); });
+/* ---- build the page */
+const host = $('#rows');
+for (const r of ROWS) {
+  const sec = document.createElement('section'); sec.className = 'demo-row'; sec.id = 'r' + r.id;
+  sec.innerHTML = `<header><span class="n">${r.id}</span><h2>${r.title}</h2><button class="rb" type="button">Replay</button></header>
+    <div class="stage ${r.stageCls || ''}" data-stage>${r.html()}</div>
+    <div class="info"><span class="snd">sound: ${r.sound}</span> <code>${r.sel}</code><br>was ${r.cur}<br>now ${r.now}<br>extra: ${r.extra}</div>`;
+  host.append(sec); r.sec = sec; r.stage = $('[data-stage]', sec);
+  const go = async () => { try { await r.play(r.stage); } catch (e) { console.error('row ' + r.id, e); } };
+  r.go = go; $('.rb', sec).addEventListener('click', go);
+}
+$('#all').addEventListener('click', () => { ROWS.forEach((r, i) => setTimeout(r.go, i * 40)); });
+const spd = $('#spd'), rm = $('#rm');
+const applySpeed = () => { const v = Number(spd.value); document.documentElement.style.setProperty('--spd', String(v * (rm.checked ? 0.5 : 1))); $('#spdv').textContent = v.toFixed(1) + 'x'; };
+spd.addEventListener('input', applySpeed);
+rm.addEventListener('change', () => { document.documentElement.toggleAttribute('data-rm', rm.checked); applySpeed(); });
+applySpeed();
+
+/* ---- self-check for the Simulator run: #check or #check-rm. Plays every row at once and samples getAnimations() for 3.6 s. */
+window.__res = null;
+if (/^#check/.test(location.hash)) {
+  const rmMode = location.hash === '#check-rm';
+  if (rmMode) { rm.checked = true; rm.dispatchEvent(new Event('change')); }
+  (async () => {
+    await sleep(500);
+    const seen = new Map(ROWS.map((r) => [r.id, { max: 0, props: new Set(), kinds: new Set() }]));
+    ROWS.forEach((r) => r.go());
+    const t0 = performance.now();
+    while (performance.now() - t0 < 3600) {
+      for (const r of ROWS) {
+        const rec = seen.get(r.id);
+        const anims = r.sec.getAnimations({ subtree: true }).filter((a) => !(a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('header.top')));
+        rec.max = Math.max(rec.max, anims.length);
+        for (const a of anims) {
+          rec.kinds.add(a.transitionProperty ? 'transition' : a.animationName ? 'animation' : 'other');
+          if (a.transitionProperty) rec.props.add(a.transitionProperty);
+          else if (a.effect) for (const k of a.effect.getKeyframes()) for (const p of Object.keys(k)) if (!['offset', 'easing', 'composite', 'computedOffset'].includes(p)) rec.props.add(p);
+        }
+      }
+      await sleep(30);
+    }
+    window.__res = ROWS.map((r) => { const s = seen.get(r.id); return { id: r.id, title: r.title, max: s.max, kinds: [...s.kinds].join('+'), props: [...s.props].sort().join(',') }; });
+    document.title = 'check done';
+  })();
+}
+</script>
+</body>
+</html>
