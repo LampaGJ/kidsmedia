@@ -38,7 +38,7 @@ def main():
     P = Progress("episode-stills-full-model", None)
     t0 = time.time(); model, processor = load(MODEL, trust_remote_code=True); load_s = time.time() - t0
     print(f"loaded in {load_s:.1f}s, mem {mx.get_active_memory()/1e9:.1f} GB", flush=True)
-    done = 0; peak = 0.0; idle_since = time.time()
+    done = 0; peak = 0.0; idle_since = time.time(); hard_stop = False
     while True:
         files = sorted(glob.glob(QUEUE + "/*.jsonl")); worked = False
         for qf in files:
@@ -46,6 +46,7 @@ def main():
             for line in open(qf):
                 if not line.strip(): continue
                 j = json.loads(line); cp = os.path.join(od, j["id"] + ".json")
+                if os.path.exists(QUEUE + "/STOP"): hard_stop = True; break      # STOP is honoured between jobs (safety stop)
                 if is_complete(cp): continue
                 msgs = ([{"role": "system", "content": j["system"]}] if j.get("system") else []) + [{"role": "user", "content": j["prompt"]}]
                 kw = {"reasoning_effort": j["reasoning_effort"]} if j.get("reasoning_effort") else {}
@@ -72,7 +73,9 @@ def main():
                 done += 1; worked = True; idle_since = time.time()
                 P.tick(done, jobId=j["id"], wallS=cap["wallS"], err=err, peakGB=round(peak, 2), queueFile=stem)
                 print(j["id"], cap["wallS"], "s", cap["promptTokens"], "ptok", cap["genTokens"], "gtok", cap["peakGB"], "GB", err or "", flush=True)
+            if hard_stop: break
             if worked: break                      # re-scan the queue so earlier (cheaper) units are served first
+        if hard_stop: break
         if not worked:
             if os.path.exists(QUEUE + "/STOP"):
                 break

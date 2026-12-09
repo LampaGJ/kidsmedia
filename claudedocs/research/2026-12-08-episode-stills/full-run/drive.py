@@ -35,7 +35,11 @@ def extract_one(ep, mode):
     write_artifact(cp, r, 1, r["keptCount"])
 
 def save_state(stage, rnd, done, extra=None):
-    json.dump({"stage": stage, "round": rnd, "baseSha": BASE, "doneGroups": done, **(extra or {})}, open(STATE, "w"), indent=1)
+    try: cur = json.load(open(STATE))
+    except Exception: cur = {}
+    cur.update({"stage": stage, "round": rnd, "baseSha": BASE, **(extra or {})})
+    cur["doneGroups"] = sorted(set(cur.get("doneGroups", [])) | set(done))      # merge: other keys (batches, groups, override record) are kept
+    json.dump(cur, open(STATE, "w"), indent=1)
 
 def main():
     global BASE
@@ -91,6 +95,7 @@ def main():
         n_done = sum(len(ueps[u]) for u in want if unit_slug(*u) in done_units)
         P.tick(n_done, extracted=n_ext, unitsDone=len(done_units), unitsTotal=len(want), phase="run")
         if len(done_units) == len(want): break
+        if os.path.exists(QUEUE + "/STOP"): print("queue/STOP present: safety stop", flush=True); sys.exit(3)
         time.sleep(5)
     pool.shutdown(wait=True)
     if not a.only and not a.exclude: open(QUEUE + "/STOP", "w").write("done\n")

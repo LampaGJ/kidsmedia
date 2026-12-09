@@ -1,0 +1,126 @@
+{
+ "unit": "s-dinosaurs__s01",
+ "items": [
+  {
+   "id": "s-dinosaurs-s01e01",
+   "show": "s-dinosaurs",
+   "season": 1,
+   "episode": 1,
+   "file": "s-dinosaurs-s01e01.jpg",
+   "sha256": "579117fdc5b4fa72c88da20a10007b19ed6a56bdcab68e0edebc27b36374b98e",
+   "bytes": 31807,
+   "quality": 90,
+   "t": 174.7,
+   "cid": "c00",
+   "source": "guard-swap",
+   "keyed": "library",
+   "reason": "Shows the character in a hat, distinct from the family scenes in other picks.",
+   "preGuardCid": "c02",
+   "modelPickIfNotPilot": 174.7,
+   "label": "E01 The.Mighty.Megalosaurus"
+  },
+  {
+   "id": "s-dinosaurs-s01e02",
+   "show": "s-dinosaurs",
+   "season": 1,
+   "episode": 2,
+   "file": "s-dinosaurs-s01e02.jpg",
+   "sha256": "e975896863ca94e4abbbd82b83c3bed790fb5865b28395c8d44194b7c514f666",
+   "bytes": 39531,
+   "quality": 90,
+   "t": 1005.4,
+   "cid": "c08",
+   "source": "set-model",
+   "keyed": "library",
+   "reason": "Directly references the title with a sign for the Mating Academy.",
+   "preGuardCid": "c08",
+   "modelPickIfNotPilot": 1005.4,
+   "label": "E02 The.Mating.Dance"
+  },
+  {
+   "id": "s-dinosaurs-s01e03",
+   "show": "s-dinosaurs",
+   "season": 1,
+   "episode": 3,
+   "file": "s-dinosaurs-s01e03.jpg",
+   "sha256": "e8b3516d725497ff560d1537581e3d7d2ef8a2e6f3228f600f7f89ff6f6796a9",
+   "bytes": 39389,
+   "quality": 87,
+   "t": 774.0,
+   "cid": "c06",
+   "source": "set-model",
+   "keyed": "library",
+   "reason": "Shows a sign explicitly reading 'Hurling', matching the episode title.",
+   "preGuardCid": "c06",
+   "modelPickIfNotPilot": 774.0,
+   "label": "E03 Hurling.Day"
+  },
+  {
+   "id": "s-dinosaurs-s01e04",
+   "show": "s-dinosaurs",
+   "season": 1,
+   "episode": 4,
+   "file": "s-dinosaurs-s01e04.jpg",
+   "sha256": "b3fe31224d04fb076e5f2a633de23e96a5eea8a9841e36de3e791c22d093277c",
+   "bytes": 39832,
+   "quality": 89,
+   "t": 587.8,
+   "cid": "c04",
+   "source": "set-model",
+   "keyed": "library",
+   "reason": "Shows the character in a formal wedding dress, a unique visual for this episode.",
+   "preGuardCid": "c04",
+   "modelPickIfNotPilot": 587.8,
+   "label": "E04 High.Noon"
+  },
+  {
+   "id": "s-dinosaurs-s01e05",
+   "show": "s-dinosaurs",
+   "season": 1,
+   "episode": 5,
+   "file": "s-dinosaurs-s01e05.jpg",
+   "sha256": "c811ec4df021aeefeea07b8241a0e0d029483bc0c55502d98b8c42d277904c55",
+   "bytes": 39524,
+   "quality": 82,
+   "t": 194.3,
+   "cid": "c00",
+   "source": "set-model",
+   "keyed": "library",
+   "reason": "Features a baby character with toys, distinct from the adult characters in other picks.",
+   "preGuardCid": "c00",
+   "modelPickIfNotPilot": 194.3,
+   "label": "E05 The.Howling"
+  }
+ ],
+ "failed": [],
+ "metrics": {
+  "episodes": 5,
+  "meanPairwiseHistFinal": 0.3185185194015503,
+  "meanPairwiseHistBaseline35": 0.3352430544793606,
+  "meanPairwiseHistPreGuardModelPicks": 0.3614583358168602,
+  "setCalls": 1,
+  "swaps": 1,
+  "remainingAboveGuard": 0,
+  "tGuard": 0.55,
+  "sources": {
+   "guard-swap": 1,
+   "set-model": 4
+  }
+ },
+ "guardSwaps": [
+  {
+   "episode": "s-dinosaurs-s01e01",
+   "from": "c02",
+   "to": "c00",
+   "worstBefore": 0.562
+  }
+ ],
+ "unitTiming": {
+  "selectRenderS": 1.1
+ },
+ "end": {
+  "complete": true,
+  "stage": 3,
+  "count": 5
+ }
+}
