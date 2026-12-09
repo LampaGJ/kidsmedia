@@ -18,7 +18,9 @@
   --edgeL: calc(var(--sal) + 14px); --edgeR: calc(var(--sar) + 14px);   /* v5.11.1 (#43): the top-bar buttons sit 14 px from the viewport edges (their 3 px white ring 11 px; it was 4 px), plus the notch in landscape */
   --sring: 5px; --sgap: 6px;                                 /* the open search bar's gold ring is 5 px and its outer edge stays 6 px inside the screen (#41) */
   --sinL: calc(var(--sal) + var(--sring) + var(--sgap)); --sinR: calc(var(--sar) + var(--sring) + var(--sgap));   /* the open bar's own edges: ring plus gap from the screen edge (plus the notch inset) */
-  --nextra: 8px;                                           /* the notch's body hangs this far below the corner buttons (= NOTCH_EXTRA in lib.js; it was 40 in 5.4.0) */
+  --nextra: 0px;                                           /* the notch's body hangs this far below the corner buttons (= NOTCH_EXTRA in lib.js; 0 since v5.21, #53: it ends level with them; it was 8 px in 5.12 to 5.20 and 40 in 5.4.0) */
+  --mini-r: clamp(10px, 1.6vw, 14px);                      /* a recents tile's corner radius: the tile, its hold ring and the newest tile's gold ring and glow (#53) share it */
+  --latest-shadow: 0 0 0 3px rgb(255,210,63), 0 0 6px 4px rgba(255,210,63,0.85), 0 0 22px 8px rgba(255,210,63,0.5), 0 0 30px 6px rgba(255,210,63,0.3);   /* #53: the newest tile's gold ring and three-layer glow = latestShadow() in lib.js (a test holds them equal) */
   --ngap: 16px;                                            /* v5.12 (#44): the even gap between the bottom of the notch (or of the controls when there is none) and the first row of posters */
   --ctop: 26px;                                            /* the top-bar buttons sit this far under the safe area (v5.11.1: 26 px, was 10, so the scoops have room to run flat into the top band) */
   --tb: max(8px, calc(var(--sat) + var(--ctop) - 24px));   /* the black top band: 8 px thin, thicker only where the buttons sit lower than the scoop gap (24 px) allows: = notchArc's tb */
@@ -27,7 +29,7 @@
   --top: calc(var(--sat) + var(--ctop) + var(--sb) + 8px); /* clear zone under the corner buttons */
   /* z-index scale: one place, in paint order. A fixed layer takes its number from here, never a literal. */
   --z-glow: -1; --z-under: -1; --z-grid: 1; --z-back: 15; --z-dock: 18; --z-strip: 20; --z-scrim: 25; --z-results: 29; --z-controls: 30; --z-search: 31;
-  --z-pop: 5; --z-menu-scrim: 59; --z-menu: 60; --z-player: 100; --z-ptr: 40; --z-band: 200; --z-grown: 80;   /* --z-ptr: the pull-to-refresh disc, above the corner buttons; it only exists with no menu or search open */
+  --z-pop: 5; --z-menu-scrim: 59; --z-menu: 60; --z-player: 100; --z-ptr: 40; --z-band: 200; --z-nglow: 201; --z-grown: 80;   /* --z-ptr: the pull-to-refresh disc, above the corner buttons; it only exists with no menu or search open */
   --fs-h1: clamp(40px, 8.4vw, 80px);
   --fs-big: clamp(26px, 5.2vw, 44px);
   --fs-body: clamp(22px, 3.4vw, 30px);
@@ -410,14 +412,14 @@ html[data-wobble] #grid .card .poster { rotate: calc(var(--wx, 0) * var(--mv) * 
    all round; it is out of the flow (the page reserves its room from body[data-strip], set from the first paint) so nothing jumps. */
 .strip[data-mode="row"] { background: linear-gradient(180deg, #000 0, rgba(0,0,0,var(--notch-a)) 100%); position: absolute; left: var(--edgeL); right: var(--edgeR); top: calc(var(--sat) + var(--ctop) + var(--sb) + 12px); align-items: center; padding: 0 16px 0 8px; border-radius: 28px 28px var(--nr) var(--nr); }   /* v5.18 (#50): bottom corners as round as the buttons; the right padding keeps the last recent clear of the bigger corner (ROW_PAD_R) */
 .stplay {                                          /* v5.12 (#44): just a large yellow triangle, no disc and no ring; the button is a transparent 72 x tile-height tap target. v5.15 (#47): its margins (set by app.js from playLayout) put the triangle's ink 16 px from the wall and 32 px from the first recent: its transparent left slack reaches past the wall, the glyph is not moved */
-  flex: none; display: grid; place-items: center; width: 72px; height: var(--th, 80px); margin-left: var(--play-ml, 0px); margin-right: var(--play-mr, 0px); pointer-events: auto; background: none; color: var(--sun);
+  flex: none; display: grid; place-items: center; width: 72px; height: var(--th, 80px); margin-left: var(--play-ml, 0px); margin-right: var(--play-mr, 0px); margin-bottom: calc(-1 * var(--play-dy, 0px)); pointer-events: auto; background: none; color: var(--sun);
 }
 .stplay:disabled { opacity: .4; }
 .stplay svg { width: 68px; height: 68px; fill: var(--sun); stroke: var(--sun); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; translate: 1.9px 0; }   /* a 36.8 x 42.5 px triangle plus its rounded 8.5 px stroke; 1.9 px right puts its centroid, not its box, on the button's centre */
 .stplay:focus-visible { outline: 4px solid var(--ring-color, #fff); outline-offset: 3px; }
 body:not([data-view="home"]) .strip:not(.leaving), body[data-search="open"] .strip { opacity: 0; visibility: hidden; }   /* .leaving: the slide out (motion.css) runs first and ends hidden */
 .mini {
-  position: relative; isolation: isolate; flex: none; display: block; pointer-events: auto; overflow: visible; border-radius: clamp(10px, 1.6vw, 14px);
+  position: relative; isolation: isolate; flex: none; display: block; pointer-events: auto; overflow: visible; border-radius: var(--mini-r);
   box-shadow: 0 0 0 1px rgba(255,255,255,.18);
   -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none;
 }
@@ -425,13 +427,31 @@ body:not([data-view="home"]) .strip:not(.leaving), body[data-search="open"] .str
 .mini img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; border-radius: inherit; -webkit-user-drag: none; pointer-events: none; }
 .mini .ministub { display: block; width: 100%; height: 100%; border-radius: inherit; }
 .mini::after {                                              /* the ring: a conic gradient shown only on the 3 px edge */
-  content: ""; position: absolute; inset: -4px; border-radius: calc(clamp(10px, 1.6vw, 14px) + 4px); padding: 3px; pointer-events: none; opacity: 0;
+  content: ""; position: absolute; inset: -4px; border-radius: calc(var(--mini-r) + 4px); padding: 3px; pointer-events: none; opacity: 0;
   background: conic-gradient(from 0deg, #ffd6ec var(--ring), transparent var(--ring));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
 }
 .mini.holding::after { opacity: 1; animation: ringfill var(--hold) linear forwards; }
 @keyframes ringfill { from { --ring: 0deg; } to { --ring: 360deg; } }
 .mini:focus-visible { outline: 4px solid var(--ring-color, #fff); outline-offset: 3px; }
+/* v5.21 (#53): the newest recents tile (the first, the one the Play triangle plays; app.js gives only it the class) has a 3 px gold ring and a three-layer glow, one box-shadow stack (--latest-shadow). Phone row: the tile's own shadow,
+   which the row does not clip. Gap notch: the notch is one clip-path shape and would cut the glow, so the glow lives in #nglow, a fixed sibling ABOVE the top strip (--z-nglow), laid out by the same flex rules as the
+   notch (app.js placeGlow copies the notch's box, padding, gap and custom properties): a spacer <b> where the Play button is, then an <i> the size of the tile. It paints no pixel inside the tile (an outer
+   shadow is clipped to the outside of its box) and takes no tap (pointer-events none). Everything below mirrors what the tile does, by :has() on the state classes, so no script runs while it moves. */
+.mini.latest { box-shadow: none; }
+.strip[data-mode="row"] .mini.latest { box-shadow: var(--latest-shadow); }
+.nglow { position: fixed; z-index: var(--z-nglow); display: flex; align-items: flex-end; pointer-events: none; transform-origin: 50% 0; transition: opacity var(--dur-fast) var(--ease-out); }
+.nglow[data-on="false"], body:has(#strip[data-empty="true"]) .nglow { display: none; }
+.nglow b { flex: none; width: 72px; height: var(--th, 80px); margin: 0 var(--play-mr, 0px) calc(-1 * var(--play-dy, 0px)) var(--play-ml, 0px); }   /* the Play button's place (72 px = NOTCH_PLAY) */
+.nglow i { flex: none; display: block; width: var(--tw, 0px); height: var(--th, 80px); border-radius: var(--mini-r); box-shadow: var(--latest-shadow); transition: transform var(--dur-release) var(--ease-spring); }
+body:not([data-view="home"]):not(:has(.strip.leaving)) .nglow, body[data-search="open"] .nglow, body:has(.gu) .nglow { opacity: 0; visibility: hidden; }   /* where the notch is hidden, and under the grown-ups sheet */
+body.menu-open .nglow { opacity: 0; }                         /* the long-press menu and its scrim (z 59, 60) lie below the glow: it fades out while the menu is open, so it never washes the menu card */
+body:has(.strip.arrive) .nglow { animation: notch-drop var(--dur-notch) linear backwards; }
+body:has(.strip.leaving) .nglow { animation: notch-out var(--dur-notch-out) linear forwards; }
+body:has(.strip.arrive) .nglow i { animation: drop-in var(--dur-pop) var(--ease-spring) backwards; animation-delay: calc(var(--dur-notch) * .34 + var(--stagger-tile)); }   /* the first tile is --i 1 */
+body:has(.mini.latest.holding) .nglow i { transform: scale(calc(1 - .14 * var(--mv))); transition: transform var(--hold) var(--ease-inout); animation: hold-shake calc(110ms * var(--spd)) ease-in-out 200ms infinite alternate backwards; }
+body:has(.mini.latest.fired) .nglow i { animation: minipop var(--dur-pop) var(--ease-spring); }
+@media (prefers-reduced-motion: reduce) { body:has(.mini.latest.holding) .nglow i { animation: none; } }
 
 /* ------------------------------------------------------------------ playback bar on a strip tile (v4.0)
    Only here. 12% of the tile height, 6 px in from the sides and the bottom so it sits inside the rounded corners, fully rounded

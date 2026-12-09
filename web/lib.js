@@ -759,8 +759,22 @@ export const NOTCH_BAND_MIN = 8;       // the thinnest black band along the top 
 export const NOTCH_PAD = 16;           // inside the notch body, left and right (v5.4: the slanted ends are gone, the walls are the arcs around the buttons)
 export const ROW_PAD = 8;              // the phone row's left padding
 export const ROW_PAD_R = 16;           // ...and its right padding (v5.18, #50): the last recent stays clear of the bottom-right corner, which is now as round as the buttons
-export const NOTCH_BELOW = 8;          // from the bottom of the tiles to the bottom of the notch (equal to NOTCH_EXTRA, so the tile row is centred on the controls' centre line)
-export const NOTCH_EXTRA = 8;          // v5.12 (#44): the notch hangs this much lower than the controls (it was 40 in 5.4.0): its tile row is centred on the controls' centre line, so it hangs NOTCH_BELOW under them
+export const NOTCH_BELOW = 8;          // from the bottom of the tiles to the bottom of the notch (v5.21, #53: a floor; the notch is never shorter than the controls' bottom edge, see notchGeometry)
+export const NOTCH_EXTRA = 0;          // v5.21 (#53): the notch hangs this much lower than the controls (8 px in 5.12 to 5.20, 40 in 5.4.0): none now, it ends level with them (the top padding went, so the body is 8 px shorter)
+// v5.21 (#53): the most recent recents tile (the first, the one the Play triangle plays) has a gold ring and a two-layer glow. ONE source: CSS --latest-shadow is latestShadow() (a test holds them equal).
+// The glow is a stack of box-shadows, each a gaussian (sigma = blur / 2), so it fades without an edge; reach = spread + blur px beyond the tile.
+export const LATEST_RGB = '255,210,63';                // --sun, #ffd23f
+export const LATEST_RING = 3;                          // px: the solid gold outline, round the tile, concentric with its corners (a box-shadow spread follows the border radius)
+export const LATEST_GLOW = [                           // inner (tight, opaque), diffuse, wide and faint; every layer starts at the ring and fades outwards
+  { blur: 6, spread: 4, alpha: 0.85 },                  // reaches 10 px: the tight glow, 5 to 7 px beyond the ring's outer edge before it is gone
+  { blur: 22, spread: 8, alpha: 0.5 },                // reaches 30 px
+  { blur: 30, spread: 6, alpha: 0.3 },                 // reaches 36 px: the faint tail
+];
+export const latestShadow = (rgb = LATEST_RGB) => [`0 0 0 ${LATEST_RING}px rgb(${rgb})`, ...LATEST_GLOW.map((l) => `0 0 ${l.blur}px ${l.spread}px rgba(${rgb},${l.alpha})`)].join(', ');
+export const latestReach = (l) => l.spread + l.blur;   // how far a glow layer reaches beyond the tile's edge
+/** Only the first recents tile is the latest (the newest play, the one the notch's Play triangle plays). */
+export const isLatestTile = (i) => i === 0;
+export const NOTCH_TOP_INSET = latestReach(LATEST_GLOW[0]);   // v5.21 (#53): 10 px, from the top strip's lower edge to the first tile: the tight glow's own reach (ring 3 px, then the glow fading out to 10), no more; it was 18 px of black (the tile row hung centred on the controls). The phone row keeps its 8 px
 export const NOTCH_TILE_GROW = 0;      // ...and its tiles are as tall as the controls (80 px; they were 112 in 5.4.0), so the Play triangle, the tiles, the sort icon and the search glass share one centre line
 export const NOTCH_PLAY = 72;          // the Play triangle's tap target (72 px wide, as tall as the tiles; no disc): invisible padding round the ink, so the target stays at least 44 px wide however close the glyph sits to the wall
 // v5.15 (#47): the Play triangle sits close to the notch's wall and far from the first recent. Three spacings, measured from the triangle's INK (not its box), as tokens:
@@ -786,9 +800,14 @@ export function playLayout(padFromWall = 0, gap = STRIP_GAP, wall = NOTCH_PLAY_W
 export function notchGeometry(sr, br) {
   const a = notchArc(sr, br), left = a.x1, right = a.x2, w = Math.max(0, right - left);
   const fixed = playLayout().lead + NOTCH_PAD, rowFixed = playLayout(ROW_PAD).lead + ROW_PAD_R;   // before the first recent, then the right padding
-  const h = sr.bottom - sr.top;
+  const h = sr.bottom - sr.top, tileH = h + NOTCH_TILE_GROW, rb = notchRadius(sr, br);
+  // v5.21 (#53): the tiles sit NOTCH_TOP_INSET under the top strip's lower edge (a.tb), not centred on the controls. The notch ends NOTCH_BELOW under the tiles, but never above the controls' bottom edge
+  // (+ NOTCH_EXTRA): the bottom corners are as round as the buttons (#50) and the scoops end on the controls' centre line, so the body is at least a corner radius below it.
+  const tileTop = a.tb + NOTCH_TOP_INSET, height = Math.max(tileTop + tileH + NOTCH_BELOW, sr.bottom + NOTCH_EXTRA, a.cy + rb);
+  const padBottom = height - tileTop - tileH;
   return {
-    left, width: w, height: sr.bottom + NOTCH_EXTRA, tileH: h + NOTCH_TILE_GROW, rowTileH: h, arc: a,
+    left, width: w, height, tileH, rowTileH: h, arc: a, tileTop, padBottom,
+    playDy: a.cy + tileH / 2 - (height - padBottom),      // the Play triangle stays on the controls' centre line (#44): its box sits this far lower than the tile row
     gapRoom: Math.max(0, w - fixed),
     rowWidth: br.right - sr.left, rowRoom: Math.max(0, br.right - sr.left - rowFixed),
   };

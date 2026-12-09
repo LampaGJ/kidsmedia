@@ -1139,9 +1139,9 @@ test('detail titles (#27): no text-wrap balance, no page width cap on the movie 
 import { playerTitleParts, playerTitleText, playsInline, fullscreenRoutes } from '../web/lib.js';
 import { notchGeometry, roundedPolygon, notchPath, notchArc, NOTCH_GAP, NOTCH_BAND_MIN, notchRadius, ROW_PAD_R, NOTCH_PAD, NOTCH_BELOW, NOTCH_PLAY, NOTCH_PLAY_WALL, NOTCH_PLAY_TILE, NOTCH_PLAY_SPAN, NOTCH_PLAY_SHIFT, NOTCH_PLAY_INK, playLayout, ROW_PAD, STRIP_GAP as GAP47, NOTCH_EXTRA, NOTCH_TILE_GROW } from '../web/lib.js';
 const SR = { left: 14, right: 157, top: 26, bottom: 106 }, BR = { left: 740, right: 820, top: 26, bottom: 106 };   // the 834 px iPad: buttons 80 px tall, 26 px under the top, 14 px from the edges
-test('notch geometry (#35, #43): the body hangs 8 px lower than the controls (was 40), its tiles are as tall as the controls (was 32 px taller); the walls are the scoop radius out from the buttons', () => {
+test('notch geometry (#35, #43, #53): the notch ends level with the controls (it hung 8 px lower until 5.20), its tiles are as tall as the controls; the walls are the scoop radius out from the buttons', () => {
   const g = notchGeometry(SR, BR), a = notchArc(SR, BR);
-  assert.equal(g.height, 106 + NOTCH_EXTRA); assert.equal(g.tileH, 80 + NOTCH_TILE_GROW); assert.equal(g.rowTileH, 80); assert.equal(g.height, 114); assert.equal(g.tileH, 80);
+  assert.equal(NOTCH_EXTRA, 0); assert.equal(g.height, 106 + NOTCH_EXTRA); assert.equal(g.tileH, 80 + NOTCH_TILE_GROW); assert.equal(g.rowTileH, 80); assert.equal(g.height, 106, 'it was 114 in 5.20.0'); assert.equal(g.tileH, 80);
   assert.equal(g.left, a.x1); assert.equal(g.width, a.x2 - a.x1);
   assert.equal(g.gapRoom, g.width - playLayout().lead - NOTCH_PAD);
   assert.equal(g.rowWidth, 820 - 14); assert.equal(g.rowRoom, 806 - playLayout(ROW_PAD).lead - ROW_PAD_R);
@@ -1181,11 +1181,11 @@ test('css (#35, #44, #45): the notch is black fading to 80% at its bottom edge, 
   const pl = rule('.stplay');
   assert.ok(new RegExp(`width:\\s*${NOTCH_PLAY}px;\\s*height:\\s*var\\(--th`).test(pl.body) && /background:\s*none/.test(pl.body) && /color:\s*var\(--sun\)/.test(pl.body) && !/border-radius|box-shadow/.test(pl.body), 'no disc, no ring');
   const sv = rule('.stplay svg'); assert.ok(/fill: var\(--sun\)/.test(sv.body) && /stroke: var\(--sun\)/.test(sv.body) && /stroke-linejoin: round/.test(sv.body) && /width: 68px/.test(sv.body));
-  assert.equal(NOTCH_PLAY, 72); assert.equal(NOTCH_EXTRA, NOTCH_BELOW, 'the tile row is centred on the controls\' centre line');
+  assert.equal(NOTCH_PLAY, 72); assert.equal(NOTCH_EXTRA, 0, 'v5.21 (#53): the notch ends level with the controls');
   assert.ok(/#home \{[^}]*padding: calc\(var\(--sat\) \+ var\(--ctop\) \+ var\(--sb\) \+ var\(--ngap\)\) var\(--padx\)/.test(CSS), 'no notch: just the gap under the controls');
   assert.ok(/body\[data-strip="gap"\]:not\(\[data-notch="off"\]\) #home \{ padding-top: calc\(var\(--sat\) \+ var\(--ctop\) \+ var\(--sb\) \+ var\(--nextra\) \+ var\(--ngap\)\); \}/.test(CSS), 'gap notch: controls, the hang, the gap; sb counted once');
   assert.ok(/body\[data-strip="row"\]:not\(\[data-notch="off"\]\) #home \{ padding-top: calc\(var\(--sat\) \+ var\(--ctop\) \+ var\(--sb\) \+ 12px \+ var\(--sb\) \+ 16px \+ var\(--ngap\)\); \}/.test(CSS));
-  assert.ok(/margin-left:\s*var\(--play-ml, 0px\); margin-right:\s*var\(--play-mr, 0px\)/.test(pl.body), 'the Play button\'s margins come from playLayout, set by app.js');
+  assert.ok(/margin-left:\s*var\(--play-ml, 0px\); margin-right:\s*var\(--play-mr, 0px\); margin-bottom: calc\(-1 \* var\(--play-dy, 0px\)\)/.test(pl.body), 'the Play button\'s margins come from playLayout and notchGeometry, set by app.js');
   assert.equal(Number(CSS.match(/--nextra:\s*(\d+)px/)[1]), NOTCH_EXTRA); assert.equal(Number(CSS.match(/--ngap:\s*(\d+)px/)[1]), 16);
   assert.ok(/\.strip\[data-empty="true"\] \{ display: none; \}/.test(CSS) && !/display:\s*none[^}]*\}[^}]*topband/.test(CSS), 'no recents: no notch, the thin band stays (it is static, see #46)');
   assert.ok(/\.topband \{[^}]*position: fixed[^}]*background: #000/.test(CSS));
@@ -1326,7 +1326,7 @@ test('motion css (#32): the stacking hazards hold: nothing transforms #home, .pa
   assert.ok(seen >= 4, 'the container rules were found: ' + seen);
   assert.ok(!/will-change/.test(CSS));
   assert.ok(!/z-index:\s*-?\d/.test(CSS), 'tokens only');
-  const noFill = CSS.replace(/ringfill var\(--hold\) linear forwards/, '').replace(/notch-out var\(--dur-notch-out\) linear forwards/, '').replace(/row-tilt linear both/, '').replace(/animation-timeline[^;]*;/g, '');
+  const noFill = CSS.replace(/ringfill var\(--hold\) linear forwards/, '').replace(/notch-out var\(--dur-notch-out\) linear forwards/g, '').replace(/row-tilt linear both/, '').replace(/animation-timeline[^;]*;/g, '');
   assert.ok(!/animation[^;{}]*\b(forwards|both)\b/.test(noFill), 'backwards fill only (H09), ringfill, row-tilt and the notch slide out (.leaving, ends hidden) excepted');
 });
 
@@ -1406,7 +1406,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.20.0', 'app.js?b=5.20.0', 'lib.js?b=5.20.0', 'sfx.js?b=5.20.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.21.0', 'app.js?b=5.21.0', 'lib.js?b=5.21.0', 'sfx.js?b=5.21.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -2055,4 +2055,64 @@ test('notch triangle offset (#52): 15% of the wall-to-first-recent span to the r
   assert.equal(NOTCH_PLAY, 72); assert.equal(NOTCH_PLAY_INK.width, 45);
   const fit = (w) => stripFit(Array(30).fill('movie'), 80, Math.max(0, w - playLayout().lead - NOTCH_PAD), GAP47);
   assert.equal(fit(547), 6); assert.equal(fit(557), 6);
+});
+
+// ============================================ the newest recents tile: gold ring and glow (#53, 5.21.0)
+import { isLatestTile, latestShadow, latestReach, LATEST_RING, LATEST_GLOW, LATEST_RGB, NOTCH_TOP_INSET } from '../web/lib.js';
+test('latest tile (#53): only the first recents tile is the latest (the one the Play triangle plays)', () => {
+  assert.equal(isLatestTile(0), true);
+  for (const i of [-1, 1, 2, 3, 10, NaN, undefined]) assert.equal(isLatestTile(i), false, 'index ' + i);
+  assert.deepEqual([0, 1, 2, 3].map(isLatestTile), [true, false, false, false]);
+  const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
+  assert.ok(/shown\.map\(\(r, k\) => \{ const t = miniTile\(r, S\.byKey\.get\(r\.kind \+ ':' \+ r\.id\), th, k\)/.test(app), 'the tile index reaches miniTile');
+  assert.ok(/class: 'mini ' \+ row\.kind \+ \(isLatestTile\(idx\) \? ' latest' : ''\)/.test(app) && /function miniTile\(row, rec, h0, idx = -1\)/.test(app), 'the default index marks nothing');
+});
+test('latest tile (#53): one source for the ring and the glow; the stack is a solid ring plus three fading gaussian layers that start at the ring', () => {
+  assert.equal(LATEST_RGB, '255,210,63'); assert.ok(/--sun: #ffd23f/.test(readCss(new URL('../web/app.css', import.meta.url), 'utf8')), 'the app\'s gold');
+  assert.equal(LATEST_RING, 3); assert.equal(LATEST_GLOW.length, 3);
+  const sh = latestShadow();
+  assert.equal(sh.split('), ').length, 4, 'ring + 3 layers'); assert.ok(sh.startsWith('0 0 0 3px rgb(255,210,63), 0 0 6px'));
+  const css = readCss(new URL('../web/app.css', import.meta.url), 'utf8').match(/--latest-shadow:\s*([^;]+);/)[1].trim();
+  assert.equal(css, sh, 'app.css --latest-shadow is latestShadow()');
+  LATEST_GLOW.forEach((l, i) => { assert.ok(l.spread >= LATEST_RING, 'layer ' + i + ' starts at the ring, not inside the tile'); assert.ok(l.alpha > 0 && l.alpha < 1); if (i) { assert.ok(l.alpha < LATEST_GLOW[i - 1].alpha, 'fainter outwards'); assert.ok(latestReach(l) > latestReach(LATEST_GLOW[i - 1]), 'and further out'); } });
+  assert.equal(latestReach(LATEST_GLOW[0]), 10, 'the tight glow reaches 10 px'); assert.equal(latestReach(LATEST_GLOW[2]), 36, 'the faint tail reaches 36 px');
+});
+test('notch geometry (#53): no top padding but the tight glow\'s reach; the notch is shorter, still level with the controls, corners as round as the buttons, the Play triangle on the controls\' centre line', () => {
+  assert.equal(NOTCH_TOP_INSET, latestReach(LATEST_GLOW[0])); assert.equal(NOTCH_TOP_INSET, 10);
+  const g = notchGeometry(SR, BR), a = notchArc(SR, BR);
+  assert.equal(g.tileTop - a.tb, NOTCH_TOP_INSET, 'band lower edge to the first tile: 10 px (it was 18)'); assert.equal(g.tileTop, 18);
+  assert.equal(g.height, 106); assert.equal(g.padBottom, NOTCH_BELOW); assert.equal(g.padBottom, 8, 'bottom padding as it was');
+  assert.equal(g.height, SR.bottom, 'the notch ends level with the controls (it hung 8 px lower)');
+  assert.equal(notchPath(834, SR, BR, g.height).r, 40, 'the bottom corners are still the buttons\' radius (#50)');
+  assert.equal(g.playDy, 8); assert.equal(g.height - g.padBottom + g.playDy, a.cy + g.tileH / 2, 'the Play button\'s bottom is the controls\' centre line plus half a tile: its triangle stays on cy (#44)');
+  // an iPad home-screen app: the buttons sit lower, the band is thicker; the notch never gets shorter than the controls, so the corners stay round
+  const lo = notchGeometry({ ...SR, top: 50, bottom: 130 }, { ...BR, top: 50, bottom: 130 }), al = notchArc({ ...SR, top: 50, bottom: 130 }, { ...BR, top: 50, bottom: 130 });
+  assert.equal(lo.tileTop - al.tb, NOTCH_TOP_INSET); assert.ok(lo.height >= 130 && lo.height - lo.padBottom - lo.tileTop === 80);
+  assert.equal(notchPath(834, { ...SR, top: 50, bottom: 130 }, { ...BR, top: 50, bottom: 130 }, lo.height).r, 40);
+  assert.equal(notchGeometry(SR, BR).gapRoom, notchGeometry({ ...SR }, { ...BR }).gapRoom, 'the room for tiles is the width between the walls: unchanged, so the tile counts are');
+  assert.equal(NOTCH_TOP_INSET, 10); assert.ok(NOTCH_BELOW === 8 && ROW_PAD === 8, 'the phone row keeps its 8 px top and bottom');
+});
+test('latest tile (#53): css: the glow is a fixed, unclipped, tap-proof layer above the top strip that mirrors the tile; the phone row uses the tile\'s own shadow', () => {
+  const rule = (sel) => rulesOf(CSS).find((r) => r.sel === sel);
+  const root = readCss(new URL('../web/app.css', import.meta.url), 'utf8');
+  const z = (n) => Number(root.match(new RegExp('--z-' + n + ':\\s*(-?\\d+)'))[1]);
+  assert.ok(z('nglow') > z('band') && z('band') > z('strip'), 'above the band (else the band cuts the glow at its lower edge), which is above the notch');
+  const g = rule('.nglow');
+  assert.ok(/position: fixed/.test(g.body) && /z-index: var\(--z-nglow\)/.test(g.body) && /pointer-events: none/.test(g.body) && /transform-origin: 50% 0/.test(g.body), 'fixed, tokenised z, no taps, the notch\'s origin');
+  assert.ok(!/clip-path|overflow|backdrop-filter|filter|transform:|animation/.test(g.body), 'nothing that clips it, and no motion of its own on the base rule');
+  const dot = rule('.nglow i'); assert.ok(/box-shadow: var\(--latest-shadow\)/.test(dot.body) && /border-radius: var\(--mini-r\)/.test(dot.body) && !/background/.test(dot.body), 'a bare box: its outer shadow is clipped to outside it, so no pixel lies over the tile');
+  assert.ok(/--mini-r: clamp\(10px, 1\.6vw, 14px\)/.test(root) && /\.mini \{[^}]*border-radius: var\(--mini-r\)/.test(root), 'the tile and the glow share one radius');
+  assert.ok(/\.mini\.latest \{ box-shadow: none; \}/.test(CSS) && /\.strip\[data-mode="row"\] \.mini\.latest \{ box-shadow: var\(--latest-shadow\); \}/.test(CSS), 'the row: the tile\'s own shadow, no overlay');
+  for (const m of [/body:has\(\.strip\.arrive\) \.nglow \{ animation: notch-drop var\(--dur-notch\) linear backwards; \}/, /body:has\(\.strip\.leaving\) \.nglow \{ animation: notch-out var\(--dur-notch-out\) linear forwards; \}/,
+    /body:has\(\.strip\.arrive\) \.nglow i \{ animation: drop-in var\(--dur-pop\) var\(--ease-spring\) backwards; animation-delay: calc\(var\(--dur-notch\) \* \.34 \+ var\(--stagger-tile\)\); \}/,
+    /body:has\(\.mini\.latest\.holding\) \.nglow i \{ transform: scale\(calc\(1 - \.14 \* var\(--mv\)\)\)/, /body:has\(\.mini\.latest\.fired\) \.nglow i \{ animation: minipop var\(--dur-pop\) var\(--ease-spring\); \}/])
+    assert.ok(m.test(CSS), 'the mirror: ' + m);
+  assert.ok(/body:not\(\[data-view="home"\]\):not\(:has\(\.strip\.leaving\)\) \.nglow, body\[data-search="open"\] \.nglow, body:has\(\.gu\) \.nglow \{ opacity: 0; visibility: hidden; \}/.test(CSS), 'hidden where the notch is, and under the grown-ups sheet');
+  assert.ok(/body\.menu-open \.nglow \{ opacity: 0; \}/.test(CSS) && /transition: opacity var\(--dur-fast\) var\(--ease-out\)/.test(g.body), 'gone while the long-press menu is open, so it never washes the menu card');
+  assert.ok(/--nextra:\s*0px/.test(root), 'the page\'s top padding follows the shorter notch');
+  const html = WEBF('index.html'), at = html.indexOf('id="nglow"');
+  assert.ok(at > html.indexOf('id="topband"') && at < html.indexOf('<main id="home">') && /<div class="nglow" id="nglow" data-on="false" aria-hidden="true"><b><\/b><i><\/i><\/div>/.test(html), 'a sibling of the notch, outside #home and #strip, hidden from the accessibility tree');
+  const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
+  assert.ok(/placeGlow\(mode === 'gap' && tiles\[0\] \? gapCss : '', tileWidth\('movie', th\)\)/.test(app) && /glow\.style\.cssText = `\$\{css\}--tw:\$\{tileW\}px;`/.test(app), 'laid out from the notch\'s own box and custom properties');
+  assert.ok(!/addEventListener|requestAnimationFrame/.test(app.slice(app.indexOf('function placeGlow'), app.indexOf('function renderStrip'))), 'no script runs while it moves');
 });

@@ -1,0 +1,34 @@
+{
+ "ipad-portrait-spd1": {
+  "frames": 230,
+  "maxDiffPx": 0.08,
+  "over025": 0,
+  "over05": 0,
+  "over1": 0,
+  "errs": []
+ },
+ "ipad-portrait-spd20": {
+  "frames": 1808,
+  "maxDiffPx": 0.122,
+  "over025": 0,
+  "over05": 0,
+  "over1": 0,
+  "errs": []
+ },
+ "iphone-landscape-spd1": {
+  "frames": 237,
+  "maxDiffPx": 0.05,
+  "over025": 0,
+  "over05": 0,
+  "over1": 0,
+  "errs": []
+ },
+ "iphone-landscape-spd20": {
+  "frames": 1809,
+  "maxDiffPx": 0.046,
+  "over025": 0,
+  "over05": 0,
+  "over1": 0,
+  "errs": []
+ }
+}

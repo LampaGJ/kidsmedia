@@ -7,10 +7,10 @@ import {
   defaultSort, nextSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, episodeRows, nextScope, pressedTab, searchHits, hitMeta,
   sortMenuModel, pullOffset, pullReady, pullFrame, PULL_SPIN_MS, markRefresh, takeRefresh, calmRoute, pullAxis, pullMayStart, PULL_FIRE, GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry, stillOf, buildMediaIndex, playerTitleParts, playerTitleText, playsInline, fullscreenRoutes,
   DEVICE_KEY, GUEST, deviceFingerprint, startProfile, readIdentity, identityDecision, pkey, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, favoritesOf, recentOf, sortsOf, playedMap,
-  voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPath, notchMode, stripFit, TOGGLE_POP_DELAY_MS, TOGGLE_POP_FAILSAFE_MS, togglePopNext, WOBBLE_LEVELS, wobbleOf, withWobble, motionCapable, needsMotionPermission, tiltState, tiltStep, tiltAllowed, shakeMagnitude, shakeState, shakeStep, shakeAllowed, shakeTarget, NOTCH_PAD, playLayout, ROW_PAD, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
+  voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPath, notchMode, stripFit, isLatestTile, TOGGLE_POP_DELAY_MS, TOGGLE_POP_FAILSAFE_MS, togglePopNext, WOBBLE_LEVELS, wobbleOf, withWobble, motionCapable, needsMotionPermission, tiltState, tiltStep, tiltAllowed, shakeMagnitude, shakeState, shakeStep, shakeAllowed, shakeTarget, NOTCH_PAD, playLayout, ROW_PAD, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
   posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, shouldCloseMenu, MENU_LABEL,
   motionMs, withSfxPref, sfxOn, sfxVolume, sameSequence, notchShouldShow, notchStep, PRESS_DOWN, pressSoundEvent, VIEWPORT_META, VIEWPORT_NUDGE, isZoomed, mashDue, isPalm, touchState, touchStep, tapAllowed, shouldReturnHome, anchorAction, GROWNUPS_HASH, SFX_LEVELS, sfxLevelOf, withSfxLevel,
-} from './lib.js?b=5.20.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
+} from './lib.js?b=5.21.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
 window.__kmBoot = 1;           // the watchdog in index.html reads this: the module graph linked and this file is running
 
 // Sound is optional. sfx.js is loaded on its own, after the page works, so a missing, stale or broken sfx.js (or no Web Audio at all) can only mean
@@ -42,7 +42,7 @@ const sfx = (event) => { try { return !quiet && sfxPlay ? sfxPlay(event) : false
 const sfxDown = (event) => { try { return !quiet && sfxDownPlay ? sfxDownPlay(event) : false; } catch { return false; } };
 function startSfx() {
   try {
-    import('./sfx.js?b=5.20.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; sfxShake = m.playShake; sfxWarm = m.warmShake; }).catch(() => { /* silent */ });
+    import('./sfx.js?b=5.21.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; sfxShake = m.playShake; sfxWarm = m.warmShake; }).catch(() => { /* silent */ });
   } catch { /* an engine without dynamic import: silent */ }
 }
 
@@ -666,22 +666,27 @@ function stripGeometry() {
 }
 /** The file a strip tile stands for: the episode that was played, or the movie's file. */
 const tilePath = (row, rec) => (row.kind === 'movie' ? (S.media.get(row.p) ? row.p : rec.files[0].path) : row.p);
-function miniTile(row, rec, h0) {
+function miniTile(row, rec, h0, idx = -1) {
   const pic = imageOf(rec);
   const w = tileWidth(row.kind, h0);
   const href = `#/${row.kind}/${rec.id}`;                    // a show page opens at its top: poster, title, the big PLAY, the season buttons
   const path = tilePath(row, rec), pr = path ? progressOf(path) : { frac: 0 };
-  const a = h('a', { class: 'mini ' + row.kind, href, draggable: 'false', 'aria-label': tileLabel(row.kind, rec.title), style: `width:${w}px;height:${h0}px;--pc:${rec.color || DEFAULT_C}` },
+  const a = h('a', { class: 'mini ' + row.kind + (isLatestTile(idx) ? ' latest' : ''), href, draggable: 'false', 'aria-label': tileLabel(row.kind, rec.title), style: `width:${w}px;height:${h0}px;--pc:${rec.color || DEFAULT_C}` },
     pic ? h('img', { src: art(pic), alt: '', draggable: 'false', decoding: 'async' }) : h('span', { class: 'ministub', 'aria-hidden': 'true' }),
     pr.frac > 0 ? h('span', { class: 'mbar', 'aria-hidden': 'true', style: `--p:${pr.frac}` }) : null);       // the playback bar: only here
   attachPress(a, row, rec);
   return a;
 }
 let stripSig = '';
-// The notch (#44: only with recents; no recents, no notch) is drawn full width, so its shape and place come from the controls alone. Its mode
-// is kept per screen width, so the first paint of the page already reserves the room: body[data-strip] is 'row' or 'gap'.
-const stripKey = () => 'km.v1.stripmode.' + innerWidth;
-try { document.body.dataset.strip = localStorage.getItem(stripKey()) || (innerWidth < 560 ? 'row' : 'gap'); } catch { document.body.dataset.strip = innerWidth < 560 ? 'row' : 'gap'; }
+/** #53: the gold glow of the newest tile, in gap mode, is a sibling of the notch (#nglow, above the top strip) and not a child: the notch is one clip-path shape and would cut it. It is laid out by the same
+ *  flex rules as the notch (the same box, padding, gap and custom properties: a spacer <b> for the Play button, then the <i> that is the tile's size), so it sits on the tile to the sub-pixel, and the notch's own
+ *  slide animates it about the same origin. CSS mirrors the tiles' drop-in, the hold and the pop onto it, so no script runs while it moves. Row mode: the tile's own shadow, no overlay. */
+function placeGlow(css, tileW) {
+  const glow = $('#nglow');
+  if (!glow) return;
+  glow.dataset.on = css ? 'true' : 'false';
+  if (css) glow.style.cssText = `${css}--tw:${tileW}px;`;
+}
 function renderStrip() {
   const box = $('#strip');
   if (!box || !S.ps || !S.lib) return;
@@ -709,11 +714,12 @@ function renderStrip() {
   document.body.dataset.strip = mode;
   try { localStorage.setItem(stripKey(), mode); } catch { /* private mode: the width guess next time */ }
   box.dataset.mode = mode; box.dataset.count = String(n);
+  let gapCss = '';
   if (mode === 'gap') {                                      // the notch: one black shape, band along the top plus the body between the buttons (notchPath), full width so the band reaches both screen edges
     const np = notchPath(g.vw, g.sr, g.br, g.height), hh = Math.round(g.height);
     const pl = playLayout(0);                                // #47: the Play triangle sits NOTCH_PLAY_WALL from the wall, the first recent NOTCH_PLAY_TILE from the triangle (margins on the button; the row's padding starts at the wall)
-    box.style.cssText = `left:0;top:0;width:${g.vw}px;height:${hh}px;gap:${STRIP_GAP}px;padding:0 ${Math.round(g.vw - np.x2 + NOTCH_PAD)}px ${NOTCH_BELOW}px ${Math.round(np.x1)}px;--th:${th}px;--play-ml:${pl.ml}px;--play-mr:${pl.mr}px;` +
-      `clip-path:path('${np.d}')`;
+    gapCss = `left:0;top:0;width:${g.vw}px;height:${hh}px;gap:${STRIP_GAP}px;padding:0 ${Math.round(g.vw - np.x2 + NOTCH_PAD)}px ${g.padBottom}px ${Math.round(np.x1)}px;--th:${th}px;--play-ml:${pl.ml}px;--play-mr:${pl.mr}px;--play-dy:${g.playDy}px;`;
+    box.style.cssText = gapCss + `clip-path:path('${np.d}')`;
     box.style.setProperty('-webkit-clip-path', box.style.clipPath);
   } else {                                                   // phone portrait: a full-width black row under the controls, which scrolls away with the page
     const pl = playLayout(ROW_PAD);
@@ -724,8 +730,9 @@ function renderStrip() {
     ? h('button', { type: 'button', class: 'stplay', 'aria-label': `Play ${rec0.title}, ${menuHint('play', first, rec0)}`, onclick: () => menuAction('play', first, rec0) }, icon('play'))
     : h('button', { type: 'button', class: 'stplay', disabled: true, 'aria-label': 'Play, nothing played yet' }, icon('play'));     // nothing to resume yet: the button stays, dimmed
   play.style.setProperty('--i', 0);
-  const tiles = shown.map((r, k) => { const t = miniTile(r, S.byKey.get(r.kind + ':' + r.id), th); t.style.setProperty('--i', k + 1); return t; });
+  const tiles = shown.map((r, k) => { const t = miniTile(r, S.byKey.get(r.kind + ':' + r.id), th, k); t.style.setProperty('--i', k + 1); return t; });
   box.replaceChildren(play, ...tiles);
+  placeGlow(mode === 'gap' && tiles[0] ? gapCss : '', tileWidth('movie', th));
   if (step.event === 'enter') arriveStrip();                 // the notch drops in when it first shows on Home (first video exited, or recents there at load); later redraws, returns and resizes never do
 }
 /** The notch tiles drop in. Called on the first draw and when a route returns to Home, never on resize (the tiles are rebuilt then, which would replay it). */

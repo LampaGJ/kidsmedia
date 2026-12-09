@@ -1,0 +1,126 @@
+{
+ "iphone-portrait": {
+  "r": {
+   "l": 107,
+   "t": 126,
+   "w": 53.328125,
+   "h": 80
+  },
+  "di": {
+   "l": 0,
+   "t": 0,
+   "w": 0,
+   "h": 0
+  },
+  "latest": 1,
+  "minis": 4,
+  "glowMode": "false",
+  "sw": 393,
+  "vw": 393,
+  "probes": [
+   "home",
+   "home",
+   "home",
+   "home",
+   "favRow"
+  ],
+  "centre": "mini show latest",
+  "band": "200",
+  "gz": "201",
+  "gpe": "none",
+  "errs": []
+ },
+ "ipad-portrait": {
+  "r": {
+   "l": 268,
+   "t": 18,
+   "w": 53.328125,
+   "h": 80
+  },
+  "di": {
+   "l": 268,
+   "t": 18,
+   "w": 53.328125,
+   "h": 80
+  },
+  "latest": 1,
+  "minis": 4,
+  "glowMode": "true",
+  "sw": 834,
+  "vw": 834,
+  "probes": [
+   "home",
+   "home",
+   "home",
+   "home",
+   "favRow"
+  ],
+  "centre": "mini show latest",
+  "band": "200",
+  "gz": "201",
+  "gpe": "none",
+  "errs": []
+ },
+ "ipad-landscape": {
+  "r": {
+   "l": 268,
+   "t": 18,
+   "w": 53.328125,
+   "h": 80
+  },
+  "di": {
+   "l": 268,
+   "t": 18,
+   "w": 53.328125,
+   "h": 80
+  },
+  "latest": 1,
+  "minis": 4,
+  "glowMode": "true",
+  "sw": 1180,
+  "vw": 1180,
+  "probes": [
+   "home",
+   "home",
+   "home",
+   "home",
+   "favRow"
+  ],
+  "centre": "mini show latest",
+  "band": "200",
+  "gz": "201",
+  "gpe": "none",
+  "errs": []
+ },
+ "iphone-landscape": {
+  "r": {
+   "l": 268,
+   "t": 18,
+   "w": 53.328125,
+   "h": 80
+  },
+  "di": {
+   "l": 268,
+   "t": 18,
+   "w": 53.328125,
+   "h": 80
+  },
+  "latest": 1,
+  "minis": 4,
+  "glowMode": "true",
+  "sw": 844,
+  "vw": 844,
+  "probes": [
+   "home",
+   "home",
+   "home",
+   "home",
+   "favRow"
+  ],
+  "centre": "mini show latest",
+  "band": "200",
+  "gz": "201",
+  "gpe": "none",
+  "errs": []
+ }
+}
