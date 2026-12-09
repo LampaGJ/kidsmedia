@@ -33,6 +33,8 @@ mimetypes.add_type("video/x-m4v", ".m4v")
 mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("image/svg+xml", ".svg")
 mimetypes.add_type("application/manifest+json", ".webmanifest")
+mimetypes.add_type("application/x-apple-aseprofile", ".mobileconfig")   # #54: Safari offers it as a configuration profile
+mimetypes.add_type("application/x-x509-ca-cert", ".crt")
 CHUNK = 256 * 1024
 PROGRESS = "reports/.progress/dev-server.json"  # pollable heartbeat: requests served
 HITS = {"n": 0, "t": 0.0}
@@ -58,7 +60,7 @@ class Handler(BaseHTTPRequestHandler):
                 base, rel = self.roots[key], path[len(prefix):]
                 break
         else:
-            base, rel = self.roots["web"], path.lstrip("/") or "index.html"
+            base, rel = self.roots["web"], ("secure.html" if path == "/secure" else path.lstrip("/")) or "index.html"   # /secure is web/secure.html (nginx: location = /secure)
         parts = rel.split("/")
         if any(p in ("..",) or p.startswith(".") for p in parts if p):
             return None

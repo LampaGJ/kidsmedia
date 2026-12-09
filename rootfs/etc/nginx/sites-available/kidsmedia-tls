@@ -73,6 +73,24 @@ server {
         add_header Cache-Control "no-cache";
     }
 
+    # Secure-mode setup (issue #54): the public certificate authority profile, over plain http on purpose (a device that does not trust the
+    # CA yet must be able to fetch it). The profile type makes Safari offer it as a configuration profile; NO Content-Disposition, or Safari
+    # would save it as a file instead. The key is never in the web root (tools/make-local-ca.sh keeps it off the Pi).
+    location = /ca/KidsMedia-Local-CA.mobileconfig {
+        default_type application/x-apple-aseprofile;
+        add_header Cache-Control "no-cache";
+    }
+    location = /ca/KidsMedia-Local-CA.crt {
+        default_type application/x-x509-ca-cert;
+        add_header Cache-Control "no-cache";
+    }
+
+    # The grown-ups' setup page, at a clean address (web/secure.html: standalone, no app.js).
+    location = /secure {
+        try_files /secure.html =404;
+        add_header Cache-Control "no-cache";
+    }
+
     # UI sound clips (web/audio/sfx/): about 340 KB in all and they change rarely, so a device keeps them for a day
     # instead of asking again on every load (the app decodes them at start). One day, so a swapped clip shows up soon.
     location /audio/ {

@@ -1,0 +1,135 @@
+{
+ "iphone-portrait": {
+  "sw": 393,
+  "vw": 393,
+  "h1": 44,
+  "small": 22,
+  "targets": [
+   {
+    "t": "← Back to the shows",
+    "w": 353,
+    "h": 64
+   },
+   {
+    "t": "Download the profile",
+    "w": 309,
+    "h": 80
+   },
+   {
+    "t": "Check",
+    "w": 309,
+    "h": 80
+   }
+  ],
+  "dl": "/ca/KidsMedia-Local-CA.mobileconfig",
+  "proto": "http (not secure yet)",
+  "motion": "not available on this page",
+  "title": "Secure mode",
+  "errs": [],
+  "refused": {
+   "state": "bad",
+   "text": "Not trusted yet: step 3?Check that KidsMedia Local CA is switched on, then tap Check again."
+  }
+ },
+ "ipad-portrait": {
+  "sw": 834,
+  "vw": 834,
+  "h1": 48,
+  "small": 22,
+  "targets": [
+   {
+    "t": "← Back to the shows",
+    "w": 680,
+    "h": 64
+   },
+   {
+    "t": "Download the profile",
+    "w": 554,
+    "h": 80
+   },
+   {
+    "t": "Check",
+    "w": 554,
+    "h": 80
+   }
+  ],
+  "dl": "/ca/KidsMedia-Local-CA.mobileconfig",
+  "proto": "http (not secure yet)",
+  "motion": "not available on this page",
+  "title": "Secure mode",
+  "errs": [],
+  "refused": {
+   "state": "bad",
+   "text": "Not trusted yet: step 3?Check that KidsMedia Local CA is switched on, then tap Check again."
+  },
+  "answered": {
+   "state": "ok",
+   "text": "Secure mode is onOpen the shows from https://kidsmedia.local to use it."
+  },
+  "hangMs": 8041
+ },
+ "ipad-landscape": {
+  "sw": 1180,
+  "vw": 1180,
+  "h1": 48,
+  "small": 22,
+  "targets": [
+   {
+    "t": "← Back to the shows",
+    "w": 680,
+    "h": 64
+   },
+   {
+    "t": "Download the profile",
+    "w": 554,
+    "h": 80
+   },
+   {
+    "t": "Check",
+    "w": 554,
+    "h": 80
+   }
+  ],
+  "dl": "/ca/KidsMedia-Local-CA.mobileconfig",
+  "proto": "http (not secure yet)",
+  "motion": "not available on this page",
+  "title": "Secure mode",
+  "errs": [],
+  "refused": {
+   "state": "bad",
+   "text": "Not trusted yet: step 3?Check that KidsMedia Local CA is switched on, then tap Check again."
+  }
+ },
+ "iphone-landscape": {
+  "sw": 844,
+  "vw": 844,
+  "h1": 48,
+  "small": 22,
+  "targets": [
+   {
+    "t": "← Back to the shows",
+    "w": 680,
+    "h": 64
+   },
+   {
+    "t": "Download the profile",
+    "w": 554,
+    "h": 80
+   },
+   {
+    "t": "Check",
+    "w": 554,
+    "h": 80
+   }
+  ],
+  "dl": "/ca/KidsMedia-Local-CA.mobileconfig",
+  "proto": "http (not secure yet)",
+  "motion": "not available on this page",
+  "title": "Secure mode",
+  "errs": [],
+  "refused": {
+   "state": "bad",
+   "text": "Not trusted yet: step 3?Check that KidsMedia Local CA is switched on, then tap Check again."
+  }
+ }
+}

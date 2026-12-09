@@ -1406,7 +1406,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.21.0', 'app.js?b=5.21.0', 'lib.js?b=5.21.0', 'sfx.js?b=5.21.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.22.0', 'app.js?b=5.22.0', 'lib.js?b=5.22.0', 'sfx.js?b=5.22.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -2115,4 +2115,45 @@ test('latest tile (#53): css: the glow is a fixed, unclipped, tap-proof layer ab
   const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
   assert.ok(/placeGlow\(mode === 'gap' && tiles\[0\] \? gapCss : '', tileWidth\('movie', th\)\)/.test(app) && /glow\.style\.cssText = `\$\{css\}--tw:\$\{tileW\}px;`/.test(app), 'laid out from the notch\'s own box and custom properties');
   assert.ok(!/addEventListener|requestAnimationFrame/.test(app.slice(app.indexOf('function placeGlow'), app.indexOf('function renderStrip'))), 'no script runs while it moves');
+});
+
+// ============================================ secure mode: the profile on the Pi, the /secure page, the grown-ups link (#54, 5.22.0)
+test('secure mode (#54): web/ca holds byte-identical copies of the docs originals, public certificate only', () => {
+  const sha = (u) => createHash('sha256').update(readFileSync(new URL(u, import.meta.url))).digest('hex');
+  for (const f of ['KidsMedia-Local-CA.mobileconfig', 'KidsMedia-Local-CA.crt']) {
+    assert.equal(sha('../web/ca/' + f), sha('../docs/' + f), f + ' equals its docs original');
+    assert.ok(!/PRIVATE KEY/.test(readFileSync(new URL('../web/ca/' + f, import.meta.url), 'latin1')), f + ' holds no private key');
+  }
+  assert.ok(/BEGIN CERTIFICATE/.test(readFileSync(new URL('../web/ca/KidsMedia-Local-CA.crt', import.meta.url), 'utf8')));
+});
+test('secure mode (#54): both nginx sites serve the profile as a profile, the certificate as a certificate, /secure as the page, and stay equal after server_name', () => {
+  const site = (n) => readFileSync(new URL('../rootfs/etc/nginx/sites-available/' + n, import.meta.url), 'utf8');
+  const after = (s) => s.slice(s.indexOf('    server_name _;'));
+  const a = site('kidsmedia'), b = site('kidsmedia-tls');
+  assert.ok(a.includes('    server_name _;') && b.includes('    server_name _;'));
+  assert.equal(after(a), after(b), 'verify/check-all.sh diffs everything after server_name');
+  for (const s of [a, b]) {
+    assert.ok(/location = \/ca\/KidsMedia-Local-CA\.mobileconfig \{\s*default_type application\/x-apple-aseprofile;\s*add_header Cache-Control "no-cache";\s*\}/.test(s));
+    assert.ok(/location = \/ca\/KidsMedia-Local-CA\.crt \{\s*default_type application\/x-x509-ca-cert;\s*add_header Cache-Control "no-cache";\s*\}/.test(s));
+    assert.ok(/location = \/secure \{\s*try_files \/secure\.html =404;/.test(s));
+    assert.ok(!/add_header Content-Disposition/i.test(s), 'Safari must treat the profile as a profile, not save it as a file');
+  }
+  const dev = readFileSync(new URL('../tools/dev-server.py', import.meta.url), 'utf8');
+  assert.ok(/add_type\("application\/x-apple-aseprofile", "\.mobileconfig"\)/.test(dev) && /add_type\("application\/x-x509-ca-cert", "\.crt"\)/.test(dev) && /"secure\.html" if path == "\/secure"/.test(dev), 'the dev server answers like nginx');
+});
+test('secure mode (#54): /secure is standalone, big and plain; its Check calls the https healthz and handles a failure and a hang; the grown-ups sheet links to it', () => {
+  const html = readFileSync(new URL('../web/secure.html', import.meta.url), 'utf8');
+  assert.ok(!/app\.(js|css)|lib\.js|sfx\.js/.test(html), 'no dependency on the app');
+  assert.ok(/<title>Secure mode<\/title>/.test(html) && /<h1>Secure mode<\/h1>/.test(html));
+  assert.ok(/<a class="big" id="dl" href="\/ca\/KidsMedia-Local-CA\.mobileconfig">/.test(html), 'a plain link: Safari shows its own download prompt');
+  assert.ok(!/download=/.test(html), 'no download attribute: that would save a file instead of offering a profile');
+  for (const t of ['Profile Downloaded', 'Install', 'Not Signed', 'Certificate Trust Settings', 'KidsMedia Local CA', 'the step people miss', 'Secure mode is on', 'Not trusted yet: step 3?']) assert.ok(html.includes(t) || html.toLowerCase().includes(t.toLowerCase()), t);
+  assert.ok(/fetch\('https:\/\/kidsmedia\.local\/healthz', \{ mode: 'no-cors'/.test(html) && /AbortController/.test(html) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 8000\)/.test(html), 'a short timeout, and no-cors: only a trusted certificate lets the request complete');
+  assert.ok(/location\.protocol/.test(html) && /DeviceMotionEvent\.requestPermission/.test(html), 'it shows the page\'s protocol and whether motion permission exists');
+  assert.ok(/font: 800 26px\/1\.3 ui-rounded/.test(html) && /min-height: 80px/.test(html) && !/<link[^>]+(stylesheet|font)/.test(html) && !/@import|url\(http/.test(html), 'big rounded text, 80 px buttons, nothing fetched');
+  const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
+  assert.ok(/h\('a', \{ class: 'gu-link', href: '\/secure' \}, 'Set up secure mode'\)/.test(app), 'a row in the grown-ups sheet, opening in the same tab');
+  assert.equal((app.match(/href: '\/secure'/g) || []).length, 1, 'only there');
+  assert.ok(!/secure/.test(WEBF('index.html').replace(/<!--[\s\S]*?-->/g, '')), 'nothing on the child screens points at it');
+  assert.ok(/\.gu-link \{[^}]*min-height: 68px/.test(CSS));
 });
