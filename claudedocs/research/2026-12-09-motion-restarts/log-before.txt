@@ -1,0 +1,245 @@
+00 idle 3.6 s, nothing touched: starts 0 dup-groups 0 cancels 0
+01 press a movie poster (to the movie page): starts 11 dup-groups 0 cancels 2
+     BAD row-tilt @ div.poster | 0 | 0 | 0 | 2
+         --c @ body | 1 | 1 | 1 | 0
+         opacity @ div#sortHost.sortfix | 1 | 1 | 1 | 0
+         row-tilt @ div.poster | 0 | 0 | 0 | 2
+         blob-in @ button::before | 1 | 1 | 1 | 0
+         jelly @ span.lbl | 1 | 1 | 1 | 0
+         emoji-hop @ span.e | 1 | 1 | 1 | 0
+         hero-in @ div.hero | 1 | 1 | 1 | 0
+         opacity @ img.hi.in | 1 | 1 | 1 | 0
+         rise @ h1 | 1 | 1 | 1 | 0
+         rise @ p.meta.mfacts | 1 | 1 | 1 | 0
+         rise @ div.actions | 1 | 1 | 1 | 0
+         pop-in @ button.heart | 1 | 1 | 1 | 0
+02 heart on, then off (1.6 s apart): starts 3 dup-groups 0 cancels 0
+         heart-ring @ button.heart.pop-on::after | 1 | 1 | 1 | 0
+         heart-on @ svg | 1 | 1 | 1 | 0
+         heart-off @ svg | 1 | 1 | 1 | 0
+03 back to home (history.back): starts 15 dup-groups 0 cancels 0
+         opacity @ img.in | 2 | 2 | 1 | 0
+         transform @ img.in | 2 | 2 | 1 | 0
+         --c @ body | 1 | 1 | 1 | 0
+         opacity @ div#sortHost.sortfix | 1 | 1 | 1 | 0
+         drop-in @ button.stplay | 1 | 1 | 1 | 0
+         row-tilt @ div.poster | 2 | 2 | 1 | 0
+         drop-in @ a.mini.show | 4 | 4 | 1 | 0
+         bar-fill @ span.mbar::before | 2 | 2 | 1 | 0
+errs []
+05 footer toggle TV then Movies: starts 33 dup-groups 0 cancels 9
+     BAD card-in @ div.poster | 24 | 24 | 1 | 9
+         blob-in @ button::before | 2 | 2 | 1 | 0
+         jelly @ span.lbl | 2 | 2 | 1 | 0
+         emoji-hop @ span.e | 2 | 2 | 1 | 0
+         label-in @ span.cur | 2 | 2 | 1 | 0
+         card-in @ div.poster | 24 | 24 | 1 | 9
+         transform @ svg | 1 | 1 | 1 | 0
+06 sort: open pop-out, choose a mode: starts 9 dup-groups 2 cancels 0
+     BAD opacity @ div.smenu | 1 | 2 | 2 | 0
+     BAD transform @ div.smenu | 1 | 2 | 2 | 0
+         opacity @ div.smenu | 1 | 2 | 2 | 0
+         transform @ div.smenu | 1 | 2 | 2 | 0
+         item-in @ button.smitem | 2 | 2 | 1 | 0
+         transform @ svg | 1 | 1 | 1 | 0
+         visibility @ div.smenu | 1 | 1 | 1 | 0
+         label-in @ span.cur | 1 | 1 | 1 | 0
+07 sort: direction arrow: starts 2 dup-groups 0 cancels 0
+         transform @ svg | 1 | 1 | 1 | 0
+         label-in @ span.cur | 1 | 1 | 1 | 0
+08 sort: open pop-out, choose another mode: starts 8 dup-groups 2 cancels 0
+     BAD opacity @ div.smenu | 1 | 2 | 2 | 0
+     BAD transform @ div.smenu | 1 | 2 | 2 | 0
+         opacity @ div.smenu | 1 | 2 | 2 | 0
+         transform @ div.smenu | 1 | 2 | 2 | 0
+         item-in @ button.smitem | 2 | 2 | 1 | 0
+         visibility @ div.smenu | 1 | 1 | 1 | 0
+         label-in @ span.cur | 1 | 1 | 1 | 0
+errs []
+04 heart double tap (200 ms apart): starts 3 dup-groups 0 cancels 2
+     BAD heart-on @ svg | 1 | 1 | 1 | 1
+     BAD heart-ring @ button.heart.pop-off::after | 0 | 0 | 0 | 1
+         heart-ring @ button.heart.pop-on::after | 1 | 1 | 1 | 0
+         heart-on @ svg | 1 | 1 | 1 | 1
+         heart-ring @ button.heart.pop-off::after | 0 | 0 | 0 | 1
+         heart-off @ svg | 1 | 1 | 1 | 0
+errs []
+09 search: open, type 4 chars, close: starts 43 dup-groups 5 cancels 1
+     BAD opacity @ div#sortHost.sortfix | 1 | 2 | 2 | 0
+     BAD width @ form#finder.sbar | 1 | 2 | 2 | 0
+     BAD opacity @ div#strip.strip | 1 | 2 | 2 | 0
+     BAD opacity @ input#q | 1 | 2 | 2 | 0
+     BAD opacity @ button#sx.s-x | 1 | 2 | 2 | 1
+         opacity @ div#sortHost.sortfix | 1 | 2 | 2 | 0
+         width @ form#finder.sbar | 1 | 2 | 2 | 0
+         opacity @ div#strip.strip | 1 | 2 | 2 | 0
+         opacity @ input#q | 1 | 2 | 2 | 0
+         opacity @ button#sx.s-x | 1 | 2 | 2 | 1
+         wave-in @ path | 1 | 1 | 1 | 0
+         pop-in @ button#voiceBtn.vbtn | 1 | 1 | 1 | 0
+         pop-in @ button#sfxBtn.vbtn.sfxbtn | 1 | 1 | 1 | 0
+         pop-in @ button#sx.s-x | 1 | 1 | 1 | 0
+         opacity @ img.in | 17 | 17 | 1 | 0
+         row-in @ a.hit | 12 | 12 | 1 | 0
+errs []
+10 search: nothing found, typed 4 chars, close: starts 33 dup-groups 5 cancels 1
+     BAD opacity @ div#sortHost.sortfix | 1 | 2 | 2 | 0
+     BAD width @ form#finder.sbar | 1 | 2 | 2 | 0
+     BAD opacity @ div#strip.strip | 1 | 2 | 2 | 0
+     BAD opacity @ input#q | 1 | 2 | 2 | 0
+     BAD opacity @ button#sx.s-x | 1 | 2 | 2 | 1
+         opacity @ div#sortHost.sortfix | 1 | 2 | 2 | 0
+         width @ form#finder.sbar | 1 | 2 | 2 | 0
+         opacity @ div#strip.strip | 1 | 2 | 2 | 0
+         opacity @ input#q | 1 | 2 | 2 | 0
+         opacity @ button#sx.s-x | 1 | 2 | 2 | 1
+         wave-in @ path | 1 | 1 | 1 | 0
+         pop-in @ button#voiceBtn.vbtn | 1 | 1 | 1 | 0
+         pop-in @ button#sfxBtn.vbtn.sfxbtn | 1 | 1 | 1 | 0
+         pop-in @ button#sx.s-x | 1 | 1 | 1 | 0
+         opacity @ img.in | 8 | 8 | 1 | 0
+         row-in @ a.hit | 8 | 8 | 1 | 0
+         snone-in @ li.snone | 3 | 3 | 1 | 0
+errs []
+11 recents: tap a tile (down, up after 90 ms, click): starts 28 dup-groups 0 cancels 5
+     BAD transform @ a.mini.show | 0 | 0 | 0 | 1
+     BAD hold-shake @ a.mini.show | 0 | 0 | 0 | 1
+     BAD ringfill @ a.mini.show::after | 0 | 0 | 0 | 1
+     BAD row-tilt @ div.poster | 0 | 0 | 0 | 2
+         transform @ a.mini.show.holding | 1 | 1 | 1 | 0
+         ringfill @ a.mini.show.holding::after | 1 | 1 | 1 | 0
+         transform @ a.mini.show | 0 | 0 | 0 | 1
+         opacity @ img.hi.in | 1 | 1 | 1 | 0
+         --c @ body | 1 | 1 | 1 | 0
+         opacity @ div#sortHost.sortfix | 1 | 1 | 1 | 0
+         hold-shake @ a.mini.show | 0 | 0 | 0 | 1
+         ringfill @ a.mini.show::after | 0 | 0 | 0 | 1
+         row-tilt @ div.poster | 0 | 0 | 0 | 2
+         blob-in @ button::before | 1 | 1 | 1 | 0
+         jelly @ span.lbl | 1 | 1 | 1 | 0
+         emoji-hop @ span.e | 1 | 1 | 1 | 0
+         hero-in @ div.hero | 1 | 1 | 1 | 0
+         label-in @ span.cur | 1 | 1 | 1 | 0
+         rise @ h1 | 1 | 1 | 1 | 0
+         rise @ p.meta | 1 | 1 | 1 | 0
+         rise @ div.chips | 1 | 1 | 1 | 0
+         ep-in @ li.ep | 12 | 12 | 1 | 0
+         rise @ div.pills | 1 | 1 | 1 | 0
+         rise @ div.sortseg.inline | 1 | 1 | 1 | 0
+         pop-in @ button.heart | 1 | 1 | 1 | 0
+12 back to home: starts 15 dup-groups 0 cancels 0
+         opacity @ img.in | 2 | 2 | 1 | 0
+         transform @ img.in | 2 | 2 | 1 | 0
+         --c @ body | 1 | 1 | 1 | 0
+         opacity @ div#sortHost.sortfix | 1 | 1 | 1 | 0
+         drop-in @ button.stplay | 1 | 1 | 1 | 0
+         row-tilt @ div.poster | 2 | 2 | 1 | 0
+         drop-in @ a.mini.show | 4 | 4 | 1 | 0
+         bar-fill @ span.mbar::before | 2 | 2 | 1 | 0
+errs []
+13 recents: hold past 450 ms opens the menu: starts 16 dup-groups 1 cancels 6
+     BAD transform @ a.mini.show.fired | 1 | 2 | 2 | 2
+     BAD hold-shake @ a.mini.show.fired | 0 | 0 | 0 | 1
+     BAD ringfill @ a.mini.show.fired::after | 0 | 0 | 0 | 1
+     BAD minipop @ a.mini.show | 0 | 0 | 0 | 1
+     BAD ring-burst @ a.mini.show::after | 0 | 0 | 0 | 1
+         transform @ a.mini.show.holding | 1 | 1 | 1 | 0
+         ringfill @ a.mini.show.holding::after | 1 | 1 | 1 | 0
+         hold-shake @ a.mini.show.holding | 1 | 1 | 1 | 0
+         transform @ a.mini.show.fired | 1 | 2 | 2 | 2
+         hold-shake @ a.mini.show.fired | 0 | 0 | 0 | 1
+         ringfill @ a.mini.show.fired::after | 0 | 0 | 0 | 1
+         minipop @ a.mini.show.fired | 1 | 1 | 1 | 0
+         ring-burst @ a.mini.show.fired::after | 1 | 1 | 1 | 0
+         fade-in @ div.tscrim | 1 | 1 | 1 | 0
+         opacity @ div.tmenu.open | 1 | 1 | 1 | 0
+         transform @ div.tmenu.open | 1 | 1 | 1 | 0
+         item-in @ button.tmitem | 3 | 3 | 1 | 0
+         icon-wiggle @ svg | 3 | 3 | 1 | 0
+         minipop @ a.mini.show | 0 | 0 | 0 | 1
+         ring-burst @ a.mini.show::after | 0 | 0 | 0 | 1
+14 menu: choose the first option (opens the player): starts 33 dup-groups 0 cancels 2
+     BAD row-tilt @ div.poster | 0 | 0 | 0 | 2
+         --c @ body.playing | 1 | 1 | 1 | 0
+         opacity @ div#sortHost.sortfix | 1 | 1 | 1 | 0
+         opacity @ div.tmenu.open.closing | 1 | 1 | 1 | 0
+         transform @ div.tmenu.open.closing | 1 | 1 | 1 | 0
+         row-tilt @ div.poster | 0 | 0 | 0 | 2
+         stage-in @ div.pstage | 1 | 1 | 1 | 0
+         bigplay-pulse @ button.bigplay | 1 | 1 | 1 | 0
+         blob-in @ button::before | 1 | 1 | 1 | 0
+         jelly @ span.lbl | 1 | 1 | 1 | 0
+         emoji-hop @ span.e | 1 | 1 | 1 | 0
+         hero-in @ div.hero | 1 | 1 | 1 | 0
+         label-in @ span.cur | 1 | 1 | 1 | 0
+         item-picked @ button.tmitem.picked | 1 | 1 | 1 | 0
+         opacity @ img.hi.in | 1 | 1 | 1 | 0
+         rise @ h1 | 1 | 1 | 1 | 0
+         rise @ h1.ptitle | 1 | 1 | 1 | 0
+         rise @ p.meta | 1 | 1 | 1 | 0
+         rise @ div.chips | 1 | 1 | 1 | 0
+         ep-in @ li.ep | 12 | 12 | 1 | 0
+         pop-in @ button.round.close | 1 | 1 | 1 | 0
+         rise @ div.pills | 1 | 1 | 1 | 0
+         rise @ div.sortseg.inline | 1 | 1 | 1 | 0
+         pop-in @ button.heart | 1 | 1 | 1 | 0
+15 player: close (history.back): starts 15 dup-groups 0 cancels 0
+         --c @ body | 1 | 1 | 1 | 0
+         opacity @ div#sortHost.sortfix | 1 | 1 | 1 | 0
+         row-tilt @ div.poster | 2 | 2 | 1 | 0
+         drop-in @ button.stplay | 1 | 1 | 1 | 0
+         opacity @ img.in | 2 | 2 | 1 | 0
+         transform @ img.in | 2 | 2 | 1 | 0
+         drop-in @ a.mini.show | 4 | 4 | 1 | 0
+         bar-fill @ span.mbar::before | 2 | 2 | 1 | 0
+errs []
+16 press a show poster (to the show page): starts 26 dup-groups 0 cancels 2
+     BAD row-tilt @ div.poster | 0 | 0 | 0 | 2
+         --c @ body | 1 | 1 | 1 | 0
+         opacity @ div#sortHost.sortfix | 1 | 1 | 1 | 0
+         opacity @ img.hi.in | 1 | 1 | 1 | 0
+         row-tilt @ div.poster | 0 | 0 | 0 | 2
+         blob-in @ button::before | 1 | 1 | 1 | 0
+         jelly @ span.lbl | 1 | 1 | 1 | 0
+         emoji-hop @ span.e | 1 | 1 | 1 | 0
+         hero-in @ div.hero | 1 | 1 | 1 | 0
+         label-in @ span.cur | 1 | 1 | 1 | 0
+         rise @ h1 | 1 | 1 | 1 | 0
+         rise @ p.meta | 1 | 1 | 1 | 0
+         rise @ div.chips | 1 | 1 | 1 | 0
+         ep-in @ li.ep | 12 | 12 | 1 | 0
+         rise @ div.pills | 1 | 1 | 1 | 0
+         rise @ div.sortseg.inline | 1 | 1 | 1 | 0
+         pop-in @ button.heart | 1 | 1 | 1 | 0
+17 season pills: pick 1, pick 2, Show all: starts 38 dup-groups 1 cancels 0
+     BAD ep-in @ li.ep | 21 | 32 | 3 | 0
+         pill-pop @ button.pill | 3 | 3 | 1 | 0
+         label-in @ span.cur | 3 | 3 | 1 | 0
+         ep-in @ li.ep | 21 | 32 | 3 | 0
+18 show page: sort arrow, then pop-out and choose: starts 36 dup-groups 4 cancels 0
+     BAD transform @ svg | 1 | 2 | 2 | 0
+     BAD ep-in @ li.ep | 22 | 24 | 2 | 0
+     BAD opacity @ div.smenu | 1 | 2 | 2 | 0
+     BAD transform @ div.smenu | 1 | 2 | 2 | 0
+         transform @ svg | 1 | 2 | 2 | 0
+         label-in @ span.cur | 2 | 2 | 1 | 0
+         ep-in @ li.ep | 22 | 24 | 2 | 0
+         opacity @ div.smenu | 1 | 2 | 2 | 0
+         transform @ div.smenu | 1 | 2 | 2 | 0
+         item-in @ button.smitem | 3 | 3 | 1 | 0
+         visibility @ div.smenu | 1 | 1 | 1 | 0
+errs []
+19 show page: back to home: starts 15 dup-groups 0 cancels 0
+         opacity @ img.in | 2 | 2 | 1 | 0
+         transform @ img.in | 2 | 2 | 1 | 0
+         --c @ body | 1 | 1 | 1 | 0
+         opacity @ div#sortHost.sortfix | 1 | 1 | 1 | 0
+         drop-in @ button.stplay | 1 | 1 | 1 | 0
+         row-tilt @ div.poster | 2 | 2 | 1 | 0
+         drop-in @ a.mini.show | 4 | 4 | 1 | 0
+         bar-fill @ span.mbar::before | 2 | 2 | 1 | 0
+20 home: pageshow + visibilitychange redraw: starts 6 dup-groups 0 cancels 0
+         opacity @ img.in | 2 | 2 | 1 | 0
+         transform @ img.in | 2 | 2 | 1 | 0
+         row-tilt @ div.poster | 2 | 2 | 1 | 0
+errs []

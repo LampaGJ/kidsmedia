@@ -710,6 +710,9 @@ export const sfxGain = (event, ui) => (!Object.hasOwn(SFX_FILES, event) || !sfxO
 export const sfxAllowed = ({ ui, reduced }) => sfxOn(ui) && !reduced;
 /** Drop an event that played less than its gap ago (a double tap, a click after a press). */
 export const sfxDue = (lastAt, event, now) => !(Number.isFinite(lastAt) && now - lastAt < (SFX_MIN_GAP_MS[event] ?? SFX_DEFAULT_GAP_MS));
+/** True when both lists hold the same items in the same order (identity). A redraw that would put the same nodes where they already are must touch nothing:
+ *  re-inserting a node restarts every CSS animation on it (#32 restart fix). */
+export const sameSequence = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 /** JS timers that wait for a motion read the same --spd token as the CSS: base = the spec's duration at speed 1, in ms. */
 export const motionMs = (base, spd) => Math.round(base * (Number.isFinite(spd) && spd > 0 ? spd : 1));
 

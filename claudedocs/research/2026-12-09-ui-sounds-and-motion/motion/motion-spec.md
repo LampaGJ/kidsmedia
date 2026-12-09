@@ -203,7 +203,7 @@ Will-change policy: nothing in a stylesheet. The browser already promotes an ele
 3. Stagger indices: set `style="--i:n"` on the first 12 `.card` (class `enter`, added on a scope change and on the first render only, never on a re-render from `renderRows`), the first 12 `.ep`, the first 6 `.hit`, and the strip's `.stplay` and `.mini` (1 to 5).
 4. `#found.fresh` when the result list goes from empty to filled (`app.js:~720`); removed when the query is cleared.
 5. ~~`#finder.tick` on each `input` event~~ dropped (owner, no magnifier motion).
-6. `document.body.dataset.nav = 'back'` when `route()` sees `history.state.i` lower than `S.i` (`app.js:766`) or `goBack` runs; delete it 900 ms later.
+6. ~~`document.body.dataset.nav = 'back'`, deleted 900 ms later~~ replaced (5.1.2): a name that changes on a standing hero restarts it, so the direction is `data-arrive` on the page, set when the page is built (`showDetail`).
 7. `#strip.arrive` on the first `renderStrip` and when `route()` returns to Home; remove it 800 ms later; never on `resize` or `orientationchange` (`app.js:660`).
 8. `.pstage.settle` on `fullscreenchange` and `webkitendfullscreen`; optional `#player.closing` before `hidden = true` in `closePlayer`.
 9. Sounds fire at the cue in the "Sound, cue" column, from the same handlers.
@@ -280,3 +280,5 @@ Durations, before (the old `app.css`) and after (computed in Safari 26.5; the sl
 | Big play pulse | none | 2.8 s, once |
 
 Not verified: real touch, real device frame rate, the iOS ringer switch (a Simulator has none), and Web Audio on a real iPad.
+
+**5.1.2 restart fix.** Selectors changed so an animation starts only when a node is newly inserted: `.page[data-arrive=back] .hero`, `.tiles .ep.enter`, `.pstage.in` (then `.pstage.settle`), `.arrive .mbar::before`, and the hold ring's delayed fade. See `claudedocs/research/2026-12-09-motion-restarts/README.md`.

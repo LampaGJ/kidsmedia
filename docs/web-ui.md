@@ -885,7 +885,7 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
   requests; that file is not part of this change.
 - **Start-up is failure-safe (black-screen fix, 2026-12-09).** The owner's device showed only black after v5.1 was deployed; the simulator
   never reproduced it (details and evidence: `claudedocs/research/2026-12-09-black-screen/README.md`). Four rules now hold, each with a
-  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.1.1`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
+  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.1.2`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
   watchdog's `B`), `app.js` (`lib.js?b=`, `sfx.js?b=`) and `sfx.js` (`lib.js?b=`); a browser that holds an old `lib.js` under another url
   can never pair it with a new `app.js`. **Change the id in all six places when a web file changes in a way an older copy of another file
   would break (a new export, a new element id); the test fails if they differ.** (2) Sound is optional: `app.js` loads `sfx.js` with a
@@ -914,8 +914,8 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
 - **JS hooks** (class toggles only): `pop-on` / `pop-off` on the heart, `closing` and `picked` on the long-press card (removed after
   240 ms x `--spd`), `fired` for 480 ms x `--spd`, `enter` and `--i` on the first 12 posters (a scope change and the first render only),
   `--i` on the first 12 episode tiles and the notch tiles, `fresh` on the results only when the list goes from empty to filled,
-  `data-nav="back"` for 900 ms x `--spd`, `arrive` on the strip (first draw and the return to Home, never on resize), `settle` on the
-  player stage on `fullscreenchange`. No transform, filter, opacity or will-change is on `#home`, `.page`, `.player` or `.pstage`'s
+  `data-arrive` on the page (the hero's direction, set when the page is built), `arrive` on the strip (first draw and the return to Home,
+  never on resize), `settle` on the player stage on `fullscreenchange`. No transform, filter, opacity or will-change is on `#home`, `.page`, `.player` or `.pstage`'s
   ancestors (the fixed notch, back button and the video need that); a test reads the rules.
 - **Measured** (iOS Simulator, Safari 26.5, computed styles): `--spd` 2, `--hold` 450 ms; press release 0.76 s; search open 1.28 s,
   close 1.16 s; long-press menu 1.04 s (items 0.96 s, 0.12 s apart); heart 1.28 s; hero 1.28 s; hold ring 0.45 s; magnifier
@@ -924,3 +924,27 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
   inside, and the notch is the same size and place as before (385 px at 393 wide, 507 | 853 | 517 at the other three) with 0 recents.
 - **Not tested:** real touch, the iOS ringer switch (the Simulator has none), Web Audio output on a real iPad or iPhone, frame rate, and
   the `linear()` springs on iOS before 17.2 (the `cubic-bezier` fallbacks are in the CSS).
+
+## Animations start once (5.1.2, #32 follow-up)
+
+The owner on a real device: "animations seem to start stop and repeat on button press/menu change". At half speed every animation is on
+screen twice as long, so anything that restarted showed. The cause, in every case, was a node being rebuilt or re-inserted, or an
+animation name changing on a standing node: both restart a CSS animation. Evidence and the full list: `claudedocs/research/2026-12-09-motion-restarts/`
+(`probe-animations.js` logs `animationstart` / `animationcancel` / `transitionrun` / `transitioncancel` per interaction in the Simulator).
+
+- **Rules now.** (1) A list is touched only when its content or order changes: `setChildren()` in `web/app.js` (pure test: `sameSequence`
+  in `web/lib.js`) is used for the poster grid, the Favorites row, the search results and the episode list. (2) Nodes that carry an
+  entrance or a fade are kept, not rebuilt: favourites (`favNodes`), search rows (`hitRows`), the "nothing found" row, the season buttons
+  (only `aria-pressed` changes), the sort label (rebuilt only when the mode changes). (3) An entrance animation is under a class that JS
+  adds when a node is newly inserted (`.enter` on the first 12 posters and on newly listed episode tiles, `.arrive` on the strip, `.in`
+  on the player stage) and drops when it ends. (4) No animation name is switched on a standing node: the hero's direction is
+  `data-arrive` on the page, set with the page (it replaced the body attribute that was deleted 1.8 s later and replayed the hero), and
+  the player stage's settle is its own class that wins over the entrance, which is gone by then. (5) `burst()` keeps one removal timer per
+  element and class, and the class outlives its animation by 80 ms.
+- **Also.** The recents ring fades in 150 ms into the hold (`--hold / 3`, fade `--hold / 6`), so a plain tap does not flash it; it still
+  fills over all 450 ms. A hold clears the strip's `arrive` class. One fullscreen change settles the stage once. The progress wipe runs
+  only inside the strip's arrival (1.8 s at half speed; the class now lasts 2.0 s).
+- **Measured** (Simulator, 393x852; starts, then cancels, before to after): back to Home 15 to 11 starts, redraw on `pageshow` 6 to 0, season
+  pills 38 to 26, show-page sort 36 to 11, direction arrow 2 to 1, player close 2 to 0 (the hero no longer replays), footer toggle 9
+  cancels to 2. No console errors in 14 runs. Not reproduced: a real press (`:active`) cannot be driven by synthetic events.
+- **Build id** is `5.1.2` in the six places; change it again with any web file whose older copy would break the new one.

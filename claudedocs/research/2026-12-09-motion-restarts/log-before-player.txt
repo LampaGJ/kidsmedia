@@ -1,0 +1,10 @@
+21 movie page: Play (the player opens): starts 4 dup-groups 0 cancels 0
+         stage-in @ div.pstage | 1 | 1 | 1 | 0
+         bigplay-pulse @ button.bigplay | 1 | 1 | 1 | 0
+         rise @ h1.ptitle | 1 | 1 | 1 | 0
+         pop-in @ button.round.close | 1 | 1 | 1 | 0
+22 player: fullscreenchange fires twice (enter, exit), 1.8 s apart: starts 0 dup-groups 0 cancels 0
+23 player: close (back to the movie page): starts 2 dup-groups 0 cancels 0
+         hero-in-back @ div.hero | 1 | 1 | 1 | 0
+         hero-in @ div.hero | 1 | 1 | 1 | 0
+errs []

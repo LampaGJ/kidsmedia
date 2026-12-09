@@ -458,9 +458,9 @@ test('sync: the status dot', () => {
   assert.equal(syncStatus({ pending: 0, lastOk: false }), 'offline'); assert.equal(syncStatus({ pending: 0, lastOk: null }), 'offline');
 });
 
-const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15';
-const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
-const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.25 (KHTML, like Gecko) Version/26.0 Safari/605.1.25';
+const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.25 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.1.25 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
 const ipadEnv = { ua: IPAD_MAC_UA, maxTouchPoints: 5, screenWidth: 834, screenHeight: 1194, dpr: 2, cores: 8, colorDepth: 24, language: 'en-US' };
 
 test('fingerprint: an iPad that presents a Mac UA is an iPad, an iPhone is an iPhone, a Mac without touch is a Mac', () => {
@@ -1002,7 +1002,7 @@ test('player (#29): one row and the video; nothing of the movie page is in it', 
   const src = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
   const p = src.slice(src.indexOf('function openPlayer('), src.indexOf('function closePlayer('));
   assert.ok(!/pinfo|pshot|pcol|pplay|factsLine|isMovie/.test(p));
-  assert.ok(/class: 'ptitle'/.test(p) && /playerTitleParts\(m\)/.test(p) && /class: 'pstage'/.test(p));
+  assert.ok(/class: 'ptitle'/.test(p) && /playerTitleParts\(m\)/.test(p) && /class: 'pstage in'/.test(p));
   assert.ok(!/pinfo|pshot|pcol|pplay|--z-pinfo/.test(CSS));
 });
 test('player (#29): CSS is the same one row in portrait and landscape; the title is one line; the page is locked; the video fits its cell', () => {
@@ -1025,7 +1025,7 @@ test('player title parts (#29): Show - Episode - S01E37, only the code is kept w
 });
 test('fullscreen routes (#29): iPhone drops playsinline so play() itself goes full screen; the video element routes are tried in order', () => {
   assert.equal(playsInline('Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)'), false);
-  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15'), true);   // iPad reports a Mac
+  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.25'), true);   // iPad reports a Mac
   assert.equal(playsInline(''), true);
   assert.deepEqual(fullscreenRoutes({ requestFullscreen() {}, webkitEnterFullscreen() {} }), ['requestFullscreen', 'webkitEnterFullscreen']);
   assert.deepEqual(fullscreenRoutes({}), []); assert.deepEqual(fullscreenRoutes(null), []);
@@ -1301,7 +1301,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.1.1', 'app.js?b=5.1.1', 'lib.js?b=5.1.1', 'sfx.js?b=5.1.1'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.1.2', 'app.js?b=5.1.2', 'lib.js?b=5.1.2', 'sfx.js?b=5.1.2'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -1344,4 +1344,61 @@ test('black screen: the page is never left empty by a motion or a newer CSS feat
   assert.ok(/--ease-spring:\s*cubic-bezier/.test(rest), 'the spring tokens have a cubic-bezier fallback outside @supports');
   const decls = css.split(/[;{}]/).map((d) => d.trim());                      // the declaration before each color-mix one must be a plain background
   decls.forEach((d, k) => { if (/^background:/.test(d) && /color-mix\(/.test(d)) assert.ok(/^background:/.test(decls[k - 1]) && !/color-mix\(/.test(decls[k - 1]), 'color-mix needs a plain background fallback right before it: ' + d.slice(0, 70)); });
+});
+
+// ======================================= animations start once (#32 restart fix, 2026-12-09) --
+import { sameSequence } from '../web/lib.js';
+
+test('restart fix: sameSequence is identity and order', () => {
+  const a = {}, b = {}, c = {};
+  assert.equal(sameSequence([], []), true); assert.equal(sameSequence([a, b], [a, b]), true);
+  assert.equal(sameSequence([a, b], [b, a]), false); assert.equal(sameSequence([a], [a, b]), false); assert.equal(sameSequence([a, b], [a, c]), false);
+});
+
+test('restart fix: a list is never rebuilt from the same nodes (a re-inserted node restarts its CSS animations)', () => {
+  const app = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
+  assert.ok(/function setChildren\(parent, nodes\) \{\s*if \(sameSequence\(/.test(app));
+  // the lists that hold nodes which already carry an entrance or a fade go through setChildren
+  for (const rx of [/setChildren\(\$\('#grid'\)/, /setChildren\(\$\('#favRow'\)/, /setChildren\(out, /, /setChildren\(list, /]) assert.ok(rx.test(app), String(rx));
+  assert.ok(!/\$\('#grid'\)\.replaceChildren|\$\('#favRow'\)\.replaceChildren|out\.replaceChildren\(\.\.\.hits|list\.replaceChildren|pills\.replaceChildren/.test(app), 'no direct replaceChildren on those lists');
+  // nodes are kept, not rebuilt: favourites, result rows, the "nothing found" row, the season buttons
+  assert.ok(/const favNodes = new Map\(\)/.test(app) && /const hitRows = new Map\(\)/.test(app) && /const snoneRow = h\(/.test(app) && /const seasonBtns = rec\.seasons\.map/.test(app));
+});
+
+test('restart fix: the sort label is rebuilt only when the mode changes, and the season buttons only change aria-pressed', () => {
+  const app = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
+  assert.ok(/if \(sort\.key !== shownKey\) paintMode\(sort\)/.test(app));
+  assert.ok(/label\.replaceChildren/.test(app.slice(app.indexOf('const paintMode'))) && !/el\.paint = \(sort\) => \{[^}]*label\.replaceChildren/.test(app));
+  assert.ok(/if \(b\.getAttribute\('aria-pressed'\) !== on\) b\.setAttribute/.test(app));
+});
+
+test('restart fix: a burst cancels the previous removal of the same class, so a second tap cannot cut its animation short', () => {
+  const app = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
+  assert.ok(/clearTimeout\(t\[cls\]\); t\[cls\] = wait\(baseMs \+ 80/.test(app));
+  assert.ok(/clearTimeout\(enterTimer\)/.test(app) && /enterTimer = wait\(/.test(app), 'the poster entrance cleanup is one timer');
+});
+
+test('restart fix: no animation name changes on a node that is already standing', () => {
+  assert.ok(!/body\[data-nav/.test(CSS) && !/dataset\.nav\b/.test(readCss(new URL('../web/app.js', import.meta.url), 'utf8')), 'the hero direction is not a body attribute that is toggled later');
+  assert.ok(/\.page\[data-arrive="back"\] \.hero \{ animation-name: hero-in-back/.test(CSS));
+  const app = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
+  assert.ok(/\$\('#' \+ kind\)\.dataset\.arrive = back \? 'back' : 'fwd'/.test(app));
+  // the player stage: the entrance is a class that is dropped when it ends; the settle is a different class that wins; neither is selected by :not([hidden])
+  assert.ok(/\.pstage\.in \{ animation: stage-in/.test(CSS) && /\.pstage\.settle \{ animation: stage-settle/.test(CSS));
+  assert.ok(CSS.indexOf('.pstage.in {') < CSS.indexOf('.pstage.settle {'), 'settle comes after in at equal specificity, so it wins');
+  assert.ok(!/\.player:not\(\[hidden\]\) \.pstage/.test(CSS));
+  assert.ok(/class: 'pstage in'/.test(app) && /e\.animationName === 'stage-in'\) stage\.classList\.remove\('in'\)/.test(app) && /st\.classList\.remove\('in'\);/.test(app));
+  // episode tiles and the progress wipe run only under a class JS adds for the moment they arrive
+  assert.ok(/\.tiles \.ep\.enter \{ animation: ep-in/.test(CSS) && !/\.tiles \.ep:nth-child/.test(CSS));
+  assert.ok(/\.arrive \.mbar::before \{ animation: bar-fill/.test(CSS) && !/(^|\n)\.mbar::before \{ animation/.test(CSS));
+  assert.ok(/e\.animationName === 'ep-in'/.test(app));
+  assert.ok(/burst\(box, 'arrive', 1000\)/.test(app), 'the arrival class outlives the progress wipe (900 ms x --spd)');
+});
+
+test('restart fix: the hold ring does not flash on a tap, and a hold clears the arrival class', () => {
+  assert.ok(/\.mini\.holding::after \{ transition: opacity calc\(var\(--hold\) \/ 6\) linear calc\(var\(--hold\) \/ 3\); \}/.test(CSS));
+  assert.ok(/animation: ringfill var\(--hold\) linear forwards/.test(CSS), 'the ring still fills over the whole hold');
+  const app = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
+  assert.ok(/case 'start': tile\.parentNode && tile\.parentNode\.classList\.remove\('arrive'\)/.test(app));
+  assert.ok(/now - settledAt < 400/.test(app), 'one fullscreen change settles once');
 });

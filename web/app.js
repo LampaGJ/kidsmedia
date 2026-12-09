@@ -9,8 +9,8 @@ import {
   DEVICE_KEY, GUEST, deviceFingerprint, startProfile, readIdentity, identityDecision, pkey, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, favoritesOf, recentOf, sortsOf, playedMap,
   voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, tabPad, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPolygon, NOTCH_SLANT, NOTCH_PAD, NOTCH_PLAY, NOTCH_PLAY_GAP, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
   posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, shouldCloseMenu, MENU_LABEL,
-  motionMs, withSfxPref, sfxOn, sfxVolume,
-} from './lib.js?b=5.1.1';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
+  motionMs, withSfxPref, sfxOn, sfxVolume, sameSequence,
+} from './lib.js?b=5.1.2';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
 window.__kmBoot = 1;           // the watchdog in index.html reads this: the module graph linked and this file is running
 
 // Sound is optional. sfx.js is loaded on its own, after the page works, so a missing, stale or broken sfx.js (or no Web Audio at all) can only mean
@@ -19,7 +19,7 @@ let sfxPlay = null;
 const sfx = (event) => { try { return sfxPlay ? sfxPlay(event) : false; } catch { return false; } };
 function startSfx() {
   try {
-    import('./sfx.js?b=5.1.1').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; }).catch(() => { /* silent */ });
+    import('./sfx.js?b=5.1.2').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; }).catch(() => { /* silent */ });
   } catch { /* an engine without dynamic import: silent */ }
 }
 
@@ -30,7 +30,17 @@ const DEFAULT_C = '#6b4bd8';
 const spd = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spd')) || 1;
 const wait = (baseMs, fn) => setTimeout(fn, motionMs(baseMs, spd()));
 /** Restart a one-shot class animation: off, reflow, on, then off again after `baseMs` (at speed 1). */
-function burst(el, cls, baseMs) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); wait(baseMs, () => el.classList.remove(cls)); }
+const burstTimers = new WeakMap();   // element -> { class: timer }: a second burst of the same class must cancel the first one's removal, or it would cut the new animation short
+function burst(el, cls, baseMs) {
+  el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  const t = burstTimers.get(el) || {}; clearTimeout(t[cls]); t[cls] = wait(baseMs + 80, () => el.classList.remove(cls));   // +80: the class outlives its animation, so the removal never cuts the last frame burstTimers.set(el, t);
+}
+/** Put these nodes in this parent, in this order, and touch the DOM only when that is not already so. A replaceChildren of the very same nodes removes
+ *  and re-inserts them, and a re-inserted node starts every CSS animation on it again (an entrance replaying on content that never left). */
+function setChildren(parent, nodes) {
+  if (sameSequence([...parent.children], nodes)) return false;
+  parent.replaceChildren(...nodes); return true;
+}
 const ICONS = {
   play: ['fill', 'M7 4.5v15l13-7.5z'],
   back: ['', 'M15 5l-7 7 7 7'],
@@ -89,15 +99,22 @@ function sortControl(defs, cur, onChange, cls = '') {
   const ctl = { el, setOpen };
   label.addEventListener('click', () => setOpen(el.dataset.open !== 'true'));
   arrow.addEventListener('click', () => { sfx('sort-change'); onChange(flipSort(cur)); });
+  let shownKey = null;
   el.paint = (sort) => {
     cur = sort;
+    if (sort.key !== shownKey) paintMode(sort);        // the name, symbol and menu change only with the mode: a direction flip, a tab change or a sync must not replay the label's entrance
+    if (arrow.dataset.dir !== sort.dir) {
+      arrow.dataset.dir = sort.dir;
+      arrow.setAttribute('aria-label', sort.dir === 'asc' ? 'Going up. Tap to go down' : 'Going down. Tap to go up');
+    }
+  };
+  const paintMode = (sort) => {
+    shownKey = sort.key;
     const text = defs.find((d) => d[0] === sort.key)[1];
     // The mode's symbol and name; no chevron. Every name sits in one grid cell and only the current one shows, so the control is as wide as
     // its widest name whichever mode is chosen and never changes size (#28).
     label.replaceChildren(icon(SORT_ICON[sort.key]), h('span', { class: 'seg-stack' }, ...defs.map(([k, t]) => h('span', { class: k === sort.key ? 'cur' : '' }, t.replace('/', '/\u200b')))));
     label.setAttribute('aria-label', 'Sort by ' + text + '. Tap to choose');
-    arrow.dataset.dir = sort.dir;
-    arrow.setAttribute('aria-label', sort.dir === 'asc' ? 'Going up. Tap to go down' : 'Going down. Tap to go up');
     menu.replaceChildren(...defs.filter(([key]) => key !== sort.key).map(([key, t]) => h('button', {   // only the OTHER modes
       type: 'button', role: 'menuitem', class: 'smitem', 'data-key': key,
       onclick: () => { sfx('sort-change'); onChange(chooseSort(cur, key)); setOpen(false); } }, icon(SORT_ICON[key]), h('span', {}, t))));
@@ -213,12 +230,14 @@ function applyScope() {
   scheduleCaptions();
 }
 /** The first 12 visible posters bounce in, staggered: on a scope change and the first render only (a re-render never calls this), so the Home posters do not replay each time Home is shown again. */
+let enterTimer = 0;
 function enterCards() {
+  clearTimeout(enterTimer);                                       // an earlier call's cleanup must not cut this call's animations
   const cards = [...document.querySelectorAll('#grid .card')];
   for (const a of cards) a.classList.remove('enter');
   void document.body.offsetWidth;
   cards.filter((a) => !a.hidden).slice(0, 12).forEach((a, i) => { a.style.setProperty('--i', i); a.classList.add('enter'); });
-  wait(1400, () => { for (const a of cards) a.classList.remove('enter'); });
+  enterTimer = wait(1400, () => { for (const a of cards) a.classList.remove('enter'); });
 }
 
 /** Sort the main grid (Title, Year or Score), remembered per view. The corner control is built once and re-painted. */
@@ -231,7 +250,7 @@ function applySort() {
   }
   gridSort.paint(sort);
   const sorted = sortRows(S.items, sort, titleGet);
-  $('#grid').replaceChildren(...sorted.map((it) => {
+  setChildren($('#grid'), sorted.map((it) => {
     const a = S.cards.get(kindOf(it) + ':' + it.id), sub = a.querySelector('.sub');
     const text = sort.key === 'year' ? (it.year ? String(it.year) : '') : sort.key === 'score' ? [scoreText(it.score), rtText(it.rt)].filter(Boolean).join('  ') : '';
     sub.textContent = text; sub.hidden = !text;
@@ -250,23 +269,30 @@ function smallCard(rec, href, sub, extra) {
   return h('a', { class: 'card small', href, draggable: 'false', 'aria-label': sub ? `${rec.title}, ${sub}` : rec.title, ...extra }, poster(rec));
 }
 
+const favNodes = new Map();      // 'movie:id' | 'show:id' -> its <a>, kept for the life of the page: a redraw reuses the node, so its picture does not fade in again
+function favCard(k, last) {
+  const it = S.byKey.get(k);
+  let a = favNodes.get(k);
+  if (kindOf(it) === 'movie') { if (!a) favNodes.set(k, a = smallCard(it, `#/movie/${it.id}`, '')); return a; }
+  // A favourite show plays a random episode in the browser straight from the tap (the play link is handled
+  // inside the tap, see boot). The next pick is made after the tap, in place: the node stays, only its link changes.
+  if (a && !a.dataset.stale) return a;
+  const ep = pickRandomEpisode(it, last[it.id]);
+  if (!a) {
+    a = smallCard(it, playHash(ep.path), 'play a surprise episode', { 'data-path': ep.path });
+    a.addEventListener('click', () => {
+      store.set(pkey(S.ps.id, 'lastpick'), { ...lastPicks(), [it.id]: a.dataset.path });
+      a.dataset.stale = '1'; setTimeout(renderRows, 0);
+    });
+    favNodes.set(k, a);
+  } else { a.setAttribute('href', playHash(ep.path)); a.dataset.path = ep.path; delete a.dataset.stale; }
+  return a;
+}
 function renderRows() {
   const all = S.scope === 'all' && S.lib;
   const last = lastPicks();
   const favs = favorites().reverse().filter((k) => S.byKey.has(k));          // newest favorited first
-  $('#favRow').replaceChildren(...favs.map((k) => {
-    const it = S.byKey.get(k);
-    if (kindOf(it) === 'movie') return smallCard(it, `#/movie/${it.id}`, '');
-    // A favourite show plays a random episode in the browser straight from the tap (the play link is handled
-    // inside the tap, see boot). The next pick is made after the tap.
-    const ep = pickRandomEpisode(it, last[it.id]);
-    const a = smallCard(it, playHash(ep.path), 'play a surprise episode', { 'data-path': ep.path });
-    a.addEventListener('click', () => {
-      store.set(pkey(S.ps.id, 'lastpick'), { ...lastPicks(), [it.id]: a.dataset.path });
-      setTimeout(renderRows, 0);
-    });
-    return a;
-  }));
+  setChildren($('#favRow'), favs.map((k) => favCard(k, last)));
   $('#favs').hidden = !all || !favs.length;                                   // no favorites: nothing renders and no space is taken
   renderStrip();
 }
@@ -318,9 +344,14 @@ function unlockPage() {
   document.body.classList.remove('playing'); document.body.style.top = ''; scrollTo(0, S.lockY || 0);
 }
 /** The picture settles like a pillow when it enters or leaves fullscreen (the player's own scale, never an ancestor of anything but the video: H10). */
+let settledAt = -1e9;
 function settleStage() {
   const st = document.querySelector('#player .pstage');
-  if (st) { burst(st, 'settle', 480); sfx('fullscreen-enter'); }
+  const now = performance.now();
+  if (!st || now - settledAt < 400) return;                  // one fullscreen change can raise both fullscreenchange and webkit*fullscreen: one settle and one sound
+  settledAt = now;
+  st.classList.remove('in');                                 // never leave the entrance behind to restart when the settle ends
+  burst(st, 'settle', 480); sfx('fullscreen-enter');
 }
 function openPlayer(m, path, link) {
   stopPrompt();
@@ -373,7 +404,9 @@ function openPlayer(m, path, link) {
   box.replaceChildren(
     h('button', { class: 'round close', 'aria-label': 'Close the player', onclick: goBack }, icon('close')),
     h('h1', { class: 'ptitle', 'aria-label': playerTitleText(m) }, ...parts.flatMap((p, k) => [k ? h('span', { class: 'psep', 'aria-hidden': 'true' }, '-') : null, h('span', { class: p.keep ? 'pt keep' : 'pt' }, p.t)])),
-    h('div', { class: 'pstage' }, video, pic, big, err));
+    h('div', { class: 'pstage in' }, video, pic, big, err));
+  const stage = box.querySelector('.pstage');
+  stage.addEventListener('animationend', (e) => { if (e.target === stage && e.animationName === 'stage-in') stage.classList.remove('in'); });   // the entrance is over: dropped, so the settle can never fall back into it
   box.hidden = false; S.playing = true; S.cb = { link, done: false }; lockPage();
   video.src = mediaPath(path);
   if (!link.autoplay) { big.hidden = false; return; }          // autoplay=0: wait for the big Play button
@@ -474,15 +507,27 @@ function openShow(rec, firstSeason) {
   for (const r of episodeRows(rec)) tiles.set(r.ep.path, buildTile(rec, r));
 
   const pills = h('div', { class: 'pills', role: 'group', 'aria-label': 'Seasons: tap to show only these' });
-  const all = h('button', { class: 'pill clear', onclick: () => { sfx('sort-change'); active = new Set(); redraw(); } }, 'Show all');
+  // The season buttons are built once; a redraw only changes aria-pressed (so only the button that just turned on pops) and shows or hides Show all.
+  const all = h('button', { class: 'pill clear', hidden: true, onclick: () => { sfx('sort-change'); active = new Set(); redraw(); } }, 'Show all');
+  const seasonBtns = rec.seasons.map((s, i) => h('button', {
+    class: 'pill', 'aria-label': s.name, 'aria-pressed': 'false',
+    onclick: () => { sfx('sort-change'); active = toggleSeason(active, i); redraw(); },
+  }, s.number === 0 ? '\u2605' : s.number != null ? String(s.number) : s.name));
+  pills.append(...seasonBtns, all);
   const sorts = sortControl(SHOW_SORTS, sort, (next) => { sort = next; saveSort('show', sort); redraw(); }, 'inline');
+  // An episode tile enters (rises in) only when it is newly put in the list, at most 12 at a time; a tile that stays, even in a new place, does not replay it.
+  list.addEventListener('animationend', (e) => { if (e.animationName === 'ep-in' && e.target.classList) e.target.classList.remove('enter'); });
   function redraw() {
-    pills.replaceChildren(...rec.seasons.map((s, i) => h('button', {
-      class: 'pill', 'aria-label': s.name, 'aria-pressed': String(active.has(i)),
-      onclick: () => { sfx('sort-change'); active = toggleSeason(active, i); redraw(); },
-    }, s.number === 0 ? '★' : s.number != null ? String(s.number) : s.name)), ...(active.size ? [all] : []));
+    seasonBtns.forEach((b, i) => { const on = String(active.has(i)); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); });
+    all.hidden = !active.size;
     sorts.paint(sort);
-    list.replaceChildren(...showEpisodes(rec, active, sort).map((r, k) => { const li = tiles.get(r.ep.path); li.style.setProperty('--i', Math.min(k, 11)); return li; }));
+    const present = new Set(list.children);
+    let entering = 0;
+    setChildren(list, showEpisodes(rec, active, sort).map((r) => {
+      const li = tiles.get(r.ep.path);
+      if (!present.has(li) && entering < 12) { li.style.setProperty('--i', entering++); li.classList.add('enter'); } else li.classList.remove('enter');
+      return li;
+    }));
   }
   page.replaceChildren(backBtn(),
     h('div', { class: 'showhead' }, hero(rec),
@@ -583,7 +628,7 @@ function renderStrip() {
   if (!S.stripSeen) { S.stripSeen = true; arriveStrip(); }      // the first draw drops in; later redraws (a resize, a play) never do
 }
 /** The notch tiles drop in. Called on the first draw and when a route returns to Home, never on resize (the tiles are rebuilt then, which would replay it). */
-function arriveStrip() { const box = $('#strip'); if (box) burst(box, 'arrive', 800); }
+function arriveStrip() { const box = $('#strip'); if (box) burst(box, 'arrive', 1000); }   // 1000: the progress wipe (200 ms delay + 700 ms) is the last to finish, at 900 x --spd
 
 // ---- the long-press menu: Play / Restart / Random
 const MENU_ICON = { play: 'play', restart: 'restart', random: 'dice' };
@@ -662,7 +707,7 @@ function attachPress(tile, row, rec) {
   const dispatch = (ev) => {
     const r = pressReducer(st, ev); st = r.state;
     switch (r.effect) {
-      case 'start': tile.classList.add('holding'); timer = setTimeout(() => dispatch({ type: 'timer', t: performance.now() }), LONGPRESS_MS);   // the hold stays 450 ms at any speed
+      case 'start': tile.parentNode && tile.parentNode.classList.remove('arrive'); tile.classList.add('holding'); timer = setTimeout(() => dispatch({ type: 'timer', t: performance.now() }), LONGPRESS_MS);   // the hold stays 450 ms at any speed
         snd = setTimeout(() => sfx('long-press-start'), 200); break;   // with the shake, which starts 200 ms in (not scaled: it is the hold's own feedback)
       case 'fire': case 'fire-swallow':
         clear(); burst(tile, 'fired', 480);
@@ -746,8 +791,15 @@ function paintVoice() {
 // (the magnifier is its first child, so it rides the left edge). Results are rows: poster, title, type and year.
 let closeSearch = () => {};
 
-/** One result row: the whole row is the link. */
+/** One result row: the whole row is the link. Kept per title: a row that stays in the list from one key to the next is the same node, so its picture does not fade in again. */
+const hitRows = new Map();
+const snoneRow = h('li', { class: 'snone' }, 'Hmm, nothing found. Try another name!');   // one node: a second miss while it is showing does not shake it again
 function hitRow(rec) {
+  const key = kindOf(rec) + ':' + rec.id;
+  if (!hitRows.has(key)) hitRows.set(key, buildHitRow(rec));
+  return hitRows.get(key);
+}
+function buildHitRow(rec) {
   const thumb = h('span', { class: 'thumb', style: rec.color ? `--pc:${rec.color}` : null });
   if (rec.poster) {
     const img = h('img', { src: art(rec.poster), alt: '', decoding: 'async', draggable: 'false', loading: 'lazy' });
@@ -769,7 +821,7 @@ function initSearch() {
     const text = q.value.trim(), hits = searchHits(S.items, text), had = out.children.length;
     out.classList.toggle('fresh', !had && hits.length > 0);          // the rows bounce in only when the list goes from empty to filled, not on every key
     const none = !!text && !hits.length; if (none && !nothing) sfx('error'); nothing = none;
-    out.replaceChildren(...(hits.length ? hits.map(hitRow) : text ? [h('li', { class: 'snone' }, 'Hmm, nothing found. Try another name!')] : []));
+    setChildren(out, hits.length ? hits.map(hitRow) : text ? [snoneRow] : []);
     res.hidden = !isOpen() || !out.children.length;
     res.scrollTop = 0;
     if (q.value !== '') stopPrompt();                           // typing ends the spoken hint
@@ -833,8 +885,7 @@ function route() {
   S.cur = location.hash;
   closeSearch(); closeMenus();
   const link = parsePlayLink(location.hash, location.origin);
-  if (back) { document.body.dataset.nav = 'back'; wait(900, () => { delete document.body.dataset.nav; }); sfx('page-back'); }   // the hero slides in from the left; the sound starts with it
-  else delete document.body.dataset.nav;
+  if (back) sfx('page-back');                                 // the hero slides in from the left (data-arrive, set in showDetail); the sound starts with it
   if (link !== null) {                                       // the player, drawn over the page of the title it belongs to
     const m = S.media.get(link.path) || fileEntry(link.path, link.title);   // a file outside the catalogue still plays
     if (m.rec) { if (S.under !== m.kind + ':' + m.rec.id) showDetail(m.kind, m.rec, null); }   // a reload or a deep link: draw that page underneath
@@ -861,7 +912,7 @@ function route() {
   }
   if (prev === 'home') S.homeY = scrollY;
   const i = n != null && Number.isFinite(Number(n)) && kind === 'show' ? Math.min(Math.max(Number(n), 0), rec.seasons.length - 1) : null;   // '/next' and '/at/<path>' (old links) open the plain page
-  showDetail(kind, rec, i);
+  showDetail(kind, rec, i, back);
   if (!back) { sfx('page-forward'); wait(280, () => sfx('item-opened')); }   // the hero's first peak is 280 ms in (x --spd)
 }
 
@@ -873,7 +924,8 @@ function showHomeView() {
 }
 
 /** Draw a movie or show page and make it the visible one. */
-function showDetail(kind, rec, seasonIdx) {
+function showDetail(kind, rec, seasonIdx, back = false) {
+  $('#' + kind).dataset.arrive = back ? 'back' : 'fwd';      // the hero's entrance direction, set with the page it belongs to and never changed on a standing page (a changed animation name restarts it)
   document.body.dataset.view = kind; S.under = kind + ':' + rec.id;
   for (const [k, el] of Object.entries({ home: $('#home'), movie: $('#movie'), show: $('#show') })) el.hidden = k !== kind;
   updateTabs(); scrollTo(0, 0); setColor(rec.color);

@@ -1,0 +1,162 @@
+01 press a movie poster (to the movie page): starts 11 dup-groups 0 cancels 2
+     BAD row-tilt @ div.poster | 0 | 0 | 0 | 2
+         --c @ body | 1 | 1 | 1 | 0
+         opacity @ div#sortHost.sortfix | 1 | 1 | 1 | 0
+         row-tilt @ div.poster | 0 | 0 | 0 | 2
+         blob-in @ button::before | 1 | 1 | 1 | 0
+         jelly @ span.lbl | 1 | 1 | 1 | 0
+         emoji-hop @ span.e | 1 | 1 | 1 | 0
+         hero-in @ div.hero | 1 | 1 | 1 | 0
+         opacity @ img.hi.in | 1 | 1 | 1 | 0
+         rise @ h1 | 1 | 1 | 1 | 0
+         rise @ p.meta.mfacts | 1 | 1 | 1 | 0
+         rise @ div.actions | 1 | 1 | 1 | 0
+         pop-in @ button.heart | 1 | 1 | 1 | 0
+02 heart on, then off (1.6 s apart): starts 3 dup-groups 0 cancels 0
+         heart-ring @ button.heart.pop-on::after | 1 | 1 | 1 | 0
+         heart-on @ svg | 1 | 1 | 1 | 0
+         heart-off @ svg | 1 | 1 | 1 | 0
+03 back to home (history.back): starts 11 dup-groups 0 cancels 0
+         --c @ body | 1 | 1 | 1 | 0
+         opacity @ div#sortHost.sortfix | 1 | 1 | 1 | 0
+         drop-in @ button.stplay | 1 | 1 | 1 | 0
+         row-tilt @ div.poster | 2 | 2 | 1 | 0
+         drop-in @ a.mini.show | 4 | 4 | 1 | 0
+         bar-fill @ span.mbar::before | 2 | 2 | 1 | 0
+errs []
+05 footer toggle TV then Movies: starts 32 dup-groups 0 cancels 2
+     BAD row-tilt @ div.poster | 0 | 0 | 0 | 2
+         row-tilt @ div.poster | 0 | 0 | 0 | 2
+         blob-in @ button::before | 2 | 2 | 1 | 0
+         jelly @ span.lbl | 2 | 2 | 1 | 0
+         emoji-hop @ span.e | 2 | 2 | 1 | 0
+         card-in @ div.poster | 24 | 24 | 1 | 0
+         transform @ svg | 1 | 1 | 1 | 0
+         label-in @ span.cur | 1 | 1 | 1 | 0
+06 sort: open pop-out, choose a mode: starts 9 dup-groups 2 cancels 0
+     BAD opacity @ div.smenu | 1 | 2 | 2 | 0
+     BAD transform @ div.smenu | 1 | 2 | 2 | 0
+         opacity @ div.smenu | 1 | 2 | 2 | 0
+         transform @ div.smenu | 1 | 2 | 2 | 0
+         item-in @ button.smitem | 2 | 2 | 1 | 0
+         transform @ svg | 1 | 1 | 1 | 0
+         visibility @ div.smenu | 1 | 1 | 1 | 0
+         label-in @ span.cur | 1 | 1 | 1 | 0
+07 sort: direction arrow: starts 1 dup-groups 0 cancels 0
+         transform @ svg | 1 | 1 | 1 | 0
+08 sort: open pop-out, choose another mode: starts 8 dup-groups 2 cancels 0
+     BAD opacity @ div.smenu | 1 | 2 | 2 | 0
+     BAD transform @ div.smenu | 1 | 2 | 2 | 0
+         opacity @ div.smenu | 1 | 2 | 2 | 0
+         transform @ div.smenu | 1 | 2 | 2 | 0
+         item-in @ button.smitem | 2 | 2 | 1 | 0
+         visibility @ div.smenu | 1 | 1 | 1 | 0
+         label-in @ span.cur | 1 | 1 | 1 | 0
+errs []
+11 recents: tap a tile (down, up after 90 ms, click): starts 29 dup-groups 0 cancels 6
+     BAD transform @ a.mini.show | 0 | 0 | 0 | 1
+     BAD opacity @ a.mini.show::after | 0 | 0 | 0 | 1
+     BAD hold-shake @ a.mini.show | 0 | 0 | 0 | 1
+     BAD ringfill @ a.mini.show::after | 0 | 0 | 0 | 1
+     BAD row-tilt @ div.poster | 0 | 0 | 0 | 2
+         transform @ a.mini.show.holding | 1 | 1 | 1 | 0
+         opacity @ a.mini.show.holding::after | 1 | 1 | 1 | 0
+         ringfill @ a.mini.show.holding::after | 1 | 1 | 1 | 0
+         transform @ a.mini.show | 0 | 0 | 0 | 1
+         opacity @ a.mini.show::after | 0 | 0 | 0 | 1
+         --c @ body | 1 | 1 | 1 | 0
+         opacity @ div#sortHost.sortfix | 1 | 1 | 1 | 0
+         hold-shake @ a.mini.show | 0 | 0 | 0 | 1
+         ringfill @ a.mini.show::after | 0 | 0 | 0 | 1
+         row-tilt @ div.poster | 0 | 0 | 0 | 2
+         blob-in @ button::before | 1 | 1 | 1 | 0
+         jelly @ span.lbl | 1 | 1 | 1 | 0
+         emoji-hop @ span.e | 1 | 1 | 1 | 0
+         hero-in @ div.hero | 1 | 1 | 1 | 0
+         label-in @ span.cur | 1 | 1 | 1 | 0
+         opacity @ img.hi.in | 1 | 1 | 1 | 0
+         rise @ h1 | 1 | 1 | 1 | 0
+         rise @ p.meta | 1 | 1 | 1 | 0
+         rise @ div.chips | 1 | 1 | 1 | 0
+         ep-in @ li.ep.enter | 12 | 12 | 1 | 0
+         rise @ div.pills | 1 | 1 | 1 | 0
+         rise @ div.sortseg.inline | 1 | 1 | 1 | 0
+         pop-in @ button.heart | 1 | 1 | 1 | 0
+12 back to home: starts 11 dup-groups 0 cancels 0
+         --c @ body | 1 | 1 | 1 | 0
+         opacity @ div#sortHost.sortfix | 1 | 1 | 1 | 0
+         drop-in @ button.stplay | 1 | 1 | 1 | 0
+         row-tilt @ div.poster | 2 | 2 | 1 | 0
+         drop-in @ a.mini.show | 4 | 4 | 1 | 0
+         bar-fill @ span.mbar::before | 2 | 2 | 1 | 0
+errs []
+13 recents: hold past 450 ms opens the menu: starts 17 dup-groups 1 cancels 4
+     BAD transform @ a.mini.show.fired | 1 | 2 | 2 | 2
+     BAD hold-shake @ a.mini.show.fired | 0 | 0 | 0 | 1
+     BAD ringfill @ a.mini.show.fired::after | 0 | 0 | 0 | 1
+         transform @ a.mini.show.holding | 1 | 1 | 1 | 0
+         opacity @ a.mini.show.holding::after | 1 | 1 | 1 | 0
+         ringfill @ a.mini.show.holding::after | 1 | 1 | 1 | 0
+         hold-shake @ a.mini.show.holding | 1 | 1 | 1 | 0
+         transform @ a.mini.show.fired | 1 | 2 | 2 | 2
+         hold-shake @ a.mini.show.fired | 0 | 0 | 0 | 1
+         ringfill @ a.mini.show.fired::after | 0 | 0 | 0 | 1
+         minipop @ a.mini.show.fired | 1 | 1 | 1 | 0
+         ring-burst @ a.mini.show.fired::after | 1 | 1 | 1 | 0
+         fade-in @ div.tscrim | 1 | 1 | 1 | 0
+         opacity @ div.tmenu.open | 1 | 1 | 1 | 0
+         transform @ div.tmenu.open | 1 | 1 | 1 | 0
+         item-in @ button.tmitem | 3 | 3 | 1 | 0
+         icon-wiggle @ svg | 3 | 3 | 1 | 0
+14 menu: choose the first option (opens the player): starts 33 dup-groups 0 cancels 2
+     BAD row-tilt @ div.poster | 0 | 0 | 0 | 2
+         --c @ body.playing | 1 | 1 | 1 | 0
+         opacity @ div#sortHost.sortfix | 1 | 1 | 1 | 0
+         opacity @ div.tmenu.open.closing | 1 | 1 | 1 | 0
+         transform @ div.tmenu.open.closing | 1 | 1 | 1 | 0
+         row-tilt @ div.poster | 0 | 0 | 0 | 2
+         stage-in @ div.pstage.in | 1 | 1 | 1 | 0
+         bigplay-pulse @ button.bigplay | 1 | 1 | 1 | 0
+         blob-in @ button::before | 1 | 1 | 1 | 0
+         jelly @ span.lbl | 1 | 1 | 1 | 0
+         emoji-hop @ span.e | 1 | 1 | 1 | 0
+         hero-in @ div.hero | 1 | 1 | 1 | 0
+         label-in @ span.cur | 1 | 1 | 1 | 0
+         item-picked @ button.tmitem.picked | 1 | 1 | 1 | 0
+         opacity @ img.hi.in | 1 | 1 | 1 | 0
+         rise @ h1 | 1 | 1 | 1 | 0
+         rise @ h1.ptitle | 1 | 1 | 1 | 0
+         rise @ p.meta | 1 | 1 | 1 | 0
+         rise @ div.chips | 1 | 1 | 1 | 0
+         ep-in @ li.ep.enter | 12 | 12 | 1 | 0
+         pop-in @ button.round.close | 1 | 1 | 1 | 0
+         rise @ div.pills | 1 | 1 | 1 | 0
+         rise @ div.sortseg.inline | 1 | 1 | 1 | 0
+         pop-in @ button.heart | 1 | 1 | 1 | 0
+15 player: close (history.back): starts 11 dup-groups 0 cancels 0
+         --c @ body | 1 | 1 | 1 | 0
+         opacity @ div#sortHost.sortfix | 1 | 1 | 1 | 0
+         row-tilt @ div.poster | 2 | 2 | 1 | 0
+         drop-in @ button.stplay | 1 | 1 | 1 | 0
+         drop-in @ a.mini.show | 4 | 4 | 1 | 0
+         bar-fill @ span.mbar::before | 2 | 2 | 1 | 0
+errs []
+21 movie page: Play (the player opens): starts 4 dup-groups 0 cancels 0
+         stage-in @ div.pstage.in | 1 | 1 | 1 | 0
+         bigplay-pulse @ button.bigplay | 1 | 1 | 1 | 0
+         rise @ h1.ptitle | 1 | 1 | 1 | 0
+         pop-in @ button.round.close | 1 | 1 | 1 | 0
+22 player: fullscreenchange fires twice (enter, exit), 1.8 s apart: starts 2 dup-groups 1 cancels 0
+     BAD stage-settle @ div.pstage.settle | 1 | 2 | 2 | 0
+         stage-settle @ div.pstage.settle | 1 | 2 | 2 | 0
+23 player: close (back to the movie page): starts 0 dup-groups 0 cancels 0
+errs []
+19 show page: back to home: starts 11 dup-groups 0 cancels 0
+         --c @ body | 1 | 1 | 1 | 0
+         opacity @ div#sortHost.sortfix | 1 | 1 | 1 | 0
+         drop-in @ button.stplay | 1 | 1 | 1 | 0
+         row-tilt @ div.poster | 2 | 2 | 1 | 0
+         drop-in @ a.mini.show | 4 | 4 | 1 | 0
+         bar-fill @ span.mbar::before | 2 | 2 | 1 | 0
+20 home: pageshow + visibilitychange redraw: starts 0 dup-groups 0 cancels 0
+errs []
