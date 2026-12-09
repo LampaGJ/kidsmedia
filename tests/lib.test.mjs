@@ -1406,7 +1406,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.26.0', 'app.js?b=5.26.0', 'lib.js?b=5.26.0', 'sfx.js?b=5.26.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.27.0', 'app.js?b=5.27.0', 'lib.js?b=5.27.0', 'sfx.js?b=5.27.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -2157,7 +2157,7 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
   assert.ok(/\.cards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(html) && !/max-width: 680px/.test(html), '2x2 at every size, not a narrow column');
   assert.ok(!/class="num"|<details|Do it by hand|id="next"|id="check"/.test(html), 'no numbered steps, no single Next button, no by-hand section');
   for (const k of ['shortcut', 'certificate', 'motion', 'camera']) assert.ok(new RegExp(`<a class="btn" role="button" data-k="${k}">`).test(html), 'a bottom button on the ' + k + ' card');
-  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.26\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
+  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.27\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
   assert.ok(/fetch\('https:\/\/' \+ HOST \+ '\/healthz', \{ mode: 'no-cors'/.test(html) && /HOST = 'kidsmedia\.local'/.test(html) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 8000\)/.test(html) && /setInterval\(function \(\) \{ if \(!document\.hidden && certTrusted !== true\) testCert\(\); \}, 3000\)/.test(html), 'the trust test: no-cors, 8 s, every 3 s while visible and not green');
   assert.ok(/addEventListener\('pageshow'/.test(html) && /addEventListener\('visibilitychange'/.test(html) && /p\.onchange/.test(html), 'it re-reads when the page comes back and when a permission changes');
   assert.ok(/location\.replace\('https:\/\/' \+ HOST \+ '\/secure#setup=1&sc=' \+ saved\.sc \+ '&cert=1'\)/.test(html) && /window\.isSecureContext === true \|\| location\.protocol !== 'http:'/.test(html), 'trusted on http: it goes to https by itself, carrying the setup flag, the Shortcut state and the certificate in the hash');
@@ -2174,7 +2174,7 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
 });
 
 // ============================================ the four cards on /secure (#54 v2, 5.24.0)
-import { secureState, HINT_HTTPS, HINT_CAMERA_DENIED, HINT_MOTION_DENIED, NOTE_CAMERA_ASK, NOTE_SAFARI_OPEN, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_VISIBLE_MS, LABEL_LOCKED, STRIP_TEXT } from '../web/secure-state.js';
+import { secureState, HINT_HTTPS, HINT_CAMERA_DENIED, HINT_MOTION_DENIED, NOTE_CAMERA_ASK, NOTE_SAFARI_OPEN, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_VISIBLE_MS, LABEL_LOCKED } from '../web/secure-state.js';
 const BASE54 = { shortcutState: 'unknown', shortcutAdded: false, certTrusted: null, certStep: 'download', asked: true, pingOut: false, certWaiting: false, settling: false, isSecureContext: false, hasMotionApi: true, hasRequestPermission: true, motionSeen: false, motionPermission: null, hasGetUserMedia: true, cameraState: 'prompt', cameraPhase: 'idle', motionPhase: 'idle' };
 const S54 = (o) => secureState({ ...BASE54, ...o });
 const row54 = (c) => [c.state, c.word, c.buttonLabel, c.buttonEnabled ? 'on' : 'off'].join('|');
@@ -2208,14 +2208,14 @@ test('secure state (#54 v2): the cards in every combination that matters', () =>
   // the lower row, both top cards green on https, no setup running: a button on each (the manual path)
   r = S54({ ...TOP });
   assert.equal(row54(r.motion), 'orange|Off|Allow Motion|on'); assert.equal(row54(r.camera), 'orange|Off|Allow Camera|on'); assert.deepEqual(r.motion.action, { id: 'allow-motion', mode: 'ask' }); assert.deepEqual(r.camera.action, { id: 'allow-camera', mode: 'ask' });
-  // the automatic setup: the camera question is open, motion waits, then the tap anywhere
+  // the automatic setup: the camera question is open, motion waits, then the first tap on the page
   r = S54({ ...TOP, cameraPhase: 'prompting', motionPhase: 'wait' });
-  assert.equal(row54(r.camera), 'working|Waiting for the prompt…||off'); assert.ok(r.camera.instruction.includes(NOTE_CAMERA_ASK), 'the line stays while the prompt is open'); assert.equal(row54(r.motion), 'orange|Off||off'); assert.equal(r.strip.show, false);
+  assert.equal(row54(r.camera), 'working|Waiting for the prompt…||off'); assert.ok(r.camera.instruction.includes(NOTE_CAMERA_ASK), 'the line stays while the prompt is open'); assert.equal(row54(r.motion), 'orange|Off||off'); assert.equal('strip' in r, false, '#57: no strip');
   r = S54({ ...TOP, cameraState: 'granted', cameraPhase: 'done', motionPhase: 'armed' });
-  assert.equal(row54(r.camera), 'green|On||off'); assert.equal(row54(r.motion), 'working|Waiting for you…||off'); assert.equal(r.strip.show, true); assert.equal(r.strip.text, STRIP_TEXT); assert.equal(STRIP_TEXT, 'Tap anywhere to allow motion');
+  assert.equal(row54(r.camera), 'green|On||off'); assert.equal(row54(r.motion), 'working|Waiting for a tap…||off', '#57: armed: the word is the cue, no instruction line, no strip'); assert.equal(r.motion.instruction, ''); assert.equal(r.current, 'motion'); assert.equal(r.motion.current, true); assert.equal(JSON.stringify(r).match(/[Tt]ap anywhere/), null, 'no text says tap anywhere');
   // fallbacks: the camera call needed a tap (button back); the motion tap was missed (button back)
-  r = S54({ ...TOP, cameraPhase: 'gesture', motionPhase: 'armed' }); assert.equal(row54(r.camera), 'orange|Off|Allow Camera|on'); assert.ok(r.camera.instruction.includes(NOTE_CAMERA_ASK)); assert.equal(r.strip.show, true);
-  r = S54({ ...TOP, cameraState: 'granted', motionPhase: 'missed' }); assert.equal(row54(r.motion), 'orange|Off|Allow Motion|on'); assert.ok(/did not reach/.test(r.motion.instruction)); assert.equal(r.strip.show, false);
+  r = S54({ ...TOP, cameraPhase: 'gesture', motionPhase: 'armed' }); assert.equal(row54(r.camera), 'orange|Off|Allow Camera|on'); assert.ok(r.camera.instruction.includes(NOTE_CAMERA_ASK)); assert.equal(r.motion.word, 'Waiting for a tap…');
+  r = S54({ ...TOP, cameraState: 'granted', motionPhase: 'missed' }); assert.equal(row54(r.motion), 'orange|Off|Allow Motion|on'); assert.ok(/did not reach/.test(r.motion.instruction));
   // tapped and answered, denied, none
   r = S54({ ...TOP, motionPermission: 'granted', cameraState: 'granted' }); assert.equal(row54(r.motion), 'green|On||off'); assert.equal(row54(r.camera), 'green|On||off'); assert.equal(r.allSet, true, 'all four green');
   r = S54({ ...TOP, motionPermission: 'denied', cameraState: 'denied' }); assert.equal(row54(r.motion), 'red|Denied||off'); assert.equal(row54(r.camera), 'red|Denied||off'); assert.equal(r.motion.instruction, HINT_MOTION_DENIED); assert.equal(r.camera.instruction, HINT_CAMERA_DENIED);
@@ -2319,14 +2319,15 @@ test('secure page (#54 v2): the automatic questions run only after the hop; the 
   assert.ok(/<svg viewBox="0 0 48 48"/.test(html) && !/<img|url\(|href="http/.test(html), 'inline icons, nothing fetched');
   for (const w of ['green', 'red', 'orange', 'locked', 'working']) assert.ok(new RegExp('g-' + w).test(html), 'a badge glyph for ' + w + ': never colour alone');
   assert.ok(/--coral: #ff6b6b; --amber: #ff8a3d/.test(html) && /--mint: #4ee6c0/.test(html));
-  assert.ok(/id="strip" role="status" hidden>Tap anywhere to allow motion</.test(html) && /\.strip \{[^}]*animation: pulse/.test(html) && !/\.strip \{[^}]*position: (sticky|fixed|absolute)/.test(html), 'the pulsing prompt strip is a normal block under the cards, never pinned over a button');
+  assert.ok(!/id="strip"|\.strip\b|@keyframes pulse/.test(html) && !/tap anywhere/i.test(html), '#57: no strip element, no strip CSS, no words about tapping anywhere anywhere in the page');
+  assert.ok(/addEventListener\('pointerup', fire, \{ capture: true, passive: true \}\)/.test(html) && /addEventListener\('touchend', fire, \{ capture: true, passive: true \}\)/.test(html), 'the one-shot listener is still armed');
 });
 test('secure page (#54 v2): live progress: a working spinner, one current ring, a pop once when a card turns green, only transform and opacity animate', () => {
   const html = readFileSync(new URL('../web/secure.html', import.meta.url), 'utf8');
   assert.ok(/\.card\[data-state="working"\] \.spin \{ display: inline; animation: spin calc\(1100ms \* var\(--spd\)\) linear infinite; \}/.test(html) && /@keyframes spin \{ to \{ transform: rotate\(360deg\); \} \}/.test(html), 'a spinner on the icon');
   assert.ok(/\.card\[data-current="1"\] \{ box-shadow:/.test(html) && /setAttribute\('aria-current', 'step'\)/.test(html), 'one card carries the ring');
   assert.ok(/shown\[k\] !== 'green' && c\.state === 'green'/.test(html) && /\.card\.pop \{ animation: pop calc\(480ms \* var\(--ease\)?/.test(html.replace('var(--spd)) var(--ease-spring)', 'var(--ease)')) || /\.card\.pop \{ animation: pop calc\(480ms \* var\(--spd\)\) var\(--ease-spring\); \}/.test(html), 'the spring pop plays once, when a card turns green');
-  assert.ok(/prefers-reduced-motion: reduce\) \{ \.card\.pop, \.strip \{ animation: none; \}/.test(html), 'off under reduced motion');
+  assert.ok(/prefers-reduced-motion: reduce\) \{ \.card\.pop \{ animation: none; \}/.test(html), 'off under reduced motion');
   for (const kf of html.match(/@keyframes [a-z]+ \{[^@]*?\}\s*\}?/g) || []) assert.ok(!/\b(width|height|top|left|margin|padding)\s*:/.test(kf), 'compositor properties only: ' + kf.slice(0, 40));
 });
 
@@ -2347,7 +2348,7 @@ test('Play triangle size (#55, 5.25.0): 20% smaller from one token; the left edg
   assert.equal(stripFit(Array(30).fill('movie'), 80, Math.max(0, 547 - playLayout().lead - NOTCH_PAD), GAP47), 6, 'the tile counts do not change (iPad portrait notch: 6)');
 });
 
-test('secure page (#56, 5.26.0): landscape is one row of four equal cards with the buttons on one line; portrait stays 2x2; nothing is clipped and the strip never covers a button', () => {
+test('secure page (#56, 5.26.0): landscape is one row of four equal cards with the buttons on one line; portrait stays 2x2; nothing is clipped and there is no strip to cover a button', () => {
   const html = readFileSync(new URL('../web/secure.html', import.meta.url), 'utf8');
   const css = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
   assert.ok(/\.cards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(css), 'portrait: the 2x2 grid, as before');
@@ -2356,6 +2357,6 @@ test('secure page (#56, 5.26.0): landscape is one row of four equal cards with t
   assert.ok(/@supports \(grid-template-rows: subgrid\) \{\s*(\/\*[\s\S]*?\*\/\s*)?@media \(orientation: landscape\) \{[^@]*grid-row: span 6; grid-template-rows: subgrid/.test(css) && /\.card > \.btn \{ grid-row: 5; align-self: end; \}/.test(css), 'the cards share six rows (with an unconditional flex fallback above), so the buttons line up');
   assert.ok(/\.card svg \{ width: 56px; height: 56px; \}/.test(land) && 56 >= 48, 'a smaller icon in landscape, never under 48 px');
   assert.ok(!/overflow:\s*(hidden|clip)/.test(css), 'nothing clips the ring or the glow');
-  assert.ok(!/\.strip \{[^}]*position:/.test(css), 'the strip is a normal block');
+  assert.ok(!/\.strip\b/.test(css), '#57: there is no strip any more');
   assert.ok(/\.w \{[^}]*font-size: 30px/.test(css) && /\.ins \{[^}]*font-size: 22px/.test(css) && /\.btn \{[^}]*min-height: 72px/.test(css) && /\.n \{ font-size: 24px; \}\s*\.w \{ font-size: 28px; \}/.test(land), 'text stays at 22 px or more, buttons at 72');
 });

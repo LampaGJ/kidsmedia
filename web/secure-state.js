@@ -15,8 +15,8 @@
 //   certWaiting  Trust Profile was tapped: the page is polling the trust test until it passes
 //   settling     just arrived on https from the hop: the lower cards read 'Checking…' for a moment while the permissions are re-read
 //   cameraPhase  'idle' (nothing asked) | 'prompting' (the page asked and the iPad's question is open) | 'gesture' (the call was refused at once: it needs a tap) | 'done'
-//   motionPhase  'idle' | 'wait' (the camera question comes first) | 'armed' (the next tap anywhere asks) | 'missed' (a tap did not get an answer) | 'done'
-// Output: { shortcut, certificate, motion, camera, allSet, strip: { show, text } } (the strip is the big pulsing 'tap anywhere' prompt under the cards). A card is { state: 'red'|'orange'|'green'|'locked'|'working', word, buttonLabel, buttonEnabled, instruction, action, secondary, current }.
+//   motionPhase  'idle' | 'wait' (the camera question comes first) | 'armed' (the next tap on the page asks, with no words about it: the Motion card is the current card and reads 'Waiting for a tap…') | 'missed' (a tap did not get an answer) | 'done'
+// Output: { shortcut, certificate, motion, camera, allSet, current }. A card is { state: 'red'|'orange'|'green'|'locked'|'working', word, buttonLabel, buttonEnabled, instruction, action, secondary, current }.
 // red = unavailable or denied, orange = needed, green = done, locked = waiting for the top row (Shortcut and Certificate come first),
 // working = something is in flight (a ping, the trust test, a permission question): a spinner and a present-tense word; a valid button stays valid.
 // current: exactly one card at a time is the one to act on or to wait for, in the order Shortcut, Certificate, Camera, Motion; none when all are green.
@@ -31,7 +31,6 @@ export const NOTE_CAMERA_ASK = 'Only asks permission. Nothing is recorded.';
 export const LINE_ALL_SET = 'Add this page to the Home Screen from https://kidsmedia.local so the app opens in secure mode.';
 export const NOTE_SAFARI_OPEN = 'Safari will ask to open Shortcuts. Tap Open.';
 export const LABEL_LOCKED = 'Finish the top row first';
-export const STRIP_TEXT = 'Tap anywhere to allow motion';
 
 const none = { id: 'none', mode: 'none' };
 const card = (state, word, buttonLabel, buttonEnabled, instruction, action = none, secondary = []) => ({ state, word, buttonLabel, buttonEnabled, instruction, action, secondary, current: false });
@@ -82,7 +81,7 @@ export function secureState(i) {
   if (!open) { motion = locked(); camera = locked(); }
   else if (i.settling && secure) { motion = status('working', 'Checking…', ''); camera = status('working', 'Checking…', ''); }
   else {
-    // the normal path has no button: the camera question is asked by the page itself and the motion question by the first tap anywhere (the setup arrival, #54 v2.2).
+    // the normal path has no button: the camera question is asked by the page itself and the motion question by the first tap on the page (the setup arrival, #54 v2.2; #57: no instruction text, the card's word is the cue).
     // A button appears only when that did not work (the camera call needs a tap on this iOS, or the motion tap was missed) or on a plain visit with nothing asked yet.
     if (i.motionPermission === 'denied') motion = status('red', 'Denied', HINT_MOTION_DENIED);
     else if (!secure) motion = status('red', 'Needs https', HINT_HTTPS);
@@ -90,7 +89,7 @@ export function secureState(i) {
     else if (i.motionSeen || i.motionPermission === 'granted') motion = status('green', 'On', '');
     else if (!i.hasRequestPermission) motion = status('red', 'None', HINT_NO_MOTION);   // an api, nothing to ask and no data: no sensor here (a computer)
     else if (mphase === 'wait') motion = status('orange', 'Off', 'Asks right after the camera.');
-    else if (mphase === 'armed') motion = status('working', 'Waiting for you…', 'Tap anywhere on the page.');
+    else if (mphase === 'armed') motion = status('working', 'Waiting for a tap…', '');   // #57: no instruction line and no strip: the ring and this word are the cue; the listener is armed all the same
     else motion = card('orange', 'Off', 'Allow Motion', true, mphase === 'missed' ? 'That tap did not reach the iPad. Tap Allow Motion.' : 'Tap Allow Motion, then Allow.', { id: 'allow-motion', mode: 'ask' });
     if (i.cameraState === 'denied') camera = status('red', 'Denied', HINT_CAMERA_DENIED);
     else if (!secure) camera = status('red', 'Needs https', HINT_HTTPS);
@@ -99,12 +98,11 @@ export function secureState(i) {
     else if (cphase === 'prompting') camera = status('working', 'Waiting for the prompt…', 'Tap Allow on the iPad. ' + NOTE_CAMERA_ASK);
     else camera = card('orange', 'Off', 'Allow Camera', true, 'Tap Allow Camera, then Allow. ' + NOTE_CAMERA_ASK, { id: 'allow-camera', mode: 'ask' });   // a plain visit, or the call needed a tap
   }
-  const strip = { show: open && secure && motion.state === 'working' && motion.word === 'Waiting for you…', text: STRIP_TEXT };
   const allSet = [shortcut, certificate, motion, camera].every((c) => c.state === 'green');
   const order = { shortcut, certificate, camera, motion };
   const current = allSet ? null : (['shortcut', 'certificate', 'camera', 'motion'].find((k) => order[k].state === 'orange' || order[k].state === 'working') || null);
   if (current) order[current].current = true;
-  return { shortcut, certificate, motion, camera, allSet, strip, current };
+  return { shortcut, certificate, motion, camera, allSet, current };
 }
 
 // ---- running the Shortcut from the page (#54 v2). Proven live on iOS by the stopthemadness spike (/Users/graham/Projects/stopthemadness/claudedocs/research/2026-12-06-shortcuts-roundtrip/findings.md,

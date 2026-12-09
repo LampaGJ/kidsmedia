@@ -55,9 +55,6 @@
   .card[data-state="red"] .btn { background: rgba(255,107,107,.14); }
   .btn[aria-disabled="true"] { cursor: default; }
   .btn[hidden] { display: none; }
-  .strip { display: flex; align-items: center; justify-content: center; min-height: 88px; padding: 12px 20px; border-radius: 28px; background: var(--amber); color: #2b1100; font-size: 32px; line-height: 1.1; font-weight: 900; text-align: center; animation: pulse calc(1400ms * var(--spd)) ease-in-out infinite; }   /* v5.26: a normal block under the cards, not pinned over them: it never covers a button */
-  .strip[hidden] { display: none; }
-  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
   .sec { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; width: 100%; }
   .small { display: inline-flex; align-items: center; justify-content: center; min-height: 64px; padding: 0 4px; border: 0; background: none; color: var(--sun); font: inherit; font-size: 22px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
   .foot { display: flex; justify-content: center; }
@@ -79,7 +76,7 @@
     }
   }
   @media (max-width: 520px) { body { padding-left: calc(env(safe-area-inset-left) + 16px); padding-right: calc(env(safe-area-inset-right) + 16px); } .cards { gap: 12px; } .card { padding: 16px 10px 12px; } h1 { font-size: 44px; } .card svg { width: 64px; height: 64px; } .n { font-size: 24px; } .w { font-size: 28px; } .btn { font-size: 22px; } }
-  @media (prefers-reduced-motion: reduce) { .card.pop, .strip { animation: none; } .card[data-state="working"] .spin { animation: none; stroke-dasharray: 6 8; } }
+  @media (prefers-reduced-motion: reduce) { .card.pop { animation: none; } .card[data-state="working"] .spin { animation: none; stroke-dasharray: 6 8; } }
 </style>
 </head>
 <body>
@@ -128,11 +125,10 @@
       <div class="sec"></div>
     </section>
   </div>
-  <div class="strip" id="strip" role="status" hidden>Tap anywhere to allow motion</div>
   <div class="foot"><button type="button" class="small" id="over">Start over</button></div>
 </main>
 <script type="module">
-import { secureState, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_VISIBLE_MS } from './secure-state.js?b=5.26.0';
+import { secureState, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_VISIBLE_MS } from './secure-state.js?b=5.27.0';
 var $ = function (id) { return document.getElementById(id); };
 var KEY = 'km.secure.v2', PENDING = 'pendingPing', HOST = 'kidsmedia.local';
 var KINDS = ['shortcut', 'certificate', 'motion', 'camera'];
@@ -206,7 +202,6 @@ function render() {
     }
   });
   $('done').hidden = !st.allSet; $('done-line').textContent = st.allSet ? 'Add this page to the Home Screen from https://' + HOST + ' so the app opens in secure mode.' : '';
-  $('strip').hidden = !st.strip.show; $('strip').textContent = st.strip.text;
   if (st.allSet) stopPoll();
   document.body.dataset.current = st.current || '';
   document.body.dataset.allset = st.allSet ? '1' : '';
@@ -312,7 +307,7 @@ function askCamera() {         // This page only asks permission: the stream is 
     render();
   });
 }
-// the automatic questions, only after the hop (autoSetup): the camera question by itself, then the first tap anywhere asks for motion
+// the automatic questions, only after the hop (autoSetup): the camera question by itself, then the first tap on the page asks for motion (no words about it, #57)
 var armed = false;
 function armMotion() {
   if (armed || motionPhase === 'done') return;

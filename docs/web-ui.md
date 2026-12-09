@@ -888,7 +888,7 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
   requests; that file is not part of this change.
 - **Start-up is failure-safe (black-screen fix, 2026-12-09).** The owner's device showed only black after v5.1 was deployed; the simulator
   never reproduced it (details and evidence: `claudedocs/research/2026-12-09-black-screen/README.md`). Four rules now hold, each with a
-  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.26.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
+  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.27.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
   watchdog's `B`), `app.js` (`lib.js?b=`, `sfx.js?b=`) and `sfx.js` (`lib.js?b=`); a browser that holds an old `lib.js` under another url
   can never pair it with a new `app.js`. **Change the id in all six places when a web file changes in a way an older copy of another file
   would break (a new export, a new element id); the test fails if they differ.** (2) Sound is optional: `app.js` loads `sfx.js` with a
@@ -1355,3 +1355,16 @@ Owner, 2026-12-09: "fit secure mode buttons 4 across on horiz screens". In lands
 Measured with Playwright WebKit at the four sizes (`claudedocs/research/2026-12-09-secure-landscape/landscape.mjs`, `landscape-results.json`, `screenshots/`): one row in landscape (card widths 276 px on the iPad, 192 px on the phone; portrait 389 and 174.5 px in two rows), 0 horizontal overflow, 0 clipped text, smallest text 22 px, smallest target 64 px, 0 console errors, never more than one ringed card. A test (`secure page (#56...)`) pins the landscape rule, the subgrid block, the 56 px icon, the absence of `overflow: hidden` and of a positioned strip.
 
 Not tested: a real iPad and iPhone in landscape (Safari's toolbars change the visual height), and the no-subgrid fallback in a browser that lacks it.
+
+## /secure: no "tap anywhere" text (5.27.0, #57)
+
+The owner asked: "remove tap anywhere text". Both are gone from `/secure`:
+
+- The pulsing "Tap anywhere to allow motion" strip: the `#strip` element, the `.strip` and `@keyframes pulse` CSS, its reduced-motion rule and the two `render()` lines. `secureState()` no longer returns `strip`, and `STRIP_TEXT` is not exported.
+- The "Tap anywhere on the page." line on the Motion card. While the question is armed the card's instruction is empty.
+
+The behaviour is unchanged. `armMotion()` still registers the one-shot capture-phase `pointerup` and `touchend` listener, which removes itself and calls `requestPermission` inside the tap. Any tap on the page still asks for motion; nothing says so.
+
+The cue left is the Motion card: it is the current card, it has the ring, and its word is now "Waiting for a tap…" (it was "Waiting for you…", which could be read as waiting for the camera or the Pi). The Camera card keeps "Only asks permission. Nothing is recorded."
+
+Checked in WebKit at 393x852, 834x1194, 1180x820 and 844x390 across 11 states (43 runs): 0 text nodes or attributes containing "tap anywhere", no `#strip` or `.strip`, 0 console errors. Three taps on an empty margin call `requestPermission` once, and a plain visit without `#setup=1` arms nothing (0 calls). Evidence: `claudedocs/research/2026-12-09-secure-no-tap-text/`.
