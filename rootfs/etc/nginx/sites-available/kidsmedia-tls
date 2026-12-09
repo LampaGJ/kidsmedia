@@ -1,0 +1,136 @@
+# KidsMedia web UI over HTTPS (issue #39, docs/https.md). The same site as `kidsmedia` (port 80),
+# on port 443, so iOS treats the page as a secure context and delivers the motion sensors.
+#
+# Everything after the server_name line is byte for byte the port 80 block: verify/check-all.sh fails if the two
+# drift apart. Port 80 is left exactly as it was: no redirect, no HSTS, so a device that has not installed the
+# KidsMedia Local CA keeps working over http.
+#
+# The certificate and key are NOT in the repo. tools/make-local-ca.sh --deploy puts them in /etc/ssl/kidsmedia/;
+# provision.sh enables this site only when both files exist (an enabled site with no certificate would stop
+# nginx from starting).
+#
+# Sized for a Pi Zero W (ARM11, no AES instructions): one ECDSA P-256 certificate (the cheapest signature to
+# make), TLS 1.2 and 1.3, ChaCha20 first (faster than AES-GCM without hardware AES), a shared session cache
+# and tickets so a repeat visit skips the handshake, no OCSP stapling (a private CA has no responder),
+# HTTP/1.1 only.
+
+server {
+    listen 443 ssl default_server;
+    listen [::]:443 ssl default_server;
+
+    ssl_certificate     /etc/ssl/kidsmedia/server.crt;
+    ssl_certificate_key /etc/ssl/kidsmedia/server.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384;
+    ssl_conf_command Ciphersuites TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384;
+    ssl_prefer_server_ciphers on;
+    ssl_session_cache shared:KMTLS:1m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets on;
+    ssl_stapling off;
+    # No Strict-Transport-Security header, on purpose: a device without the CA must still use http.
+
+    server_name _;
+
+    root /opt/kidsmedia/web;
+    index index.html;
+    autoindex off;
+    server_tokens off;
+
+    # Zero-copy file serving. The chunk cap stops one big movie transfer from
+    # monopolising the single core while other requests wait.
+    sendfile on;
+    sendfile_max_chunk 512k;
+    tcp_nopush on;
+
+    access_log off;
+    error_log /var/log/nginx/error.log warn;
+
+    gzip on;
+    gzip_comp_level 5;
+    gzip_min_length 512;
+    gzip_buffers 4 8k;
+    gzip_types application/json text/css text/javascript application/javascript image/svg+xml text/plain;
+
+    # Never serve dotfiles (AppleDouble ._* files, .DS_Store, .Spotlight-V100,
+    # .fseventsd ...). This regex beats the plain prefix locations below.
+    location ~ /\. { return 404; }
+
+    location = /healthz {
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    # The app: always revalidate so a redeploy shows up on the next load.
+    location / {
+        try_files $uri $uri/ =404;
+        add_header Cache-Control "no-cache";
+    }
+
+    # The PWA manifest needs its own type (older nginx mime.types lack .webmanifest).
+    location = /manifest.webmanifest {
+        default_type application/manifest+json;
+        add_header Cache-Control "no-cache";
+    }
+
+    # Library index: tiny, and must reflect a rebuild at once.
+    location = /data/library.json {
+        alias /srv/media/.kidsmedia/library.json;
+        default_type application/json;
+        add_header Cache-Control "no-cache";
+    }
+
+    # Thumbnails: the app adds ?v=<generated>, so they can be cached hard.
+    location /data/art/ {
+        alias /srv/media/.kidsmedia/art/;
+        add_header Cache-Control "public, max-age=2592000, immutable";
+    }
+
+    # Everything else under /data/ (cache.json, tmp files) stays private.
+    location /data/ { return 404; }
+
+    # The library. Range requests (206) work by default for static files and
+    # are what AVPlayer, Infuse and <video> use to seek.
+    location /media/ {
+        alias /srv/media/;
+        add_header Cache-Control "no-cache";
+    }
+
+    # Per-profile state service (kidsmedia-state.service, loopback only). The
+    # trailing slash on proxy_pass strips /state/, so the service sees /v1/...
+    # Nothing here is ever cached: no proxy_cache, and the reply is no-store so
+    # a browser or a proxy can never show a stale recently-played list.
+    location /state/ {
+        proxy_pass http://127.0.0.1:8081/;
+        proxy_http_version 1.1;
+        proxy_set_header Connection close;
+        proxy_set_header Host $http_host;   # the service compares it with Origin
+        # The service maps this address to the device's MAC through /proc/net/arp and
+        # trusts the header only because the connection comes from this nginx.
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_cache off;
+        proxy_buffering off;
+        gzip off;
+        client_max_body_size 128k;
+        proxy_connect_timeout 2s;
+        proxy_send_timeout 10s;
+        proxy_read_timeout 15s;
+        proxy_hide_header Cache-Control;
+        add_header Cache-Control "no-store" always;
+        error_page 413 = @state_too_big;
+        error_page 502 503 504 = @state_down;
+    }
+
+    # Clean JSON when the service is restarting (systemd brings it back in 2 s)
+    # or a body is over the 128k nginx cap, so the web client never parses HTML.
+    location @state_down {
+        default_type application/json;
+        add_header Cache-Control "no-store" always;
+        return 503 '{"error":"state service unavailable"}';
+    }
+    location @state_too_big {
+        default_type application/json;
+        add_header Cache-Control "no-store" always;
+        return 413 '{"error":"body too large"}';
+    }
+}

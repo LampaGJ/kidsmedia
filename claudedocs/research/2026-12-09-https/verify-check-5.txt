@@ -1,0 +1,99 @@
+--- certificate files (Mac) ---
+PASS  CA certificate exists
+PASS  CA directory is mode 700
+PASS  CA private key is mode 600
+PASS  server cert verifies against the CA (sslserver)
+PASS  SAN has DNS:kidsmedia.local
+PASS  SAN has DNS:kidsmedia
+PASS  SAN has IP Address:10.42.0.1
+PASS  SAN has IP Address:192.168.68.54
+PASS  server key is ECDSA P-256
+PASS  server cert is CA:FALSE
+PASS  server cert has serverAuth
+PASS  server cert has digitalSignature
+PASS  server cert validity <= 800 days
+PASS  server cert valid for 30 more days
+PASS  CA is named KidsMedia Local CA
+PASS  CA is a CA with a 10 year life
+PASS  docs/KidsMedia-Local-CA.crt equals the CA
+PASS  no private key anywhere in the repo tree
+--- the Pi: listeners and files ---
+PASS  ssh to the Pi works
+PASS  nginx listens on 0.0.0.0:443 (all interfaces)
+PASS  nginx listens on 0.0.0.0:80 (unchanged)
+PASS  server.key on the Pi is root:www-data 640
+PASS  no CA key on the Pi
+PASS  nginx -t passes on the Pi
+--- https responses (curl --cacert) ---
+PASS  https://kidsmedia.local/ is 200
+PASS  https://<ip>/ is 200 (IP is in the SAN)
+PASS  https /healthz is ok
+PASS  https /state/v1/health is ok
+PASS  https /manifest.webmanifest has its type
+PASS  https /data/library.json is valid, version 1
+PASS  https dotfiles are 404
+PASS  https /data/cache.json stays private (404)
+PASS  HSTS is NOT set on https
+PASS  HSTS is NOT set on http
+PASS  http / is 200 with no redirect
+PASS  http and https send the same body for /
+PASS  http and https send the same headers for /
+PASS  http and https send the same body for /healthz
+PASS  http and https send the same headers for /healthz
+PASS  http and https send the same body for /manifest.webmanifest
+PASS  http and https send the same headers for /manifest.webmanifest
+PASS  http and https send the same body for /data/library.json
+PASS  http and https send the same headers for /data/library.json
+PASS  http and https send the same body for /state/v1/health
+PASS  http and https send the same headers for /state/v1/health
+PASS  http and https send the same body for /media/.kidsmedia/library.json
+PASS  http and https send the same headers for /media/.kidsmedia/library.json
+PASS  the port 80 site file on the Pi equals the repo copy (not edited)
+--- video Range over https ---
+PASS  https Range 0-99999 is 206
+PASS  https Content-Range is bytes 0-99999/<size>
+PASS  https bytes 0-99999 equal the http bytes
+PASS  https mid-file Range is 206 with 100 bytes
+PASS  https bytes at 5000000 equal the http bytes
+--- state service over https: origin and identity ---
+PASS  same-origin https write passes the origin check (400 on the empty body, not 403)
+PASS  cross-origin https write is refused (403)
+PASS  same-origin http write still passes the origin check (400, not 403)
+PASS  profile list is identical over http and https
+PASS  whoami over https reaches the service (400 on an empty fingerprint)
+--- TLS handshake (openssl s_client) ---
+PASS  s_client: Verify return code 0 (chain verifies against the CA)
+PASS  s_client: chain is kidsmedia.local <- KidsMedia Local CA
+PASS  s_client: TLS 1.3 negotiated by default
+PASS  s_client: TLS 1.2 also accepted
+PASS  s_client: TLS 1.1 refused
+PASS  s_client: no OCSP response stapled
+PASS  TLS 1.2 session resumption works
+PASS  the cert names the hotspot gateway 10.42.0.1
+PASS  control: an address not in the SAN (10.42.0.2) is rejected
+PASS  the cert names kidsmedia.local and kidsmedia
+--- handshake cost on the Zero W (curl, 8 fresh connections each) ---
+   Server Temp Key: ECDH, X25519, 253 bits
+   New, TLSv1/SSLv3, Cipher is ECDHE-ECDSA-CHACHA20-POLY1305
+   tcp connect       median 3 ms
+   TLS handshake     median 17 ms  min 15  max 29  (time_appconnect - time_connect)
+   http connect      median 3 ms
+--- plain http is unchanged against the baseline in claudedocs/research/2026-12-09-https/baseline-http ---
+PASS  http headers identical (validators ignored, app file): headers_
+PASS  http identical: headers_data_library_json
+PASS  http identical: headers_healthz
+PASS  http headers identical (validators ignored, app file): headers_manifest_webmanifest
+PASS  http identical: headers_media__kidsmedia_library_json
+PASS  http identical: headers_range
+PASS  http identical: headers_state_v1_health
+SKIP  http body hash of an app file (sha_): web deploys replace it
+PASS  http identical: sha_data_library_json
+PASS  http identical: sha_healthz
+SKIP  http body hash of an app file (sha_manifest_webmanifest): web deploys replace it
+PASS  http identical: sha_media__kidsmedia_library_json
+PASS  http identical: sha_range
+PASS  http identical: sha_state_v1_health
+---
+passed=80 failed=0
+ALL HTTPS CHECKS PASSED
+exit=0

@@ -1,0 +1,10 @@
+
+Cache-Control: no-cache
+Connection: keep-alive
+Content-Length: 100000
+Content-Range: bytes 0-99999/4697979099
+Content-Type: video/mp4
+ETag: "6795197c-1180578db"
+HTTP/1.1 206 Partial Content
+Last-Modified: Sat, 25 Jan 2025 17:03:56 GMT
+Server: nginx

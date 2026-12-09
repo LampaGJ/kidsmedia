@@ -1,0 +1,14 @@
+rw,noatime
+1
+Only in /etc/nginx/sites-available: kidsmedia-tls
+Only in /etc/nginx/sites-enabled: kidsmedia-tls
+total 24
+drwxr-x--- 3 root www-data 4096 Dec  9 12:41 .
+drwxr-xr-x 5 root root     4096 Dec  9 12:41 ..
+drwx------ 2 root root     4096 Dec  9 12:41 backup-20261209-124148
+-rw-r--r-- 1 root www-data  635 Dec  9 12:41 ca.crt
+-rw-r--r-- 1 root www-data  769 Dec  9 12:41 server.crt
+-rw-r----- 1 root www-data  227 Dec  9 12:41 server.key
+notAfter=Feb  6 18:41:41 2029 GMT
+active
+active

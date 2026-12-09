@@ -1,0 +1,11 @@
+--- paced stream ---
+idle (no stream)               cpu busy   8.3 %   nginx   0.0 %   (6 samples)
+http (paced)                   cpu busy  53.7 %   nginx   0.9 %   (6 samples)
+https ChaCha20 (paced)         cpu busy  36.2 %   nginx   9.9 %   (6 samples)
+https AES-128-GCM (paced)      cpu busy  34.4 %   nginx   9.7 %   (6 samples)
+--- unpaced stream ---
+idle (no stream)               cpu busy   7.9 %   nginx   0.1 %   (6 samples)
+http (unpaced)                 cpu busy  11.4 %   nginx   0.3 %   (6 samples)
+https ChaCha20 (unpaced)       cpu busy   9.9 %   nginx   0.1 %   (6 samples)
+https AES-128-GCM (unpaced)    cpu busy  12.7 %   nginx   0.9 %   (6 samples)
+exit=0

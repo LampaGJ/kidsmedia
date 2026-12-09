@@ -7,3 +7,8 @@ cmdline-pre-overlay.txt
 reports/
 .DS_Store
 __pycache__/
+
+# private keys never belong in the repo (the local CA lives in ~/.kidsmedia-ca, docs/https.md)
+.kidsmedia-ca/
+*.key
+*.srl

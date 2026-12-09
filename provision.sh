@@ -11,6 +11,7 @@
 #   sudo /opt/kidsmedia/provision.sh --wipe-drive     # also repartition the T7
 #   sudo /opt/kidsmedia/provision.sh --with-overlay   # also freeze the root fs
 #   sudo /opt/kidsmedia/provision.sh --verify-only    # change nothing, just check
+#   sudo /opt/kidsmedia/provision.sh --tls-only       # only the https site: install, test, reload (docs/https.md)
 #
 # The two dangerous phases are opt-in by design:
 #   --wipe-drive   destroys all data on the USB drive, but ONLY if the drive is
@@ -45,12 +46,17 @@ P3_SIZE=33554432        # 16 GiB state
 WIPE_DRIVE=0
 WITH_OVERLAY=0
 VERIFY_ONLY=0
+TLS_ONLY=0
+FORCE_NGINX_RELOAD=0
+TLS_LINK_CHANGED=0
+TLS_ROLLED_BACK=0
 for a in "$@"; do
     case "$a" in
         --wipe-drive)   WIPE_DRIVE=1 ;;
         --with-overlay) WITH_OVERLAY=1 ;;
         --verify-only)  VERIFY_ONLY=1 ;;
-        -h|--help)      sed -n '2,26p' "$0"; exit 0 ;;
+        --tls-only)     TLS_ONLY=1 ;;
+        -h|--help)      sed -n '2,27p' "$0"; exit 0 ;;
         *) echo "unknown argument: $a" >&2; exit 2 ;;
     esac
 done
@@ -156,6 +162,7 @@ phase_files() {
     changed etc/systemd/system/kidsmedia-mdns-watchdog.service && CHANGED_WATCHDOG_UNITS=1
     changed etc/systemd/system/kidsmedia-mdns-watchdog.timer && CHANGED_WATCHDOG_UNITS=1
     changed etc/nginx/sites-available/kidsmedia && CHANGED_NGINX_SITE=1
+    changed etc/nginx/sites-available/kidsmedia-tls && CHANGED_NGINX_SITE=1
     rsync -a --chown=root:root "$HERE/rootfs/" /
     chmod 755 /usr/local/bin/usb-media /usr/local/bin/media-rw \
               /usr/local/bin/media-ro /usr/local/bin/wifi-fallback.sh \
@@ -186,6 +193,25 @@ phase_files() {
     info "systemd and udev reloaded"
 }
 
+# Enable the https site only when its certificate and key exist (they are not in the repo:
+# tools/make-local-ca.sh --deploy installs them). An enabled site with no certificate would stop nginx
+# from starting, so without them the link is removed and port 80 carries on alone.
+tls_link() {
+    local tls=/etc/nginx/sites-available/kidsmedia-tls link=/etc/nginx/sites-enabled/kidsmedia-tls
+    [ -f "$tls" ] || return 0
+    if [ -s /etc/ssl/kidsmedia/server.crt ] && [ -s /etc/ssl/kidsmedia/server.key ]; then
+        if [ "$(readlink "$link" 2>/dev/null)" = "$tls" ]; then
+            skip "https site already enabled"
+        else
+            ln -sfn "$tls" "$link"; TLS_LINK_CHANGED=1; info "enabled the https site"
+        fi
+    elif [ -L "$link" ]; then
+        rm -f "$link"; TLS_LINK_CHANGED=1; info "disabled the https site (no certificate in /etc/ssl/kidsmedia)"
+    else
+        skip "no certificate in /etc/ssl/kidsmedia; https stays off (docs/https.md)"
+    fi
+}
+
 # ----------------------------------------------------------------- 2b. web --
 phase_web() {
     say "2b. Web UI (nginx site)"
@@ -214,6 +240,9 @@ phase_web() {
         info "enabled the kidsmedia site"
     fi
 
+    tls_link
+    { [ "$TLS_LINK_CHANGED" -eq 1 ] || [ "$FORCE_NGINX_RELOAD" -eq 1 ]; } && nginx_dirty=1
+
     if [ "$nginx_dirty" -eq 0 ] && systemctl is-active --quiet nginx; then
         skip "nginx site unchanged; not reloading"
         return 0
@@ -226,7 +255,30 @@ phase_web() {
     else
         info "WARNING: nginx -t failed; leaving the running config alone:"
         nginx -t 2>&1 | sed 's/^/     /' || true
+        # Roll back at once: a broken https site must never stand in the way of port 80.
+        if [ -L /etc/nginx/sites-enabled/kidsmedia-tls ]; then
+            rm -f /etc/nginx/sites-enabled/kidsmedia-tls
+            if nginx -t >/dev/null 2>&1; then
+                systemctl reload nginx 2>/dev/null || true
+                info "rolled back: the https site is disabled, port 80 is as before"
+            fi
+            TLS_ROLLED_BACK=1
+        fi
     fi
+}
+
+# --tls-only: install the https site from the payload and (re)load nginx. Used by tools/make-local-ca.sh
+# --deploy after it has put a new certificate on the Pi. Does not touch drives, boot files or mounts.
+phase_tls_only() {
+    say "https site (--tls-only)"
+    local src="$HERE/rootfs/etc/nginx/sites-available/kidsmedia-tls"
+    [ -f "$src" ] || die "no $src (run ./deploy.sh first)"
+    install -m 644 -o root -g root "$src" /etc/nginx/sites-available/kidsmedia-tls
+    FORCE_NGINX_RELOAD=1
+    phase_web
+    [ "$TLS_ROLLED_BACK" -eq 0 ] || return 1
+    systemctl is-active --quiet nginx || return 1
+    ss -ltn | grep -qE '0\.0\.0\.0:443 ' || { info "WARNING: nothing listens on 443 (no certificate?)"; return 1; }
 }
 
 # ------------------------------------------------------------- 3. boot conf --
@@ -443,6 +495,9 @@ phase_verify() {
 # ------------------------------------------------------------------- main ----
 if [ "$VERIFY_ONLY" -eq 1 ]; then
     phase_verify; exit $?
+fi
+if [ "$TLS_ONLY" -eq 1 ]; then
+    phase_tls_only; exit $?
 fi
 
 preflight

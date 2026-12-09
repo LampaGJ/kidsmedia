@@ -1,0 +1,35 @@
+### rollback drill: a deliberately broken https site, provision --tls-only must disable it and keep port 80 up
+
+[1m== https site (--tls-only)[0m
+
+[1m== 2b. Web UI (nginx site)[0m
+   (already done) stock default site already removed
+   (already done) kidsmedia site already enabled
+   (already done) https site already enabled
+   WARNING: nginx -t failed; leaving the running config alone:
+     2026/12/09 12:55:37 [emerg] 2658#2658: unknown directive "this_is_not_a_directive" in /etc/nginx/sites-enabled/kidsmedia-tls:30
+     nginx: configuration file /etc/nginx/nginx.conf test failed
+   rolled back: the https site is disabled, port 80 is as before
+provision exit=1
+--- after: listeners
+LISTEN 0      511          0.0.0.0:80        0.0.0.0:*   
+LISTEN 0      511          0.0.0.0:443       0.0.0.0:*   
+LISTEN 0      511             [::]:80           [::]:*   
+LISTEN 0      511             [::]:443          [::]:*   
+port 80 /healthz: 200
+kidsmedia
+### restore the good site
+rm: cannot remove '/tmp/tls.good': Operation not permitted
+
+[1m== https site (--tls-only)[0m
+
+[1m== 2b. Web UI (nginx site)[0m
+   (already done) stock default site already removed
+   (already done) kidsmedia site already enabled
+   enabled the https site
+   nginx: active
+provision exit=0
+LISTEN 0      511          0.0.0.0:80        0.0.0.0:*   
+LISTEN 0      511          0.0.0.0:443       0.0.0.0:*   
+LISTEN 0      511             [::]:80           [::]:*   
+LISTEN 0      511             [::]:443          [::]:*   

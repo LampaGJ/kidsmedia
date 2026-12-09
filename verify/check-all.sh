@@ -93,6 +93,41 @@ ck "mDNS watchdog timer active"           systemctl is-active --quiet kidsmedia-
 ck "mDNS watchdog status is fresh (<180 s)" mdns_status_fresh
 ck "mDNS watchdog says ok or healed"      sh -c 'grep -Eq " state=(ok|healed) " /run/kidsmedia-mdns.status'
 
+echo "--- https (docs/https.md; optional: skipped until tools/make-local-ca.sh --deploy has run) ---"
+TLSD=/etc/ssl/kidsmedia
+if [ ! -s $TLSD/server.crt ]; then
+  echo "SKIP  https is not set up (no $TLSD/server.crt)"
+else
+  SECURE=https://kidsmedia.local
+  tls() { curl -fsS -m 10 --cacert $TLSD/ca.crt --resolve kidsmedia.local:443:127.0.0.1 "$@"; }
+  tls_site_drift() { # both site files must agree from the server_name line on
+    diff <(sed '1,/^    server_name _;/d' /etc/nginx/sites-available/kidsmedia) \
+         <(sed '1,/^    server_name _;/d' /etc/nginx/sites-available/kidsmedia-tls)
+  }
+  tls_range_ok() {
+    local p
+    p=$(curl -fsS -m 10 "$WEB/data/library.json" | python3 -c 'import sys, json, urllib.parse as u
+d = json.load(sys.stdin)
+f = d["movies"][0]["files"][0]["path"] if d["movies"] else d["shows"][0]["seasons"][0]["episodes"][0]["path"]
+print(u.quote(f))') || return 1
+    [ "$(tls -o /dev/null -w '%{http_code}' -H 'Range: bytes=0-99' "$SECURE/media/$p")" = 206 ]
+  }
+  ck "https site is enabled"                   test -L /etc/nginx/sites-enabled/kidsmedia-tls
+  ck "nginx listens on 0.0.0.0:443"            sh -c "ss -ltn | grep -qE '0\\.0\\.0\\.0:443 '"
+  ck "server.key is root:www-data 640"         sh -c '[ "$(stat -c %U:%G:%a /etc/ssl/kidsmedia/server.key)" = root:www-data:640 ]'
+  ck "the CA private key is not on the Pi"     sh -c '! ls /etc/ssl/kidsmedia | grep -q "ca\.key"'
+  ck "server cert chains to the KidsMedia Local CA" openssl verify -CAfile $TLSD/ca.crt -purpose sslserver $TLSD/server.crt
+  ck "server cert valid for 30 more days"      openssl x509 -in $TLSD/server.crt -noout -checkend 2592000
+  ck "server cert names 10.42.0.1 (hotspot)"   sh -c "openssl x509 -in $TLSD/server.crt -noout -ext subjectAltName | grep -q 'IP Address:10.42.0.1'"
+  ck "https / answers"                         sh -c "curl -fsS -m 10 --cacert $TLSD/ca.crt --resolve kidsmedia.local:443:127.0.0.1 https://kidsmedia.local/ | grep -q KidsMedia"
+  ck "https /healthz answers ok"               sh -c "[ \"\$(curl -fsS -m 10 --cacert $TLSD/ca.crt --resolve kidsmedia.local:443:127.0.0.1 https://kidsmedia.local/healthz)\" = ok ]"
+  ck "https /state/v1/health answers ok"       sh -c "curl -fsS -m 10 --cacert $TLSD/ca.crt --resolve kidsmedia.local:443:127.0.0.1 https://kidsmedia.local/state/v1/health | grep -q '\"ok\":true'"
+  ck "https Range request to media is 206"     tls_range_ok
+  ck "no HSTS header on https"                 sh -c "! curl -fsS -m 10 --cacert $TLSD/ca.crt --resolve kidsmedia.local:443:127.0.0.1 -D - -o /dev/null https://kidsmedia.local/ | grep -qi '^strict-transport-security'"
+  ck "http does not redirect to https"         sh -c "! curl -s -m 5 -D - -o /dev/null $WEB/ | grep -qi '^location:'"
+  ck "https site matches the port 80 site (no drift)" tls_site_drift
+fi
+
 echo "--- overlay (Task 9; expected to FAIL until then) ---"
 ck "root is read-only"          opt / ro
 ck "overlay active"             sh -c '[ "$(raspi-config nonint get_overlay_now)" = 0 ]'

@@ -1,0 +1,18 @@
+warm-up read (not measured)
+--- paced stream ---
+idle (no stream)               cpu busy   6.2 %   nginx   0.0 %   (6 samples)
+http (paced) #1                cpu busy  28.0 %   nginx   0.3 %   (6 samples)
+https ChaCha20 (paced) #1      cpu busy  36.1 %   nginx  10.1 %   (6 samples)
+https AES-128-GCM (paced) #1   cpu busy  35.2 %   nginx  10.1 %   (6 samples)
+http (paced) #2                cpu busy  28.1 %   nginx   0.3 %   (6 samples)
+https ChaCha20 (paced) #2      cpu busy  34.2 %   nginx   9.8 %   (6 samples)
+https AES-128-GCM (paced) #2   cpu busy  35.3 %   nginx  10.1 %   (6 samples)
+--- unpaced stream ---
+idle (no stream)               cpu busy   8.1 %   nginx   0.0 %   (6 samples)
+http (unpaced) #1              cpu busy  61.9 %   nginx   2.0 %   (6 samples)
+https ChaCha20 (unpaced) #1    cpu busy  81.8 %   nginx  27.6 %   (6 samples)
+https AES-128-GCM (unpaced) #1 cpu busy  81.5 %   nginx  27.4 %   (6 samples)
+http (unpaced) #2              cpu busy  62.5 %   nginx   2.1 %   (6 samples)
+https ChaCha20 (unpaced) #2    cpu busy  82.1 %   nginx  25.7 %   (6 samples)
+https AES-128-GCM (unpaced) #2 cpu busy  79.7 %   nginx  26.7 %   (6 samples)
+exit=0

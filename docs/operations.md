@@ -58,6 +58,11 @@ sudo nmcli connection modify KidsMedia-Hotspot connection.autoconnect no
 The failover script runs every two minutes. It prefers the home network, falls
 back to the hotspot, and will not drop the hotspot while clients are connected.
 
+## HTTPS
+
+`https://kidsmedia.local` runs next to plain http (iOS needs a secure page for the motion sensors).
+Setup for a device, renewing the certificate and turning it off: [https.md](https.md).
+
 ## State and one address
 
 Favourites, the recently played list, watched marks and each profile's

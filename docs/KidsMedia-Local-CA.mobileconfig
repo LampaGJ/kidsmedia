@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadCertificateFileName</key>
+			<string>KidsMedia-Local-CA.cer</string>
+			<key>PayloadContent</key>
+			<data>
+			MIIBqTCCAU+gAwIBAgIUdlakiTqiQfxsFwCg7xmSVc/fNvcwCgYI
+			KoZIzj0EAwIwMTEbMBkGA1UEAwwSS2lkc01lZGlhIExvY2FsIENB
+			MRIwEAYDVQQKDAlLaWRzTWVkaWEwHhcNMjYxMjA5MTg0MTIxWhcN
+			MzYxMjA2MTg0MTIxWjAxMRswGQYDVQQDDBJLaWRzTWVkaWEgTG9j
+			YWwgQ0ExEjAQBgNVBAoMCUtpZHNNZWRpYTBZMBMGByqGSM49AgEG
+			CCqGSM49AwEHA0IABEdAbFl2njavjypBs9Q8HUAe5un4o/e9JlrL
+			45UfoewCd61YjnlHJGj+fd5AmExVf9VloujkksCWukMe8Hd9f4uj
+			RTBDMBIGA1UdEwEB/wQIMAYBAf8CAQAwDgYDVR0PAQH/BAQDAgEG
+			MB0GA1UdDgQWBBTg07QOrs9f8x+rOYfl3gUZYXdiGzAKBggqhkjO
+			PQQDAgNIADBFAiEAzx9wGs+asMzdTvdtbTQdE4Aj439ITR0trc4c
+			UDWFTPMCIG46AWrczG1v5KF0jInh8xpChLiFbMt3002er947kzuJ
+			</data>
+			<key>PayloadDisplayName</key>
+			<string>KidsMedia Local CA</string>
+			<key>PayloadIdentifier</key>
+			<string>local.kidsmedia.ca-profile.root</string>
+			<key>PayloadType</key>
+			<string>com.apple.security.root</string>
+			<key>PayloadUUID</key>
+			<string>A3BE98F0-97B0-9EED-7818-50853F4ED0E1</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+		</dict>
+	</array>
+	<key>PayloadDescription</key>
+	<string>Lets this device trust https://kidsmedia.local, the family media box. Installs one certificate and nothing else.</string>
+	<key>PayloadDisplayName</key>
+	<string>KidsMedia Local CA</string>
+	<key>PayloadIdentifier</key>
+	<string>local.kidsmedia.ca-profile</string>
+	<key>PayloadOrganization</key>
+	<string>KidsMedia</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>DA7D91CF-4B96-2127-4E5B-07623EB1D2E9</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+</dict>
+</plist>

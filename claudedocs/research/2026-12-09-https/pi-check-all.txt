@@ -1,0 +1,62 @@
+--- partitions ---
+PASS  sda2 is exFAT labelled KidsMedia
+PASS  sda3 is ext4 labelled kidsstate
+PASS  sda3 is 16GiB
+--- mounts ---
+PASS  library is mounted
+PASS  library is READ-ONLY
+PASS  state is mounted
+PASS  state is read-write
+PASS  state is its own mount
+PASS  media root is the library
+--- services ---
+PASS  minidlna active
+PASS  nginx active
+PASS  minidlna db on state part
+PASS  minidlna db file exists
+PASS  cloud-init disabled
+--- write reduction ---
+PASS  journald volatile
+PASS  journald not on disk
+--- shutdown button ---
+PASS  gpio-shutdown configured
+PASS  gpio-keys input registered
+--- web ui ---
+PASS  stock nginx default site is gone
+PASS  kidsmedia nginx site is enabled
+PASS  nginx serves the app at /
+PASS  /healthz answers ok
+PASS  /data/library.json is valid JSON
+PASS  Range request to a media file is 206
+PASS  dotfiles are not served
+--- state and one address (docs/state-api.md, docs/one-address.md) ---
+PASS  kidsmedia-state active
+PASS  /state/v1/health answers ok
+PASS  state dir is owned by kidsmediastate
+PASS  avahi-daemon active
+PASS  avahi host name is kidsmedia
+PASS  mDNS dispatcher script is executable
+PASS  mDNS watchdog timer active
+PASS  mDNS watchdog status is fresh (<180 s)
+PASS  mDNS watchdog says ok or healed
+--- https (docs/https.md; optional: skipped until tools/make-local-ca.sh --deploy has run) ---
+PASS  https site is enabled
+PASS  nginx listens on 0.0.0.0:443
+PASS  server.key is root:www-data 640
+PASS  the CA private key is not on the Pi
+PASS  server cert chains to the KidsMedia Local CA
+PASS  server cert valid for 30 more days
+PASS  server cert names 10.42.0.1 (hotspot)
+PASS  https / answers
+PASS  https /healthz answers ok
+PASS  https /state/v1/health answers ok
+PASS  https Range request to media is 206
+PASS  no HSTS header on https
+PASS  http does not redirect to https
+PASS  https site matches the port 80 site (no drift)
+--- overlay (Task 9; expected to FAIL until then) ---
+FAIL  root is read-only
+FAIL  overlay active
+---
+SOME CHECKS FAILED
+exit=1

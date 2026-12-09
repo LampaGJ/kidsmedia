@@ -1,0 +1,4 @@
+/var/backups/nginx-before-https-20261209-124135
+9a1f6aa748f07dd904a67441cfde6126  -
+active
+MainPID=941

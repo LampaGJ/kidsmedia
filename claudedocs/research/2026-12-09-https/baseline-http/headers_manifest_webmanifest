@@ -1,0 +1,10 @@
+
+Accept-Ranges: bytes
+Cache-Control: no-cache
+Connection: keep-alive
+Content-Length: 708
+Content-Type: application/manifest+json
+ETag: "6b199c78-2c4"
+HTTP/1.1 200 OK
+Last-Modified: Wed, 09 Dec 2026 18:22:48 GMT
+Server: nginx
