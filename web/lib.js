@@ -757,10 +757,10 @@ export const NOTCH_GAP = 24;           // v5.11.1 (#43): the most air between a 
 export const NOTCH_BAND_MIN = 8;       // the thinnest black band along the top edge (the arcs run flat into its lower edge): 8 px, because iOS 26's sampler coloured its chrome black 3 of 3 times at 6 px and above and 2 of 3 at 4 px
 export const NOTCH_RADIUS = 26;        // the rounded bottom corners
 export const NOTCH_PAD = 16;           // inside the notch body, left and right (v5.4: the slanted ends are gone, the walls are the arcs around the buttons)
-export const NOTCH_BELOW = 8;          // from the bottom of the tiles to the bottom of the notch
-export const NOTCH_EXTRA = 40;         // v5.4 (#35): the notch hangs this much lower than the controls (it only exists on the Home view)
-export const NOTCH_TILE_GROW = 32;     // ...and its tiles are this much taller than the controls: 112 px for 80 px controls (they were 80)
-export const NOTCH_PLAY = 64;          // the Play button (a 64 px tap target), then NOTCH_PLAY_GAP before the first tile
+export const NOTCH_BELOW = 8;          // from the bottom of the tiles to the bottom of the notch (equal to NOTCH_EXTRA, so the tile row is centred on the controls' centre line)
+export const NOTCH_EXTRA = 8;          // v5.12 (#44): the notch hangs this much lower than the controls (it was 40 in 5.4.0): its tile row is centred on the controls' centre line, so it hangs NOTCH_BELOW under them
+export const NOTCH_TILE_GROW = 0;      // ...and its tiles are as tall as the controls (80 px; they were 112 in 5.4.0), so the Play triangle, the tiles, the sort icon and the search glass share one centre line
+export const NOTCH_PLAY = 72;          // the Play triangle's tap target (72 px wide, as tall as the tiles; no disc), then NOTCH_PLAY_GAP before the first tile
 export const NOTCH_PLAY_GAP = 10;
 /**
  * Where the notch goes, from the sort control (sr) and the search button (br) rects: 'gap' is the tab between them, attached to the top
@@ -1139,3 +1139,43 @@ export function anchorAction(state, isPopstate) {
   if (!isPopstate && !(state && typeof state.i === 'number')) return 'seed';
   return 'none';
 }
+
+// ====================================================================== the notch only exists with recents (v5.12, #44) --
+// "Recents" is what writes one: the first `play` event of a video in the player (app.js recordPlayed), with no minimum watched time, from any start (a tap, a resume, the random
+// button, a shake); so the notch shows exactly when the profile has one entry whose title the catalogue still has (stripRows). With none there is no notch, no body, no arcs.
+export const notchShouldShow = (nRecents) => Number.isFinite(nRecents) && nRecents > 0;
+/**
+ * What the notch does when the recents change or a route returns. `shown` is what the Home screen last drew, `wants` is notchShouldShow now, `atHome` whether the Home screen is
+ * the visible view. Away from Home nothing is drawn and nothing changes (`shown` is kept), so the first play's recent, written while the player is open, makes the notch DROP IN
+ * when the app next returns to Home; recents that were already there at load enter once, at the first Home draw; later returns find it drawn and do nothing; recents that
+ * vanish while on Home make it slide out. event: 'enter' | 'exit' | 'none'.
+ */
+export function notchStep(shown, wants, atHome) {
+  if (!atHome) return { shown, event: 'none' };
+  if (wants && !shown) return { shown: true, event: 'enter' };
+  if (!wants && shown) return { shown: false, event: 'exit' };
+  return { shown: wants, event: 'none' };
+}
+// ====================================================================== top-row glyph alignment (v5.12, #44) --
+/**
+ * One optical centre line for the glyphs of the top row (sort icon, arrow, Play triangle, magnifying glass). Each item is { id, cy } where cy is the glyph's INK centroid
+ * (page px, measured from rendered pixels: for the magnifier the heavy lens pulls it up and left of its box, for the triangle it sits nearer the base); the shift that puts
+ * the centroid on `line` is line - cy. Returns { id: shift } rounded to 0.01 px.
+ */
+export function alignShifts(items, line) {
+  const out = {};
+  for (const { id, cy } of items) out[id] = Math.round((line - cy) * 100) / 100;
+  return out;
+}
+/** The residual of each glyph after its shift is applied (page px: cy + shift - line), for the check script and its test. */
+export function alignResidual(items, shifts, line) {
+  const out = {};
+  for (const { id, cy } of items) out[id] = Math.round((cy + (shifts[id] ?? 0) - line) * 100) / 100;
+  return out;
+}
+/**
+ * The vertical shifts (px, positive = down) that put each top-row glyph's ink centroid on the row's centre line, measured from rendered pixels by
+ * claudedocs/research/2026-12-09-glyph-align (align.mjs renders, align.py measures, alignShifts computes). The CSS carries the same numbers (a test compares them).
+ * The magnifier's 3.05 px is the up-shift #34 gave it, taken back on the vertical axis only: the row line is now the one rule; its left shift stays.
+ */
+export const GLYPH_SHIFT = { book: -0.59, calendar: -0.37, star: -1.18, arrowAsc: 1.86, arrowDesc: -1.86, search: 3.05, play: 0 };

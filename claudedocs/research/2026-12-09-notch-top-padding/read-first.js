@@ -1,0 +1,1 @@
+(async()=>{await new Promise(r=>setTimeout(r,13500));var st=document.querySelector('#strip');return JSON.stringify({starts:window.__starts,finalTransform:getComputedStyle(st).transform,cls:st.className,errs:window.__errs})})()

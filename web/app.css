@@ -17,7 +17,8 @@
   --edgeL: calc(var(--sal) + 14px); --edgeR: calc(var(--sar) + 14px);   /* v5.11.1 (#43): the top-bar buttons sit 14 px from the viewport edges (their 3 px white ring 11 px; it was 4 px), plus the notch in landscape */
   --sring: 5px; --sgap: 6px;                                 /* the open search bar's gold ring is 5 px and its outer edge stays 6 px inside the screen (#41) */
   --sinL: calc(var(--sal) + var(--sring) + var(--sgap)); --sinR: calc(var(--sar) + var(--sring) + var(--sgap));   /* the open bar's own edges: ring plus gap from the screen edge (plus the notch inset) */
-  --nextra: 40px;                                          /* the notch's body hangs this far below the corner buttons (= NOTCH_EXTRA in lib.js) */
+  --nextra: 8px;                                           /* the notch's body hangs this far below the corner buttons (= NOTCH_EXTRA in lib.js; it was 40 in 5.4.0) */
+  --ngap: 16px;                                            /* v5.12 (#44): the even gap between the bottom of the notch (or of the controls when there is none) and the first row of posters */
   --ctop: 26px;                                            /* the top-bar buttons sit this far under the safe area (v5.11.1: 26 px, was 10, so the scoops have room to run flat into the top band) */
   --tb: max(8px, calc(var(--sat) + var(--ctop) - 24px));   /* the black top band: 8 px thin, thicker only where the buttons sit lower than the scoop gap (24 px) allows: = notchArc's tb */
   --n: 3; --gap: 18px;                                     /* posters across: 3 in portrait, 5 in landscape */
@@ -163,9 +164,9 @@ body[data-search="open"] .sscrim {
 @media (orientation: landscape) { :root { --n: 5; --gap: 21px; } }
 
 /* ------------------------------------------------------------------ home */
-#home { max-width: 1400px; margin: 0 auto; padding: calc(var(--top) + 24px) var(--padx) calc(var(--dock) + 32px); }   /* 32 px under the controls (was 8) */
-body[data-strip="gap"] #home { padding-top: calc(var(--top) + var(--sb) + var(--nextra) + 24px); }   /* the notch hangs --nextra below the controls: 24 px of room under it */
-body[data-strip="row"] #home { padding-top: calc(var(--top) + var(--sb) + 56px); }   /* the notch row: 12 px under the controls, sb + 16 px tall, 36 px above the content */
+#home { max-width: 1400px; margin: 0 auto; padding: calc(var(--sat) + var(--ctop) + var(--sb) + var(--ngap)) var(--padx) calc(var(--dock) + 32px); }   /* v5.12 (#44): no notch: --ngap under the controls' bottom edge (it was 32 + 8 under it, and the notch's room was counted twice) */
+body[data-strip="gap"]:not([data-notch="off"]) #home { padding-top: calc(var(--sat) + var(--ctop) + var(--sb) + var(--nextra) + var(--ngap)); }   /* the notch hangs --nextra under the controls, then --ngap */
+body[data-strip="row"]:not([data-notch="off"]) #home { padding-top: calc(var(--sat) + var(--ctop) + var(--sb) + 12px + var(--sb) + 16px + var(--ngap)); }   /* phone portrait: the notch row sits 12 px under the controls and is --sb + 16 px tall (tiles --sb tall plus 8 px each side) */
 .state { text-align: center; color: var(--muted); padding: 64px 24px; font-size: var(--fs-big); }
 .big { display: flex; align-items: center; justify-content: center; min-height: 80px; padding: 0 36px; margin: 24px auto 0; border-radius: 28px; background: var(--sun); color: #2b1a00; font-size: var(--fs-big); }
 .sechead { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 8px; }
@@ -390,14 +391,11 @@ body:not([data-view="home"]) .sortfix, body[data-search="open"] .sortfix { opaci
 /* Too narrow a gap for 2 tiles (phones in portrait): the notch is a full-width row under the controls, with the same side margins and rounded
    all round; it is out of the flow (the page reserves its room from body[data-strip], set from the first paint) so nothing jumps. */
 .strip[data-mode="row"] { position: absolute; left: var(--edgeL); right: var(--edgeR); top: calc(var(--sat) + var(--ctop) + var(--sb) + 12px); align-items: center; padding: 0 8px; border-radius: 28px; }
-.stplay {
-  flex: none; display: grid; place-items: center; width: 64px; height: 64px; margin-right: 2px; margin-bottom: 8px; border-radius: 50%; pointer-events: auto;
-  background: var(--sun); color: #2b1a00; box-shadow: inset 0 0 0 2px rgba(0,0,0,.2);
+.stplay {                                          /* v5.12 (#44): just a large yellow triangle, no disc and no ring; the button is a transparent 72 x tile-height tap target */
+  flex: none; display: grid; place-items: center; width: 72px; height: var(--th, 80px); margin-right: 2px; pointer-events: auto; background: none; color: var(--sun);
 }
-.strip[data-mode="row"] .stplay { margin-bottom: 0; }
-.strip[data-mode="gap"] .stplay { margin-bottom: calc((var(--th, 112px) - 64px) / 2); }   /* centred on the taller tiles */
-.stplay:disabled { opacity: .4; }                        /* nothing played yet: the notch and its Play button stay, dimmed (#30) */
-.stplay svg { width: 46%; height: 46%; margin-left: 6%; }
+.stplay:disabled { opacity: .4; }
+.stplay svg { width: 68px; height: 68px; fill: var(--sun); stroke: var(--sun); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; translate: 1.9px 0; }   /* a 36.8 x 42.5 px triangle plus its rounded 8.5 px stroke; 1.9 px right puts its centroid, not its box, on the button's centre */
 .stplay:focus-visible { outline: 4px solid var(--ring-color, #fff); outline-offset: 3px; }
 body:not([data-view="home"]) .strip:not(.leaving), body[data-search="open"] .strip { opacity: 0; visibility: hidden; }   /* .leaving: the slide out (motion.css) runs first and ends hidden */
 .mini {
@@ -546,8 +544,18 @@ body:not([data-view="home"]) .strip:not(.leaving), body[data-search="open"] .str
 /* Phone portrait (the notch is a row under the controls): the black still runs along the very top, as a REAL fixed element (iOS 26 colours its top bar from a fixed element at the top edge:
    a ::after was not sampled, and one 4 px tall did not count; 16 px did, measured in the simulator, so the band is at least 20 px): as tall as the safe area plus the gap above the buttons. */
 .topband { position: fixed; z-index: var(--z-strip); left: 0; right: 0; top: 0; height: var(--tb); background: #000; pointer-events: none; display: none; }   /* the band is the element: 8 px, with a hard lower edge. Tested in the Simulator, 3 runs each, chrome colour: 8, 12 and 20 px black 3 of 3; 6 px 3 of 3; 4 px 2 of 3 (purple once); an element taller than the visible band, clipped with clip-path, 2 of 3 (the sampler is not reliable below about 6 px and ignores the clip), so there is no clip */
-body[data-view="home"][data-strip="row"] .topband { display: block; }
+body[data-view="home"][data-strip="row"] .topband, body[data-view="home"][data-notch="off"] .topband { display: block; }   /* a phone's row notch, or no notch at all: the thin black band still supplies the browser chrome colour */
+.strip[data-empty="true"] { display: none; }
 body[data-search="open"] .topband { visibility: hidden; }
+
+/* Top-row glyph alignment (v5.12, #44): each glyph's INK centroid, measured from rendered pixels, is moved onto the row's centre line (GLYPH_SHIFT in lib.js, claudedocs/research/2026-12-09-glyph-align).
+   The individual `translate` property is applied before any rotate or transform, so the arrow's turn and the icon swap are unaffected. */
+.seg-label svg[data-g="book"] { translate: 0 -.59px; }
+.seg-label svg[data-g="calendar"] { translate: 0 -.37px; }
+.seg-label svg[data-g="star"] { translate: 0 -1.18px; }
+.seg-arrow[data-dir="asc"] svg { translate: 0 1.86px; }
+.seg-arrow[data-dir="desc"] svg { translate: 0 -1.86px; }
+#searchBtn svg { translate: 0 3.05px; }
 
 /* ====================================================================== motion kit (v5.1, #32): the text below is claudedocs/research/2026-12-09-ui-sounds-and-motion/motion/motion.css, byte for byte (a test checks it) */
 /* KidsMedia motion kit (#32, Phase A). Paste AFTER the existing rules of web/app.css, then delete the declarations listed in

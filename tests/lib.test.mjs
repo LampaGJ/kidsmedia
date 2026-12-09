@@ -459,9 +459,9 @@ test('sync: the status dot', () => {
   assert.equal(syncStatus({ pending: 0, lastOk: false }), 'offline'); assert.equal(syncStatus({ pending: 0, lastOk: null }), 'offline');
 });
 
-const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.11.15 (KHTML, like Gecko) Version/26.0 Safari/605.11.15';
-const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.11.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
-const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.11.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.12.05 (KHTML, like Gecko) Version/26.0 Safari/605.12.05';
+const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.12.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.12.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
 const ipadEnv = { ua: IPAD_MAC_UA, maxTouchPoints: 5, screenWidth: 834, screenHeight: 1194, dpr: 2, cores: 8, colorDepth: 24, language: 'en-US' };
 
 test('fingerprint: an iPad that presents a Mac UA is an iPad, an iPhone is an iPhone, a Mac without touch is a Mac', () => {
@@ -1110,7 +1110,7 @@ test('player title parts (#29): Show - Episode - S01E37, only the code is kept w
 });
 test('fullscreen routes (#29): iPhone drops playsinline so play() itself goes full screen; the video element routes are tried in order', () => {
   assert.equal(playsInline('Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)'), false);
-  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.11.15'), true);   // iPad reports a Mac
+  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.12.05'), true);   // iPad reports a Mac
   assert.equal(playsInline(''), true);
   assert.deepEqual(fullscreenRoutes({ requestFullscreen() {}, webkitEnterFullscreen() {} }), ['requestFullscreen', 'webkitEnterFullscreen']);
   assert.deepEqual(fullscreenRoutes({}), []); assert.deepEqual(fullscreenRoutes(null), []);
@@ -1139,9 +1139,9 @@ test('detail titles (#27): no text-wrap balance, no page width cap on the movie 
 import { playerTitleParts, playerTitleText, playsInline, fullscreenRoutes } from '../web/lib.js';
 import { notchGeometry, roundedPolygon, notchPath, notchArc, NOTCH_GAP, NOTCH_BAND_MIN, NOTCH_RADIUS, NOTCH_PAD, NOTCH_BELOW, NOTCH_PLAY, NOTCH_PLAY_GAP, NOTCH_EXTRA, NOTCH_TILE_GROW } from '../web/lib.js';
 const SR = { left: 14, right: 157, top: 26, bottom: 106 }, BR = { left: 740, right: 820, top: 26, bottom: 106 };   // the 834 px iPad: buttons 80 px tall, 26 px under the top, 14 px from the edges
-test('notch geometry (#35, #43): the body hangs 40 px lower than the controls, its tiles 32 px taller; the walls are the scoop radius out from the buttons', () => {
+test('notch geometry (#35, #43): the body hangs 8 px lower than the controls (was 40), its tiles are as tall as the controls (was 32 px taller); the walls are the scoop radius out from the buttons', () => {
   const g = notchGeometry(SR, BR), a = notchArc(SR, BR);
-  assert.equal(g.height, 106 + NOTCH_EXTRA); assert.equal(g.tileH, 80 + NOTCH_TILE_GROW); assert.equal(g.rowTileH, 80);
+  assert.equal(g.height, 106 + NOTCH_EXTRA); assert.equal(g.tileH, 80 + NOTCH_TILE_GROW); assert.equal(g.rowTileH, 80); assert.equal(g.height, 114); assert.equal(g.tileH, 80);
   assert.equal(g.left, a.x1); assert.equal(g.width, a.x2 - a.x1);
   assert.equal(g.gapRoom, g.width - 2 * NOTCH_PAD - NOTCH_PLAY - NOTCH_PLAY_GAP);
   assert.equal(g.rowWidth, 820 - 14); assert.equal(g.rowRoom, 806 - 2 * 8 - NOTCH_PLAY - NOTCH_PLAY_GAP);
@@ -1174,21 +1174,24 @@ test('notch path (#35, #43): one closed shape, arcs that end tangent at the top 
   const tight = notchPath(300, { left: 0, right: 130, top: 20, bottom: 100 }, { left: 160, right: 240, top: 20, bottom: 100 }, 120);
   assert.ok(tight.r >= 0 && Number.isFinite(tight.r));
 });
-test('css (#35): the notch is solid black, no blur, its own stacking context, 64 px Play; the page reserves room; the top band, theme colour black', () => {
+test('css (#35, #44): the notch is solid black, no blur, its own stacking context; a bare yellow triangle, 72 px wide; the page padding follows the notch; the top band', () => {
   const rule = (sel) => rulesOf(CSS).find((r) => r.sel === sel);
   const st = rule('.strip');
   assert.ok(/background:\s*#000/.test(st.body) && !/backdrop-filter/.test(st.body) && /isolation:\s*isolate/.test(st.body) && /transform-origin:\s*50% 0/.test(st.body));
   const pl = rule('.stplay');
-  assert.ok(new RegExp(`width:\\s*${NOTCH_PLAY}px;\\s*height:\\s*${NOTCH_PLAY}px`).test(pl.body));
-  assert.ok(/#home \{[^}]*padding:\s*calc\(var\(--top\) \+ 24px\)/.test(CSS));                       // 24 px more under the controls
-  assert.ok(/body\[data-strip="gap"\] #home \{ padding-top: calc\(var\(--top\) \+ var\(--sb\) \+ var\(--nextra\) \+ 24px\); \}/.test(CSS));
-  assert.ok(/body\[data-strip="row"\] #home \{ padding-top: calc\(var\(--top\) \+ var\(--sb\) \+ 56px\); \}/.test(CSS));
-  assert.equal(NOTCH_RADIUS, 26); assert.equal(NOTCH_PLAY_GAP - 8, 2);                            // the 2 px margin-right on .stplay (the tile gap is 8)
-  assert.ok(/--nextra:\s*40px/.test(CSS));
-  assert.ok(/\.topband \{[^}]*position: fixed[^}]*background: #000/.test(CSS) && /id="topband"/.test(readFileSync(new URL('../web/index.html', import.meta.url), 'utf8')));   // phone portrait: the black band along the top, a real element
+  assert.ok(new RegExp(`width:\\s*${NOTCH_PLAY}px;\\s*height:\\s*var\\(--th`).test(pl.body) && /background:\s*none/.test(pl.body) && /color:\s*var\(--sun\)/.test(pl.body) && !/border-radius|box-shadow/.test(pl.body), 'no disc, no ring');
+  const sv = rule('.stplay svg'); assert.ok(/fill: var\(--sun\)/.test(sv.body) && /stroke: var\(--sun\)/.test(sv.body) && /stroke-linejoin: round/.test(sv.body) && /width: 68px/.test(sv.body));
+  assert.equal(NOTCH_PLAY, 72); assert.equal(NOTCH_EXTRA, NOTCH_BELOW, 'the tile row is centred on the controls\' centre line');
+  assert.ok(/#home \{[^}]*padding: calc\(var\(--sat\) \+ var\(--ctop\) \+ var\(--sb\) \+ var\(--ngap\)\) var\(--padx\)/.test(CSS), 'no notch: just the gap under the controls');
+  assert.ok(/body\[data-strip="gap"\]:not\(\[data-notch="off"\]\) #home \{ padding-top: calc\(var\(--sat\) \+ var\(--ctop\) \+ var\(--sb\) \+ var\(--nextra\) \+ var\(--ngap\)\); \}/.test(CSS), 'gap notch: controls, the hang, the gap; sb counted once');
+  assert.ok(/body\[data-strip="row"\]:not\(\[data-notch="off"\]\) #home \{ padding-top: calc\(var\(--sat\) \+ var\(--ctop\) \+ var\(--sb\) \+ 12px \+ var\(--sb\) \+ 16px \+ var\(--ngap\)\); \}/.test(CSS));
+  assert.equal(NOTCH_PLAY_GAP - 8, 2);                            // the 2 px margin-right on .stplay (the tile gap is 8)
+  assert.equal(Number(CSS.match(/--nextra:\s*(\d+)px/)[1]), NOTCH_EXTRA); assert.equal(Number(CSS.match(/--ngap:\s*(\d+)px/)[1]), 16);
+  assert.ok(/\.strip\[data-empty="true"\] \{ display: none; \}/.test(CSS) && /data-notch="off"\] \.topband \{ display: block; \}/.test(CSS), 'no recents: no notch, the thin band stays');
+  assert.ok(/\.topband \{[^}]*position: fixed[^}]*background: #000/.test(CSS) && /id="topband"/.test(readFileSync(new URL('../web/index.html', import.meta.url), 'utf8')));
   const html = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8'), man = JSON.parse(readFileSync(new URL('../web/manifest.webmanifest', import.meta.url), 'utf8'));
   assert.ok(/<meta name="theme-color" content="#000000">/.test(html) && /apple-mobile-web-app-status-bar-style" content="black(-translucent)?"/.test(html));
-  assert.equal(man.theme_color, '#000000'); assert.equal(man.background_color.toLowerCase(), '#1b1140');   // the purple stays the page and splash colour
+  assert.equal(man.theme_color, '#000000'); assert.equal(man.background_color.toLowerCase(), '#1b1140');
   assert.ok(/body \{ background: #1b1140/.test(html));
 });
 
@@ -1405,7 +1408,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.11.1', 'app.js?b=5.11.1', 'lib.js?b=5.11.1', 'sfx.js?b=5.11.1'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.12.0', 'app.js?b=5.12.0', 'lib.js?b=5.12.0', 'sfx.js?b=5.12.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -1549,7 +1552,7 @@ test('#33: the close button is a red disc with a heavy white X, at least 44 px, 
   assert.ok(!/\.s-x svg[^{]*\{[^}]*rotate/.test(CSS) && !/\.s-go svg[^{]*\{[^}]*(rotate|transform)/.test(CSS));
 });
 
-// ============================================ the speaker and music buttons are gone; the grown-ups sheet (#40, 5.11.1) --
+// ============================================ the speaker and music buttons are gone; the grown-ups sheet (#40, 5.12.0) --
 import { GROWNUPS_HASH, SFX_LEVELS as GU_LEVELS, sfxLevelOf, withSfxLevel, sfxOn as guSfxOn, sfxVolume as guVol, voicePromptOn as guVoice, withVoicePref as guWithVoice } from '../web/lib.js';
 test('#40: #voiceBtn and #sfxBtn no longer exist anywhere in the child UI', () => {
   const html = readCss(new URL('../web/index.html', import.meta.url), 'utf8');
@@ -1585,7 +1588,7 @@ test('#40: the grown-ups sheet is reached only by the hash, has no button anywhe
   assert.ok(/\.gu-seg button \{ flex: 1 1 0; min-height: 68px;/.test(CSS));
 });
 
-// ============================================ the open search bar's ring stays on screen and is gold (#41, 5.11.1) --
+// ============================================ the open search bar's ring stays on screen and is gold (#41, 5.12.0) --
 test('#41: the open bar sits its ring plus a gap in from each screen edge, so the whole gold ring shows; no purple', () => {
   const root = CSS.slice(CSS.indexOf(':root'), CSS.indexOf('}', CSS.indexOf(':root')));
   const ring = +/--sring:\s*(\d+)px/.exec(root)[1], gap = +/--sgap:\s*(\d+)px/.exec(root)[1];
@@ -1701,4 +1704,49 @@ test('#43 static: sfx.js makes the context at load, decodes all clips in the bac
   assert.ok(/initPressSounds\(\)/.test(app) && /sfxDown\(pressSoundEvent\(/.test(app) && /e\.isPrimary/.test(app));
   assert.ok(!sfxSrc.includes('loading = decodeAll'), 'no decode waiting for the first touch');
   assert.ok(/warmShake\(\)/.test(sfxSrc.slice(sfxSrc.indexOf('const gesture')), 'the shake pool is warmed on the first touch, not at start'));
+});
+
+// ------------------------------------------------------------------ the notch only with recents (#44) --
+import { notchShouldShow, notchStep, alignShifts, alignResidual, GLYPH_SHIFT } from '../web/lib.js';
+test('#44 notch: shown only with recents; it enters once when it first shows on Home; it exits when the recents vanish on Home; nothing happens away from Home', () => {
+  assert.equal(notchShouldShow(0), false); assert.equal(notchShouldShow(1), true); assert.equal(notchShouldShow(NaN), false); assert.equal(notchShouldShow(undefined), false);
+  assert.deepEqual(notchStep(false, false, true), { shown: false, event: 'none' });          // no recents on Home: nothing
+  assert.deepEqual(notchStep(false, true, true), { shown: true, event: 'enter' });           // recents at load, or the first video just exited and Home is back: it drops in
+  assert.deepEqual(notchStep(true, true, true), { shown: true, event: 'none' });             // a later return: simply there, no new animation
+  assert.deepEqual(notchStep(true, false, true), { shown: false, event: 'exit' });           // cleared: it slides out
+  assert.deepEqual(notchStep(false, true, false), { shown: false, event: 'none' });          // the first play writes its recent while the player is open: nothing yet
+  assert.deepEqual(notchStep(true, false, false), { shown: true, event: 'none' });
+  // the sequence of a fresh device: Home empty, play, recent written in the player, back to the show page, Home: exactly one enter
+  let sh = false; const log = [];
+  for (const [wants, atHome] of [[false, true], [true, false], [true, false], [true, true], [true, true], [true, false], [true, true]]) { const r = notchStep(sh, wants, atHome); sh = r.shown; log.push(r.event); }
+  assert.deepEqual(log, ['none', 'none', 'none', 'enter', 'none', 'none', 'none']);
+});
+test('#44 static: the recents rule is the play event with no minimum; renderStrip draws nothing without recents and enters through notchStep; Home padding and the page agree', () => {
+  const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
+  assert.ok(/video\.addEventListener\('play', \(\) => \{ if \(!counted\) \{ counted = true; if \(m\.rec\) recordPlayed\(m\.rec, m\.kind, path\); \} \}\);/.test(app), 'a recent is written at the first play event, no minimum watched time');
+  const draw = app.slice(app.indexOf('function renderStrip('), app.indexOf('/** The notch tiles drop in.'));
+  assert.ok(/notchStep\(!!S\.notchShown, wants, document\.body\.dataset\.view === 'home'\)/.test(draw) && /data-empty|dataset\.empty = 'true'/.test(draw) && /event === 'enter'\) arriveStrip\(\)/.test(draw) && /event === 'exit'/.test(draw));
+  assert.ok(!/leaveStrip|stripSeen/.test(app), 'no slide out on every leave, no first-draw flag');
+  assert.ok(/if \(prev !== 'home'\) renderStrip\(\)/.test(app) && /renderRows\(\); renderStrip\(\);\n\}/.test(app), 'every return to Home asks the notch what to do');
+  assert.ok(/document\.body\.dataset\.notch = recentOf\(S\.ps\.state\(\), Infinity\)\.length \? 'on' : 'off'/.test(app), 'the page knows before first paint');
+});
+test('#44 glyph alignment: shifts put each ink centroid on the line, residuals are zero', () => {
+  const items = [{ id: 'sort', cy: 64.2 }, { id: 'arrow', cy: 66.9 }, { id: 'play', cy: 66.0 }, { id: 'search', cy: 65.1 }];
+  const sh = alignShifts(items, 66);
+  assert.deepEqual(sh, { sort: 1.8, arrow: -0.9, play: 0, search: 0.9 });
+  assert.deepEqual(alignResidual(items, sh, 66), { sort: 0, arrow: 0, play: 0, search: 0 });
+  assert.equal(alignResidual(items, {}, 66).sort, -1.8);
+});
+test('#44 glyph shifts: the CSS carries exactly the measured numbers in GLYPH_SHIFT, on the individual translate property, and the glyph markup names itself', () => {
+  const px = (n) => `${n < 0 ? '-' : ''}${String(Math.abs(n)).replace(/^0\./, '.')}px`;
+  const rule = (sel) => rulesOf(CSS).find((r) => r.sel === sel);
+  assert.ok(rule('.seg-label svg[data-g="book"]').body.includes(`translate: 0 ${px(GLYPH_SHIFT.book)}`));
+  assert.ok(rule('.seg-label svg[data-g="calendar"]').body.includes(`translate: 0 ${px(GLYPH_SHIFT.calendar)}`));
+  assert.ok(rule('.seg-label svg[data-g="star"]').body.includes(`translate: 0 ${px(GLYPH_SHIFT.star)}`));
+  assert.ok(rule('.seg-arrow[data-dir="asc"] svg').body.includes(`translate: 0 ${px(GLYPH_SHIFT.arrowAsc)}`));
+  assert.ok(rulesOf(CSS).some((r) => r.sel === '.seg-arrow[data-dir="desc"] svg' && r.body.includes(`translate: 0 ${px(GLYPH_SHIFT.arrowDesc)}`)));
+  assert.ok(rule('#searchBtn svg').body.includes(`translate: 0 ${px(GLYPH_SHIFT.search)}`));
+  assert.equal(GLYPH_SHIFT.play, 0);
+  assert.ok(/data-g="\$\{name\}"/.test(readFileSync(new URL('../web/app.js', import.meta.url), 'utf8')));
+  assert.ok(!/\.seg-arrow\[data-dir="desc"\] svg \{[^}]*translate[^}]*transform/.test(CSS), 'translate and the arrow turn stay separate properties');
 });

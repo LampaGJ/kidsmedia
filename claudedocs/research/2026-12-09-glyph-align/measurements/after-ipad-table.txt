@@ -1,0 +1,25 @@
+state          glyph           inkTop  inkBot centroid   line  shift
+book-asc       sort icon        50.00   81.00    66.07  66.00  -0.07
+book-asc       arrow            53.50   82.50    66.08  66.00  -0.08
+book-asc       magnifier        44.00   89.50    65.97  66.00  +0.03
+book-asc       play triangle    40.50   91.50    66.00  66.00  +0.00
+book-desc      sort icon        50.00   81.00    66.07  66.00  -0.07
+book-desc      arrow            49.50   78.50    65.92  66.00  +0.08
+book-desc      magnifier        44.00   89.50    65.97  66.00  +0.03
+book-desc      play triangle    40.50   91.50    66.00  66.00  +0.00
+calendar-asc   sort icon        48.50   82.00    65.90  66.00  +0.10
+calendar-asc   arrow            53.50   82.50    66.08  66.00  -0.08
+calendar-asc   magnifier        44.00   89.50    65.97  66.00  +0.03
+calendar-asc   play triangle    40.50   91.50    66.00  66.00  +0.00
+calendar-desc  sort icon        48.50   82.00    65.90  66.00  +0.10
+calendar-desc  arrow            49.50   78.50    65.92  66.00  +0.08
+calendar-desc  magnifier        44.00   89.50    65.97  66.00  +0.03
+calendar-desc  play triangle    40.50   91.50    66.00  66.00  +0.00
+star-asc       sort icon        48.00   81.50    66.04  66.00  -0.04
+star-asc       arrow            53.50   82.50    66.08  66.00  -0.08
+star-asc       magnifier        44.00   89.50    65.97  66.00  +0.03
+star-asc       play triangle    40.50   91.50    66.00  66.00  +0.00
+star-desc      sort icon        48.00   81.50    66.04  66.00  -0.04
+star-desc      arrow            49.50   78.50    65.92  66.00  +0.08
+star-desc      magnifier        44.00   89.50    65.97  66.00  +0.03
+star-desc      play triangle    40.50   91.50    66.00  66.00  +0.00
