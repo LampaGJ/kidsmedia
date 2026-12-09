@@ -52,6 +52,14 @@ MAX_INT = 2 ** 53
 TOMBSTONE_MS = 90 * 24 * 3600 * 1000
 CLAMP_MS = 60 * 1000
 SNAPSHOT_KEEP = 14
+SETUP_TTL_MS = 24 * 3600 * 1000   # setup facts are forgotten 24 h after a device's last write
+SETUP_MAX_DEVICES = 64
+SETUP_MAX_FILE = 256 * 1024       # the CA files are a few KB; refuse anything absurd
+DEFAULT_WEB_ROOT = "/opt/kidsmedia/web"
+SETUP_STEPS = ("shortcut", "profile", "trusted")
+SETUP_SEEN_STEPS = {"shortcut": "shortcut", "trust": "trusted"}   # ?step= value -> fact
+SETUP_FILES = {"profile": ("KidsMedia-Local-CA.mobileconfig", "application/x-apple-aseprofile"),
+               "crt": ("KidsMedia-Local-CA.crt", "application/x-x509-ca-cert")}
 
 PROFILE_ID_RE = re.compile(r"[a-z0-9-]{1,24}")
 KEY_RE = re.compile(r"[a-z]+:[ -~]{1,200}")
@@ -426,16 +434,56 @@ def _default_log(msg: str) -> None:
     sys.stdout.flush()
 
 
+class SetupTracker:
+    """Which setup steps each calling device has done (issue #54). Memory only, never on disk.
+
+    One entry per device key: the time (ms) of each fact in SETUP_STEPS plus the time of the
+    last write. An entry is dropped SETUP_TTL_MS after its last write; at most
+    SETUP_MAX_DEVICES entries are kept, the one written longest ago goes first. A service
+    restart forgets everything, on purpose. The key (MAC or IP) is never handed out.
+    """
+
+    def __init__(self, clock_ms):
+        self._clock = clock_ms
+        self._lock = threading.Lock()
+        self._devices = {}
+
+    def _prune(self, now: int) -> None:
+        for k in [k for k, e in self._devices.items() if now - e["last"] >= SETUP_TTL_MS]:
+            del self._devices[k]
+
+    def record(self, key: str, step: str) -> None:
+        with self._lock:
+            now = self._clock()
+            self._prune(now)
+            entry = self._devices.get(key)
+            if entry is None:
+                while len(self._devices) >= SETUP_MAX_DEVICES:
+                    del self._devices[min(self._devices, key=lambda k: self._devices[k]["last"])]
+                entry = self._devices[key] = {s: None for s in SETUP_STEPS}
+            entry[step] = now
+            entry["last"] = now
+
+    def status(self, key: str) -> dict:
+        with self._lock:
+            self._prune(self._clock())
+            entry = self._devices.get(key) or {s: None for s in SETUP_STEPS}
+            return {"v": VERSION, **{s: entry[s] is not None for s in SETUP_STEPS},
+                    "at": {s: entry[s] for s in SETUP_STEPS}}
+
+
 class Store:
     """All state, one lock. Every public method is safe to call from any thread."""
 
-    def __init__(self, root: str, clock_ms=None, log=None, net_tables=None):
+    def __init__(self, root: str, clock_ms=None, log=None, net_tables=None, web_root=None):
         if not os.path.isdir(root):
             raise FileNotFoundError("state dir missing: " + root)
         self.root = root
         self.clock_ms = clock_ms or (lambda: int(time.time() * 1000))
         self.log = log or _default_log
         self.net_tables = net_tables or read_net_tables
+        self.web_root = web_root or os.environ.get("KIDSMEDIA_WEB_ROOT") or DEFAULT_WEB_ROOT
+        self.setup = SetupTracker(self.clock_ms)
         self.lock = threading.Lock()
         self.profiles_path = os.path.join(root, "profiles.json")
         self.pdir = os.path.join(root, "profiles")
@@ -694,6 +742,44 @@ class Store:
             self._states.setdefault(pid, {"rev": 0, "wall": 0, "entries": {}})
             return public_profile(record)
 
+    # -- setup progress (memory only, see SetupTracker) --
+    def _setup_key(self, ip) -> str:
+        """The calling device, resolved as whoami does: MAC for a directly attached client, else the IP."""
+        arp_text, route_text = self.net_tables()
+        mac = mac_for_ip(ip, arp_text, route_text)
+        return "mac:" + mac if mac else "ip:" + ip if ip else "local"
+
+    def _setup_record(self, ip, step: str) -> None:
+        self.setup.record(self._setup_key(ip), step)
+        self.log("setup: %s recorded" % step)
+
+    def setup_status(self, ip) -> dict:
+        return self.setup.status(self._setup_key(ip))
+
+    def setup_seen(self, ip, step, secure: bool) -> dict:
+        """?step=shortcut or ?step=trust. Trust counts only when the request came in over https."""
+        fact = SETUP_SEEN_STEPS.get(step)
+        if fact is None:
+            raise ValidationError("step must be shortcut or trust")
+        recorded = fact != "trusted" or secure
+        if recorded:
+            self._setup_record(ip, fact)
+        return {"v": VERSION, "recorded": recorded}
+
+    def setup_file(self, ip, kind: str, record: bool):
+        """(content type, bytes) of a CA file from <web root>/ca/; `profile` also records the download."""
+        name, ctype = SETUP_FILES[kind]
+        try:
+            with open(os.path.join(self.web_root, "ca", name), "rb") as f:
+                data = f.read(SETUP_MAX_FILE + 1)
+        except OSError:
+            raise ApiError(404, "not found") from None
+        if len(data) > SETUP_MAX_FILE:
+            raise ApiError(404, "not found")
+        if record and kind == "profile":
+            self._setup_record(ip, "profile")
+        return ctype, data
+
     def whoami(self, fp: str, ip=None) -> dict:
         """Which profile is this device? MAC first, then fingerprint, else a new device profile."""
         validate_fp(fp)
@@ -821,6 +907,10 @@ ROUTES = (
     (re.compile(r"/v1/health"), {"GET": "health"}),
     (re.compile(r"/v1/profiles"), {"GET": "profiles"}),
     (re.compile(r"/v1/whoami"), {"GET": "whoami"}),
+    (re.compile(r"/v1/setup/status"), {"GET": "setup_status"}),
+    (re.compile(r"/v1/setup/profile"), {"GET": "setup_profile", "HEAD": "setup_profile"}),
+    (re.compile(r"/v1/setup/profile\.crt"), {"GET": "setup_crt", "HEAD": "setup_crt"}),
+    (re.compile(r"/v1/setup/seen"), {"GET": "setup_seen", "POST": "setup_seen"}),
     (re.compile(r"/v1/profiles/([^/]*)"), {"PUT": "put_profile"}),
     (re.compile(r"/v1/profiles/([^/]*)/state"), {"GET": "state"}),
     (re.compile(r"/v1/profiles/([^/]*)/merge"), {"POST": "merge"}),
@@ -871,6 +961,33 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(body)
         self.close_connection = True
 
+    def _reply_bytes(self, ctype: str, data: bytes) -> None:
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(data)
+        self.close_connection = True
+
+    def _discard_body(self) -> None:
+        """A POST to /v1/setup/seen carries nothing we read; take it off the socket within the size limits."""
+        if self.headers.get("Transfer-Encoding"):
+            raise ApiError(411, "Content-Length required")
+        cl = self.headers.get("Content-Length")
+        if cl is None:
+            return
+        if not (cl.isascii() and cl.isdigit()):
+            raise ApiError(400, "bad Content-Length")
+        n = int(cl)
+        if n > MAX_BODY:
+            if n <= MAX_DRAIN:
+                self.rfile.read(n)
+            raise ApiError(413, "body too large (max %d bytes)" % MAX_BODY)
+        self.rfile.read(n)
+
     def _read_body(self):
         if self.headers.get("Transfer-Encoding"):
             raise ApiError(411, "Content-Length required")
@@ -915,8 +1032,8 @@ class Handler(BaseHTTPRequestHandler):
             action = handlers.get(method)
             if action is None:
                 raise ApiError(405, "method not allowed", allow=", ".join(sorted(handlers)))
-            if method != "GET":
-                self._check_origin()
+            if method not in ("GET", "HEAD") and not action.startswith("setup_"):
+                self._check_origin()   # the setup routes change no profile data, so no Origin check
             pid = m.group(1) if m.groups() else None
             if action == "health":
                 return self._reply(200, store.health())
@@ -927,6 +1044,17 @@ class Handler(BaseHTTPRequestHandler):
             if action == "whoami":
                 ip = trusted_client_ip(self.client_address[0], self.headers.get("X-Real-IP"))
                 return self._reply(200, store.whoami(self._fp_param(), ip))
+            if action.startswith("setup_"):
+                ip = trusted_client_ip(self.client_address[0], self.headers.get("X-Real-IP"))
+                if action == "setup_status":
+                    return self._reply(200, store.setup_status(ip))
+                if action == "setup_seen":
+                    if method == "POST":
+                        self._discard_body()
+                    secure = (self.headers.get("X-Forwarded-Proto") or "").strip().lower() == "https"
+                    return self._reply(200, store.setup_seen(ip, self._query_param("step"), secure))
+                kind = "profile" if action == "setup_profile" else "crt"
+                return self._reply_bytes(*store.setup_file(ip, kind, record=method == "GET"))
             body = self._read_body()
             if action == "put_profile":
                 return self._reply(200, store.put_profile(pid, body))
@@ -935,15 +1063,19 @@ class Handler(BaseHTTPRequestHandler):
             return self._reply(200, store.merge(pid, body))
         raise ApiError(404, "not found")
 
+    def _query_param(self, name: str) -> str:
+        """?<name>=<value>, exactly once."""
+        values = parse_qs(urlsplit(self.path).query, keep_blank_values=True,
+                          max_num_fields=10).get(name, [])
+        if len(values) != 1:
+            raise ValidationError("%s is required, exactly once" % name)
+        return values[0]
+
     def _fp_param(self) -> str:
         """?fp=<percent-encoded fingerprint>, exactly once. A page on another site may not ask."""
         if self.headers.get("Sec-Fetch-Site") == "cross-site":
             raise ApiError(403, "cross-site request refused")
-        values = parse_qs(urlsplit(self.path).query, keep_blank_values=True,
-                          max_num_fields=10).get("fp", [])
-        if len(values) != 1:
-            raise ValidationError("fp is required, exactly once")
-        return values[0]
+        return self._query_param("fp")
 
     def _handle(self) -> None:
         try:

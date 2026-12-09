@@ -213,6 +213,38 @@ update). Expired tombstones are dropped first. A client that records a
 `recent:` entry per episode should keep only the latest N and let the older
 ones go as tombstones; tombstones count as entries for 90 days.
 
+## Setup progress (`/v1/setup/*`, issue #54)
+
+The `/secure` page walks a device through three steps that a web page cannot
+see by itself: the Shortcut ran, the certificate profile was downloaded, https
+is trusted. The Pi sees the requests, so it records three facts per calling
+device and the page polls them. The device is the one `whoami` uses (the MAC
+from ARP for a directly attached client, else the client IP nginx passes in
+`X-Real-IP`); the key never appears in a reply or in the log.
+
+| Method and path | Reply |
+|---|---|
+| `GET /state/v1/setup/status` | `{"v":1,"shortcut":bool,"profile":bool,"trusted":bool,"at":{"shortcut":ms\|null,"profile":ms\|null,"trusted":ms\|null}}` for the calling device |
+| `GET /state/v1/setup/profile` | the bytes of `<web root>/ca/KidsMedia-Local-CA.mobileconfig`, `application/x-apple-aseprofile`, `Cache-Control: no-cache`, no `Content-Disposition`. A `GET` records `profile`; a `HEAD` does not. 404 JSON when the file is missing |
+| `GET /state/v1/setup/profile.crt` | the same for `KidsMedia-Local-CA.crt`, `application/x-x509-ca-cert`; never records |
+| `GET` or `POST /state/v1/setup/seen?step=shortcut` | records `shortcut`; reply `{"v":1,"recorded":true}` |
+| `GET` or `POST /state/v1/setup/seen?step=trust` | records `trusted` only when nginx sent `X-Forwarded-Proto: https`; over http the reply is `{"v":1,"recorded":false}`, because a request that arrived over http proves nothing about trust |
+
+- Who records what: the profile download records `profile` itself; the
+  Shortcut (Get Contents of URL, which sends no `Origin`) calls `seen?step=shortcut`;
+  the page calls `seen?step=trust` over https once https works.
+- Any other `step`, a missing `step` or a repeated `step` is 400. Unknown
+  `/v1/setup/*` paths are 404.
+- `seen` accepts `GET` and `POST` and skips the Origin/Host check that guards the
+  profile writes, because it changes no profile data. A `POST` body is ignored but
+  still bound by the 64 KB limit.
+- The web root is the env var `KIDSMEDIA_WEB_ROOT`, default `/opt/kidsmedia/web`.
+- Memory only: nothing is written to disk, and nothing about setup appears in
+  the profile files or the snapshots. An entry is forgotten 24 hours after its
+  last write; at most 64 devices are kept (the one written longest ago goes
+  first). A service restart forgets everything, which is fine: the page just
+  asks the owner to redo a step. The log line for a record is `setup: <step> recorded`.
+
 ## Examples
 
 Replace `kidsmedia.local` with the Pi's IP if you like; the answers are
@@ -274,4 +306,5 @@ Limits: body 64 KB, 5000 entries per profile, 200 profiles.
 
 ```bash
 python3 -I tools/test_state_service.py
+python3 -I tools/test_state_setup.py   # the /v1/setup/* routes
 ```
