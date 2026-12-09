@@ -9,8 +9,8 @@ import {
   DEVICE_KEY, GUEST, deviceFingerprint, startProfile, readIdentity, identityDecision, pkey, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, favoritesOf, recentOf, sortsOf, playedMap,
   voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, tabPad, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPolygon, NOTCH_SLANT, NOTCH_PAD, NOTCH_PLAY, NOTCH_PLAY_GAP, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
   posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, shouldCloseMenu, MENU_LABEL,
-  motionMs, withSfxPref, sfxOn, sfxVolume, sameSequence,
-} from './lib.js?b=5.3.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
+  motionMs, withSfxPref, sfxOn, sfxVolume, sameSequence, GROWNUPS_HASH, SFX_LEVELS, sfxLevelOf, withSfxLevel,
+} from './lib.js?b=5.3.1';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
 window.__kmBoot = 1;           // the watchdog in index.html reads this: the module graph linked and this file is running
 
 // Sound is optional. sfx.js is loaded on its own, after the page works, so a missing, stale or broken sfx.js (or no Web Audio at all) can only mean
@@ -19,7 +19,7 @@ let sfxPlay = null;
 const sfx = (event) => { try { return sfxPlay ? sfxPlay(event) : false; } catch { return false; } };
 function startSfx() {
   try {
-    import('./sfx.js?b=5.3.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; }).catch(() => { /* silent */ });
+    import('./sfx.js?b=5.3.1').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; }).catch(() => { /* silent */ });
   } catch { /* an engine without dynamic import: silent */ }
 }
 
@@ -834,19 +834,6 @@ function stopPrompt() {
   if (!promptAudio) return;
   try { promptAudio.pause(); promptAudio.currentTime = 0; } catch { /* nothing to stop */ }
 }
-/** The two small switches under the search bar: the spoken hint and the sounds. They show only while the field is empty. */
-const prefsHidden = (hide) => { $('#voiceBtn').hidden = hide; $('#sfxBtn').hidden = hide; };
-const SFX_LEVELS = [[1, 'loud'], [0.5, 'quiet'], [0, 'off']];   // the sound button cycles these: volume 1, volume .5, switch off
-const sfxLevel = () => { const ui = S.ps && S.ps.get(UI_KEY); return !sfxOn(ui) ? 2 : sfxVolume(ui) < 1 ? 1 : 0; };
-function paintSfx() {
-  const b = $('#sfxBtn'), lv = sfxLevel();
-  b.dataset.level = String(lv); b.setAttribute('aria-label', 'Sounds: ' + SFX_LEVELS[lv][1] + '. Tap to change');
-}
-function paintVoice() {
-  const b = $('#voiceBtn'), on = voiceOn();
-  b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', 'Spoken hint: ' + (on ? 'on' : 'off'));
-}
-
 // ----------------------------------------------------------------- search --
 // One fixed element (#finder). Closed it is the round corner button; open, CSS grows it leftward to the full width
 // (the magnifier is its first child, so it rides the left edge). Results are rows: poster, title, type and year.
@@ -886,14 +873,12 @@ function initSearch() {
     res.hidden = !isOpen() || !out.children.length;
     res.scrollTop = 0;
     if (q.value !== '') stopPrompt();                           // typing ends the spoken hint
-    prefsHidden(!isOpen() || q.value !== '');       // the switch shows only while the field is empty
   };
   const open = () => {
     if (isOpen()) return;
     closeMenus();
     q.value = ''; out.replaceChildren(); res.hidden = true; nothing = false;
     sfx('search-open'); playPrompt();                                   // inside the tap, before anything else can await
-    paintVoice(); paintSfx(); prefsHidden(false);
     for (const el of inner) el.inert = false;       // before focus(): an inert box cannot take focus, and iOS wants it inside the tap
     bar.dataset.open = 'true'; document.body.dataset.search = 'open';
     $('#dock').inert = true;                        // search is modal: the footer under the blur takes no tap and no focus
@@ -902,7 +887,7 @@ function initSearch() {
   };
   closeSearch = () => {
     if (!isOpen()) return;
-    sfx('search-close'); stopPrompt(); prefsHidden(true);
+    sfx('search-close'); stopPrompt();
     bar.dataset.open = 'false'; delete document.body.dataset.search; $('#dock').inert = false;
     btn.setAttribute('aria-expanded', 'false');
     q.blur(); q.value = ''; out.replaceChildren(); res.hidden = true;
@@ -917,18 +902,39 @@ function initSearch() {
   res.addEventListener('click', (e) => { if (e.target.closest('a')) closeSearch(); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSearch(); });
   q.addEventListener('input', () => { results(); sfx('search-key'); });
-  $('#voiceBtn').addEventListener('click', () => {
-    const on = !voiceOn();
-    S.ps.set(UI_KEY, withVoicePref(S.ps.get(UI_KEY), on)); if (!on) stopPrompt();
-    paintVoice();
-  });
-  $('#voiceBtn').addEventListener('pointerdown', (e) => e.preventDefault());   // keep the keyboard up
-  $('#sfxBtn').addEventListener('click', () => {
-    const next = SFX_LEVELS[(sfxLevel() + 1) % SFX_LEVELS.length][0];
-    S.ps.set(UI_KEY, next === 0 ? withSfxPref(S.ps.get(UI_KEY), { on: false }) : withSfxPref(S.ps.get(UI_KEY), { on: true, vol: next }));
-    paintSfx(); sfx('tap-poster');                          // a sample at the new volume (nothing when it is off)
-  });
-  $('#sfxBtn').addEventListener('pointerdown', (e) => e.preventDefault());
+}
+
+// ------------------------------------------------------------ grown-ups sheet (#40) --
+// Reached only by the url hash #grownups (typed or bookmarked): no button shows it, so a child cannot find it. A plain modal over a blur layer with
+// big controls for what the two removed switches did: sound (loud, quiet, off) and the spoken prompt (on, off); the wobble control is built for
+// #38 and disabled until motion sensors can work (they need https). It also shows the build id and the device name the state service gave this device.
+const BUILD = (new URL(import.meta.url).searchParams.get('b')) || '';
+function openGrownups() {
+  if ($('#gu')) return;
+  const ui = () => S.ps && S.ps.get(UI_KEY);
+  const seg = (label, opts, current, onPick, { disabled = false } = {}) => {
+    const row = h('div', { class: 'gu-seg', role: 'group', 'aria-label': label });
+    const paint = () => { const cur = current(); [...row.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === cur))); };
+    opts.forEach((t, i) => row.append(h('button', { type: 'button', disabled, onclick: () => { onPick(i); paint(); } }, t)));
+    paint(); return h('div', { class: 'gu-row' }, h('h3', {}, label), row);
+  };
+  const close = () => {
+    const el = $('#gu'); if (el) el.remove();
+    history.replaceState(history.state, '', location.pathname + location.search + (S.cur || '#/'));
+    if (!S.cur) route();
+  };
+  const sheet = h('div', { id: 'gu', class: 'gu', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Grown-ups' },
+    h('div', { class: 'gu-card' },
+      h('h2', {}, 'Grown-ups'),
+      seg('Sounds', SFX_LEVELS.map((l) => l[1]), () => sfxLevelOf(ui()), (i) => { S.ps.set(UI_KEY, withSfxLevel(ui(), i)); sfx('tap-poster'); }),
+      seg('Spoken prompt', ['On', 'Off'], () => (voiceOn() ? 0 : 1), (i) => { S.ps.set(UI_KEY, withVoicePref(ui(), i === 0)); if (i === 1) stopPrompt(); }),
+      seg('Wobble', ['Off', 'Tilt', 'Tilt and shake'], () => 0, () => {}, { disabled: true }),
+      h('p', { class: 'gu-note' }, 'Wobble needs https.'),
+      h('p', { class: 'gu-facts' }, `Build ${BUILD || '?'}  -  Device ${S.ps ? S.ps.id : '?'}`),
+      h('button', { type: 'button', class: 'gu-close', onclick: close }, 'Close')));
+  document.body.append(sheet);
+  addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { removeEventListener('keydown', esc); close(); } });
+  sheet.querySelector('.gu-close').focus({ preventScroll: true });
 }
 
 // ----------------------------------------------------------------- router --
@@ -936,6 +942,7 @@ function initSearch() {
 // entry, so the browser Back button, the iOS edge swipe and the on-screen Back button all agree. history.state
 // carries a depth counter: Back goes back when there is somewhere to go, else home.
 function route() {
+  if (location.hash === GROWNUPS_HASH) { openGrownups(); return; }   // the hidden grown-ups sheet: not a view, nothing underneath changes
   const st = history.state;
   let back = false;
   if (st && typeof st.i === 'number') { back = S.i != null && st.i < S.i; S.i = st.i; }
@@ -1081,7 +1088,7 @@ function initPull() {
     if (!pullMayStart({
       view: document.body.dataset.view, scrollY, menuOpen: openMenus.size > 0 || document.body.classList.contains('menu-open'),
       searchOpen: document.body.dataset.search === 'open', holding: !!document.querySelector('.holding'),
-      onControl: !tg || !!tg.closest('#strip, .sortfix, #dock, #finder, .sresults, .tmenu, .tscrim, .round, .vbtn, #ptr') })) return;
+      onControl: !tg || !!tg.closest('#strip, .sortfix, #dock, #finder, .sresults, .tmenu, .tscrim, .round, #ptr') })) return;
     st = { x: e.touches[0].clientX, y: e.touches[0].clientY, axis: '', active: false, dy: 0 };
     document.addEventListener('touchmove', onMove, { passive: false });
   }, { passive: true });
@@ -1143,7 +1150,7 @@ function migrateGuest(toId) {
 async function boot() {
   startSfx();
   // A press that has no sound of its own: a poster, a sort label, the small switches. On click (the release), never on pointerdown: a swipe that starts on a poster must stay silent.
-  document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.card:not([data-path]), .seg-label, .vbtn:not(#sfxBtn)')) sfx('tap-poster'); }, true);
+  document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.card:not([data-path]), .seg-label')) sfx('tap-poster'); }, true);
   document.addEventListener('fullscreenchange', settleStage);
   $('#tabs').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-tab]'); if (!b) return;

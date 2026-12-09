@@ -888,7 +888,7 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
   requests; that file is not part of this change.
 - **Start-up is failure-safe (black-screen fix, 2026-12-09).** The owner's device showed only black after v5.1 was deployed; the simulator
   never reproduced it (details and evidence: `claudedocs/research/2026-12-09-black-screen/README.md`). Four rules now hold, each with a
-  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.3.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
+  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.3.1`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
   watchdog's `B`), `app.js` (`lib.js?b=`, `sfx.js?b=`) and `sfx.js` (`lib.js?b=`); a browser that holds an old `lib.js` under another url
   can never pair it with a new `app.js`. **Change the id in all six places when a web file changes in a way an older copy of another file
   would break (a new export, a new element id); the test fails if they differ.** (2) Sound is optional: `app.js` loads `sfx.js` with a
@@ -1006,3 +1006,15 @@ pop-out; a heart and an AirPlay button on the episode cards and an AirPlay butto
   button, nothing open, no long press. The first 10 px decide the direction (sideways or up ends it); the finger must go 150 px (`PULL_FIRE`); the indicator moves with rubber-band resistance (it never passes 110 px, about a third of the finger's travel at 150) by transform and
   opacity on one fixed disc (`#ptr`, `--z-ptr`), not on `#home`. Release past the line: `window.__kmRefresh()` (index.html: the boot watchdog's re-fetch with `cache: 'reload'`, then `location.reload()`); release short of it springs back. The touchmove
   listener is non-passive only while a pull is tracked. Simulator, synthetic touches: a 200 px pull fires once, a 90 px pull and a pull from the sort control, with two fingers, or after scrolling do not. Only a real finger can show the feel and the interplay with iOS's own bounce.
+
+## No speaker or music buttons, the grown-ups sheet, and the open search ring (5.3.1, #40 and #41)
+
+- **#40.** The spoken-hint button (`#voiceBtn`) and the sound button (`#sfxBtn`) under the red X are gone: elements, styles, `prefsHidden`, `paintSfx`, `paintVoice` and their handlers. The open search bar is the field and the X. Defaults for a
+  fresh profile are unchanged (sounds loud, spoken prompt on); any `sfx`, `sfxVol` or `voicePrompt` member of `pref:ui` a device already stored is still read, so a device with sound off stays off.
+- **How a grown-up opens the sheet.** Type or bookmark `<address of the box>/#grownups` (for example `http://192.168.68.54/#grownups`). Nothing in the page links to it. It is a modal over a blur layer (`.gu`, `--z-grown` 80, above menus, below the player) with
+  big controls: Sounds (Loud, Quiet, Off), Spoken prompt (On, Off), Wobble (Off, Tilt, Tilt and shake: disabled with the note "Needs https" until #38 wires it), the build id and the device name the state service gave this device (`guest` until it answers).
+  Close (or Escape) removes the hash and leaves the page as it was. The sound and spoken-prompt choices are written to the same `pref:ui` members the removed buttons wrote and sync like them.
+- **#41, root cause.** The open bar was 4 px from each screen edge (`--edgeL`, `--edgeR`, `app.css` `.sbar[data-open="true"]` width) while its ring was a 5 px `box-shadow` (the focus rule), and a `box-shadow` paints outside the box, so the ring's outer edge was at -1 px on both sides at rest;
+  at 393 wide the width spring's 1.5% overshoot moved the bar to -0.6 px and the ring to -5.6 px. Fix: the open bar sits `--sring + --sgap` (5 + 6 px, plus the notch inset) in from each edge, `right` springs with the width, the results list uses the same edges (`--sinL`, `--sinR`),
+  and the ring is gold (`--sun`, #ffd23f) when open, focused or typing. Measured (`ring-measurements.json`): outer ring edge to screen edge -1 px before, +6 px after at 393, 834, 1180 and 844 wide; at 393 the spring's worst case is +1.6 px; `scrollWidth` equals the viewport width.
+  Contrast: gold on the page behind the blur (#1b1140) 12.1:1, on the dimmed purple 9.9:1, on the white field 1.4:1 (the ring is read against the dark behind it). The caret is the same hue darkened (#9a6f00, 4.5:1 on white) because gold on white cannot be seen.

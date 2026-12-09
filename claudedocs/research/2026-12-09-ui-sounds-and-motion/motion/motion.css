@@ -1,6 +1,6 @@
 /* KidsMedia motion kit (#32, Phase A). Paste AFTER the existing rules of web/app.css, then delete the declarations listed in
    motion-spec.md section 5 ("Replace"). Every selector is the app's own. Transform and opacity only, except where the spec names
-   an exception (width on .sbar, clip-path on .mbar::before, the --c tween on body, the existing --ring angle).
+   an exception (width and right on .sbar, clip-path on .mbar::before, the --c tween on body, the existing --ring angle).
    --spd scales every duration: it is 2 here, half speed (owner, 2026-12-09: "slow all animations 0.5x"), so each duration below is the Phase A
    spec value times 2; --mv scales every distance, scale and angle (1 = full, 0 = reduced motion: fades only). The magnifier never spins
    (owner, 2026-12-09): the bounce is on the X pop and the width only.
@@ -58,13 +58,13 @@
 
 /* ---- rows 1-4, 30, 36: press. Squash fast on the way down, spring back slow. Release is the element's own transition,
    press is the :active one (a transition takes the timing of the state it goes TO). */
-.round, .vbtn, .stplay, .s-go, .s-x, .bigplay, .seg-arrow { --sx: 1.07; --sy: .88; }
+.round, .stplay, .s-go, .s-x, .bigplay, .seg-arrow { --sx: 1.07; --sy: .88; }
 .toggle button, .pill, .seg-label                         { --sx: 1.04; --sy: .90; }
 .play, .alt, .resume, .restart, .mplay, .air                  { --sx: 1;    --sy: .92; }   /* v5.3: the movie row's Play and the AirPlay buttons */
 .poster, .eplink                                          { --sx: .93;  --sy: .93; }
-.round, .vbtn, .stplay, .s-go, .s-x, .bigplay, .seg-arrow, .toggle button, .pill, .seg-label,
+.round, .stplay, .s-go, .s-x, .bigplay, .seg-arrow, .toggle button, .pill, .seg-label,
 .play, .alt, .resume, .restart, .mplay, .air, .poster, .eplink { transition: transform var(--dur-release) var(--ease-spring-big); }
-.round:active, .vbtn:active, .stplay:active, .sbar:not([data-open="true"]) .s-go:active, .s-x:active, .bigplay:active, .seg-arrow:active,
+.round:active, .stplay:active, .sbar:not([data-open="true"]) .s-go:active, .s-x:active, .bigplay:active, .seg-arrow:active,
 .toggle button:active, .pill:active, .seg-label:active, .play:active, .alt:active, .resume:active, .restart:active, .mplay:active, .air:active,
 .card:active .poster, .eplink:active {
   transform: scale(calc(1 + (var(--sx) - 1) * var(--mv)), calc(1 + (var(--sy) - 1) * var(--mv)));
@@ -110,9 +110,9 @@
 @keyframes fade-in { from { opacity: 0; } }
 
 /* ---- rows 10-13: search. Width is the one layout-property tween (kept: the bar is fixed, nothing reflows, measured 0 px moved). */
-.sbar { transition: width var(--sdur) var(--ease-spring-tiny); }
+.sbar { transition: width var(--sdur) var(--ease-spring-tiny), right var(--sdur) var(--ease-spring-tiny); }   /* right moves with the width: the open bar sits in from the edge by its ring and gap (#41) */
 @media (min-width: 700px) { .sbar { transition-timing-function: var(--ease-out); } }     /* iPad: 1.5% of ~1000 px would leave the screen edge */
-.sbar:not([data-open="true"]) { transition: width var(--dur-search-close) var(--ease-inout); }   /* closing never undershoots the 80 px circle */
+.sbar:not([data-open="true"]) { transition: width var(--dur-search-close) var(--ease-inout), right var(--dur-search-close) var(--ease-inout); }   /* closing never undershoots the 80 px circle */
 /* the magnifier (.s-go svg) does not move at all: no spin on open or close, no tick on a key (owner, 2026-12-09) */
 .sbar > input { transition: opacity var(--dur-fast) var(--ease-out); }
 .sbar[data-open="true"] > input { transition: opacity var(--dur-fade) var(--ease-out) calc(220ms * var(--spd)); }
@@ -122,10 +122,7 @@
 .sbar > .s-x:active { transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-press) var(--ease-press); }
 .sscrim { transition: background-color var(--dur-fade) var(--ease-out), -webkit-backdrop-filter var(--dur-fade) var(--ease-out), backdrop-filter var(--dur-fade) var(--ease-out), visibility 0s linear var(--dur-fade); }   /* the blur and the dim fade; the layer is never opacity-animated (H03) */
 body[data-search="open"] .sscrim { transition-delay: 0s; }
-.vbtn:not([hidden]) { animation: pop-in var(--dur-pop) var(--ease-spring) calc(260ms * var(--spd)) backwards; }
-.vbtn[aria-pressed="true"] .wave { animation: wave-in var(--dur-pop) var(--ease-spring) backwards; }
 @keyframes pop-in { from { opacity: 0; transform: scale(calc(1 - .7 * var(--mv))) rotate(calc(var(--mv) * -90deg)); } }
-@keyframes wave-in { from { opacity: 0; transform: translateX(calc(var(--mv) * -8px)); } }
 .found.fresh .hit { animation: row-in var(--dur-pop) var(--ease-spring-soft) backwards; animation-delay: calc(var(--i, 0) * var(--stagger)); }   /* translate only: a scaled .hit would blur its inset ring (rule 4) */
 .found .hit:nth-child(2) { --i: 1; } .found .hit:nth-child(3) { --i: 2; } .found .hit:nth-child(4) { --i: 3; } .found .hit:nth-child(5) { --i: 4; } .found .hit:nth-child(n+6) { --i: 5; }
 @keyframes row-in { from { opacity: 0; transform: translateY(calc(var(--mv) * 28px)); } }
@@ -228,7 +225,7 @@ body { transition: --c var(--dur-glow) ease-in-out; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }                        /* kept from the old global block (nothing sets smooth scrolling, so it is a guard) */
   :root { --mv: 0; --spd: 1; --ease-spring-tiny: var(--ease-out); --ease-spring-soft: var(--ease-out); --ease-spring: var(--ease-out); --ease-spring-big: var(--ease-out); --ease-in-back: var(--ease-out); --ease-inout: var(--ease-out); }
-  .round:active, .vbtn:active, .stplay:active, .s-x:active, .bigplay:active, .seg-arrow:active, .toggle button:active, .pill:active, .seg-label:active,
+  .round:active, .stplay:active, .s-x:active, .bigplay:active, .seg-arrow:active, .toggle button:active, .pill:active, .seg-label:active,
   .play:active, .alt:active, .resume:active, .restart:active, .mplay:active, .air:active, .card:active .poster, .eplink:active { opacity: .78; }
   .sbar { transition: none; }
   .sbar:not([data-open="true"]) { transition: none; }

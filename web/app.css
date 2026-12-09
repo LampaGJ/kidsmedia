@@ -15,13 +15,15 @@
   --padx: calc(max(var(--sal), var(--sar)) + clamp(24px, 5vw, 40px));   /* page side margin: 24 px on a phone, 40 px on iPad and landscape; symmetric, so the nav pill stays centred */
   --sb: 80px;                                              /* the search button, the sort control and the strip tiles: all this tall (v4.0, was 72 to 88) */
   --edgeL: calc(var(--sal) + 4px); --edgeR: calc(var(--sar) + 4px);   /* the top-bar buttons sit 4 px from the viewport edges (their 3 px white ring 1 px), plus the notch in landscape */
+  --sring: 5px; --sgap: 6px;                                 /* the open search bar's gold ring is 5 px and its outer edge stays 6 px inside the screen (#41) */
+  --sinL: calc(var(--sal) + var(--sring) + var(--sgap)); --sinR: calc(var(--sar) + var(--sring) + var(--sgap));   /* the open bar's own edges: ring plus gap from the screen edge (plus the notch inset) */
   --ctop: 10px;                                            /* the top-bar buttons sit this far under the safe area */
   --n: 3; --gap: 18px;                                     /* posters across: 3 in portrait, 5 in landscape */
   --dock: 120px;                                           /* footer height; app.js replaces it with the measured value */
   --top: calc(var(--sat) + var(--ctop) + var(--sb) + 8px); /* clear zone under the corner buttons */
   /* z-index scale: one place, in paint order. A fixed layer takes its number from here, never a literal. */
   --z-glow: -1; --z-under: -1; --z-grid: 1; --z-back: 15; --z-dock: 18; --z-strip: 20; --z-scrim: 25; --z-results: 29; --z-controls: 30; --z-search: 31;
-  --z-pop: 5; --z-menu-scrim: 59; --z-menu: 60; --z-player: 100; --z-ptr: 40;   /* --z-ptr: the pull-to-refresh disc, above the corner buttons; it only exists with no menu or search open */
+  --z-pop: 5; --z-menu-scrim: 59; --z-menu: 60; --z-player: 100; --z-ptr: 40; --z-grown: 80;   /* --z-ptr: the pull-to-refresh disc, above the corner buttons; it only exists with no menu or search open */
   --fs-h1: clamp(40px, 8.4vw, 80px);
   --fs-big: clamp(26px, 5.2vw, 44px);
   --fs-body: clamp(22px, 3.4vw, 30px);
@@ -106,15 +108,17 @@ body[data-search="open"] .sscrim {
   overflow: hidden; overflow: clip;
   box-shadow: 0 8px 22px rgba(0,0,0,.5), 0 0 0 3px rgba(255,255,255,.92);
 }
-.sbar[data-open="true"] { width: calc(100vw - var(--edgeL) - var(--edgeR)); }
-.sbar:focus-within { box-shadow: 0 8px 22px rgba(0,0,0,.5), 0 0 0 5px var(--violet); }
+/* Open (#41): the ring is a 5 px box-shadow, which paints OUTSIDE the box. Until 5.3.1 the open bar sat 4 px from the screen edges (--edgeL, --edgeR) with
+   that 5 px ring, so the ring's outer edge was at -1 px on both sides (cut off), and the width spring's 1.5% overshoot pushed it to -5.6 px at 393 wide. The open
+   bar now sits --sring + --sgap in from each edge, so the whole ring is on screen with an even gap. Gold (--sun), open, focused or typing. */
+.sbar[data-open="true"], .sbar[data-open="true"]:focus-within { right: var(--sinR); width: calc(100vw - var(--sinL) - var(--sinR)); box-shadow: 0 8px 22px rgba(0,0,0,.5), 0 0 0 var(--sring) var(--sun); }
 .s-go { flex: none; width: var(--sb); height: var(--sb); display: grid; place-items: center; border-radius: 50%; color: var(--bg); }
 .s-go svg { width: 54px; height: 54px; stroke-width: 3.2; }   /* v5.3 (#34): glyph ink 26 to 44 px; the viewBox is shifted in index.html so the lens (the heavy end) sits up and left of the circle's centre */
 .sbar input {
   flex: 1; min-width: 0; height: 100%; padding: 0 6px 0 0; border: 0; background: transparent; color: var(--bg); outline: none;
   -webkit-appearance: none; appearance: none; font-size: clamp(32px, 6vw, 46px); font-weight: 900; letter-spacing: .01em;
 }
-.sbar input { text-overflow: ellipsis; }                       /* long typed text only */
+.sbar input { text-overflow: ellipsis; caret-color: #9a6f00; }   /* the gold of the ring, darkened: --sun on the white field is 1.4:1 and a caret in it cannot be seen */                       /* long typed text only */
 .sbar input::placeholder { color: rgba(27,17,64,.55); opacity: 1; text-overflow: clip; }   /* the placeholder is short and is never cut */
 .sbar input::-webkit-search-cancel-button, .sbar input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
 /* The close button (#33): a solid red disc (--red #d62828: white on it is 5.01:1, AA; --coral would be 2.78:1) with a heavy white X, 68 px so
@@ -132,7 +136,7 @@ body[data-search="open"] .sscrim {
    either end (#33: the fade before the footer and the blurred top edge are gone). */
 .sresults {
   --sh-x: 18px; --sh-t: 12px; --sh-b: 24px;
-  position: fixed; z-index: var(--z-results); left: calc(var(--edgeL) - var(--sh-x)); right: calc(var(--edgeR) - var(--sh-x));
+  position: fixed; z-index: var(--z-results); left: calc(var(--sinL) - var(--sh-x)); right: calc(var(--sinR) - var(--sh-x));
   top: calc(var(--sat) + var(--ctop) + var(--sb) + 14px - var(--sh-t)); padding: var(--sh-t) var(--sh-x) var(--sh-b);
   max-height: calc(100dvh - var(--sat) - var(--sb) - var(--dock) - 56px + var(--sh-t) + var(--sh-b)); overflow: auto; overscroll-behavior: contain;
 }
@@ -338,14 +342,17 @@ body:not([data-view="home"]) .sortfix, body[data-search="open"] .sortfix { opaci
 .toggle { position: relative; }
 .toggle button[data-tab] { font-size: clamp(22px, 5.2vw, 44px); white-space: nowrap; }
 
-/* ------------------------------------------------------------------ spoken search prompt switch (v2.9)
-   A quiet speaker button under the open search bar, at its right end, only while the field is empty. The glyph is 44 px, the
-   tap box 64 px. Filled cone with sound waves = the spoken hint is on; outline cone with a slash = off. */
-.vbtn { position: fixed; z-index: var(--z-search); right: var(--edgeR); top: calc(var(--sat) + var(--ctop) + var(--sb) + 14px); width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; color: var(--muted); }
-.vbtn svg { width: 44px; height: 44px; stroke-width: 2.4; }
-.vbtn .cone { fill: none; }
-.vbtn[aria-pressed="true"] .cone { fill: currentColor; }
-.vbtn[aria-pressed="true"] .slash, .vbtn[aria-pressed="false"] .wave { display: none; }
+/* The grown-ups sheet (#40): reached only by the hash #grownups. Sober: a dark card over a blurred, dimmed layer, big plain controls. */
+.gu { position: fixed; inset: 0; z-index: var(--z-grown); display: grid; place-items: center; padding: 24px; overflow: auto; background: rgba(12,6,34,.7); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); animation: fade-in var(--dur-fade) var(--ease-out) backwards; }
+.gu-card { width: min(100%, 600px); padding: 28px; border-radius: 28px; background: #1b1140; box-shadow: 0 20px 60px rgba(0,0,0,.6), 0 0 0 2px rgba(255,255,255,.2); }
+.gu h2 { font-size: 40px; margin-bottom: 18px; }
+.gu h3 { font-size: 26px; margin: 18px 0 8px; color: var(--muted); }
+.gu-seg { display: flex; gap: 10px; }
+.gu-seg button { flex: 1 1 0; min-height: 68px; padding: 0 12px; border-radius: 20px; background: rgba(255,255,255,.14); color: #fff; font-size: 26px; font-weight: 900; }
+.gu-seg button[aria-pressed="true"] { background: var(--sun); color: #2b1a00; }
+.gu-seg button:disabled { opacity: .45; }
+.gu-note, .gu-facts { margin: 12px 0 0; font-size: 22px; color: var(--muted); }
+.gu-close { width: 100%; min-height: 72px; margin-top: 22px; border-radius: 24px; background: rgba(255,255,255,.2); color: #fff; font-size: 30px; font-weight: 900; }
 /* The sound switch sits under the spoken-hint switch: loud (data-level 0), quiet (1, a dimmer note), off (2, slashed). */
 .sfxbtn { top: calc(var(--sat) + var(--ctop) + var(--sb) + 14px + 64px + 10px); }
 .sfxbtn .note { fill: none; }
@@ -524,7 +531,7 @@ body:not([data-view="home"]) .strip, body[data-search="open"] .strip { opacity: 
 /* ====================================================================== motion kit (v5.1, #32): the text below is claudedocs/research/2026-12-09-ui-sounds-and-motion/motion/motion.css, byte for byte (a test checks it) */
 /* KidsMedia motion kit (#32, Phase A). Paste AFTER the existing rules of web/app.css, then delete the declarations listed in
    motion-spec.md section 5 ("Replace"). Every selector is the app's own. Transform and opacity only, except where the spec names
-   an exception (width on .sbar, clip-path on .mbar::before, the --c tween on body, the existing --ring angle).
+   an exception (width and right on .sbar, clip-path on .mbar::before, the --c tween on body, the existing --ring angle).
    --spd scales every duration: it is 2 here, half speed (owner, 2026-12-09: "slow all animations 0.5x"), so each duration below is the Phase A
    spec value times 2; --mv scales every distance, scale and angle (1 = full, 0 = reduced motion: fades only). The magnifier never spins
    (owner, 2026-12-09): the bounce is on the X pop and the width only.
@@ -582,13 +589,13 @@ body:not([data-view="home"]) .strip, body[data-search="open"] .strip { opacity: 
 
 /* ---- rows 1-4, 30, 36: press. Squash fast on the way down, spring back slow. Release is the element's own transition,
    press is the :active one (a transition takes the timing of the state it goes TO). */
-.round, .vbtn, .stplay, .s-go, .s-x, .bigplay, .seg-arrow { --sx: 1.07; --sy: .88; }
+.round, .stplay, .s-go, .s-x, .bigplay, .seg-arrow { --sx: 1.07; --sy: .88; }
 .toggle button, .pill, .seg-label                         { --sx: 1.04; --sy: .90; }
 .play, .alt, .resume, .restart, .mplay, .air                  { --sx: 1;    --sy: .92; }   /* v5.3: the movie row's Play and the AirPlay buttons */
 .poster, .eplink                                          { --sx: .93;  --sy: .93; }
-.round, .vbtn, .stplay, .s-go, .s-x, .bigplay, .seg-arrow, .toggle button, .pill, .seg-label,
+.round, .stplay, .s-go, .s-x, .bigplay, .seg-arrow, .toggle button, .pill, .seg-label,
 .play, .alt, .resume, .restart, .mplay, .air, .poster, .eplink { transition: transform var(--dur-release) var(--ease-spring-big); }
-.round:active, .vbtn:active, .stplay:active, .sbar:not([data-open="true"]) .s-go:active, .s-x:active, .bigplay:active, .seg-arrow:active,
+.round:active, .stplay:active, .sbar:not([data-open="true"]) .s-go:active, .s-x:active, .bigplay:active, .seg-arrow:active,
 .toggle button:active, .pill:active, .seg-label:active, .play:active, .alt:active, .resume:active, .restart:active, .mplay:active, .air:active,
 .card:active .poster, .eplink:active {
   transform: scale(calc(1 + (var(--sx) - 1) * var(--mv)), calc(1 + (var(--sy) - 1) * var(--mv)));
@@ -634,9 +641,9 @@ body:not([data-view="home"]) .strip, body[data-search="open"] .strip { opacity: 
 @keyframes fade-in { from { opacity: 0; } }
 
 /* ---- rows 10-13: search. Width is the one layout-property tween (kept: the bar is fixed, nothing reflows, measured 0 px moved). */
-.sbar { transition: width var(--sdur) var(--ease-spring-tiny); }
+.sbar { transition: width var(--sdur) var(--ease-spring-tiny), right var(--sdur) var(--ease-spring-tiny); }   /* right moves with the width: the open bar sits in from the edge by its ring and gap (#41) */
 @media (min-width: 700px) { .sbar { transition-timing-function: var(--ease-out); } }     /* iPad: 1.5% of ~1000 px would leave the screen edge */
-.sbar:not([data-open="true"]) { transition: width var(--dur-search-close) var(--ease-inout); }   /* closing never undershoots the 80 px circle */
+.sbar:not([data-open="true"]) { transition: width var(--dur-search-close) var(--ease-inout), right var(--dur-search-close) var(--ease-inout); }   /* closing never undershoots the 80 px circle */
 /* the magnifier (.s-go svg) does not move at all: no spin on open or close, no tick on a key (owner, 2026-12-09) */
 .sbar > input { transition: opacity var(--dur-fast) var(--ease-out); }
 .sbar[data-open="true"] > input { transition: opacity var(--dur-fade) var(--ease-out) calc(220ms * var(--spd)); }
@@ -646,10 +653,7 @@ body:not([data-view="home"]) .strip, body[data-search="open"] .strip { opacity: 
 .sbar > .s-x:active { transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-press) var(--ease-press); }
 .sscrim { transition: background-color var(--dur-fade) var(--ease-out), -webkit-backdrop-filter var(--dur-fade) var(--ease-out), backdrop-filter var(--dur-fade) var(--ease-out), visibility 0s linear var(--dur-fade); }   /* the blur and the dim fade; the layer is never opacity-animated (H03) */
 body[data-search="open"] .sscrim { transition-delay: 0s; }
-.vbtn:not([hidden]) { animation: pop-in var(--dur-pop) var(--ease-spring) calc(260ms * var(--spd)) backwards; }
-.vbtn[aria-pressed="true"] .wave { animation: wave-in var(--dur-pop) var(--ease-spring) backwards; }
 @keyframes pop-in { from { opacity: 0; transform: scale(calc(1 - .7 * var(--mv))) rotate(calc(var(--mv) * -90deg)); } }
-@keyframes wave-in { from { opacity: 0; transform: translateX(calc(var(--mv) * -8px)); } }
 .found.fresh .hit { animation: row-in var(--dur-pop) var(--ease-spring-soft) backwards; animation-delay: calc(var(--i, 0) * var(--stagger)); }   /* translate only: a scaled .hit would blur its inset ring (rule 4) */
 .found .hit:nth-child(2) { --i: 1; } .found .hit:nth-child(3) { --i: 2; } .found .hit:nth-child(4) { --i: 3; } .found .hit:nth-child(5) { --i: 4; } .found .hit:nth-child(n+6) { --i: 5; }
 @keyframes row-in { from { opacity: 0; transform: translateY(calc(var(--mv) * 28px)); } }
@@ -752,7 +756,7 @@ body { transition: --c var(--dur-glow) ease-in-out; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }                        /* kept from the old global block (nothing sets smooth scrolling, so it is a guard) */
   :root { --mv: 0; --spd: 1; --ease-spring-tiny: var(--ease-out); --ease-spring-soft: var(--ease-out); --ease-spring: var(--ease-out); --ease-spring-big: var(--ease-out); --ease-in-back: var(--ease-out); --ease-inout: var(--ease-out); }
-  .round:active, .vbtn:active, .stplay:active, .s-x:active, .bigplay:active, .seg-arrow:active, .toggle button:active, .pill:active, .seg-label:active,
+  .round:active, .stplay:active, .s-x:active, .bigplay:active, .seg-arrow:active, .toggle button:active, .pill:active, .seg-label:active,
   .play:active, .alt:active, .resume:active, .restart:active, .mplay:active, .air:active, .card:active .poster, .eplink:active { opacity: .78; }
   .sbar { transition: none; }
   .sbar:not([data-open="true"]) { transition: none; }

@@ -1033,3 +1033,11 @@ export const pullAxis = (dx, dy) => {
 /** May a pull start here? Only on the Home view, scrolled to the very top, with nothing else going on; never from a control or the notch. */
 export const pullMayStart = ({ view, scrollY, menuOpen, searchOpen, holding, onControl }) =>
   view === 'home' && scrollY <= 0 && !menuOpen && !searchOpen && !holding && !onControl;
+
+// ------------------------------------------------------------ the grown-ups sheet (v5.3.1, #40) --
+/** The one way in: type or bookmark `<origin>/#grownups`. No button anywhere shows it. */
+export const GROWNUPS_HASH = '#grownups';
+/** Sound level of the profile's pref:ui: 0 loud, 1 quiet, 2 off. (Missing prefs: loud, the default.) */
+export const SFX_LEVELS = [[1, 'Loud'], [0.5, 'Quiet'], [0, 'Off']];
+export const sfxLevelOf = (ui) => (!sfxOn(ui) ? 2 : sfxVolume(ui) < 1 ? 1 : 0);
+export const withSfxLevel = (ui, level) => (level === 2 ? withSfxPref(ui, { on: false }) : withSfxPref(ui, { on: true, vol: SFX_LEVELS[level] ? SFX_LEVELS[level][0] : 1 }));

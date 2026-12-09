@@ -459,9 +459,9 @@ test('sync: the status dot', () => {
   assert.equal(syncStatus({ pending: 0, lastOk: false }), 'offline'); assert.equal(syncStatus({ pending: 0, lastOk: null }), 'offline');
 });
 
-const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.3.05 (KHTML, like Gecko) Version/26.0 Safari/605.3.05';
-const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.3.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
-const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.3.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.3.15 (KHTML, like Gecko) Version/26.0 Safari/605.3.15';
+const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.3.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.3.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
 const ipadEnv = { ua: IPAD_MAC_UA, maxTouchPoints: 5, screenWidth: 834, screenHeight: 1194, dpr: 2, cores: 8, colorDepth: 24, language: 'en-US' };
 
 test('fingerprint: an iPad that presents a Mac UA is an iPad, an iPhone is an iPhone, a Mac without touch is a Mac', () => {
@@ -927,7 +927,7 @@ test('css: the results scroller is padded for the shadow and pulled back by the 
   const r = rulesOf(CSS).find((x) => x.sel === '.sresults');
   assert.ok(/--sh-x:\s*18px/.test(r.body) && /--sh-t:\s*12px/.test(r.body) && /--sh-b:\s*24px/.test(r.body));
   assert.ok(/padding:\s*var\(--sh-t\) var\(--sh-x\) var\(--sh-b\)/.test(r.body));
-  assert.ok(/left:\s*calc\(var\(--edgeL\) - var\(--sh-x\)\)/.test(r.body) && /right:\s*calc\(var\(--edgeR\) - var\(--sh-x\)\)/.test(r.body));
+  assert.ok(/left:\s*calc\(var\(--sinL\) - var\(--sh-x\)\)/.test(r.body) && /right:\s*calc\(var\(--sinR\) - var\(--sh-x\)\)/.test(r.body), 'aligned with the open bar (#41)');
   assert.ok(!/mask/.test(r.body) && !/--fade/.test(r.body) && !/mask-image/.test(CSS), 'no mask-image anywhere: the top and bottom fades are gone');
 });
 
@@ -1110,7 +1110,7 @@ test('player title parts (#29): Show - Episode - S01E37, only the code is kept w
 });
 test('fullscreen routes (#29): iPhone drops playsinline so play() itself goes full screen; the video element routes are tried in order', () => {
   assert.equal(playsInline('Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)'), false);
-  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.3.05'), true);   // iPad reports a Mac
+  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.3.15'), true);   // iPad reports a Mac
   assert.equal(playsInline(''), true);
   assert.deepEqual(fullscreenRoutes({ requestFullscreen() {}, webkitEnterFullscreen() {} }), ['requestFullscreen', 'webkitEnterFullscreen']);
   assert.deepEqual(fullscreenRoutes({}), []); assert.deepEqual(fullscreenRoutes(null), []);
@@ -1313,9 +1313,7 @@ test('motion css (#32): the end of app.css is motion/motion.css byte for byte, s
   assert.ok(shipped.endsWith(kit), 'web/app.css must end with motion.css');
 });
 
-test('motion (#32): the sound switch is a real button in index.html, and sfx.js is the only audio-context owner', () => {
-  const html = readCss(new URL('../web/index.html', import.meta.url), 'utf8');
-  assert.ok(/id="sfxBtn"[^>]*aria-label="Sounds/.test(html));
+test('motion (#32): sfx.js is the only audio-context owner (the sound switch is gone from the child UI, #40)', () => {
   const sfxSrc = readCss(new URL('../web/sfx.js', import.meta.url), 'utf8');
   assert.ok(/ctx\.resume\(\)/.test(sfxSrc) && /audioSession/.test(sfxSrc) && /prefers-reduced-motion/.test(sfxSrc));
   const app = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
@@ -1385,7 +1383,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.3.0', 'app.js?b=5.3.0', 'lib.js?b=5.3.0', 'sfx.js?b=5.3.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.3.1', 'app.js?b=5.3.1', 'lib.js?b=5.3.1', 'sfx.js?b=5.3.1'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -1527,4 +1525,62 @@ test('#33: the close button is a red disc with a heavy white X, at least 44 px, 
   assert.ok(/width: 44px; height: 44px; stroke-width: 4\.4; stroke-linecap: round/.test(g.body));
   assert.ok(/\.sbar > \.s-x \{ transition: opacity var\(--dur-fast\) var\(--ease-out\), transform var\(--dur-release\) var\(--ease-spring-big\)/.test(CSS), 'the pop is kept');
   assert.ok(!/\.s-x svg[^{]*\{[^}]*rotate/.test(CSS) && !/\.s-go svg[^{]*\{[^}]*(rotate|transform)/.test(CSS));
+});
+
+// ============================================ the speaker and music buttons are gone; the grown-ups sheet (#40, 5.3.1) --
+import { GROWNUPS_HASH, SFX_LEVELS as GU_LEVELS, sfxLevelOf, withSfxLevel, sfxOn as guSfxOn, sfxVolume as guVol, voicePromptOn as guVoice, withVoicePref as guWithVoice } from '../web/lib.js';
+test('#40: #voiceBtn and #sfxBtn no longer exist anywhere in the child UI', () => {
+  const html = readCss(new URL('../web/index.html', import.meta.url), 'utf8');
+  const app = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
+  assert.ok(!/voiceBtn|sfxBtn|class="vbtn|vbtn/.test(html) && !/voiceBtn|sfxBtn|prefsHidden|paintSfx|paintVoice|sfxLevel\(\)/.test(app) && !/\.vbtn|vbtn/.test(CSS));
+  assert.ok(/<form class="sbar"[\s\S]*?<\/form>\s*<div class="sresults"/.test(html) && !/<button[^>]*id="s[a-z]+Btn"[^>]*>[\s\S]*?<\/form>[\s\S]*<main id="home">[\s\S]*vbtn/.test(html));
+});
+
+test('#40: sound level and spoken prompt prefs: defaults are loud and on; stored values are honoured; the sheet writes the same members', () => {
+  assert.equal(sfxLevelOf(undefined), 0); assert.equal(sfxLevelOf({}), 0); assert.equal(guVoice(undefined), true);
+  assert.equal(sfxLevelOf({ sfx: false }), 2); assert.equal(sfxLevelOf({ sfxVol: 0.5 }), 1); assert.equal(sfxLevelOf({ sfx: true, sfxVol: 1 }), 0);
+  for (const lv of [0, 1, 2]) assert.equal(sfxLevelOf(withSfxLevel({ voicePrompt: false, other: 1 }, lv)), lv);
+  const kept = withSfxLevel({ voicePrompt: false, other: 1 }, 1);
+  assert.equal(kept.other, 1); assert.equal(guVoice(kept), false);   // the other members of pref:ui survive
+  assert.equal(guSfxOn(withSfxLevel({}, 2)), false); assert.equal(guVol(withSfxLevel({}, 1)), 0.5);
+  assert.deepEqual(GU_LEVELS.map((l) => l[1]), ['Loud', 'Quiet', 'Off']);
+  assert.equal(guVoice(guWithVoice({}, false)), false);
+});
+
+test('#40: the grown-ups sheet is reached only by the hash, has no button anywhere, and is a modal over a blur layer', () => {
+  assert.equal(GROWNUPS_HASH, '#grownups');
+  const html = readCss(new URL('../web/index.html', import.meta.url), 'utf8');
+  const app = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
+  assert.ok(!/grownups|Grown-ups/i.test(html), 'nothing in the markup points at it');
+  assert.ok(!/href=["']#grownups|GROWNUPS_HASH[^;]*(href|onclick)/.test(app));
+  assert.ok(/if \(location\.hash === GROWNUPS_HASH\) \{ openGrownups\(\); return; \}/.test(app));
+  assert.ok(/role: 'dialog', 'aria-modal': 'true'/.test(app) && /Wobble needs https/.test(app) && /disabled: true/.test(app));
+  assert.ok(/onclick: close/.test(app) && /history\.replaceState\(history\.state, '', location\.pathname \+ location\.search \+ \(S\.cur \|\| '#\/'\)\)/.test(app), 'Close removes the hash');
+  const g = rulesOf(CSS).find((r) => r.sel === '.gu');
+  assert.ok(/z-index: var\(--z-grown\)/.test(g.body) && /-webkit-backdrop-filter: blur\(14px\)/.test(g.body) && /position: fixed; inset: 0/.test(g.body));
+  const z = Object.fromEntries([...CSS.slice(CSS.indexOf(':root'), CSS.indexOf('}', CSS.indexOf(':root'))).matchAll(/--z-([a-z-]+):\s*(-?\d+)/g)].map((m) => [m[1], +m[2]]));
+  assert.ok(z.grown > z.menu && z.grown < z.player);
+  assert.ok(/\.gu-seg button \{ flex: 1 1 0; min-height: 68px;/.test(CSS));
+});
+
+// ============================================ the open search bar's ring stays on screen and is gold (#41, 5.3.1) --
+test('#41: the open bar sits its ring plus a gap in from each screen edge, so the whole gold ring shows; no purple', () => {
+  const root = CSS.slice(CSS.indexOf(':root'), CSS.indexOf('}', CSS.indexOf(':root')));
+  const ring = +/--sring:\s*(\d+)px/.exec(root)[1], gap = +/--sgap:\s*(\d+)px/.exec(root)[1];
+  assert.equal(ring, 5); assert.ok(gap >= 5, 'an even gap of at least the ring width');
+  const open = rulesOf(CSS).find((r) => r.sel === '.sbar[data-open="true"], .sbar[data-open="true"]:focus-within');
+  assert.ok(open, 'one rule for open and focused');
+  assert.ok(/right: var\(--sinR\); width: calc\(100vw - var\(--sinL\) - var\(--sinR\)\)/.test(open.body) && /0 0 0 var\(--sring\) var\(--sun\)/.test(open.body));
+  assert.ok(/--sinL:\s*calc\(var\(--sal\) \+ var\(--sring\) \+ var\(--sgap\)\)/.test(root) && /--sinR:\s*calc\(var\(--sar\) \+ var\(--sring\) \+ var\(--sgap\)\)/.test(root));
+  assert.ok(!/\.sbar[^{]*\{[^}]*var\(--violet\)/.test(CSS), 'no violet on the search bar');
+  assert.ok(/\.sbar \{ transition: width var\(--sdur\) var\(--ease-spring-tiny\), right var\(--sdur\)/.test(CSS), 'right moves with the width');
+  // the outer ring edge, from the maths: the open bar's edge is sin from the screen edge, the ring reaches sring out, so sgap stays
+  for (const vw of [393, 834, 1180, 844]) {
+    const left = 0 + ring + gap, right = vw - (ring + gap);
+    assert.equal(left - ring, gap); assert.equal(vw - (right + ring), gap); assert.ok(right - left > 300);
+  }
+  const gold = '#ffd23f', ratio = (a, b) => { const L = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }; const [x, y] = [L(a), L(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+  assert.ok(ratio(gold, '#1b1140') > 9, 'gold against the dark page behind the blur');
+  assert.ok(ratio('#9a6f00', '#ffffff') >= 4.5, 'the caret, the dark gold, on the white field');
+  assert.ok(/caret-color: #9a6f00/.test(CSS));
 });
