@@ -1,5 +1,5 @@
 {
- "stage": "PAUSED at the user's request (stm session needs the GPU); do not restart the model server or delete queue/STOP until the coordinator says stm is done",
+ "stage": "COMPLETE: 59 of 59 units, all 1,262 keyable episodes have a still",
  "round": 3,
  "baseSha": "6e861bb4f823bfb0b81a7df593d49a3d0446fa6a",
  "doneGroups": [
@@ -25,6 +25,12 @@
   "s-star-trek-the-animated-series__s01",
   "s-star-trek-the-animated-series__s02",
   "s-star-trek-the-next-generation__s01",
+  "s-star-trek-the-next-generation__s02",
+  "s-star-trek-the-next-generation__s03",
+  "s-star-trek-the-next-generation__s04",
+  "s-star-trek-the-next-generation__s05",
+  "s-star-trek-the-next-generation__s06",
+  "s-star-trek-the-next-generation__s07",
   "s-star-wars-rebels__s01",
   "s-star-wars-rebels__s02",
   "s-star-wars-rebels__s03",
@@ -54,6 +60,7 @@
   "s-the-simpsons__s10",
   "s-the-simpsons__s11",
   "s-the-simpsons__s12",
+  "s-the-simpsons__s13",
   "s-wile-e-coyote-and-road-runner__s01"
  ],
  "wallS": 1226,
@@ -255,36 +262,76 @@
     "s-star-trek-the-next-generation__s06",
     "s-star-trek-the-next-generation__s07"
    ]
+  },
+  {
+   "group": 0,
+   "units": [
+    "s-the-simpsons__s13",
+    "s-star-trek-the-next-generation__s02",
+    "s-star-trek-the-next-generation__s03",
+    "s-star-trek-the-next-generation__s04",
+    "s-star-trek-the-next-generation__s05",
+    "s-star-trek-the-next-generation__s06"
+   ],
+   "episodes": 148,
+   "complete": true,
+   "wallS": 682,
+   "wallSPerEpisode": 4.61,
+   "modelCallSPerEpisode": 5.52,
+   "calls": 166,
+   "peakGB": 34.93,
+   "swapoutsDelta": 4344,
+   "availableGBAfter": 32.2,
+   "nextGroup": [
+    "s-star-trek-the-next-generation__s07"
+   ]
+  },
+  {
+   "group": 1,
+   "units": [
+    "s-star-trek-the-next-generation__s07"
+   ],
+   "episodes": 25,
+   "complete": true,
+   "wallS": 106,
+   "wallSPerEpisode": 4.26,
+   "modelCallSPerEpisode": 3.76,
+   "calls": 28,
+   "peakGB": 34.93,
+   "swapoutsDelta": 0,
+   "availableGBAfter": 30.7,
+   "nextGroup": []
   }
  ],
- "pausedAt": "2026-12-08T21:30 CST (queue/STOP written 03:30:44Z by the coordinator; model server exited cleanly after 1171 jobs, peak 34.94 GB)",
+ "pausedAt": null,
  "pauseUser": "Lets pause our run at next opportunity and let stm session know it can proceed (history.jsonl, 2026-12-08)",
  "codeCommit": "e085f368e18970b00ea58be1b1fba6fb6086639e",
- "unitsWithSelection": 52,
+ "unitsWithSelection": 59,
  "unitsTotal": 59,
- "unitsMissing": [
-  "s-the-simpsons__s13",
-  "s-star-trek-the-next-generation__s02",
-  "s-star-trek-the-next-generation__s03",
-  "s-star-trek-the-next-generation__s04",
-  "s-star-trek-the-next-generation__s05",
-  "s-star-trek-the-next-generation__s06",
-  "s-star-trek-the-next-generation__s07"
- ],
- "episodesMissing": 173,
- "stillsRendered": 1089,
- "stillsInStillsJson": 1039,
+ "unitsMissing": [],
+ "episodesMissing": 0,
+ "stillsRendered": 1262,
+ "stillsInStillsJson": 1212,
  "stillsUnkeyedWileE": 50,
- "capturesDone": 1268,
+ "capturesDone": 1422,
  "jobsQueued": 1353,
- "jobsWithoutCapture": 136,
+ "jobsWithoutCapture": 0,
  "jobsWithoutCaptureNote": "136 = 85 queued (Simpsons S13 set 3, TNG S2 list 4, TNG S3-S6 list 104, TNG S7 list 25, ...) plus the TNG S2-S7 set jobs not yet built (about 18) plus 51 in queue-hold/; the coordinator counts 85 in queue/ alone",
- "resume": [
-  "rm queue/STOP   # only after the coordinator says stm is done",
-  "HEAVY_FLOOR_GB=7 HEAVY_MAX_SWAP_GB=8 ~/.claude/bin/heavy-preflight 34   # must exit 0",
-  "nohup nice -n 15 $PY -I model_server.py > scratch/model.log &",
-  "nohup scratch/watch.sh &   # safety watcher",
-  "nohup nice -n 15 $PY -I run_groups.py > scratch/groups.log &   # moves queue-hold files back, runs the missing units, writes queue/STOP at the end",
-  "$PY -I assemble.py --code-commit <sha>"
- ]
+ "resume": null,
+ "finalNumbers": {
+  "swaps": 126,
+  "pairsLeftAboveGuard": 33,
+  "unitsWhereFinalSimilarityAboveBaseline": 7,
+  "modelSPerEpisode": 4.36,
+  "peakGB": 34.94,
+  "pairWeightedHistFinal": 0.197,
+  "pairWeightedHistBaseline35": 0.256,
+  "resumeRun": {
+   "preflight": "HEAVY_FLOOR_GB=7 HEAVY_MAX_SWAP_GB=8 heavy-preflight 34 rc=0 at ~41 GB after 3 waits of 45 s",
+   "jobs": 154,
+   "peakGB": 34.93,
+   "minAvailGB": 11,
+   "swapouts60s": "0 except 4,344 pages at load"
+  }
+ }
 }

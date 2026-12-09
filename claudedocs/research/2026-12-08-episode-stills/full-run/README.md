@@ -102,3 +102,14 @@ Against the 20 pilot stills (which keep their ids and bytes): the model-plus-gua
 similarity of those 10 episodes: Batman pilot 0.181 vs this run 0.173 (about equal); Bluey pilot 0.293 vs this run 0.360 (the pilot's 10-episode set is more distinct than this run's picks for the same episodes,
 because this run chooses across a 51-episode season). By eye on side-by-side sheets: Bluey picks are comparable or better; Batman has fewer strong title cues than the pilot (E01 bat, E05 rose, E11 coins) and more face close-ups.
 Notes: the model's written reasons for TNG name characters wrongly in places (Lwaxana Troi in four episodes), though the frames chosen are good (Naked Now frozen face, Skin of Evil, Where No One nebula).
+
+## Run complete (2026-12-08, night)
+
+stm released the GPU; the resume used the same terms (`HEAVY_FLOOR_GB=7 HEAVY_MAX_SWAP_GB=8 heavy-preflight 34`, rc=0 at about 41 GB after three 45 s waits). 154 more jobs ran (peak 34.93 GB, lowest available memory 11 GB,
+no safety stop). `assemble.py --code-commit e085f368...` then wrote the final outputs: **1,262 stills** in `/Volumes/Media/KidsMedia/stills-full/` (45 MB, 640x360, 14.2 / 37.2 / 40.0 KB min / median / max, 0 over 60 KB):
+**1,212 in `stills.json`** (every item maps to a library episode key, every sha256 matches its file, 0 duplicate ids) and **50 in `stills-unkeyed.json`** (Wile E. Coyote, keyed from the file name).
+No still: Batman S1E10 (3.6 s stub), 7 Rebels specials and 3 Pete & Pete files with no season or episode number.
+
+Whole-library numbers (59 show-seasons): 1,262 listwise calls (3.23 s mean) and 160 set-level calls (8.90 s mean), 4.36 s of model time per episode, 0 errors or unparsed answers, peak 34.94 GB.
+Guard: see `results/tables.md` for swaps per season. Pair-weighted mean colour-histogram similarity of the picks 0.197 against 0.256 for the 35%-of-runtime frames (lower is better); by show the picks are lower in all 13.
+In 7 show-seasons (Rebels S4, Clone Wars S3-S5, DOUG S1-S2, Pete & Pete S1) the picks score above the baseline on this measure (it counts colour only, not what is in the frame); the listwise and set-level model judgement, not this number, chose the frames.
