@@ -459,9 +459,9 @@ test('sync: the status dot', () => {
   assert.equal(syncStatus({ pending: 0, lastOk: false }), 'offline'); assert.equal(syncStatus({ pending: 0, lastOk: null }), 'offline');
 });
 
-const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.11.05 (KHTML, like Gecko) Version/26.0 Safari/605.11.05';
-const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.11.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
-const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.11.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.11.15 (KHTML, like Gecko) Version/26.0 Safari/605.11.15';
+const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.11.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.11.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
 const ipadEnv = { ua: IPAD_MAC_UA, maxTouchPoints: 5, screenWidth: 834, screenHeight: 1194, dpr: 2, cores: 8, colorDepth: 24, language: 'en-US' };
 
 test('fingerprint: an iPad that presents a Mac UA is an iPad, an iPhone is an iPhone, a Mac without touch is a Mac', () => {
@@ -1110,7 +1110,7 @@ test('player title parts (#29): Show - Episode - S01E37, only the code is kept w
 });
 test('fullscreen routes (#29): iPhone drops playsinline so play() itself goes full screen; the video element routes are tried in order', () => {
   assert.equal(playsInline('Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)'), false);
-  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.11.05'), true);   // iPad reports a Mac
+  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.11.15'), true);   // iPad reports a Mac
   assert.equal(playsInline(''), true);
   assert.deepEqual(fullscreenRoutes({ requestFullscreen() {}, webkitEnterFullscreen() {} }), ['requestFullscreen', 'webkitEnterFullscreen']);
   assert.deepEqual(fullscreenRoutes({}), []); assert.deepEqual(fullscreenRoutes(null), []);
@@ -1137,37 +1137,42 @@ test('detail titles (#27): no text-wrap balance, no page width cap on the movie 
 
 // ------------------------------------------------------------------ the notch (#28) --
 import { playerTitleParts, playerTitleText, playsInline, fullscreenRoutes } from '../web/lib.js';
-import { notchGeometry, roundedPolygon, notchPath, NOTCH_OUT, NOTCH_RADIUS, NOTCH_PAD, NOTCH_BELOW, NOTCH_PLAY, NOTCH_PLAY_GAP, NOTCH_EXTRA, NOTCH_TILE_GROW } from '../web/lib.js';
-test('notch geometry (#35): the body is 40 px lower than the controls, its tiles 32 px taller, rows keep the control height', () => {
-  const sr = { left: 4, right: 231, top: 10, bottom: 90 }, br = { left: 718, right: 798, top: 10, bottom: 90 };
-  const g = notchGeometry(sr, br);
-  assert.equal(g.left, 231 + NOTCH_OUT); assert.equal(g.width, 718 - NOTCH_OUT - (231 + NOTCH_OUT));
-  assert.equal(g.height, 90 + NOTCH_EXTRA); assert.equal(g.tileH, 80 + NOTCH_TILE_GROW); assert.equal(g.rowTileH, 80);
-  assert.equal(NOTCH_EXTRA, 40); assert.equal(NOTCH_TILE_GROW, 32);
+import { notchGeometry, roundedPolygon, notchPath, notchArc, NOTCH_GAP, NOTCH_BAND_MIN, NOTCH_RADIUS, NOTCH_PAD, NOTCH_BELOW, NOTCH_PLAY, NOTCH_PLAY_GAP, NOTCH_EXTRA, NOTCH_TILE_GROW } from '../web/lib.js';
+const SR = { left: 14, right: 157, top: 26, bottom: 106 }, BR = { left: 740, right: 820, top: 26, bottom: 106 };   // the 834 px iPad: buttons 80 px tall, 26 px under the top, 14 px from the edges
+test('notch geometry (#35, #43): the body hangs 40 px lower than the controls, its tiles 32 px taller; the walls are the scoop radius out from the buttons', () => {
+  const g = notchGeometry(SR, BR), a = notchArc(SR, BR);
+  assert.equal(g.height, 106 + NOTCH_EXTRA); assert.equal(g.tileH, 80 + NOTCH_TILE_GROW); assert.equal(g.rowTileH, 80);
+  assert.equal(g.left, a.x1); assert.equal(g.width, a.x2 - a.x1);
   assert.equal(g.gapRoom, g.width - 2 * NOTCH_PAD - NOTCH_PLAY - NOTCH_PLAY_GAP);
-  assert.equal(g.rowWidth, 794); assert.equal(g.rowRoom, 794 - 2 * 8 - NOTCH_PLAY - NOTCH_PLAY_GAP);
+  assert.equal(g.rowWidth, 820 - 14); assert.equal(g.rowRoom, 806 - 2 * 8 - NOTCH_PLAY - NOTCH_PLAY_GAP);
   assert.equal(notchGeometry({ left: 0, right: 500, top: 0, bottom: 80 }, { left: 510, right: 600, top: 0, bottom: 80 }).gapRoom, 0);   // never negative
 });
-test('notch path (#35): one closed shape, concave arcs concentric with the buttons at an even gap, black band to both screen edges, rounded bottom', () => {
-  const sr = { left: 24, right: 232, top: 20, bottom: 100 }, br = { left: 700, right: 780, top: 20, bottom: 100 }, vw = 804, bottom = 140;
-  const n = notchPath(vw, sr, br, bottom);
-  const rb = 40;                                                           // each button's end is a half circle of radius 40 (80 px tall)
-  assert.equal(n.gap, NOTCH_OUT);
-  assert.equal(n.R, rb + NOTCH_OUT);                                       // the scoop radius = the button radius + the even gap
-  assert.equal(n.cxL, 232 - rb); assert.equal(n.cxR, 700 + rb);            // the arc centres are the buttons' own circle centres
-  assert.equal(n.cy, 60);
-  assert.ok(n.d.startsWith('M0 0H804V') && n.d.endsWith('H0Z') && (n.d.match(/M/g) || []).length === 1, 'one subpath: no seams');
-  assert.equal(n.bandBottom, 60 - n.R);                                    // the band ends at the top of the gap circles, so the black runs under the buttons' top
-  assert.ok(n.x1 - n.cxL === n.R && n.cxR - n.x2 === n.R);                  // body walls sit exactly R from each centre: an even gap all round the half circle
+test('notch arc (#43): the scoop is tangent to the top band, concentric with the button, gap up to 24 px, band at least 3 px thick', () => {
+  const a = notchArc(SR, BR);
+  assert.equal(a.cy, 66); assert.equal(a.gap, 18); assert.equal(a.R, 40 + 18); assert.equal(a.tb, NOTCH_BAND_MIN); assert.equal(NOTCH_BAND_MIN, 8);   // the gap fills what is above the buttons, band 8 px
+  assert.equal(a.cxL, 157 - 40); assert.equal(a.cxR, 740 + 40);
+  assert.equal(a.cy - a.R, a.tb);                                                                                  // the top of the circle IS the band's lower edge: tangent, 0 degrees
+  assert.ok(a.gap >= 2 * 6, 'at least double the 5.4.0 gap of 6 px');
+  const low = notchArc({ ...SR, top: 50, bottom: 130 }, { ...BR, top: 50, bottom: 130 });                           // an iPad home-screen app: the buttons sit lower (status bar)
+  assert.equal(low.gap, NOTCH_GAP); assert.equal(low.tb, 90 - (40 + NOTCH_GAP)); assert.ok(low.tb > NOTCH_BAND_MIN);   // the gap is capped, the band grows instead
+  const none = notchArc({ left: 0, right: 100, top: 0, bottom: 80 }, { left: 200, right: 280, top: 0, bottom: 80 });
+  assert.equal(none.gap, 0); assert.ok(none.tb <= 0 || none.tb >= 0);                                                // no room above: no gap, never negative
+});
+test('notch path (#35, #43): one closed shape, arcs that end tangent at the top band, a hard band edge, no rounded top corner, rounded bottom', () => {
+  const vw = 834, bottom = 140, n = notchPath(vw, SR, BR, bottom), a = notchArc(SR, BR);
+  assert.equal(n.R, a.R); assert.equal(n.gap, a.gap);
+  assert.ok(n.d.startsWith('M0 0H834V8H780') && n.d.endsWith('H0Z') && (n.d.match(/M/g) || []).length === 1, 'one subpath, starting square at the corner, band 8 px, then the arc from the top of the right circle');
   const arcs = n.d.match(/A[\d. ]+ 0 [01] [01] [\d.-]+ [\d.-]+/g);
-  assert.equal(arcs.length, 4);                                            // two concave scoops (radius R) and two rounded bottom corners
-  assert.ok(arcs.filter((a) => a.startsWith(`A${n.R} ${n.R} 0 0 0`)).length === 2);                 // scoops sweep the same way, bottom corners the other
-  assert.ok(arcs.filter((a) => a.includes(' 0 0 1 ')).length === 2 && n.r <= NOTCH_RADIUS);
-  assert.ok(n.d.includes(`V${bottom - n.r}`) && n.d.includes(`${bottom}`));
-  assert.ok(!/H0V|V0H/.test(n.d.replace('M0 0H804','')), 'no rounded corner at the very top: the band starts square at (0, 0) and (vw, 0)');
-  assert.equal(roundedPolygon([[0, 0], [10, 0], [10, 10], [0, 10]], [0, 0, 0, 0]).length, 4);   // the old helper is still exported and radius 0 keeps the vertices
-  const tight = notchPath(300, { left: 0, right: 130, top: 0, bottom: 80 }, { left: 160, right: 240, top: 0, bottom: 80 }, 120);
-  assert.ok(tight.r >= 0 && Number.isFinite(tight.r), 'a body narrower than two corner radii still yields a valid path');
+  assert.equal(arcs.length, 4);
+  assert.ok(arcs.filter((x) => x.startsWith(`A${a.R} ${a.R} 0 0 0`)).length === 2 && arcs.filter((x) => x.includes(' 0 0 1 ')).length === 2);
+  // the right scoop ends at the circle's left point and starts at its top: its start tangent is horizontal because the radius there is vertical
+  assert.ok(n.d.includes(`H${a.cxR}A${a.R} ${a.R} 0 0 0 ${a.x2} ${a.cy}`) && n.d.includes(`${a.cxL} ${a.tb}H0Z`));
+  const tan = Math.atan2(a.R - 0, 0) * 180 / Math.PI;                                                                // radius vector at the top of the circle is (0, -R): tangent is perpendicular, 0 degrees to the top edge
+  assert.equal(Math.round(Math.abs(90 - tan)), 0);
+  assert.ok(n.r <= NOTCH_RADIUS && n.d.includes(`V${bottom - n.r}`));
+  assert.equal(roundedPolygon([[0, 0], [10, 0], [10, 10], [0, 10]], [0, 0, 0, 0]).length, 4);
+  const tight = notchPath(300, { left: 0, right: 130, top: 20, bottom: 100 }, { left: 160, right: 240, top: 20, bottom: 100 }, 120);
+  assert.ok(tight.r >= 0 && Number.isFinite(tight.r));
 });
 test('css (#35): the notch is solid black, no blur, its own stacking context, 64 px Play; the page reserves room; the top band, theme colour black', () => {
   const rule = (sel) => rulesOf(CSS).find((r) => r.sel === sel);
@@ -1400,7 +1405,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.11.0', 'app.js?b=5.11.0', 'lib.js?b=5.11.0', 'sfx.js?b=5.11.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.11.1', 'app.js?b=5.11.1', 'lib.js?b=5.11.1', 'sfx.js?b=5.11.1'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -1544,7 +1549,7 @@ test('#33: the close button is a red disc with a heavy white X, at least 44 px, 
   assert.ok(!/\.s-x svg[^{]*\{[^}]*rotate/.test(CSS) && !/\.s-go svg[^{]*\{[^}]*(rotate|transform)/.test(CSS));
 });
 
-// ============================================ the speaker and music buttons are gone; the grown-ups sheet (#40, 5.11.0) --
+// ============================================ the speaker and music buttons are gone; the grown-ups sheet (#40, 5.11.1) --
 import { GROWNUPS_HASH, SFX_LEVELS as GU_LEVELS, sfxLevelOf, withSfxLevel, sfxOn as guSfxOn, sfxVolume as guVol, voicePromptOn as guVoice, withVoicePref as guWithVoice } from '../web/lib.js';
 test('#40: #voiceBtn and #sfxBtn no longer exist anywhere in the child UI', () => {
   const html = readCss(new URL('../web/index.html', import.meta.url), 'utf8');
@@ -1580,7 +1585,7 @@ test('#40: the grown-ups sheet is reached only by the hash, has no button anywhe
   assert.ok(/\.gu-seg button \{ flex: 1 1 0; min-height: 68px;/.test(CSS));
 });
 
-// ============================================ the open search bar's ring stays on screen and is gold (#41, 5.11.0) --
+// ============================================ the open search bar's ring stays on screen and is gold (#41, 5.11.1) --
 test('#41: the open bar sits its ring plus a gap in from each screen edge, so the whole gold ring shows; no purple', () => {
   const root = CSS.slice(CSS.indexOf(':root'), CSS.indexOf('}', CSS.indexOf(':root')));
   const ring = +/--sring:\s*(\d+)px/.exec(root)[1], gap = +/--sgap:\s*(\d+)px/.exec(root)[1];

@@ -888,7 +888,7 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
   requests; that file is not part of this change.
 - **Start-up is failure-safe (black-screen fix, 2026-12-09).** The owner's device showed only black after v5.1 was deployed; the simulator
   never reproduced it (details and evidence: `claudedocs/research/2026-12-09-black-screen/README.md`). Four rules now hold, each with a
-  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.11.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
+  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.11.1`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
   watchdog's `B`), `app.js` (`lib.js?b=`, `sfx.js?b=`) and `sfx.js` (`lib.js?b=`); a browser that holds an old `lib.js` under another url
   can never pair it with a new `app.js`. **Change the id in all six places when a web file changes in a way an older copy of another file
   would break (a new export, a new element id); the test fails if they differ.** (2) Sound is optional: `app.js` loads `sfx.js` with a
@@ -1085,3 +1085,22 @@ location /audio/ {
 ```
 
   Clips keep their file names, so a changed clip needs a new name or a 7 day wait; use `max-age=86400` if clips will change often.
+
+## Notch curves: air, tangent scoops, a hard top edge (5.11.1, #43 part 2)
+
+Owner, 2026-12-09, on a device: more space around the buttons and the notch's curve, the curves much more visible by removing the black fade of the purple background, a sharp line between the purple and the browser UI, and the scoop smoothly disappearing into the top edge; then "yes that's fine to keep a minimally thin black bar at top."
+
+| | 5.4.0 | 5.11.1 (834 px iPad portrait, Simulator) |
+|---|---|---|
+| Gap, button round end to scoop | 6 px | 18 px (`notchArc`, at most `NOTCH_GAP` 24 px) |
+| Scoop radius | 46 px | 58 px (button radius 40 + gap) |
+| Buttons from the screen edge | 4 px | 14 px (`--edgeL`, `--edgeR`) |
+| Buttons from the top | 10 px | 26 px (`--ctop`) |
+| Black band along the top | 4 px, a hard edge, scoops started at its lower edge | 8 px (`--tb`, `NOTCH_BAND_MIN`), hard lower edge, scoops tangent to it |
+| Notch body | 130 px tall | 146 px (40 px below the buttons, as before; #44 shortens it) |
+| Page background at the top | `linear-gradient(--bg, --bg2)`: the darkest purple at the very top, a dark fade under the black | `linear-gradient(--bg2, --bg)`: the lightest purple at the top, so the top edge is a hard line |
+
+- **What drew the dark fade:** `body::before` (the fixed glow layer, `web/app.css`): its base was `linear-gradient(180deg, var(--bg), var(--bg2))` with `--bg` #1b1140 at the top. Computed styles on the finished page: `#topband` and the notch have no background image, shadow, filter or backdrop filter (solid `rgb(0,0,0)`); `body::before` is the radial title-colour glow over the purple gradient (rgb 44,26,107 at the top to rgb 27,17,64 at the bottom).
+- **Tangent at the top edge.** A scoop is a quarter circle concentric with the button's round end; its far end is the TOP of the circle, where the tangent is horizontal, and the band's lower edge is exactly there (`tb = cy - R`, tested), so the curve runs flat into the top edge with no corner (0 degrees; zoom crops `screenshots/v5111-zoom3x-*`). Where the buttons sit lower (an iPad home-screen app, status bar), the gap stays capped at 24 px and the band gets thicker instead. One closed `path()`: no seam.
+- **How thin the band can be (iOS 26 colours its top bar from a fixed element at the top edge; Simulator, iPhone 17 Pro, chrome pixel read from the screenshot, 3 runs each):** 8, 12 and 20 px black 3 of 3; 6 px black 3 of 3; 4 px black 2 of 3 (purple once); an element taller than the visible band, clipped with `clip-path` to a thin strip, black 2 of 3 (the sampler is not reliable and does not follow the clip). So the band is the element itself, 8 px, no clip. With the final build: chrome black 3 of 3 on the iPad and 3 of 3 on the iPhone (`chrome-colour-runs.txt`). On a phone the real `#topband` supplies it; on an iPad the notch does.
+- Screenshots and measurements: `claudedocs/research/2026-12-09-notch-curves/`.

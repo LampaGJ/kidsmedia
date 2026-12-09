@@ -14,11 +14,12 @@
   --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px);
   --padx: calc(max(var(--sal), var(--sar)) + clamp(24px, 5vw, 40px));   /* page side margin: 24 px on a phone, 40 px on iPad and landscape; symmetric, so the nav pill stays centred */
   --sb: 80px;                                              /* the search button, the sort control and the strip tiles: all this tall (v4.0, was 72 to 88) */
-  --edgeL: calc(var(--sal) + 4px); --edgeR: calc(var(--sar) + 4px);   /* the top-bar buttons sit 4 px from the viewport edges (their 3 px white ring 1 px), plus the notch in landscape */
+  --edgeL: calc(var(--sal) + 14px); --edgeR: calc(var(--sar) + 14px);   /* v5.11.1 (#43): the top-bar buttons sit 14 px from the viewport edges (their 3 px white ring 11 px; it was 4 px), plus the notch in landscape */
   --sring: 5px; --sgap: 6px;                                 /* the open search bar's gold ring is 5 px and its outer edge stays 6 px inside the screen (#41) */
   --sinL: calc(var(--sal) + var(--sring) + var(--sgap)); --sinR: calc(var(--sar) + var(--sring) + var(--sgap));   /* the open bar's own edges: ring plus gap from the screen edge (plus the notch inset) */
   --nextra: 40px;                                          /* the notch's body hangs this far below the corner buttons (= NOTCH_EXTRA in lib.js) */
-  --ctop: 10px;                                            /* the top-bar buttons sit this far under the safe area */
+  --ctop: 26px;                                            /* the top-bar buttons sit this far under the safe area (v5.11.1: 26 px, was 10, so the scoops have room to run flat into the top band) */
+  --tb: max(8px, calc(var(--sat) + var(--ctop) - 24px));   /* the black top band: 8 px thin, thicker only where the buttons sit lower than the scoop gap (24 px) allows: = notchArc's tb */
   --n: 3; --gap: 18px;                                     /* posters across: 3 in portrait, 5 in landscape */
   --dock: 120px;                                           /* footer height; app.js replaces it with the measured value */
   --top: calc(var(--sat) + var(--ctop) + var(--sb) + 8px); /* clear zone under the corner buttons */
@@ -46,10 +47,10 @@ body {
 }
 body::before {                                              /* soft glow in the title's colour */
   content: ""; position: fixed; inset: 0; z-index: var(--z-glow); pointer-events: none;
-  background: linear-gradient(180deg, var(--bg), var(--bg2));   /* where color-mix is missing (before iOS 16.2) the glow is just the plain gradient */
+  background: linear-gradient(180deg, var(--bg2), var(--bg));   /* v5.11.1 (#43): the purple is lightest at the top, so the top edge is a hard line against the black chrome and band, not a fade into dark. Where color-mix is missing (before iOS 16.2) the glow is just the plain gradient */
   background:
     radial-gradient(90% 45% at 50% 22%, color-mix(in srgb, var(--c) 55%, transparent), transparent 72%),
-    linear-gradient(180deg, var(--bg), var(--bg2));
+    linear-gradient(180deg, var(--bg2), var(--bg));
 }
 button, a, input { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; }
@@ -544,7 +545,7 @@ body:not([data-view="home"]) .strip:not(.leaving), body[data-search="open"] .str
 
 /* Phone portrait (the notch is a row under the controls): the black still runs along the very top, as a REAL fixed element (iOS 26 colours its top bar from a fixed element at the top edge:
    a ::after was not sampled, and one 4 px tall did not count; 16 px did, measured in the simulator, so the band is at least 20 px): as tall as the safe area plus the gap above the buttons. */
-.topband { position: fixed; z-index: var(--z-strip); left: 0; right: 0; top: 0; height: max(20px, calc(var(--sat) + var(--ctop) - 6px)); background: #000; pointer-events: none; display: none; }
+.topband { position: fixed; z-index: var(--z-strip); left: 0; right: 0; top: 0; height: var(--tb); background: #000; pointer-events: none; display: none; }   /* the band is the element: 8 px, with a hard lower edge. Tested in the Simulator, 3 runs each, chrome colour: 8, 12 and 20 px black 3 of 3; 6 px 3 of 3; 4 px 2 of 3 (purple once); an element taller than the visible band, clipped with clip-path, 2 of 3 (the sampler is not reliable below about 6 px and ignores the clip), so there is no clip */
 body[data-view="home"][data-strip="row"] .topband { display: block; }
 body[data-search="open"] .topband { visibility: hidden; }
 

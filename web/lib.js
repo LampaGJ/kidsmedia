@@ -753,7 +753,8 @@ export const STRIP_GAP = 8;            // between tiles
 export const STRIP_PAD = 12;           // from the sort control and from the search button
 // The notch (v4.6, #28): the recents sit in a black 80% tab attached to the top edge between the sort and search buttons, wider at the
 // top (the slanted ends), flat bottom with rounded corners, a Play button at its left end, then the tiles.
-export const NOTCH_OUT = 6;            // from the sort control and from the search button, at the top edge of the notch
+export const NOTCH_GAP = 24;           // v5.11.1 (#43): the most air between a corner button's round end and the notch's scoop (it was 6 px in 5.4.0)
+export const NOTCH_BAND_MIN = 8;       // the thinnest black band along the top edge (the arcs run flat into its lower edge): 8 px, because iOS 26's sampler coloured its chrome black 3 of 3 times at 6 px and above and 2 of 3 at 4 px
 export const NOTCH_RADIUS = 26;        // the rounded bottom corners
 export const NOTCH_PAD = 16;           // inside the notch body, left and right (v5.4: the slanted ends are gone, the walls are the arcs around the buttons)
 export const NOTCH_BELOW = 8;          // from the bottom of the tiles to the bottom of the notch
@@ -766,11 +767,11 @@ export const NOTCH_PLAY_GAP = 10;
  * edge; 'row' is the full-width fallback under the controls. room is the width the tiles may use in each case.
  */
 export function notchGeometry(sr, br) {
-  const left = sr.right + NOTCH_OUT, right = br.left - NOTCH_OUT, w = Math.max(0, right - left);
+  const a = notchArc(sr, br), left = a.x1, right = a.x2, w = Math.max(0, right - left);
   const fixed = NOTCH_PAD * 2 + NOTCH_PLAY + NOTCH_PLAY_GAP, rowFixed = 8 * 2 + NOTCH_PLAY + NOTCH_PLAY_GAP;
   const h = sr.bottom - sr.top;
   return {
-    left, width: w, height: sr.bottom + NOTCH_EXTRA, tileH: h + NOTCH_TILE_GROW, rowTileH: h,
+    left, width: w, height: sr.bottom + NOTCH_EXTRA, tileH: h + NOTCH_TILE_GROW, rowTileH: h, arc: a,
     gapRoom: Math.max(0, w - fixed),
     rowWidth: br.right - sr.left, rowRoom: Math.max(0, br.right - sr.left - rowFixed),
   };
@@ -780,24 +781,29 @@ export function notchGeometry(sr, br) {
  * fillet sampled in `steps` segments. Returns the new point list (used as a clip-path polygon in px).
  */
 /**
- * The notch outline (v5.4, #35) as ONE closed path in px, for a clip-path: path(). It is a black band along the whole top edge (down to bandBottom), and the
- * notch body hanging from it between the two corner buttons, down to `bottom`, with rounded bottom corners (`rb`). Where the body meets the band each side
- * is a concave arc (an inverted fillet) CONCENTRIC with the neighbouring button's own circular edge, at the button's radius plus the even `gap`, so the black
- * wraps round the button: left of the notch the sort control's right end (a half circle of radius rL about cxL), right of it the search button (radius rR about cxR).
- * Inputs are the two buttons' rects (they share a row): sr = sort control, br = search button. Returns { d, R, cy, cxL, cxR, x1, x2, bandBottom, gap } so a test can check
- * the arcs against the buttons. Build the shape as one path: there is no seam between band, shoulders and body to show.
+ * The scoop geometry shared by the notch's width and its outline (v5.11.1, #43). A scoop is a concave quarter circle concentric with a corner button's round end (centre
+ * (cxL, cy) for the sort control, (cxR, cy) for the search button), radius R = the button radius + gap. Its far end is the TOP of that circle, where the tangent is
+ * horizontal: the curve runs flat into the black band along the top edge with no corner, so the band's lower edge is exactly at tb = cy - R. The gap is as large as
+ * `gmax` while the top band stays at least `tbmin` thick; where the buttons sit lower (the iPad status bar), the band gets thicker instead of the gap larger.
  */
-export function notchPath(vw, sr, br, bottom, gap = NOTCH_OUT, rb = NOTCH_RADIUS) {
-  const cy = (sr.top + sr.bottom) / 2, rL = (sr.bottom - sr.top) / 2, rR = (br.bottom - br.top) / 2;
-  const R = Math.max(rL, rR) + gap;                          // one radius for both shoulders (the two buttons are the same height)
-  const cxL = sr.right - rL, cxR = br.left + rR;
-  const x1 = cxL + R, x2 = cxR - R;
-  const yB = Math.max(0, cy - R);                           // the band's lower edge: the top of the gap circles
+export function notchArc(sr, br, gmax = NOTCH_GAP, tbmin = NOTCH_BAND_MIN) {
+  const cy = (sr.top + sr.bottom) / 2, rL = (sr.bottom - sr.top) / 2, rR = (br.bottom - br.top) / 2, r0 = Math.max(rL, rR);
+  const gap = Math.max(0, Math.min(gmax, cy - r0 - tbmin));
+  const R = r0 + gap, cxL = sr.right - rL, cxR = br.left + rR;
+  return { cy, R, gap, tb: cy - R, cxL, cxR, x1: cxL + R, x2: cxR - R };
+}
+/**
+ * The notch outline as ONE closed path in px, for a clip-path: path(): a black band along the whole top edge, `tb` thick with a hard lower edge, and the notch body hanging
+ * from it between the two corner buttons down to `bottom`, rounded bottom corners (`rb`). The two scoops are the arcs of notchArc, tangent to the band's lower edge at the
+ * top of each circle, so the curve disappears into the top edge. sr and br are the two buttons' rects (they share a row). One subpath: no seam at 1x, 2x or 3x.
+ */
+export function notchPath(vw, sr, br, bottom, rb = NOTCH_RADIUS) {
+  const a = notchArc(sr, br), { cy, R, cxL, cxR, x1, x2 } = a, yB = Math.max(0, a.tb);
   const r = Math.min(rb, Math.max(0, (x2 - x1) / 2), Math.max(0, bottom - cy));
   const f = (n) => Number(n.toFixed(2));
   const d = [`M0 0H${f(vw)}V${f(yB)}H${f(cxR)}`, `A${f(R)} ${f(R)} 0 0 0 ${f(x2)} ${f(cy)}`, `V${f(bottom - r)}`, `A${f(r)} ${f(r)} 0 0 1 ${f(x2 - r)} ${f(bottom)}`,
     `H${f(x1 + r)}`, `A${f(r)} ${f(r)} 0 0 1 ${f(x1)} ${f(bottom - r)}`, `V${f(cy)}`, `A${f(R)} ${f(R)} 0 0 0 ${f(cxL)} ${f(yB)}`, 'H0Z'].join('');
-  return { d, R, cy, cxL, cxR, x1, x2, bandBottom: yB, gap, r };
+  return { d, R, cy, cxL, cxR, x1, x2, bandBottom: yB, gap: a.gap, r };
 }
 export function roundedPolygon(pts, radii, steps = 10) {
   const out = [], n = pts.length;
