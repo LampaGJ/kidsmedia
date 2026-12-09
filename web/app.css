@@ -377,6 +377,11 @@ body:not([data-view="home"]) .sortfix, body[data-search="open"] .sortfix { opaci
 .gu-seg button[aria-pressed="true"] { background: var(--sun); color: #2b1a00; }
 .gu-seg button:disabled { opacity: .45; }
 .gu-note, .gu-facts { margin: 12px 0 0; font-size: 22px; color: var(--muted); }
+/* Wobble (#38, v5.19): app.js writes --wx (roll, degrees) and --wy (front-back, degrees) on #grid, a few hundred times a minute at most, only while tilt is on and allowed; html[data-wobble] is set only then.
+   The posters lean with the individual rotate and translate properties (they compose with the press scale and every transform transition, and nothing here is a transform on a page, the notch or a fixed layer);
+   --mv scales it, so reduced motion (--mv 0) is no lean at all. */
+html[data-wobble] #grid .card .poster { rotate: calc(var(--wx, 0) * var(--mv) * 1deg); translate: 0 calc(var(--wy, 0) * var(--mv) * 1.5px); }
+#mdbg { position: fixed; left: 6px; right: 6px; top: calc(var(--sat) + 120px); z-index: var(--z-grown); font: 600 18px/1.3 ui-monospace, monospace; color: #ff9; background: rgba(0,0,0,.8); padding: 6px 10px; border-radius: 10px; pointer-events: none; }   /* ?motion=debug only; #sfxdbg is at the bottom */
 .gu-close { width: 100%; min-height: 72px; margin-top: 22px; border-radius: 24px; background: rgba(255,255,255,.2); color: #fff; font-size: 30px; font-weight: 900; }
 /* The sound switch sits under the spoken-hint switch: loud (data-level 0), quiet (1, a dimmer note), off (2, slashed). */
 .sfxbtn { top: calc(var(--sat) + var(--ctop) + var(--sb) + 14px + 64px + 10px); }

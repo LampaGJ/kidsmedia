@@ -459,9 +459,9 @@ test('sync: the status dot', () => {
   assert.equal(syncStatus({ pending: 0, lastOk: false }), 'offline'); assert.equal(syncStatus({ pending: 0, lastOk: null }), 'offline');
 });
 
-const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.18.05 (KHTML, like Gecko) Version/26.0 Safari/605.18.05';
-const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.18.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
-const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.18.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.19.05 (KHTML, like Gecko) Version/26.0 Safari/605.19.05';
+const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.19.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.19.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
 const ipadEnv = { ua: IPAD_MAC_UA, maxTouchPoints: 5, screenWidth: 834, screenHeight: 1194, dpr: 2, cores: 8, colorDepth: 24, language: 'en-US' };
 
 test('fingerprint: an iPad that presents a Mac UA is an iPad, an iPhone is an iPhone, a Mac without touch is a Mac', () => {
@@ -1110,7 +1110,7 @@ test('player title parts (#29): Show - Episode - S01E37, only the code is kept w
 });
 test('fullscreen routes (#29): iPhone drops playsinline so play() itself goes full screen; the video element routes are tried in order', () => {
   assert.equal(playsInline('Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)'), false);
-  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.18.05'), true);   // iPad reports a Mac
+  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.19.05'), true);   // iPad reports a Mac
   assert.equal(playsInline(''), true);
   assert.deepEqual(fullscreenRoutes({ requestFullscreen() {}, webkitEnterFullscreen() {} }), ['requestFullscreen', 'webkitEnterFullscreen']);
   assert.deepEqual(fullscreenRoutes({}), []); assert.deepEqual(fullscreenRoutes(null), []);
@@ -1406,7 +1406,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.18.0', 'app.js?b=5.18.0', 'lib.js?b=5.18.0', 'sfx.js?b=5.18.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.19.0', 'app.js?b=5.19.0', 'lib.js?b=5.19.0', 'sfx.js?b=5.19.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -1550,7 +1550,7 @@ test('#33: the close button is a red disc with a heavy white X, at least 44 px, 
   assert.ok(!/\.s-x svg[^{]*\{[^}]*rotate/.test(CSS) && !/\.s-go svg[^{]*\{[^}]*(rotate|transform)/.test(CSS));
 });
 
-// ============================================ the speaker and music buttons are gone; the grown-ups sheet (#40, 5.18.0) --
+// ============================================ the speaker and music buttons are gone; the grown-ups sheet (#40, 5.19.0) --
 import { GROWNUPS_HASH, SFX_LEVELS as GU_LEVELS, sfxLevelOf, withSfxLevel, sfxOn as guSfxOn, sfxVolume as guVol, voicePromptOn as guVoice, withVoicePref as guWithVoice } from '../web/lib.js';
 test('#40: #voiceBtn and #sfxBtn no longer exist anywhere in the child UI', () => {
   const html = readCss(new URL('../web/index.html', import.meta.url), 'utf8');
@@ -1586,7 +1586,7 @@ test('#40: the grown-ups sheet is reached only by the hash, has no button anywhe
   assert.ok(/\.gu-seg button \{ flex: 1 1 0; min-height: 68px;/.test(CSS));
 });
 
-// ============================================ the open search bar's ring stays on screen and is gold (#41, 5.18.0) --
+// ============================================ the open search bar's ring stays on screen and is gold (#41, 5.19.0) --
 test('#41: the open bar sits its ring plus a gap in from each screen edge, so the whole gold ring shows; no purple', () => {
   const root = CSS.slice(CSS.indexOf(':root'), CSS.indexOf('}', CSS.indexOf(':root')));
   const ring = +/--sring:\s*(\d+)px/.exec(root)[1], gap = +/--sgap:\s*(\d+)px/.exec(root)[1];
@@ -1964,4 +1964,83 @@ test('notch bottom corners (#50): as round as the corner buttons, from one sourc
   // the phone row: its right padding is as wide as the notch's, so the last recent clears the bigger corner there too (the row's bottom is 8 px under the tiles)
   assert.equal(ROW_PAD_R, NOTCH_PAD); assert.ok(clearOf(40 - ROW_PAD_R - 14, (40 - 14) - 8, 14) >= 5);
   assert.ok(/padding: 0 16px 0 8px/.test(rulesOf(CSS).find((x) => x.sel === '.strip[data-mode="row"]').body));
+});
+
+import { WOBBLE_PREF, WOBBLE_LEVELS, wobbleOf, withWobble, motionCapable, needsMotionPermission, orientAxes, tiltState, tiltStep, tiltAllowed, TILT_MAX_DEG, TILT_GAIN, TILT_SMOOTH, TILT_REST_RATE,
+  SHAKE_MS2, SHAKE_PEAKS, SHAKE_WINDOW_MS, SHAKE_GAP_MS, SHAKE_COOLDOWN_MS, SHAKE_TOUCH_QUIET_MS, shakeMagnitude, shakeState, shakeStep, shakeAllowed, shakeTarget } from '../web/lib.js';
+test('wobble (#38): off by default, three levels kept in the shared ui preference, nothing else of the preference is touched', () => {
+  assert.equal(WOBBLE_PREF, 'wobble'); assert.deepEqual(WOBBLE_LEVELS, ['Off', 'Tilt', 'Tilt and shake']);
+  for (const v of [undefined, null, {}, { wobble: 0 }, { wobble: 3 }, { wobble: 'x' }, 'str', []]) assert.equal(wobbleOf(v), 0, JSON.stringify(v));
+  assert.equal(wobbleOf({ wobble: 1 }), 1); assert.equal(wobbleOf({ wobble: 2 }), 2);
+  assert.deepEqual(withWobble({ sfx: 2, voice: 0 }, 2), { sfx: 2, voice: 0, wobble: 2 }); assert.equal(withWobble(null, 7).wobble, 0); assert.equal(withWobble({ wobble: 2 }, 0).wobble, 0);
+  assert.equal(motionCapable({ isSecureContext: true, hasOrientation: true, hasMotion: true }), true);
+  for (const k of ['isSecureContext', 'hasOrientation', 'hasMotion']) assert.equal(motionCapable({ isSecureContext: true, hasOrientation: true, hasMotion: true, [k]: false }), false, 'needs ' + k);
+  assert.equal(needsMotionPermission({ requestPermission() {} }), true); assert.equal(needsMotionPermission({}), false); assert.equal(needsMotionPermission(undefined), false);
+});
+test('tilt (#38): a few degrees, low-passed, relative to a slowly following rest angle, axes follow the screen orientation, allowed only when nothing else owns the screen', () => {
+  assert.equal(TILT_MAX_DEG, 4); assert.ok(TILT_SMOOTH >= 0.15 && TILT_SMOOTH <= 0.25, 'low pass 0.15 to 0.25');
+  assert.deepEqual(orientAxes(10, 20, 0), { x: 20, y: 10 }); assert.deepEqual(orientAxes(10, 20, 90), { x: 10, y: -20 }); assert.deepEqual(orientAxes(10, 20, 180), { x: -20, y: -10 }); assert.deepEqual(orientAxes(10, 20, 270), { x: -10, y: 20 });
+  assert.deepEqual(orientAxes(NaN, undefined, 0), { x: 0, y: 0 }); assert.deepEqual(orientAxes(1, 2, -90), orientAxes(1, 2, 270));
+  let s = tiltState(); s = tiltStep(s, 40, 5, 0); assert.deepEqual([s.x, s.y], [0, 0], 'the first sample sets the rest angle: no lean');
+  for (let i = 0; i < 60; i++) s = tiltStep(s, 40, 5 + 60, 0);                    // tip the device 60 degrees to one side and hold: it leans but never past the maximum
+  assert.ok(s.x > 0 && s.x <= TILT_MAX_DEG + 1e-9, 'clamped at ' + TILT_MAX_DEG + ': ' + s.x);
+  let a = tiltState(); a = tiltStep(a, 0, 0); const one = tiltStep(a, 0, 10); assert.ok(Math.abs(one.x - 10 * TILT_GAIN * TILT_SMOOTH) < 0.01, 'each sample moves a fraction of the way (low pass): ' + one.x);
+  let r = tiltState(); r = tiltStep(r, 0, 0); for (let i = 0; i < 3000; i++) r = tiltStep(r, 0, 20); assert.ok(Math.abs(r.x) < 0.5, 'held at an angle, it settles back to level: ' + r.x);
+  const before = tiltState(); tiltStep(before, 1, 2); assert.equal(before.init, false, 'the state is not mutated');
+  const ok = { mode: 1, mv: 1, hidden: false, playing: false, searchOpen: false, menuOpen: false, sheetOpen: false };
+  assert.equal(tiltAllowed(ok), true); assert.equal(tiltAllowed({ ...ok, mode: 2 }), true);
+  for (const bad of [{ mode: 0 }, { mv: 0 }, { hidden: true }, { playing: true }, { searchOpen: true }, { menuOpen: true }, { sheetOpen: true }]) assert.equal(tiltAllowed({ ...ok, ...bad }), false, JSON.stringify(bad));
+});
+test('shake (#38): at least 3 peaks above 25 m/s2 within 800 ms, then a 10 s cooldown; never when something else owns the screen or a finger was just down', () => {
+  assert.equal(SHAKE_MS2, 25); assert.equal(SHAKE_PEAKS, 3); assert.equal(SHAKE_WINDOW_MS, 800); assert.equal(SHAKE_COOLDOWN_MS, 10000); assert.equal(SHAKE_TOUCH_QUIET_MS, 1500);
+  assert.equal(shakeMagnitude({ x: 3, y: 4, z: 0 }, null), 5); assert.ok(Math.abs(shakeMagnitude(null, { x: 0, y: 0, z: 9.81 })) < 1e-9, 'at rest with gravity only: 0');
+  assert.equal(shakeMagnitude(null, { x: 0, y: 0, z: 29.81 }), 20); assert.equal(shakeMagnitude(null, null), 0); assert.equal(shakeMagnitude({ x: NaN, y: 0, z: 0 }, null), 0);
+  let s = shakeState(), fired = 0, t = 1000;
+  const feed = (mag, dt) => { t += dt; const r = shakeStep(s, mag, t); s = r.state; if (r.fire) fired++; return r.fire; };
+  feed(30, 0); feed(30, 100); assert.equal(fired, 0, 'two peaks are not a shake'); assert.equal(feed(30, 100), true, 'the third inside 800 ms fires'); assert.equal(fired, 1);
+  feed(30, 100); feed(30, 100); feed(30, 100); assert.equal(fired, 1, 'inside the 10 s cooldown nothing fires');
+  t += SHAKE_COOLDOWN_MS; feed(30, 0); feed(30, 100); assert.equal(feed(30, 100), true, 'after the cooldown it fires again');
+  let q = shakeState(), tt = 0, f2 = false; for (const [m, dt] of [[30, 0], [30, 500], [30, 500]]) { tt += dt; const r = shakeStep(q, m, tt); q = r.state; f2 = f2 || r.fire; } assert.equal(f2, false, 'peaks spread over 1 s are not a shake');
+  let p = shakeState(), f3 = false; for (const m of [30, 30, 30, 30]) { const r = shakeStep(p, m, 5000 + 20 * 0); p = r.state; f3 = f3 || r.fire; } assert.equal(f3, false, 'readings of one swing (closer than 80 ms) are one peak');
+  let w = shakeState(), f4 = false; for (let i = 0; i < 50; i++) { const r = shakeStep(w, 24.9, i * 100); w = r.state; f4 = f4 || r.fire; } assert.equal(f4, false, 'a walk or a bump below 25 m/s2 never counts');
+  const ok = { mode: 2, hidden: false, playing: false, searchOpen: false, menuOpen: false, sheetOpen: false, sinceTouchMs: 5000 };
+  assert.equal(shakeAllowed(ok), true);
+  for (const bad of [{ mode: 1 }, { mode: 0 }, { hidden: true }, { playing: true }, { searchOpen: true }, { menuOpen: true }, { sheetOpen: true }, { sinceTouchMs: 1499 }, { sinceTouchMs: NaN }, { sinceTouchMs: undefined }]) assert.equal(shakeAllowed({ ...ok, ...bad }), false, JSON.stringify(bad));
+  assert.equal(shakeAllowed({ ...ok, sinceTouchMs: 1500 }), true);
+});
+test('random play (#38): one title uniformly (a show counts once), then a random episode, never the one just played, null when there is nothing', () => {
+  const mv = (id, n) => ({ id, files: Array.from({ length: n }, (_, i) => ({ path: `Movies/${id}/${i}.mp4` })) });
+  const sh = (id, n) => ({ id, seasons: [{ episodes: Array.from({ length: n }, (_, i) => ({ path: `TV/${id}/e${i}.mp4` })) }] });
+  const titles = [mv('a', 1), sh('big', 500), mv('b', 2), { id: 'empty', files: [] }, { id: 'noeps', seasons: [{ episodes: [] }] }];
+  const seq = (...v) => { let i = 0; return () => v[i++ % v.length]; };
+  assert.deepEqual(shakeTarget(titles, null, seq(0, 0)), { kind: 'movie', id: 'a', key: 'movie:a', path: 'Movies/a/0.mp4' });
+  assert.equal(shakeTarget(titles, null, seq(0.5, 0.999)).id, 'big', 'the middle title is the show, whatever its episode count'); assert.equal(shakeTarget(titles, null, seq(0.999, 0.999)).id, 'b');
+  const counts = {}; let n = 0; const rnd = () => { n = (n * 1103515245 + 12345) % 2147483648; return n / 2147483648; };
+  for (let i = 0; i < 3000; i++) { const x = shakeTarget(titles, null, rnd); counts[x.id] = (counts[x.id] || 0) + 1; }
+  for (const id of ['a', 'big', 'b']) assert.ok(counts[id] > 800 && counts[id] < 1200, `uniform per title: ${id} ${counts[id]}`);
+  assert.ok(!counts.empty && !counts.noeps, 'titles with nothing to play are never picked');
+  for (let i = 0; i < 200; i++) { const x = shakeTarget(titles, { key: 'show:big', path: 'TV/big/e3.mp4' }, rnd); assert.notEqual(x.key, 'show:big', 'never the title just played'); }
+  for (let i = 0; i < 200; i++) { const x = shakeTarget([sh('only', 3)], { key: 'show:only', path: 'TV/only/e1.mp4' }, rnd); assert.equal(x.key, 'show:only'); assert.notEqual(x.path, 'TV/only/e1.mp4', 'a lone show: another episode'); }
+  assert.equal(shakeTarget([], null), null); assert.equal(shakeTarget(null, null), null); assert.equal(shakeTarget([{ id: 'e', files: [] }], null), null);
+});
+test('wobble wiring (#38): off until a grown-up allows it, https needed, permission from the tap, listeners only while on, no logging or storing of readings, one animation loop', () => {
+  const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8'), css = CSS, html = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
+  const block = app.slice(app.indexOf('// ------------------------------------------------------------------ wobble: tilt and shake'), app.indexOf('function openGrownups()'));
+  assert.ok(block.length > 3000, 'the wobble block exists');
+  assert.ok(!/console\.|localStorage|sessionStorage|fetch\(|sendBeacon|XMLHttpRequest|S\.ps\.set\([^)]*(beta|gamma|mag)/.test(block.replace(/\/\/.*$/gm, '')), 'a sensor reading is never logged, stored or sent');
+  assert.ok(/addEventListener\('deviceorientation', onOrient\); addEventListener\('devicemotion', onMotion\);/.test(block) && /removeEventListener\('deviceorientation', onOrient\); removeEventListener\('devicemotion', onMotion\);/.test(block), 'listeners are added and removed with the preference');
+  assert.ok(/const want = W\.mode > 0 && wobbleCapable\(\);/.test(block), 'only when on and the page is secure with both sensors');
+  assert.equal((block.match(/requestAnimationFrame\(/g) || []).length, 1, 'one animation loop'); assert.ok(/W\.raf = 0;[\s\S]*tiltAllowed\(wobbleCtx\(\)\)/.test(block), 'the loop stops when the lean is not allowed');
+  assert.ok(/function requestMotionPermission\(\)[\s\S]*\.requestPermission\(\)/.test(block) && /return requestMotionPermission\(\)\.then/.test(block), 'the iOS permission is asked in the tap that chose the level');
+  assert.ok(/addEventListener\('pointerup', ask, true\)/.test(block), 'a later visit asks from a tap, never on its own');
+  assert.ok(/shakeAllowed\(wobbleCtx\(\)\)/.test(block) && /shakeTarget\(\[\.\.\.S\.movies, \.\.\.S\.shows\], S\.lastRand, Math\.random\)/.test(block) && /location\.hash = playHash\(t\.path\); route\(\);/.test(block), 'a shake plays a random title through the ordinary player route (autoplay at 0)');
+  assert.ok(/sfxShake\(\)/.test(block) && /sfxShake = m\.playShake/.test(app), 'the sound is the pool\'s playShake');
+  assert.ok(/S\.lastRand = \{ key: m\.kind \+ ':' \+ m\.rec\.id, path \}/.test(app), 'what was played is remembered');
+  assert.ok(/seg\('Wobble', WOBBLE_LEVELS, \(\) => wobbleOf\(ui\(\)\), chooseWobble, \{ disabled: !wobbleCapable\(\) \}\)/.test(app) && /Wobble needs https/.test(app), 'the Grown-ups sheet control, disabled without a secure page');
+  assert.ok(/mode: 0|W = \{ mode: 0/.test(block) && !/wobble: [12]/.test(app), 'the default is off');
+  const lean = rulesOf(css).find((r) => r.sel === 'html[data-wobble] #grid .card .poster');
+  assert.ok(lean && /rotate: calc\(var\(--wx, 0\) \* var\(--mv\) \* 1deg\)/.test(lean.body) && /translate: 0 calc\(var\(--wy, 0\) \* var\(--mv\)/.test(lean.body) && !/transform/.test(lean.body), 'the individual rotate and translate, scaled by --mv, no transform');
+  assert.ok(!/(#home|\.page|\.player|\.strip|#strip|\.topband|\.dock|#dock)[^{}]*\{[^}]*(--wx|--wy)/.test(css), 'no lean on the page, the notch, the strip or a fixed layer');
+  assert.ok(/\[\?&\]motion=debug/.test(block) && /id: 'mdbg'/.test(block) && /#mdbg \{[^}]*pointer-events: none/.test(css), 'the ?motion=debug read-out');
+  assert.ok(!/DeviceMotion|DeviceOrientation/.test(html), 'no sensor code in the page markup');
 });

@@ -7,15 +7,15 @@ import {
   defaultSort, nextSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, episodeRows, nextScope, pressedTab, searchHits, hitMeta,
   sortMenuModel, pullOffset, pullReady, pullFrame, PULL_SPIN_MS, markRefresh, takeRefresh, calmRoute, pullAxis, pullMayStart, PULL_FIRE, GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry, stillOf, buildMediaIndex, playerTitleParts, playerTitleText, playsInline, fullscreenRoutes,
   DEVICE_KEY, GUEST, deviceFingerprint, startProfile, readIdentity, identityDecision, pkey, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, favoritesOf, recentOf, sortsOf, playedMap,
-  voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPath, notchMode, stripFit, TOGGLE_POP_DELAY_MS, TOGGLE_POP_FAILSAFE_MS, togglePopNext, NOTCH_PAD, playLayout, ROW_PAD, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
+  voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPath, notchMode, stripFit, TOGGLE_POP_DELAY_MS, TOGGLE_POP_FAILSAFE_MS, togglePopNext, WOBBLE_LEVELS, wobbleOf, withWobble, motionCapable, needsMotionPermission, tiltState, tiltStep, tiltAllowed, shakeMagnitude, shakeState, shakeStep, shakeAllowed, shakeTarget, NOTCH_PAD, playLayout, ROW_PAD, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
   posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, shouldCloseMenu, MENU_LABEL,
   motionMs, withSfxPref, sfxOn, sfxVolume, sameSequence, notchShouldShow, notchStep, PRESS_DOWN, pressSoundEvent, VIEWPORT_META, VIEWPORT_NUDGE, isZoomed, mashDue, isPalm, touchState, touchStep, tapAllowed, shouldReturnHome, anchorAction, GROWNUPS_HASH, SFX_LEVELS, sfxLevelOf, withSfxLevel,
-} from './lib.js?b=5.18.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
+} from './lib.js?b=5.19.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
 window.__kmBoot = 1;           // the watchdog in index.html reads this: the module graph linked and this file is running
 
 // Sound is optional. sfx.js is loaded on its own, after the page works, so a missing, stale or broken sfx.js (or no Web Audio at all) can only mean
 // silence: it can never stop app.js from starting, and `sfx()` never throws.
-let sfxPlay = null, sfxDownPlay = null;
+let sfxPlay = null, sfxDownPlay = null, sfxShake = null, sfxWarm = null;
 // A refresh is calm (v5.13, #45): after a pull-to-refresh (or the watchdog's) reload that lands on Home, nothing plays an intro: no entrance animation (html[data-calm], motion.css) and no sound until the first
 // touch. calmOn ends at the first click or hashchange (endCalm); quiet ends at the first touch. A cold launch or a first visit never has the flag, so it keeps its intro as designed.
 let calmOn = false, quiet = false;
@@ -42,7 +42,7 @@ const sfx = (event) => { try { return !quiet && sfxPlay ? sfxPlay(event) : false
 const sfxDown = (event) => { try { return !quiet && sfxDownPlay ? sfxDownPlay(event) : false; } catch { return false; } };
 function startSfx() {
   try {
-    import('./sfx.js?b=5.18.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; }).catch(() => { /* silent */ });
+    import('./sfx.js?b=5.19.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; sfxShake = m.playShake; sfxWarm = m.warmShake; }).catch(() => { /* silent */ });
   } catch { /* an engine without dynamic import: silent */ }
 }
 
@@ -88,7 +88,7 @@ const icon = (name) => {
   return s;
 };
 
-const S = { ps: null, media: new Map(), under: null, playing: false, cb: null, lib: null, v: '', movies: [], shows: [], items: [], byKey: new Map(), cards: new Map(), scope: 'all', cur: null, i: null, homeY: 0, backHint: false };
+const S = { ps: null, media: new Map(), under: null, playing: false, cb: null, lib: null, v: '', movies: [], shows: [], items: [], byKey: new Map(), cards: new Map(), scope: 'all', cur: null, i: null, homeY: 0, backHint: false, lastRand: null, lastTouch: 0 };
 const art = (p) => artUrl(p, S.v);        // library.json urls carry ?v=<file hash>; old ones get the library version
 const setColor = (c) => document.body.style.setProperty('--c', c || DEFAULT_C);
 // Reads are synchronous on the profile's cached state (S.ps); every write is also queued for the Pi.
@@ -435,6 +435,7 @@ function openPlayer(m, path, link) {
     h('div', { class: 'pstage in' }, video, pic, big, err));
   const stage = box.querySelector('.pstage');
   stage.addEventListener('animationend', (e) => { if (e.target === stage && e.animationName === 'stage-in') stage.classList.remove('in'); });   // the entrance is over: dropped, so the settle can never fall back into it
+  if (m.rec) S.lastRand = { key: m.kind + ':' + m.rec.id, path };            // the surprise never repeats what was just played (#38)
   box.hidden = false; S.playing = true; S.cb = { link, done: false }; lockPage();
   video.src = mediaPath(path);
   if (!link.autoplay) { big.hidden = false; return; }          // autoplay=0: wait for the big Play button
@@ -953,13 +954,98 @@ function initSearch() {
 // big controls for what the two removed switches did: sound (loud, quiet, off) and the spoken prompt (on, off); the wobble control is built for
 // #38 and disabled until motion sensors can work (they need https). It also shows the build id and the device name the state service gave this device.
 const BUILD = (new URL(import.meta.url).searchParams.get('b')) || '';
+// ------------------------------------------------------------------ wobble: tilt and shake (#38, v5.19) --
+// The posters lean as the iPad tips and a shake plays a surprise. A grown-up turns it on in the Grown-ups sheet (Off / Tilt / Tilt and shake); it is off until then, and it needs a secure page
+// (https or localhost) and, on iOS, a permission the grown-up grants from a tap in that sheet. Every decision is a pure function in lib.js (tiltStep, tiltAllowed, shakeStep, shakeAllowed,
+// shakeTarget); this block only listens and writes. NOTHING a sensor reports is logged, stored, sent or kept beyond the two small state objects below, which are replaced on every sample.
+const W = { mode: 0, on: false, tilt: tiltState(), shake: shakeState(), beta: null, gamma: null, mag: 0, raf: 0, asked: false, dbg: null, lastFire: null };
+const wobbleCapable = () => motionCapable({ isSecureContext: typeof isSecureContext !== 'undefined' && isSecureContext, hasOrientation: 'DeviceOrientationEvent' in window, hasMotion: 'DeviceMotionEvent' in window });
+const mvNow = () => { const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mv')); return Number.isFinite(v) ? v : 1; };
+const wobbleCtx = () => ({ mode: W.mode, mv: mvNow(), hidden: document.hidden, playing: !!S.playing, searchOpen: document.body.dataset.search === 'open',
+  menuOpen: openMenus.size > 0 || document.body.classList.contains('menu-open'), sheetOpen: !!$('#gu'), sinceTouchMs: performance.now() - S.lastTouch });
+/** The iOS permission: from a tap, both sensors, resolves true when both are granted (or there is nothing to ask). */
+function requestMotionPermission() {
+  const asks = [window.DeviceOrientationEvent, window.DeviceMotionEvent].filter(needsMotionPermission).map((C) => C.requestPermission());
+  return Promise.all(asks).then((r) => r.every((x) => x === 'granted'), () => false);
+}
+function chooseWobble(i) {
+  const ui = () => S.ps && S.ps.get(UI_KEY), note = (t) => { const n = $('#wobnote'); if (n) n.textContent = t; };
+  if (i === 0) { S.ps.set(UI_KEY, withWobble(ui(), 0)); applyWobble(); return null; }
+  if (!wobbleCapable()) { note('Wobble needs https (open https://kidsmedia.local).'); return null; }
+  return requestMotionPermission().then((ok) => {                 // asked inside the tap that chose it
+    if (!ok) { S.ps.set(UI_KEY, withWobble(ui(), 0)); note('The iPad said no. Allow it in Settings, Safari, Motion and Orientation Access.'); applyWobble(); return; }
+    W.asked = true; S.ps.set(UI_KEY, withWobble(ui(), i)); note(i === 2 ? 'On: tilt and shake.' : 'On: tilt.'); applyWobble();
+  });
+}
+const onOrient = (e) => { W.beta = e.beta; W.gamma = e.gamma; if (!W.raf) W.raf = requestAnimationFrame(tiltFrame); };
+const onMotion = (e) => {
+  W.mag = shakeMagnitude(e.acceleration, e.accelerationIncludingGravity);
+  if (W.mode !== 2) return;
+  const r = shakeStep(W.shake, W.mag, performance.now()); W.shake = r.state;
+  if (r.fire && shakeAllowed(wobbleCtx())) doShake();
+};
+const onTouchStamp = () => { S.lastTouch = performance.now(); };
+/** One animation frame of the lean: the only loop. It stops when the lean is not allowed (hidden, playing, search, a menu or the sheet open, reduced motion) and the next reading restarts it. */
+function tiltFrame() {
+  W.raf = 0;
+  const grid = $('#grid'); if (!grid) return;
+  if (!tiltAllowed(wobbleCtx()) || W.beta == null) { grid.style.removeProperty('--wx'); grid.style.removeProperty('--wy'); W.tilt = tiltState(); paintWobbleDbg(); return; }
+  const angle = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+  W.tilt = tiltStep(W.tilt, W.beta, W.gamma, angle);
+  grid.style.setProperty('--wx', W.tilt.x.toFixed(2)); grid.style.setProperty('--wy', W.tilt.y.toFixed(2));
+  paintWobbleDbg();
+}
+function doShake() {
+  if (!S.lib) return;
+  const t = shakeTarget([...S.movies, ...S.shows], S.lastRand, Math.random);
+  if (!t) return;
+  S.lastRand = { key: t.key, path: t.path }; W.lastFire = performance.now();
+  try { if (!quiet && sfxShake) sfxShake(); } catch { /* silent */ }
+  location.hash = playHash(t.path); route();                       // the same call a play link makes: a new <video> with autoplay at 0; if iOS refuses a play with no tap, the big pulsing Play is there
+}
+function paintWobbleDbg() {
+  if (!W.dbg) return;
+  const c = wobbleCtx(), f = (v) => (v == null ? '-' : Number(v).toFixed(1));
+  W.dbg.textContent = `mode ${W.mode} beta ${f(W.beta)} gamma ${f(W.gamma)} lean ${f(W.tilt.x)},${f(W.tilt.y)} mag ${f(W.mag)} peaks ${W.shake.peaks.length}/3 ` +
+    `tilt ${tiltAllowed(c) ? 'ok' : 'no'} shake ${shakeAllowed(c) ? 'ok' : 'no'} touch ${Math.round(c.sinceTouchMs / 100) / 10}s fired ${W.lastFire == null ? '-' : Math.round((performance.now() - W.lastFire) / 1000) + 's ago'}`;
+}
+/** Listeners exist only while the preference is on and the page can get readings; removing them when it goes off. */
+function applyWobble() {
+  W.mode = wobbleOf(S.ps && S.ps.get(UI_KEY));
+  const want = W.mode > 0 && wobbleCapable();
+  if (want && !W.on) {
+    addEventListener('deviceorientation', onOrient); addEventListener('devicemotion', onMotion);
+    for (const ev of ['touchstart', 'touchend', 'pointerdown']) addEventListener(ev, onTouchStamp, { capture: true, passive: true });
+    W.on = true; W.tilt = tiltState(); W.shake = shakeState(); try { if (sfxWarm) sfxWarm(); } catch { /* silent */ }
+  } else if (!want && W.on) {
+    removeEventListener('deviceorientation', onOrient); removeEventListener('devicemotion', onMotion);
+    for (const ev of ['touchstart', 'touchend', 'pointerdown']) removeEventListener(ev, onTouchStamp, { capture: true });
+    W.on = false; W.beta = W.gamma = null; if (W.raf) cancelAnimationFrame(W.raf); W.raf = 0;
+    const grid = $('#grid'); if (grid) { grid.style.removeProperty('--wx'); grid.style.removeProperty('--wy'); }
+  }
+  document.documentElement.toggleAttribute('data-wobble', W.on && W.mode > 0);
+  if (W.dbg) paintWobbleDbg();
+}
+function initWobble() {
+  if (/[?&]motion=debug\b/.test(location.search)) {                // an on-screen read-out for tuning; it only shows live values, nothing is written anywhere
+    W.dbg = h('div', { id: 'mdbg', 'aria-hidden': 'true' }); document.body.append(W.dbg); setInterval(paintWobbleDbg, 250);
+  }
+  applyWobble();
+  // iOS forgets the permission when the page closes: with the preference on and no answer yet, the first tap of the visit asks again (the system prompt comes from that tap, never on its own).
+  if (W.mode > 0 && wobbleCapable() && [window.DeviceOrientationEvent, window.DeviceMotionEvent].some(needsMotionPermission)) {
+    const ask = () => { removeEventListener('pointerup', ask, true); if (W.asked) return; W.asked = true; requestMotionPermission().then((ok) => { if (ok) applyWobble(); }); };
+    addEventListener('pointerup', ask, true);
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { W.shake = shakeState(); W.tilt = tiltState(); } else applyWobble(); });   // also picks up a preference that arrived from the Pi
+}
+
 function openGrownups() {
   if ($('#gu')) return;
   const ui = () => S.ps && S.ps.get(UI_KEY);
   const seg = (label, opts, current, onPick, { disabled = false } = {}) => {
     const row = h('div', { class: 'gu-seg', role: 'group', 'aria-label': label });
     const paint = () => { const cur = current(); [...row.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === cur))); };
-    opts.forEach((t, i) => row.append(h('button', { type: 'button', disabled, onclick: () => { onPick(i); paint(); } }, t)));
+    opts.forEach((t, i) => row.append(h('button', { type: 'button', disabled, onclick: () => { const r = onPick(i); paint(); if (r && r.then) r.then(paint); } }, t)));
     paint(); return h('div', { class: 'gu-row' }, h('h3', {}, label), row);
   };
   const close = () => {
@@ -972,8 +1058,8 @@ function openGrownups() {
       h('h2', {}, 'Grown-ups'),
       seg('Sounds', SFX_LEVELS.map((l) => l[1]), () => sfxLevelOf(ui()), (i) => { S.ps.set(UI_KEY, withSfxLevel(ui(), i)); sfx('tap-poster'); }),
       seg('Spoken prompt', ['On', 'Off'], () => (voiceOn() ? 0 : 1), (i) => { S.ps.set(UI_KEY, withVoicePref(ui(), i === 0)); if (i === 1) stopPrompt(); }),
-      seg('Wobble', ['Off', 'Tilt', 'Tilt and shake'], () => 0, () => {}, { disabled: true }),
-      h('p', { class: 'gu-note' }, 'Wobble needs https.'),
+      seg('Wobble', WOBBLE_LEVELS, () => wobbleOf(ui()), chooseWobble, { disabled: !wobbleCapable() }),
+      h('p', { class: 'gu-note', id: 'wobnote' }, wobbleCapable() ? 'Tilt makes the posters lean as the iPad tips. Shake picks a surprise to play. The iPad asks once.' : 'Wobble needs https (open https://kidsmedia.local).'),
       h('p', { class: 'gu-facts' }, `Build ${BUILD || '?'}  -  Device ${S.ps ? S.ps.id : '?'}`),
       h('button', { type: 'button', class: 'gu-close', onclick: close }, 'Close')));
   document.body.append(sheet);
@@ -1311,6 +1397,7 @@ async function boot() {
   applyScope();
   initSearch(); initPull(); if (AIR.ok) airVideo();
   initStrip();
+  initWobble();
   new ResizeObserver(scheduleCaptions).observe($('#grid'));      // shown, hidden, resized or rotated: refit the captions
   addEventListener('orientationchange', scheduleCaptions);
   scheduleCaptions();

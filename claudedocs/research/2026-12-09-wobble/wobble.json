@@ -1,0 +1,57 @@
+{
+ "initial": {
+  "wobbleAttr": false,
+  "vars": "",
+  "dbg": true,
+  "dbgText": "mode 0 beta - gamma - lean 0.0,0.0 mag 0.0 peaks 0/3 tilt no shake no touch 4.4s fired -"
+ },
+ "sheet": {
+  "rows": [
+   "Sounds: Loud* | Quiet | Off",
+   "Spoken prompt: On* | Off",
+   "Wobble: Off* | Tilt | Tilt and shake"
+  ],
+  "note": "Tilt makes the posters lean as the iPad tips. Shake picks a surprise to play. The iPad asks once."
+ },
+ "afterChoose": {
+  "attr": true,
+  "pressed": "Tilt and shake",
+  "note": "On: tilt and shake."
+ },
+ "tilt": {
+  "wx": "4.00",
+  "wy": "-4.00",
+  "rotate": "4deg",
+  "translate": "0px -6px",
+  "transform": "none",
+  "attr": true
+ },
+ "tiltSearchOpen": {
+  "wx": "",
+  "search": "open"
+ },
+ "beforeShake": {
+  "hash": "#/",
+  "video": false
+ },
+ "shake1": {
+  "hash": "#/play/Movies/The Chronicles of Narnia_ The Lion, the Witch and the Wardrobe/The Chronicle",
+  "video": true,
+  "autoplay": true,
+  "playerVisible": true,
+  "dbg": "mode 2 beta 40.0 gamma 60.0 lean 0.0,0.0 mag 2.0 peaks 0/3 tilt no shake no touch 12.5s fired 1s ago"
+ },
+ "shakeWhilePlayingOrCooldown": {
+  "changed": false
+ },
+ "afterBack": {
+  "hash": "#/",
+  "playing": true
+ },
+ "off": {
+  "attr": false,
+  "wx": "",
+  "rotate": "none"
+ },
+ "errors": []
+}
