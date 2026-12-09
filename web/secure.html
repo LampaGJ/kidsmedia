@@ -6,151 +6,261 @@
 <meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex">
 <title>Secure mode</title>
-<!-- Standalone page for a grown-up (#54): it loads nothing of the app, only secure-state.js (the pure state table, tested). Served at /secure. -->
+<!-- Standalone page for a grown-up (#54): it loads nothing of the app, only secure-state.js (the pure state machine, tested). Served at /secure. -->
 <style>
-  :root { --sun: #ffd23f; --mint: #4ee6c0; --coral: #ff6b6b; --amber: #ff8a3d; --muted: #c9b8ff; --card: #2c1a6b; --spd: 1; --ease-spring: cubic-bezier(.34, 1.81, .64, 1); }
+  :root { --sun: #ffd23f; --mint: #4ee6c0; --coral: #ff6b6b; --amber: #ff8a3d; --lock: #b7a6ee; --muted: #c9b8ff; --card: #2c1a6b; --spd: 1; --ease-spring: cubic-bezier(.34, 1.81, .64, 1); }
   * { box-sizing: border-box; }
   html { background: #000; }
   body {
-    margin: 0; min-height: 100dvh; background: #1b1140; color: #fff; -webkit-text-size-adjust: 100%;
+    margin: 0; min-height: 100dvh; display: flex; flex-direction: column; background: #1b1140; color: #fff; -webkit-text-size-adjust: 100%;
     font: 800 26px/1.3 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif;
-    padding: calc(env(safe-area-inset-top) + 28px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 40px) calc(env(safe-area-inset-left) + 14px);
+    padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 20px) calc(env(safe-area-inset-left) + 20px);
   }
-  main { max-width: 680px; margin: 0 auto; display: grid; gap: 18px; }
-  h1 { margin: 0; font-size: 48px; line-height: 1.05; font-weight: 900; padding: 0 6px; }
+  main { flex: 1; display: flex; flex-direction: column; gap: 14px; }   /* the whole screen: no narrow column */
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 20px; }
+  h1 { margin: 0; font-size: 48px; line-height: 1.1; font-weight: 900; }
   p { margin: 0; }
-  .back { display: inline-flex; align-items: center; min-height: 64px; padding: 0 6px; color: var(--sun); font-size: 26px; text-decoration: none; }
-  .status { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .tile { display: grid; justify-items: center; align-content: start; gap: 8px; min-height: 64px; padding: 16px 2px 14px; border: 0; border-radius: 28px; background: var(--card); box-shadow: inset 0 0 0 3px var(--c, rgba(255,255,255,.18)); color: var(--c, #fff); font: inherit; font-size: 22px; font-weight: 900; line-height: 1.1; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .tile:active { opacity: .78; }
-  .tile:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
-  .tile[data-state="red"] { --c: var(--coral); }
-  .tile[data-state="orange"] { --c: var(--amber); }
-  .tile[data-state="green"] { --c: var(--mint); }
-  .tile[data-state="wait"] { --c: #fff; }
-  .tile svg { width: 72px; height: 72px; fill: none; stroke: currentColor; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
-  .tile .badge circle { fill: currentColor; stroke: var(--card); stroke-width: 3; }
-  .tile .badge path { stroke: var(--card); stroke-width: 3.5; }
-  .tile .badge .g { display: none; }
-  .tile[data-state="red"] .g-red, .tile[data-state="orange"] .g-orange, .tile[data-state="green"] .g-green { display: inline; }
-  .tile .w { display: block; width: 100%; padding: 0 2px; white-space: pre-line; }   /* two-word states break after the first word: Motion / Off, Camera / Unavailable */
-  .tile.pop { animation: pop calc(480ms * var(--spd)) var(--ease-spring); }
-  @keyframes pop { 0% { transform: scale(.92); } 40% { transform: scale(1.05); } 100% { transform: none; } }
-  #note { min-height: 0; padding: 0 6px; font-size: 22px; font-weight: 700; color: var(--muted); }
-  #note:empty { display: none; }
-  .card { display: grid; grid-template-columns: 64px 1fr; gap: 6px 18px; padding: 22px; border-radius: 28px; background: var(--card); box-shadow: inset 0 0 0 2px rgba(255,255,255,.18); }
-  .num { grid-row: span 3; width: 64px; height: 64px; border-radius: 50%; background: var(--sun); color: #2b1a00; display: grid; place-items: center; font-size: 36px; font-weight: 900; }
-  .card h2 { margin: 0; font-size: 32px; line-height: 1.1; font-weight: 900; }
-  .card p { font-size: 24px; font-weight: 700; color: #efe9ff; }
-  .card .miss { color: var(--sun); }
-  .big { grid-column: 2; display: flex; align-items: center; justify-content: center; min-height: 80px; margin-top: 8px; padding: 0 24px; border: 0; border-radius: 28px; background: var(--sun); color: #2b1a00; font: inherit; font-size: 30px; font-weight: 900; text-decoration: none; text-align: center; cursor: pointer; }
-  .big:active { opacity: .78; }
-  .big:focus-visible, .back:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
-  .big:disabled { opacity: .6; }
-  #result { grid-column: 2; display: none; padding: 18px 20px; border-radius: 24px; font-size: 30px; line-height: 1.15; font-weight: 900; color: #04241c; background: var(--mint); }
-  #result[data-state="bad"] { color: #fff; background: #c0282d; }
-  #result[data-state="wait"] { color: #fff; background: rgba(255,255,255,.2); }
-  #result small { display: block; margin-top: 6px; font-size: 22px; font-weight: 700; }
-  @media (max-width: 420px) { body { padding-left: calc(env(safe-area-inset-left) + 6px); padding-right: calc(env(safe-area-inset-right) + 6px); } .status { gap: 6px; } .tile { font-weight: 700; letter-spacing: -.02em; } h1 { font-size: 44px; } .card { grid-template-columns: 1fr; } .num { grid-row: auto; } .big, #result { grid-column: 1; } .tile svg { width: 64px; height: 64px; } }
-  @media (prefers-reduced-motion: reduce) { .tile.pop { animation: none; } }
+  .back { display: inline-flex; align-items: center; min-height: 64px; color: var(--sun); font-size: 26px; text-decoration: none; }
+  .back:focus-visible, .btn:focus-visible, .small:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+  .done { padding: 18px 22px; border-radius: 28px; background: var(--card); box-shadow: inset 0 0 0 3px var(--mint); }
+  .done[hidden] { display: none; }
+  .done h2 { margin: 0 0 4px; font-size: 36px; line-height: 1.05; font-weight: 900; color: var(--mint); }
+  .done p { font-size: 24px; font-weight: 700; color: #efe9ff; }
+  .cards { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(min-content, 1fr)); gap: 16px; }   /* 2x2 at every size: Shortcut | Certificate, then Motion | Camera */
+  .card { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; padding: 20px 14px 16px; border-radius: 28px; background: var(--card); box-shadow: inset 0 0 0 3px var(--c, rgba(255,255,255,.18)); color: var(--c, #fff); text-align: center; -webkit-tap-highlight-color: transparent; }
+  .card[data-state="red"] { --c: var(--coral); }
+  .card[data-state="orange"] { --c: var(--amber); }
+  .card[data-state="green"] { --c: var(--mint); }
+  .card[data-state="working"] { --c: #fff; }
+  .card[data-current="1"] { box-shadow: inset 0 0 0 3px var(--c), 0 0 0 4px var(--sun), 0 0 22px 4px rgba(255,210,63,.35); }   /* one card at a time: the one to act on or to wait for */
+  .card[data-state="locked"] { --c: var(--lock); background: #221350; box-shadow: inset 0 0 0 3px rgba(183,166,238,.35); }
+  .card svg { width: 80px; height: 80px; flex: none; fill: none; stroke: currentColor; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+  .card .badge circle { fill: currentColor; stroke: var(--card); stroke-width: 3; }
+  .card .badge path { stroke: var(--card); stroke-width: 3.5; }
+  .card[data-state="locked"] .badge path { stroke-width: 2.4; }
+  .card[data-state="working"] .badge path { stroke-width: 4.5; }
+  .card .spin { display: none; fill: none; stroke: currentColor; stroke-width: 3.5; stroke-dasharray: 36 134; transform-origin: 24px 24px; }
+  .card[data-state="working"] .spin { display: inline; animation: spin calc(1100ms * var(--spd)) linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .card .badge .g { display: none; }
+  .card[data-state="red"] .g-red, .card[data-state="orange"] .g-orange, .card[data-state="green"] .g-green, .card[data-state="locked"] .g-locked, .card[data-state="working"] .g-working { display: inline; }
+  .n { margin: 0; max-width: 100%; font-size: 26px; line-height: 1.1; font-weight: 900; color: #fff; overflow-wrap: anywhere; }
+  .w { max-width: 100%; font-size: 30px; line-height: 1.1; font-weight: 900; overflow-wrap: break-word; }
+  .ins { flex: 1; max-width: 100%; font-size: 22px; line-height: 1.25; font-weight: 700; color: #efe9ff; overflow-wrap: anywhere; }
+  .card[data-state="locked"] .ins { color: var(--lock); }
+  .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 72px; padding: 8px 10px; border-radius: 22px; font-size: 24px; line-height: 1.1; font-weight: 900; text-align: center; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; overflow-wrap: anywhere; background: rgba(255,255,255,.1); color: var(--c); box-shadow: inset 0 0 0 2px currentColor; }
+  .card[data-state="orange"] .btn, .card[data-state="working"] .btn:not([aria-disabled="true"]) { background: var(--amber); color: #2b1100; box-shadow: none; }
+  .card[data-state="orange"] .btn:active { opacity: .78; }
+  .card[data-state="green"] .btn { background: rgba(78,230,192,.14); }
+  .card[data-state="red"] .btn { background: rgba(255,107,107,.14); }
+  .btn[aria-disabled="true"] { cursor: default; }
+  .btn[hidden] { display: none; }
+  .strip { position: sticky; bottom: calc(env(safe-area-inset-bottom) + 12px); z-index: 2; display: flex; align-items: center; justify-content: center; min-height: 88px; padding: 12px 20px; border-radius: 28px; background: var(--amber); color: #2b1100; font-size: 32px; line-height: 1.1; font-weight: 900; text-align: center; box-shadow: 0 6px 24px rgba(0,0,0,.45); animation: pulse calc(1400ms * var(--spd)) ease-in-out infinite; }
+  .strip[hidden] { display: none; }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+  .sec { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; width: 100%; }
+  .small { display: inline-flex; align-items: center; justify-content: center; min-height: 64px; padding: 0 4px; border: 0; background: none; color: var(--sun); font: inherit; font-size: 22px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  .foot { display: flex; justify-content: center; }
+  .card.pop { animation: pop calc(480ms * var(--spd)) var(--ease-spring); }
+  @keyframes pop { 0% { transform: scale(.96); } 40% { transform: scale(1.03); } 100% { transform: none; } }
+  @media (max-width: 520px) { body { padding-left: calc(env(safe-area-inset-left) + 16px); padding-right: calc(env(safe-area-inset-right) + 16px); } .cards { gap: 12px; } .card { padding: 16px 10px 12px; } h1 { font-size: 44px; } .card svg { width: 64px; height: 64px; } .n { font-size: 24px; } .w { font-size: 28px; } .btn { font-size: 22px; } }
+  @media (prefers-reduced-motion: reduce) { .card.pop, .strip { animation: none; } .card[data-state="working"] .spin { animation: none; stroke-dasharray: 6 8; } }
 </style>
 </head>
 <body>
 <main>
-  <a class="back" href="/">&larr; Back to the shows</a>
-  <h1>Secure mode</h1>
+  <header>
+    <h1>Secure mode</h1>
+    <a class="back" href="/">&larr; Back to the shows</a>
+  </header>
 
-  <div class="status" id="status" role="group" aria-label="What this page can use">
-    <button type="button" class="tile" id="t-shield" data-k="shield" data-state="wait">
-      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 L40 10 V22 C40 33 33 41 24 45 C15 41 8 33 8 22 V10 Z"/>
-        <g class="badge"><circle cx="38" cy="38" r="9"/><path class="g g-green" d="M33.5 38 L36.5 41 L42.5 34.5"/><path class="g g-red" d="M34.5 34.5 L41.5 41.5 M41.5 34.5 L34.5 41.5"/><path class="g g-orange" d="M38 33 V39 M38 42.5 V42.6"/></g></svg>
-      <span class="w">...</span>
-    </button>
-    <button type="button" class="tile" id="t-motion" data-k="motion" data-state="wait">
-      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="14" y="5" width="16" height="28" rx="4" transform="rotate(-18 22 19)"/><path d="M6 36 Q10 43 19 44"/><path d="M40 12 Q44 18 41 25"/>
-        <g class="badge"><circle cx="38" cy="38" r="9"/><path class="g g-green" d="M33.5 38 L36.5 41 L42.5 34.5"/><path class="g g-red" d="M34.5 34.5 L41.5 41.5 M41.5 34.5 L34.5 41.5"/><path class="g g-orange" d="M38 33 V39 M38 42.5 V42.6"/></g></svg>
-      <span class="w">...</span>
-    </button>
-    <button type="button" class="tile" id="t-camera" data-k="camera" data-state="wait">
-      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 15 H13 L16 10 H30 L33 15 H43 V37 H5 Z"/><circle cx="23" cy="26" r="6.5"/>
-        <g class="badge"><circle cx="38" cy="38" r="9"/><path class="g g-green" d="M33.5 38 L36.5 41 L42.5 34.5"/><path class="g g-red" d="M34.5 34.5 L41.5 41.5 M41.5 34.5 L34.5 41.5"/><path class="g g-orange" d="M38 33 V39 M38 42.5 V42.6"/></g></svg>
-      <span class="w">...</span>
-    </button>
+  <section class="done" id="done" hidden aria-labelledby="done-h">
+    <h2 id="done-h">All set</h2>
+    <p id="done-line"></p>
+  </section>
+
+  <div class="cards" id="cards" role="group" aria-label="What is ready">
+    <section class="card" id="c-shortcut" data-k="shortcut" data-state="orange" aria-labelledby="n-shortcut">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="15" width="22" height="22" rx="6"/><rect x="16" y="5" width="22" height="22" rx="6"/><circle class="spin" cx="24" cy="24" r="27"/><g class="badge"><circle cx="38" cy="38" r="9"/><path class="g g-green" d="M33.5 38 L36.5 41 L42.5 34.5"/><path class="g g-red" d="M34.5 34.5 L41.5 41.5 M41.5 34.5 L34.5 41.5"/><path class="g g-orange" d="M38 33 V39 M38 42.5 V42.6"/><path class="g g-working" d="M33.5 38 H33.6 M38 38 H38.1 M42.5 38 H42.6"/><path class="g g-locked" d="M34.5 38.5 H41.5 V43 H34.5 Z M35.8 38.5 V36.6 A2.2 2.2 0 0 1 40.2 36.6 V38.5"/></g></svg>
+      <h2 class="n" id="n-shortcut">Shortcut</h2>
+      <p class="w">...</p>
+      <p class="ins"></p>
+      <a class="btn" role="button" data-k="shortcut">...</a>
+      <div class="sec"></div>
+    </section>
+    <section class="card" id="c-certificate" data-k="certificate" data-state="orange" aria-labelledby="n-certificate">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="22" cy="17" r="11"/><path d="M15 27 L11 43 L22 38 L33 43 L29 27"/><circle class="spin" cx="24" cy="24" r="27"/><g class="badge"><circle cx="38" cy="38" r="9"/><path class="g g-green" d="M33.5 38 L36.5 41 L42.5 34.5"/><path class="g g-red" d="M34.5 34.5 L41.5 41.5 M41.5 34.5 L34.5 41.5"/><path class="g g-orange" d="M38 33 V39 M38 42.5 V42.6"/><path class="g g-working" d="M33.5 38 H33.6 M38 38 H38.1 M42.5 38 H42.6"/><path class="g g-locked" d="M34.5 38.5 H41.5 V43 H34.5 Z M35.8 38.5 V36.6 A2.2 2.2 0 0 1 40.2 36.6 V38.5"/></g></svg>
+      <h2 class="n" id="n-certificate">Certificate</h2>
+      <p class="w">...</p>
+      <p class="ins"></p>
+      <a class="btn" role="button" data-k="certificate">...</a>
+      <div class="sec"></div>
+    </section>
+    <section class="card" id="c-motion" data-k="motion" data-state="orange" aria-labelledby="n-motion">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="14" y="5" width="16" height="28" rx="4" transform="rotate(-18 22 19)"/><path d="M6 36 Q10 43 19 44"/><path d="M40 12 Q44 18 41 25"/><circle class="spin" cx="24" cy="24" r="27"/><g class="badge"><circle cx="38" cy="38" r="9"/><path class="g g-green" d="M33.5 38 L36.5 41 L42.5 34.5"/><path class="g g-red" d="M34.5 34.5 L41.5 41.5 M41.5 34.5 L34.5 41.5"/><path class="g g-orange" d="M38 33 V39 M38 42.5 V42.6"/><path class="g g-working" d="M33.5 38 H33.6 M38 38 H38.1 M42.5 38 H42.6"/><path class="g g-locked" d="M34.5 38.5 H41.5 V43 H34.5 Z M35.8 38.5 V36.6 A2.2 2.2 0 0 1 40.2 36.6 V38.5"/></g></svg>
+      <h2 class="n" id="n-motion">Motion</h2>
+      <p class="w">...</p>
+      <p class="ins"></p>
+      <a class="btn" role="button" data-k="motion">...</a>
+      <div class="sec"></div>
+    </section>
+    <section class="card" id="c-camera" data-k="camera" data-state="orange" aria-labelledby="n-camera">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 15 H13 L16 10 H30 L33 15 H43 V37 H5 Z"/><circle cx="23" cy="26" r="6.5"/><circle class="spin" cx="24" cy="24" r="27"/><g class="badge"><circle cx="38" cy="38" r="9"/><path class="g g-green" d="M33.5 38 L36.5 41 L42.5 34.5"/><path class="g g-red" d="M34.5 34.5 L41.5 41.5 M41.5 34.5 L34.5 41.5"/><path class="g g-orange" d="M38 33 V39 M38 42.5 V42.6"/><path class="g g-working" d="M33.5 38 H33.6 M38 38 H38.1 M42.5 38 H42.6"/><path class="g g-locked" d="M34.5 38.5 H41.5 V43 H34.5 Z M35.8 38.5 V36.6 A2.2 2.2 0 0 1 40.2 36.6 V38.5"/></g></svg>
+      <h2 class="n" id="n-camera">Camera</h2>
+      <p class="w">...</p>
+      <p class="ins"></p>
+      <a class="btn" role="button" data-k="camera">...</a>
+      <div class="sec"></div>
+    </section>
   </div>
-  <p id="note" role="status" aria-live="polite"></p>
-
-  <!-- A later task adds a full-width "Get the Shortcut" card here, above the numbered steps. -->
-
-  <section class="card" aria-labelledby="h1">
-    <div class="num" aria-hidden="true">1</div>
-    <h2 id="h1">Download</h2>
-    <p>Tap the button. The iPad says it is trying to download a configuration profile (a small file that tells the iPad to trust this box). Tap Allow.</p>
-    <a class="big" id="dl" href="/ca/KidsMedia-Local-CA.mobileconfig">Download the profile</a>
-  </section>
-
-  <section class="card" aria-labelledby="h2">
-    <div class="num" aria-hidden="true">2</div>
-    <h2 id="h2">Install it</h2>
-    <p>Open Settings. Tap Profile Downloaded, near the top. Tap Install and type the iPad passcode.</p>
-    <p>It says Not Signed. That is expected.</p>
-  </section>
-
-  <section class="card" aria-labelledby="h3">
-    <div class="num" aria-hidden="true">3</div>
-    <h2 id="h3">Switch on trust</h2>
-    <p>Settings, General, About, Certificate Trust Settings. Switch on KidsMedia Local CA.</p>
-    <p class="miss">This is the step people miss.</p>
-  </section>
-
-  <section class="card" aria-labelledby="h4">
-    <div class="num" aria-hidden="true">4</div>
-    <h2 id="h4">Check</h2>
-    <p>Come back here and tap Check.</p>
-    <button type="button" class="big" id="check">Check</button>
-    <div id="result" role="status" aria-live="polite"></div>
-  </section>
+  <div class="strip" id="strip" role="status" hidden>Tap anywhere to allow motion</div>
+  <div class="foot"><button type="button" class="small" id="over">Start over</button></div>
 </main>
 <script type="module">
-import { secureState, NOTE_CAMERA_ASK } from './secure-state.js?b=5.23.0';
+import { secureState, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_VISIBLE_MS } from './secure-state.js?b=5.24.0';
 var $ = function (id) { return document.getElementById(id); };
+var KEY = 'km.secure.v2', PENDING = 'pendingPing', HOST = 'kidsmedia.local';
+var KINDS = ['shortcut', 'certificate', 'motion', 'camera'];
 
-// ---- the three tiles
-var seen = false, motionPermission = null, cameraState = null, camStatus = null, hint = '', shown = {};
+// ---- saved progress: the round trip through Shortcuts and Settings RESTARTS this script (a navigation, not a function return), so everything lives in storage
+var saved = { sc: 'unknown', added: false, step: 'download', asked: false, trusting: false };
+try { var raw = localStorage.getItem(KEY); if (raw) saved = Object.assign(saved, JSON.parse(raw)); } catch (e) { /* private mode: in memory only */ }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* in memory only */ } }
+function getPending() { try { var p = JSON.parse(sessionStorage.getItem(PENDING) || 'null'); return p && typeof p.t === 'number' ? p : null; } catch (e) { return null; } }
+function setPending(p) { try { if (p) sessionStorage.setItem(PENDING, JSON.stringify(p)); else sessionStorage.removeItem(PENDING); } catch (e) { /* none */ } }
+
+// ---- what the address carries on arrival: a callback from Shortcuts (?result= or ?errorMessage=), and the state handed over from the http page (#sc=)
+var q = location.search, hash = location.hash;
+if (hasCallback(q)) {
+  var p0 = getPending();
+  var verdict = pingDecision({ pendingAge: p0 ? Date.now() - p0.t : null, callback: parseReturn(q), wasHidden: true, visibleMs: 0 });
+  if (verdict === 'ready' || verdict === 'missing') { saved.sc = verdict; if (verdict === 'missing') saved.added = false; }
+  setPending(null); save();
+}
+var autoSetup = /[#&]setup=1(&|$)/.test(hash);       // only a page opened by the hop after the certificate turned green runs the automatic questions; a plain visit never asks by surprise
+var m = /[#&]sc=(ready|missing|unknown)/.exec(hash);
+if (m && saved.sc === 'unknown') { saved.sc = m[1]; save(); }
+if (q || hash) { try { history.replaceState(null, '', location.pathname); } catch (e) { /* the address stays */ } }
+
+// ---- the facts
+var server = null, pollFailed = false, pollAbsent = false, pollTimer = 0, polls = 0;
+var cameraPhase = 'idle', motionPhase = 'idle', setupStarted = false, settling = false;
+var seen = false, motionPermission = null, cameraState = null, camStatus = null, certTrusted = location.protocol === 'https:' ? true : null, shown = {}, hopped = false;
 function onMotion(e) {
-  var a = e.acceleration, r = e.rotationRate, ag = e.accelerationIncludingGravity;
   var has = function (o) { return !!o && (o.x != null || o.y != null || o.z != null || o.alpha != null || o.beta != null || o.gamma != null); };
-  if (has(a) || has(r) || has(ag)) seen = true;
+  if (has(e.acceleration) || has(e.rotationRate) || has(e.accelerationIncludingGravity)) seen = true;
 }
-function listenMotion(ms) {
-  if (typeof window.addEventListener !== 'function') return;
-  window.addEventListener('devicemotion', onMotion);
-  setTimeout(function () { window.removeEventListener('devicemotion', onMotion); render(); }, ms);
-}
+function listenMotion(ms) { window.addEventListener('devicemotion', onMotion); setTimeout(function () { window.removeEventListener('devicemotion', onMotion); render(); }, ms); }
 function facts() {
   return {
+    server: server, polling: !!pollTimer && !pollAbsent && !pollFailed, pollFailed: pollFailed && !pollAbsent, pingOut: !!getPending(), certWaiting: !!saved.trusting, settling: settling,
+    shortcutState: saved.sc, shortcutAdded: saved.added, certTrusted: certTrusted, certStep: saved.step, asked: saved.asked,
     isSecureContext: window.isSecureContext === true,
     hasMotionApi: typeof DeviceMotionEvent !== 'undefined' || typeof DeviceOrientationEvent !== 'undefined',
     hasRequestPermission: typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function',
     motionSeen: seen, motionPermission: motionPermission,
     hasGetUserMedia: !!(navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function'),
-    cameraState: cameraState
+    cameraState: cameraState, cameraPhase: cameraPhase, motionPhase: motionPhase
   };
 }
-var LABEL = { shield: 'Connection', motion: 'Motion', camera: 'Camera' };
+var NAME = { shortcut: 'Shortcut', certificate: 'Certificate', motion: 'Motion', camera: 'Camera' };
+var LINKS = { 'shortcut-file': '/ca/KidsMedia-Secure-Setup.shortcut', 'profile-file': '/state/v1/setup/profile' };   // the profile comes through the Pi's state service, which records that it was downloaded
+var SECONDARY = { recheck: 'Recheck', 'check-shortcut': 'Already installed? Check', back: 'Back a step', again: 'Check again' };
+function runUrl(text, withReturn) {
+  var back = location.origin + '/secure';          // absolute and reachable from the iPad: the Pi over http or https, or the dev server
+  return buildShortcutUrl({ name: SHORTCUT_NAME, text: text, successUrl: withReturn ? back : undefined, errorUrl: withReturn ? back : undefined });
+}
+var st;
 function render() {
-  var st = secureState(facts());
-  ['shield', 'motion', 'camera'].forEach(function (k) {
-    var t = $('t-' + k), s = st[k];
-    t.querySelector('.w').textContent = s.word.replace(' ', '\n');
-    t.setAttribute('aria-label', LABEL[k] + ': ' + s.word + (s.tap === 'ask' ? '. Tap to allow.' : s.tap === 'explain' ? '. Tap for what to do.' : ''));
-    if (shown[k] && shown[k] !== s.state + s.word) { t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop'); }
-    shown[k] = s.state + s.word;
-    t.dataset.state = s.state;
+  st = secureState(facts());
+  KINDS.forEach(function (k) {
+    var c = st[k], el = $('c-' + k), b = el.querySelector('.btn');
+    el.querySelector('.w').textContent = c.word;
+    el.querySelector('.ins').textContent = c.instruction;
+    if (shown[k] && shown[k] !== 'green' && c.state === 'green') { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }   // the spring pop, once, when a card turns green
+    shown[k] = c.state;
+    el.dataset.state = c.state;
+    if (c.current) { el.dataset.current = '1'; el.setAttribute('aria-current', 'step'); } else { el.removeAttribute('data-current'); el.removeAttribute('aria-current'); }
+    b.hidden = !c.buttonLabel; b.textContent = c.buttonLabel; b.dataset.action = c.action.id; b.dataset.mode = c.action.mode;
+    if (c.buttonEnabled) { b.removeAttribute('aria-disabled'); if (c.action.mode === 'link') b.setAttribute('href', LINKS[c.action.link]); else b.setAttribute('href', '#'); }
+    else { b.setAttribute('aria-disabled', 'true'); b.removeAttribute('href'); }
+    var sec = el.querySelector('.sec');
+    if (sec.dataset.has !== c.secondary.join()) {
+      sec.dataset.has = c.secondary.join(); sec.textContent = '';
+      c.secondary.forEach(function (id) { var s = document.createElement('button'); s.type = 'button'; s.className = 'small'; s.dataset.sec = id; s.textContent = SECONDARY[id]; sec.appendChild(s); });
+    }
   });
-  if (hint && st[hint.k] && st[hint.k].tap === 'explain') $('note').textContent = st[hint.k].hint;
-  else { hint = ''; $('note').textContent = st.camera.tap === 'ask' ? NOTE_CAMERA_ASK : ''; }
+  $('done').hidden = !st.allSet; $('done-line').textContent = st.allSet ? 'Add this page to the Home Screen from https://' + HOST + ' so the app opens in secure mode.' : '';
+  $('strip').hidden = !st.strip.show; $('strip').textContent = st.strip.text;
+  if (st.allSet) stopPoll();
+  document.body.dataset.current = st.current || '';
+  document.body.dataset.allset = st.allSet ? '1' : '';
+  setTimeout(startSetup, 0);
   return st;
 }
+
+// ---- the certificate: does the iPad trust the box? no-cors: the answer itself cannot be read from another address, but the request only completes when the certificate is trusted
+var testing = false;
+function testCert() {
+  if (certTrusted === true || testing) return;
+  testing = true;
+  var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 8000);
+  fetch('https://' + HOST + '/healthz', { mode: 'no-cors', cache: 'no-store', signal: ctl.signal })
+    .then(function () { certTrusted = true; }, function () { certTrusted = false; })
+    .then(function () { clearTimeout(timer); testing = false; render(); if (certTrusted === true) hop(); });
+}
+function hop() {              // trusted, still on http: go to the secure page by ourselves, carrying what we know (the two origins do not share storage)
+  if (hopped || window.isSecureContext === true || location.protocol !== 'http:') return;
+  hopped = true; location.replace('https://' + HOST + '/secure#setup=1&sc=' + saved.sc + '&cert=1');
+}
+
+
+// ---- what the Pi has seen: GET /state/v1/setup/status (the Shortcut phones home from every mode, the profile download is recorded, and an https load tells it the certificate is trusted).
+// A page cannot see an imported Shortcut or a downloaded profile; the Pi can. Relative paths: the same on http and https. A 404 means this box has no such service: the page's own detection carries on.
+function poll() {
+  polls++; document.body.dataset.polls = String(polls);
+  return fetch('/state/v1/setup/status', { cache: 'no-store' }).then(function (r) {
+    if (r.status === 404) { pollAbsent = true; stopPoll(); return null; }
+    if (!r.ok) throw new Error('status ' + r.status);
+    return r.json();
+  }).then(function (j) {
+    if (!j) { render(); return; }
+    pollFailed = false;
+    if (j && j.v === 1 && typeof j.shortcut === 'boolean' && typeof j.profile === 'boolean' && typeof j.trusted === 'boolean') {
+      server = { shortcut: j.shortcut, profile: j.profile, trusted: j.trusted };
+      if (j.shortcut && saved.sc !== 'ready') { saved.sc = 'ready'; setPending(null); save(); }
+      if (j.profile && saved.step === 'download') { saved.step = 'install'; save(); }
+      if (j.trusted) certTrusted = true;
+    }
+    render(); if (certTrusted === true) hop();
+  }, function () { pollFailed = true; render(); });
+}
+function startPoll() { if (pollTimer || pollAbsent || document.hidden) return; poll(); pollTimer = setInterval(function () { if (document.hidden || (st && st.allSet)) { stopPoll(); return; } poll(); }, 2000); }
+function stopPoll() { clearInterval(pollTimer); pollTimer = 0; }
+function seenTrust() { if (location.protocol === 'https:') fetch('/state/v1/setup/seen?step=trust', { cache: 'no-store' }).then(poll, function () {}); }
+
+// ---- the Shortcut ping: a wrong or missing name does nothing and sends NO callback, so absence is decided by silence (secure-state.js pingDecision)
+var visibleTimer = 0;
+function evalPing(visibleMs) {
+  var p = getPending(); if (!p) return;
+  var d = pingDecision({ pendingAge: Date.now() - p.t, callback: null, wasHidden: !!p.hidden, visibleMs: visibleMs });
+  if (d === 'missing') { saved.sc = 'missing'; saved.added = false; save(); setPending(null); render(); }
+  else if (d === 'cancelled') setPending(null);
+}
+function cameFront() {
+  if (camStatus) cameraState = camStatus.state;
+  evalPing(0); clearTimeout(visibleTimer); startPoll();
+  if (getPending()) visibleTimer = setTimeout(function () { if (!document.hidden) evalPing(PING_VISIBLE_MS + 100); }, PING_VISIBLE_MS + 100);
+  render(); testCert();
+}
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden) { var p = getPending(); if (p) { p.hidden = true; setPending(p); } }
+  else { cameFront(); recheckSoon(); }
+});
+addEventListener('pageshow', function () { cameFront(); });
+setInterval(function () { if (!document.hidden && certTrusted !== true) testCert(); }, 3000);
+
+// ---- motion and camera: each card has its own button; the permission call is made inside the tap
 function queryCamera() {
   try {
     if (!navigator.permissions || !navigator.permissions.query) return;
@@ -160,48 +270,92 @@ function queryCamera() {
   } catch (e) { /* the same */ }
 }
 var recheck = 0;
-function recheckSoon() {                        // every 2 s for 10 s after a tap
-  clearInterval(recheck); var n = 0;
-  recheck = setInterval(function () { n++; if (camStatus) cameraState = camStatus.state; render(); if (n >= 5) clearInterval(recheck); }, 2000);
+function recheckSoon() { clearInterval(recheck); var n = 0; recheck = setInterval(function () { n++; if (camStatus) cameraState = camStatus.state; render(); if (n >= 5) clearInterval(recheck); }, 2000); }
+function askMotion() {         // the permission calls are made synchronously, inside a tap (the iOS gesture rule); a refusal is a missed tap, not a denial: iOS answers 'denied' when the child said no
+  var calls = [];
+  if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') calls.push(DeviceMotionEvent.requestPermission());
+  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') calls.push(DeviceOrientationEvent.requestPermission());
+  return Promise.all(calls).then(function (r) {
+    motionPermission = r.indexOf('denied') >= 0 ? 'denied' : (r.indexOf('granted') >= 0 ? 'granted' : null);
+    motionPhase = motionPermission ? 'done' : 'missed';
+    if (motionPermission === 'granted') { seen = false; listenMotion(1200); }
+    render();
+  }, function () { motionPhase = 'missed'; render(); });
 }
-function ask(k) {
-  if (k === 'motion') {
-    var calls = [];                             // the permission calls are made right here, inside the tap (the iOS gesture rule)
-    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') calls.push(DeviceMotionEvent.requestPermission());
-    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') calls.push(DeviceOrientationEvent.requestPermission());
-    Promise.all(calls).then(function (r) { motionPermission = r.indexOf('denied') >= 0 ? 'denied' : (r.indexOf('granted') >= 0 ? 'granted' : 'prompt'); if (motionPermission === 'granted') { seen = false; listenMotion(1200); } render(); recheckSoon(); },
-      function () { motionPermission = 'denied'; render(); });
-  } else if (k === 'camera') {
-    // This page only asks permission: the stream is stopped at once, nothing is recorded, shown or sent.
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false }).then(function (stream) {
-      stream.getTracks().forEach(function (t) { t.stop(); });
-      cameraState = 'granted'; render(); recheckSoon();
-    }, function (err) { if (err && (err.name === 'NotAllowedError' || err.name === 'SecurityError')) cameraState = 'denied'; render(); recheckSoon(); });
-  }
-}
-['shield', 'motion', 'camera'].forEach(function (k) {
-  $('t-' + k).addEventListener('click', function () {
-    var s = secureState(facts())[k];
-    if (s.tap === 'ask') ask(k);
-    else if (s.tap === 'explain') { hint = { k: k }; render(); }
+function askCamera() {         // This page only asks permission: the stream is stopped at once, nothing is recorded, shown or sent.
+  var t0 = Date.now(), before = camStatus ? camStatus.state : cameraState;
+  cameraPhase = 'prompting'; render();
+  return navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false }).then(function (stream) {
+    stream.getTracks().forEach(function (t) { t.stop(); });
+    cameraState = 'granted'; cameraPhase = 'done'; render();
+  }, function (err) {
+    var name = err && err.name, quick = Date.now() - t0 < 150, now = camStatus ? camStatus.state : cameraState;
+    // refused at once with nothing shown and no change in the permission: this iOS wants a tap for it, so the card shows its button
+    if (name === 'NotAllowedError' && quick && now === before && now !== 'denied') { cameraPhase = 'gesture'; document.body.dataset.camera = 'needs-tap'; }
+    else if (name === 'NotAllowedError' || name === 'NotReadableError' || name === 'SecurityError') { cameraState = 'denied'; cameraPhase = 'done'; document.body.dataset.camera = 'denied'; }
+    else { cameraPhase = 'gesture'; document.body.dataset.camera = name || 'error'; }
+    render();
   });
-});
-document.addEventListener('visibilitychange', function () { if (!document.hidden) { if (camStatus) cameraState = camStatus.state; render(); recheckSoon(); } });
-render(); queryCamera(); listenMotion(1000);
+}
+// the automatic questions, only after the hop (autoSetup): the camera question by itself, then the first tap anywhere asks for motion
+var armed = false;
+function armMotion() {
+  if (armed || motionPhase === 'done') return;
+  if (!st.motion || st.motion.state !== 'orange') { motionPhase = 'done'; render(); return; }
+  armed = true; motionPhase = 'armed'; render();
+  var fire = function () {
+    document.removeEventListener('pointerup', fire, true); document.removeEventListener('touchend', fire, true);   // one shot: it removes itself first
+    armed = false; document.body.dataset.motionTaps = String((+document.body.dataset.motionTaps || 0) + 1);
+    askMotion();                                  // inside this very handler
+  };
+  document.addEventListener('pointerup', fire, { capture: true, passive: true }); document.addEventListener('touchend', fire, { capture: true, passive: true });
+}
+function startSetup() {
+  if (!autoSetup || setupStarted || settling) return;
+  if (!(window.isSecureContext === true && st.shortcut.state === 'green' && st.certificate.state === 'green')) return;
+  setupStarted = true;
+  var cam = st.camera;
+  if (cam.state === 'orange' && st.motion.state === 'orange') { motionPhase = 'wait'; render(); }
+  if (cam.state === 'orange') askCamera().then(armMotion, armMotion);
+  else armMotion();                               // camera already answered: motion right away
+}
 
-// ---- the Check card: does the iPad trust the box's certificate?
-var box = $('result'), btn = $('check');
-function show(state, text, small) { box.style.display = 'block'; box.dataset.state = state; box.textContent = text; if (small) { var s = document.createElement('small'); s.textContent = small; box.appendChild(s); } }
-btn.addEventListener('click', function () {
-  show('wait', 'Checking...');
-  btn.disabled = true;
-  var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 8000);
-  // no-cors: the answer itself cannot be read from another address, but the request only completes when the iPad trusts the certificate; an untrusted one is a network error
-  fetch('https://kidsmedia.local/healthz', { mode: 'no-cors', cache: 'no-store', signal: ctl.signal })
-    .then(function () { show('ok', 'Secure mode is on', 'Open the shows from https://kidsmedia.local to use it.'); })
-    .catch(function () { show('bad', 'Not trusted yet: step 3?', 'Check that KidsMedia Local CA is switched on, then tap Check again.'); })
-    .then(function () { clearTimeout(timer); btn.disabled = false; });
+// ---- the buttons: each card's bottom button does that card's one action
+$('cards').addEventListener('click', function (e) {
+  var sec = e.target.closest && e.target.closest('.small');
+  if (sec) {
+    var id = sec.dataset.sec;
+    if (id === 'recheck' || id === 'check-shortcut') { saved.sc = 'unknown'; saved.added = true; save(); run('ping'); }
+    else if (id === 'back') { saved.step = saved.step === 'trust' ? 'install' : 'download'; saved.trusting = false; save(); render(); }
+    else if (id === 'again') { certTrusted = location.protocol === 'https:' ? true : null; testing = false; testCert(); render(); }
+    return;
+  }
+  var b = e.target.closest && e.target.closest('.btn');
+  if (!b) return;
+  if (b.getAttribute('aria-disabled') === 'true') { e.preventDefault(); return; }
+  var a = st[b.dataset.k].action;
+  if (a.mode === 'link') {
+    if (a.link === 'shortcut-file') { saved.added = true; save(); }
+    else if (a.link === 'profile-file') { saved.step = 'install'; save(); }
+    return;                                      // a plain link: the browser follows it
+  }
+  e.preventDefault();
+  if (a.mode === 'run') { if (a.id === 'profile') saved.step = 'install'; else if (a.id === 'install') saved.step = 'trust'; else if (a.id === 'trust') saved.trusting = true; run(a.text); }
+  else if (a.mode === 'ask') { if (a.id === 'allow-motion') askMotion().then(recheckSoon); else askCamera().then(function () { recheckSoon(); }); }
+  else if (a.mode === 'advance') { saved.step = 'trust'; save(); render(); }
+  else if (a.mode === 'check') { saved.trusting = true; save(); render(); testCert(); }
 });
+function run(text) {
+  var ping = text === 'ping';
+  if (ping) setPending({ t: Date.now(), hidden: false });
+  saved.asked = true; save();
+  location.href = runUrl(text, ping);            // from inside this tap: Safari asks "Open in Shortcuts?"
+}
+$('over').addEventListener('click', function () { saved.step = 'download'; saved.added = false; saved.sc = 'unknown'; saved.trusting = false; save(); setPending(null); server = null; render(); startPoll(); });
+
+if (autoSetup && window.isSecureContext === true) { settling = true; setTimeout(function () { settling = false; render(); }, 700); }   // arrived by the hop: the finished cards show at once, the permissions are re-read for a moment
+seenTrust();
+render(); queryCamera(); listenMotion(1000); cameFront();
 </script>
 </body>
 </html>

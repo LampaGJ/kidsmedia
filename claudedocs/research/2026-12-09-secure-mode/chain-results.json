@@ -1,0 +1,3741 @@
+[
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 562,
+  "cards": [
+   "orange:Missing [Install Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "Tap Install Shortcut, then Add Shortcut. Then co",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "1-start",
+  "overflowX": 0,
+  "pageH": 1025,
+  "pageW": 1180,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "ipad-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 820
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 389,
+  "cards": [
+   "orange:Missing [Install Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "Tap Install Shortcut, then Add Shortcut. Then co",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "1-start",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "ipad-portrait",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 175,
+  "cards": [
+   "orange:Missing [Install Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "Tap Install Shortcut, then Add Shortcut. Then co",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "1-start",
+  "overflowX": 0,
+  "pageH": 1221,
+  "pageW": 393,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "iphone",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 394,
+  "cards": [
+   "orange:Missing [Install Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "Tap Install Shortcut, then Add Shortcut. Then co",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "1-start",
+  "overflowX": 0,
+  "pageH": 1025,
+  "pageW": 844,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "iphone-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 390
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 562,
+  "cards": [
+   "orange:Missing [Install Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "Not found on this iPad. Tap Install Shortcut, th",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "1b-shortcut-not-found",
+  "overflowX": 0,
+  "pageH": 970,
+  "pageW": 1180,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "ipad-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 820
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 389,
+  "cards": [
+   "orange:Missing [Install Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "Not found on this iPad. Tap Install Shortcut, th",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "1b-shortcut-not-found",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "ipad-portrait",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 175,
+  "cards": [
+   "orange:Missing [Install Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "Not found on this iPad. Tap Install Shortcut, th",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "1b-shortcut-not-found",
+  "overflowX": 0,
+  "pageH": 1074,
+  "pageW": 393,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "iphone",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 394,
+  "cards": [
+   "orange:Missing [Install Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "Not found on this iPad. Tap Install Shortcut, th",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "1b-shortcut-not-found",
+  "overflowX": 0,
+  "pageH": 970,
+  "pageW": 844,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "iphone-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 390
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 562,
+  "cards": [
+   "orange:Missing [Run Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "Safari will ask to open Shortcuts. Tap Open. Tap",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "1c-check-shortcut",
+  "overflowX": 0,
+  "pageH": 970,
+  "pageW": 1180,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "ipad-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 820
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 389,
+  "cards": [
+   "orange:Missing [Run Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "Safari will ask to open Shortcuts. Tap Open. Tap",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "1c-check-shortcut",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "ipad-portrait",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 175,
+  "cards": [
+   "orange:Missing [Run Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "Safari will ask to open Shortcuts. Tap Open. Tap",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "1c-check-shortcut",
+  "overflowX": 0,
+  "pageH": 1160,
+  "pageW": 393,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "iphone",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 394,
+  "cards": [
+   "orange:Missing [Run Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "Safari will ask to open Shortcuts. Tap Open. Tap",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "1c-check-shortcut",
+  "overflowX": 0,
+  "pageH": 970,
+  "pageW": 844,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "iphone-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 390
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 562,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "certificate"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "Safari will ask to open Shortcuts. Tap Open. Tap",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2-shortcut-done",
+  "overflowX": 0,
+  "pageH": 1025,
+  "pageW": 1180,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "ipad-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 820
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 389,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "certificate"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "Safari will ask to open Shortcuts. Tap Open. Tap",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2-shortcut-done",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "ipad-portrait",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 175,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "certificate"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "Safari will ask to open Shortcuts. Tap Open. Tap",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2-shortcut-done",
+  "overflowX": 0,
+  "pageH": 1294,
+  "pageW": 393,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "iphone",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 394,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "certificate"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "Safari will ask to open Shortcuts. Tap Open. Tap",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2-shortcut-done",
+  "overflowX": 0,
+  "pageH": 1025,
+  "pageW": 844,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "iphone-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 390
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 562,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "certificate"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "Safari will ask to open Shortcuts. Tap Open. Tap",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2b-pong-callback",
+  "overflowX": 0,
+  "pageH": 1025,
+  "pageW": 1180,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "ipad-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 820
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 389,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "certificate"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "Safari will ask to open Shortcuts. Tap Open. Tap",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2b-pong-callback",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "ipad-portrait",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 175,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "certificate"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "Safari will ask to open Shortcuts. Tap Open. Tap",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2b-pong-callback",
+  "overflowX": 0,
+  "pageH": 1294,
+  "pageW": 393,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "iphone",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 394,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "certificate"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "Safari will ask to open Shortcuts. Tap Open. Tap",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2b-pong-callback",
+  "overflowX": 0,
+  "pageH": 1025,
+  "pageW": 844,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "iphone-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 390
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 562,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "orange:Not trusted [Install Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "certificate"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "Safari will ask to open Shortcuts. Tap Open. Tap",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2c-cert-install",
+  "overflowX": 0,
+  "pageH": 1080,
+  "pageW": 1180,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "ipad-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 820
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 389,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "orange:Not trusted [Install Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "certificate"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "Safari will ask to open Shortcuts. Tap Open. Tap",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2c-cert-install",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "ipad-portrait",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 175,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "orange:Not trusted [Install Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "certificate"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "Safari will ask to open Shortcuts. Tap Open. Tap",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2c-cert-install",
+  "overflowX": 0,
+  "pageH": 1642,
+  "pageW": 393,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "iphone",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 394,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "orange:Not trusted [Install Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "certificate"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "Safari will ask to open Shortcuts. Tap Open. Tap",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2c-cert-install",
+  "overflowX": 0,
+  "pageH": 1135,
+  "pageW": 844,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "iphone-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 390
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 562,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "orange:Not trusted [Trust Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "certificate"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "Safari will ask to open Shortcuts. Tap Open. Cer",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2c-cert-trust",
+  "overflowX": 0,
+  "pageH": 1080,
+  "pageW": 1180,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "ipad-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 820
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 389,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "orange:Not trusted [Trust Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "certificate"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "Safari will ask to open Shortcuts. Tap Open. Cer",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2c-cert-trust",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "ipad-portrait",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 175,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "orange:Not trusted [Trust Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "certificate"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "Safari will ask to open Shortcuts. Tap Open. Cer",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2c-cert-trust",
+  "overflowX": 0,
+  "pageH": 1587,
+  "pageW": 393,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "iphone",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 394,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "orange:Not trusted [Trust Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "certificate"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "Safari will ask to open Shortcuts. Tap Open. Cer",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2c-cert-trust",
+  "overflowX": 0,
+  "pageH": 1135,
+  "pageW": 844,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "iphone-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 390
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 562,
+  "cards": [
+   "working:Checking\u2026 [Run Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "Waiting for the Shortcuts app...",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2d-ping-out",
+  "overflowX": 0,
+  "pageH": 970,
+  "pageW": 1180,
+  "polls": 1,
+  "seen": [],
+  "spinning": [
+   "shortcut"
+  ],
+  "strip": false,
+  "sz": "ipad-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 820
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 389,
+  "cards": [
+   "working:Checking\u2026 [Run Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "Waiting for the Shortcuts app...",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2d-ping-out",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 1,
+  "seen": [],
+  "spinning": [
+   "shortcut"
+  ],
+  "strip": false,
+  "sz": "ipad-portrait",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 175,
+  "cards": [
+   "working:Checking\u2026 [Run Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "Waiting for the Shortcuts app...",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2d-ping-out",
+  "overflowX": 0,
+  "pageH": 1074,
+  "pageW": 393,
+  "polls": 1,
+  "seen": [],
+  "spinning": [
+   "shortcut"
+  ],
+  "strip": false,
+  "sz": "iphone",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 394,
+  "cards": [
+   "working:Checking\u2026 [Run Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "Waiting for the Shortcuts app...",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2d-ping-out",
+  "overflowX": 0,
+  "pageH": 970,
+  "pageW": 844,
+  "polls": 1,
+  "seen": [],
+  "spinning": [
+   "shortcut"
+  ],
+  "strip": false,
+  "sz": "iphone-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 390
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 562,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "working:Checking\u2026 [Trust Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "certificate"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "Safari will ask to open Shortcuts. Tap Open. Cer",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2e-trust-polling",
+  "overflowX": 0,
+  "pageH": 1080,
+  "pageW": 1180,
+  "polls": 1,
+  "seen": [],
+  "spinning": [
+   "certificate"
+  ],
+  "strip": false,
+  "sz": "ipad-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 820
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 389,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "working:Checking\u2026 [Trust Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "certificate"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "Safari will ask to open Shortcuts. Tap Open. Cer",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2e-trust-polling",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 1,
+  "seen": [],
+  "spinning": [
+   "certificate"
+  ],
+  "strip": false,
+  "sz": "ipad-portrait",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 175,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "working:Checking\u2026 [Trust Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "certificate"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "Safari will ask to open Shortcuts. Tap Open. Cer",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2e-trust-polling",
+  "overflowX": 0,
+  "pageH": 1587,
+  "pageW": 393,
+  "polls": 1,
+  "seen": [],
+  "spinning": [
+   "certificate"
+  ],
+  "strip": false,
+  "sz": "iphone",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 394,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "working:Checking\u2026 [Trust Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "certificate"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "Safari will ask to open Shortcuts. Tap Open. Cer",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2e-trust-polling",
+  "overflowX": 0,
+  "pageH": 1135,
+  "pageW": 844,
+  "polls": 1,
+  "seen": [],
+  "spinning": [
+   "certificate"
+  ],
+  "strip": false,
+  "sz": "iphone-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 390
+ },
+ {
+  "name": "3-hop",
+  "navigatedTo": "https://kidsmedia.local/secure#setup=1&sc=ready&cert=1",
+  "sz": "ipad-landscape"
+ },
+ {
+  "name": "3-hop",
+  "navigatedTo": "https://kidsmedia.local/secure#setup=1&sc=ready&cert=1",
+  "sz": "ipad-portrait"
+ },
+ {
+  "name": "3-hop",
+  "navigatedTo": "https://kidsmedia.local/secure#setup=1&sc=ready&cert=1",
+  "sz": "iphone"
+ },
+ {
+  "name": "3-hop",
+  "navigatedTo": "https://kidsmedia.local/secure#setup=1&sc=ready&cert=1",
+  "sz": "iphone-landscape"
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 562,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "working:Checking\u2026 [ (off)]",
+   "working:Checking\u2026 [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 3,
+  "current": [
+   "camera"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "3c-arrival-settling",
+  "overflowX": 0,
+  "pageH": 915,
+  "pageW": 1180,
+  "polls": 1,
+  "seen": [],
+  "spinning": [
+   "motion",
+   "camera"
+  ],
+  "strip": false,
+  "sz": "ipad-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 820
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 389,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "working:Checking\u2026 [ (off)]",
+   "working:Checking\u2026 [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 3,
+  "current": [
+   "camera"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "3c-arrival-settling",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 1,
+  "seen": [],
+  "spinning": [
+   "motion",
+   "camera"
+  ],
+  "strip": false,
+  "sz": "ipad-portrait",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 175,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "working:Checking\u2026 [ (off)]",
+   "working:Checking\u2026 [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 3,
+  "current": [
+   "camera"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "3c-arrival-settling",
+  "overflowX": 0,
+  "pageH": 903,
+  "pageW": 393,
+  "polls": 1,
+  "seen": [],
+  "spinning": [
+   "motion",
+   "camera"
+  ],
+  "strip": false,
+  "sz": "iphone",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 394,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "working:Checking\u2026 [ (off)]",
+   "working:Checking\u2026 [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 3,
+  "current": [
+   "camera"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "3c-arrival-settling",
+  "overflowX": 0,
+  "pageH": 915,
+  "pageW": 844,
+  "polls": 1,
+  "seen": [],
+  "spinning": [
+   "motion",
+   "camera"
+  ],
+  "strip": false,
+  "sz": "iphone-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 390
+ },
+ {
+  "banner": false,
+  "calls": [
+   "camera@1796854328110"
+  ],
+  "cam": "",
+  "cardW": 562,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "orange:Off [ (off)]",
+   "working:Waiting for the prompt\u2026 [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "camera"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "Asks right after the camera.",
+   "Tap Allow on the iPad. Only asks permission. Not"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "4a-camera-asking",
+  "overflowX": 0,
+  "pageH": 915,
+  "pageW": 1180,
+  "polls": 1,
+  "seen": [],
+  "spinning": [
+   "camera"
+  ],
+  "strip": false,
+  "sz": "ipad-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 820
+ },
+ {
+  "banner": false,
+  "calls": [
+   "camera@1796854326678"
+  ],
+  "cam": "",
+  "cardW": 389,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "orange:Off [ (off)]",
+   "working:Waiting for the prompt\u2026 [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "camera"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "Asks right after the camera.",
+   "Tap Allow on the iPad. Only asks permission. Not"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "4a-camera-asking",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 1,
+  "seen": [],
+  "spinning": [
+   "camera"
+  ],
+  "strip": false,
+  "sz": "ipad-portrait",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": false,
+  "calls": [
+   "camera@1796854325266"
+  ],
+  "cam": "",
+  "cardW": 175,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "orange:Off [ (off)]",
+   "working:Waiting for the prompt\u2026 [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "camera"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "Asks right after the camera.",
+   "Tap Allow on the iPad. Only asks permission. Not"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "4a-camera-asking",
+  "overflowX": 0,
+  "pageH": 1068,
+  "pageW": 393,
+  "polls": 1,
+  "seen": [],
+  "spinning": [
+   "camera"
+  ],
+  "strip": false,
+  "sz": "iphone",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": false,
+  "calls": [
+   "camera@1796854329548"
+  ],
+  "cam": "",
+  "cardW": 394,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "orange:Off [ (off)]",
+   "working:Waiting for the prompt\u2026 [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "camera"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "Asks right after the camera.",
+   "Tap Allow on the iPad. Only asks permission. Not"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "4a-camera-asking",
+  "overflowX": 0,
+  "pageH": 915,
+  "pageW": 844,
+  "polls": 1,
+  "seen": [],
+  "spinning": [
+   "camera"
+  ],
+  "strip": false,
+  "sz": "iphone-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 390
+ },
+ {
+  "banner": false,
+  "calls": [
+   "camera@1796854332840",
+   "stop",
+   "stop"
+  ],
+  "cam": "",
+  "cardW": 562,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "working:Waiting for you\u2026 [ (off)]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 3,
+  "current": [
+   "motion"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "Tap anywhere on the page.",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "4b-camera-on-motion-armed",
+  "overflowX": 0,
+  "pageH": 1017,
+  "pageW": 1180,
+  "polls": 1,
+  "seen": [],
+  "spinning": [
+   "motion"
+  ],
+  "strip": true,
+  "sz": "ipad-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 820
+ },
+ {
+  "banner": false,
+  "calls": [
+   "camera@1796854331910",
+   "stop",
+   "stop"
+  ],
+  "cam": "",
+  "cardW": 389,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "working:Waiting for you\u2026 [ (off)]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 3,
+  "current": [
+   "motion"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "Tap anywhere on the page.",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "4b-camera-on-motion-armed",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 1,
+  "seen": [],
+  "spinning": [
+   "motion"
+  ],
+  "strip": true,
+  "sz": "ipad-portrait",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": false,
+  "calls": [
+   "camera@1796854330970",
+   "stop",
+   "stop"
+  ],
+  "cam": "",
+  "cardW": 175,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "working:Waiting for you\u2026 [ (off)]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 3,
+  "current": [
+   "motion"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "Tap anywhere on the page.",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "4b-camera-on-motion-armed",
+  "overflowX": 0,
+  "pageH": 1011,
+  "pageW": 393,
+  "polls": 1,
+  "seen": [],
+  "spinning": [
+   "motion"
+  ],
+  "strip": true,
+  "sz": "iphone",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": false,
+  "calls": [
+   "camera@1796854333773",
+   "stop",
+   "stop"
+  ],
+  "cam": "",
+  "cardW": 394,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "working:Waiting for you\u2026 [ (off)]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 3,
+  "current": [
+   "motion"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "Tap anywhere on the page.",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "4b-camera-on-motion-armed",
+  "overflowX": 0,
+  "pageH": 1017,
+  "pageW": 844,
+  "polls": 1,
+  "seen": [],
+  "spinning": [
+   "motion"
+  ],
+  "strip": true,
+  "sz": "iphone-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 390
+ },
+ {
+  "banner": true,
+  "calls": [
+   "camera@1796854341181",
+   "stop",
+   "stop",
+   "motion@1796854341185"
+  ],
+  "cam": "",
+  "cardW": 562,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "green:On [ (off)]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [],
+  "doneShown": true,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "4c-motion-tapped-all-green",
+  "overflowX": 0,
+  "pageH": 1038,
+  "pageW": 1180,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "ipad-landscape",
+  "taps": "1",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 820
+ },
+ {
+  "banner": true,
+  "calls": [
+   "camera@1796854337953",
+   "stop",
+   "stop",
+   "motion@1796854337956"
+  ],
+  "cam": "",
+  "cardW": 389,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "green:On [ (off)]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [],
+  "doneShown": true,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "4c-motion-tapped-all-green",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "ipad-portrait",
+  "taps": "1",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": true,
+  "calls": [
+   "camera@1796854334705",
+   "stop",
+   "stop",
+   "motion@1796854334707"
+  ],
+  "cam": "",
+  "cardW": 175,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "green:On [ (off)]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [],
+  "doneShown": true,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "4c-motion-tapped-all-green",
+  "overflowX": 0,
+  "pageH": 1151,
+  "pageW": 393,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "iphone",
+  "taps": "1",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": true,
+  "calls": [
+   "camera@1796854344414",
+   "stop",
+   "stop",
+   "motion@1796854344419"
+  ],
+  "cam": "",
+  "cardW": 394,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "green:On [ (off)]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [],
+  "doneShown": true,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "4c-motion-tapped-all-green",
+  "overflowX": 0,
+  "pageH": 1069,
+  "pageW": 844,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "iphone-landscape",
+  "taps": "1",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 390
+ },
+ {
+  "banner": false,
+  "calls": [
+   "camera@1796854349639"
+  ],
+  "cam": "needs-tap",
+  "cardW": 562,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "working:Waiting for you\u2026 [ (off)]",
+   "orange:Off [Allow Camera]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "camera"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "Tap anywhere on the page.",
+   "Tap Allow Camera, then Allow. Only asks permissi"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "5-camera-noprompt-fallback",
+  "overflowX": 0,
+  "pageH": 1017,
+  "pageW": 1180,
+  "polls": 1,
+  "seen": [],
+  "spinning": [
+   "motion"
+  ],
+  "strip": true,
+  "sz": "ipad-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 820
+ },
+ {
+  "banner": false,
+  "calls": [
+   "camera@1796854348649"
+  ],
+  "cam": "needs-tap",
+  "cardW": 389,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "working:Waiting for you\u2026 [ (off)]",
+   "orange:Off [Allow Camera]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "camera"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "Tap anywhere on the page.",
+   "Tap Allow Camera, then Allow. Only asks permissi"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "5-camera-noprompt-fallback",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 1,
+  "seen": [],
+  "spinning": [
+   "motion"
+  ],
+  "strip": true,
+  "sz": "ipad-portrait",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": false,
+  "calls": [
+   "camera@1796854347724"
+  ],
+  "cam": "needs-tap",
+  "cardW": 175,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "working:Waiting for you\u2026 [ (off)]",
+   "orange:Off [Allow Camera]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "camera"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "Tap anywhere on the page.",
+   "Tap Allow Camera, then Allow. Only asks permissi"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "5-camera-noprompt-fallback",
+  "overflowX": 0,
+  "pageH": 1268,
+  "pageW": 393,
+  "polls": 1,
+  "seen": [],
+  "spinning": [
+   "motion"
+  ],
+  "strip": true,
+  "sz": "iphone",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": false,
+  "calls": [
+   "camera@1796854350642"
+  ],
+  "cam": "needs-tap",
+  "cardW": 394,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "working:Waiting for you\u2026 [ (off)]",
+   "orange:Off [Allow Camera]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "camera"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "Tap anywhere on the page.",
+   "Tap Allow Camera, then Allow. Only asks permissi"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "5-camera-noprompt-fallback",
+  "overflowX": 0,
+  "pageH": 1054,
+  "pageW": 844,
+  "polls": 1,
+  "seen": [],
+  "spinning": [
+   "motion"
+  ],
+  "strip": true,
+  "sz": "iphone-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 390
+ },
+ {
+  "banner": true,
+  "calls": [
+   "camera@1796854357741",
+   "motion@1796854358252",
+   "camera@1796854359186",
+   "stop",
+   "stop"
+  ],
+  "cam": "needs-tap",
+  "cardW": 562,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "green:On [ (off)]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [],
+  "doneShown": true,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "5b-fallback-button-tapped",
+  "overflowX": 0,
+  "pageH": 1038,
+  "pageW": 1180,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "ipad-landscape",
+  "taps": "1",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 820
+ },
+ {
+  "banner": true,
+  "calls": [
+   "camera@1796854354681",
+   "motion@1796854355184",
+   "camera@1796854356117",
+   "stop",
+   "stop"
+  ],
+  "cam": "needs-tap",
+  "cardW": 389,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "green:On [ (off)]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [],
+  "doneShown": true,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "5b-fallback-button-tapped",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "ipad-portrait",
+  "taps": "1",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": true,
+  "calls": [
+   "camera@1796854351621",
+   "motion@1796854352129",
+   "camera@1796854353068",
+   "stop",
+   "stop"
+  ],
+  "cam": "needs-tap",
+  "cardW": 175,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "green:On [ (off)]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [],
+  "doneShown": true,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "5b-fallback-button-tapped",
+  "overflowX": 0,
+  "pageH": 1151,
+  "pageW": 393,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "iphone",
+  "taps": "1",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": true,
+  "calls": [
+   "camera@1796854360940",
+   "motion@1796854361452",
+   "camera@1796854362384",
+   "stop",
+   "stop"
+  ],
+  "cam": "needs-tap",
+  "cardW": 394,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "green:On [ (off)]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [],
+  "doneShown": true,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "5b-fallback-button-tapped",
+  "overflowX": 0,
+  "pageH": 1069,
+  "pageW": 844,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "iphone-landscape",
+  "taps": "1",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 390
+ },
+ {
+  "banner": false,
+  "calls": [
+   "camera@1796854368365"
+  ],
+  "cam": "denied",
+  "cardW": 562,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "working:Waiting for you\u2026 [ (off)]",
+   "red:Denied [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "motion"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "Tap anywhere on the page.",
+   "Settings > Safari > Camera, or the AA menu > Web"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "6a-camera-denied",
+  "overflowX": 0,
+  "pageH": 1017,
+  "pageW": 1180,
+  "polls": 1,
+  "seen": [],
+  "spinning": [
+   "motion"
+  ],
+  "strip": true,
+  "sz": "ipad-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 820
+ },
+ {
+  "banner": false,
+  "calls": [
+   "camera@1796854366128"
+  ],
+  "cam": "denied",
+  "cardW": 389,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "working:Waiting for you\u2026 [ (off)]",
+   "red:Denied [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "motion"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "Tap anywhere on the page.",
+   "Settings > Safari > Camera, or the AA menu > Web"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "6a-camera-denied",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 1,
+  "seen": [],
+  "spinning": [
+   "motion"
+  ],
+  "strip": true,
+  "sz": "ipad-portrait",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": false,
+  "calls": [
+   "camera@1796854363994"
+  ],
+  "cam": "denied",
+  "cardW": 175,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "working:Waiting for you\u2026 [ (off)]",
+   "red:Denied [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "motion"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "Tap anywhere on the page.",
+   "Settings > Safari > Camera, or the AA menu > Web"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "6a-camera-denied",
+  "overflowX": 0,
+  "pageH": 1053,
+  "pageW": 393,
+  "polls": 1,
+  "seen": [],
+  "spinning": [
+   "motion"
+  ],
+  "strip": true,
+  "sz": "iphone",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": false,
+  "calls": [
+   "camera@1796854370502"
+  ],
+  "cam": "denied",
+  "cardW": 394,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "working:Waiting for you\u2026 [ (off)]",
+   "red:Denied [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "motion"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "Tap anywhere on the page.",
+   "Settings > Safari > Camera, or the AA menu > Web"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "6a-camera-denied",
+  "overflowX": 0,
+  "pageH": 1017,
+  "pageW": 844,
+  "polls": 1,
+  "seen": [],
+  "spinning": [
+   "motion"
+  ],
+  "strip": true,
+  "sz": "iphone-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 390
+ },
+ {
+  "banner": false,
+  "calls": [
+   "camera@1796854375524",
+   "stop",
+   "stop",
+   "motion@1796854375526"
+  ],
+  "cam": "",
+  "cardW": 562,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "red:Denied [ (off)]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "Settings > Safari > Motion & Orientation Access,",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "6b-motion-denied",
+  "overflowX": 0,
+  "pageH": 915,
+  "pageW": 1180,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "ipad-landscape",
+  "taps": "1",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 820
+ },
+ {
+  "banner": false,
+  "calls": [
+   "camera@1796854374058",
+   "stop",
+   "stop",
+   "motion@1796854374066"
+  ],
+  "cam": "",
+  "cardW": 389,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "red:Denied [ (off)]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "Settings > Safari > Motion & Orientation Access,",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "6b-motion-denied",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "ipad-portrait",
+  "taps": "1",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": false,
+  "calls": [
+   "camera@1796854372635",
+   "stop",
+   "stop",
+   "motion@1796854372638"
+  ],
+  "cam": "",
+  "cardW": 175,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "red:Denied [ (off)]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "Settings > Safari > Motion & Orientation Access,",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "6b-motion-denied",
+  "overflowX": 0,
+  "pageH": 1055,
+  "pageW": 393,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "iphone",
+  "taps": "1",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": false,
+  "calls": [
+   "camera@1796854377055",
+   "stop",
+   "stop",
+   "motion@1796854377062"
+  ],
+  "cam": "",
+  "cardW": 394,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "red:Denied [ (off)]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "Settings > Safari > Motion & Orientation Access,",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "6b-motion-denied",
+  "overflowX": 0,
+  "pageH": 915,
+  "pageW": 844,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "iphone-landscape",
+  "taps": "1",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 390
+ },
+ {
+  "banner": false,
+  "calls": [
+   "camera@1796854381428",
+   "stop",
+   "stop",
+   "motion@1796854381430"
+  ],
+  "cam": "",
+  "cardW": 562,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "orange:Off [Allow Motion]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "motion"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "That tap did not reach the iPad. Tap Allow Motio",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "6c-motion-tap-missed",
+  "overflowX": 0,
+  "pageH": 915,
+  "pageW": 1180,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "ipad-landscape",
+  "taps": "1",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 820
+ },
+ {
+  "banner": false,
+  "calls": [
+   "camera@1796854379969",
+   "stop",
+   "stop",
+   "motion@1796854379979"
+  ],
+  "cam": "",
+  "cardW": 389,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "orange:Off [Allow Motion]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "motion"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "That tap did not reach the iPad. Tap Allow Motio",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "6c-motion-tap-missed",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "ipad-portrait",
+  "taps": "1",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": false,
+  "calls": [
+   "camera@1796854378493",
+   "stop",
+   "stop",
+   "motion@1796854378497"
+  ],
+  "cam": "",
+  "cardW": 175,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "orange:Off [Allow Motion]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "motion"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "That tap did not reach the iPad. Tap Allow Motio",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "6c-motion-tap-missed",
+  "overflowX": 0,
+  "pageH": 995,
+  "pageW": 393,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "iphone",
+  "taps": "1",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": false,
+  "calls": [
+   "camera@1796854382864",
+   "stop",
+   "stop",
+   "motion@1796854382870"
+  ],
+  "cam": "",
+  "cardW": 394,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "orange:Off [Allow Motion]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "motion"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "That tap did not reach the iPad. Tap Allow Motio",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "6c-motion-tap-missed",
+  "overflowX": 0,
+  "pageH": 915,
+  "pageW": 844,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "iphone-landscape",
+  "taps": "1",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 390
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 389,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "working:Waiting for you\u2026 [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "certificate"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "Safari will ask to open Shortcuts. Tap Open. Tap",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "7a-pi-shortcut-seen",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 3,
+  "seen": [],
+  "spinning": [
+   "certificate"
+  ],
+  "strip": false,
+  "sz": "ipad-portrait",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 175,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "working:Waiting for you\u2026 [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "certificate"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "Safari will ask to open Shortcuts. Tap Open. Tap",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "7a-pi-shortcut-seen",
+  "overflowX": 0,
+  "pageH": 1294,
+  "pageW": 393,
+  "polls": 3,
+  "seen": [],
+  "spinning": [
+   "certificate"
+  ],
+  "strip": false,
+  "sz": "iphone",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 389,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "working:Waiting for you\u2026 [Install Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "certificate"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "Safari will ask to open Shortcuts. Tap Open. Tap",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "7b-pi-profile-first",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 3,
+  "seen": [],
+  "spinning": [
+   "certificate"
+  ],
+  "strip": false,
+  "sz": "ipad-portrait",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 175,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "working:Waiting for you\u2026 [Install Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "certificate"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "Safari will ask to open Shortcuts. Tap Open. Tap",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "7b-pi-profile-first",
+  "overflowX": 0,
+  "pageH": 1642,
+  "pageW": 393,
+  "polls": 3,
+  "seen": [],
+  "spinning": [
+   "certificate"
+  ],
+  "strip": false,
+  "sz": "iphone",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "name": "7c-pi-trusted-hop",
+  "navigatedTo": "https://kidsmedia.local/secure#setup=1&sc=ready&cert=1",
+  "sz": "ipad-portrait"
+ },
+ {
+  "name": "7c-pi-trusted-hop",
+  "navigatedTo": "https://kidsmedia.local/secure#setup=1&sc=ready&cert=1",
+  "sz": "iphone"
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 562,
+  "cards": [
+   "working:Checking\u2026 [Install Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "Tap Install Shortcut, then Add Shortcut. Then co",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "7d-pi-unreachable",
+  "overflowX": 0,
+  "pageH": 1025,
+  "pageW": 1180,
+  "polls": 2,
+  "seen": [],
+  "spinning": [
+   "shortcut"
+  ],
+  "strip": false,
+  "sz": "ipad-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 820
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 389,
+  "cards": [
+   "working:Checking\u2026 [Install Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "Tap Install Shortcut, then Add Shortcut. Then co",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "7d-pi-unreachable",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 2,
+  "seen": [],
+  "spinning": [
+   "shortcut"
+  ],
+  "strip": false,
+  "sz": "ipad-portrait",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 175,
+  "cards": [
+   "working:Checking\u2026 [Install Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "Tap Install Shortcut, then Add Shortcut. Then co",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "7d-pi-unreachable",
+  "overflowX": 0,
+  "pageH": 1283,
+  "pageW": 393,
+  "polls": 2,
+  "seen": [],
+  "spinning": [
+   "shortcut"
+  ],
+  "strip": false,
+  "sz": "iphone",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 394,
+  "cards": [
+   "working:Checking\u2026 [Install Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "Tap Install Shortcut, then Add Shortcut. Then co",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "7d-pi-unreachable",
+  "overflowX": 0,
+  "pageH": 1025,
+  "pageW": 844,
+  "polls": 2,
+  "seen": [],
+  "spinning": [
+   "shortcut"
+  ],
+  "strip": false,
+  "sz": "iphone-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 390
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 562,
+  "cards": [
+   "working:Waiting for you\u2026 [Install Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "Tap Install Shortcut, then Add Shortcut. Then co",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "7e-pi-waiting",
+  "overflowX": 0,
+  "pageH": 1025,
+  "pageW": 1180,
+  "polls": 2,
+  "seen": [],
+  "spinning": [
+   "shortcut"
+  ],
+  "strip": false,
+  "sz": "ipad-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 820
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 389,
+  "cards": [
+   "working:Waiting for you\u2026 [Install Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "Tap Install Shortcut, then Add Shortcut. Then co",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "7e-pi-waiting",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 2,
+  "seen": [],
+  "spinning": [
+   "shortcut"
+  ],
+  "strip": false,
+  "sz": "ipad-portrait",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 175,
+  "cards": [
+   "working:Waiting for you\u2026 [Install Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "Tap Install Shortcut, then Add Shortcut. Then co",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "7e-pi-waiting",
+  "overflowX": 0,
+  "pageH": 1283,
+  "pageW": 393,
+  "polls": 2,
+  "seen": [],
+  "spinning": [
+   "shortcut"
+  ],
+  "strip": false,
+  "sz": "iphone",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 394,
+  "cards": [
+   "working:Waiting for you\u2026 [Install Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "Tap Install Shortcut, then Add Shortcut. Then co",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "7e-pi-waiting",
+  "overflowX": 0,
+  "pageH": 1025,
+  "pageW": 844,
+  "polls": 2,
+  "seen": [],
+  "spinning": [
+   "shortcut"
+  ],
+  "strip": false,
+  "sz": "iphone-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 390
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 175,
+  "cards": [
+   "working:Waiting for you\u2026 [Install Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "extra": {
+   "afterShown": 2,
+   "hiddenFor5s": 0,
+   "whileVisible": 2
+  },
+  "ins": [
+   "Tap Install Shortcut, then Add Shortcut. Then co",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "8a-poll-hidden",
+  "overflowX": 0,
+  "pageH": 1283,
+  "pageW": 393,
+  "polls": 4,
+  "seen": [],
+  "spinning": [
+   "shortcut"
+  ],
+  "strip": false,
+  "sz": "iphone",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": true,
+  "calls": [
+   "camera@1796854443057",
+   "stop",
+   "stop",
+   "motion@1796854443861"
+  ],
+  "cam": "",
+  "cardW": 175,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "green:On [ (off)]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [],
+  "doneShown": true,
+  "errs": 0,
+  "extra": {
+   "allSet": "1",
+   "pollsAfter5s": 0,
+   "pollsAtGreen": 1
+  },
+  "ins": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "8b-poll-stops-all-green",
+  "overflowX": 0,
+  "pageH": 1151,
+  "pageW": 393,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "iphone",
+  "taps": "1",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 562,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "orange:Off [Allow Motion]",
+   "orange:Off [Allow Camera]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "camera"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "Tap Allow Motion, then Allow.",
+   "Tap Allow Camera, then Allow. Only asks permissi"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "P-plain-visit",
+  "overflowX": 0,
+  "pageH": 915,
+  "pageW": 1180,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "ipad-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 820
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 389,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "orange:Off [Allow Motion]",
+   "orange:Off [Allow Camera]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "camera"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "Tap Allow Motion, then Allow.",
+   "Tap Allow Camera, then Allow. Only asks permissi"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "P-plain-visit",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "ipad-portrait",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 175,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "orange:Off [Allow Motion]",
+   "orange:Off [Allow Camera]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "camera"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "Tap Allow Motion, then Allow.",
+   "Tap Allow Camera, then Allow. Only asks permissi"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "P-plain-visit",
+  "overflowX": 0,
+  "pageH": 1160,
+  "pageW": 393,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "iphone",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": false,
+  "calls": [],
+  "cam": "",
+  "cardW": 394,
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "orange:Off [Allow Motion]",
+   "orange:Off [Allow Camera]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "camera"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "ins": [
+   "",
+   "",
+   "Tap Allow Motion, then Allow.",
+   "Tap Allow Camera, then Allow. Only asks permissi"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "P-plain-visit",
+  "overflowX": 0,
+  "pageH": 952,
+  "pageW": 844,
+  "polls": 1,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "sz": "iphone-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 390
+ }
+]

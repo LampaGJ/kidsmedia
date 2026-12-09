@@ -69,6 +69,11 @@ server {
         default_type application/x-x509-ca-cert;
         add_header Cache-Control "no-cache";
     }
+    # The guided Shortcut (shortcuts/KidsMedia-Secure-Setup.shortcut): Safari offers to open it in Shortcuts.
+    location = /ca/KidsMedia-Secure-Setup.shortcut {
+        default_type application/vnd.apple.shortcut;
+        add_header Cache-Control "no-cache";
+    }
 
     # The grown-ups' setup page, at a clean address (web/secure.html: standalone, no app.js).
     location = /secure {

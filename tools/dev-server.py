@@ -35,6 +35,7 @@ mimetypes.add_type("image/svg+xml", ".svg")
 mimetypes.add_type("application/manifest+json", ".webmanifest")
 mimetypes.add_type("application/x-apple-aseprofile", ".mobileconfig")   # #54: Safari offers it as a configuration profile
 mimetypes.add_type("application/x-x509-ca-cert", ".crt")
+mimetypes.add_type("application/vnd.apple.shortcut", ".shortcut")   # #54 v2
 CHUNK = 256 * 1024
 PROGRESS = "reports/.progress/dev-server.json"  # pollable heartbeat: requests served
 HITS = {"n": 0, "t": 0.0}

@@ -1,42 +1,148 @@
-// The state of the three tiles on /secure (#54): shield (http or https), motion, camera. ONE pure function, no DOM, no browser globals: the page reads the browser and passes the facts in,
-// and tests/lib.test.mjs asserts every row of the table. The page (secure.html) imports this file and nothing of the app.
+// The /secure page's state machine (#54, v2.1): four cards (Shortcut, Certificate, Motion, Camera) in a 2x2 grid, each with its own state and its own bottom button.
+// A pure function: no DOM, no browser globals. The page (secure.html) reads the browser and its own saved progress, passes the facts in, and draws what comes back;
+// tests/lib.test.mjs asserts every row. It imports this file and nothing of the app.
 //
-// Inputs (all plain values):
-//   isSecureContext   window.isSecureContext
-//   hasMotionApi      DeviceMotionEvent or DeviceOrientationEvent exists
-//   hasRequestPermission  DeviceMotionEvent.requestPermission is a function (iOS asks)
-//   motionSeen        a devicemotion event with real data arrived in this page
-//   motionPermission  'granted' | 'denied' | 'prompt' | null (null: not asked yet or unknown)
-//   hasGetUserMedia   navigator.mediaDevices.getUserMedia is a function
-//   cameraState       'granted' | 'denied' | 'prompt' | null (null: the permissions query is missing or threw: treated as 'prompt')
-// Output: { shield, motion, camera }, each { state: 'red' | 'orange' | 'green', word, tap, hint }.
-//   red = unavailable or denied, orange = available but not switched on, green = on. tap: 'ask' (orange: the tap asks the iPad), 'explain' (red: the tap shows the hint), 'none' (green).
-export const HINT_HTTPS = 'Open this page at https://kidsmedia.local after step 3.';
+// Inputs (plain values):
+//   shortcutState     'ready' | 'missing' | 'unknown'   what the ping through the Shortcuts app said (unknown: not asked yet)
+//   shortcutAdded     "Install Shortcut" was tapped, so the next button asks the Shortcuts app (Check Shortcut) instead of adding it again
+//   certTrusted       true | false | null               the https request to the box completed (true) or failed (false); null: not tried yet
+//   certStep          'download' | 'install' | 'trust'  where the profile ladder is
+//   asked             the Shortcuts app was opened from this page before (so the "Safari will ask" line is only said the first time)
+//   isSecureContext, hasMotionApi, hasRequestPermission, motionSeen, motionPermission ('granted'|'denied'|'prompt'|null), hasGetUserMedia, cameraState ('granted'|'denied'|'prompt'|null)
+//   server       the Pi's answer from GET /state/v1/setup/status: { shortcut, profile, trusted } (booleans) or null when not known; the Pi's answer wins over the page's own guesses
+//   polling      the status poll is running and answering; pollFailed: it could not be reached (never red: the current card reads 'Checking…')
+//   pingOut      the Shortcut ping is out (the Shortcuts app was opened and has not answered yet)
+//   certWaiting  Trust Profile was tapped: the page is polling the trust test until it passes
+//   settling     just arrived on https from the hop: the lower cards read 'Checking…' for a moment while the permissions are re-read
+//   cameraPhase  'idle' (nothing asked) | 'prompting' (the page asked and the iPad's question is open) | 'gesture' (the call was refused at once: it needs a tap) | 'done'
+//   motionPhase  'idle' | 'wait' (the camera question comes first) | 'armed' (the next tap anywhere asks) | 'missed' (a tap did not get an answer) | 'done'
+// Output: { shortcut, certificate, motion, camera, allSet, strip: { show, text } } (the strip is the big pulsing 'tap anywhere' prompt under the cards). A card is { state: 'red'|'orange'|'green'|'locked'|'working', word, buttonLabel, buttonEnabled, instruction, action, secondary, current }.
+// red = unavailable or denied, orange = needed, green = done, locked = waiting for the top row (Shortcut and Certificate come first),
+// working = something is in flight (a ping, the trust test, a permission question): a spinner and a present-tense word; a valid button stays valid.
+// current: exactly one card at a time is the one to act on or to wait for, in the order Shortcut, Certificate, Camera, Motion; none when all are green.
+// action: { id, mode, text?, link? }; mode 'run' (open the Shortcut with the text `text`), 'link' (a plain link, `link` names it), 'ask' (a permission call, inside the tap), 'advance' (the ladder moves on), 'check' (test the certificate now), 'none'.
+// secondary: the small text links under the button: 'recheck' (Shortcut, when installed), 'check-shortcut' (Shortcut, when not yet checked), 'back' (Certificate, a step back), 'again' (Certificate, test again).
+export const HINT_HTTPS = 'Opens by itself at https://kidsmedia.local once the certificate is trusted.';
 export const HINT_CAMERA_DENIED = 'Settings > Safari > Camera, or the AA menu > Website Settings.';
-export const HINT_MOTION_DENIED = 'Close Safari, open this page again, then tap Motion.';
+export const HINT_MOTION_DENIED = 'Settings > Safari > Motion & Orientation Access, or close Safari and open this page again.';
 export const HINT_NO_MOTION = 'This device has no motion sensor.';
 export const HINT_NO_CAMERA = 'This browser cannot use the camera.';
 export const NOTE_CAMERA_ASK = 'Only asks permission. Nothing is recorded.';
+export const LINE_ALL_SET = 'Add this page to the Home Screen from https://kidsmedia.local so the app opens in secure mode.';
+export const NOTE_SAFARI_OPEN = 'Safari will ask to open Shortcuts. Tap Open.';
+export const LABEL_LOCKED = 'Finish the top row first';
+export const STRIP_TEXT = 'Tap anywhere to allow motion';
 
-const red = (word, hint) => ({ state: 'red', word, tap: 'explain', hint });
-const orange = (word) => ({ state: 'orange', word, tap: 'ask', hint: '' });
-const green = (word) => ({ state: 'green', word, tap: 'none', hint: '' });
+const none = { id: 'none', mode: 'none' };
+const card = (state, word, buttonLabel, buttonEnabled, instruction, action = none, secondary = []) => ({ state, word, buttonLabel, buttonEnabled, instruction, action, secondary, current: false });
+const busy = (c, word, line) => ({ ...c, state: 'working', word, instruction: line === undefined ? c.instruction : line });
+const first = (asked, line, action) => (action.mode === 'run' && !asked ? NOTE_SAFARI_OPEN + ' ' + line : line);
 
 export function secureState(i) {
-  const secure = !!i.isSecureContext;
-  const shield = secure ? green('https') : red('http', HINT_HTTPS);
-  let motion;
-  if (i.motionPermission === 'denied') motion = red('Motion Denied', HINT_MOTION_DENIED);
-  else if (!secure) motion = red('Motion Unavailable', HINT_HTTPS);
-  else if (!i.hasMotionApi) motion = red('Motion Unavailable', HINT_NO_MOTION);
-  else if (i.motionSeen || i.motionPermission === 'granted') motion = green('Motion On');
-  else if (i.hasRequestPermission) motion = orange('Motion Off');
-  else motion = red('Motion Unavailable', HINT_NO_MOTION);      // an api, nothing to ask and no data: no sensor here (a computer)
-  let camera;
-  if (i.cameraState === 'denied') camera = red('Camera Denied', HINT_CAMERA_DENIED);
-  else if (!secure) camera = red('Camera Unavailable', HINT_HTTPS);
-  else if (!i.hasGetUserMedia) camera = red('Camera Unavailable', HINT_NO_CAMERA);
-  else if (i.cameraState === 'granted') camera = green('Camera On');
-  else camera = orange('Camera Off');                            // 'prompt', or unknown
-  return { shield, motion, camera };
+  const secure = !!i.isSecureContext, asked = !!i.asked;
+  const sv = i.server || {};
+  const trusted = i.certTrusted === true || sv.trusted === true, ready = i.shortcutState === 'ready' || sv.shortcut === true;   // the Pi saw it: that wins
+
+  let shortcut;
+  if (ready) shortcut = card('green', 'Ready', 'Shortcut Installed', false, '', none, ['recheck']);
+  else if (!i.shortcutAdded) shortcut = card('orange', 'Missing', 'Install Shortcut', true,
+    i.shortcutState === 'missing' ? 'Not found on this iPad. Tap Install Shortcut, then Add Shortcut.' : 'Tap Install Shortcut, then Add Shortcut. Then come back here.',
+    { id: 'add-shortcut', mode: 'link', link: 'shortcut-file' }, i.shortcutState === 'missing' ? [] : ['check-shortcut']);
+  else { const a = { id: 'ping', mode: 'run', text: 'ping' }; shortcut = card('orange', 'Missing', 'Run Shortcut', true, first(asked, 'Tap Run Shortcut. It tells this page it is there.', a), a); }
+
+  if (!ready && i.pingOut) shortcut = busy(shortcut, 'Checking…', 'Waiting for the Shortcuts app...');
+
+  let certificate;
+  if (trusted) certificate = card('green', 'Trusted', 'Certificate Trusted', false, '', none, []);
+  else {
+    let step = i.certStep === 'install' || i.certStep === 'trust' ? i.certStep : 'download';
+    if (sv.profile === true && step === 'download') step = 'install';      // the Pi saw the profile download: on to Install Profile by itself
+    let a, label, line;
+    if (step === 'download') { label = 'Download Profile'; line = 'Tap Allow, then Close.'; a = ready ? { id: 'profile', mode: 'run', text: 'profile' } : { id: 'profile', mode: 'link', link: 'profile-file' }; }
+    else if (step === 'install') { label = 'Install Profile';
+      line = ready ? 'Tap Install (top right), enter your passcode, tap Install twice, then Done.' : 'Settings > Profile Downloaded > Install (top right). Enter your passcode, tap Install twice, then Done. Then come back and tap Install Profile.';
+      a = ready ? { id: 'install', mode: 'run', text: 'settings' } : { id: 'install', mode: 'advance' }; }
+    else { label = 'Trust Profile';
+      line = ready ? 'Certificate Trust Settings > KidsMedia Local CA > on > Continue.' : 'Settings > General > About > Certificate Trust Settings > KidsMedia Local CA > on > Continue. Then come back and tap Trust Profile.';
+      a = ready ? { id: 'trust', mode: 'run', text: 'trust' } : { id: 'trust', mode: 'check' }; }
+    certificate = card('orange', 'Not trusted', label, true, first(asked, line, a), a, step === 'download' ? ['again'] : ['back', 'again']);
+    if (i.certWaiting && step === 'trust') certificate = busy(certificate, 'Checking…');
+  }
+
+  // while the setup polls, the card to act on reads 'Waiting for you…'; a poll that cannot be reached reads 'Checking…' (never red)
+  const top = [shortcut, certificate].find((c) => c.state !== 'green');
+  if (top && top.state === 'orange' && i.pollFailed) Object.assign(top, busy(top, 'Checking…'));
+  else if (top && top.state === 'orange' && i.polling) Object.assign(top, busy(top, 'Waiting for you…'));
+
+  const open = ready && trusted;     // the lower row waits for the top row
+  const locked = () => card('locked', 'Locked', '', false, LABEL_LOCKED);   // a caption, no button
+  const status = (state, word, line) => card(state, word, '', false, line);   // status only: icon, word, one line
+  const cphase = i.cameraPhase || 'idle', mphase = i.motionPhase || 'idle';
+  let motion, camera;
+  if (!open) { motion = locked(); camera = locked(); }
+  else if (i.settling && secure) { motion = status('working', 'Checking…', ''); camera = status('working', 'Checking…', ''); }
+  else {
+    // the normal path has no button: the camera question is asked by the page itself and the motion question by the first tap anywhere (the setup arrival, #54 v2.2).
+    // A button appears only when that did not work (the camera call needs a tap on this iOS, or the motion tap was missed) or on a plain visit with nothing asked yet.
+    if (i.motionPermission === 'denied') motion = status('red', 'Denied', HINT_MOTION_DENIED);
+    else if (!secure) motion = status('red', 'Needs https', HINT_HTTPS);
+    else if (!i.hasMotionApi) motion = status('red', 'None', HINT_NO_MOTION);
+    else if (i.motionSeen || i.motionPermission === 'granted') motion = status('green', 'On', '');
+    else if (!i.hasRequestPermission) motion = status('red', 'None', HINT_NO_MOTION);   // an api, nothing to ask and no data: no sensor here (a computer)
+    else if (mphase === 'wait') motion = status('orange', 'Off', 'Asks right after the camera.');
+    else if (mphase === 'armed') motion = status('working', 'Waiting for you…', 'Tap anywhere on the page.');
+    else motion = card('orange', 'Off', 'Allow Motion', true, mphase === 'missed' ? 'That tap did not reach the iPad. Tap Allow Motion.' : 'Tap Allow Motion, then Allow.', { id: 'allow-motion', mode: 'ask' });
+    if (i.cameraState === 'denied') camera = status('red', 'Denied', HINT_CAMERA_DENIED);
+    else if (!secure) camera = status('red', 'Needs https', HINT_HTTPS);
+    else if (!i.hasGetUserMedia) camera = status('red', 'None', HINT_NO_CAMERA);
+    else if (i.cameraState === 'granted') camera = status('green', 'On', '');
+    else if (cphase === 'prompting') camera = status('working', 'Waiting for the prompt…', 'Tap Allow on the iPad. ' + NOTE_CAMERA_ASK);
+    else camera = card('orange', 'Off', 'Allow Camera', true, 'Tap Allow Camera, then Allow. ' + NOTE_CAMERA_ASK, { id: 'allow-camera', mode: 'ask' });   // a plain visit, or the call needed a tap
+  }
+  const strip = { show: open && secure && motion.state === 'working' && motion.word === 'Waiting for you…', text: STRIP_TEXT };
+  const allSet = [shortcut, certificate, motion, camera].every((c) => c.state === 'green');
+  const order = { shortcut, certificate, camera, motion };
+  const current = allSet ? null : (['shortcut', 'certificate', 'camera', 'motion'].find((k) => order[k].state === 'orange' || order[k].state === 'working') || null);
+  if (current) order[current].current = true;
+  return { shortcut, certificate, motion, camera, allSet, strip, current };
+}
+
+// ---- running the Shortcut from the page (#54 v2). Proven live on iOS by the stopthemadness spike (/Users/graham/Projects/stopthemadness/claudedocs/research/2026-12-06-shortcuts-roundtrip/findings.md,
+// diagnostics/out/spike/shortcuts/roundtrip.mjs): page JS navigates to shortcuts://x-callback-url/run-shortcut?..., Shortcuts opens x-success with ?result=<output> or x-error with ?errorMessage=&errorCode=.
+export const SHORTCUT_NAME = 'KidsMedia Secure Setup';
+
+/** The shortcuts:// URL. URLSearchParams writes a space as '+', and the shortcuts:// scheme does NOT read '+' as a space ('KidsMedia+Secure+Setup' silently matches nothing), so every '+' becomes '%20';
+ *  a literal '+' in a value is already '%2B' by then, so that is safe. Same as the spike's buildShortcutUrl. */
+export function buildShortcutUrl({ name = SHORTCUT_NAME, text, successUrl, errorUrl }) {
+  const p = new URLSearchParams();
+  p.set('name', name);
+  p.set('input', 'text');
+  if (text != null) p.set('text', String(text));
+  if (successUrl) p.set('x-success', successUrl);
+  if (errorUrl) p.set('x-error', errorUrl);
+  return 'shortcuts://x-callback-url/run-shortcut?' + p.toString().replace(/\+/g, '%20');
+}
+
+/** The query Safari lands on when Shortcuts hands control back: ?result= (x-success) or ?errorMessage=&errorCode= (x-error). Same as the spike's parseReturn. */
+export function parseReturn(search) {
+  const p = new URLSearchParams(search || '');
+  if (p.has('errorMessage')) return { ok: false, errorMessage: p.get('errorMessage'), errorCode: p.get('errorCode') };
+  if (p.has('result')) return { ok: true, result: p.get('result') };
+  return { ok: false, errorMessage: 'no result or errorMessage in callback' };
+}
+/** Whether the page was opened by a callback at all (a result or an error came back). */
+export const hasCallback = (search) => { const p = new URLSearchParams(search || ''); return p.has('result') || p.has('errorMessage'); };
+
+export const PING_VISIBLE_MS = 1500;       // the page has been visible this long after coming back, with no callback: the Shortcut is not there
+export const PING_STALE_MS = 10 * 60 * 1000;
+/** Is the Shortcut there? A wrong or missing shortcut name silently does nothing and sends NO error callback (the spike), so absence is decided by silence:
+ *  a ping was started (pendingAge ms ago, null when none), the page went away (wasHidden) and came back, and no callback arrived within PING_VISIBLE_MS of being visible.
+ *  callback: the parsed return or null. Returns 'ready' | 'missing' | 'wait' | 'cancelled' | 'none'. */
+export function pingDecision({ pendingAge = null, callback = null, wasHidden = false, visibleMs = 0 } = {}) {
+  if (callback && callback.ok && callback.result === 'pong') return 'ready';
+  if (callback && callback.ok === false && callback.errorMessage && callback.errorMessage !== 'no result or errorMessage in callback') return 'missing';   // Shortcuts answered with an error: not usable as it stands
+  if (pendingAge == null) return 'none';
+  if (pendingAge > PING_STALE_MS) return 'cancelled';
+  if (!wasHidden) return 'wait';                  // still on the page: Safari's "Open in Shortcuts?" prompt may be up (or was cancelled: no event comes, the next tap starts a new ping)
+  return visibleMs >= PING_VISIBLE_MS ? 'missing' : 'wait';
 }
