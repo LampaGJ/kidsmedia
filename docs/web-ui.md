@@ -702,7 +702,7 @@ a strip tile, an episode tile, the footer pill, the sort control and its menu, t
 One grid, one set of tokens (`:root` at the end of `web/app.css`): `--pw` (poster column, `clamp(130px, 33vw, 340px)`), `--pgap`
 (`clamp(16px, 3vw, 32px)`), `--h1-2c` and `--meta-2c` (title and facts type), `--ptop` (the head starts level with the Back
 button, 10 px under the safe area) and `--clear-back` (and to its right). The show head (`.showhead`) uses them at every
-orientation; the movie head (`.moviehead`) and the movie player (`.pinfo`) use them in landscape only.
+orientation; the movie head (`.moviehead`) uses them in landscape only. (The movie player page that used them, `.pinfo`, was removed in v4.8.)
 
 - **Movie page, landscape.** The poster on the left (`--mpw`: `--pw`, but never taller than the room above the footer), the info
   column on the right at the poster's top edge: title with the heart at its end, facts line, score chips, the big PLAY and Restart
@@ -711,11 +711,7 @@ orientation; the movie head (`.moviehead`) and the movie player (`.pinfo`) use t
   contents` there, and the portrait captures are pixel-identical before and after (0 differing pixels on iPhone and iPad, a short
   and a long title; status bar excluded). Measured at 1180x820 / 1024x768 / 844x390 / 932x430: poster 340x510 / 338x507 / 187x280 /
   213x320 px, gap 32 / 31 / 25 / 28 px, info column 630 / 517 / 494 / 553 px (53 / 50 / 59 / 59 % of the width).
-- **Movie player.** Before the video plays (and while it loads) a movie's player is its own page: the poster in the same column,
-  title, facts, score chip and a big Play on the right; the close button keeps its place. It covers the video until the video is
-  playing, then only the video, the close button and the native controls remain. Portrait: one column. Episodes and loose files keep
-  the picture over the video and the round Play (that is deliberate: the request was for the movie player). Measured at 1180x820 and
-  844x390: poster column 340 and 240 px, info column 642 and 413 px, no clipping, no scrollbar (content height equals the screen).
+- **Movie player.** Removed in v4.8 (#29): the player page is now one row and the video for every title; see "The player page" below.
 - **Show page, landscape (v4.3).** The poster is a thumbnail (`--pw` is `clamp(84px, 9.6vw, 116px)` here: 113x170 px on a 1180 px
   iPad, 84x126 on an 844 px phone; it was 340x510 and 279x418), level with the Back button and to its right. The right column is a
   wrapping row: the title (44 to 60 px) on its own line, then the facts and the score chip, then the big PLAY (one line: the episode
@@ -774,3 +770,39 @@ Short titles (Up, Bluey, Hospital) are one line at every size.
 - **Test.** Play on the notch with a seeded `pos:` entry (Bluey, 270 s of 420): it opens `#/play/TV Shows/Bluey/Season 1/Bluey - S01E02 - Hospital.mp4?resume=1`,
   the same file the menu's Play opens, and the seek target is 267 s. Node tests cover the geometry, the polygon, and the CSS
   (background, both blur spellings, 64 px Play, the padding, the stacked label).
+
+## Fullscreen playback and the one-row player page (v4.8, #29)
+
+**Fullscreen by default.** Every start path (the Play button, a tile, Restart, Random, a resume link, a deep link) opens the same
+player (`openPlayer`), which asks for fullscreen on the video element itself: `enterFullscreen(video)` tries `requestFullscreen`,
+`webkitRequestFullscreen`, then the iOS native `webkitEnterFullscreen`, the first that does not throw (`fullscreenRoutes` in
+`web/lib.js`); it asks inside the tap, again at `loadedmetadata` (the native iOS route throws before metadata), and the round Play
+button asks inside its own tap. On iPhone the video also has no `playsinline` attribute (`playsInline(ua)`), because iPhone Safari
+plays such a video full screen at once, inside the tap, without needing metadata; iPad and everything else keep it inline. Leaving
+fullscreen (the native Done button or the swipe) returns to the player page: it is the same video element, so the position is
+unchanged, and the page does not ask again (it asks once per start, so it cannot trap anyone). Closing the player (X or Back) exits
+fullscreen first.
+- **What each Safari allows**, read from the simulators (iPhone 17 Pro and iPad Pro 11-inch M5, WebKit with the iOS 18 user agent):
+  on both, `video.requestFullscreen`, `webkitRequestFullscreen` and `webkitEnterFullscreen` exist and `document.fullscreenEnabled` is
+  true; the iPad reports a Mac user agent with 5 touch points; `playsinline` is honoured on both. iPhone Safari has no element
+  fullscreen for anything but a video, which is why the video is the element asked. Fullscreen needs a user gesture, and a page
+  driven from a script has none (the simulator run shows `fullscreen = false` after an autoplay open, as expected): **whether the
+  tap itself enters fullscreen on a real iPad and iPhone is not tested here.** A start with no gesture (a Shortcut opening the link)
+  shows the big Play button, whose tap asks again.
+- **The player page** is a single row and the video: the close button (64 px), then `Show - Episode - S01E37` on one line
+  (`.ptitle`, `white-space: nowrap`, 22 px on a phone to 40 px on a wide iPad, so the code and two 4-character names always fit beside the close button on a 375 px phone); the show and episode names shrink with an ellipsis
+  in proportion to their length (never below 4 characters), the code is kept whole. The video fills the rest: its box is the grid
+  cell (`.pstage`), absolute inside it, so it can never be wider or taller than the screen; the picture (still or poster) and the
+  round Play sit on it until it plays. One layout in portrait and landscape; the rounded corners, the clip and `isolation: isolate`
+  are on `.pstage`, the video inherits the radius (stacking rule 6).
+- **No page scroll.** While the player is open `body.playing` is `position: fixed` with `top` set to minus the scroll position, so the
+  document is exactly the screen tall; closing it removes the class and scrolls back to where the page was.
+- **Removed from the player page, and where it went.** The movie player's poster, title block, facts line, score chip and big Play
+  (`.pinfo`, v4.2) are gone: the movie page underneath already has them (poster, title with the heart, facts, score chips, PLAY and
+  Restart), and the close button returns to it. The episode player's separate code line and 3-line title are replaced by the one
+  line. The show page and the movie page are unchanged.
+- **Measured** (before to after, 393x852 | 834x1194 | 1180x820 | 844x390; longest title in the library, 'Wile E. Coyote and Road Runner -
+  Wile E. Coyote And Road Runner - (Ep. 22) - Adventures Of The Road Runner'): `document.documentElement.scrollHeight` 8577 / 9070 /
+  6177 / 8039 before, 852 / 1194 / 820 / 390 after (each equal to the viewport height); video box 345x624 / 754x937 / 1100x689 /
+  764x212 before, 345x758 / 754x1100 / 1100x726 / 764x296 after, all inside the screen; the title is one line (height 28 / 43 / 52 / 43 px for
+  a 22 / 33 / 40 / 34 px font) at every size.

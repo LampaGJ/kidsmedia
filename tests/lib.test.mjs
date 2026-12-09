@@ -1008,12 +1008,42 @@ test('css: the movie page, the show page and the movie player share one set of t
   // the grid, the left-aligned title and the movie rules are all inside a landscape media query
   const at = CSS.indexOf('.moviehead { display: grid');
   assert.ok(at > CSS.lastIndexOf('@media (orientation: landscape) {', at) && CSS.lastIndexOf('@media (orientation: landscape) {', at) > CSS.lastIndexOf('\n}\n', at));
-  assert.ok(/\.pinfo\s*\{[^}]*grid-template-columns:\s*var\(--ppw\) minmax\(0, 1fr\);[^}]*column-gap:\s*var\(--pgap\)/.test(CSS));
 });
-test('player: only a movie gets the poster-left layout; an episode keeps the picture over the video', () => {
+test('player (#29): one row and the video; nothing of the movie page is in it', () => {
   const src = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
   const p = src.slice(src.indexOf('function openPlayer('), src.indexOf('function closePlayer('));
-  assert.ok(/isMovie = m\.kind === 'movie' && !!rec/.test(p) && /class: 'pposter'/.test(p) && /class: 'pinfo'/.test(p));
+  assert.ok(!/pinfo|pshot|pcol|pplay|factsLine|isMovie/.test(p));
+  assert.ok(/class: 'ptitle'/.test(p) && /playerTitleParts\(m\)/.test(p) && /class: 'pstage'/.test(p));
+  assert.ok(!/pinfo|pshot|pcol|pplay|--z-pinfo/.test(CSS));
+});
+test('player (#29): CSS is the same one row in portrait and landscape; the title is one line; the page is locked; the video fits its cell', () => {
+  assert.ok(/\.player \{[^}]*grid-template-columns:\s*auto minmax\(0, 1fr\);\s*grid-template-rows:\s*auto minmax\(0, 1fr\)/.test(CSS));
+  assert.ok(!/@media \(orientation: portrait\) \{\s*\.player/.test(CSS));              // no second layout for portrait
+  assert.ok(/\.ptitle \{[^}]*white-space:\s*nowrap/.test(CSS) && /\.ptitle \.pt\.keep \{ flex: none;/.test(CSS) && /\.ptitle \.pt \{ min-width: 4ch;/.test(CSS));
+  assert.ok(/body\.playing \{ position: fixed;[^}]*overflow: hidden; \}/.test(CSS));
+  assert.ok(/\.pstage video \{ position: absolute; inset: 0; width: 100%; height: 100%;/.test(CSS));
+  assert.ok(/\.pstage \{[^}]*isolation: isolate;[^}]*border-radius: 18px;[^}]*overflow: hidden/.test(CSS));      // radius, clip and isolation on one element
+  assert.ok(/\.player \.round\.close \{[^}]*width: 64px; height: 64px/.test(CSS));                // 64 px tap target
+});
+test('player title parts (#29): Show - Episode - S01E37, only the code is kept whole; a movie is its title', () => {
+  const ep = { kind: 'show', rec: { title: 'Bluey' }, title: 'The Adventure', code: 'S01E37' };
+  assert.deepEqual(playerTitleParts(ep), [{ t: 'Bluey' }, { t: 'The Adventure' }, { t: 'S01E37', keep: true }]);
+  assert.equal(playerTitleText(ep), 'Bluey - The Adventure - S01E37');
+  assert.equal(playerTitleText({ kind: 'show', rec: { title: 'Show' }, title: 'Ep', code: '' }), 'Show - Ep');
+  assert.equal(playerTitleText({ kind: 'movie', rec: { title: 'Up' }, title: 'Up', code: '' }), 'Up');
+  assert.equal(playerTitleText({ kind: 'movie', rec: {}, title: 'Up', code: 'Up (4K)' }), 'Up - Up (4K)');
+  assert.equal(playerTitleText({ kind: 'file', rec: null, title: 'clip', code: '' }), 'clip');
+});
+test('fullscreen routes (#29): iPhone drops playsinline so play() itself goes full screen; the video element routes are tried in order', () => {
+  assert.equal(playsInline('Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)'), false);
+  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15'), true);   // iPad reports a Mac
+  assert.equal(playsInline(''), true);
+  assert.deepEqual(fullscreenRoutes({ requestFullscreen() {}, webkitEnterFullscreen() {} }), ['requestFullscreen', 'webkitEnterFullscreen']);
+  assert.deepEqual(fullscreenRoutes({}), []); assert.deepEqual(fullscreenRoutes(null), []);
+  const src = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
+  const p = src.slice(src.indexOf('function openPlayer('), src.indexOf('function closePlayer('));
+  assert.ok(/enterFullscreen\(video\);\s*\/\/ the video's own route/.test(p) && /loadedmetadata', \(\) => enterFullscreen\(video\)/.test(p));
+  assert.ok(/onclick: \(\) => \{ big\.hidden = true; enterFullscreen\(video\); video\.play/.test(p));   // the big Play also asks, inside its own tap
 });
 
 test('movie page (#26): the poster size comes from the shared tokens, and the score chips end the facts line', () => {
@@ -1024,15 +1054,15 @@ test('movie page (#26): the poster size comes from the shared tokens, and the sc
   assert.ok(/movieFacts\(\[rec\.year, runtime\(f0\.durationMin\), rec\.rating\], chips\(rec\)\)/.test(src) && !/chips center/.test(src));
 });
 
-test('detail titles (#27): no text-wrap balance, no page width cap on the movie page, full-size show title on tall landscape, episode player title on its own row', () => {
+test('detail titles (#27): no text-wrap balance, no page width cap on the movie page, full-size show title on tall landscape', () => {
   assert.ok(!/text-wrap:\s*balance/.test(CSS));
   assert.ok(!/#movie\.page\s*\{[^}]*max-width/.test(CSS));
   assert.ok(/\.showinfo h1 \{ order: 1; flex: 1 1 100%; margin: 0; \}/.test(CSS));                  // no font-size: the token decides
   assert.ok(/max-height: 500px\) \{[^}]*\.moviehead h1, \.showinfo h1 \{ font-size: clamp\(44px, 5vw, 60px\)/s.test(CSS));
-  assert.ok(/@media \(orientation: portrait\) \{\s*\.player \{ grid-template-rows: auto auto minmax\(0, 1fr\); \}\s*\.ptitle \{ grid-column: 1 \/ -1; grid-row: 2;/.test(CSS));
 });
 
 // ------------------------------------------------------------------ the notch (#28) --
+import { playerTitleParts, playerTitleText, playsInline, fullscreenRoutes } from '../web/lib.js';
 import { notchGeometry, roundedPolygon, notchPolygon, NOTCH_OUT, NOTCH_SLANT, NOTCH_RADIUS, NOTCH_PAD, NOTCH_BELOW, NOTCH_PLAY, NOTCH_PLAY_GAP } from '../web/lib.js';
 test('notch geometry: between the sort control and the search button, the tiles get what is left of the flat bottom after the Play button', () => {
   const sr = { left: 4, right: 231, top: 10, bottom: 90 }, br = { left: 718, right: 798 };

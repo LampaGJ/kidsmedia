@@ -5,7 +5,7 @@ import {
   h, mediaPath, fold, sortKey, runtime, epCode, metaLine,
   makeStore, KEYS, favKey, toggleFavorite, pickRandomEpisode, allEpisodes,
   defaultSort, nextSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, episodeRows, nextScope, pressedTab, searchHits, hitMeta,
-  GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry, stillOf, buildMediaIndex,
+  GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry, stillOf, buildMediaIndex, playerTitleParts, playerTitleText, playsInline, fullscreenRoutes,
   DEVICE_KEY, GUEST, deviceFingerprint, startProfile, readIdentity, identityDecision, pkey, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, favoritesOf, recentOf, sortsOf, playedMap,
   voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPolygon, NOTCH_SLANT, NOTCH_PAD, NOTCH_PLAY, NOTCH_PLAY_GAP, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
   posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, shouldCloseMenu, MENU_LABEL,
@@ -271,28 +271,36 @@ function follow(target) {
   S.cb.done = true; location.href = target;
   return true;
 }
+// The player page (#29) is one row, the close button then 'Show - Episode - S01E37' on one line, and the video in all the room that is
+// left, never wider or taller than the screen; nothing else is on it (a movie's poster, facts, score and Restart are on the movie page
+// underneath, behind the close button). Playback starts full screen on the video's own route (enterFullscreen below).
+const fsActive = (v) => !!(document.fullscreenElement || document.webkitFullscreenElement || v.webkitDisplayingFullscreen);
+/** Ask for fullscreen on the video, the first route that takes it. Returns true when a route was called without throwing (async rejections are swallowed). */
+function enterFullscreen(v) {
+  if (fsActive(v)) return true;
+  for (const route of fullscreenRoutes(v)) {
+    try { const r = v[route](); if (r && r.catch) r.catch(() => {}); return true; } catch { /* this route refuses (no metadata yet, or no gesture): try the next */ }
+  }
+  return false;
+}
+function lockPage() {                                        // the page under the player cannot scroll: the document is exactly the screen tall
+  if (document.body.classList.contains('playing')) return;
+  S.lockY = scrollY; document.body.style.top = `${-S.lockY}px`; document.body.classList.add('playing');
+}
+function unlockPage() {
+  if (!document.body.classList.contains('playing')) return;
+  document.body.classList.remove('playing'); document.body.style.top = ''; scrollTo(0, S.lockY || 0);
+}
 function openPlayer(m, path, link) {
   stopPrompt();
   const box = $('#player');
-  const video = h('video', { controls: true, playsinline: true, preload: 'metadata', 'aria-label': m.title });
+  const video = h('video', { controls: true, playsinline: playsInline(navigator.userAgent), preload: 'metadata', 'aria-label': m.title });
   if (link.autoplay) video.autoplay = true;
-  // The picture (the episode still or the poster) is drawn over the video until it is really playing; the native poster
-  // attribute is not drawn reliably before the first frame, which can be black.
-  // A MOVIE's player is its own page before it plays, laid out like the movie page: the poster in the left column, in the right one
-  // the title, the facts, the score chip and the big Play (landscape; one column in portrait). It covers the video until the video is
-  // really playing; then only the video, the close button and the native controls remain. Episodes and loose files keep the picture
-  // (the episode still or the poster) over the video and the round Play.
-  const rec = m.rec, isMovie = m.kind === 'movie' && !!rec;
+  // The picture (the episode still, else the poster) is drawn over the video until it is really playing; the native poster attribute
+  // is not drawn reliably before the first frame, which can be black.
   const err = h('p', { class: 'perr', hidden: true }, SAD);
-  const factsLine = isMovie ? metaLine([rec.year, runtime(m.durationMin), rec.rating]) : '';
-  const big = h('button', { class: isMovie ? 'play pplay' : 'bigplay', hidden: true, 'aria-label': 'Play', onclick: () => { big.hidden = true; video.play().catch(fail); } }, icon('play'), ...(isMovie ? ['Play'] : []));
-  const pic = isMovie
-    ? h('div', { class: 'pinfo' },
-      m.poster ? h('div', { class: 'pshot', style: rec.color ? `--c:${rec.color}` : null }, h('img', { src: art(m.poster), alt: '', draggable: 'false', decoding: 'async' })) : null,
-      h('div', { class: 'pcol' }, h('h1', {}, m.title), m.code ? h('p', { class: 'meta pcode' }, m.code) : null,
-        factsLine ? h('p', { class: 'meta pfacts' }, factsLine) : null,
-        scoreText(rec.score) ? h('div', { class: 'chips' }, h('span', { class: 'chip', 'aria-label': 'Score ' + rec.score.toFixed(1) + ' out of 10' }, scoreText(rec.score))) : null, big))
-    : (m.poster ? h('img', { class: 'pposter', src: art(m.poster), alt: '', draggable: 'false' }) : null);
+  const big = h('button', { class: 'bigplay', hidden: true, 'aria-label': 'Play', onclick: () => { big.hidden = true; enterFullscreen(video); video.play().catch(fail); } }, icon('play'));
+  const pic = m.poster ? h('img', { class: 'pposter', src: art(m.poster), alt: '', draggable: 'false' }) : null;
   const fail = () => {                                       // a real media error: tell the Shortcut if it asked, else say so
     if (video.dataset.closed) return;                        // tearing the player down can raise an 'empty src' error: not a failure
     big.hidden = true;
@@ -329,22 +337,26 @@ function openPlayer(m, path, link) {
   video.addEventListener('playing', () => { armed = true; big.hidden = true; err.hidden = true; if (pic) pic.hidden = true; });
   video.addEventListener('error', fail);
   video.addEventListener('ended', () => { savePos(); if (link.xSuccess) follow(link.xSuccess); });
+  const parts = playerTitleParts(m);
   box.replaceChildren(
     h('button', { class: 'round close', 'aria-label': 'Close the player', onclick: goBack }, icon('close')),
-    h('div', { class: 'ptitle' }, h('b', {}, m.title), m.code ? h('span', {}, m.code) : null),
-    ...(isMovie ? [h('div', { class: 'pstage' }, video, err), pic] : [h('div', { class: 'pstage' }, video, pic, big, err)]));
-  box.hidden = false; S.playing = true; S.cb = { link, done: false };
+    h('h1', { class: 'ptitle', 'aria-label': playerTitleText(m) }, ...parts.flatMap((p, k) => [k ? h('span', { class: 'psep', 'aria-hidden': 'true' }, '-') : null, h('span', { class: p.keep ? 'pt keep' : 'pt' }, p.t)])),
+    h('div', { class: 'pstage' }, video, pic, big, err));
+  box.hidden = false; S.playing = true; S.cb = { link, done: false }; lockPage();
   video.src = mediaPath(path);
   if (!link.autoplay) { big.hidden = false; return; }          // autoplay=0: wait for the big Play button
-  const pr = video.play();
+  const pr = video.play();                                   // on iPhone (no playsinline) this alone takes the video full screen, inside the tap
+  enterFullscreen(video);                                    // the video's own route, in the same tap; before metadata only some routes take it
+  video.addEventListener('loadedmetadata', () => enterFullscreen(video), { once: true });   // the iOS native route needs metadata: asked again at once
   if (pr && pr.catch) pr.catch((e) => { if (e && e.name === 'NotAllowedError') big.hidden = false; else if (!e || e.name !== 'AbortError') fail(); });
 }
 function closePlayer() {
   const box = $('#player');
   const video = box.querySelector('video');
   if (S.flushPos) { S.flushPos(); S.flushPos = null; }       // the last position goes in before the video is torn down
+  if (video) { try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); else if (video.webkitDisplayingFullscreen && video.webkitExitFullscreen) video.webkitExitFullscreen(); } catch { /* already out */ } }
   if (video) { video.dataset.closed = '1'; video.pause(); video.removeAttribute('src'); video.load(); }     // release the connection
-  box.hidden = true; box.replaceChildren(); S.playing = false;
+  box.hidden = true; box.replaceChildren(); S.playing = false; unlockPage();
   renderStrip(); if (S.paintDetail) S.paintDetail();       // bars and the big PLAY follow what was just watched
 }
 

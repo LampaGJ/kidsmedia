@@ -1,0 +1,16 @@
+393x852 episode vp [393, 852] scrollH 8577 NE scrollW 393 video [24, 218.2, 345, 623.8] inside True close [72, 72] title [24, 92, 345, 116.2] lines 4.2 fs 22px pinfo False
+   text: 'Wile E. Coyote And Road Runner - (Ep. 22) - Adventures Of The Road Runner' parts []
+393x852 movie vp [393, 852] scrollH 942 NE scrollW 393 video [24, 162.2, 345, 679.8] inside True close [72, 72] title [24, 92, 345, 60.2] lines 2.2 fs 22px pinfo True
+   text: 'Star Wars: Episode IV - A New Hope (Despecialized)' parts []
+834x1194 episode vp [834, 1194] scrollH 9070 NE scrollW 834 video [40, 246.9, 754, 937.1] inside True close [72, 72] title [40, 92, 754, 144.9] lines 4.1 fs 28.356001px pinfo False
+   text: 'Wile E. Coyote And Road Runner - (Ep. 22) - Adventures Of The Road Runner' parts []
+834x1194 movie vp [834, 1194] scrollH 1194 EQ scrollW 834 video [40, 200.9, 754, 983.1] inside True close [72, 72] title [40, 92, 754, 98.9] lines 2.8 fs 28.356001px pinfo True
+   text: 'Star Wars: Episode IV - A New Hope (Despecialized)' parts []
+1180x820 episode vp [1180, 820] scrollH 6177 NE scrollW 1180 video [40, 179, 1100, 689] inside False close [72, 72] title [126, 10, 1014, 101] lines 2.7 fs 30px pinfo False
+   text: 'Wile E. Coyote And Road Runner - (Ep. 22) - Adventures Of The Road Runner' parts []
+1180x820 movie vp [1180, 820] scrollH 820 EQ scrollW 1180 video [40, 121, 1100, 689] inside True close [72, 72] title [126, 10, 1014, 101] lines 2.7 fs 30px pinfo True
+   text: 'Star Wars: Episode IV - A New Hope (Despecialized)' parts []
+844x390 episode vp [844, 390] scrollH 8039 NE scrollW 844 video [40, 341.5, 764, 212] inside False close [72, 72] title [126, 10, 678, 148] lines 4.1 fs 28.695999px pinfo False
+   text: 'Wile E. Coyote And Road Runner - (Ep. 22) - Adventures Of The Road Runner' parts []
+844x390 movie vp [844, 390] scrollH 473 NE scrollW 844 video [40, 153.3, 764, 259] inside False close [72, 72] title [126, 10, 678, 101] lines 2.8 fs 28.695999px pinfo True
+   text: 'Star Wars: Episode IV - A New Hope (Despecialized)' parts []

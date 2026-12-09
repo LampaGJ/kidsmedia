@@ -336,6 +336,32 @@ export const stillOf = (show, ep) => ep.still || show.posterHi || show.poster ||
  * path -> what the player needs (kind, owning record, title, episode code, poster). Movies with several files get the
  * file name as the code so the player says which one is playing.
  */
+/**
+ * The player page's one-line title (#29): 'Show - Episode - S01E37', as parts the page lets shrink one by one. Only an episode's
+ * code is kept whole (keep: true); a movie is its title (and the file name when the title has several files); a loose file is its name.
+ */
+export function playerTitleParts(m) {
+  if (m.kind === 'show' && m.rec) return [{ t: m.rec.title }, { t: m.title }, m.code ? { t: m.code, keep: true } : null].filter((p) => p && p.t);
+  return [{ t: m.title }, m.code ? { t: m.code } : null].filter((p) => p && p.t);
+}
+/** The same line as plain text, for the accessible name. */
+export const playerTitleText = (m) => playerTitleParts(m).map((p) => p.t).join(' - ');
+/**
+ * Whether the video gets the `playsinline` attribute. iPhone Safari plays a video that lacks it full screen at once, inside the tap,
+ * which is the one route to "fullscreen by default" there that needs no metadata (webkitEnterFullscreen throws before it); iPad and
+ * everything else keep it inline and enter fullscreen through requestFullscreen on the video. iPadOS reports a Mac user agent, so
+ * only an explicit iPhone/iPod counts here.
+ */
+export const playsInline = (ua) => !/\b(iPhone|iPod)\b/.test(ua || '');
+/** The fullscreen routes a video element offers, in the order to try them: the standard one, the WebKit element one, the iOS native one. */
+export function fullscreenRoutes(v) {
+  const r = [];
+  if (v && typeof v.requestFullscreen === 'function') r.push('requestFullscreen');
+  if (v && typeof v.webkitRequestFullscreen === 'function') r.push('webkitRequestFullscreen');
+  if (v && typeof v.webkitEnterFullscreen === 'function') r.push('webkitEnterFullscreen');
+  return r;
+}
+
 export function buildMediaIndex(movies, shows) {
   const m = new Map();
   for (const rec of movies) for (const [i, f] of rec.files.entries()) {

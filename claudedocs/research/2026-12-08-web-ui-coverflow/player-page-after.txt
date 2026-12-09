@@ -1,0 +1,16 @@
+393x852 episode vp [393, 852] scrollH 852 EQ scrollW 393 video [24, 84, 345, 758] inside True close [64, 64] title [98, 28, 271, 28] lines 1 fs 22px pinfo False
+   text: 'Wile E. Coyote and Road Runner-Wile E. Coyote And Road Runner - (Ep. 22) - Adventures Of The Road Runner' parts [['Wile E. Coyote and Road Runner', True], ['Wile E. Coyote And Road Runner - (Ep. 22) - Adventures Of The Road Runner', True]]
+393x852 movie vp [393, 852] scrollH 852 EQ scrollW 393 video [24, 84, 345, 758] inside True close [64, 64] title [98, 28, 271, 28] lines 1 fs 22px pinfo False
+   text: 'Star Wars: Episode IV - A New Hope (Despecialized)' parts [['Star Wars: Episode IV - A New Hope (Despecialized)', True]]
+834x1194 episode vp [834, 1194] scrollH 1194 EQ scrollW 834 video [40, 84, 754, 1100] inside True close [64, 64] title [114, 20.5, 680, 43] lines 1 fs 33.360001px pinfo False
+   text: 'Wile E. Coyote and Road Runner-Wile E. Coyote And Road Runner - (Ep. 22) - Adventures Of The Road Runner' parts [['Wile E. Coyote and Road Runner', True], ['Wile E. Coyote And Road Runner - (Ep. 22) - Adventures Of The Road Runner', True]]
+834x1194 movie vp [834, 1194] scrollH 1194 EQ scrollW 834 video [40, 84, 754, 1100] inside True close [64, 64] title [114, 20.5, 680, 43] lines 1 fs 33.360001px pinfo False
+   text: 'Star Wars: Episode IV - A New Hope (Despecialized)' parts [['Star Wars: Episode IV - A New Hope (Despecialized)', True]]
+1180x820 episode vp [1180, 820] scrollH 820 EQ scrollW 1180 video [40, 84, 1100, 726] inside True close [64, 64] title [114, 16, 1026, 52] lines 1 fs 40px pinfo False
+   text: 'Wile E. Coyote and Road Runner-Wile E. Coyote And Road Runner - (Ep. 22) - Adventures Of The Road Runner' parts [['Wile E. Coyote and Road Runner', True], ['Wile E. Coyote And Road Runner - (Ep. 22) - Adventures Of The Road Runner', True]]
+1180x820 movie vp [1180, 820] scrollH 820 EQ scrollW 1180 video [40, 84, 1100, 726] inside True close [64, 64] title [114, 16, 1026, 52] lines 1 fs 40px pinfo False
+   text: 'Star Wars: Episode IV - A New Hope (Despecialized)' parts [['Star Wars: Episode IV - A New Hope (Despecialized)', False]]
+844x390 episode vp [844, 390] scrollH 390 EQ scrollW 844 video [40, 84, 764, 296] inside True close [64, 64] title [114, 20.5, 690, 43] lines 1 fs 33.759998px pinfo False
+   text: 'Wile E. Coyote and Road Runner-Wile E. Coyote And Road Runner - (Ep. 22) - Adventures Of The Road Runner' parts [['Wile E. Coyote and Road Runner', True], ['Wile E. Coyote And Road Runner - (Ep. 22) - Adventures Of The Road Runner', True]]
+844x390 movie vp [844, 390] scrollH 390 EQ scrollW 844 video [40, 84, 764, 296] inside True close [64, 64] title [114, 20.5, 690, 43] lines 1 fs 33.759998px pinfo False
+   text: 'Star Wars: Episode IV - A New Hope (Despecialized)' parts [['Star Wars: Episode IV - A New Hope (Despecialized)', True]]
