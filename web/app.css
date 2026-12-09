@@ -76,11 +76,16 @@ svg.fill { fill: currentColor; stroke: none; }
    half of --padx (12 px on a phone; --padx is 24 px at 393 wide and grows to 37 px at 744, iPad mini portrait). This replaces the 4 px header inset of #31
    for them. Up to 744 px is the narrowest iPad in portrait; above that, and in landscape, the inset and the 680 px cap are as before. */
 @media (orientation: portrait) and (max-width: 744px) { .dock { padding-left: calc(var(--padx) / 2); padding-right: calc(var(--padx) / 2); } }
-/* The two ovals overlap by half their end padding (--tp, measured in app.js so the labels fill the pill): the space between the labels with
-   neither selected is then 1.5 --tp (it was about 4 and 1.7 times the padding), and the neighbouring label stands 0.5 --tp clear of the
-   selected oval. The selected oval is painted (and hit) on top. */
+/* The two ovals overlap by half their end padding (--tp): the space between the labels with neither selected is then 1.5 --tp (it was about 4 and 1.7 times the
+   padding), and the neighbouring label stands 0.5 --tp clear of the selected oval. The selected oval is painted (and hit) on top.
+   v5.16 (#48): all of it is static CSS from the first paint. Until 5.15 app.js measured the two labels after the first frame and wrote --tp (24 px at first paint, 37 to 43
+   px about 75 ms later), which moved the ovals 27 px and the labels 11 px in one jump. Now the labels sit in boxes of a fixed width (--w1, --w2 em: the widths measured on the
+   real labels), the pill is a size container (its width is fixed by its own rule, so the containment changes nothing), and --tp = tabPad() of lib.js written as a calc() of the pill's
+   content width (100cqw): p = (inner - w1 - w2) / (4 - TAB_OVERLAP), clamped to 22 to 64 px. Nothing is measured and no script writes a length. */
 .toggle {
-  --tp: 24px; --ts: .8;                                       /* --ts = TOGGLE_SCALE (web/lib.js): v5.13 (#45) draws the whole toggle at 80% of its v5.12 size: every length below is its old value times --ts */
+  --ts: .8; --fs: calc(clamp(22px, 5.2vw, 44px) * var(--ts)); --w1: 6.4; --w2: 5.05;   /* label box widths in em of --fs (measured: 6.38 to 6.40 and 5.02 to 5.05 at 34 px and up) */
+  --tp: clamp(22px, calc((100cqw - (var(--w1) + var(--w2)) * var(--fs)) / 3.5), 64px);
+  container-type: inline-size;                                       /* --ts = TOGGLE_SCALE (web/lib.js): v5.13 (#45) draws the whole toggle at 80% of its v5.12 size: every length below is its old value times --ts */
   pointer-events: auto; isolation: isolate; width: min(100%, calc(680px * var(--ts))); display: flex; justify-content: center; padding: calc(6px * var(--ts)); border-radius: 999px;
   background: linear-gradient(180deg, rgba(0,0,0,.8), rgba(28,28,30,.8));   /* black to dark gray (#000 to #1c1c1e) at 80% opacity, over a blur of what scrolls beneath; the pill itself is the blur layer, in no transformed container */
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
@@ -96,6 +101,11 @@ svg.fill { fill: currentColor; stroke: none; }
 .toggle button[aria-pressed="true"] { background: var(--sun); color: #2b1a00; }
 .toggle .e { font-size: 1.1em; }
 @media (max-height: 520px) { .toggle button { min-height: calc(64px * var(--ts)); } }
+@media (max-width: 422px) { .toggle { --w1: 6.65; --w2: 5.27; } }                     /* below 423 px the label is at its 22 px minimum, where the emoji advance is relatively wider (measured 6.65 and 5.27 em at 17.6 px) */
+.toggle .lbl { box-sizing: content-box; justify-content: center; line-height: 1.15; }  /* #48: fixed-width, fixed-line-height label boxes: the text and the emoji cannot move the buttons */
+.toggle button[data-tab="shows"] .lbl { width: calc(var(--w1) * var(--fs)); }
+.toggle button[data-tab="movies"] .lbl { width: calc(var(--w2) * var(--fs)); }
+.toggle .e { display: inline-block; flex: none; width: 1.3em; text-align: center; line-height: 1; }   /* the emoji sits in a box of its own fixed size, whatever its advance */
 .round { flex: none; width: clamp(64px, 8vw, 84px); height: clamp(64px, 8vw, 84px); border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.16); }
 .round svg { width: 44%; height: 44%; }
 
@@ -354,7 +364,7 @@ body:not([data-view="home"]) .sortfix, body[data-search="open"] .sortfix { opaci
 
 /* The sync light that sat inside the footer pill is gone (#33): the owner has no newness indicator. The sync itself (app.js runSync) is unchanged. */
 .toggle { position: relative; }
-.toggle button[data-tab] { font-size: calc(clamp(22px, 5.2vw, 44px) * var(--ts)); white-space: nowrap; }
+.toggle button[data-tab] { font-size: var(--fs); white-space: nowrap; }
 
 /* The grown-ups sheet (#40): reached only by the hash #grownups. Sober: a dark card over a blurred, dimmed layer, big plain controls. */
 .gu { position: fixed; inset: 0; z-index: var(--z-grown); display: grid; place-items: center; padding: 24px; overflow: auto; background: rgba(12,6,34,.7); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); animation: fade-in var(--dur-fade) var(--ease-out) backwards; }

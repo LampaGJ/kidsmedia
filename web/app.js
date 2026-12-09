@@ -7,10 +7,10 @@ import {
   defaultSort, nextSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, episodeRows, nextScope, pressedTab, searchHits, hitMeta,
   sortMenuModel, pullOffset, pullReady, pullFrame, PULL_SPIN_MS, markRefresh, takeRefresh, calmRoute, pullAxis, pullMayStart, PULL_FIRE, GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry, stillOf, buildMediaIndex, playerTitleParts, playerTitleText, playsInline, fullscreenRoutes,
   DEVICE_KEY, GUEST, deviceFingerprint, startProfile, readIdentity, identityDecision, pkey, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, favoritesOf, recentOf, sortsOf, playedMap,
-  voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, tabPad, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPath, notchMode, stripFit, NOTCH_PAD, playLayout, ROW_PAD, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
+  voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPath, notchMode, stripFit, NOTCH_PAD, playLayout, ROW_PAD, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
   posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, shouldCloseMenu, MENU_LABEL,
   motionMs, withSfxPref, sfxOn, sfxVolume, sameSequence, notchShouldShow, notchStep, PRESS_DOWN, pressSoundEvent, VIEWPORT_META, VIEWPORT_NUDGE, isZoomed, mashDue, isPalm, touchState, touchStep, tapAllowed, shouldReturnHome, anchorAction, GROWNUPS_HASH, SFX_LEVELS, sfxLevelOf, withSfxLevel,
-} from './lib.js?b=5.15.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
+} from './lib.js?b=5.16.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
 window.__kmBoot = 1;           // the watchdog in index.html reads this: the module graph linked and this file is running
 
 // Sound is optional. sfx.js is loaded on its own, after the page works, so a missing, stale or broken sfx.js (or no Web Audio at all) can only mean
@@ -32,7 +32,7 @@ const sfx = (event) => { try { return !quiet && sfxPlay ? sfxPlay(event) : false
 const sfxDown = (event) => { try { return !quiet && sfxDownPlay ? sfxDownPlay(event) : false; } catch { return false; } };
 function startSfx() {
   try {
-    import('./sfx.js?b=5.15.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; }).catch(() => { /* silent */ });
+    import('./sfx.js?b=5.16.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; }).catch(() => { /* silent */ });
   } catch { /* an engine without dynamic import: silent */ }
 }
 
@@ -1280,13 +1280,7 @@ async function boot() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && S.lib) renderRows(); });
   const dock = $('#dock');                    // keep the bottom padding equal to the real footer height, so nothing hides behind it
   new ResizeObserver(() => { if (dock.offsetHeight) document.documentElement.style.setProperty('--dock', dock.offsetHeight + 'px'); }).observe(dock);
-  const tabs = $('#tabs');                    // the two ovals overlap by their own end padding (#31): measured from the real labels, kept on --tp (the pill's own padding is scaled with it, #45)
-  const fitTabs = () => {
-    const [l1, l2] = [...tabs.querySelectorAll('.lbl')].map((el) => el.getBoundingClientRect().width);
-    if (tabs.clientWidth && l1 && l2) tabs.style.setProperty('--tp', tabPad(tabs.clientWidth - 2 * parseFloat(getComputedStyle(tabs).paddingLeft || 6), l1, l2).toFixed(2) + 'px');
-  };
-  new ResizeObserver(fitTabs).observe(tabs); addEventListener('orientationchange', fitTabs);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTabs);
+  // The footer toggle's geometry is static CSS from the first paint (#48): --tp is a calc() of the pill's own width (container units) and fixed label boxes, nothing is measured or written here.
   const libP = (async () => {
     try { const r = await fetch('/data/library.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return await r.json(); } catch { return null; }
   })();
@@ -1294,7 +1288,7 @@ async function boot() {
   if (!S.ps.guest) migrateOnce(S.ps.id);
   document.body.dataset.notch = recentOf(S.ps.state(), Infinity).length ? 'on' : 'off';   // before the first paint: whether the page reserves room for the notch (renderStrip corrects it once the catalogue is known)
   const lib = await libP;
-  if (!lib) { $('#loading').hidden = true; $('#error').hidden = false; startSync(); identify(); return; }
+  if (!lib) { $('#error').hidden = false; startSync(); identify(); return; }
   S.lib = lib; S.v = encodeURIComponent(lib.generated);
   const by = (a, b) => (sortKey(a.title) < sortKey(b.title) ? -1 : 1);
   S.movies = [...lib.movies]; S.shows = [...lib.shows];
@@ -1303,7 +1297,6 @@ async function boot() {
   for (const m of S.movies) S.byKey.set('movie:' + m.id, m);
   for (const s of S.shows) S.byKey.set('show:' + s.id, s);
   S.scope = 'all';                            // launch on Home: neither tab selected
-  $('#loading').hidden = true;
   buildGrid();
   applyScope();
   initSearch(); initPull(); if (AIR.ok) airVideo();
@@ -1317,5 +1310,5 @@ async function boot() {
 }
 // A boot that throws must never leave the page blank: say so with the page's own error panel (Try again reloads).
 boot().catch((e) => {
-  try { console.error('boot failed:', e); $('#loading').hidden = true; $('#error').hidden = false; } catch { /* nothing left to show */ }
+  try { console.error('boot failed:', e); $('#error').hidden = false; } catch { /* nothing left to show */ }
 });

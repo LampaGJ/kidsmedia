@@ -16,7 +16,7 @@
 <link rel="icon" href="favicon.svg?v=5.3" type="image/svg+xml">
 <style>.topband { position: fixed; left: 0; right: 0; top: 0; height: 8px; background: #000; z-index: 200; }</style>
 <style>body { background: #1b1140; color: #fff; }</style>
-<link rel="stylesheet" href="app.css?b=5.15.0">
+<link rel="stylesheet" href="app.css?b=5.16.0">
 </head>
 <body data-view="home" data-scope="all">
 <!-- The thin black top band (#46): STATIC, first child of body, on every size, view and state, black from the very first paint. Safari colours its top bar from what is painted at the top edge when the page loads, and not again later; so this is not made by script, is not in the notch or in #home, and nothing animates it or its ancestors. -->
@@ -51,7 +51,6 @@
   </section>
   <div class="grid" id="grid"></div>
   <p id="empty" class="state" hidden></p>
-  <p id="loading" class="state">Getting the shows ready...</p>
   <div id="error" class="state" hidden>
     <p>Oh no! The shows are asleep.<br>Is the drive plugged in?</p>
     <button id="retry" class="big">Try again</button>
@@ -68,11 +67,10 @@
    after 12 s, re-fetch every file from the server once (cache: 'reload' replaces the cached copy), then reload once. If that does not
    help, say so on the page, with a Try again button, instead of leaving it empty. Plain ES5 on purpose. */
 (function () {
-  var B = '5.15.0', KEY = 'km.v1.heal', FILES = ['app.js', 'lib.js', 'sfx.js', 'app.css'], done = false;
+  var B = '5.16.0', KEY = 'km.v1.heal', FILES = ['app.js', 'lib.js', 'sfx.js', 'app.css'], done = false;
   function show() {
     try {
-      var l = document.getElementById('loading'), e = document.getElementById('error');
-      if (l) l.hidden = true;
+      var e = document.getElementById('error');
       if (e) e.hidden = false;
     } catch (x) { /* nothing left to show */ }
   }
@@ -102,6 +100,6 @@
 })();
 </script>
 <script>/* ?band=<px> tries another thickness of the top band (tuning in Safari responsive design mode); nothing else reads it */(function () { var m = /[?&]band=(\d{1,3})\b/.exec(location.search); if (m) document.documentElement.style.setProperty('--tb', m[1] + 'px'); })();</script>
-<script type="module" src="app.js?b=5.15.0"></script>
+<script type="module" src="app.js?b=5.16.0"></script>
 </body>
 </html>

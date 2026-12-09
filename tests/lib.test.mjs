@@ -459,9 +459,9 @@ test('sync: the status dot', () => {
   assert.equal(syncStatus({ pending: 0, lastOk: false }), 'offline'); assert.equal(syncStatus({ pending: 0, lastOk: null }), 'offline');
 });
 
-const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.15.05 (KHTML, like Gecko) Version/26.0 Safari/605.15.05';
-const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.15.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
-const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.15.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.16.05 (KHTML, like Gecko) Version/26.0 Safari/605.16.05';
+const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.16.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.16.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
 const ipadEnv = { ua: IPAD_MAC_UA, maxTouchPoints: 5, screenWidth: 834, screenHeight: 1194, dpr: 2, cores: 8, colorDepth: 24, language: 'en-US' };
 
 test('fingerprint: an iPad that presents a Mac UA is an iPad, an iPhone is an iPhone, a Mac without touch is a Mac', () => {
@@ -1110,7 +1110,7 @@ test('player title parts (#29): Show - Episode - S01E37, only the code is kept w
 });
 test('fullscreen routes (#29): iPhone drops playsinline so play() itself goes full screen; the video element routes are tried in order', () => {
   assert.equal(playsInline('Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)'), false);
-  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.15.05'), true);   // iPad reports a Mac
+  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.16.05'), true);   // iPad reports a Mac
   assert.equal(playsInline(''), true);
   assert.deepEqual(fullscreenRoutes({ requestFullscreen() {}, webkitEnterFullscreen() {} }), ['requestFullscreen', 'webkitEnterFullscreen']);
   assert.deepEqual(fullscreenRoutes({}), []); assert.deepEqual(fullscreenRoutes(null), []);
@@ -1224,8 +1224,6 @@ test('toggle css (#31): no gap, the second oval overlaps the first by --tp, the 
   assert.ok(/\.toggle button \{[^}]*padding: 0 var\(--tp\)/.test(CSS) && !/\.toggle \{[^}]*gap: 6px/.test(CSS));
   assert.ok(/\.toggle button\[aria-pressed="true"\] \{ z-index: var\(--z-pressed\); \}/.test(CSS));
   assert.ok(/\.dock \{[^}]*padding: 0 var\(--edgeR\) calc\(var\(--sab\) \+ 12px\) var\(--edgeL\);/.test(CSS), 'the base rule keeps the header inset (landscape, iPad)');
-  const app = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
-  assert.ok(/tabPad\(tabs\.clientWidth - 2 \* parseFloat\(getComputedStyle\(tabs\)\.paddingLeft/.test(app), 'the fit uses the pill\'s own (scaled) padding');
   assert.equal((readCss(new URL('../web/index.html', import.meta.url), 'utf8').match(/class="lbl"/g) || []).length, 2);
 });
 
@@ -1383,7 +1381,7 @@ function watchdog({ booted = false, last = null, noFetch = false, noStorage = fa
   assert.ok(m && /__kmBoot/.test(m[1]), 'the first inline classic script is the watchdog');
   const log = { fetched: [], reloads: 0, timers: [], listeners: [], storage: {} };
   if (last != null) log.storage['km.v1.heal'] = String(last);
-  const els = { loading: { hidden: false }, error: { hidden: true } };
+  const els = { error: { hidden: true } };
   const ctx = {
     Date, Promise, Number, String, RegExp, console,
     setTimeout: (fn, ms) => { log.timers.push({ fn, ms }); return 1; },
@@ -1408,14 +1406,14 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.15.0', 'app.js?b=5.15.0', 'lib.js?b=5.15.0', 'sfx.js?b=5.15.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.16.0', 'app.js?b=5.16.0', 'lib.js?b=5.16.0', 'sfx.js?b=5.16.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
   assert.equal(w.log.reloads, 1);
   const again = watchdog({ last: Date.now() - 1000 });                       // reloaded just now and still broken: tell the child, do not loop
   again.log.listeners.find((l) => l.type === 'error').fn({ target: { tagName: 'SCRIPT' } }); await tick();
-  assert.equal(again.log.reloads, 0); assert.equal(again.els.error.hidden, false); assert.equal(again.els.loading.hidden, true);
+  assert.equal(again.log.reloads, 0); assert.equal(again.els.error.hidden, false);
 });
 
 test('black screen: the watchdog does nothing once app.js has started, fires a 12 s timer otherwise, and survives an engine without fetch', async () => {
@@ -1552,7 +1550,7 @@ test('#33: the close button is a red disc with a heavy white X, at least 44 px, 
   assert.ok(!/\.s-x svg[^{]*\{[^}]*rotate/.test(CSS) && !/\.s-go svg[^{]*\{[^}]*(rotate|transform)/.test(CSS));
 });
 
-// ============================================ the speaker and music buttons are gone; the grown-ups sheet (#40, 5.15.0) --
+// ============================================ the speaker and music buttons are gone; the grown-ups sheet (#40, 5.16.0) --
 import { GROWNUPS_HASH, SFX_LEVELS as GU_LEVELS, sfxLevelOf, withSfxLevel, sfxOn as guSfxOn, sfxVolume as guVol, voicePromptOn as guVoice, withVoicePref as guWithVoice } from '../web/lib.js';
 test('#40: #voiceBtn and #sfxBtn no longer exist anywhere in the child UI', () => {
   const html = readCss(new URL('../web/index.html', import.meta.url), 'utf8');
@@ -1588,7 +1586,7 @@ test('#40: the grown-ups sheet is reached only by the hash, has no button anywhe
   assert.ok(/\.gu-seg button \{ flex: 1 1 0; min-height: 68px;/.test(CSS));
 });
 
-// ============================================ the open search bar's ring stays on screen and is gold (#41, 5.15.0) --
+// ============================================ the open search bar's ring stays on screen and is gold (#41, 5.16.0) --
 test('#41: the open bar sits its ring plus a gap in from each screen edge, so the whole gold ring shows; no purple', () => {
   const root = CSS.slice(CSS.indexOf(':root'), CSS.indexOf('}', CSS.indexOf(':root')));
   const ring = +/--sring:\s*(\d+)px/.exec(root)[1], gap = +/--sgap:\s*(\d+)px/.exec(root)[1];
@@ -1760,7 +1758,7 @@ test('#45 footer toggle: every length is its v5.12 value times one scale token, 
   assert.ok(/-webkit-backdrop-filter: blur\(14px\)/.test(tg.body) && /[^-]backdrop-filter: blur\(14px\)/.test(tg.body));
   assert.ok(!/transform|filter:\s/.test(tg.body.replace(/backdrop-filter[^;]*;/g, '')), 'no transform on the blur layer');
   assert.ok(/\.toggle button \{[^}]*min-height: calc\(clamp\(68px, 9\.5vw, 96px\) \* var\(--ts\)\)/.test(CSS));
-  assert.ok(/\.toggle button\[data-tab\] \{ font-size: calc\(clamp\(22px, 5\.2vw, 44px\) \* var\(--ts\)\);/.test(CSS));
+  assert.ok(/\.toggle button\[data-tab\] \{ font-size: var\(--fs\);/.test(CSS) && /--fs:\s*calc\(clamp\(22px, 5\.2vw, 44px\) \* var\(--ts\)\)/.test(CSS));
   assert.ok(/@media \(max-height: 520px\) \{ \.toggle button \{ min-height: calc\(64px \* var\(--ts\)\); \} \}/.test(CSS));
   // the 44 px tap floor: the smallest button height at scale
   assert.ok(Math.min(68, 64) * TOGGLE_SCALE >= 44, 'the smallest toggle button is still at least 44 px tall');
@@ -1872,4 +1870,26 @@ test('notch spacing (#47): the Play triangle sits close to the wall and far from
   assert.ok(NOTCH_PLAY_WALL - curveX > 15, 'clear of the corner curve');
   const html = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
   assert.ok(/playLayout\(0\)/.test(html) && /playLayout\(ROW_PAD\)/.test(html) && /--play-ml:\$\{pl\.ml\}px;--play-mr:\$\{pl\.mr\}px/.test(html));
+});
+
+test('toggle geometry is static CSS from the first paint (#48): no measuring, no script-written length, fixed label boxes, the loading message gone', () => {
+  const app = readCss(new URL('../web/app.js', import.meta.url), 'utf8'), html = readCss(new URL('../web/index.html', import.meta.url), 'utf8');
+  assert.ok(!/fitTabs|tabPad|setProperty\('--tp'/.test(app), 'app.js no longer measures the labels or writes --tp (it moved the ovals 27 px and the labels 11 px about 75 ms after the first paint)');
+  assert.ok(!/getBoundingClientRect\(\)\.width\)\.map|querySelectorAll\('\.lbl'\)/.test(app));
+  const tg = rulesOf(CSS).find((r) => r.sel === '.toggle');
+  assert.ok(/container-type:\s*inline-size/.test(tg.body) && /--tp:\s*clamp\(22px, calc\(\(100cqw - \(var\(--w1\) \+ var\(--w2\)\) \* var\(--fs\)\) \/ 3\.5\), 64px\)/.test(tg.body), '--tp is lib.js tabPad as a calc of the pill\'s own content width');
+  assert.ok(/width:\s*min\(100%, calc\(680px \* var\(--ts\)\)\)/.test(tg.body), 'the pill\'s own width does not depend on its content, so the size containment changes nothing');
+  assert.ok(!/--tp:\s*24px/.test(CSS), 'no first-paint default that a script then replaces');
+  assert.ok(/\.toggle button\[data-tab="shows"\] \.lbl \{ width: calc\(var\(--w1\) \* var\(--fs\)\); \}/.test(CSS) && /\.toggle button\[data-tab="movies"\] \.lbl \{ width: calc\(var\(--w2\) \* var\(--fs\)\); \}/.test(CSS));
+  assert.ok(/\.toggle \.e \{[^}]*width: 1\.3em[^}]*line-height: 1;/.test(CSS) && /\.toggle \.lbl \{[^}]*line-height: 1\.15/.test(CSS), 'the emoji box and the label line are fixed');
+  assert.ok(/\.toggle button\[data-tab\] \{ font-size: var\(--fs\)/.test(CSS) && /--fs:\s*calc\(clamp\(22px, 5\.2vw, 44px\) \* var\(--ts\)\)/.test(tg.body));
+  // the calc equals tabPad for the labels' measured widths at the four sizes (iPad portrait 834: pill 544, padding 4.8, fs 34.7 px; iPhone portrait 393: pill 369, fs 17.6 px)
+  for (const [pill, fs, w1, w2] of [[544, 34.7, 6.4, 5.05], [544, 35.2, 6.4, 5.05], [544, 35.1, 6.4, 5.05], [369, 17.6, 6.65, 5.27]]) {
+    const inner = pill - 2 * 4.8, p = Math.min(64, Math.max(22, (inner - (w1 + w2) * fs) / 3.5));
+    assert.ok(Math.abs(p - tabPad(inner, w1 * fs, w2 * fs)) < 1e-9);
+  }
+  assert.ok(/@media \(max-width: 422px\) \{ \.toggle \{ --w1: 6\.65; --w2: 5\.27; \} \}/.test(CSS));
+  // the loading message is gone: no element, no string, no code that hides it; the friendly error panel stays
+  assert.ok(!/Getting the shows ready|id="loading"|getElementById\('loading'\)/.test(html) && !/Getting the shows ready|#loading|'loading'\)/.test(app) && !/#loading/.test(CSS));
+  assert.ok(/id="error"/.test(html) && /The shows are asleep/.test(html) && /id="retry"/.test(html) && /\$\('#error'\)\.hidden = false/.test(app));
 });
