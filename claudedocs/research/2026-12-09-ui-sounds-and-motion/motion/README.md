@@ -9,11 +9,11 @@ Open `demo.html` on the iPad or iPhone (it is one static file, no network):
 - from a Mac on the same network: `python3 -I -m http.server 8791 --directory <this folder>` then open `http://<mac>:8791/demo.html`;
 - or AirDrop the file and open it in Safari.
 
-36 rows, one per interaction. Each has a Replay button. Press the real buttons too: every pressed state is live. The Speed slider is playback speed (default 0.5x, the shipped speed: `--spd: 2`; the times printed in each row are at 1x, so double them) and "Preview reduced motion" shows what a child with the iOS setting sees. The OS setting works as well. The hold ring (rows 6 and 7) is fixed at 450 ms on purpose: it is the long-press threshold, not decoration.
+38 rows, one per interaction. Each has a Replay button. Press the real buttons too: every pressed state is live. The Speed slider is playback speed (default 0.5x, the shipped speed: `--spd: 2`; the times printed in each row are at 1x, so double them) and "Preview reduced motion" shows what a child with the iOS setting sees. The OS setting works as well. The hold ring (rows 6 and 7) is fixed at 450 ms on purpose: it is the long-press threshold, not decoration.
 
 ## Read it
 
-- `motion-spec.md`: the inventory (34 entries), the 36-row spec table (duration, spring, stagger, extra, reduced variant, sound event and cue), the tokens, the Phase B work list, 22 hazards with fixes, the verification.
+- `motion-spec.md`: the inventory (34 entries), the 38-row spec table (duration, spring, stagger, extra, reduced variant, sound event and cue), the tokens, the Phase B work list, 24 hazards with fixes, the verification.
 - `motion.css`: paste-ready tokens, keyframes and rules, using the app's own selectors.
 
 ## Decisions made (all reversible)

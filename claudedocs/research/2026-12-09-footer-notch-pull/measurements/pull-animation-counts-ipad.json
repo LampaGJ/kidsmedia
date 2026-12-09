@@ -1,0 +1,84 @@
+{
+ "before": {
+  "all": 2,
+  "ptr": {
+   "tr": "",
+   "op": "",
+   "glyph": "arrow",
+   "cls": "",
+   "children": 1,
+   "anims": []
+  }
+ },
+ "mid": {
+  "all": 2,
+  "ptr": {
+   "tr": "translateY(-10.8px)",
+   "op": "0.71",
+   "glyph": "arrow",
+   "cls": "",
+   "children": 1,
+   "anims": []
+  }
+ },
+ "atThreshold": {
+  "all": 2,
+  "ptr": {
+   "tr": "translateY(56px)",
+   "op": "1",
+   "glyph": "check",
+   "cls": "",
+   "children": 1,
+   "anims": []
+  }
+ },
+ "releasedFire": {
+  "all": 3,
+  "ptr": {
+   "tr": "translateY(56px)",
+   "op": "1",
+   "glyph": "check",
+   "cls": "firing",
+   "children": 1,
+   "anims": [
+    {
+     "el": "#ptr",
+     "kind": "CSSAnimation",
+     "prop": "ptr-spin"
+    }
+   ]
+  },
+  "list": [
+   {
+    "el": "DIV.poster",
+    "kind": "CSSAnimation",
+    "prop": "row-tilt"
+   },
+   {
+    "el": "DIV.poster",
+    "kind": "CSSAnimation",
+    "prop": "row-tilt"
+   },
+   {
+    "el": "#ptr",
+    "kind": "CSSAnimation",
+    "prop": "ptr-spin"
+   }
+  ]
+ },
+ "spinMid": {
+  "rot": "92.61555deg"
+ },
+ "afterFire": {
+  "fired": 1,
+  "all": 2,
+  "ptr": {
+   "tr": "translateY(56px)",
+   "op": "1",
+   "glyph": "check",
+   "cls": "firing",
+   "children": 1,
+   "anims": []
+  }
+ }
+}

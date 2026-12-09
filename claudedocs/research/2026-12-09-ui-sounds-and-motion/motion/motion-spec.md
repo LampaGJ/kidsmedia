@@ -9,7 +9,7 @@ Files in this folder:
 | File | What it is |
 |---|---|
 | `motion.css` | The tokens, keyframes and rules, with the app's own selectors. Paste it after the last rule of `web/app.css`. |
-| `demo.html` | The proof page: 36 rows, a replay button each, a speed slider (default 0.5x, the shipped speed, `--spd: 2`), a reduced-motion preview. It inlines `motion.css`, so it runs the CSS that ships. |
+| `demo.html` | The proof page: 38 rows, a replay button each, a speed slider (default 0.5x, the shipped speed, `--spd: 2`), a reduced-motion preview. It inlines `motion.css`, so it runs the CSS that ships. |
 | `gen-springs.py`, `build-demo.py`, `demo.template.html` | Generators. `python3 -I gen-springs.py` prints the spring tokens; `python3 -I build-demo.py` rebuilds `demo.html`. |
 
 ## 1. The rules this spec follows
@@ -108,7 +108,7 @@ Page transitions: none. `route()` flips `hidden` on `#home`, `#movie`, `#show` (
 
 Not animated (checked): `.mbar` fill is a static `width: calc(var(--p) * 100%)` (:424); `.tmitem:active` and `.hit:active` change background only; `.sdot` changes colour only; the Favorites `.row` has native momentum and snap (`scroll-snap-stop: always`). JS timing that interacts: `LONGPRESS_MS = 450` (lib.js:740), the 320 ms `fired` removal (app.js:626), the 500 ms click swallow (app.js:620), the two-frame menu open (app.js:600-607, with the `elementFromPoint` cover check).
 
-## 4. The spec: 36 rows
+## 4. The spec: 38 rows
 
 Columns: new duration (ratio to today), easing token, stagger, the "excited" extra, the reduced-motion variant, the sound event and when it plays. "Reduced" is what `--mv: 0, --spd: 1` gives (Phase B; normal speed, fades only) plus the named overrides. Sounds are silent under reduced motion per #32 Phase B; that is the sound agent's rule, restated here so nothing plays without its motion.
 
@@ -152,6 +152,8 @@ Columns: new duration (ratio to today), easing token, stagger, the "excited" ext
 | 34 | Glow colour: `body` `--c` | 900 ms (1.5x) | `ease-in-out` | none | a slow colour bloom | 450 ms | none |
 | 35 | Row scroll tilt (optional): `.row .card.small .poster` | scroll-driven | linear over `view(inline)` | none | edge posters tilt 38 deg, shrink .88, dim to .55 | removed | none |
 | 36 | Voice button: `.vbtn`, `.vbtn .wave` | pop-in 480 at 260 ms; waves 480 | `--ease-spring` | none | spins in; the two sound waves slide in when turned on | fade | `tap` |
+| 37 | Pull to refresh (v5.13, #45, replaces the #34 disc): `#ptr`, ONE element with one glyph (a yellow circle, arrow down) | follow: none (inline, from the finger); slide back 220 ms; the one spin 560 ms (`--dur-jelly`) | follow: none; slide back `--ease-out`; spin `--ease-inout` | none | the circle follows the finger straight down with rubber-band resistance (`pullOffset`, 1.5x) and fades in; at the threshold the arrow becomes a check (a glyph swap, no motion); released past it the circle stays where it is and spins once (the individual `rotate`) while the page reloads; released short it slides up and fades out | `--mv: 0`: it does not move, it only fades in and out, and it does not spin | `page-forward` at release (past the threshold only) |
+| 38 | Refresh: calm (v5.13, #45): `html[data-calm]`, `body.calmfade` | one fade, 180 ms (`--dur-calm`) | `ease-out` | none | after a pull-to-refresh (or watchdog) reload that lands on Home, the page returns still and fully drawn: no notch drop, no tile stagger, no poster pop-ins, no progress wipe, no image fade-ins, no entrance on any other intro rule, and it does not scroll (it is back at the top); it appears in ONE plain fade of the whole page | the same (a fade is the reduced form) | none until the first touch; a cold launch from the icon and a first visit keep their intro and their sounds as designed |
 
 Sound events used: tap, longpress-start, menu-open, menu-choose, favorite-on, favorite-off, sort-change, search-open, search-close, key, footer-toggle, page-forward, page-back, open, play, fullscreen, error, recents-tap. All 18 are used. `error` is also paired with the no-results message (row 14); the sound agent should give that one its softest variant.
 
@@ -179,6 +181,8 @@ Sound events used: tap, longpress-start, menu-open, menu-choose, favorite-on, fa
 | 34 | `--c` (the exception) | none | H16 |
 | 35 | rotate, scale, opacity (scroll-driven) | none | H18, H19 |
 | 36 | transform, opacity | none | none new |
+| 37 | transform, opacity, rotate | none (nothing on `#home`; `#ptr` is its own fixed layer) | H23 |
+| 38 | opacity (body, once); the rest is animation-name none on the intro selectors | `body` opacity is the one exception to H01 (the fade is 180 ms, once, and ends at 1) | H24 |
 
 Will-change policy: nothing in a stylesheet. The browser already promotes an element for the life of a running transform or opacity animation and releases it after. Optional JS-set hints, each removed at the end event: `.tmenu` (before it is appended), `.heart` (at the tap). Must never have it: `#home`, `.page`, `.player`, `.pstage`, `video`, `.strip`, `.toggle`, `.round.back`, `.sbar`, `.sresults`, `.row`, `.card`, and any poster in the grid (hundreds of layers, and iOS Safari's texture budget is about 100 MB).
 
@@ -239,6 +243,8 @@ Stacking, clipping and iOS Safari traps each new motion could trigger, with the 
 | H20 | `clip-path` animation is a paint, not compositor, work. | Tiny element, 700 ms, once; both keyframe ends are `inset()` (an end of `none` would not interpolate). |
 | H21 | The global reduced-motion block (:301-303) removes the hold ring, the only feedback that a hold is under way. | Delete the block (section 5); the ring is exempt from reduced motion. |
 | H22 | A `hidden` toggle restarts every animation inside, which is wanted for pages and the player but would replay the Home posters each time Home is shown again. | Posters animate on `.enter`, a class JS adds on a scope change and the first render only. |
+| H23 | Pull to refresh (v5.13, #45): the first version (#34) had a disc, a spinning inner glyph, a pink ready state, a back transition and a firing transition: four things moving at once, which read as a confusing series of elements. | One element, one glyph, one state change (the glyph), one motion at a time: follow (inline transform and opacity), then either one spin (`rotate`, 560 ms at speed 1) or one slide back (transform and opacity, 220 ms). At rest nothing animates (`getAnimations()` on `#ptr` is empty); the spin is the only animation object during a reload. `rotate` is an individual property, so it composes with the inline `transform`. |
+| H24 | Pull to refresh (#45, amendment): the indicator was not the whole problem; the page around it moved too: the notch dropped in again, the tiles staggered, the posters popped in, the progress bars wiped, every image faded in (131 posters: 262 transitions) and the intro sounds played, so a refresh looked like a second launch. Measured on the 5.12.0 build, from the pull to 3 s after the new page: 22 animationstarts and 262 transitionruns. | A refresh is calm. The pull and the boot watchdog set `km.v1.calm` in sessionStorage just before `location.reload()` (a pure `markRefresh`, a window of 60 s); boot reads and clears it once (`takeRefresh`); if the reload lands on Home, `html[data-calm]` turns off the Home intros by selector (not `*`: presses, menus and the scroll-linked row tilt are untouched), `.enter` is not added, `arriveStrip` returns early (the notch is drawn, with no drop, when there are recents), image fades are off, no sound plays until the first touch, the page is scrolled to the top and fades in once (`body.calmfade`). The first click or hashchange ends it (`.enter` removed first, so lifting it starts nothing). During the pull the page is still: nothing redraws (`S.holdDraw`), the indicator is the only element that changes (30 style writes and 1 glyph swap, nothing else), and nothing sounds before the release. Measured after: pull 0 events, release 1 (the one spin), after the reload 3 (the one fade, and 2 scroll-linked `row-tilt` that only move when scrolled), 0 transitions. |
 
 ## 7. Verification
 

@@ -459,9 +459,9 @@ test('sync: the status dot', () => {
   assert.equal(syncStatus({ pending: 0, lastOk: false }), 'offline'); assert.equal(syncStatus({ pending: 0, lastOk: null }), 'offline');
 });
 
-const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.12.05 (KHTML, like Gecko) Version/26.0 Safari/605.12.05';
-const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.12.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
-const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.12.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.13.05 (KHTML, like Gecko) Version/26.0 Safari/605.13.05';
+const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.13.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.13.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
 const ipadEnv = { ua: IPAD_MAC_UA, maxTouchPoints: 5, screenWidth: 834, screenHeight: 1194, dpr: 2, cores: 8, colorDepth: 24, language: 'en-US' };
 
 test('fingerprint: an iPad that presents a Mac UA is an iPad, an iPhone is an iPhone, a Mac without touch is a Mac', () => {
@@ -1110,7 +1110,7 @@ test('player title parts (#29): Show - Episode - S01E37, only the code is kept w
 });
 test('fullscreen routes (#29): iPhone drops playsinline so play() itself goes full screen; the video element routes are tried in order', () => {
   assert.equal(playsInline('Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)'), false);
-  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.12.05'), true);   // iPad reports a Mac
+  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.13.05'), true);   // iPad reports a Mac
   assert.equal(playsInline(''), true);
   assert.deepEqual(fullscreenRoutes({ requestFullscreen() {}, webkitEnterFullscreen() {} }), ['requestFullscreen', 'webkitEnterFullscreen']);
   assert.deepEqual(fullscreenRoutes({}), []); assert.deepEqual(fullscreenRoutes(null), []);
@@ -1174,10 +1174,10 @@ test('notch path (#35, #43): one closed shape, arcs that end tangent at the top 
   const tight = notchPath(300, { left: 0, right: 130, top: 20, bottom: 100 }, { left: 160, right: 240, top: 20, bottom: 100 }, 120);
   assert.ok(tight.r >= 0 && Number.isFinite(tight.r));
 });
-test('css (#35, #44): the notch is solid black, no blur, its own stacking context; a bare yellow triangle, 72 px wide; the page padding follows the notch; the top band', () => {
+test('css (#35, #44, #45): the notch is black fading to 80% at its bottom edge, no blur, its own stacking context; a bare yellow triangle, 72 px wide; the page padding follows the notch; the top band', () => {
   const rule = (sel) => rulesOf(CSS).find((r) => r.sel === sel);
   const st = rule('.strip');
-  assert.ok(/background:\s*#000/.test(st.body) && !/backdrop-filter/.test(st.body) && /isolation:\s*isolate/.test(st.body) && /transform-origin:\s*50% 0/.test(st.body));
+  assert.ok(/background:\s*linear-gradient\(180deg, #000 0, rgba\(0,0,0,var\(--notch-a\)\) 100%\)/.test(st.body) && !/backdrop-filter/.test(st.body) && /isolation:\s*isolate/.test(st.body) && /transform-origin:\s*50% 0/.test(st.body));
   const pl = rule('.stplay');
   assert.ok(new RegExp(`width:\\s*${NOTCH_PLAY}px;\\s*height:\\s*var\\(--th`).test(pl.body) && /background:\s*none/.test(pl.body) && /color:\s*var\(--sun\)/.test(pl.body) && !/border-radius|box-shadow/.test(pl.body), 'no disc, no ring');
   const sv = rule('.stplay svg'); assert.ok(/fill: var\(--sun\)/.test(sv.body) && /stroke: var\(--sun\)/.test(sv.body) && /stroke-linejoin: round/.test(sv.body) && /width: 68px/.test(sv.body));
@@ -1225,7 +1225,7 @@ test('toggle css (#31): no gap, the second oval overlaps the first by --tp, the 
   assert.ok(/\.toggle button\[aria-pressed="true"\] \{ z-index: var\(--z-pressed\); \}/.test(CSS));
   assert.ok(/\.dock \{[^}]*padding: 0 var\(--edgeR\) calc\(var\(--sab\) \+ 12px\) var\(--edgeL\);/.test(CSS), 'the base rule keeps the header inset (landscape, iPad)');
   const app = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
-  assert.ok(/tabPad\(tabs\.clientWidth - 12, l1, l2\)/.test(app));
+  assert.ok(/tabPad\(tabs\.clientWidth - 2 \* parseFloat\(getComputedStyle\(tabs\)\.paddingLeft/.test(app), 'the fit uses the pill\'s own (scaled) padding');
   assert.equal((readCss(new URL('../web/index.html', import.meta.url), 'utf8').match(/class="lbl"/g) || []).length, 2);
 });
 
@@ -1370,7 +1370,7 @@ test('black screen: sound is optional. app.js never links sfx.js statically, sfx
   const app = WEBF('app.js');
   assert.ok(!/^import [^\n]*['"]\.\/sfx\.js/m.test(app), 'a static import of sfx.js lets one broken file stop the whole app');
   assert.ok(/import\('\.\/sfx\.js\?b=[^']+'\)\.then\(/.test(app) && /\.catch\(\(\) => \{ \/\* silent \*\/ \}\)/.test(app));
-  assert.ok(/const sfx = \(event\) => \{ try \{ return sfxPlay \? sfxPlay\(event\) : false; \} catch \{ return false; \} \};/.test(app));
+  assert.ok(/const sfx = \(event\) => \{ try \{ return !quiet && sfxPlay \? sfxPlay\(event\) : false; \} catch \{ return false; \} \};/.test(app));
   assert.ok(/^boot\(\)\.catch\(/m.test(app) && /\$\('#error'\)\.hidden = false/.test(app.slice(app.lastIndexOf('boot().catch'))));
   assert.ok(app.indexOf('window.__kmBoot = 1;') > app.indexOf("from './lib.js?b=") && app.indexOf('window.__kmBoot = 1;') < app.indexOf('const $ = '), 'the watchdog flag is set as soon as the graph links');
   const sfxSrc = WEBF('sfx.js');
@@ -1408,7 +1408,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.12.0', 'app.js?b=5.12.0', 'lib.js?b=5.12.0', 'sfx.js?b=5.12.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.13.0', 'app.js?b=5.13.0', 'lib.js?b=5.13.0', 'sfx.js?b=5.13.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -1552,7 +1552,7 @@ test('#33: the close button is a red disc with a heavy white X, at least 44 px, 
   assert.ok(!/\.s-x svg[^{]*\{[^}]*rotate/.test(CSS) && !/\.s-go svg[^{]*\{[^}]*(rotate|transform)/.test(CSS));
 });
 
-// ============================================ the speaker and music buttons are gone; the grown-ups sheet (#40, 5.12.0) --
+// ============================================ the speaker and music buttons are gone; the grown-ups sheet (#40, 5.13.0) --
 import { GROWNUPS_HASH, SFX_LEVELS as GU_LEVELS, sfxLevelOf, withSfxLevel, sfxOn as guSfxOn, sfxVolume as guVol, voicePromptOn as guVoice, withVoicePref as guWithVoice } from '../web/lib.js';
 test('#40: #voiceBtn and #sfxBtn no longer exist anywhere in the child UI', () => {
   const html = readCss(new URL('../web/index.html', import.meta.url), 'utf8');
@@ -1588,7 +1588,7 @@ test('#40: the grown-ups sheet is reached only by the hash, has no button anywhe
   assert.ok(/\.gu-seg button \{ flex: 1 1 0; min-height: 68px;/.test(CSS));
 });
 
-// ============================================ the open search bar's ring stays on screen and is gold (#41, 5.12.0) --
+// ============================================ the open search bar's ring stays on screen and is gold (#41, 5.13.0) --
 test('#41: the open bar sits its ring plus a gap in from each screen edge, so the whole gold ring shows; no purple', () => {
   const root = CSS.slice(CSS.indexOf(':root'), CSS.indexOf('}', CSS.indexOf(':root')));
   const ring = +/--sring:\s*(\d+)px/.exec(root)[1], gap = +/--sgap:\s*(\d+)px/.exec(root)[1];
@@ -1749,4 +1749,86 @@ test('#44 glyph shifts: the CSS carries exactly the measured numbers in GLYPH_SH
   assert.equal(GLYPH_SHIFT.play, 0);
   assert.ok(/data-g="\$\{name\}"/.test(readFileSync(new URL('../web/app.js', import.meta.url), 'utf8')));
   assert.ok(!/\.seg-arrow\[data-dir="desc"\] svg \{[^}]*translate[^}]*transform/.test(CSS), 'translate and the arrow turn stay separate properties');
+});
+
+import { TOGGLE_SCALE, NOTCH_ALPHA_BOTTOM, pullFrame, PULL_SIZE, PULL_FOLLOW, PULL_SPIN_MS, PULL_FIRE as PF45 } from '../web/lib.js';
+test('#45 footer toggle: every length is its v5.12 value times one scale token, the pill is a black to dark gray gradient at 80% over a blur, on the pill itself', () => {
+  const tg = rulesOf(CSS).find((r) => r.sel === '.toggle');
+  assert.equal(Number(tg.body.match(/--ts:\s*([\d.]+)/)[1]), TOGGLE_SCALE); assert.equal(TOGGLE_SCALE, 0.8);
+  assert.ok(/width: min\(100%, calc\(680px \* var\(--ts\)\)\)/.test(tg.body) && /padding: calc\(6px \* var\(--ts\)\)/.test(tg.body));
+  assert.ok(/background: linear-gradient\(180deg, rgba\(0,0,0,\.8\), rgba\(28,28,30,\.8\)\)/.test(tg.body), '#000 to #1c1c1e, each at 80%');
+  assert.ok(/-webkit-backdrop-filter: blur\(14px\)/.test(tg.body) && /[^-]backdrop-filter: blur\(14px\)/.test(tg.body));
+  assert.ok(!/transform|filter:\s/.test(tg.body.replace(/backdrop-filter[^;]*;/g, '')), 'no transform on the blur layer');
+  assert.ok(/\.toggle button \{[^}]*min-height: calc\(clamp\(68px, 9\.5vw, 96px\) \* var\(--ts\)\)/.test(CSS));
+  assert.ok(/\.toggle button\[data-tab\] \{ font-size: calc\(clamp\(22px, 5\.2vw, 44px\) \* var\(--ts\)\);/.test(CSS));
+  assert.ok(/@media \(max-height: 520px\) \{ \.toggle button \{ min-height: calc\(64px \* var\(--ts\)\); \} \}/.test(CSS));
+  // the 44 px tap floor: the smallest button height at scale
+  assert.ok(Math.min(68, 64) * TOGGLE_SCALE >= 44, 'the smallest toggle button is still at least 44 px tall');
+  assert.ok(/\.dock \{[^}]*calc\(var\(--sab\) \+ 12px\)/.test(CSS) && /orientation: portrait\) and \(max-width: 744px\) \{ \.dock \{ padding-left: calc\(var\(--padx\) \/ 2\)/.test(CSS), 'the safe-area bottom and the phone inset stay');
+});
+test('#45 notch: one gradient on the one clipped shape, alpha 1 at the top and NOTCH_ALPHA_BOTTOM at the bottom; tiles stay opaque', () => {
+  const st = rulesOf(CSS).find((r) => r.sel === '.strip');
+  assert.equal(Number(st.body.match(/--notch-a:\s*([\d.]+)/)[1]), NOTCH_ALPHA_BOTTOM); assert.equal(NOTCH_ALPHA_BOTTOM, 0.8);
+  assert.ok(!/opacity\s*:/.test(st.body), 'no element opacity (it would fade the tiles too)');
+  const app = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
+  assert.ok(/clip-path:path\('\$\{np\.d\}'\)/.test(app), 'still one path');
+});
+test('#45 pull to refresh: one element, pullFrame, one state change, one spin, reduced motion is a fade', () => {
+  const f0 = pullFrame(0), f1 = pullFrame(60), f2 = pullFrame(PF45 - 1), f3 = pullFrame(PF45);
+  assert.equal(f0.y, -PULL_SIZE); assert.equal(f0.opacity, 0); assert.equal(f0.ready, false);
+  assert.ok(f1.y > f0.y && f1.opacity > 0 && f1.opacity <= 1 && !f1.ready, 'follows the finger and fades in');
+  assert.ok(f2.ready === false && f3.ready === true, 'ready exactly at PULL_FIRE');
+  assert.ok(f3.y > f2.y - 1 && f3.opacity === 1, 'fully visible at the threshold');
+  assert.equal(PULL_SIZE, 64); assert.equal(PULL_FOLLOW, 1.5); assert.equal(PULL_SPIN_MS, 560);
+  for (const dy of [0, 20, 80, PF45, 400]) { const r = pullFrame(dy, 0); assert.equal(r.y, pullFrame(PF45, 0).y, 'mv 0: it does not move'); assert.equal(r.opacity, pullFrame(dy).opacity, 'mv 0: it still fades'); }
+  let last = -Infinity; for (const dy of [0, 10, 40, 90, 150, 300, 900]) { const y = pullFrame(dy).y; assert.ok(y >= last); last = y; }
+  const app = readCss(new URL('../web/app.js', import.meta.url), 'utf8'), body = app.slice(app.indexOf('function initPull()'), app.indexOf('// ------------------------------------------------------------------- sync --'));
+  assert.equal((body.match(/h\('div'/g) || []).length, 1, 'one element created');
+  assert.ok(!/ptr-i|classList\.add\('ready'\)|spin\./.test(body), 'no inner spinner, no ring, no ready colour');
+  assert.ok(/fired = true/.test(body) && /if \(fired \|\| e\.touches\.length !== 1\) return;/.test(body), 'one reload');
+  assert.ok(/sfx\('page-forward'\)/.test(body) && /wait\(PULL_SPIN_MS/.test(body));
+  const rs = rulesOf(CSS).filter((r) => /^#ptr/.test(r.sel));
+  assert.deepEqual(rs.map((r) => r.sel), ['#ptr', '#ptr svg', '#ptr svg[data-g="arrow"]', '#ptr.back', '#ptr.firing'], 'no other pull rules');
+  assert.ok(/transition: transform var\(--dur-fast\) var\(--ease-out\), opacity var\(--dur-fast\)/.test(rs[3].body) && /animation: ptr-spin var\(--dur-jelly\) var\(--ease-inout\) backwards/.test(rs[4].body));
+  assert.ok(/@keyframes ptr-spin \{ to \{ rotate: calc\(360deg \* var\(--mv\)\); \} \}/.test(CSS), 'rotate only, none at --mv 0');
+  assert.ok(!/ptr-(i|pulse|ring|trail)/.test(CSS));
+});
+
+import { CALM_KEY, CALM_WINDOW_MS, markRefresh, takeRefresh, calmRoute } from '../web/lib.js';
+const calmStore = (init = {}) => { const m = { ...init }; return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: (k) => { delete m[k]; }, _m: m }; };
+test('#45 a refresh is calm: the flag is set before a reload, read once and cleared; stale, missing, broken or non-Home does nothing', () => {
+  const st = calmStore();
+  assert.equal(takeRefresh(st, 1000), false, 'a cold launch or first visit has no flag: the intro plays');
+  assert.equal(markRefresh(st, 1000), true); assert.equal(st.getItem(CALM_KEY), '1000');
+  assert.equal(takeRefresh(st, 1500), true, 'the reload reads it');
+  assert.equal(st.getItem(CALM_KEY), null, 'and the read clears it');
+  assert.equal(takeRefresh(st, 1600), false, 'read once: a second boot is a launch');
+  markRefresh(st, 1000); assert.equal(takeRefresh(st, 1000 + CALM_WINDOW_MS + 1), false, 'a leftover older than the window is not a refresh'); assert.equal(st.getItem(CALM_KEY), null, 'but it is cleared');
+  markRefresh(st, 5000); assert.equal(takeRefresh(st, 4000), false, 'a flag from the future (clock change) is not trusted');
+  st.setItem(CALM_KEY, 'junk'); assert.equal(takeRefresh(st, 1), false);
+  const broken = { getItem() { throw new Error('denied'); }, setItem() { throw new Error('denied'); }, removeItem() { throw new Error('denied'); } };
+  assert.equal(markRefresh(broken, 1), false); assert.equal(takeRefresh(broken, 1), false, 'private mode: no flag, the intro plays, nothing throws');
+  assert.equal(calmRoute(''), true); assert.equal(calmRoute('#/'), true); assert.equal(calmRoute('#/movie/m-aladdin'), false); assert.equal(calmRoute('#/play/x'), false);
+  const html = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes(`'${CALM_KEY}'`), 'index.html writes the same key');
+  assert.equal((html.match(/calm\(\); location\.reload\(\)/g) || []).length, 3, 'the watchdog heal and both branches of __kmRefresh set it just before location.reload()');
+});
+test('#45 a refresh is calm: one central switch in the CSS, the intros off, one plain fade, no sound until a touch, the notch still shown without its drop', () => {
+  const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
+  assert.ok(/takeRefresh\(sessionStorage, Date\.now\(\)\) && calmRoute\(location\.hash\)/.test(app) && /document\.documentElement\.dataset\.calm = '1'/.test(app));
+  assert.ok(/if \(calmOn\) return;\s*\/\/ a refresh: the posters simply appear/.test(app) && /if \(calmOn\) return;\s*\/\/ a refresh: the notch is there, drawn, without the drop/.test(app));
+  assert.ok(/!quiet && sfxDownPlay/.test(app) && /\['pointerdown', 'touchstart', 'keydown'\]/.test(app), 'sounds stay quiet until the first touch');
+  assert.ok(/scrollTo\(0, 0\); S\.homeY = 0; burst\(document\.body, 'calmfade', 200\)/.test(app), 'back at the top, one fade');
+  assert.ok(/document\.addEventListener\('click', endCalm, true\); addEventListener\('hashchange', endCalm, true\)/.test(app));
+  assert.ok(/for \(const e of document\.querySelectorAll\('\.enter'\)\) e\.classList\.remove\('enter'\)/.test(app), 'lifting the override cannot start an entrance');
+  const rs = rulesOf(CSS);
+  const off = rs.find((r) => /^html\[data-calm\] :is\(/.test(r.sel));
+  assert.ok(off && /animation: none/.test(off.body) && /\.card\.enter \.poster/.test(off.sel) && /\.strip\.arrive/.test(off.sel) && /\.arrive \.stplay/.test(off.sel) && /\.hero/.test(off.sel));
+  assert.ok(rs.some((r) => r.sel === 'html[data-calm] .arrive .mbar::before' && /animation: none/.test(r.body)));
+  assert.ok(rs.some((r) => /^html\[data-calm\] :is\(\.poster img/.test(r.sel) && /transition: none/.test(r.body)));
+  const fade = rs.find((r) => r.sel === 'body.calmfade'); assert.ok(fade && /animation: calm-in var\(--dur-calm\) ease-out backwards/.test(fade.body));
+  assert.ok(/@keyframes calm-in \{ from \{ opacity: 0; \} \}/.test(CSS) && /--dur-calm: calc\(180ms \* var\(--spd\)\)/.test(CSS));
+  assert.ok(!/html\[data-calm\] \*/.test(CSS), 'selectors, not a blanket: only the intros');
+  assert.ok(!/\.row \.card\.small \.poster[^{]*\{[^}]*animation: none/.test(rs.filter((r) => /data-calm/.test(r.sel)).map((r) => r.sel + '{' + r.body + '}').join('')), 'the scroll-linked tilt is not an intro');
+  assert.ok(/if \(S\.holdDraw\) \{ S\.drawPending = true; return; \}/.test(app) && /S\.holdDraw = true;/.test(app) && /S\.holdDraw = false; if \(S\.drawPending\)/.test(app), 'no redraw under a pull');
 });

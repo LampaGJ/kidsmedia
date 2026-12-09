@@ -1083,6 +1083,19 @@ export const pullAxis = (dx, dy) => {
   if (Math.abs(dx) > Math.abs(dy)) return 'h';
   return dy > 0 ? 'v' : 'up';
 };
+// ---- pull to refresh, simple (v5.13, #45): ONE round indicator that follows the finger down and fades in; at the threshold its arrow becomes a check; released past it, it spins once while the page reloads; released short, it slides up and fades out.
+export const PULL_SIZE = 64;          // the indicator's diameter, px
+export const PULL_FOLLOW = 1.5;       // px the indicator travels per px of rubber-banded pull (pullOffset)
+export const PULL_SPIN_MS = 560;      // the one spin and the wait before the reload, at speed 1 (= --dur-jelly in motion.css, before --spd)
+/**
+ * The indicator for a pull of dy px: { y, opacity, ready }. y is its translateY from its resting place above the screen (px); opacity rises over the first 50 px of the
+ * rubber-banded travel; ready = the threshold is reached (the arrow becomes a check). mv is the motion scale (--mv; 0 = reduced motion): at 0 the indicator does not move, it sits at
+ * the place it would have at the threshold and only fades, so the same function draws the reduced-motion pull.
+ */
+export function pullFrame(dy, mv = 1) {
+  const off = pullOffset(dy), follow = off * PULL_FOLLOW - PULL_SIZE, held = pullOffset(PULL_FIRE) * PULL_FOLLOW - PULL_SIZE, k = Number.isFinite(mv) ? Math.min(1, Math.max(0, mv)) : 1;
+  return { y: Math.round((held + (follow - held) * k) * 10) / 10, opacity: Math.round(Math.min(1, off / 50) * 1000) / 1000, ready: pullReady(dy) };
+}
 /** May a pull start here? Only on the Home view, scrolled to the very top, with nothing else going on; never from a control or the notch. */
 export const pullMayStart = ({ view, scrollY, menuOpen, searchOpen, holding, onControl }) =>
   view === 'home' && scrollY <= 0 && !menuOpen && !searchOpen && !holding && !onControl;
@@ -1179,3 +1192,28 @@ export function alignResidual(items, shifts, line) {
  * The magnifier's 3.05 px is the up-shift #34 gave it, taken back on the vertical axis only: the row line is now the one rule; its left shift stays.
  */
 export const GLYPH_SHIFT = { book: -0.59, calendar: -0.37, star: -1.18, arrowAsc: 1.86, arrowDesc: -1.86, search: 3.05, play: 0 };
+
+// ====================================================================== footer toggle 20% smaller, notch fading to 80% (v5.13, #45) --
+/** The TV Shows / Movies toggle is drawn at this fraction of its v5.12 size: CSS `--ts` on .toggle scales its height, label, emoji, padding and width cap together (a test compares them). */
+export const TOGGLE_SCALE = 0.8;
+/** The notch is fully opaque (alpha 1) at its top, where it joins the black top band, and this opaque at its bottom edge (CSS `--notch-a`, a test compares them). */
+export const NOTCH_ALPHA_BOTTOM = 0.8;
+
+// ====================================================================== a refresh is calm (v5.13, #45) --
+// A pull to refresh (or the boot watchdog's reload) is not a launch: the page must come back still, fully drawn, with no intro and no sound. The flag lives in sessionStorage, which a
+// reload keeps and a cold launch from the icon or a first visit does not. It is set just before location.reload(), read once at boot and cleared by the read.
+export const CALM_KEY = 'km.v1.calm';          // the same literal is written by index.html (the watchdog and window.__kmRefresh), which cannot import this file
+export const CALM_WINDOW_MS = 60000;           // a flag older than this is a stale leftover (the reload never happened), not a refresh
+/** Set the flag (the time) before a reload. store = sessionStorage. true when it was written. */
+export function markRefresh(store, now) {
+  try { store.setItem(CALM_KEY, String(now)); return true; } catch { return false; }
+}
+/** Read the flag once and clear it: true only when it was set within CALM_WINDOW_MS before `now`. A second call returns false. */
+export function takeRefresh(store, now) {
+  let v = null;
+  try { v = store.getItem(CALM_KEY); store.removeItem(CALM_KEY); } catch { return false; }
+  const t = Number(v);
+  return v != null && v !== '' && Number.isFinite(t) && now - t >= 0 && now - t <= CALM_WINDOW_MS;
+}
+/** Calm applies only when the reload lands on Home: a detail page has its own entrance and its elements keep their animation rules. */
+export const calmRoute = (hash) => !hash || hash === '#' || hash === '#/' ;

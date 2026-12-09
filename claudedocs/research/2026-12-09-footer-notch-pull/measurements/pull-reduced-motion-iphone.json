@@ -1,0 +1,93 @@
+{
+ "before": {
+  "all": 3,
+  "ptr": {
+   "tr": "",
+   "op": "",
+   "glyph": "arrow",
+   "cls": "",
+   "children": 1,
+   "anims": []
+  }
+ },
+ "mid": {
+  "all": 3,
+  "ptr": {
+   "tr": "translateY(38.7px)",
+   "op": "0.71",
+   "glyph": "arrow",
+   "cls": "",
+   "children": 1,
+   "anims": []
+  }
+ },
+ "atThreshold": {
+  "all": 3,
+  "ptr": {
+   "tr": "translateY(38.7px)",
+   "op": "1",
+   "glyph": "check",
+   "cls": "",
+   "children": 1,
+   "anims": []
+  }
+ },
+ "releasedFire": {
+  "all": 4,
+  "ptr": {
+   "tr": "translateY(38.7px)",
+   "op": "1",
+   "glyph": "check",
+   "cls": "firing",
+   "children": 1,
+   "anims": [
+    {
+     "el": "#ptr",
+     "kind": "CSSAnimation",
+     "prop": "ptr-spin"
+    }
+   ]
+  },
+  "list": [
+   {
+    "el": "DIV.smenu",
+    "kind": "CSSTransition",
+    "prop": "transform"
+   },
+   {
+    "el": "DIV.poster",
+    "kind": "CSSAnimation",
+    "prop": "row-tilt"
+   },
+   {
+    "el": "DIV.poster",
+    "kind": "CSSAnimation",
+    "prop": "row-tilt"
+   },
+   {
+    "el": "#ptr",
+    "kind": "CSSAnimation",
+    "prop": "ptr-spin"
+   }
+  ]
+ },
+ "spinMid": {
+  "rot": "0deg"
+ },
+ "tr": {
+  "mid": "translateY(38.7px)",
+  "thr": "translateY(38.7px)"
+ },
+ "afterFire": {
+  "fired": 1,
+  "all": 2,
+  "ptr": {
+   "tr": "translateY(38.7px)",
+   "op": "1",
+   "glyph": "check",
+   "cls": "firing",
+   "children": 1,
+   "anims": []
+  }
+ }
+}

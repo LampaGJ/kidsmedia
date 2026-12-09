@@ -1,0 +1,6 @@
+<script>window.__errs=[];addEventListener("error",e=>__errs.push("err:"+e.message+"@"+(e.filename||"").split("/").pop()+":"+e.lineno));addEventListener("unhandledrejection",e=>__errs.push("rej:"+e.reason));const ce=console.error;console.error=function(){__errs.push("console:"+[].slice.call(arguments).join(" "));ce.apply(console,arguments)};</script>
+<script>if(/[?&]norec=1/.test(location.search)){var __of=window.fetch;window.fetch=function(u){var s=String(u&&u.url||u);if(s.indexOf('/state/v1/')>=0&&s.indexOf('whoami')<0)return Promise.reject(new Error('offline (test)'));return __of.apply(this,arguments)}}</script>
+<script>(function(){var k='__rec';function push(a){try{var r=JSON.parse(sessionStorage.getItem(k)||'null');if(!r)return;r.push(a);sessionStorage.setItem(k,JSON.stringify(r))}catch(x){}}
+function nm(el){return (el.id?'#'+el.id:(el.tagName||'')+(el.className&&typeof el.className==='string'?'.'+el.className.split(' ')[0]:'')).slice(0,34)}
+['animationstart','transitionrun'].forEach(function(t){addEventListener(t,function(e){push([e.type,e.animationName||e.propertyName||'',nm(e.target),Date.now()])},true)});
+window.__mark=function(n){push(['mark',n,'',Date.now()])};push(['mark','load','',Date.now()]);})()</script>

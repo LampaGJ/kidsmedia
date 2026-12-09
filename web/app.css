@@ -80,13 +80,14 @@ svg.fill { fill: currentColor; stroke: none; }
    neither selected is then 1.5 --tp (it was about 4 and 1.7 times the padding), and the neighbouring label stands 0.5 --tp clear of the
    selected oval. The selected oval is painted (and hit) on top. */
 .toggle {
-  --tp: 24px;
-  pointer-events: auto; isolation: isolate; width: min(100%, 680px); display: flex; justify-content: center; padding: 6px; border-radius: 999px;
-  background: rgba(27,17,64,.9); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  --tp: 24px; --ts: .8;                                       /* --ts = TOGGLE_SCALE (web/lib.js): v5.13 (#45) draws the whole toggle at 80% of its v5.12 size: every length below is its old value times --ts */
+  pointer-events: auto; isolation: isolate; width: min(100%, calc(680px * var(--ts))); display: flex; justify-content: center; padding: calc(6px * var(--ts)); border-radius: 999px;
+  background: linear-gradient(180deg, rgba(0,0,0,.8), rgba(28,28,30,.8));   /* black to dark gray (#000 to #1c1c1e) at 80% opacity, over a blur of what scrolls beneath; the pill itself is the blur layer, in no transformed container */
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   box-shadow: 0 8px 28px rgba(0,0,0,.5), 0 0 0 2px rgba(255,255,255,.16);
 }
 .toggle button {
-  position: relative; flex: none; min-height: clamp(68px, 9.5vw, 96px); padding: 0 var(--tp); border-radius: 999px; font-size: var(--fs-big); font-weight: 900; color: var(--muted);
+  position: relative; flex: none; min-height: calc(clamp(68px, 9.5vw, 96px) * var(--ts)); padding: 0 var(--tp); border-radius: 999px; font-size: var(--fs-big); font-weight: 900; color: var(--muted);
   display: flex; align-items: center; justify-content: center;
 }
 .toggle button + button { margin-left: calc(-.5 * var(--tp)); }      /* TAB_OVERLAP (web/lib.js) of the end padding */
@@ -94,7 +95,7 @@ svg.fill { fill: currentColor; stroke: none; }
 .toggle .lbl { display: inline-flex; align-items: center; gap: .3em; white-space: nowrap; }
 .toggle button[aria-pressed="true"] { background: var(--sun); color: #2b1a00; }
 .toggle .e { font-size: 1.1em; }
-@media (max-height: 520px) { .toggle button { min-height: 64px; } }
+@media (max-height: 520px) { .toggle button { min-height: calc(64px * var(--ts)); } }
 .round { flex: none; width: clamp(64px, 8vw, 84px); height: clamp(64px, 8vw, 84px); border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.16); }
 .round svg { width: 44%; height: 44%; }
 
@@ -353,7 +354,7 @@ body:not([data-view="home"]) .sortfix, body[data-search="open"] .sortfix { opaci
 
 /* The sync light that sat inside the footer pill is gone (#33): the owner has no newness indicator. The sync itself (app.js runSync) is unchanged. */
 .toggle { position: relative; }
-.toggle button[data-tab] { font-size: clamp(22px, 5.2vw, 44px); white-space: nowrap; }
+.toggle button[data-tab] { font-size: calc(clamp(22px, 5.2vw, 44px) * var(--ts)); white-space: nowrap; }
 
 /* The grown-ups sheet (#40): reached only by the hash #grownups. Sober: a dark card over a blurred, dimmed layer, big plain controls. */
 .gu { position: fixed; inset: 0; z-index: var(--z-grown); display: grid; place-items: center; padding: 24px; overflow: auto; background: rgba(12,6,34,.7); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); animation: fade-in var(--dur-fade) var(--ease-out) backwards; }
@@ -386,7 +387,8 @@ body:not([data-view="home"]) .sortfix, body[data-search="open"] .sortfix { opaci
    The element is full width, fixed, and moves as one piece in the slide in and out (motion.css); tiles and the Play button sit in its body. */
 .strip {
   position: fixed; z-index: var(--z-strip); isolation: isolate; display: flex; align-items: flex-end; pointer-events: none;
-  background: #000; transform-origin: 50% 0;
+  --notch-a: .8;                                   /* NOTCH_ALPHA_BOTTOM (web/lib.js): v5.13 (#45) the shape is opaque at its top (the join with the black top band) and this opaque at its bottom edge, one gradient on the one clipped shape, so there is no seam */
+  background: linear-gradient(180deg, #000 0, rgba(0,0,0,var(--notch-a)) 100%); transform-origin: 50% 0;
 }
 /* Too narrow a gap for 2 tiles (phones in portrait): the notch is a full-width row under the controls, with the same side margins and rounded
    all round; it is out of the flow (the page reserves its room from body[data-strip], set from the first paint) so nothing jumps. */
@@ -471,16 +473,15 @@ body:not([data-view="home"]) .strip:not(.leaving), body[data-search="open"] .str
 .epair svg { width: 30px; height: 30px; stroke-width: 2.6; }
 .ep .eptext { padding-bottom: 64px; }
 .airv { position: fixed; left: 0; bottom: 0; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
-/* pull to refresh (#34): one fixed disc, moved by transform and opacity only */
-#ptr { position: fixed; z-index: var(--z-ptr); left: 50%; top: calc(var(--sat) + var(--ctop)); width: 88px; height: 88px; margin-left: -44px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--sun); color: #2b1a00; box-shadow: 0 10px 28px rgba(0,0,0,.5), 0 0 0 4px rgba(255,255,255,.92); transform: translateY(-150px); opacity: 0; pointer-events: none; }
-#ptr .ptr-i { display: grid; place-items: center; }
-#ptr .ptr-i svg { width: 48px; height: 48px; stroke-width: 3.4; }
-#ptr.ready { background: var(--pink); }
-#ptr.back { transition: transform var(--dur-pop) var(--ease-spring), opacity var(--dur-fade) var(--ease-out); }
-#ptr.firing { transition: transform var(--dur-fast) var(--ease-spring); }
-#ptr.firing .ptr-i { animation: ptr-spin var(--dur-jelly) linear infinite; }
-@keyframes ptr-spin { to { transform: rotate(360deg); } }
+/* pull to refresh (#45, v5.13): ONE element, one glyph. It follows the finger down (inline transform and opacity, from pullFrame), its arrow becomes a check at the threshold,
+   released past it it spins once (the individual `rotate` property, so the inline transform is untouched), released short it slides up and fades (a transition). Transform, rotate and opacity only. */
+#ptr { position: fixed; z-index: var(--z-ptr); left: 50%; top: calc(var(--sat) + 12px); width: 64px; height: 64px; margin-left: -32px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--sun); color: #2b1a00; box-shadow: 0 6px 18px rgba(0,0,0,.45); transform: translateY(-64px); opacity: 0; pointer-events: none; }
+#ptr svg { width: 38px; height: 38px; stroke-width: 3.6; }
+#ptr svg[data-g="arrow"] { transform: rotate(180deg); }
+#ptr.back { transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out); }
+#ptr.firing { animation: ptr-spin var(--dur-jelly) var(--ease-inout) backwards; }
+@keyframes ptr-spin { to { rotate: calc(360deg * var(--mv)); } }
 .contlabel { display: none; color: var(--sun); font-size: var(--fs-small); font-weight: 900; }
 .ep.unfinished .contlabel { display: block; }
 
@@ -817,3 +818,15 @@ body { transition: --c var(--dur-glow) ease-in-out; }
   .bigplay, .arrive .mbar::before, .row .card.small .poster { animation: none; }
   .snone, .perr { animation-duration: calc(260ms * var(--spd)); }
 }
+
+/* ====================================================================== a refresh is calm (v5.13, #45)
+   After a pull to refresh (or the boot watchdog's reload) that lands on Home, app.js sets html[data-calm] until the first click or hashchange. While it is set, every intro animation
+   of the Home screen is off and the page comes back in ONE plain fade of the whole page (body.calmfade, 180 ms at speed 1). The list is the entrances only: presses, menus, hearts and the
+   scroll-linked row tilt are untouched. The override is by selector and not on `*`, so the animations that are not intros keep running; the persistent `.enter` class is removed by endCalm()
+   before the attribute goes, so that releasing it cannot start an entrance. A transition does not start when the override is lifted (no value changes), only an animation-name does. */
+:root { --dur-calm: calc(180ms * var(--spd)); }
+@keyframes calm-in { from { opacity: 0; } }
+body.calmfade { animation: calm-in var(--dur-calm) ease-out backwards; }
+html[data-calm] :is(.card.enter .poster, .tiles .ep.enter, .strip.arrive, .arrive .stplay, .arrive .mini, .hero, .page h1, .page h1 .heart, .pstage.in) { animation: none; }
+html[data-calm] .arrive .mbar::before { animation: none; }
+html[data-calm] :is(.poster img, .poster img.hi, .hero img.hi, .hit .thumb img) { transition: none; }

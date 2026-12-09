@@ -5,22 +5,34 @@ import {
   h, mediaPath, fold, sortKey, runtime, epCode, metaLine,
   makeStore, KEYS, favKey, toggleFavorite, pickRandomEpisode, allEpisodes,
   defaultSort, nextSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, episodeRows, nextScope, pressedTab, searchHits, hitMeta,
-  sortMenuModel, pullOffset, pullReady, pullAxis, pullMayStart, PULL_FIRE, GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry, stillOf, buildMediaIndex, playerTitleParts, playerTitleText, playsInline, fullscreenRoutes,
+  sortMenuModel, pullOffset, pullReady, pullFrame, PULL_SPIN_MS, markRefresh, takeRefresh, calmRoute, pullAxis, pullMayStart, PULL_FIRE, GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry, stillOf, buildMediaIndex, playerTitleParts, playerTitleText, playsInline, fullscreenRoutes,
   DEVICE_KEY, GUEST, deviceFingerprint, startProfile, readIdentity, identityDecision, pkey, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, favoritesOf, recentOf, sortsOf, playedMap,
   voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, tabPad, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPath, notchMode, stripFit, NOTCH_PAD, NOTCH_PLAY, NOTCH_PLAY_GAP, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
   posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, shouldCloseMenu, MENU_LABEL,
   motionMs, withSfxPref, sfxOn, sfxVolume, sameSequence, notchShouldShow, notchStep, PRESS_DOWN, pressSoundEvent, VIEWPORT_META, VIEWPORT_NUDGE, isZoomed, mashDue, isPalm, touchState, touchStep, tapAllowed, shouldReturnHome, anchorAction, GROWNUPS_HASH, SFX_LEVELS, sfxLevelOf, withSfxLevel,
-} from './lib.js?b=5.12.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
+} from './lib.js?b=5.13.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
 window.__kmBoot = 1;           // the watchdog in index.html reads this: the module graph linked and this file is running
 
 // Sound is optional. sfx.js is loaded on its own, after the page works, so a missing, stale or broken sfx.js (or no Web Audio at all) can only mean
 // silence: it can never stop app.js from starting, and `sfx()` never throws.
 let sfxPlay = null, sfxDownPlay = null;
-const sfx = (event) => { try { return sfxPlay ? sfxPlay(event) : false; } catch { return false; } };
-const sfxDown = (event) => { try { return sfxDownPlay ? sfxDownPlay(event) : false; } catch { return false; } };
+// A refresh is calm (v5.13, #45): after a pull-to-refresh (or the watchdog's) reload that lands on Home, nothing plays an intro: no entrance animation (html[data-calm], motion.css) and no sound until the first
+// touch. calmOn ends at the first click or hashchange (endCalm); quiet ends at the first touch. A cold launch or a first visit never has the flag, so it keeps its intro as designed.
+let calmOn = false, quiet = false;
+try { calmOn = takeRefresh(sessionStorage, Date.now()) && calmRoute(location.hash); } catch { calmOn = false; }
+quiet = calmOn;
+if (calmOn) document.documentElement.dataset.calm = '1';
+function endCalm() {
+  if (!calmOn) return;
+  calmOn = false;
+  for (const e of document.querySelectorAll('.enter')) e.classList.remove('enter');      // so releasing the override cannot start their entrance now
+  delete document.documentElement.dataset.calm;
+}
+const sfx = (event) => { try { return !quiet && sfxPlay ? sfxPlay(event) : false; } catch { return false; } };
+const sfxDown = (event) => { try { return !quiet && sfxDownPlay ? sfxDownPlay(event) : false; } catch { return false; } };
 function startSfx() {
   try {
-    import('./sfx.js?b=5.12.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; }).catch(() => { /* silent */ });
+    import('./sfx.js?b=5.13.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; }).catch(() => { /* silent */ });
   } catch { /* an engine without dynamic import: silent */ }
 }
 
@@ -239,6 +251,7 @@ function enterCards() {
   clearTimeout(enterTimer);                                       // an earlier call's cleanup must not cut this call's animations
   const cards = [...document.querySelectorAll('#grid .card')];
   for (const a of cards) a.classList.remove('enter');
+  if (calmOn) return;                                             // a refresh: the posters simply appear
   void document.body.offsetWidth;
   cards.filter((a) => !a.hidden).slice(0, 12).forEach((a, i) => { a.style.setProperty('--i', i); a.classList.add('enter'); });
   enterTimer = wait(1400, () => { for (const a of cards) a.classList.remove('enter'); });
@@ -293,6 +306,7 @@ function favCard(k, last) {
   return a;
 }
 function renderRows() {
+  if (S.holdDraw) { S.drawPending = true; return; }               // a pull is in progress: nothing redraws under the finger (initPull runs it afterwards if the pull is let go short)
   const all = S.scope === 'all' && S.lib;
   const last = lastPicks();
   const favs = favorites().reverse().filter((k) => S.byKey.has(k));          // newest favorited first
@@ -705,6 +719,7 @@ function renderStrip() {
 function arriveStrip() {
   const box = $('#strip'); if (!box) return;
   box.classList.remove('leaving');
+  if (calmOn) return;                                             // a refresh: the notch is there, drawn, without the drop
   burst(box, 'arrive', 1900);   // 1900: the notch (1100) plus the last tile (34% + 5 staggers) and the progress wipe (200 ms delay + 700 ms) are done by then, at x --spd
 }
 
@@ -1067,25 +1082,30 @@ async function identify() {
 // long-press going; not from the notch, the sort control, the footer or a button; a sideways or upward start ends it; the finger must travel
 // PULL_FIRE px (lib.js) and the first PULL_START px decide the direction. The non-passive touchmove exists only while a pull is being tracked.
 function initPull() {
-  const ind = h('div', { id: 'ptr', 'aria-hidden': 'true' }, h('span', { class: 'ptr-i' }, icon('restart')));
+  const ind = h('div', { id: 'ptr', 'aria-hidden': 'true' }, icon('arrow'));        // the one element: a yellow circle with one glyph (v5.13, #45)
   document.body.append(ind);
-  const spin = ind.firstChild;
-  let st = null;
-  const paintPull = (dy, ready) => {
-    ind.style.transform = `translateY(${Math.round(pullOffset(dy) * 1.5 - 150)}px)`;
-    ind.style.opacity = String(Math.min(1, pullOffset(dy) / 50));
-    spin.style.transform = `rotate(${Math.round(pullOffset(dy) * 3)}deg)`;
-    ind.classList.toggle('ready', ready);
+  const mv = () => { const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mv')); return Number.isFinite(v) ? v : 1; };
+  let st = null, glyph = 'arrow', fired = false;                 // fired: one reload, so a second pull while the first is spinning does nothing
+  const setGlyph = (g) => { if (g !== glyph) { glyph = g; ind.replaceChildren(icon(g)); } };       // the one state change: the arrow becomes a check at the threshold
+  const paintPull = (dy) => {
+    const f = pullFrame(dy, mv());
+    ind.style.transform = `translateY(${f.y}px)`; ind.style.opacity = String(f.opacity);
+    setGlyph(f.ready ? 'check' : 'arrow');
   };
   const end = (fire) => {
     if (!st) return;
     document.removeEventListener('touchmove', onMove);
     const active = st.active; st = null;
-    if (active && fire) {
-      ind.classList.add('firing'); ind.style.transform = 'translateY(0px)'; ind.style.opacity = '1';
+    if (active && fire) {                                    // stays where it is and spins once (CSS .firing), then the reload
+      fired = true; ind.classList.add('firing');       // S.holdDraw stays on: the page is about to be replaced
       sfx('page-forward');
-      wait(520, () => { if (window.__kmRefresh) window.__kmRefresh(); else location.reload(); });
-    } else if (active) { ind.classList.add('back'); ind.style.transform = ''; ind.style.opacity = ''; spin.style.transform = ''; ind.classList.remove('ready'); wait(560, () => ind.classList.remove('back')); }
+      wait(PULL_SPIN_MS, () => { if (window.__kmRefresh) window.__kmRefresh(); else { markRefresh(sessionStorage, Date.now()); location.reload(); } });
+    } else if (active) {                                    // short of the threshold: slide up and fade out, then the arrow is back for the next pull
+      const f = pullFrame(0, mv());
+      ind.classList.add('back'); ind.style.transform = `translateY(${f.y}px)`; ind.style.opacity = '0';
+      wait(260, () => { ind.classList.remove('back'); setGlyph('arrow'); });
+      S.holdDraw = false; if (S.drawPending) { S.drawPending = false; renderRows(); }
+    }
   };
   const onMove = (e) => {
     if (!st) return;
@@ -1094,18 +1114,19 @@ function initPull() {
     if (!st.axis) { st.axis = pullAxis(dx, dy); if (st.axis && st.axis !== 'v') { end(false); return; } }
     if (st.axis !== 'v') return;
     if (scrollY > 0) { end(false); return; }
-    st.active = true; st.dy = dy;
+    st.active = true; st.dy = dy; S.holdDraw = true;
     e.preventDefault();                                      // no native bounce: we draw the pull ourselves
-    paintPull(dy, pullReady(dy));
+    paintPull(dy);
   };
   document.addEventListener('touchstart', (e) => {
     if (st) { end(false); return; }
-    if (e.touches.length !== 1) return;
+    if (fired || e.touches.length !== 1) return;
     const tg = e.target instanceof Element ? e.target : null;
     if (!pullMayStart({
       view: document.body.dataset.view, scrollY, menuOpen: openMenus.size > 0 || document.body.classList.contains('menu-open'),
       searchOpen: document.body.dataset.search === 'open', holding: !!document.querySelector('.holding'),
       onControl: !tg || !!tg.closest('#strip, .sortfix, #dock, #finder, .sresults, .tmenu, .tscrim, .round, #ptr') })) return;
+    ind.classList.remove('back');
     st = { x: e.touches[0].clientX, y: e.touches[0].clientY, axis: '', active: false, dy: 0 };
     document.addEventListener('touchmove', onMove, { passive: false });
   }, { passive: true });
@@ -1234,6 +1255,8 @@ function initGuard() {
 }
 
 async function boot() {
+  for (const t of ['pointerdown', 'touchstart', 'keydown']) addEventListener(t, () => { quiet = false; }, { capture: true, once: true, passive: true });   // first, so the press sound of that very touch is allowed
+  document.addEventListener('click', endCalm, true); addEventListener('hashchange', endCalm, true);
   initGuard(); initPressSounds();
   startSfx();
   // A press that has no sound of its own: a poster, a sort label, the small switches. On click (the release), never on pointerdown: a swipe that starts on a poster must stay silent.
@@ -1259,10 +1282,10 @@ async function boot() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && S.lib) renderRows(); });
   const dock = $('#dock');                    // keep the bottom padding equal to the real footer height, so nothing hides behind it
   new ResizeObserver(() => { if (dock.offsetHeight) document.documentElement.style.setProperty('--dock', dock.offsetHeight + 'px'); }).observe(dock);
-  const tabs = $('#tabs');                    // the two ovals overlap by their own end padding (#31): measured from the real labels, kept on --tp
+  const tabs = $('#tabs');                    // the two ovals overlap by their own end padding (#31): measured from the real labels, kept on --tp (the pill's own padding is scaled with it, #45)
   const fitTabs = () => {
     const [l1, l2] = [...tabs.querySelectorAll('.lbl')].map((el) => el.getBoundingClientRect().width);
-    if (tabs.clientWidth && l1 && l2) tabs.style.setProperty('--tp', tabPad(tabs.clientWidth - 12, l1, l2).toFixed(2) + 'px');
+    if (tabs.clientWidth && l1 && l2) tabs.style.setProperty('--tp', tabPad(tabs.clientWidth - 2 * parseFloat(getComputedStyle(tabs).paddingLeft || 6), l1, l2).toFixed(2) + 'px');
   };
   new ResizeObserver(fitTabs).observe(tabs); addEventListener('orientationchange', fitTabs);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTabs);
@@ -1291,6 +1314,7 @@ async function boot() {
   addEventListener('orientationchange', scheduleCaptions);
   scheduleCaptions();
   route();
+  if (calmOn) { scrollTo(0, 0); S.homeY = 0; burst(document.body, 'calmfade', 200); }      // a refresh comes back from the top, in one plain short fade of the whole page
   startSync(); identify();                                   // behind the running app: who is this device, then sync
 }
 // A boot that throws must never leave the page blank: say so with the page's own error panel (Try again reloads).

@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5.3">
 <link rel="icon" href="favicon.svg?v=5.3" type="image/svg+xml">
 <style>body { background: #1b1140; color: #fff; }</style>
-<link rel="stylesheet" href="app.css?b=5.12.0">
+<link rel="stylesheet" href="app.css?b=5.13.0">
 </head>
 <body data-view="home" data-scope="all">
 <nav class="dock" id="dock" aria-label="TV shows or movies">
@@ -66,7 +66,7 @@
    after 12 s, re-fetch every file from the server once (cache: 'reload' replaces the cached copy), then reload once. If that does not
    help, say so on the page, with a Try again button, instead of leaving it empty. Plain ES5 on purpose. */
 (function () {
-  var B = '5.12.0', KEY = 'km.v1.heal', FILES = ['app.js', 'lib.js', 'sfx.js', 'app.css'], done = false;
+  var B = '5.13.0', KEY = 'km.v1.heal', FILES = ['app.js', 'lib.js', 'sfx.js', 'app.css'], done = false;
   function show() {
     try {
       var l = document.getElementById('loading'), e = document.getElementById('error');
@@ -74,6 +74,8 @@
       if (e) e.hidden = false;
     } catch (x) { /* nothing left to show */ }
   }
+  /* The calm flag (lib.js CALM_KEY, markRefresh): a reload that follows is a refresh, not a launch, so the next boot skips its intro. Set just before location.reload(). */
+  function calm() { try { sessionStorage.setItem('km.v1.calm', String(Date.now())); } catch (x) { /* no storage: the intro plays, which is harmless */ } }
   function heal(why) {
     if (done || window.__kmBoot) return;
     done = true;
@@ -82,13 +84,13 @@
     if (!kept || Date.now() - last < 300000 || !window.fetch) { show(); return; }   // no storage to remember the try (it could loop), or already tried within 5 minutes
     var jobs = FILES.map(function (f) { return fetch(f + '?b=' + B, { cache: 'reload' }).catch(function () {}); });
     jobs.push(fetch(location.pathname, { cache: 'reload' }).catch(function () {}));
-    Promise.all(jobs).then(function () { location.reload(); }, show);
+    Promise.all(jobs).then(function () { calm(); location.reload(); }, show);
   }
   /* Pull to refresh (app.js) calls this: the same re-fetch with cache: 'reload', then a reload, without the 5-minute guard (the child asked for it). */
   window.__kmRefresh = function () {
     var jobs = FILES.map(function (f) { return fetch(f + '?b=' + B, { cache: 'reload' }).catch(function () {}); });
     jobs.push(fetch(location.pathname, { cache: 'reload' }).catch(function () {}));
-    Promise.all(jobs).then(function () { location.reload(); }, function () { location.reload(); });
+    Promise.all(jobs).then(function () { calm(); location.reload(); }, function () { calm(); location.reload(); });
   };
   addEventListener('error', function (ev) {
     var t = ev && ev.target, tag = t && t.tagName;
@@ -97,6 +99,6 @@
   setTimeout(function () { heal('timeout'); }, 12000);
 })();
 </script>
-<script type="module" src="app.js?b=5.12.0"></script>
+<script type="module" src="app.js?b=5.13.0"></script>
 </body>
 </html>

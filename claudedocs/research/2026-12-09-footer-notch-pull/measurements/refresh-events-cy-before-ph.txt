@@ -1,0 +1,14 @@
+during pull: 0 events (animationstart 0, transitionrun 0); elements 0
+release to reload: 2 events (animationstart 1, transitionrun 1); elements 2
+    1 x transitionrun transform #ptr
+    1 x animationstart ptr-spin SPAN.ptr-i
+after reload (first 3 s): 284 events (animationstart 22, transitionrun 262); elements 6
+    131 x transitionrun opacity IMG.in
+    131 x transitionrun transform IMG.in
+    12 x animationstart card-in DIV.poster
+    4 x animationstart drop-in A.mini
+    2 x animationstart row-tilt DIV.poster
+    2 x animationstart bar-fill SPAN.mbar
+    1 x animationstart notch-drop #strip
+    1 x animationstart drop-in BUTTON.stplay
+reload gap ms 1064

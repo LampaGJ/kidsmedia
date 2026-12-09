@@ -1,0 +1,7 @@
+during pull: 0 events (animationstart 0, transitionrun 0); elements 0
+release to reload: 1 events (animationstart 1, transitionrun 0); elements 1
+    1 x animationstart ptr-spin #ptr
+after reload (first 3 s): 3 events (animationstart 3, transitionrun 0); elements 2
+    2 x animationstart row-tilt DIV.poster
+    1 x animationstart calm-in BODY.calmfade
+reload gap ms 1137

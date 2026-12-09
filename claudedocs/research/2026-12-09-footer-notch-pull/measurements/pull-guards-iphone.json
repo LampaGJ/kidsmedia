@@ -1,0 +1,94 @@
+{
+ "short90": {
+  "dy": 90,
+  "prevented": 11,
+  "maxOpacity": 0.974,
+  "animsDuringPull": 0,
+  "glyphAtRelease": "arrow",
+  "animsJustAfterRelease": [
+   "opacity",
+   "transform"
+  ],
+  "glyphAfter": "arrow",
+  "opAfter": "0",
+  "cls": ""
+ },
+ "firedShort": 0,
+ "fromControl": {
+  "dy": 200,
+  "prevented": 0,
+  "maxOpacity": 0,
+  "animsDuringPull": 0,
+  "glyphAtRelease": "arrow",
+  "animsJustAfterRelease": [],
+  "glyphAfter": "arrow",
+  "opAfter": "0",
+  "cls": ""
+ },
+ "firedControl": 0,
+ "twoFinger": {
+  "dy": 200,
+  "prevented": 4,
+  "maxOpacity": 0.61,
+  "animsDuringPull": 2,
+  "glyphAtRelease": "arrow",
+  "animsJustAfterRelease": [
+   "opacity",
+   "transform"
+  ],
+  "glyphAfter": "arrow",
+  "opAfter": "0",
+  "cls": ""
+ },
+ "firedTwo": 0,
+ "horizontal": {
+  "dy": 40,
+  "prevented": 0,
+  "maxOpacity": 0,
+  "animsDuringPull": 0,
+  "glyphAtRelease": "arrow",
+  "animsJustAfterRelease": [],
+  "glyphAfter": "arrow",
+  "opAfter": "0",
+  "cls": ""
+ },
+ "firedHoriz": 0,
+ "scrolled": {
+  "dy": 200,
+  "prevented": 0,
+  "maxOpacity": 0,
+  "animsDuringPull": 0,
+  "glyphAtRelease": "arrow",
+  "animsJustAfterRelease": [],
+  "glyphAfter": "arrow",
+  "opAfter": "0",
+  "cls": ""
+ },
+ "firedScrolled": 0,
+ "pull200": {
+  "dy": 200,
+  "prevented": 12,
+  "maxOpacity": 1,
+  "animsDuringPull": 0,
+  "glyphAtRelease": "check",
+  "animsJustAfterRelease": [
+   "ptr-spin"
+  ],
+  "glyphAfter": "check",
+  "opAfter": "1",
+  "cls": "firing"
+ },
+ "firedFull": 1,
+ "second": {
+  "dy": 200,
+  "prevented": 0,
+  "maxOpacity": 1,
+  "animsDuringPull": 0,
+  "glyphAtRelease": "check",
+  "animsJustAfterRelease": [],
+  "glyphAfter": "check",
+  "opAfter": "1",
+  "cls": "firing"
+ },
+ "firedAfter2": 1
+}

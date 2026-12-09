@@ -178,7 +178,7 @@ const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimat
 const ICONS = {
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>', close: '<path d="M6 6l12 12M18 6 6 18"/>', back: '<path d="M15 5l-7 7 7 7"/>',
   heart: '<path d="M12 20.5s-7.5-4.6-9-9.3C2 8 4 5.2 7 5.2c2 0 3.6 1.2 5 3 1.4-1.8 3-3 5-3 3 0 5 2.8 4 6-1.5 4.7-9 9.3-9 9.3z"/>',
-  play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/>', arrow: '<path d="M12 19V5M5 12l7-7 7 7"/>',
+  play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/>', arrow: '<path d="M12 19V5M5 12l7-7 7 7"/>', check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
   book: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>', star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
   cal: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>', shuffle: '<path d="M4 7h4l8 10h4M4 17h4l3-4M16 7h4M18 5l2 2-2 2M18 15l2 2-2 2"/>',
   spk: '<path class="cone" d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7"/><path class="wave" d="M19 6a8.5 8.5 0 0 1 0 12"/>',
@@ -298,6 +298,18 @@ row({ id: 35, title: 'Row scroll tilt (optional)', sound: '(none)', sel: '.row .
 row({ id: 36, title: 'Voice button', sound: 'tap', sel: '.vbtn:not([hidden]), .vbtn .wave', cur: 'press only', now: 'pops in 480 ms; waves slide in when turned on', extra: 'spins in, waves ripple on',
   html: () => `<button class="vbtn" type="button" aria-pressed="true" aria-label="Spoken hint" style="position:static">${ic('spk')}</button>`,
   play: async (s) => { const v = $('.vbtn', s); v.setAttribute('aria-pressed', 'false'); rehide(v); await sleep(900); v.setAttribute('aria-pressed', 'true'); } });
+
+row({ id: 37, title: 'Pull to refresh', sound: 'page-forward (at release)', sel: '#ptr', cur: 'a disc with a spinning glyph, a ready colour and two transitions', now: 'ONE circle follows the finger, arrow to check at the threshold, one 560 ms spin on release (short release: slide up and fade 220 ms)', extra: 'one thing moves at a time',
+  html: () => `<style>#ptr-d { position: relative; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--sun); color: #2b1a00; box-shadow: 0 6px 18px rgba(0,0,0,.45); transform: translateY(-64px); opacity: 0; } #ptr-d svg { width: 38px; height: 38px; fill: none; stroke: currentColor; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; } #ptr-d svg.dn { transform: rotate(180deg); } #ptr-d.back { transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out); } #ptr-d.firing { animation: ptr-spin-d var(--dur-jelly) var(--ease-inout) backwards; } @keyframes ptr-spin-d { to { rotate: calc(360deg * var(--mv)); } }</style><div style="height:120px;display:grid;place-items:start center"><div id="ptr-d">${ic('arrow', 'dn')}</div></div>`, stageCls: 'col',
+  play: async (s) => { const p = $('#ptr-d', s);
+    p.className = ''; p.style.transform = ''; p.style.opacity = ''; p.innerHTML = ic('arrow', 'dn'); await sleep(300);
+    for (let i = 0; i <= 20; i++) { p.style.transform = `translateY(${-64 + i * 5}px)`; p.style.opacity = Math.min(1, i / 8); if (i === 14) p.innerHTML = ic('check'); await sleep(28); }
+    await sleep(300); p.classList.add('firing'); await sleep(1200 * (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spd')) || 1) / 2); p.classList.remove('firing');
+    await sleep(500); p.classList.add('back'); p.style.transform = 'translateY(-64px)'; p.style.opacity = 0; } });
+
+row({ id: 38, title: 'Refresh: calm', sound: '(none until the first touch)', sel: 'html[data-calm], body.calmfade', cur: 'a refresh replays the whole intro: notch drop, tile stagger, 12 poster pop-ins, bar wipes, 131 image fades, sounds', now: 'one plain 180 ms fade of the whole page; everything else is already in place', extra: 'looks still; a cold launch keeps its intro',
+  html: () => `<div id="calm-d" style="padding:18px;border-radius:24px;background:#2c1a6b;font-weight:900;font-size:22px;text-align:center">The page, already drawn</div>`, stageCls: 'col',
+  play: (s) => { const b = $('#calm-d', s); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = 'calm-in var(--dur-calm) ease-out backwards'; } });
 
 document.addEventListener('click', (e) => { if (e.target.closest('a[href="#"]')) e.preventDefault(); });
 /* ---- build the page */
