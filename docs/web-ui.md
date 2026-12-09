@@ -888,7 +888,7 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
   requests; that file is not part of this change.
 - **Start-up is failure-safe (black-screen fix, 2026-12-09).** The owner's device showed only black after v5.1 was deployed; the simulator
   never reproduced it (details and evidence: `claudedocs/research/2026-12-09-black-screen/README.md`). Four rules now hold, each with a
-  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.17.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
+  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.18.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
   watchdog's `B`), `app.js` (`lib.js?b=`, `sfx.js?b=`) and `sfx.js` (`lib.js?b=`); a browser that holds an old `lib.js` under another url
   can never pair it with a new `app.js`. **Change the id in all six places when a web file changes in a way an older copy of another file
   would break (a new export, a new element id); the test fails if they differ.** (2) Sound is optional: `app.js` loads `sfx.js` with a
@@ -1202,3 +1202,14 @@ Owner, 2026-12-09: "on first page load the tv shows/movies toggle should pop in 
 - **Steady geometry (#48) is intact:** `scale` is an individual paint-time property; `offsetWidth`, `offsetHeight` and the dock rect never changed, and the static `--tp` calc is untouched.
 - **Not tested:** real touch, the sound (no audio unlock in this harness: the wiring is unit tested), real iOS Safari timing of the first paint (the 3 s are measured from navigation start).
 - Tests: "toggle pop (#49)" in `tests/lib.test.mjs` (the pure decision; the head script against it; the CSS rules and keyframes; app.js wiring). Motion spec row 39, H26 and the demo row 39.
+
+## The notch's bottom corners as round as the buttons (5.18.0, #50)
+
+Owner, 2026-12-09: "the bottom corner radii of the notch should be larger--matching more closely that of the buttons themselves."
+
+- **The buttons' radius is 40 px at every size**: the sort control (a fully rounded pill, computed `border-radius: 999px`) and the search button (a circle) are both `--sb` = 80 px tall, so their effective radius is half of that, 40 px (measured: 40 at 393x852, 834x1194, 1180x820 and 844x390).
+- **The notch's bottom corners, before then after:** 26 then 40 px on the gap notch (iPad portrait and landscape, iPhone landscape); on the phone's full-width row (iPhone portrait) the bottom corners were 28 and are 40 (its top corners stay 28). Read from the notch's clip-path (`A26 26` then `A40 40`) and the row's computed border-radius.
+- **One source.** CSS has `--nr: calc(var(--sb) / 2)` (the phone row uses it); `notchRadius(sr, br)` in `web/lib.js` is half the corner buttons' real height, the default radius of `notchPath` (the `NOTCH_RADIUS` constant, 26, is gone; `app.js` passes no radius). Change `--sb` and the notch follows. The cap: never more than half the visible notch (from the strip's lower edge to the bottom, 53 px at 114), never more than half the notch's width, and never reaching up into the scoops (the arcs end at the controls' centre line). The corner stays inside the one clipped path, so there is no seam at 1x, 2x or 3x; the tangent scoops and the thin strip are unchanged.
+- **Clear of the curve** (px, from the measured rects and the tile radius 14): the triangle's lowest ink corner 10.7 px; the last recent on the phone row (4 recents, 16.7 px from the right wall) 5.7 px; the worst case of a full gap notch, a tile at exactly the right padding (`NOTCH_PAD` 16), 5.4 px (tested). The phone row's right padding went 8 to 16 px (`ROW_PAD_R`) so a full row keeps the same clearance; the iPhone portrait row still fits 4 recents (room 264 to 256 px, 4 need 255.3). The 80% fade and the playback bars sit inside the tiles, which are inside the shape.
+- **Not changed:** the long-press pop at 1.12 can touch the curve at the extreme corner tile (the shape clips it, as before).
+- Method: Playwright WebKit at four viewports, `claudedocs/research/2026-12-09-notch-corners/` (`corners.mjs`, before and after JSON, 3x crops of each bottom corner next to the neighbouring button: left before, left after, right before, right after). Test: "notch bottom corners (#50)" in `tests/lib.test.mjs` (the radius equals the button radius, follows a size change, one source in CSS and JS, the cap, the clearances).

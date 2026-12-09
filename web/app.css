@@ -13,6 +13,7 @@
   --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
   --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px);
   --padx: calc(max(var(--sal), var(--sar)) + clamp(24px, 5vw, 40px));   /* page side margin: 24 px on a phone, 40 px on iPad and landscape; symmetric, so the nav pill stays centred */
+  --nr: calc(var(--sb) / 2);                                  /* v5.18 (#50): the corner buttons' radius (half their height), the one source of the notch's bottom corner radius (notchRadius in lib.js is the same number from the real rects) */
   --sb: 80px;                                              /* the search button, the sort control and the strip tiles: all this tall (v4.0, was 72 to 88) */
   --edgeL: calc(var(--sal) + 14px); --edgeR: calc(var(--sar) + 14px);   /* v5.11.1 (#43): the top-bar buttons sit 14 px from the viewport edges (their 3 px white ring 11 px; it was 4 px), plus the notch in landscape */
   --sring: 5px; --sgap: 6px;                                 /* the open search bar's gold ring is 5 px and its outer edge stays 6 px inside the screen (#41) */
@@ -402,7 +403,7 @@ body:not([data-view="home"]) .sortfix, body[data-search="open"] .sortfix { opaci
 }
 /* Too narrow a gap for 2 tiles (phones in portrait): the notch is a full-width row under the controls, with the same side margins and rounded
    all round; it is out of the flow (the page reserves its room from body[data-strip], set from the first paint) so nothing jumps. */
-.strip[data-mode="row"] { background: linear-gradient(180deg, #000 0, rgba(0,0,0,var(--notch-a)) 100%); position: absolute; left: var(--edgeL); right: var(--edgeR); top: calc(var(--sat) + var(--ctop) + var(--sb) + 12px); align-items: center; padding: 0 8px; border-radius: 28px; }
+.strip[data-mode="row"] { background: linear-gradient(180deg, #000 0, rgba(0,0,0,var(--notch-a)) 100%); position: absolute; left: var(--edgeL); right: var(--edgeR); top: calc(var(--sat) + var(--ctop) + var(--sb) + 12px); align-items: center; padding: 0 16px 0 8px; border-radius: 28px 28px var(--nr) var(--nr); }   /* v5.18 (#50): bottom corners as round as the buttons; the right padding keeps the last recent clear of the bigger corner (ROW_PAD_R) */
 .stplay {                                          /* v5.12 (#44): just a large yellow triangle, no disc and no ring; the button is a transparent 72 x tile-height tap target. v5.15 (#47): its margins (set by app.js from playLayout) put the triangle's ink 16 px from the wall and 32 px from the first recent: its transparent left slack reaches past the wall, the glyph is not moved */
   flex: none; display: grid; place-items: center; width: 72px; height: var(--th, 80px); margin-left: var(--play-ml, 0px); margin-right: var(--play-mr, 0px); pointer-events: auto; background: none; color: var(--sun);
 }

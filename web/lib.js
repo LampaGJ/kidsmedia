@@ -755,9 +755,10 @@ export const STRIP_PAD = 12;           // from the sort control and from the sea
 // top (the slanted ends), flat bottom with rounded corners, a Play button at its left end, then the tiles.
 export const NOTCH_GAP = 24;           // v5.11.1 (#43): the most air between a corner button's round end and the notch's scoop (it was 6 px in 5.4.0)
 export const NOTCH_BAND_MIN = 8;       // the thinnest black band along the top edge (the arcs run flat into its lower edge): 8 px, because iOS 26's sampler coloured its chrome black 3 of 3 times at 6 px and above and 2 of 3 at 4 px
-export const NOTCH_RADIUS = 26;        // the rounded bottom corners
+// v5.18 (#50): the notch's two bottom corners have the corner buttons' own radius (half their height: --sb / 2 in CSS, notchRadius below), no longer a constant of their own (it was 26 px)
 export const NOTCH_PAD = 16;           // inside the notch body, left and right (v5.4: the slanted ends are gone, the walls are the arcs around the buttons)
-export const ROW_PAD = 8;              // the phone row's side padding
+export const ROW_PAD = 8;              // the phone row's left padding
+export const ROW_PAD_R = 16;           // ...and its right padding (v5.18, #50): the last recent stays clear of the bottom-right corner, which is now as round as the buttons
 export const NOTCH_BELOW = 8;          // from the bottom of the tiles to the bottom of the notch (equal to NOTCH_EXTRA, so the tile row is centred on the controls' centre line)
 export const NOTCH_EXTRA = 8;          // v5.12 (#44): the notch hangs this much lower than the controls (it was 40 in 5.4.0): its tile row is centred on the controls' centre line, so it hangs NOTCH_BELOW under them
 export const NOTCH_TILE_GROW = 0;      // ...and its tiles are as tall as the controls (80 px; they were 112 in 5.4.0), so the Play triangle, the tiles, the sort icon and the search glass share one centre line
@@ -780,7 +781,7 @@ export function playLayout(padFromWall = 0, gap = STRIP_GAP, wall = NOTCH_PLAY_W
  */
 export function notchGeometry(sr, br) {
   const a = notchArc(sr, br), left = a.x1, right = a.x2, w = Math.max(0, right - left);
-  const fixed = playLayout().lead + NOTCH_PAD, rowFixed = playLayout(ROW_PAD).lead + ROW_PAD;   // before the first recent, then the right padding
+  const fixed = playLayout().lead + NOTCH_PAD, rowFixed = playLayout(ROW_PAD).lead + ROW_PAD_R;   // before the first recent, then the right padding
   const h = sr.bottom - sr.top;
   return {
     left, width: w, height: sr.bottom + NOTCH_EXTRA, tileH: h + NOTCH_TILE_GROW, rowTileH: h, arc: a,
@@ -811,9 +812,10 @@ export function notchArc(sr, br, gmax = NOTCH_GAP, tbmin = NOTCH_BAND_MIN) {
  * 3x). The two scoops are the arcs of notchArc, tangent to the strip's lower edge (y = tb) at the top of each circle, so the curve disappears into the strip. sr and br are the two buttons'
  * rects (they share a row). One subpath: no seam.
  */
-export function notchPath(vw, sr, br, bottom, rb = NOTCH_RADIUS) {
+export const notchRadius = (sr, br) => Math.max(sr.bottom - sr.top, br.bottom - br.top) / 2;   // the corner buttons' own radius: half their height (their CSS height is --sb, a fully rounded pill and a circle)
+export function notchPath(vw, sr, br, bottom, rb = notchRadius(sr, br)) {
   const a = notchArc(sr, br), { cy, R, cxL, cxR, x1, x2 } = a, yB = Math.max(0, a.tb);
-  const r = Math.min(rb, Math.max(0, (x2 - x1) / 2), Math.max(0, bottom - cy));
+  const r = Math.min(rb, Math.max(0, (x2 - x1) / 2), Math.max(0, bottom - cy), Math.max(0, (bottom - yB) / 2));   // never more than half the visible notch (under the strip), and never reaching up into the arcs (they end at cy)
   const f = (n) => Number(n.toFixed(2));
   const d = [`M${f(cxL)} 0H${f(cxR)}V${f(yB)}`, `A${f(R)} ${f(R)} 0 0 0 ${f(x2)} ${f(cy)}`, `V${f(bottom - r)}`, `A${f(r)} ${f(r)} 0 0 1 ${f(x2 - r)} ${f(bottom)}`,
     `H${f(x1 + r)}`, `A${f(r)} ${f(r)} 0 0 1 ${f(x1)} ${f(bottom - r)}`, `V${f(cy)}`, `A${f(R)} ${f(R)} 0 0 0 ${f(cxL)} ${f(yB)}`, 'Z'].join('');

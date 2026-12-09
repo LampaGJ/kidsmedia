@@ -459,9 +459,9 @@ test('sync: the status dot', () => {
   assert.equal(syncStatus({ pending: 0, lastOk: false }), 'offline'); assert.equal(syncStatus({ pending: 0, lastOk: null }), 'offline');
 });
 
-const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.17.05 (KHTML, like Gecko) Version/26.0 Safari/605.17.05';
-const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.17.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
-const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.17.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.18.05 (KHTML, like Gecko) Version/26.0 Safari/605.18.05';
+const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.18.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.18.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
 const ipadEnv = { ua: IPAD_MAC_UA, maxTouchPoints: 5, screenWidth: 834, screenHeight: 1194, dpr: 2, cores: 8, colorDepth: 24, language: 'en-US' };
 
 test('fingerprint: an iPad that presents a Mac UA is an iPad, an iPhone is an iPhone, a Mac without touch is a Mac', () => {
@@ -1110,7 +1110,7 @@ test('player title parts (#29): Show - Episode - S01E37, only the code is kept w
 });
 test('fullscreen routes (#29): iPhone drops playsinline so play() itself goes full screen; the video element routes are tried in order', () => {
   assert.equal(playsInline('Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)'), false);
-  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.17.05'), true);   // iPad reports a Mac
+  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.18.05'), true);   // iPad reports a Mac
   assert.equal(playsInline(''), true);
   assert.deepEqual(fullscreenRoutes({ requestFullscreen() {}, webkitEnterFullscreen() {} }), ['requestFullscreen', 'webkitEnterFullscreen']);
   assert.deepEqual(fullscreenRoutes({}), []); assert.deepEqual(fullscreenRoutes(null), []);
@@ -1137,14 +1137,14 @@ test('detail titles (#27): no text-wrap balance, no page width cap on the movie 
 
 // ------------------------------------------------------------------ the notch (#28) --
 import { playerTitleParts, playerTitleText, playsInline, fullscreenRoutes } from '../web/lib.js';
-import { notchGeometry, roundedPolygon, notchPath, notchArc, NOTCH_GAP, NOTCH_BAND_MIN, NOTCH_RADIUS, NOTCH_PAD, NOTCH_BELOW, NOTCH_PLAY, NOTCH_PLAY_WALL, NOTCH_PLAY_TILE, NOTCH_PLAY_INK, playLayout, ROW_PAD, STRIP_GAP as GAP47, NOTCH_EXTRA, NOTCH_TILE_GROW } from '../web/lib.js';
+import { notchGeometry, roundedPolygon, notchPath, notchArc, NOTCH_GAP, NOTCH_BAND_MIN, notchRadius, ROW_PAD_R, NOTCH_PAD, NOTCH_BELOW, NOTCH_PLAY, NOTCH_PLAY_WALL, NOTCH_PLAY_TILE, NOTCH_PLAY_INK, playLayout, ROW_PAD, STRIP_GAP as GAP47, NOTCH_EXTRA, NOTCH_TILE_GROW } from '../web/lib.js';
 const SR = { left: 14, right: 157, top: 26, bottom: 106 }, BR = { left: 740, right: 820, top: 26, bottom: 106 };   // the 834 px iPad: buttons 80 px tall, 26 px under the top, 14 px from the edges
 test('notch geometry (#35, #43): the body hangs 8 px lower than the controls (was 40), its tiles are as tall as the controls (was 32 px taller); the walls are the scoop radius out from the buttons', () => {
   const g = notchGeometry(SR, BR), a = notchArc(SR, BR);
   assert.equal(g.height, 106 + NOTCH_EXTRA); assert.equal(g.tileH, 80 + NOTCH_TILE_GROW); assert.equal(g.rowTileH, 80); assert.equal(g.height, 114); assert.equal(g.tileH, 80);
   assert.equal(g.left, a.x1); assert.equal(g.width, a.x2 - a.x1);
   assert.equal(g.gapRoom, g.width - playLayout().lead - NOTCH_PAD);
-  assert.equal(g.rowWidth, 820 - 14); assert.equal(g.rowRoom, 806 - playLayout(ROW_PAD).lead - ROW_PAD);
+  assert.equal(g.rowWidth, 820 - 14); assert.equal(g.rowRoom, 806 - playLayout(ROW_PAD).lead - ROW_PAD_R);
   assert.equal(notchGeometry({ left: 0, right: 500, top: 0, bottom: 80 }, { left: 510, right: 600, top: 0, bottom: 80 }).gapRoom, 0);   // never negative
 });
 test('notch arc (#43): the scoop is tangent to the top band, concentric with the button, gap up to 24 px, band at least 3 px thick', () => {
@@ -1169,7 +1169,7 @@ test('notch path (#35, #43, #46): the notch part only: one closed shape that run
   assert.ok(n.d.includes(`V${a.tb}A${a.R} ${a.R} 0 0 0 ${a.x2} ${a.cy}`) && n.d.endsWith(`${a.cxL} ${a.tb}Z`), 'the arcs start and end on the strip\'s lower edge, tangent');
   const tan = Math.atan2(a.R - 0, 0) * 180 / Math.PI;                                                                // radius vector at the top of the circle is (0, -R): tangent is perpendicular, 0 degrees to the top edge
   assert.equal(Math.round(Math.abs(90 - tan)), 0);
-  assert.ok(n.r <= NOTCH_RADIUS && n.d.includes(`V${bottom - n.r}`));
+  assert.equal(n.r, 40, 'the bottom corners are the corner buttons\' radius (half of their 80 px height), not a constant of their own'); assert.ok(n.d.includes(`V${bottom - n.r}`));
   assert.equal(roundedPolygon([[0, 0], [10, 0], [10, 10], [0, 10]], [0, 0, 0, 0]).length, 4);
   const tight = notchPath(300, { left: 0, right: 130, top: 20, bottom: 100 }, { left: 160, right: 240, top: 20, bottom: 100 }, 120);
   assert.ok(tight.r >= 0 && Number.isFinite(tight.r));
@@ -1206,7 +1206,7 @@ test('notch (#30): every tile is the poster thumbnail, the notch is drawn even w
   assert.ok(/notchPath\(g\.vw, g\.sr, g\.br, g\.height\)/.test(draw) && /clip-path:path\(/.test(draw));  // the gap notch is one path built from the real button rects
   assert.ok(/disabled: true, 'aria-label': 'Play, nothing played yet'/.test(draw));
   assert.ok(/\.stplay:disabled \{ opacity: \.4; \}/.test(CSS) && !/\.stplay \{[^}]*box-shadow: 0 4px/.test(CSS));   // the disc has an inset ring, not an outer shadow the notch would clip
-  assert.ok(/\.strip\[data-mode="row"\] \{[^}]*border-radius: 28px/.test(CSS));
+  assert.ok(/\.strip\[data-mode="row"\] \{[^}]*border-radius: 28px 28px var\(--nr\) var\(--nr\)/.test(CSS));
 });
 
 // ----------------------------------------------------------- the TV / Movies toggle (#31) --
@@ -1406,7 +1406,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.17.0', 'app.js?b=5.17.0', 'lib.js?b=5.17.0', 'sfx.js?b=5.17.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.18.0', 'app.js?b=5.18.0', 'lib.js?b=5.18.0', 'sfx.js?b=5.18.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -1550,7 +1550,7 @@ test('#33: the close button is a red disc with a heavy white X, at least 44 px, 
   assert.ok(!/\.s-x svg[^{]*\{[^}]*rotate/.test(CSS) && !/\.s-go svg[^{]*\{[^}]*(rotate|transform)/.test(CSS));
 });
 
-// ============================================ the speaker and music buttons are gone; the grown-ups sheet (#40, 5.17.0) --
+// ============================================ the speaker and music buttons are gone; the grown-ups sheet (#40, 5.18.0) --
 import { GROWNUPS_HASH, SFX_LEVELS as GU_LEVELS, sfxLevelOf, withSfxLevel, sfxOn as guSfxOn, sfxVolume as guVol, voicePromptOn as guVoice, withVoicePref as guWithVoice } from '../web/lib.js';
 test('#40: #voiceBtn and #sfxBtn no longer exist anywhere in the child UI', () => {
   const html = readCss(new URL('../web/index.html', import.meta.url), 'utf8');
@@ -1586,7 +1586,7 @@ test('#40: the grown-ups sheet is reached only by the hash, has no button anywhe
   assert.ok(/\.gu-seg button \{ flex: 1 1 0; min-height: 68px;/.test(CSS));
 });
 
-// ============================================ the open search bar's ring stays on screen and is gold (#41, 5.17.0) --
+// ============================================ the open search bar's ring stays on screen and is gold (#41, 5.18.0) --
 test('#41: the open bar sits its ring plus a gap in from each screen edge, so the whole gold ring shows; no purple', () => {
   const root = CSS.slice(CSS.indexOf(':root'), CSS.indexOf('}', CSS.indexOf(':root')));
   const ring = +/--sring:\s*(\d+)px/.exec(root)[1], gap = +/--sgap:\s*(\d+)px/.exec(root)[1];
@@ -1940,4 +1940,28 @@ test('toggle pop (#49): the head script asks the same question as lib.js, and th
   assert.ok(/setTimeout\(\(\) => revealToggle\('plain'\), Math\.max\(0, TOGGLE_POP_FAILSAFE_MS/.test(app));
   assert.ok(/requestAnimationFrame\(\(\) => requestAnimationFrame\(\(\) => setTimeout\(\(\) => revealToggle\('go'\), TOGGLE_POP_DELAY_MS\)\)\)/.test(app) && app.indexOf("revealToggle('go')") > app.indexOf('  route();\n'), 'after the first route() has drawn the screen');
   assert.equal((app.match(/revealToggle\('plain'\)/g) || []).length, 3, 'the timer and both failure paths');
+});
+
+test('notch bottom corners (#50): as round as the corner buttons, from one source, capped, with the recents and the triangle clear of the curve', () => {
+  // the buttons: 80 px tall (--sb), fully rounded, so their radius is 40; the notch's radius is that, from the real rects
+  assert.equal(notchRadius(SR, BR), 40);
+  assert.equal(notchRadius({ left: 0, right: 100, top: 0, bottom: 64 }, { left: 200, right: 264, top: 0, bottom: 64 }), 32, 'follows any size change of the buttons');
+  assert.ok(/--nr:\s*calc\(var\(--sb\) \/ 2\)/.test(CSS) && /\.sortseg \{[^}]*height: var\(--sb\)[^}]*border-radius: 999px/.test(CSS), 'CSS: the radius token is half the button height token, the sort control is a full pill of that height');
+  const appSrc = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
+  assert.ok(/notchPath\(g\.vw, g\.sr, g\.br, g\.height\)/.test(appSrc), 'app.js passes no radius of its own');
+  assert.ok(!/NOTCH_RADIUS/.test(appSrc + readFileSync(new URL('../web/lib.js', import.meta.url), 'utf8').replace(/\/\/.*$/gm, '')), 'no second constant');
+  // the cap: half the visible notch (under the strip) and never up into the arcs
+  const a = notchArc(SR, BR), big = notchPath(834, SR, BR, 114, 200);
+  assert.equal(big.r, Math.min((114 - a.tb) / 2, 114 - a.cy, (a.x2 - a.x1) / 2));
+  assert.equal(notchPath(834, SR, BR, 114).r, 40);
+  assert.ok(notchPath(834, SR, BR, 60).r <= (60 - a.tb) / 2 + 1e-9, 'a short notch caps the corner');
+  // clear of the curve (px). The corner circle's centre sits (r, r) in from the notch's bottom corner. A point inside is at most r from it where it lies in the corner square.
+  const r = 40, clearOf = (px, py, rad = 0) => r - (Math.hypot(px, py) + rad);          // px, py: offset of the shape's own corner-circle centre from the curve's centre; rad: that shape's radius
+  // the rightmost recent: 80 px tall tile (centre line cy, bottom 8 px above the notch bottom), its corner radius 14, 16 px from the right wall (NOTCH_PAD): the curve's centre is (x2 - 40, cy + 8)
+  assert.ok(clearOf(40 - NOTCH_PAD - 14, (40 - 14) - 8, 14) >= 5, 'the last recent is at least 5 px clear of the bottom-right curve: ' + clearOf(40 - NOTCH_PAD - 14, 26 - 8, 14));
+  // the triangle: its ink's lowest corner is (NOTCH_PLAY_WALL, cy + 25.5) from the left curve's centre (x1 + 40, cy + 8)
+  assert.ok(r - Math.hypot(40 - NOTCH_PLAY_WALL, 25.5 - 8) >= 9, 'the triangle is at least 9 px clear of the bottom-left curve');
+  // the phone row: its right padding is as wide as the notch's, so the last recent clears the bigger corner there too (the row's bottom is 8 px under the tiles)
+  assert.equal(ROW_PAD_R, NOTCH_PAD); assert.ok(clearOf(40 - ROW_PAD_R - 14, (40 - 14) - 8, 14) >= 5);
+  assert.ok(/padding: 0 16px 0 8px/.test(rulesOf(CSS).find((x) => x.sel === '.strip[data-mode="row"]').body));
 });
