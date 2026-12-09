@@ -1,0 +1,106 @@
+[
+ {
+  "show": "s-batman-the-animated-series",
+  "inputHash": "d937c4f69d4e9758ffa0d49a90a73414d35318c699aa6a064b27434287e83ed7",
+  "codeCommit": "e085f368e18970b00ea58be1b1fba6fb6086639e",
+  "dirty": false,
+  "outputHash": "e59cfde6703cd997958d0e5d7f8d30ce2b0ba5f7a83bae3a2cf115b633b8924c",
+  "stills": 108
+ },
+ {
+  "show": "s-bluey",
+  "inputHash": "97a5d8fb2b21a454e71a2c5dba029a073e00222f117f3cd68c1b809652f81e1b",
+  "codeCommit": "e085f368e18970b00ea58be1b1fba6fb6086639e",
+  "dirty": false,
+  "outputHash": "e17639f012b2d2bf267bdefeb1c86f178f1ec5f0b0b395e91655fb6fa6cf472f",
+  "stills": 149
+ },
+ {
+  "show": "s-dinosaurs",
+  "inputHash": "e22907fb5ec2809c9b0b6b2f1c41cfc3f97eada0e2159a6e28a875976d706d50",
+  "codeCommit": "e085f368e18970b00ea58be1b1fba6fb6086639e",
+  "dirty": false,
+  "outputHash": "2f1f3074cefca058c792daf96a78979259fe596e7d131d332e485397f288252b",
+  "stills": 65
+ },
+ {
+  "show": "s-doug",
+  "inputHash": "e53ba75f1729b0d9b6a730b92741703fb5c5e600bfcf8982af3853f3179eaaa1",
+  "codeCommit": "e085f368e18970b00ea58be1b1fba6fb6086639e",
+  "dirty": false,
+  "outputHash": "c04b16b9b994b2deae717741b9f32e15cbb5d6836ca0baee30cb625ce7a5a901",
+  "stills": 117
+ },
+ {
+  "show": "s-star-trek-prodigy",
+  "inputHash": "4e59c45f2892b60d1c81ae5a9c604cb61b7306a40597881be65522839eeee8c3",
+  "codeCommit": "e085f368e18970b00ea58be1b1fba6fb6086639e",
+  "dirty": false,
+  "outputHash": "a58953921321755f20dfb30c448f59a09cf9bc3217f02a5785043c898c4f9249",
+  "stills": 19
+ },
+ {
+  "show": "s-star-trek-the-animated-series",
+  "inputHash": "c98a4dfe4e02a3803a2efe300b876deeadc5d8e52c89a82314c4d05afebfda31",
+  "codeCommit": "e085f368e18970b00ea58be1b1fba6fb6086639e",
+  "dirty": false,
+  "outputHash": "aef6e67ec30167484f0e779bb13a713cc900969d58908a5f1aea332923b84823",
+  "stills": 22
+ },
+ {
+  "show": "s-star-trek-the-next-generation",
+  "inputHash": "873e5451deb80e1c195f3cb5f71935d97559761ce162ac77060201f66b433dd3",
+  "codeCommit": "e085f368e18970b00ea58be1b1fba6fb6086639e",
+  "dirty": false,
+  "outputHash": "21ed10d015bd234b051d77f5f3ec8127cf5e0bd7e94298c1e7fbb93e7a903b49",
+  "stills": 25
+ },
+ {
+  "show": "s-star-wars-rebels",
+  "inputHash": "24a9f15020d6a23ff90d3563bee8c1c1dfb275ef43315d41837c541cee89b069",
+  "codeCommit": "e085f368e18970b00ea58be1b1fba6fb6086639e",
+  "dirty": false,
+  "outputHash": "b253e0cd4b3fc868853092adcdfdfe4d232083f3ba361c669965bd5ade79726a",
+  "stills": 70
+ },
+ {
+  "show": "s-star-wars-the-clone-wars",
+  "inputHash": "c08b215a182bfe05f8d48a1395b6fca5e4cafacd88ad8efd1c42bafded812318",
+  "codeCommit": "e085f368e18970b00ea58be1b1fba6fb6086639e",
+  "dirty": false,
+  "outputHash": "665d19fb87aac0821d3cd21eb2cb90787a1ed2354703c52d296bf65d39eb7630",
+  "stills": 133
+ },
+ {
+  "show": "s-teen-titans",
+  "inputHash": "e589f0059b343bc26939f0b196af9a0c7d09b9cc27a913d4e50f223dfa43019b",
+  "codeCommit": "e085f368e18970b00ea58be1b1fba6fb6086639e",
+  "dirty": false,
+  "outputHash": "baca89c849188a44e8fb5b362431aaf38c36ea896a075f6eca66447a552b9cee",
+  "stills": 64
+ },
+ {
+  "show": "s-the-adventures-of-pete-pete",
+  "inputHash": "4f7b85896c3c262fee4c7f571a317206dcf300c7b9aa07d01ecd6780d54c8778",
+  "codeCommit": "e085f368e18970b00ea58be1b1fba6fb6086639e",
+  "dirty": false,
+  "outputHash": "225b950afa30bd5c246cdbcb4c1d2d3a64c2d9bc51ed0919de1b84546894cfc2",
+  "stills": 34
+ },
+ {
+  "show": "s-the-simpsons",
+  "inputHash": "df02e012752fd9d16994601003d6d87d404815c08cf79d97eda0965e7d3a8794",
+  "codeCommit": "e085f368e18970b00ea58be1b1fba6fb6086639e",
+  "dirty": false,
+  "outputHash": "dc0a8511eeda2e48cc6a3b1397fdd2ec44ac7d18e90051b33b2aade61922b44e",
+  "stills": 233
+ },
+ {
+  "show": "s-wile-e-coyote-and-road-runner",
+  "inputHash": "e9bacb1dafc2efe5175d60e5a155030fc54db8572bf3d7bbaad7073e13811eb6",
+  "codeCommit": "e085f368e18970b00ea58be1b1fba6fb6086639e",
+  "dirty": false,
+  "outputHash": "f21d0dad1cc5e5e7159a3847578d698766e48012d30bd9305dbf5b53a29e76fb",
+  "stills": 50
+ }
+]

@@ -62,3 +62,43 @@ Delete `/Volumes/Local Files/kidsmedia-stills-scratch` and `queue/` when the run
 The user chose small batches (history.jsonl line 15043: "lets try small batches for the screenshot run"). The one-run override
 `HEAVY_FLOOR_GB=7 HEAVY_MAX_SWAP_GB=8 heavy-preflight 36` needs 43 GB available. It was checked 33 times over 25 minutes: available 29-40 GB, swap 6 GB, rc=3 every time.
 The model was not loaded and the guard files were not edited. Batch 1 (TNG S1) starts when that check exits 0.
+
+## Run in small batches, then paused (2026-12-08, evening)
+
+Launch (user go-ahead history.jsonl line 15043, "lets try small batches for the screenshot run"): `HEAVY_FLOOR_GB=7 HEAVY_MAX_SWAP_GB=8 heavy-preflight 34` exited 0 at about 41 GB available,
+swap 6 GB. Reason for the lower budget (36 to 34), from the coordinator's measurement: 30.6 GB of the 32.1 GB inactive memory is file cache that can be evicted at once, and the model is 32 GB resident.
+The guard files were not edited. The first job reported a 34.09 GB peak. Safety stops in force: available memory under 4 GB, swapouts above 50,000 pages in 60 s, REFUSED in the model log
+(watch.sh writes `queue/STOP`; `model_server.py` and `drive.py` honour it). None tripped: lowest available memory seen 11 GB, swapouts 0 in every 60 s window after the first load (a one-off rise of 26.7k pages at load).
+
+**Pause point.** The user asked to pause so the stm session can use the GPU; the coordinator wrote `queue/STOP`, the server exited cleanly after 1,171 jobs (peak 34.94 GB).
+52 of 59 show-seasons have a selection and rendered stills: 1,089 jpgs in `/Volumes/Media/KidsMedia/stills-full/` (39 MB, so not committed; hashes in `results/stills-sha256.txt`),
+1,039 keyed in `stills.json` plus 50 Wile E. Coyote in `stills-unkeyed.json`. Missing: Simpsons S13 and TNG S2-S7 (173 episodes). 1,268 captures exist (0 errors, 0 unparsed) of 1,353 queued jobs;
+the TNG S2-S7 set-level jobs are built only after their listwise captures finish. `stills.json` is therefore partial.
+
+**Resume** (only after the coordinator says stm is done; `$PY` = `/Volumes/Models/venvs/qwen4-mlxvlm/bin/python`, scratch = `/Volumes/Local Files/kidsmedia-stills-scratch`):
+
+```sh
+cd "/Volumes/Local Files/Projects/kidsmedia/claudedocs/research/2026-12-08-episode-stills/full-run"
+rm queue/STOP
+HEAVY_FLOOR_GB=7 HEAVY_MAX_SWAP_GB=8 ~/.claude/bin/heavy-preflight 34      # proceed only on exit 0
+nohup nice -n 15 $PY -I model_server.py > "$SCRATCH/model.log" 2>&1 &       # one server only
+nohup "$SCRATCH/watch.sh" > /dev/null 2>&1 &
+nohup nice -n 15 $PY -I run_groups.py > "$SCRATCH/groups.log" 2>&1 &         # equals: drive.py --only s-the-simpsons:13 s-star-trek-the-next-generation:2 ... :7, grouped
+$PY -I assemble.py --code-commit <sha of the commit holding these scripts>
+```
+
+## Measured numbers so far
+
+| | calls | mean s per call | model s per episode | peak GB | guard swaps | notes |
+|---|---|---|---|---|---|---|
+| batch 1: TNG S1 (25 files) | 25 listwise, 3 set | 2.96 list, 7.33 set | 4.0 | 34.93 (first job 34.09) | 0 | hist 0.222 vs 0.325 baseline |
+| batch 2: Bluey S1-3, Batman S1-4 (257) | 257 listwise, 29 set | 3.39 list, 10.2 set | 4.54 | 34.94 | Bluey 14, 21, 13 (10, 10, 13 pairs left above the guard); Batman 0, 1, 0, 0 | Bluey hist 0.262 vs 0.336; Batman 0.186 vs 0.226 |
+| all 52 units (1,089 episodes) | 1,129 listwise, 139 set | 3.17 list, 8.46 set | 4.21 | 34.94 | 105 swaps, 33 pairs left above the guard | pair-weighted hist 0.191 vs 0.246 baseline (lower is better) |
+
+Group wall times (run_groups, 4 extraction workers already done): 412, 637, 602, 684, 688 s for groups of 145-158 episodes (1.9-4.7 s of model time per episode).
+Stills: 14.2 / 37.8 / 40.0 KB min / median / max, none over 60 KB, all 640x360.
+
+Against the 20 pilot stills (which keep their ids and bytes): the model-plus-guard pick equals the pilot frame (within 3 s) for 0 of 10 Batman and 1 of 10 Bluey episodes. Mean pairwise histogram
+similarity of those 10 episodes: Batman pilot 0.181 vs this run 0.173 (about equal); Bluey pilot 0.293 vs this run 0.360 (the pilot's 10-episode set is more distinct than this run's picks for the same episodes,
+because this run chooses across a 51-episode season). By eye on side-by-side sheets: Bluey picks are comparable or better; Batman has fewer strong title cues than the pilot (E01 bat, E05 rose, E11 coins) and more face close-ups.
+Notes: the model's written reasons for TNG name characters wrongly in places (Lwaxana Troi in four episodes), though the frames chosen are good (Naked Now frozen face, Skin of Evil, Where No One nebula).
