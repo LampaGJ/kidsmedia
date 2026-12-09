@@ -1,0 +1,600 @@
+{
+ "spec": "kidsmedia ui sfx v1",
+ "library": "/Volumes/Process/Sound Effects/",
+ "events": [
+  {
+   "event": "tap-poster",
+   "label": "Tap on a poster",
+   "file": "tap-poster.m4a",
+   "choice": {
+    "src": "Sony/Vintage Cartoon/Musical Elements/Xylophone Single Note E#cartoon#vintage#instrument#music.wav",
+    "sha256": "fa12669a72434648fa89f14317fd7ea39c7100b6cb137dff80438a90f92c8b4c",
+    "start": 0.085,
+    "dur": 0.42,
+    "reverse": false,
+    "reason": "Bright single xylophone note: a marimba-like blip that reads as a friendly tap."
+   },
+   "alternates": [
+    {
+     "file": "alt/tap-poster-1.m4a",
+     "src": "Sony/Vintage Cartoon/Drums & Percussion/Temple Block Hit 06#cartoon#vintage#hit#instrument.wav",
+     "sha256": "04257bfd8ff7132403a03a4c8462da7a1f62bde2d7ea5eab190cc4fcc32e6e8f",
+     "start": 0.085,
+     "dur": 0.3,
+     "reverse": false,
+     "reason": "Soft wooden tok, quieter and less melodic."
+    },
+    {
+     "file": "alt/tap-poster-2.m4a",
+     "src": "Sony/Vintage Cartoon/Musical Elements/Xylophone Single Note D#cartoon#vintage#instrument#music.wav",
+     "sha256": "bb70e0cb389785ed0aaa1c045b7d553a5a31bd4a27908edb85b38b123915e753",
+     "start": 0.085,
+     "dur": 0.4,
+     "reverse": false,
+     "reason": "Same xylophone voice one step lower, for a calmer tap."
+    }
+   ]
+  },
+  {
+   "event": "long-press-start",
+   "label": "Long press begins (the hold)",
+   "file": "long-press-start.m4a",
+   "choice": {
+    "src": "Sony/Vintage Cartoon/Musical Elements/Slide Whistle Short 01#cartoon#vintage#instrument#music.wav",
+    "sha256": "ddb131b583d24d320309280cfbf3452a149d191547dbf8c5a9251165d6ada25f",
+    "start": 0.115,
+    "dur": 0.45,
+    "reverse": false,
+    "reason": "Short rising slide whistle: a wind-up that says something is about to happen."
+   },
+   "alternates": [
+    {
+     "file": "alt/long-press-start-1.m4a",
+     "src": "Sony/Vintage Cartoon/Musical Elements/Violin Pluck Pitch Rise 05#cartoon#vintage#instrument#music.wav",
+     "sha256": "c11d6ad532b15ca4b32603538384af6a76c67054e5d8d9b406d8516b1c120a91",
+     "start": 0.095,
+     "dur": 0.38,
+     "reverse": false,
+     "reason": "Plucked string with a rising bend."
+    },
+    {
+     "file": "alt/long-press-start-2.m4a",
+     "src": "Sony/Vintage Cartoon/Musical Elements/Guitar Plink Slide 05#cartoon#vintage#instrument#music.wav",
+     "sha256": "59f679c38eab29c1667d137e8a7b6979acdadc8265a4b8e3f620ed6b148b5c52",
+     "start": 0.085,
+     "dur": 0.5,
+     "reverse": false,
+     "reason": "Plinky rising slide, more toy-like."
+    }
+   ]
+  },
+  {
+   "event": "long-press-menu-open",
+   "label": "Long-press menu opens",
+   "file": "long-press-menu-open.m4a",
+   "choice": {
+    "src": "Sony/Vintage Cartoon/Hits & Tones/Boing Box 05#cartoon#vintage#hit#tone.wav",
+    "sha256": "bcc29a33ed80fb77daa43f0840130c3f8805eb7f71b6df8afa1a9eb78ef5018b",
+    "start": 0.085,
+    "dur": 0.62,
+    "reverse": false,
+    "reason": "Springy boing with a wobble: the menu pops out on a spring."
+   },
+   "alternates": [
+    {
+     "file": "alt/long-press-menu-open-1.m4a",
+     "src": "Sony/Vintage Cartoon/Hits & Tones/Boing Box Short Hit 07#cartoon#vintage#hit#tone.wav",
+     "sha256": "90f55c053edc3bd40baa93652bb347a7f775940be34a427627709d0414d81e26",
+     "start": 0.105,
+     "dur": 0.7,
+     "reverse": false,
+     "reason": "Boing that starts high and settles low."
+    },
+    {
+     "file": "alt/long-press-menu-open-2.m4a",
+     "src": "Sony/Vintage Cartoon/Hits & Tones/Wet Squoosh Pop 09#cartoon#vintage#hit#tone.wav",
+     "sha256": "4385a212ab51b0ad237b93c28332670fc42c0798d8cde8c071a35249610452db",
+     "start": 0.345,
+     "dur": 0.6,
+     "reverse": false,
+     "reason": "Rubbery squish and pop."
+    }
+   ]
+  },
+  {
+   "event": "menu-choose",
+   "label": "Menu choice made",
+   "file": "menu-choose.m4a",
+   "choice": {
+    "src": "Sony/Vintage Cartoon/Drums & Percussion/Cowbell High Damp 01#cartoon#vintage#instrument.wav",
+    "sha256": "ce05851d4c011bdadf4450d678b9d0242c6cc7badda3770bb1d1fae7af83b94e",
+    "start": 0.095,
+    "dur": 0.3,
+    "reverse": false,
+    "reason": "Damped high cowbell: a cheerful, short 'ding' that confirms a choice."
+   },
+   "alternates": [
+    {
+     "file": "alt/menu-choose-1.m4a",
+     "src": "Sony/Vintage Cartoon/Musical Elements/Pizzicato One Shot#cartoon#vintage#gunshot#music.wav",
+     "sha256": "8c6b140ee00607738df78ddeddc6fd6b555176a4ef14da9ad13d2df7c94c6124",
+     "start": 0.095,
+     "dur": 0.22,
+     "reverse": false,
+     "reason": "Single plucked string, light and quick."
+    },
+    {
+     "file": "alt/menu-choose-2.m4a",
+     "src": "Sony/Vintage Cartoon/Musical Elements/Xylophone Chord C 01#cartoon#vintage#instrument#music.wav",
+     "sha256": "16d4725160522e8af350c625f3517960cf8c5ed26a7fc3426ff49e03b9b2586c",
+     "start": 0.085,
+     "dur": 0.45,
+     "reverse": false,
+     "reason": "Small xylophone chord, a little more celebratory."
+    }
+   ]
+  },
+  {
+   "event": "favorite-on",
+   "label": "Favorite switched on",
+   "file": "favorite-on.m4a",
+   "choice": {
+    "src": "Sony/Vintage Cartoon/Musical Elements/Xylophone Flam C 01#cartoon#vintage#instrument#music.wav",
+    "sha256": "a1565b325824de70530c941e8e9889def647028d1bf69fa8d49c8409ba88adfa",
+    "start": 0.085,
+    "dur": 0.5,
+    "reverse": false,
+    "reason": "Two-note xylophone flam that steps up: a happy 'ta-ding'."
+   },
+   "alternates": [
+    {
+     "file": "alt/favorite-on-1.m4a",
+     "src": "Sony/Vintage Cartoon/Musical Elements/Violin Pluck Pitch Rise 05#cartoon#vintage#instrument#music.wav",
+     "sha256": "c11d6ad532b15ca4b32603538384af6a76c67054e5d8d9b406d8516b1c120a91",
+     "start": 0.095,
+     "dur": 0.38,
+     "reverse": false,
+     "reason": "Rising plucked string."
+    },
+    {
+     "file": "alt/favorite-on-2.m4a",
+     "src": "Sony/Vintage Cartoon/Musical Elements/Xylophone Chord C 01#cartoon#vintage#instrument#music.wav",
+     "sha256": "16d4725160522e8af350c625f3517960cf8c5ed26a7fc3426ff49e03b9b2586c",
+     "start": 0.085,
+     "dur": 0.45,
+     "reverse": false,
+     "reason": "Xylophone chord, bright and brief."
+    }
+   ]
+  },
+  {
+   "event": "favorite-off",
+   "label": "Favorite switched off",
+   "file": "favorite-off.m4a",
+   "choice": {
+    "src": "Sony/Vintage Cartoon/Musical Elements/Xylophone Flam F##cartoon#vintage#instrument#music.wav",
+    "sha256": "d7926354ecf00c9232cfc0646c23092df348875ff915aea498ab6f1d74039165",
+    "start": 0.095,
+    "dur": 0.5,
+    "reverse": false,
+    "reason": "Xylophone flam that falls away: the mirror image of favorite-on, gentle not sad."
+   },
+   "alternates": [
+    {
+     "file": "alt/favorite-off-1.m4a",
+     "src": "Sony/Vintage Cartoon/Musical Elements/Slide Whistle Short 03#cartoon#vintage#instrument#music.wav",
+     "sha256": "1194cc5c86b28ce8df04ff5a9c764495447fa45fb06088d6c2cd346f5644495f",
+     "start": 0.135,
+     "dur": 0.42,
+     "reverse": true,
+     "reason": "Slide whistle played backwards so it falls."
+    },
+    {
+     "file": "alt/favorite-off-2.m4a",
+     "src": "Sony/Vintage Cartoon/Drums & Percussion/Cowbell Mid 1 Damp 01#cartoon#vintage#instrument.wav",
+     "sha256": "53b80ae67a587df9812085c064a49b585af33861d635143dec8a1cef19966406",
+     "start": 0.085,
+     "dur": 0.3,
+     "reverse": false,
+     "reason": "Lower damped cowbell, a soft 'tonk'."
+    }
+   ]
+  },
+  {
+   "event": "sort-change",
+   "label": "Sort order changed",
+   "file": "sort-change.m4a",
+   "choice": {
+    "src": "Sony/Vintage Cartoon/Musical Elements/Guitar Plink Slide 05#cartoon#vintage#instrument#music.wav",
+    "sha256": "59f679c38eab29c1667d137e8a7b6979acdadc8265a4b8e3f620ed6b148b5c52",
+    "start": 0.085,
+    "dur": 0.5,
+    "reverse": false,
+    "reason": "Rising plink-slide: items shuffle into a new order."
+   },
+   "alternates": [
+    {
+     "file": "alt/sort-change-1.m4a",
+     "src": "Sony/Vintage Cartoon/Musical Elements/Violin Pluck Slide 01#cartoon#vintage#instrument#music.wav",
+     "sha256": "71ed9edcffddb6f0ef0cdd913737c81d829a15568801cb62a23de51d039b3b3a",
+     "start": 0.085,
+     "dur": 0.55,
+     "reverse": false,
+     "reason": "Plucked string with a pitch slide."
+    },
+    {
+     "file": "alt/sort-change-2.m4a",
+     "src": "Sony/Vintage Cartoon/Musical Elements/Wind Whistle Zip 02#cartoon#vintage#wind#instrument.wav",
+     "sha256": "b34cd9c062aed54f803ee6aba2d9950fdbcffa1fc2858765e88758538c066041",
+     "start": 0.135,
+     "dur": 0.42,
+     "reverse": false,
+     "reason": "Quick whistle zip."
+    }
+   ]
+  },
+  {
+   "event": "search-open",
+   "label": "Search opens",
+   "file": "search-open.m4a",
+   "choice": {
+    "src": "Sony/Vintage Cartoon/Musical Elements/Slide Whistle Short 04#cartoon#vintage#instrument#music.wav",
+    "sha256": "f66225de409506455a717814689a0ab54a83776ce2a5146d0f83f5bf395d9271",
+    "start": 0.115,
+    "dur": 0.5,
+    "reverse": false,
+    "reason": "Rising slide whistle, a question-mark lift for a field that wants words."
+   },
+   "alternates": [
+    {
+     "file": "alt/search-open-1.m4a",
+     "src": "Sony/Vintage Cartoon/Musical Elements/Violin Short Pitch Slide 01#cartoon#vintage#instrument#music.wav",
+     "sha256": "edf79332672b6baed59a3eec0ff36fadea89fe9c353a29d6349ca983c93d0bdb",
+     "start": 0.095,
+     "dur": 0.3,
+     "reverse": false,
+     "reason": "Tiny violin slide, very short."
+    },
+    {
+     "file": "alt/search-open-2.m4a",
+     "src": "Sony/Vintage Cartoon/Musical Elements/Wind Whistle Zip 02#cartoon#vintage#wind#instrument.wav",
+     "sha256": "b34cd9c062aed54f803ee6aba2d9950fdbcffa1fc2858765e88758538c066041",
+     "start": 0.135,
+     "dur": 0.42,
+     "reverse": false,
+     "reason": "Quick whistle zip."
+    }
+   ]
+  },
+  {
+   "event": "search-close",
+   "label": "Search closes",
+   "file": "search-close.m4a",
+   "choice": {
+    "src": "Sony/Vintage Cartoon/Musical Elements/Slide Whistle Short 02#cartoon#vintage#instrument#music.wav",
+    "sha256": "9c2982d911d0d4c9302de7b31cc31c9627b9bb825549d8ac3b8c0b1776a6eda5",
+    "start": 0.115,
+    "dur": 0.43,
+    "reverse": true,
+    "reason": "Slide whistle played backwards so it falls: the field tucks away."
+   },
+   "alternates": [
+    {
+     "file": "alt/search-close-1.m4a",
+     "src": "Sony/Vintage Cartoon/Musical Elements/Wind Whistle Swoosh 02#cartoon#vintage#wind#instrument.wav",
+     "sha256": "f5a99d36a37e1bdf5777ae654e4641b715b20de4343a3f705c32252e6ce29120",
+     "start": 0.545,
+     "dur": 0.7,
+     "reverse": false,
+     "reason": "Falling whistle swoosh."
+    },
+    {
+     "file": "alt/search-close-2.m4a",
+     "src": "Sony/Vintage Cartoon/Hits & Tones/Gloop Hit 03#cartoon#vintage#hit#tone.wav",
+     "sha256": "8709f9547a56aebf768139f486d17d8f38851aa37d4c526bc36af826a8014151",
+     "start": 0.115,
+     "dur": 0.35,
+     "reverse": false,
+     "reason": "Quick downward gloop."
+    }
+   ]
+  },
+  {
+   "event": "search-key",
+   "label": "A key typed in search",
+   "file": "search-key.m4a",
+   "choice": {
+    "src": "Sony/Vintage Cartoon/Musical Elements/Pizzicato One Shot#cartoon#vintage#gunshot#music.wav",
+    "sha256": "8c6b140ee00607738df78ddeddc6fd6b555176a4ef14da9ad13d2df7c94c6124",
+    "start": 0.095,
+    "dur": 0.12,
+    "reverse": false,
+    "reason": "A very short plucked tick that stays pleasant when typed fast."
+   },
+   "alternates": [
+    {
+     "file": "alt/search-key-1.m4a",
+     "src": "Sound Effects/button-3#electronic#button.wav",
+     "sha256": "5a5a2aa2435f297cd1af911fa5ebc5d64662aeaed72b38981aa52bdb50008059",
+     "start": 0.0,
+     "dur": 0.14,
+     "reverse": false,
+     "reason": "Real tiny button click, the plainest option."
+    },
+    {
+     "file": "alt/search-key-2.m4a",
+     "src": "Sony/Vintage Cartoon/Drums & Percussion/Temple Block Hit 06#cartoon#vintage#hit#instrument.wav",
+     "sha256": "04257bfd8ff7132403a03a4c8462da7a1f62bde2d7ea5eab190cc4fcc32e6e8f",
+     "start": 0.085,
+     "dur": 0.15,
+     "reverse": false,
+     "reason": "Short wooden tok."
+    }
+   ]
+  },
+  {
+   "event": "footer-toggle",
+   "label": "Footer toggle (TV Shows or Movies)",
+   "file": "footer-toggle.m4a",
+   "choice": {
+    "src": "Sony/Vintage Cartoon/Drums & Percussion/Temple Block Hit 04#cartoon#vintage#hit#instrument.wav",
+    "sha256": "683672eb7440b118e73aeea9b74fc09edf145c600edd048a6555eb040e96a47e",
+    "start": 0.085,
+    "dur": 0.25,
+    "reverse": false,
+    "reason": "Crisp wooden tok: a physical switch flipping."
+   },
+   "alternates": [
+    {
+     "file": "alt/footer-toggle-1.m4a",
+     "src": "Sony/Vintage Cartoon/Hits & Tones/Gloop Hit 06#cartoon#vintage#hit#tone.wav",
+     "sha256": "a68d2818f6dc08015d5a4facddaeed7c5a6a515be0e568ab58a5c38c1ea1af75",
+     "start": 0.115,
+     "dur": 0.3,
+     "reverse": false,
+     "reason": "Small gloop, more playful."
+    },
+    {
+     "file": "alt/footer-toggle-2.m4a",
+     "src": "Sony/Vintage Cartoon/Drums & Percussion/Temple Block Hit 05#cartoon#vintage#hit#instrument.wav",
+     "sha256": "575a15d0fb1b5841c2a157343cc6de86103374d98e9250dc400d5cef6ad67ffe",
+     "start": 0.085,
+     "dur": 0.3,
+     "reverse": false,
+     "reason": "Wooden tok with a touch more ring."
+    }
+   ]
+  },
+  {
+   "event": "page-forward",
+   "label": "Page transition forward",
+   "file": "page-forward.m4a",
+   "choice": {
+    "src": "Sony/Vintage Cartoon/Musical Elements/Wind Whistle Zip 06#cartoon#vintage#wind#instrument.wav",
+    "sha256": "8fe2a3f28cdfa8c6c0973c4f25f3bcae6b68c88b755f27440b03acbda50cce8f",
+    "start": 0.135,
+    "dur": 0.45,
+    "reverse": false,
+    "reason": "Whistle zip rising from low to high: moving ahead."
+   },
+   "alternates": [
+    {
+     "file": "alt/page-forward-1.m4a",
+     "src": "Sony/Vintage Cartoon/Musical Elements/Wind Whistle Zip 03#cartoon#vintage#wind#instrument.wav",
+     "sha256": "244b12c983645b27cad35227d09e78fb069434e7533c34053bd9ae22de47915c",
+     "start": 0.235,
+     "dur": 0.45,
+     "reverse": false,
+     "reason": "Zip with a longer climb."
+    },
+    {
+     "file": "alt/page-forward-2.m4a",
+     "src": "Sony/Vintage Cartoon/Musical Elements/Wind Whistle Zip 07#cartoon#vintage#wind#instrument.wav",
+     "sha256": "b45293ec0f9cae4f0d6806c72ca092d40a3c6daa9e6181ef911db60b71413753",
+     "start": 0.115,
+     "dur": 0.42,
+     "reverse": false,
+     "reason": "Zip with a quick peak."
+    }
+   ]
+  },
+  {
+   "event": "page-back",
+   "label": "Page transition back",
+   "file": "page-back.m4a",
+   "choice": {
+    "src": "Sony/Vintage Cartoon/Musical Elements/Wind Whistle Swoosh 02#cartoon#vintage#wind#instrument.wav",
+    "sha256": "f5a99d36a37e1bdf5777ae654e4641b715b20de4343a3f705c32252e6ce29120",
+    "start": 0.545,
+    "dur": 0.7,
+    "reverse": false,
+    "reason": "Whistle swoosh falling from high to low: moving back."
+   },
+   "alternates": [
+    {
+     "file": "alt/page-back-1.m4a",
+     "src": "Sony/Vintage Cartoon/Musical Elements/Wind Whistle Zip 06#cartoon#vintage#wind#instrument.wav",
+     "sha256": "8fe2a3f28cdfa8c6c0973c4f25f3bcae6b68c88b755f27440b03acbda50cce8f",
+     "start": 0.135,
+     "dur": 0.31,
+     "reverse": true,
+     "reason": "Rising zip played backwards so it falls."
+    },
+    {
+     "file": "alt/page-back-2.m4a",
+     "src": "Sony/Vintage Cartoon/Hits & Tones/Gloop Hit 07#cartoon#vintage#hit#tone.wav",
+     "sha256": "7b42f52da64b1baa3f87019fd5f2ef07838e3fe78b69a32a96bfc270894d13bd",
+     "start": 0.115,
+     "dur": 0.35,
+     "reverse": false,
+     "reason": "Downward gloop."
+    }
+   ]
+  },
+  {
+   "event": "item-opened",
+   "label": "Show or movie opened",
+   "file": "item-opened.m4a",
+   "choice": {
+    "src": "Sony/Vintage Cartoon/Hits & Tones/Boing Box 09#cartoon#vintage#hit#tone.wav",
+    "sha256": "7a554eecf7db8ca639e98024e832435d53f1874034b4e4d258e18bda711de0d0",
+    "start": 0.085,
+    "dur": 0.55,
+    "reverse": false,
+    "reason": "Boing that leaps up and lands: the poster hops open."
+   },
+   "alternates": [
+    {
+     "file": "alt/item-opened-1.m4a",
+     "src": "Sony/Vintage Cartoon/Hits & Tones/Boing Box 08#cartoon#vintage#hit#tone.wav",
+     "sha256": "43b461a79a1904dd9e05ec033852a53aacfc339c0e3e7485c8aa6d8601ea1588",
+     "start": 0.085,
+     "dur": 0.85,
+     "reverse": false,
+     "reason": "Longer rising boing."
+    },
+    {
+     "file": "alt/item-opened-2.m4a",
+     "src": "Sony/Vintage Cartoon/Hits & Tones/Saw Ploink#cartoon#vintage#hit#tone.wav",
+     "sha256": "3b74e221548e918b52ef24c72dd8368b85dcc641b7c1fa287471903156ebbd99",
+     "start": 0.085,
+     "dur": 0.5,
+     "reverse": false,
+     "reason": "Plucky 'ploink'."
+    }
+   ]
+  },
+  {
+   "event": "play-pressed",
+   "label": "Play pressed",
+   "file": "play-pressed.m4a",
+   "choice": {
+    "src": "Sony/Vintage Cartoon/Hits & Tones/Zoink 02#cartoon#vintage#hit#tone.wav",
+    "sha256": "fbd73ff1a5dc1f01c31efebf07deb66000b84dc9db1e6869ea470e4b09bbc280",
+    "start": 0.105,
+    "dur": 0.5,
+    "reverse": false,
+    "reason": "Cartoon 'zoink': a quick lift-off for the start of playback."
+   },
+   "alternates": [
+    {
+     "file": "alt/play-pressed-1.m4a",
+     "src": "Sony/Vintage Cartoon/Hits & Tones/Zoink 01#cartoon#vintage#hit#tone.wav",
+     "sha256": "b675835a44b7e883abf74f4185d6f53cb8f6f3411946adf30e6490de77b9b403",
+     "start": 0.095,
+     "dur": 0.75,
+     "reverse": false,
+     "reason": "Longer zoink with more tail."
+    },
+    {
+     "file": "alt/play-pressed-2.m4a",
+     "src": "Sony/Vintage Cartoon/Hits & Tones/Boing Box Short Hit 01#cartoon#vintage#hit#tone.wav",
+     "sha256": "769233b6e5952b15dc8d99d47741986d6300bcb6e5cbcf169d36f072c20f86e9",
+     "start": 0.095,
+     "dur": 0.55,
+     "reverse": false,
+     "reason": "Bright boing hit."
+    }
+   ]
+  },
+  {
+   "event": "fullscreen-enter",
+   "label": "Fullscreen enter",
+   "file": "fullscreen-enter.m4a",
+   "choice": {
+    "src": "Sony/Vintage Cartoon/Musical Elements/Wind Whistle Zip 09#cartoon#vintage#wind#instrument.wav",
+    "sha256": "aa9af8c4bb7eb8c3c965a6b67d831aa4dbf4819b0b3342cffd8d500ea824546b",
+    "start": 0.195,
+    "dur": 0.6,
+    "reverse": false,
+    "reason": "High rising zip: the picture grows to fill the screen."
+   },
+   "alternates": [
+    {
+     "file": "alt/fullscreen-enter-1.m4a",
+     "src": "Sony/Vintage Cartoon/Musical Elements/Wind Whistle Zip 08#cartoon#vintage#wind#instrument.wav",
+     "sha256": "fccca6011182c76251a0bb67b73476a5d641a7b485b3e228e4df8d35399ef172",
+     "start": 0.195,
+     "dur": 0.62,
+     "reverse": false,
+     "reason": "Rising zip with a longer swell."
+    },
+    {
+     "file": "alt/fullscreen-enter-2.m4a",
+     "src": "Sony/Vintage Cartoon/Musical Elements/Slide Whistle Up Down 01#cartoon#vintage#instrument#music.wav",
+     "sha256": "e9f746586c74256202adbab06a2a538a97a602fcbf7c7b37a71fbc2a1fe78cc7",
+     "start": 0.225,
+     "dur": 1.0,
+     "reverse": false,
+     "reason": "Slide whistle up then down, the playful longer option."
+    }
+   ]
+  },
+  {
+   "event": "error",
+   "label": "Error or nothing found",
+   "file": "error.m4a",
+   "choice": {
+    "src": "Sony/Vintage Cartoon/Hits & Tones/Boing Box Short Hit 03#cartoon#vintage#hit#tone.wav",
+    "sha256": "71b2d92857f3e39f3643b13d1112069000e0af26cede8c00a45f3af7eeaeedaf",
+    "start": 0.085,
+    "dur": 0.7,
+    "reverse": false,
+    "reason": "Soft falling boing, an 'aw shucks' that is funny not scary."
+   },
+   "alternates": [
+    {
+     "file": "alt/error-1.m4a",
+     "src": "Sony/Vintage Cartoon/Hits & Tones/Gloop Hit 07#cartoon#vintage#hit#tone.wav",
+     "sha256": "7b42f52da64b1baa3f87019fd5f2ef07838e3fe78b69a32a96bfc270894d13bd",
+     "start": 0.115,
+     "dur": 0.35,
+     "reverse": false,
+     "reason": "Quick downward gloop."
+    },
+    {
+     "file": "alt/error-2.m4a",
+     "src": "Sony/Vintage Cartoon/Musical Elements/Guitar Slide Down 02#cartoon#vintage#instrument#music.wav",
+     "sha256": "8762c3603ad231a7d9cc38de38ef7df2adabb5497fa996551818c27d6a7f0c76",
+     "start": 0.125,
+     "dur": 0.9,
+     "reverse": false,
+     "reason": "Sliding guitar glide down, slower and sadder-silly."
+    }
+   ]
+  },
+  {
+   "event": "recents-tap",
+   "label": "Soft tap on a recents tile",
+   "file": "recents-tap.m4a",
+   "choice": {
+    "src": "Sony/Vintage Cartoon/Hits & Tones/Soft Chime#cartoon#vintage#hit#tone.wav",
+    "sha256": "e95df1844a29250f1141232ec17a3d0424246eddfa6af64246f0cc55111098b0",
+    "start": 0.095,
+    "dur": 0.7,
+    "reverse": false,
+    "reason": "Soft low chime: gentler than the poster tap so a row of small tiles is not shouty."
+   },
+   "alternates": [
+    {
+     "file": "alt/recents-tap-1.m4a",
+     "src": "Sony/Vintage Cartoon/Drums & Percussion/Temple Block Hit 01#cartoon#vintage#hit#instrument.wav",
+     "sha256": "b067f2a019c25bf9101e93f1f5559ab9d3598561d909f3ef46bda726db6ec16f",
+     "start": 0.085,
+     "dur": 0.3,
+     "reverse": false,
+     "reason": "Soft wooden tok."
+    },
+    {
+     "file": "alt/recents-tap-2.m4a",
+     "src": "Sony/Vintage Cartoon/Drums & Percussion/Cowbell Mid 1 Damp 01#cartoon#vintage#instrument.wav",
+     "sha256": "53b80ae67a587df9812085c064a49b585af33861d635143dec8a1cef19966406",
+     "start": 0.085,
+     "dur": 0.3,
+     "reverse": false,
+     "reason": "Damped mid cowbell."
+    }
+   ]
+  }
+ ]
+}
