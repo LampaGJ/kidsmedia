@@ -324,22 +324,27 @@ body:not([data-view="home"]) .sortfix, body[data-search="open"] .sortfix { opaci
 /* v5.3 (#34): the closed control is two equal cells, [mode icon | direction arrow], and nothing else: no label, so it is the same size for every mode.
    Both glyphs are the same box (--gl) and the same stroke, each centred in a cell as wide as the control is tall, so the side padding is equal and
    the two carry the same visual weight. */
-.sortseg { --cell: var(--sb); --gl: 40px; }
-.seg-label, .seg-arrow { display: flex; align-items: center; justify-content: center; color: #2b1a00; flex: none; width: var(--cell); }
-.seg-label { border-radius: 999px 0 0 999px; }
+.sortseg { --cell: var(--sb); --gl: 40px; --go: calc((var(--cell) - var(--gl)) / 2); --gg: calc(var(--go) / 2); }
+/* v5.7 (#42): the outer space (glyph to the round end) stays --go; the space between each glyph and the divider is half of it (--gg), so the icon, the divider and the arrow sit
+   closer together, equal on both sides of the divider (the boxes are equal, 10 px each side; the +-.5 px trim evens the measured ink gaps for the default book: 16.5 and 16.0 px; the calendar and the star have wider ink, 13.0 and 12.0 px against the arrow's 16.0); the divider is 60% of the glyph height (it was 54% of the control, 43 px, taller than the 40 px glyphs). */
+.seg-label, .seg-arrow { display: flex; align-items: center; justify-content: center; color: #2b1a00; flex: none; }
+.seg-label { padding: 0 calc(var(--gg) - .5px) 0 var(--go); border-radius: 999px 0 0 999px; }
 .seg-label svg, .seg-arrow svg { flex: none; width: var(--gl); height: var(--gl); stroke-width: 3.6; }
-.seg-bar { flex: none; align-self: center; width: 3px; height: 54%; border-radius: 2px; background: rgba(43,26,0,.28); }
-.seg-arrow { border-radius: 0 999px 999px 0; }
+.seg-bar { flex: none; align-self: center; width: 3px; height: calc(var(--gl) * .6); border-radius: 2px; background: rgba(43,26,0,.28); }
+.seg-arrow { padding: 0 var(--go) 0 calc(var(--gg) + .5px); border-radius: 0 999px 999px 0; }
 .seg-arrow[data-dir="desc"] svg { transform: rotate(180deg); }
+/* v5.7 (#42): 3 px between the container edge and the selected item; the item's radius is half its 72 px height and the container's is that plus the gap, so the corners are concentric. */
+.sortseg { --smgap: 3px; --smr: 36px; }
 .smenu {
-  position: absolute; top: calc(100% + 12px); left: 0; z-index: var(--z-pop); min-width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 8px;
-  border-radius: 44px; background: #fff7dc; box-shadow: 0 12px 30px rgba(0,0,0,.55), 0 0 0 3px rgba(255,255,255,.92);
+  position: absolute; top: calc(100% + 12px); left: 0; z-index: var(--z-pop); min-width: 100%; display: flex; flex-direction: column; gap: var(--smgap); padding: var(--smgap);
+  border-radius: calc(var(--smr) + var(--smgap)); background: #fff7dc; box-shadow: 0 12px 30px rgba(0,0,0,.55), 0 0 0 3px rgba(255,255,255,.92);
   transform-origin: 40px 0;
 }
-.smitem { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 0 28px 0 22px; border-radius: 36px; color: #2b1a00; font-size: 30px; font-weight: 900; text-align: left; white-space: nowrap; }
-.smitem svg { flex: none; width: 32px; height: 32px; stroke-width: 3.4; }
+.smitem { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 0 24px 0 var(--go); border-radius: var(--smr); color: #2b1a00; font-size: 30px; font-weight: 900; text-align: left; white-space: nowrap; }
+.smitem svg { flex: none; width: var(--gl); height: var(--gl); stroke-width: 3.6; }   /* the same box and stroke as the closed button's icon */
+.smitem .smname ~ svg { width: 32px; height: 32px; stroke-width: 3.4; }   /* the tick is smaller */
 .smname { flex: 1; }
-.smitem.sel { background: #2b1a00; color: #fff7dc; box-shadow: inset 0 0 0 3px #fff7dc; }   /* the current mode: a filled dark pill with a ring and a tick, not colour alone */
+.smitem.sel { background: var(--mint); color: #2b1a00; }   /* the current mode: the same teal as the closed button (the token, not a copy) with the dark ink, and a tick, so it is not colour alone */
 .smitem:active { transform: scale(.96); }
 .sortseg.inline { --cell: 72px; display: inline-flex; margin-top: 16px; height: 72px; }
 .sortseg.inline .smenu { left: auto; right: 0; transform-origin: calc(100% - 36px) 0; min-width: 0; width: max-content; }

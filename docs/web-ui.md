@@ -888,7 +888,7 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
   requests; that file is not part of this change.
 - **Start-up is failure-safe (black-screen fix, 2026-12-09).** The owner's device showed only black after v5.1 was deployed; the simulator
   never reproduced it (details and evidence: `claudedocs/research/2026-12-09-black-screen/README.md`). Four rules now hold, each with a
-  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.6.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
+  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.6.1`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
   watchdog's `B`), `app.js` (`lib.js?b=`, `sfx.js?b=`) and `sfx.js` (`lib.js?b=`); a browser that holds an old `lib.js` under another url
   can never pair it with a new `app.js`. **Change the id in all six places when a web file changes in a way an older copy of another file
   would break (a new export, a new element id); the test fails if they differ.** (2) Sound is optional: `app.js` loads `sfx.js` with a
@@ -1050,3 +1050,19 @@ Owner, 2026-12-09: assume multitouch, prevent unintended zooming, and anticipate
 
 Always-recoverable exits: the search X, the player's close, the menu scrim, the grown-ups Close and Escape each close their overlay; nothing is a trap. Measured in the Simulator (iPad Pro 11-inch, Safari 26.5): viewport meta as set, computed `touch-action` `pan-x pan-y` on the body and a card, callout `none`, a cancelled `contextmenu` on a card and on nothing in the input, a cancelled `gesturestart`, three clicks in a row on a poster gave one navigation, a click after the lock went through, `history.back()` from Home stayed on Home with the state back at entry 1, no console errors.
 **Only a real hand can verify:** an actual two-finger pinch and its snap back, double-tap zoom, the palm radius numbers Safari reports, the force-touch preview, the home-bar and edge gestures with Guided Access on, and the 3-minute return after a real lock.
+
+## Sort control polish (5.6.1, #42)
+
+Owner, 2026-12-09: the selected option takes the button's teal, the divider is shorter with less space around it, the pop-out padding shrinks, the option icons match the button's. Measured in the Simulator (iPad Pro 11-inch, `claudedocs/research/2026-12-09-sort-control/`):
+
+| | before | after |
+|---|---|---|
+| Selected option fill | `#2b1a00` dark pill with a cream ring | `var(--mint)`, the same token as the closed button (rgb 78, 230, 192), ink `#2b1a00` on it: contrast 10.72:1 (tested at 7 or more) |
+| Divider height | 43.19 px (54% of the 80 px button, taller than the 40 px glyphs) | 24 px (60% of the glyph height, `calc(var(--gl) * .6)`), 3 px wide |
+| Space glyph box to divider | 20 px each side (the cells were 80 px wide) | 10 px each side (`--gg` = half the outer space `--go` = 20 px); the outer space is unchanged. The button is 143 px wide (was 163) and the same for every mode |
+| Ink gap icon to divider and divider to arrow | 22.5 and 25.5 px | default book 16.5 and 16.0; calendar 13.0 and 16.0; star 12.0 and 16.0 (the three glyphs have different ink widths inside the same 40 px box; the boxes are equal, and a +-.5 px trim evens the default book) |
+| Pop-out padding and gap | 8 px and 6 px | 3 px and 3 px: the selected item is 3 px from the container edge (measured 3.0 left, 3.0 right, and 3.0 top for the first item or bottom for the last) |
+| Corner radii | container 44, item 36 | container 39 = item 36 + 3 gap: concentric; 36 is half the 72 px item height, so the item is a full pill |
+| Option icon | 32 px box, stroke 3.4 | 40 px box, stroke 3.6: the closed button's icon box (40) and stroke (3.6); the tick stays 32 px |
+
+The ring around the container is a `box-shadow`, so nothing is clipped. Sounds, the item spring and the half-speed motion are unchanged. Screenshots: `screenshots/v561-*`.

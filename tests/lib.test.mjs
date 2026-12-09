@@ -459,9 +459,9 @@ test('sync: the status dot', () => {
   assert.equal(syncStatus({ pending: 0, lastOk: false }), 'offline'); assert.equal(syncStatus({ pending: 0, lastOk: null }), 'offline');
 });
 
-const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.6.05 (KHTML, like Gecko) Version/26.0 Safari/605.6.05';
-const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.6.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
-const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.6.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.6.15 (KHTML, like Gecko) Version/26.0 Safari/605.6.15';
+const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.6.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.6.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
 const ipadEnv = { ua: IPAD_MAC_UA, maxTouchPoints: 5, screenWidth: 834, screenHeight: 1194, dpr: 2, cores: 8, colorDepth: 24, language: 'en-US' };
 
 test('fingerprint: an iPad that presents a Mac UA is an iPad, an iPhone is an iPhone, a Mac without touch is a Mac', () => {
@@ -979,9 +979,9 @@ test('sort control (#34): the closed control is the mode icon and the arrow only
   assert.ok(/sortMenuModel\(defs, sort\.key\)\.map/.test(body) && !/key !== sort\.key/.test(body), 'the current mode is in the list');
   assert.ok(/role: 'menuitemradio', 'aria-checked'/.test(body) && /m\.selected \? icon\('check'\)/.test(body), 'marked by a class and a tick, not by colour alone');
   assert.ok(/SORT_ICON = \{ title: 'book', year: 'calendar', score: 'star'/.test(src));
-  assert.ok(/\.sortseg \{ --cell: var\(--sb\); --gl: 40px; \}/.test(CSS) && /\.seg-label svg, \.seg-arrow svg \{[^}]*width: var\(--gl\); height: var\(--gl\); stroke-width: 3\.6/.test(CSS), 'equal glyph boxes and strokes');
-  assert.ok(/\.seg-label, \.seg-arrow \{[^}]*width: var\(--cell\)/.test(CSS), 'two cells of equal width');
-  assert.ok(/\.smitem\.sel \{ background: #2b1a00;[^}]*inset 0 0 0 3px/.test(CSS));
+  assert.ok(/\.sortseg \{ --cell: var\(--sb\); --gl: 40px; --go: calc\(\(var\(--cell\) - var\(--gl\)\) \/ 2\); --gg: calc\(var\(--go\) \/ 2\); \}/.test(CSS) && /\.seg-label svg, \.seg-arrow svg \{[^}]*width: var\(--gl\); height: var\(--gl\); stroke-width: 3\.6/.test(CSS), 'equal glyph boxes and strokes');
+  assert.ok(/\.seg-label \{ padding: 0 calc\(var\(--gg\) - \.5px\) 0 var\(--go\);/.test(CSS) && /\.seg-arrow \{ padding: 0 var\(--go\) 0 calc\(var\(--gg\) \+ \.5px\);/.test(CSS) && !/\.seg-label, \.seg-arrow \{[^}]*width: var\(--cell\)/.test(CSS), 'equal space on both sides of the divider, nothing sized by the label');
+  assert.ok(/\.smitem\.sel \{ background: var\(--mint\); color: #2b1a00; \}/.test(CSS) && /\.sortseg \{[^}]*background: var\(--mint\)/.test(CSS), 'the selected option and the closed button use the same token');
   assert.ok(!/seg-stack|label-in/.test(CSS));
 });
 
@@ -1110,7 +1110,7 @@ test('player title parts (#29): Show - Episode - S01E37, only the code is kept w
 });
 test('fullscreen routes (#29): iPhone drops playsinline so play() itself goes full screen; the video element routes are tried in order', () => {
   assert.equal(playsInline('Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)'), false);
-  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.6.05'), true);   // iPad reports a Mac
+  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.6.15'), true);   // iPad reports a Mac
   assert.equal(playsInline(''), true);
   assert.deepEqual(fullscreenRoutes({ requestFullscreen() {}, webkitEnterFullscreen() {} }), ['requestFullscreen', 'webkitEnterFullscreen']);
   assert.deepEqual(fullscreenRoutes({}), []); assert.deepEqual(fullscreenRoutes(null), []);
@@ -1400,7 +1400,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.6.0', 'app.js?b=5.6.0', 'lib.js?b=5.6.0', 'sfx.js?b=5.6.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.6.1', 'app.js?b=5.6.1', 'lib.js?b=5.6.1', 'sfx.js?b=5.6.1'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -1544,7 +1544,7 @@ test('#33: the close button is a red disc with a heavy white X, at least 44 px, 
   assert.ok(!/\.s-x svg[^{]*\{[^}]*rotate/.test(CSS) && !/\.s-go svg[^{]*\{[^}]*(rotate|transform)/.test(CSS));
 });
 
-// ============================================ the speaker and music buttons are gone; the grown-ups sheet (#40, 5.6.0) --
+// ============================================ the speaker and music buttons are gone; the grown-ups sheet (#40, 5.6.1) --
 import { GROWNUPS_HASH, SFX_LEVELS as GU_LEVELS, sfxLevelOf, withSfxLevel, sfxOn as guSfxOn, sfxVolume as guVol, voicePromptOn as guVoice, withVoicePref as guWithVoice } from '../web/lib.js';
 test('#40: #voiceBtn and #sfxBtn no longer exist anywhere in the child UI', () => {
   const html = readCss(new URL('../web/index.html', import.meta.url), 'utf8');
@@ -1580,7 +1580,7 @@ test('#40: the grown-ups sheet is reached only by the hash, has no button anywhe
   assert.ok(/\.gu-seg button \{ flex: 1 1 0; min-height: 68px;/.test(CSS));
 });
 
-// ============================================ the open search bar's ring stays on screen and is gold (#41, 5.6.0) --
+// ============================================ the open search bar's ring stays on screen and is gold (#41, 5.6.1) --
 test('#41: the open bar sits its ring plus a gap in from each screen edge, so the whole gold ring shows; no purple', () => {
   const root = CSS.slice(CSS.indexOf(':root'), CSS.indexOf('}', CSS.indexOf(':root')));
   const ring = +/--sring:\s*(\d+)px/.exec(root)[1], gap = +/--sgap:\s*(\d+)px/.exec(root)[1];
@@ -1657,4 +1657,18 @@ test('#37 static: strict viewport meta, pan-only touch-action everywhere, callou
   assert.ok(/anchorAction\(history\.state, false\)/.test(app) && /history\.go\(1\)/.test(app) && /S\.i > 1\) \{ history\.back\(\)/.test(app));
   assert.ok(/mashDue\(lastNav, now\)/.test(app) && /tapAllowed\(ts\)/.test(app) && /shouldReturnHome\(/.test(app) && /isZoomed\(vv\.scale\)/.test(app) && /isPalm\(t\.radiusX, t\.radiusY\)/.test(app));
   assert.ok(/^\s*initGuard\(\);/m.test(app.slice(app.indexOf('async function boot()'))));
+});
+
+// ------------------------------------------------------------------ sort control polish (#42) --
+test('sort control (#42): teal selection with 3 px gap and concentric radii, a divider 60% of the glyph, option icons the same box as the button icon', () => {
+  const rule = (sel) => rulesOf(CSS).find((r) => r.sel === sel);
+  assert.ok(/\.seg-bar \{[^}]*height: calc\(var\(--gl\) \* \.6\)/.test(CSS));
+  assert.ok(/\.sortseg \{ --smgap: 3px; --smr: 36px; \}/.test(CSS));
+  const m = rulesOf(CSS).find((r) => r.sel === '.smenu').body;
+  assert.ok(/padding: var\(--smgap\)/.test(m) && /gap: var\(--smgap\)/.test(m) && /border-radius: calc\(var\(--smr\) \+ var\(--smgap\)\)/.test(m), 'outer radius = inner radius + gap');
+  assert.ok(/min-height: 72px[^}]*border-radius: var\(--smr\)/.test(rule('.smitem').body) && 72 / 2 === 36, 'the inner radius is half the item height');
+  assert.ok(/\.smitem svg \{ flex: none; width: var\(--gl\); height: var\(--gl\); stroke-width: 3\.6; \}/.test(CSS), 'same box and stroke as .seg-label svg');
+  const lum = (hex) => { const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((x) => (x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4)); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+  assert.ok(ratio('#4ee6c0', '#2b1a00') >= 7, 'dark ink on the teal: AAA');
 });
