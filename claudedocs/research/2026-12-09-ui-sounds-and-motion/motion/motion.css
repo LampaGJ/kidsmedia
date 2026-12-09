@@ -42,6 +42,8 @@
   --dur-shake:        calc(640ms * var(--spd));          /* new */
   --dur-glow:         calc(900ms * var(--spd));          /* was .6 s */
   --dur-bar:          calc(700ms * var(--spd));          /* new */
+  --dur-notch:        calc(1100ms * var(--spd));         /* v5.4 (#35): the notch drops in, lands at 34% and bounces four times, 2.2 s at half speed */
+  --dur-notch-out:    calc(650ms * var(--spd));          /* v5.4: anticipation dip, then a fast pull up and out */
   --stagger:          calc(60ms * var(--spd));           /* menu items, result rows */
   --stagger-card:     calc(25ms * var(--spd));           /* home posters: --i capped at 11 */
   --stagger-tile:     calc(28ms * var(--spd));           /* episode tiles and notch tiles: --i capped at 6 */
@@ -78,7 +80,28 @@
 .player .round.close svg { transition: transform var(--dur-release) var(--ease-spring-big); }
 
 /* ---- row 31: the notch arrival. Listed BEFORE .mini.fired so that, at equal specificity, the pop wins if .arrive is still on. */
-.arrive .stplay, .arrive .mini { animation: drop-in var(--dur-pop) var(--ease-spring) backwards; animation-delay: calc(min(var(--i, 0), 5) * var(--stagger-tile)); }   /* app.js removes .arrive after 800 ms, and adds it on the first draw and on returning to Home, never on a resize */
+.strip.arrive { animation: notch-drop var(--dur-notch) linear backwards; }
+.strip.leaving { animation: notch-out var(--dur-notch-out) linear forwards; }
+.arrive .stplay, .arrive .mini { animation: drop-in var(--dur-pop) var(--ease-spring) backwards; animation-delay: calc(var(--dur-notch) * .34 + min(var(--i, 0), 5) * var(--stagger-tile)); }   /* the tiles follow the landing, one at a time, in order. app.js removes .arrive after 1900 ms (x --spd), and adds it on the first draw and on returning to Home, never on a resize */
+/* The notch's slide in and out (#35). The element is the black band plus the body, one clip-path shape, top anchored (transform-origin 50% 0). Every bounce is
+   scaleY with the top edge glued to the screen top (a translate would open a gap above the band): it falls from above the edge, lands at 34% stretched 10%,
+   rebounds squashed to .94, then 1.04, .985, 1.01 (four oscillations, amplitude falling), and settles. --mv scales every distance and stretch; at 0 it is a plain fade. */
+@keyframes notch-drop {
+  0%   { transform: translateY(calc(var(--mv) * -115%)); opacity: calc(var(--mv)); animation-timing-function: cubic-bezier(.55, 0, .95, .6); }
+  10%  { opacity: 1; }
+  34%  { transform: scaleY(calc(1 + .10 * var(--mv))); animation-timing-function: var(--ease-out); }
+  50%  { transform: scaleY(calc(1 - .06 * var(--mv))); animation-timing-function: var(--ease-out); }
+  63%  { transform: scaleY(calc(1 + .04 * var(--mv))); animation-timing-function: var(--ease-out); }
+  75%  { transform: scaleY(calc(1 - .015 * var(--mv))); animation-timing-function: var(--ease-out); }
+  87%  { transform: scaleY(calc(1 + .01 * var(--mv))); animation-timing-function: var(--ease-out); }
+  100% { transform: none; }
+}
+/* Out: a short anticipation (the shape hangs 7% lower for a beat), then a fast pull up and out of the screen, ending hidden. */
+@keyframes notch-out {
+  0%   { transform: none; animation-timing-function: var(--ease-out); }
+  24%  { transform: scaleY(calc(1 + .07 * var(--mv))); animation-timing-function: cubic-bezier(.5, 0, .9, .4); }
+  100% { transform: translateY(calc(var(--mv) * -118%)) scaleY(calc(1 - .05 * var(--mv))); opacity: calc(var(--mv)); visibility: hidden; }
+}
 @keyframes drop-in { from { opacity: 0; transform: translateY(calc(var(--mv) * -22px)) scale(calc(1 - .4 * var(--mv))); } }
 
 /* ---- rows 5-7: the recents tile. Tap springs back; hold shrinks, shakes and fills the ring; the pop is two chained springs. */

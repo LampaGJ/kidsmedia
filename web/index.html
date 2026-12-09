@@ -5,7 +5,7 @@
 <title>KidsMedia</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#1b1140">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="KidsMedia">
@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5.3">
 <link rel="icon" href="favicon.svg?v=5.3" type="image/svg+xml">
 <style>body { background: #1b1140; color: #fff; }</style>
-<link rel="stylesheet" href="app.css?b=5.3.1">
+<link rel="stylesheet" href="app.css?b=5.4.0">
 </head>
 <body data-view="home" data-scope="all">
 <nav class="dock" id="dock" aria-label="TV shows or movies">
@@ -42,6 +42,7 @@
 </div>
 
 <main id="home">
+  <div class="topband" id="topband" aria-hidden="true"></div>
   <div class="strip" id="strip" role="group" aria-label="Played recently"></div>
   <section id="favs" hidden aria-label="Favorites">
     <div class="row" id="favRow"></div>
@@ -65,7 +66,7 @@
    after 12 s, re-fetch every file from the server once (cache: 'reload' replaces the cached copy), then reload once. If that does not
    help, say so on the page, with a Try again button, instead of leaving it empty. Plain ES5 on purpose. */
 (function () {
-  var B = '5.3.1', KEY = 'km.v1.heal', FILES = ['app.js', 'lib.js', 'sfx.js', 'app.css'], done = false;
+  var B = '5.4.0', KEY = 'km.v1.heal', FILES = ['app.js', 'lib.js', 'sfx.js', 'app.css'], done = false;
   function show() {
     try {
       var l = document.getElementById('loading'), e = document.getElementById('error');
@@ -96,6 +97,6 @@
   setTimeout(function () { heal('timeout'); }, 12000);
 })();
 </script>
-<script type="module" src="app.js?b=5.3.1"></script>
+<script type="module" src="app.js?b=5.4.0"></script>
 </body>
 </html>

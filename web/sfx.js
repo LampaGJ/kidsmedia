@@ -6,7 +6,7 @@
 //     where Safari has it, so a clip never takes the audio focus from a playing video). Silent when the child's pref is off and under
 //     prefers-reduced-motion, so nothing sounds without its motion.
 //   - A clip that is not decoded yet, or a context that is not running, is skipped; there is no queue and no retry loop.
-import { SFX_FILES, sfxAllowed, sfxGain, sfxDue } from './lib.js?b=5.3.1';
+import { SFX_FILES, SHAKE_DIR, SHAKE_POOL, shakePick, sfxAllowed, sfxGain, sfxDue } from './lib.js?b=5.4.0';
 
 const BASE = 'audio/sfx/';
 const AC = typeof window !== 'undefined' ? (window.AudioContext || window.webkitAudioContext) : null;
@@ -44,6 +44,7 @@ function unlock() {
       const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ctx.destination); s.start(0);   // the silent tick iOS wants inside the gesture
     }
     if (!loading) loading = decodeAll();
+    loadShakePool();
   } catch (e) { console.debug('sfx unlock failed:', e && e.message); }
 }
 
@@ -73,4 +74,38 @@ export function sfx(event) {
     src.buffer = buf; g.gain.value = gain; src.connect(g); g.connect(ctx.destination); src.start(0);
     return true;
   } catch (e) { console.debug('sfx failed:', event, e && e.message); return false; }
+}
+
+// The shake pool: fetched and decoded lazily the first time the first touch has unlocked the context, fail-soft (a clip that does not load is simply not in
+// the pool of the moment). One clip is played per call, never the one before it, at gain 1 through the same Web Audio path and the same pref and motion rules.
+const shakeBufs = new Map();
+let shakeLoading = null, shakeLast = null;
+function loadShakePool() {
+  if (shakeLoading || !ctx) return shakeLoading;
+  shakeLoading = Promise.all(SHAKE_POOL.map(async (name, i) => {
+    try {
+      const r = await fetch(BASE + SHAKE_DIR + name);
+      if (!r.ok) throw new Error(String(r.status));
+      shakeBufs.set(i, await decode(await r.arrayBuffer()));
+    } catch (e) { console.debug('shake clip not loaded:', name, e && e.message); }
+  }));
+  return shakeLoading;
+}
+/** Start loading the shake pool (call after the first touch, once the context is running; harmless to call again). */
+export const warmShake = () => { try { loadShakePool(); } catch { /* fail soft */ } };
+/** Play one random clip of the pool. Returns true when one started. */
+export function playShake() {
+  try {
+    const u = getUi();
+    if (!sfxAllowed({ ui: u, reduced: !!(reducedMq && reducedMq.matches) }) || document.hidden || !sfxGain('tap-poster', u)) return false;
+    if (!ctx || ctx.state !== 'running') { unlock(); return false; }
+    loadShakePool();
+    const ready = [...shakeBufs.keys()];
+    if (!ready.length) return false;
+    const j = shakePick(ready, ready.indexOf(shakeLast), Math.random), i = ready[j];
+    shakeLast = i;
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = shakeBufs.get(i); g.gain.value = sfxGain('tap-poster', u) >= 1 ? 1 : sfxGain('tap-poster', u); src.connect(g); g.connect(ctx.destination); src.start(0);
+    return true;
+  } catch (e) { console.debug('shake sfx failed:', e && e.message); return false; }
 }

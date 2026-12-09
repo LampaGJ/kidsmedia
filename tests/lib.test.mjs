@@ -459,9 +459,9 @@ test('sync: the status dot', () => {
   assert.equal(syncStatus({ pending: 0, lastOk: false }), 'offline'); assert.equal(syncStatus({ pending: 0, lastOk: null }), 'offline');
 });
 
-const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.3.15 (KHTML, like Gecko) Version/26.0 Safari/605.3.15';
-const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.3.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
-const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.3.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.4.05 (KHTML, like Gecko) Version/26.0 Safari/605.4.05';
+const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.4.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.4.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
 const ipadEnv = { ua: IPAD_MAC_UA, maxTouchPoints: 5, screenWidth: 834, screenHeight: 1194, dpr: 2, cores: 8, colorDepth: 24, language: 'en-US' };
 
 test('fingerprint: an iPad that presents a Mac UA is an iPad, an iPhone is an iPhone, a Mac without touch is a Mac', () => {
@@ -659,7 +659,7 @@ test('spoken prompt: the pref is stored as a small object that keeps the other m
 });
 
 // ----------------------------------------------------------------------- recents strip --
-import { notchMode, NOTCH_TOP_RADIUS, stripPlacement, tileWidth, stripFit, onePerTitle, stripRows, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, LONGPRESS_SLOP } from '../web/lib.js';
+import { notchMode, stripPlacement, tileWidth, stripFit, onePerTitle, stripRows, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, LONGPRESS_SLOP } from '../web/lib.js';
 
 test('strip (#30): every tile, movie or show, is the vertical 2:3 poster as tall as the sort control', () => {
   assert.equal(tileWidth('movie', 72), 48); assert.equal(tileWidth('show', 72), 48); assert.equal(tileWidth('show', 90), 60);
@@ -1110,7 +1110,7 @@ test('player title parts (#29): Show - Episode - S01E37, only the code is kept w
 });
 test('fullscreen routes (#29): iPhone drops playsinline so play() itself goes full screen; the video element routes are tried in order', () => {
   assert.equal(playsInline('Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)'), false);
-  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.3.15'), true);   // iPad reports a Mac
+  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.4.05'), true);   // iPad reports a Mac
   assert.equal(playsInline(''), true);
   assert.deepEqual(fullscreenRoutes({ requestFullscreen() {}, webkitEnterFullscreen() {} }), ['requestFullscreen', 'webkitEnterFullscreen']);
   assert.deepEqual(fullscreenRoutes({}), []); assert.deepEqual(fullscreenRoutes(null), []);
@@ -1137,38 +1137,54 @@ test('detail titles (#27): no text-wrap balance, no page width cap on the movie 
 
 // ------------------------------------------------------------------ the notch (#28) --
 import { playerTitleParts, playerTitleText, playsInline, fullscreenRoutes } from '../web/lib.js';
-import { notchGeometry, roundedPolygon, notchPolygon, NOTCH_OUT, NOTCH_SLANT, NOTCH_RADIUS, NOTCH_PAD, NOTCH_BELOW, NOTCH_PLAY, NOTCH_PLAY_GAP } from '../web/lib.js';
-test('notch geometry: between the sort control and the search button, the tiles get what is left of the flat bottom after the Play button', () => {
-  const sr = { left: 4, right: 231, top: 10, bottom: 90 }, br = { left: 718, right: 798 };
+import { notchGeometry, roundedPolygon, notchPath, NOTCH_OUT, NOTCH_RADIUS, NOTCH_PAD, NOTCH_BELOW, NOTCH_PLAY, NOTCH_PLAY_GAP, NOTCH_EXTRA, NOTCH_TILE_GROW } from '../web/lib.js';
+test('notch geometry (#35): the body is 40 px lower than the controls, its tiles 32 px taller, rows keep the control height', () => {
+  const sr = { left: 4, right: 231, top: 10, bottom: 90 }, br = { left: 718, right: 798, top: 10, bottom: 90 };
   const g = notchGeometry(sr, br);
   assert.equal(g.left, 231 + NOTCH_OUT); assert.equal(g.width, 718 - NOTCH_OUT - (231 + NOTCH_OUT));
-  assert.equal(g.height, 90 + NOTCH_BELOW); assert.equal(g.tileH, 80);
-  assert.equal(g.gapRoom, g.width - 2 * NOTCH_SLANT - 2 * NOTCH_PAD - NOTCH_PLAY - NOTCH_PLAY_GAP);
-  assert.equal(g.rowWidth, 794); assert.equal(g.rowRoom, 794 - 2 * NOTCH_PAD - NOTCH_PLAY - NOTCH_PLAY_GAP);
-  assert.equal(notchGeometry({ left: 0, right: 500, top: 0, bottom: 80 }, { left: 510, right: 600 }).gapRoom, 0);   // never negative
+  assert.equal(g.height, 90 + NOTCH_EXTRA); assert.equal(g.tileH, 80 + NOTCH_TILE_GROW); assert.equal(g.rowTileH, 80);
+  assert.equal(NOTCH_EXTRA, 40); assert.equal(NOTCH_TILE_GROW, 32);
+  assert.equal(g.gapRoom, g.width - 2 * NOTCH_PAD - NOTCH_PLAY - NOTCH_PLAY_GAP);
+  assert.equal(g.rowWidth, 794); assert.equal(g.rowRoom, 794 - 2 * 8 - NOTCH_PLAY - NOTCH_PLAY_GAP);
+  assert.equal(notchGeometry({ left: 0, right: 500, top: 0, bottom: 80 }, { left: 510, right: 600, top: 0, bottom: 80 }).gapRoom, 0);   // never negative
 });
-test('notch polygon (#30): wide at the top edge, narrower flat bottom, all four corners rounded, inside its box', () => {
-  const p = notchPolygon(300, 98);
-  const xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);
-  assert.ok(Math.abs(Math.min(...ys)) < 1e-9 && Math.abs(Math.max(...ys) - 98) < 1e-9);
-  assert.ok(Math.min(...xs) >= -1e-9 && Math.max(...xs) <= 300 + 1e-9);
-  assert.ok(!p.some((q) => q[0] === 0 && q[1] === 0) && !p.some((q) => q[0] === 300 && q[1] === 0));      // the top corners are rounded off, not sharp
-  const top = p.filter((q) => Math.abs(q[1]) < 1e-6);                                                      // the flat top edge ends inside the box, short of each corner
-  assert.ok(top.length >= 2 && Math.min(...top.map((q) => q[0])) > 0 && Math.max(...top.map((q) => q[0])) < 300);
-  const bottom = p.filter((q) => Math.abs(q[1] - 98) < 1e-6);            // the flat bottom: strictly inside the top width, by at least the slant
-  assert.ok(bottom.length >= 2 && Math.min(...bottom.map((q) => q[0])) >= NOTCH_SLANT && Math.max(...bottom.map((q) => q[0])) <= 300 - NOTCH_SLANT);
-  assert.ok(p.length > 40 && NOTCH_TOP_RADIUS === 12);                  // four sampled arcs, not sharp points
-  assert.equal(roundedPolygon([[0, 0], [10, 0], [10, 10], [0, 10]], [0, 0, 0, 0]).length, 4);   // radius 0 keeps the vertices
+test('notch path (#35): one closed shape, concave arcs concentric with the buttons at an even gap, black band to both screen edges, rounded bottom', () => {
+  const sr = { left: 24, right: 232, top: 20, bottom: 100 }, br = { left: 700, right: 780, top: 20, bottom: 100 }, vw = 804, bottom = 140;
+  const n = notchPath(vw, sr, br, bottom);
+  const rb = 40;                                                           // each button's end is a half circle of radius 40 (80 px tall)
+  assert.equal(n.gap, NOTCH_OUT);
+  assert.equal(n.R, rb + NOTCH_OUT);                                       // the scoop radius = the button radius + the even gap
+  assert.equal(n.cxL, 232 - rb); assert.equal(n.cxR, 700 + rb);            // the arc centres are the buttons' own circle centres
+  assert.equal(n.cy, 60);
+  assert.ok(n.d.startsWith('M0 0H804V') && n.d.endsWith('H0Z') && (n.d.match(/M/g) || []).length === 1, 'one subpath: no seams');
+  assert.equal(n.bandBottom, 60 - n.R);                                    // the band ends at the top of the gap circles, so the black runs under the buttons' top
+  assert.ok(n.x1 - n.cxL === n.R && n.cxR - n.x2 === n.R);                  // body walls sit exactly R from each centre: an even gap all round the half circle
+  const arcs = n.d.match(/A[\d. ]+ 0 [01] [01] [\d.-]+ [\d.-]+/g);
+  assert.equal(arcs.length, 4);                                            // two concave scoops (radius R) and two rounded bottom corners
+  assert.ok(arcs.filter((a) => a.startsWith(`A${n.R} ${n.R} 0 0 0`)).length === 2);                 // scoops sweep the same way, bottom corners the other
+  assert.ok(arcs.filter((a) => a.includes(' 0 0 1 ')).length === 2 && n.r <= NOTCH_RADIUS);
+  assert.ok(n.d.includes(`V${bottom - n.r}`) && n.d.includes(`${bottom}`));
+  assert.ok(!/H0V|V0H/.test(n.d.replace('M0 0H804','')), 'no rounded corner at the very top: the band starts square at (0, 0) and (vw, 0)');
+  assert.equal(roundedPolygon([[0, 0], [10, 0], [10, 10], [0, 10]], [0, 0, 0, 0]).length, 4);   // the old helper is still exported and radius 0 keeps the vertices
+  const tight = notchPath(300, { left: 0, right: 130, top: 0, bottom: 80 }, { left: 160, right: 240, top: 0, bottom: 80 }, 120);
+  assert.ok(tight.r >= 0 && Number.isFinite(tight.r), 'a body narrower than two corner radii still yields a valid path');
 });
-test('css: the notch is 80% black with a 10 px blur (both spellings), its own stacking context, 64 px Play, and the page reserves room under it', () => {
+test('css (#35): the notch is solid black, no blur, its own stacking context, 64 px Play; the page reserves room; the top band, theme colour black', () => {
   const rule = (sel) => rulesOf(CSS).find((r) => r.sel === sel);
   const st = rule('.strip');
-  assert.ok(/background:\s*rgba\(0,0,0,\.8\)/.test(st.body) && /-webkit-backdrop-filter:\s*blur\(10px\)/.test(st.body) && /(^|[^-])backdrop-filter:\s*blur\(10px\)/.test(st.body) && /isolation:\s*isolate/.test(st.body));
+  assert.ok(/background:\s*#000/.test(st.body) && !/backdrop-filter/.test(st.body) && /isolation:\s*isolate/.test(st.body) && /transform-origin:\s*50% 0/.test(st.body));
   const pl = rule('.stplay');
   assert.ok(new RegExp(`width:\\s*${NOTCH_PLAY}px;\\s*height:\\s*${NOTCH_PLAY}px`).test(pl.body));
   assert.ok(/#home \{[^}]*padding:\s*calc\(var\(--top\) \+ 24px\)/.test(CSS));                       // 24 px more under the controls
+  assert.ok(/body\[data-strip="gap"\] #home \{ padding-top: calc\(var\(--top\) \+ var\(--sb\) \+ var\(--nextra\) \+ 24px\); \}/.test(CSS));
   assert.ok(/body\[data-strip="row"\] #home \{ padding-top: calc\(var\(--top\) \+ var\(--sb\) \+ 56px\); \}/.test(CSS));
   assert.equal(NOTCH_RADIUS, 26); assert.equal(NOTCH_PLAY_GAP - 8, 2);                            // the 2 px margin-right on .stplay (the tile gap is 8)
+  assert.ok(/--nextra:\s*40px/.test(CSS));
+  assert.ok(/\.topband \{[^}]*position: fixed[^}]*background: #000/.test(CSS) && /id="topband"/.test(readFileSync(new URL('../web/index.html', import.meta.url), 'utf8')));   // phone portrait: the black band along the top, a real element
+  const html = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8'), man = JSON.parse(readFileSync(new URL('../web/manifest.webmanifest', import.meta.url), 'utf8'));
+  assert.ok(/<meta name="theme-color" content="#000000">/.test(html) && /apple-mobile-web-app-status-bar-style" content="black(-translucent)?"/.test(html));
+  assert.equal(man.theme_color, '#000000'); assert.equal(man.background_color.toLowerCase(), '#1b1140');   // the purple stays the page and splash colour
+  assert.ok(/body \{ background: #1b1140/.test(html));
 });
 
 // ------------------------------------------------------ the notch always full width, poster tiles (#30) --
@@ -1179,7 +1195,7 @@ test('notch (#30): every tile is the poster thumbnail, the notch is drawn even w
   assert.ok(/imageOf\(rec\)/.test(mini) && /tileWidth\(row\.kind, h0\)/.test(mini) && !/ep\.still|16 \/ 9|\* 16/.test(mini));
   const draw = src.slice(src.indexOf('function renderStrip('), src.indexOf('// ---- the long-press menu'));
   assert.ok(!/display:none/.test(draw) && !/if \(!n\)/.test(draw));                       // never hidden for lack of recents
-  assert.ok(/width = Math\.round\(g\.width\)|const w = Math\.round\(g\.width\)/.test(draw));  // the gap notch is the whole gap, not its content
+  assert.ok(/notchPath\(g\.vw, g\.sr, g\.br, g\.height\)/.test(draw) && /clip-path:path\(/.test(draw));  // the gap notch is one path built from the real button rects
   assert.ok(/disabled: true, 'aria-label': 'Play, nothing played yet'/.test(draw));
   assert.ok(/\.stplay:disabled \{ opacity: \.4; \}/.test(CSS) && !/\.stplay \{[^}]*box-shadow: 0 4px/.test(CSS));   // the disc has an inset ring, not an outer shadow the notch would clip
   assert.ok(/\.strip\[data-mode="row"\] \{[^}]*border-radius: 28px/.test(CSS));
@@ -1211,11 +1227,12 @@ import { readdirSync as lsDir, existsSync as fileThere } from 'node:fs';
 
 test('sfx (#32): all 18 clips are mapped to events and every mapped file is on disk and in events.json', () => {
   const dir = new URL('../web/audio/sfx/', import.meta.url);
-  const onDisk = lsDir(dir).filter((f) => f.endsWith('.m4a')).sort();
+  const onDisk = lsDir(dir).filter((f) => f.endsWith('.m4a') && f !== 'shake-zany.m4a').sort();   // shake-zany.m4a is a copy of shake/shake-01 (the shake pool, #38, is not in SFX_FILES)
   assert.equal(Object.keys(SFX_FILES).length, 18);
   assert.deepEqual(Object.values(SFX_FILES).sort(), onDisk, 'every clip on disk is wired, and no event names a missing clip');
   const ev = JSON.parse(readCss(new URL('../claudedocs/research/2026-12-09-ui-sounds-and-motion/sounds/events.json', import.meta.url), 'utf8')).events;
-  assert.deepEqual(ev.map((e) => e.event).sort(), Object.keys(SFX_FILES).sort(), 'the picks and the wiring name the same 18 events');
+  // 'shake' is the pool (#38), not one file
+  assert.deepEqual(ev.map((e) => e.event).filter((e) => e !== 'shake').sort(), Object.keys(SFX_FILES).sort(), 'the picks and the wiring name the same 18 events');
   for (const [e, f] of Object.entries(SFX_FILES)) assert.equal(f, e + '.m4a');
   const app = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
   for (const e of Object.keys(SFX_FILES)) assert.ok(app.includes(`'${e}'`), `app.js plays ${e}`);
@@ -1303,8 +1320,8 @@ test('motion css (#32): the stacking hazards hold: nothing transforms #home, .pa
   assert.ok(seen >= 4, 'the container rules were found: ' + seen);
   assert.ok(!/will-change/.test(CSS));
   assert.ok(!/z-index:\s*-?\d/.test(CSS), 'tokens only');
-  const noFill = CSS.replace(/ringfill var\(--hold\) linear forwards/, '').replace(/row-tilt linear both/, '').replace(/animation-timeline[^;]*;/g, '');
-  assert.ok(!/animation[^;{}]*\b(forwards|both)\b/.test(noFill), 'backwards fill only (H09), ringfill and row-tilt excepted');
+  const noFill = CSS.replace(/ringfill var\(--hold\) linear forwards/, '').replace(/notch-out var\(--dur-notch-out\) linear forwards/, '').replace(/row-tilt linear both/, '').replace(/animation-timeline[^;]*;/g, '');
+  assert.ok(!/animation[^;{}]*\b(forwards|both)\b/.test(noFill), 'backwards fill only (H09), ringfill, row-tilt and the notch slide out (.leaving, ends hidden) excepted');
 });
 
 test('motion css (#32): the end of app.css is motion/motion.css byte for byte, so the spec folder and the shipped file cannot drift', () => {
@@ -1383,7 +1400,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.3.1', 'app.js?b=5.3.1', 'lib.js?b=5.3.1', 'sfx.js?b=5.3.1'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.4.0', 'app.js?b=5.4.0', 'lib.js?b=5.4.0', 'sfx.js?b=5.4.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -1418,7 +1435,7 @@ test('black screen: the page is never left empty by a motion or a newer CSS feat
       assert.ok(!sel.split(',').some((x) => x.trim() === holder), `${holder} must not start at opacity 0`);
   }
   // 3. Every entrance keyframe animation fills only backwards, so if it never runs the element is simply there: only the scroll-driven row-tilt and the hold ring (a pseudo-element that is hidden until .holding) keep a fill.
-  for (const [, v] of css.matchAll(/animation:\s*([^;]*\b(?:both|forwards)\b[^;]*);/g)) assert.ok(/row-tilt|ringfill/.test(v), 'fill-mode both or forwards: ' + v);
+  for (const [, v] of css.matchAll(/animation:\s*([^;]*\b(?:both|forwards)\b[^;]*);/g)) assert.ok(/row-tilt|ringfill|notch-out/.test(v), 'fill-mode both or forwards: ' + v);
   // 4. Newer features sit inside @supports (or have an earlier fallback declaration).
   const rest = css.replace(/@supports[^{]*\{(?:[^{}]|\{[^{}]*\})*\}/g, '');
   assert.ok(!/animation-timeline/.test(rest), 'animation-timeline needs @supports');
@@ -1474,7 +1491,7 @@ test('restart fix: no animation name changes on a node that is already standing'
   assert.ok(/\.tiles \.ep\.enter \{ animation: ep-in/.test(CSS) && !/\.tiles \.ep:nth-child/.test(CSS));
   assert.ok(/\.arrive \.mbar::before \{ animation: bar-fill/.test(CSS) && !/(^|\n)\.mbar::before \{ animation/.test(CSS));
   assert.ok(/e\.animationName === 'ep-in'/.test(app));
-  assert.ok(/burst\(box, 'arrive', 1000\)/.test(app), 'the arrival class outlives the progress wipe (900 ms x --spd)');
+  assert.ok(/burst\(box, 'arrive', 1900\)/.test(app), 'the arrival class outlives the notch drop, the last tile and the progress wipe (1900 ms x --spd)');
 });
 
 test('restart fix: the hold ring does not flash on a tap, and a hold clears the arrival class', () => {
@@ -1527,7 +1544,7 @@ test('#33: the close button is a red disc with a heavy white X, at least 44 px, 
   assert.ok(!/\.s-x svg[^{]*\{[^}]*rotate/.test(CSS) && !/\.s-go svg[^{]*\{[^}]*(rotate|transform)/.test(CSS));
 });
 
-// ============================================ the speaker and music buttons are gone; the grown-ups sheet (#40, 5.3.1) --
+// ============================================ the speaker and music buttons are gone; the grown-ups sheet (#40, 5.4.0) --
 import { GROWNUPS_HASH, SFX_LEVELS as GU_LEVELS, sfxLevelOf, withSfxLevel, sfxOn as guSfxOn, sfxVolume as guVol, voicePromptOn as guVoice, withVoicePref as guWithVoice } from '../web/lib.js';
 test('#40: #voiceBtn and #sfxBtn no longer exist anywhere in the child UI', () => {
   const html = readCss(new URL('../web/index.html', import.meta.url), 'utf8');
@@ -1563,7 +1580,7 @@ test('#40: the grown-ups sheet is reached only by the hash, has no button anywhe
   assert.ok(/\.gu-seg button \{ flex: 1 1 0; min-height: 68px;/.test(CSS));
 });
 
-// ============================================ the open search bar's ring stays on screen and is gold (#41, 5.3.1) --
+// ============================================ the open search bar's ring stays on screen and is gold (#41, 5.4.0) --
 test('#41: the open bar sits its ring plus a gap in from each screen edge, so the whole gold ring shows; no purple', () => {
   const root = CSS.slice(CSS.indexOf(':root'), CSS.indexOf('}', CSS.indexOf(':root')));
   const ring = +/--sring:\s*(\d+)px/.exec(root)[1], gap = +/--sgap:\s*(\d+)px/.exec(root)[1];
@@ -1583,4 +1600,21 @@ test('#41: the open bar sits its ring plus a gap in from each screen edge, so th
   assert.ok(ratio(gold, '#1b1140') > 9, 'gold against the dark page behind the blur');
   assert.ok(ratio('#9a6f00', '#ffffff') >= 4.5, 'the caret, the dark gold, on the white field');
   assert.ok(/caret-color: #9a6f00/.test(CSS));
+});
+
+import { SHAKE_POOL, SHAKE_DIR, shakePick } from '../web/lib.js';
+test('shake pool (#38): 17 clips on disk and in pool.json, shakePick is uniform and never repeats', () => {
+  const dir = new URL('../web/audio/sfx/' + SHAKE_DIR, import.meta.url);
+  const onDisk = lsDir(dir).filter((f) => f.endsWith('.m4a')).sort();
+  assert.equal(SHAKE_POOL.length, 17); assert.deepEqual([...SHAKE_POOL].sort(), onDisk);
+  assert.deepEqual(JSON.parse(readFileSync(new URL('pool.json', dir), 'utf8')).files, SHAKE_POOL);
+  for (let last = -1; last < 17; last++) for (let k = 0; k < 100; k++) {
+    const i = shakePick(SHAKE_POOL, last < 0 ? null : last, () => k / 100);
+    assert.ok(Number.isInteger(i) && i >= 0 && i < 17 && i !== last, `last ${last} rand ${k / 100} gave ${i}`);
+  }
+  const seen = new Set(); for (let k = 0; k < 1000; k++) seen.add(shakePick(SHAKE_POOL, 3, () => k / 1000));
+  assert.equal(seen.size, 16); assert.ok(!seen.has(3));                       // all the others are reachable
+  assert.equal(shakePick(['a'], 0, () => 0.9), 0);
+  assert.ok(!SHAKE_POOL.some((f) => Object.values(SFX_FILES).includes(f)));     // lazy: not in the start-up set
+  assert.ok(readFileSync(new URL('../web/sfx.js', import.meta.url), 'utf8').includes('loadShakePool'));
 });

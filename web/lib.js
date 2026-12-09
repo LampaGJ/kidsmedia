@@ -705,6 +705,18 @@ export const sfxVolume = (ui) => { const v = uiObj(ui)[SFX_PREF_VOL]; return typ
 /** pref:ui with the sound switch and/or volume set; the other members are kept and the result stays a small object of scalars. */
 export const withSfxPref = (ui, { on, vol } = {}) => ({ ...uiObj(ui), ...(on === undefined ? {} : { [SFX_PREF_ON]: !!on }), ...(vol === undefined ? {} : { [SFX_PREF_VOL]: Math.min(1, Math.max(0, Number(vol) || 0)) }) });
 /** The gain for one event: 0 for an unknown event or when the switch is off; the quiet events at half; times the volume pref. */
+// The shake sound (#38) is a POOL: one clip, picked at random, never the same one twice in a row. Files are web/audio/sfx/shake/<name> (17 clips, 246 KB in all,
+// loaded lazily after the first touch, so they are NOT in SFX_FILES). shake-zany.m4a at the top of audio/sfx/ is a copy of shake-01 and is not used.
+export const SHAKE_DIR = 'shake/';
+export const SHAKE_POOL = ["shake-01.m4a","shake-02.m4a","shake-03.m4a","shake-04.m4a","shake-05.m4a","shake-06.m4a","shake-07.m4a","shake-08.m4a","shake-09.m4a","shake-10.m4a","shake-11.m4a","shake-12.m4a","shake-13.m4a","shake-14.m4a","shake-15.m4a","shake-16.m4a","shake-17.m4a"];
+/** Which pool index to play: uniform over the pool but never `last` (null or undefined the first time); rand is Math.random or a stub in [0, 1). */
+export function shakePick(pool, last, rand) {
+  const n = pool.length;
+  if (n <= 1) return 0;
+  const skip = Number.isInteger(last) && last >= 0 && last < n;
+  const k = Math.min(n - (skip ? 1 : 0) - 1, Math.floor(rand() * (n - (skip ? 1 : 0))));
+  return skip && k >= last ? k + 1 : k;
+}
 export const sfxGain = (event, ui) => (!Object.hasOwn(SFX_FILES, event) || !sfxOn(ui) ? 0 : (SFX_QUIET.includes(event) ? SFX_QUIET_GAIN : 1) * sfxVolume(ui));
 /** Whether any sound may play: the switch is on and the device does not ask for reduced motion. (The ringer switch is the OS's: Web Audio is muted by it on iOS.) */
 export const sfxAllowed = ({ ui, reduced }) => sfxOn(ui) && !reduced;
@@ -724,11 +736,11 @@ export const STRIP_PAD = 12;           // from the sort control and from the sea
 // The notch (v4.6, #28): the recents sit in a black 80% tab attached to the top edge between the sort and search buttons, wider at the
 // top (the slanted ends), flat bottom with rounded corners, a Play button at its left end, then the tiles.
 export const NOTCH_OUT = 6;            // from the sort control and from the search button, at the top edge of the notch
-export const NOTCH_SLANT = 22;         // how far each end leans in from the top edge to the flat bottom
 export const NOTCH_RADIUS = 26;        // the rounded bottom corners
-export const NOTCH_TOP_RADIUS = 12;    // the rounded corners where the slanted ends meet the top edge
-export const NOTCH_PAD = 8;            // inside the flat bottom, left and right
-export const NOTCH_BELOW = 8;          // from the bottom of the controls to the bottom of the notch
+export const NOTCH_PAD = 16;           // inside the notch body, left and right (v5.4: the slanted ends are gone, the walls are the arcs around the buttons)
+export const NOTCH_BELOW = 8;          // from the bottom of the tiles to the bottom of the notch
+export const NOTCH_EXTRA = 40;         // v5.4 (#35): the notch hangs this much lower than the controls (it only exists on the Home view)
+export const NOTCH_TILE_GROW = 32;     // ...and its tiles are this much taller than the controls: 112 px for 80 px controls (they were 80)
 export const NOTCH_PLAY = 64;          // the Play button (a 64 px tap target), then NOTCH_PLAY_GAP before the first tile
 export const NOTCH_PLAY_GAP = 10;
 /**
@@ -737,17 +749,38 @@ export const NOTCH_PLAY_GAP = 10;
  */
 export function notchGeometry(sr, br) {
   const left = sr.right + NOTCH_OUT, right = br.left - NOTCH_OUT, w = Math.max(0, right - left);
-  const fixed = NOTCH_PAD * 2 + NOTCH_PLAY + NOTCH_PLAY_GAP;
+  const fixed = NOTCH_PAD * 2 + NOTCH_PLAY + NOTCH_PLAY_GAP, rowFixed = 8 * 2 + NOTCH_PLAY + NOTCH_PLAY_GAP;
+  const h = sr.bottom - sr.top;
   return {
-    left, width: w, height: sr.bottom + NOTCH_BELOW, tileH: sr.bottom - sr.top,
-    gapRoom: Math.max(0, w - 2 * NOTCH_SLANT - fixed),
-    rowWidth: br.right - sr.left, rowRoom: Math.max(0, br.right - sr.left - fixed),
+    left, width: w, height: sr.bottom + NOTCH_EXTRA, tileH: h + NOTCH_TILE_GROW, rowTileH: h,
+    gapRoom: Math.max(0, w - fixed),
+    rowWidth: br.right - sr.left, rowRoom: Math.max(0, br.right - sr.left - rowFixed),
   };
 }
 /**
  * A polygon with its corners rounded: pts = [[x, y], ...] clockwise, radii = one radius per vertex (0 = sharp). Each rounded corner is a
  * fillet sampled in `steps` segments. Returns the new point list (used as a clip-path polygon in px).
  */
+/**
+ * The notch outline (v5.4, #35) as ONE closed path in px, for a clip-path: path(). It is a black band along the whole top edge (down to bandBottom), and the
+ * notch body hanging from it between the two corner buttons, down to `bottom`, with rounded bottom corners (`rb`). Where the body meets the band each side
+ * is a concave arc (an inverted fillet) CONCENTRIC with the neighbouring button's own circular edge, at the button's radius plus the even `gap`, so the black
+ * wraps round the button: left of the notch the sort control's right end (a half circle of radius rL about cxL), right of it the search button (radius rR about cxR).
+ * Inputs are the two buttons' rects (they share a row): sr = sort control, br = search button. Returns { d, R, cy, cxL, cxR, x1, x2, bandBottom, gap } so a test can check
+ * the arcs against the buttons. Build the shape as one path: there is no seam between band, shoulders and body to show.
+ */
+export function notchPath(vw, sr, br, bottom, gap = NOTCH_OUT, rb = NOTCH_RADIUS) {
+  const cy = (sr.top + sr.bottom) / 2, rL = (sr.bottom - sr.top) / 2, rR = (br.bottom - br.top) / 2;
+  const R = Math.max(rL, rR) + gap;                          // one radius for both shoulders (the two buttons are the same height)
+  const cxL = sr.right - rL, cxR = br.left + rR;
+  const x1 = cxL + R, x2 = cxR - R;
+  const yB = Math.max(0, cy - R);                           // the band's lower edge: the top of the gap circles
+  const r = Math.min(rb, Math.max(0, (x2 - x1) / 2), Math.max(0, bottom - cy));
+  const f = (n) => Number(n.toFixed(2));
+  const d = [`M0 0H${f(vw)}V${f(yB)}H${f(cxR)}`, `A${f(R)} ${f(R)} 0 0 0 ${f(x2)} ${f(cy)}`, `V${f(bottom - r)}`, `A${f(r)} ${f(r)} 0 0 1 ${f(x2 - r)} ${f(bottom)}`,
+    `H${f(x1 + r)}`, `A${f(r)} ${f(r)} 0 0 1 ${f(x1)} ${f(bottom - r)}`, `V${f(cy)}`, `A${f(R)} ${f(R)} 0 0 0 ${f(cxL)} ${f(yB)}`, 'H0Z'].join('');
+  return { d, R, cy, cxL, cxR, x1, x2, bandBottom: yB, gap, r };
+}
 export function roundedPolygon(pts, radii, steps = 10) {
   const out = [], n = pts.length;
   for (let i = 0; i < n; i++) {
@@ -767,10 +800,6 @@ export function roundedPolygon(pts, radii, steps = 10) {
     for (let k = 0; k <= steps; k++) { const t = s0 + (da * k) / steps; out.push([c[0] + rr * Math.cos(t), c[1] + rr * Math.sin(t)]); }
   }
   return out;
-}
-/** The notch outline for a box w x h: wide at the top edge, `slant` in from each side at the bottom, all four corners rounded (the top ones by `top`). */
-export function notchPolygon(w, h, slant = NOTCH_SLANT, radius = NOTCH_RADIUS, top = NOTCH_TOP_RADIUS) {
-  return roundedPolygon([[0, 0], [w, 0], [w - slant, h], [slant, h]], [top, top, radius, radius]);
 }
 export const LONGPRESS_MS = 450;       // the hold that plays
 export const LONGPRESS_SLOP = 8;       // finger movement (px) that turns a hold into nothing

@@ -17,6 +17,7 @@
   --edgeL: calc(var(--sal) + 4px); --edgeR: calc(var(--sar) + 4px);   /* the top-bar buttons sit 4 px from the viewport edges (their 3 px white ring 1 px), plus the notch in landscape */
   --sring: 5px; --sgap: 6px;                                 /* the open search bar's gold ring is 5 px and its outer edge stays 6 px inside the screen (#41) */
   --sinL: calc(var(--sal) + var(--sring) + var(--sgap)); --sinR: calc(var(--sar) + var(--sring) + var(--sgap));   /* the open bar's own edges: ring plus gap from the screen edge (plus the notch inset) */
+  --nextra: 40px;                                          /* the notch's body hangs this far below the corner buttons (= NOTCH_EXTRA in lib.js) */
   --ctop: 10px;                                            /* the top-bar buttons sit this far under the safe area */
   --n: 3; --gap: 18px;                                     /* posters across: 3 in portrait, 5 in landscape */
   --dock: 120px;                                           /* footer height; app.js replaces it with the measured value */
@@ -158,6 +159,7 @@ body[data-search="open"] .sscrim {
 
 /* ------------------------------------------------------------------ home */
 #home { max-width: 1400px; margin: 0 auto; padding: calc(var(--top) + 24px) var(--padx) calc(var(--dock) + 32px); }   /* 32 px under the controls (was 8) */
+body[data-strip="gap"] #home { padding-top: calc(var(--top) + var(--sb) + var(--nextra) + 24px); }   /* the notch hangs --nextra below the controls: 24 px of room under it */
 body[data-strip="row"] #home { padding-top: calc(var(--top) + var(--sb) + 56px); }   /* the notch row: 12 px under the controls, sb + 16 px tall, 36 px above the content */
 .state { text-align: center; color: var(--muted); padding: 64px 24px; font-size: var(--fs-big); }
 .big { display: flex; align-items: center; justify-content: center; min-height: 80px; padding: 0 36px; margin: 24px auto 0; border-radius: 28px; background: var(--sun); color: #2b1a00; font-size: var(--fs-big); }
@@ -366,12 +368,14 @@ body:not([data-view="home"]) .sortfix, body[data-search="open"] .sortfix { opaci
    Hold feedback: the tile shrinks to .94 over the 450 ms while a pink-white ring fills clockwise (a conic gradient, CSS
    only); at the trigger it pops to 1.06. No :hover. Callout, selection and image drag are off so a hold is only a hold. */
 @property --ring { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
-/* The notch (v4.6, always full width since v4.9): the recents sit in a tab attached to the top edge between the sort and search buttons (slanted ends, flat rounded bottom:
-   the outline is a clip-path polygon app.js computes from the real size), 80% black with a 10 px blur, a Play button at its left end,
-   then the tiles. The blur and the clip are on the same element, which is its own stacking context (stacking rules 6 and 8). */
+/* The notch (v5.4, #35). One solid black shape (#000: no blur, no glass, so a clip-path on it has nothing to artifact): a band along the whole top edge and the
+   recents body hanging from it between the sort and search buttons, 40 px lower than the buttons. Its outline is ONE clip-path path() that app.js builds from the
+   two buttons' real rects (lib.js notchPath): the body's walls sweep out into the band in concave arcs concentric with the buttons' own round ends, an even gap
+   away, so the black wraps round the buttons and merges with the top edge (and, on an iPad, with the black of the screen's top). The bottom corners are rounded.
+   The element is full width, fixed, and moves as one piece in the slide in and out (motion.css); tiles and the Play button sit in its body. */
 .strip {
   position: fixed; z-index: var(--z-strip); isolation: isolate; display: flex; align-items: flex-end; pointer-events: none;
-  background: rgba(0,0,0,.8); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  background: #000; transform-origin: 50% 0;
 }
 /* Too narrow a gap for 2 tiles (phones in portrait): the notch is a full-width row under the controls, with the same side margins and rounded
    all round; it is out of the flow (the page reserves its room from body[data-strip], set from the first paint) so nothing jumps. */
@@ -381,10 +385,11 @@ body:not([data-view="home"]) .sortfix, body[data-search="open"] .sortfix { opaci
   background: var(--sun); color: #2b1a00; box-shadow: inset 0 0 0 2px rgba(0,0,0,.2); touch-action: manipulation;
 }
 .strip[data-mode="row"] .stplay { margin-bottom: 0; }
+.strip[data-mode="gap"] .stplay { margin-bottom: calc((var(--th, 112px) - 64px) / 2); }   /* centred on the taller tiles */
 .stplay:disabled { opacity: .4; }                        /* nothing played yet: the notch and its Play button stay, dimmed (#30) */
 .stplay svg { width: 46%; height: 46%; margin-left: 6%; }
 .stplay:focus-visible { outline: 4px solid var(--ring-color, #fff); outline-offset: 3px; }
-body:not([data-view="home"]) .strip, body[data-search="open"] .strip { opacity: 0; visibility: hidden; }
+body:not([data-view="home"]) .strip:not(.leaving), body[data-search="open"] .strip { opacity: 0; visibility: hidden; }   /* .leaving: the slide out (motion.css) runs first and ends hidden */
 .mini {
   position: relative; isolation: isolate; flex: none; display: block; pointer-events: auto; overflow: visible; border-radius: clamp(10px, 1.6vw, 14px);
   box-shadow: 0 0 0 1px rgba(255,255,255,.18);
@@ -528,6 +533,12 @@ body:not([data-view="home"]) .strip, body[data-search="open"] .strip { opacity: 
   #show .eptitle { font-size: clamp(22px, 2.8vw, 26px); -webkit-line-clamp: 2; }
 }
 
+/* Phone portrait (the notch is a row under the controls): the black still runs along the very top, as a REAL fixed element (iOS 26 colours its top bar from a fixed element at the top edge:
+   a ::after was not sampled, and one 4 px tall did not count; 16 px did, measured in the simulator, so the band is at least 20 px): as tall as the safe area plus the gap above the buttons. */
+.topband { position: fixed; z-index: var(--z-strip); left: 0; right: 0; top: 0; height: max(20px, calc(var(--sat) + var(--ctop) - 6px)); background: #000; pointer-events: none; display: none; }
+body[data-view="home"][data-strip="row"] .topband { display: block; }
+body[data-search="open"] .topband { visibility: hidden; }
+
 /* ====================================================================== motion kit (v5.1, #32): the text below is claudedocs/research/2026-12-09-ui-sounds-and-motion/motion/motion.css, byte for byte (a test checks it) */
 /* KidsMedia motion kit (#32, Phase A). Paste AFTER the existing rules of web/app.css, then delete the declarations listed in
    motion-spec.md section 5 ("Replace"). Every selector is the app's own. Transform and opacity only, except where the spec names
@@ -573,6 +584,8 @@ body:not([data-view="home"]) .strip, body[data-search="open"] .strip { opacity: 
   --dur-shake:        calc(640ms * var(--spd));          /* new */
   --dur-glow:         calc(900ms * var(--spd));          /* was .6 s */
   --dur-bar:          calc(700ms * var(--spd));          /* new */
+  --dur-notch:        calc(1100ms * var(--spd));         /* v5.4 (#35): the notch drops in, lands at 34% and bounces four times, 2.2 s at half speed */
+  --dur-notch-out:    calc(650ms * var(--spd));          /* v5.4: anticipation dip, then a fast pull up and out */
   --stagger:          calc(60ms * var(--spd));           /* menu items, result rows */
   --stagger-card:     calc(25ms * var(--spd));           /* home posters: --i capped at 11 */
   --stagger-tile:     calc(28ms * var(--spd));           /* episode tiles and notch tiles: --i capped at 6 */
@@ -609,7 +622,28 @@ body:not([data-view="home"]) .strip, body[data-search="open"] .strip { opacity: 
 .player .round.close svg { transition: transform var(--dur-release) var(--ease-spring-big); }
 
 /* ---- row 31: the notch arrival. Listed BEFORE .mini.fired so that, at equal specificity, the pop wins if .arrive is still on. */
-.arrive .stplay, .arrive .mini { animation: drop-in var(--dur-pop) var(--ease-spring) backwards; animation-delay: calc(min(var(--i, 0), 5) * var(--stagger-tile)); }   /* app.js removes .arrive after 800 ms, and adds it on the first draw and on returning to Home, never on a resize */
+.strip.arrive { animation: notch-drop var(--dur-notch) linear backwards; }
+.strip.leaving { animation: notch-out var(--dur-notch-out) linear forwards; }
+.arrive .stplay, .arrive .mini { animation: drop-in var(--dur-pop) var(--ease-spring) backwards; animation-delay: calc(var(--dur-notch) * .34 + min(var(--i, 0), 5) * var(--stagger-tile)); }   /* the tiles follow the landing, one at a time, in order. app.js removes .arrive after 1900 ms (x --spd), and adds it on the first draw and on returning to Home, never on a resize */
+/* The notch's slide in and out (#35). The element is the black band plus the body, one clip-path shape, top anchored (transform-origin 50% 0). Every bounce is
+   scaleY with the top edge glued to the screen top (a translate would open a gap above the band): it falls from above the edge, lands at 34% stretched 10%,
+   rebounds squashed to .94, then 1.04, .985, 1.01 (four oscillations, amplitude falling), and settles. --mv scales every distance and stretch; at 0 it is a plain fade. */
+@keyframes notch-drop {
+  0%   { transform: translateY(calc(var(--mv) * -115%)); opacity: calc(var(--mv)); animation-timing-function: cubic-bezier(.55, 0, .95, .6); }
+  10%  { opacity: 1; }
+  34%  { transform: scaleY(calc(1 + .10 * var(--mv))); animation-timing-function: var(--ease-out); }
+  50%  { transform: scaleY(calc(1 - .06 * var(--mv))); animation-timing-function: var(--ease-out); }
+  63%  { transform: scaleY(calc(1 + .04 * var(--mv))); animation-timing-function: var(--ease-out); }
+  75%  { transform: scaleY(calc(1 - .015 * var(--mv))); animation-timing-function: var(--ease-out); }
+  87%  { transform: scaleY(calc(1 + .01 * var(--mv))); animation-timing-function: var(--ease-out); }
+  100% { transform: none; }
+}
+/* Out: a short anticipation (the shape hangs 7% lower for a beat), then a fast pull up and out of the screen, ending hidden. */
+@keyframes notch-out {
+  0%   { transform: none; animation-timing-function: var(--ease-out); }
+  24%  { transform: scaleY(calc(1 + .07 * var(--mv))); animation-timing-function: cubic-bezier(.5, 0, .9, .4); }
+  100% { transform: translateY(calc(var(--mv) * -118%)) scaleY(calc(1 - .05 * var(--mv))); opacity: calc(var(--mv)); visibility: hidden; }
+}
 @keyframes drop-in { from { opacity: 0; transform: translateY(calc(var(--mv) * -22px)) scale(calc(1 - .4 * var(--mv))); } }
 
 /* ---- rows 5-7: the recents tile. Tap springs back; hold shrinks, shakes and fills the ring; the pop is two chained springs. */

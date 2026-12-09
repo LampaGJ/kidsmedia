@@ -7,10 +7,10 @@ import {
   defaultSort, nextSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, episodeRows, nextScope, pressedTab, searchHits, hitMeta,
   sortMenuModel, pullOffset, pullReady, pullAxis, pullMayStart, PULL_FIRE, GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry, stillOf, buildMediaIndex, playerTitleParts, playerTitleText, playsInline, fullscreenRoutes,
   DEVICE_KEY, GUEST, deviceFingerprint, startProfile, readIdentity, identityDecision, pkey, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, favoritesOf, recentOf, sortsOf, playedMap,
-  voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, tabPad, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPolygon, NOTCH_SLANT, NOTCH_PAD, NOTCH_PLAY, NOTCH_PLAY_GAP, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
+  voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, tabPad, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPath, notchMode, stripFit, NOTCH_PAD, NOTCH_PLAY, NOTCH_PLAY_GAP, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
   posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, shouldCloseMenu, MENU_LABEL,
   motionMs, withSfxPref, sfxOn, sfxVolume, sameSequence, GROWNUPS_HASH, SFX_LEVELS, sfxLevelOf, withSfxLevel,
-} from './lib.js?b=5.3.1';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
+} from './lib.js?b=5.4.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
 window.__kmBoot = 1;           // the watchdog in index.html reads this: the module graph linked and this file is running
 
 // Sound is optional. sfx.js is loaded on its own, after the page works, so a missing, stale or broken sfx.js (or no Web Audio at all) can only mean
@@ -19,7 +19,7 @@ let sfxPlay = null;
 const sfx = (event) => { try { return sfxPlay ? sfxPlay(event) : false; } catch { return false; } };
 function startSfx() {
   try {
-    import('./sfx.js?b=5.3.1').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; }).catch(() => { /* silent */ });
+    import('./sfx.js?b=5.4.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; }).catch(() => { /* silent */ });
   } catch { /* an engine without dynamic import: silent */ }
 }
 
@@ -636,7 +636,7 @@ function stripGeometry() {
   if (!sort || !bar || bar.dataset.open === 'true') return null;
   const sr = sort.getBoundingClientRect(), br = bar.getBoundingClientRect();
   if (!sr.width || !br.width) return null;
-  return notchGeometry(sr, br);                              // the notch between the sort control and the search button, and the fallback row
+  return { ...notchGeometry(sr, br), sr, br, vw: document.documentElement.clientWidth };   // the notch between the sort control and the search button, and the fallback row
 }
 /** The file a strip tile stands for: the episode that was played, or the movie's file. */
 const tilePath = (row, rec) => (row.kind === 'movie' ? (S.media.get(row.p) ? row.p : rec.files[0].path) : row.p);
@@ -662,34 +662,41 @@ function renderStrip() {
   const g = stripGeometry();
   if (!g) return;                                           // the search bar is open or the controls are not laid out yet
   const rows = stripRows(S.ps.state(), (k) => S.byKey.has(k));
-  const { mode, n } = stripPlacement(rows.map((r) => r.kind), g.tileH, g.gapRoom, g.rowRoom);
+  const mode = notchMode(g.tileH, g.gapRoom), th = mode === 'gap' ? g.tileH : g.rowTileH;
+  const n = stripFit(rows.map((r) => r.kind), th, mode === 'gap' ? g.gapRoom : g.rowRoom);
   const shown = rows.slice(0, n);
   const fr = shown.map((r) => { const rec = S.byKey.get(r.kind + ':' + r.id), pa = tilePath(r, rec); return pa ? progressOf(pa).frac : 0; });
-  const sig = [mode, Math.round(g.left), Math.round(g.width), Math.round(g.height), Math.round(g.tileH), Math.round(g.rowWidth), ...shown.map((r, i) => `${r.kind}:${r.id}:${r.p || ''}:${fr[i].toFixed(3)}`)].join('|');
+  const sig = [mode, Math.round(g.left), Math.round(g.width), Math.round(g.height), Math.round(th), Math.round(g.rowWidth), g.vw, Math.round(g.sr.right), Math.round(g.br.left), ...shown.map((r, i) => `${r.kind}:${r.id}:${r.p || ''}:${fr[i].toFixed(3)}`)].join('|');
   if (sig === stripSig) return;                              // nothing changed: no DOM work, so a resize that changes nothing cannot flash
   stripSig = sig;
   document.body.dataset.strip = mode;
   try { localStorage.setItem(stripKey(), mode); } catch { /* private mode: the width guess next time */ }
   box.dataset.mode = mode; box.dataset.count = String(n);
-  if (mode === 'gap') {                                      // the tab between the sort and search buttons, edge to edge: slanted ends, rounded corners, spare room is background
-    const w = Math.round(g.width), hh = Math.round(g.height);
-    box.style.cssText = `left:${g.left}px;top:0;width:${w}px;height:${hh}px;gap:${STRIP_GAP}px;padding:0 ${NOTCH_SLANT + NOTCH_PAD}px ${NOTCH_BELOW}px;` +
-      `clip-path:polygon(${notchPolygon(w, hh).map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',')})`;
+  if (mode === 'gap') {                                      // the notch: one black shape, band along the top plus the body between the buttons (notchPath), full width so the band reaches both screen edges
+    const np = notchPath(g.vw, g.sr, g.br, g.height), hh = Math.round(g.height);
+    box.style.cssText = `left:0;top:0;width:${g.vw}px;height:${hh}px;gap:${STRIP_GAP}px;padding:0 ${Math.round(g.vw - np.x2 + NOTCH_PAD)}px ${NOTCH_BELOW}px ${Math.round(np.x1 + NOTCH_PAD)}px;--th:${th}px;` +
+      `clip-path:path('${np.d}')`;
     box.style.setProperty('-webkit-clip-path', box.style.clipPath);
-  } else {                                                   // phone portrait: the same notch as the full second row under the controls
-    box.style.cssText = `height:${Math.round(g.tileH + 2 * NOTCH_BELOW)}px;gap:${STRIP_GAP}px`;
+  } else {                                                   // phone portrait: a full-width black row under the controls, which scrolls away with the page
+    box.style.cssText = `height:${Math.round(th + 2 * NOTCH_BELOW)}px;gap:${STRIP_GAP}px;--th:${th}px`;
   }
   const first = shown[0], rec0 = first && S.byKey.get(first.kind + ':' + first.id);
   const play = first
     ? h('button', { type: 'button', class: 'stplay', 'aria-label': `Play ${rec0.title}, ${menuHint('play', first, rec0)}`, onclick: () => menuAction('play', first, rec0) }, icon('play'))
     : h('button', { type: 'button', class: 'stplay', disabled: true, 'aria-label': 'Play, nothing played yet' }, icon('play'));     // nothing to resume yet: the button stays, dimmed
   play.style.setProperty('--i', 0);
-  const tiles = shown.map((r, k) => { const t = miniTile(r, S.byKey.get(r.kind + ':' + r.id), g.tileH); t.style.setProperty('--i', k + 1); return t; });
+  const tiles = shown.map((r, k) => { const t = miniTile(r, S.byKey.get(r.kind + ':' + r.id), th); t.style.setProperty('--i', k + 1); return t; });
   box.replaceChildren(play, ...tiles);
   if (!S.stripSeen) { S.stripSeen = true; arriveStrip(); }      // the first draw drops in; later redraws (a resize, a play) never do
 }
 /** The notch tiles drop in. Called on the first draw and when a route returns to Home, never on resize (the tiles are rebuilt then, which would replay it). */
-function arriveStrip() { const box = $('#strip'); if (box) burst(box, 'arrive', 1000); }   // 1000: the progress wipe (200 ms delay + 700 ms) is the last to finish, at 900 x --spd
+function arriveStrip() {
+  const box = $('#strip'); if (!box) return;
+  box.classList.remove('leaving');
+  burst(box, 'arrive', 1900);   // 1900: the notch (1100) plus the last tile (34% + 5 staggers) and the progress wipe (200 ms delay + 700 ms) are done by then, at x --spd
+}
+/** Leaving Home: the notch pulls up and out (the .leaving animation); coming back removes it and arriveStrip drops it in again. */
+const leaveStrip = () => { const box = $('#strip'); if (box && !box.classList.contains('leaving')) { box.classList.remove('arrive'); box.classList.add('leaving'); } };
 
 // ---- the long-press menu: Play / Restart / Random
 const MENU_ICON = { play: 'play', restart: 'restart', random: 'dice' };
@@ -995,6 +1002,7 @@ function showHomeView() {
 /** Draw a movie or show page and make it the visible one. */
 function showDetail(kind, rec, seasonIdx, back = false) {
   $('#' + kind).dataset.arrive = back ? 'back' : 'fwd';      // the hero's entrance direction, set with the page it belongs to and never changed on a standing page (a changed animation name restarts it)
+  if (document.body.dataset.view === 'home') leaveStrip();
   document.body.dataset.view = kind; S.under = kind + ':' + rec.id;
   for (const [k, el] of Object.entries({ home: $('#home'), movie: $('#movie'), show: $('#show') })) el.hidden = k !== kind;
   updateTabs(); scrollTo(0, 0); setColor(rec.color);
