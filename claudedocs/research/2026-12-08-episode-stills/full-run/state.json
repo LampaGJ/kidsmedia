@@ -8,5 +8,20 @@
  "listJobsQueued": 1262,
  "unitsTotal": 59,
  "nextStep": "start model_server.py when heavy-preflight 36 exits 0, then drive.py (see README.md)",
- "complete": false
+ "complete": false,
+ "overrideAttempt": {
+  "date": "2026-12-08",
+  "userWords": "lets try small batches for the screenshot run (history.jsonl line 15043, session 04f5ec03)",
+  "command": "HEAVY_FLOOR_GB=7 HEAVY_MAX_SWAP_GB=8 heavy-preflight 36",
+  "checks": 33,
+  "windowMin": 25,
+  "availableGBMinMax": [
+   29,
+   40
+  ],
+  "needGB": 43,
+  "swapUsedGB": 6,
+  "result": "rc=3 on every check; model not loaded",
+  "nextStep": "batch 1 (TNG S1) when the override preflight exits 0"
+ }
 }

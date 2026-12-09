@@ -56,3 +56,9 @@ $PY -I assemble.py --code-commit <40-hex>
 
 Everything is resumable: a stage is done when its artifact ends with `{"complete":true,...}`. Heartbeats: `reports/.progress/episode-stills-full-{driver,driver-calib,model}.json`.
 Delete `/Volumes/Local Files/kidsmedia-stills-scratch` and `queue/` when the run is done.
+
+## Resume attempt (2026-12-08, evening)
+
+The user chose small batches (history.jsonl line 15043: "lets try small batches for the screenshot run"). The one-run override
+`HEAVY_FLOOR_GB=7 HEAVY_MAX_SWAP_GB=8 heavy-preflight 36` needs 43 GB available. It was checked 33 times over 25 minutes: available 29-40 GB, swap 6 GB, rc=3 every time.
+The model was not loaded and the guard files were not edited. Batch 1 (TNG S1) starts when that check exits 0.
