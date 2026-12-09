@@ -312,7 +312,9 @@ def dominant_color(path):
 class Item:
     """One video file (cache key = relpath + size + mtime)."""
     def __init__(self, root, rel, st):
-        self.rel, self.abs = rel, os.path.join(root, rel)
+        # the T7 is exFAT and stores names composed (NFC); macOS lists them decomposed (NFD). library.json
+        # carries the NFC form the Pi's drive uses, so a name with an accent resolves there; abs keeps the real one.
+        self.rel, self.abs = unicodedata.normalize("NFC", rel), os.path.join(root, rel)
         self.size, self.mtime = st.st_size, int(st.st_mtime)
         self.info = None
 
