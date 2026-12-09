@@ -55,7 +55,7 @@
   .card[data-state="red"] .btn { background: rgba(255,107,107,.14); }
   .btn[aria-disabled="true"] { cursor: default; }
   .btn[hidden] { display: none; }
-  .strip { position: sticky; bottom: calc(env(safe-area-inset-bottom) + 12px); z-index: 2; display: flex; align-items: center; justify-content: center; min-height: 88px; padding: 12px 20px; border-radius: 28px; background: var(--amber); color: #2b1100; font-size: 32px; line-height: 1.1; font-weight: 900; text-align: center; box-shadow: 0 6px 24px rgba(0,0,0,.45); animation: pulse calc(1400ms * var(--spd)) ease-in-out infinite; }
+  .strip { display: flex; align-items: center; justify-content: center; min-height: 88px; padding: 12px 20px; border-radius: 28px; background: var(--amber); color: #2b1100; font-size: 32px; line-height: 1.1; font-weight: 900; text-align: center; animation: pulse calc(1400ms * var(--spd)) ease-in-out infinite; }   /* v5.26: a normal block under the cards, not pinned over them: it never covers a button */
   .strip[hidden] { display: none; }
   @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
   .sec { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; width: 100%; }
@@ -63,6 +63,21 @@
   .foot { display: flex; justify-content: center; }
   .card.pop { animation: pop calc(480ms * var(--spd)) var(--ease-spring); }
   @keyframes pop { 0% { transform: scale(.96); } 40% { transform: scale(1.03); } 100% { transform: none; } }
+  /* v5.26 (#56): on a wide screen the four cards are ONE row of four, equal width and height, the bottom buttons on one line. Portrait stays the 2x2 grid. No overflow hidden anywhere: the current ring and the glow reach into the gaps. */
+  @media (orientation: landscape) {
+    .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto; gap: 12px; }
+    .card { padding: 14px 10px 10px; }
+    .card svg { width: 56px; height: 56px; }
+    .n { font-size: 24px; }
+    .w { font-size: 28px; }
+  }
+  @supports (grid-template-rows: subgrid) {      /* the cards share six rows (icon, name, state, instruction, button, links), so every button sits on one baseline however long the line above it is */
+    @media (orientation: landscape) {
+      .cards { grid-template-rows: auto auto auto 1fr auto auto; row-gap: 0; }
+      .card { display: grid; grid-row: span 6; grid-template-rows: subgrid; row-gap: 8px; justify-items: center; align-items: start; }
+      .card > svg { grid-row: 1; } .card > .n { grid-row: 2; } .card > .w { grid-row: 3; } .card > .ins { grid-row: 4; align-self: stretch; } .card > .btn { grid-row: 5; align-self: end; } .card > .sec { grid-row: 6; }
+    }
+  }
   @media (max-width: 520px) { body { padding-left: calc(env(safe-area-inset-left) + 16px); padding-right: calc(env(safe-area-inset-right) + 16px); } .cards { gap: 12px; } .card { padding: 16px 10px 12px; } h1 { font-size: 44px; } .card svg { width: 64px; height: 64px; } .n { font-size: 24px; } .w { font-size: 28px; } .btn { font-size: 22px; } }
   @media (prefers-reduced-motion: reduce) { .card.pop, .strip { animation: none; } .card[data-state="working"] .spin { animation: none; stroke-dasharray: 6 8; } }
 </style>
@@ -117,7 +132,7 @@
   <div class="foot"><button type="button" class="small" id="over">Start over</button></div>
 </main>
 <script type="module">
-import { secureState, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_VISIBLE_MS } from './secure-state.js?b=5.25.0';
+import { secureState, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_VISIBLE_MS } from './secure-state.js?b=5.26.0';
 var $ = function (id) { return document.getElementById(id); };
 var KEY = 'km.secure.v2', PENDING = 'pendingPing', HOST = 'kidsmedia.local';
 var KINDS = ['shortcut', 'certificate', 'motion', 'camera'];

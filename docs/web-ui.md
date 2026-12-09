@@ -888,7 +888,7 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
   requests; that file is not part of this change.
 - **Start-up is failure-safe (black-screen fix, 2026-12-09).** The owner's device showed only black after v5.1 was deployed; the simulator
   never reproduced it (details and evidence: `claudedocs/research/2026-12-09-black-screen/README.md`). Four rules now hold, each with a
-  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.25.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
+  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.26.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
   watchdog's `B`), `app.js` (`lib.js?b=`, `sfx.js?b=`) and `sfx.js` (`lib.js?b=`); a browser that holds an old `lib.js` under another url
   can never pair it with a new `app.js`. **Change the id in all six places when a web file changes in a way an older copy of another file
   would break (a new export, a new element id); the test fails if they differ.** (2) Sound is optional: `app.js` loads `sfx.js` with a
@@ -1341,3 +1341,17 @@ Measured before and after (WebKit via Playwright, `claudedocs/research/2026-12-0
 | iPhone portrait 393 (full-width row) | 45 x 50.7 then 35.7 x 40 | by construction | 17.2 then 27.2 | 4 then 4 |
 
 Build id 5.25.0. Not tested: the real iPad's rendering of the thinner stroke, and whether the owner finds 20% enough.
+
+
+## /secure: four cards in one row on a wide screen (5.26.0, #56)
+
+Owner, 2026-12-09: "fit secure mode buttons 4 across on horiz screens". In landscape (`@media (orientation: landscape)`: 1180x820 iPad, 844x390 phone) the four cards are one row of four equal columns (`repeat(4, minmax(0, 1fr))`) across the page width inside the safe areas; portrait is the 2x2 grid exactly as in 5.24.0. The card content and the bottom button are unchanged. Rules:
+
+- **One baseline.** Where subgrid is supported (`@supports (grid-template-rows: subgrid)`; WebKit does), the cards span six shared rows (icon, name, state word, instruction, button, links) so every bottom button sits on one line however long the line above it is: the spread of the buttons' bottom edges is 0 px at both landscape sizes, in the locked, working, fallback, denied and all-green states. Without subgrid the cards are plain equal-height flex columns with the instruction growing, which pins the button to the card's bottom but not across cards.
+- **Short phone.** At 844x390 the icon is 56 px (it is 64 to 80 px in portrait; never under 48), the state word 28 px, the name 24 px, the instruction line and the small links 22 px and the buttons 72 px. The four cards do not fit the 390 px height, so the page scrolls: 560 to 803 px tall depending on the state (the longest is the fallback state with a camera button and the strip), none of the minimums shrank. On the 1180x820 iPad the page fits (820 px, no scroll) in every state checked.
+- **Nothing clipped.** No `overflow: hidden` anywhere; the current card's yellow ring (4 px) sits in the 12 px gap between cards, and its glow and the spring pop reach over the neighbours.
+- **The strip.** "Tap anywhere to allow motion" is a normal block under the cards in both orientations (it was `position: sticky` over the content in 5.24.0, which could cover a fallback button on a short screen; measured: it overlaps no button or link in any state). On a tall phone portrait page it can be below the fold (the Motion card says "Tap anywhere on the page." too).
+
+Measured with Playwright WebKit at the four sizes (`claudedocs/research/2026-12-09-secure-landscape/landscape.mjs`, `landscape-results.json`, `screenshots/`): one row in landscape (card widths 276 px on the iPad, 192 px on the phone; portrait 389 and 174.5 px in two rows), 0 horizontal overflow, 0 clipped text, smallest text 22 px, smallest target 64 px, 0 console errors, never more than one ringed card. A test (`secure page (#56...)`) pins the landscape rule, the subgrid block, the 56 px icon, the absence of `overflow: hidden` and of a positioned strip.
+
+Not tested: a real iPad and iPhone in landscape (Safari's toolbars change the visual height), and the no-subgrid fallback in a browser that lacks it.

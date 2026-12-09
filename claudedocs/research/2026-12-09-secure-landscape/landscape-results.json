@@ -1,0 +1,2242 @@
+[
+ {
+  "banner": false,
+  "btnBottoms": [
+   521.1,
+   542.9
+  ],
+  "calls": [],
+  "cam": "",
+  "cardHs": [
+   484,
+   484,
+   484,
+   484
+  ],
+  "cardW": 175,
+  "cardWs": [
+   174.5,
+   174.5,
+   174.5,
+   174.5
+  ],
+  "cards": [
+   "orange:Missing [Install Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 64,
+  "ins": [
+   "Tap Install Shortcut, then Add Shortcut. Then co",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "1-start-locked",
+  "overflowX": 0,
+  "pageH": 1221,
+  "pageW": 393,
+  "polls": 1,
+  "rowTops": 2,
+  "scrolls": true,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "stripOverlap": null,
+  "sz": "iphone",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": false,
+  "btnBottoms": [
+   499,
+   499
+  ],
+  "calls": [],
+  "cam": "",
+  "cardHs": [
+   493,
+   493,
+   493,
+   493
+  ],
+  "cardW": 389,
+  "cardWs": [
+   389,
+   389,
+   389,
+   389
+  ],
+  "cards": [
+   "orange:Missing [Install Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 80,
+  "ins": [
+   "Tap Install Shortcut, then Add Shortcut. Then co",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "1-start-locked",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 1,
+  "rowTops": 2,
+  "scrolls": false,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "stripOverlap": null,
+  "sz": "ipad-portrait",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": false,
+  "btnBottoms": [
+   640,
+   640
+  ],
+  "calls": [],
+  "cam": "",
+  "cardHs": [
+   628,
+   628,
+   628,
+   628
+  ],
+  "cardW": 276,
+  "cardWs": [
+   276,
+   276,
+   276,
+   276
+  ],
+  "cards": [
+   "orange:Missing [Install Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 4,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 56,
+  "ins": [
+   "Tap Install Shortcut, then Add Shortcut. Then co",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "1-start-locked",
+  "overflowX": 0,
+  "pageH": 820,
+  "pageW": 1180,
+  "polls": 1,
+  "rowTops": 1,
+  "scrolls": false,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "stripOverlap": null,
+  "sz": "ipad-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 820
+ },
+ {
+  "banner": false,
+  "btnBottoms": [
+   462.7,
+   462.7
+  ],
+  "calls": [],
+  "cam": "",
+  "cardHs": [
+   472,
+   472,
+   472,
+   472
+  ],
+  "cardW": 192,
+  "cardWs": [
+   192,
+   192,
+   192,
+   192
+  ],
+  "cards": [
+   "orange:Missing [Install Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 4,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 56,
+  "ins": [
+   "Tap Install Shortcut, then Add Shortcut. Then co",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "1-start-locked",
+  "overflowX": 0,
+  "pageH": 664,
+  "pageW": 844,
+  "polls": 1,
+  "rowTops": 1,
+  "scrolls": true,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "stripOverlap": null,
+  "sz": "iphone-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 390
+ },
+ {
+  "banner": false,
+  "btnBottoms": [
+   533.4,
+   469.4
+  ],
+  "calls": [],
+  "cam": "",
+  "cardHs": [
+   411,
+   411,
+   411,
+   411
+  ],
+  "cardW": 175,
+  "cardWs": [
+   174.5,
+   174.5,
+   174.5,
+   174.5
+  ],
+  "cards": [
+   "working:Checking\u2026 [Run Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 64,
+  "ins": [
+   "Waiting for the Shortcuts app...",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2d-ping-out-working",
+  "overflowX": 0,
+  "pageH": 1074,
+  "pageW": 393,
+  "polls": 1,
+  "rowTops": 2,
+  "scrolls": true,
+  "seen": [],
+  "spinning": [
+   "shortcut"
+  ],
+  "strip": false,
+  "stripOverlap": null,
+  "sz": "iphone",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": false,
+  "btnBottoms": [
+   563,
+   499
+  ],
+  "calls": [],
+  "cam": "",
+  "cardHs": [
+   493,
+   493,
+   493,
+   493
+  ],
+  "cardW": 389,
+  "cardWs": [
+   389,
+   389,
+   389,
+   389
+  ],
+  "cards": [
+   "working:Checking\u2026 [Run Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 80,
+  "ins": [
+   "Waiting for the Shortcuts app...",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2d-ping-out-working",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 1,
+  "rowTops": 2,
+  "scrolls": false,
+  "seen": [],
+  "spinning": [
+   "shortcut"
+  ],
+  "strip": false,
+  "stripOverlap": null,
+  "sz": "ipad-portrait",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": false,
+  "btnBottoms": [
+   640,
+   640
+  ],
+  "calls": [],
+  "cam": "",
+  "cardHs": [
+   628,
+   628,
+   628,
+   628
+  ],
+  "cardW": 276,
+  "cardWs": [
+   276,
+   276,
+   276,
+   276
+  ],
+  "cards": [
+   "working:Checking\u2026 [Run Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 4,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 56,
+  "ins": [
+   "Waiting for the Shortcuts app...",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2d-ping-out-working",
+  "overflowX": 0,
+  "pageH": 820,
+  "pageW": 1180,
+  "polls": 1,
+  "rowTops": 1,
+  "scrolls": false,
+  "seen": [],
+  "spinning": [
+   "shortcut"
+  ],
+  "strip": false,
+  "stripOverlap": null,
+  "sz": "ipad-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 820
+ },
+ {
+  "banner": false,
+  "btnBottoms": [
+   380.2,
+   380.2
+  ],
+  "calls": [],
+  "cam": "",
+  "cardHs": [
+   368,
+   368,
+   368,
+   368
+  ],
+  "cardW": 192,
+  "cardWs": [
+   192,
+   192,
+   192,
+   192
+  ],
+  "cards": [
+   "working:Checking\u2026 [Run Shortcut]",
+   "orange:Not trusted [Download Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 4,
+  "current": [
+   "shortcut"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 56,
+  "ins": [
+   "Waiting for the Shortcuts app...",
+   "Tap Allow, then Close.",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2d-ping-out-working",
+  "overflowX": 0,
+  "pageH": 560,
+  "pageW": 844,
+  "polls": 1,
+  "rowTops": 1,
+  "scrolls": true,
+  "seen": [],
+  "spinning": [
+   "shortcut"
+  ],
+  "strip": false,
+  "stripOverlap": null,
+  "sz": "iphone-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 390
+ },
+ {
+  "banner": false,
+  "btnBottoms": [
+   725.9,
+   661.9
+  ],
+  "calls": [],
+  "cam": "",
+  "cardHs": [
+   667,
+   667,
+   667,
+   667
+  ],
+  "cardW": 175,
+  "cardWs": [
+   174.5,
+   174.5,
+   174.5,
+   174.5
+  ],
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "working:Checking\u2026 [Trust Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "certificate"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 64,
+  "ins": [
+   "",
+   "Safari will ask to open Shortcuts. Tap Open. Cer",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2e-trust-polling-working",
+  "overflowX": 0,
+  "pageH": 1587,
+  "pageW": 393,
+  "polls": 1,
+  "rowTops": 2,
+  "scrolls": true,
+  "seen": [],
+  "spinning": [
+   "certificate"
+  ],
+  "strip": false,
+  "stripOverlap": null,
+  "sz": "iphone",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": false,
+  "btnBottoms": [
+   499,
+   499
+  ],
+  "calls": [],
+  "cam": "",
+  "cardHs": [
+   493,
+   493,
+   493,
+   493
+  ],
+  "cardW": 389,
+  "cardWs": [
+   389,
+   389,
+   389,
+   389
+  ],
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "working:Checking\u2026 [Trust Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "certificate"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 80,
+  "ins": [
+   "",
+   "Safari will ask to open Shortcuts. Tap Open. Cer",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2e-trust-polling-working",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 1,
+  "rowTops": 2,
+  "scrolls": false,
+  "seen": [],
+  "spinning": [
+   "certificate"
+  ],
+  "strip": false,
+  "stripOverlap": null,
+  "sz": "ipad-portrait",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": false,
+  "btnBottoms": [
+   576,
+   576
+  ],
+  "calls": [],
+  "cam": "",
+  "cardHs": [
+   628,
+   628,
+   628,
+   628
+  ],
+  "cardW": 276,
+  "cardWs": [
+   276,
+   276,
+   276,
+   276
+  ],
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "working:Checking\u2026 [Trust Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 4,
+  "current": [
+   "certificate"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 56,
+  "ins": [
+   "",
+   "Safari will ask to open Shortcuts. Tap Open. Cer",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2e-trust-polling-working",
+  "overflowX": 0,
+  "pageH": 820,
+  "pageW": 1180,
+  "polls": 1,
+  "rowTops": 1,
+  "scrolls": false,
+  "seen": [],
+  "spinning": [
+   "certificate"
+  ],
+  "strip": false,
+  "stripOverlap": null,
+  "sz": "ipad-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 820
+ },
+ {
+  "banner": false,
+  "btnBottoms": [
+   545.2,
+   545.2
+  ],
+  "calls": [],
+  "cam": "",
+  "cardHs": [
+   597,
+   597,
+   597,
+   597
+  ],
+  "cardW": 192,
+  "cardWs": [
+   192,
+   192,
+   192,
+   192
+  ],
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "working:Checking\u2026 [Trust Profile]",
+   "locked:Locked [ (off)]",
+   "locked:Locked [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 4,
+  "current": [
+   "certificate"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 56,
+  "ins": [
+   "",
+   "Safari will ask to open Shortcuts. Tap Open. Cer",
+   "Finish the top row first",
+   "Finish the top row first"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "2e-trust-polling-working",
+  "overflowX": 0,
+  "pageH": 789,
+  "pageW": 844,
+  "polls": 1,
+  "rowTops": 1,
+  "scrolls": true,
+  "seen": [],
+  "spinning": [
+   "certificate"
+  ],
+  "strip": false,
+  "stripOverlap": null,
+  "sz": "iphone-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 390
+ },
+ {
+  "banner": false,
+  "btnBottoms": [
+   466.2,
+   530.2
+  ],
+  "calls": [
+   "camera@1796855173442"
+  ],
+  "cam": "",
+  "cardHs": [
+   408,
+   408,
+   408,
+   408
+  ],
+  "cardW": 175,
+  "cardWs": [
+   174.5,
+   174.5,
+   174.5,
+   174.5
+  ],
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "orange:Off [ (off)]",
+   "working:Waiting for the prompt\u2026 [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "camera"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 64,
+  "ins": [
+   "",
+   "",
+   "Asks right after the camera.",
+   "Tap Allow on the iPad. Only asks permission. Not"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "4a-camera-asking-working",
+  "overflowX": 0,
+  "pageH": 1068,
+  "pageW": 393,
+  "polls": 1,
+  "rowTops": 2,
+  "scrolls": true,
+  "seen": [],
+  "spinning": [
+   "camera"
+  ],
+  "strip": false,
+  "stripOverlap": null,
+  "sz": "iphone",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": false,
+  "btnBottoms": [
+   499,
+   563
+  ],
+  "calls": [
+   "camera@1796855174916"
+  ],
+  "cam": "",
+  "cardHs": [
+   493,
+   493,
+   493,
+   493
+  ],
+  "cardW": 389,
+  "cardWs": [
+   389,
+   389,
+   389,
+   389
+  ],
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "orange:Off [ (off)]",
+   "working:Waiting for the prompt\u2026 [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "camera"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 80,
+  "ins": [
+   "",
+   "",
+   "Asks right after the camera.",
+   "Tap Allow on the iPad. Only asks permission. Not"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "4a-camera-asking-working",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 1,
+  "rowTops": 2,
+  "scrolls": false,
+  "seen": [],
+  "spinning": [
+   "camera"
+  ],
+  "strip": false,
+  "stripOverlap": null,
+  "sz": "ipad-portrait",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": false,
+  "btnBottoms": [
+   640,
+   640
+  ],
+  "calls": [
+   "camera@1796855176450"
+  ],
+  "cam": "",
+  "cardHs": [
+   628,
+   628,
+   628,
+   628
+  ],
+  "cardW": 276,
+  "cardWs": [
+   276,
+   276,
+   276,
+   276
+  ],
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "orange:Off [ (off)]",
+   "working:Waiting for the prompt\u2026 [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 4,
+  "current": [
+   "camera"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 56,
+  "ins": [
+   "",
+   "",
+   "Asks right after the camera.",
+   "Tap Allow on the iPad. Only asks permission. Not"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "4a-camera-asking-working",
+  "overflowX": 0,
+  "pageH": 820,
+  "pageW": 1180,
+  "polls": 1,
+  "rowTops": 1,
+  "scrolls": false,
+  "seen": [],
+  "spinning": [
+   "camera"
+  ],
+  "strip": false,
+  "stripOverlap": null,
+  "sz": "ipad-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 820
+ },
+ {
+  "banner": false,
+  "btnBottoms": [
+   524.3,
+   524.3
+  ],
+  "calls": [
+   "camera@1796855177908"
+  ],
+  "cam": "",
+  "cardHs": [
+   512,
+   512,
+   512,
+   512
+  ],
+  "cardW": 192,
+  "cardWs": [
+   192,
+   192,
+   192,
+   192
+  ],
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "orange:Off [ (off)]",
+   "working:Waiting for the prompt\u2026 [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 4,
+  "current": [
+   "camera"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 56,
+  "ins": [
+   "",
+   "",
+   "Asks right after the camera.",
+   "Tap Allow on the iPad. Only asks permission. Not"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "4a-camera-asking-working",
+  "overflowX": 0,
+  "pageH": 704,
+  "pageW": 844,
+  "polls": 1,
+  "rowTops": 1,
+  "scrolls": true,
+  "seen": [],
+  "spinning": [
+   "camera"
+  ],
+  "strip": false,
+  "stripOverlap": null,
+  "sz": "iphone-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 390
+ },
+ {
+  "banner": false,
+  "btnBottoms": [
+   383.6,
+   447.6
+  ],
+  "calls": [
+   "camera@1796855179363",
+   "stop",
+   "stop"
+  ],
+  "cam": "",
+  "cardHs": [
+   325,
+   325,
+   325,
+   312
+  ],
+  "cardW": 175,
+  "cardWs": [
+   174.5,
+   174.5,
+   174.5,
+   167.5
+  ],
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "working:Waiting for you\u2026 [ (off)]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 3,
+  "current": [
+   "motion"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 64,
+  "ins": [
+   "",
+   "",
+   "Tap anywhere on the page.",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "4b-motion-armed-strip",
+  "overflowX": 0,
+  "pageH": 1011,
+  "pageW": 393,
+  "polls": 1,
+  "rowTops": 3,
+  "scrolls": true,
+  "seen": [],
+  "spinning": [
+   "motion"
+  ],
+  "strip": true,
+  "stripOverlap": false,
+  "sz": "iphone",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": false,
+  "btnBottoms": [
+   448,
+   512
+  ],
+  "calls": [
+   "camera@1796855180331",
+   "stop",
+   "stop"
+  ],
+  "cam": "",
+  "cardHs": [
+   442,
+   442,
+   442,
+   424
+  ],
+  "cardW": 389,
+  "cardWs": [
+   389,
+   389,
+   389,
+   373.4
+  ],
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "working:Waiting for you\u2026 [ (off)]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 3,
+  "current": [
+   "motion"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 80,
+  "ins": [
+   "",
+   "",
+   "Tap anywhere on the page.",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "4b-motion-armed-strip",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 1,
+  "rowTops": 3,
+  "scrolls": false,
+  "seen": [],
+  "spinning": [
+   "motion"
+  ],
+  "strip": true,
+  "stripOverlap": false,
+  "sz": "ipad-portrait",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": false,
+  "btnBottoms": [
+   538,
+   538
+  ],
+  "calls": [
+   "camera@1796855181355",
+   "stop",
+   "stop"
+  ],
+  "cam": "",
+  "cardHs": [
+   526,
+   526,
+   526,
+   505
+  ],
+  "cardW": 276,
+  "cardWs": [
+   276,
+   276,
+   276,
+   265
+  ],
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "working:Waiting for you\u2026 [ (off)]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 4,
+  "current": [
+   "motion"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 56,
+  "ins": [
+   "",
+   "",
+   "Tap anywhere on the page.",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "4b-motion-armed-strip",
+  "overflowX": 0,
+  "pageH": 820,
+  "pageW": 1180,
+  "polls": 1,
+  "rowTops": 2,
+  "scrolls": false,
+  "seen": [],
+  "spinning": [
+   "motion"
+  ],
+  "strip": true,
+  "stripOverlap": false,
+  "sz": "ipad-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 820
+ },
+ {
+  "banner": false,
+  "btnBottoms": [
+   411,
+   411
+  ],
+  "calls": [
+   "camera@1796855182350",
+   "stop",
+   "stop"
+  ],
+  "cam": "",
+  "cardHs": [
+   399,
+   399,
+   399,
+   383
+  ],
+  "cardW": 192,
+  "cardWs": [
+   192,
+   192,
+   192,
+   184.3
+  ],
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "working:Waiting for you\u2026 [ (off)]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 4,
+  "current": [
+   "motion"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 56,
+  "ins": [
+   "",
+   "",
+   "Tap anywhere on the page.",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "4b-motion-armed-strip",
+  "overflowX": 0,
+  "pageH": 693,
+  "pageW": 844,
+  "polls": 1,
+  "rowTops": 2,
+  "scrolls": true,
+  "seen": [],
+  "spinning": [
+   "motion"
+  ],
+  "strip": true,
+  "stripOverlap": false,
+  "sz": "iphone-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 390
+ },
+ {
+  "banner": false,
+  "btnBottoms": [
+   512.1,
+   576.1,
+   1041.8
+  ],
+  "calls": [
+   "camera@1796855183309"
+  ],
+  "cam": "needs-tap",
+  "cardHs": [
+   454,
+   454,
+   454,
+   454
+  ],
+  "cardW": 175,
+  "cardWs": [
+   174.5,
+   174.5,
+   174.5,
+   174.5
+  ],
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "working:Waiting for you\u2026 [ (off)]",
+   "orange:Off [Allow Camera]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "camera"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 64,
+  "ins": [
+   "",
+   "",
+   "Tap anywhere on the page.",
+   "Tap Allow Camera, then Allow. Only asks permissi"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "5-camera-fallback-and-strip",
+  "overflowX": 0,
+  "pageH": 1268,
+  "pageW": 393,
+  "polls": 1,
+  "rowTops": 2,
+  "scrolls": true,
+  "seen": [],
+  "spinning": [
+   "motion"
+  ],
+  "strip": true,
+  "stripOverlap": false,
+  "sz": "iphone",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": false,
+  "btnBottoms": [
+   448,
+   512,
+   970
+  ],
+  "calls": [
+   "camera@1796855184308"
+  ],
+  "cam": "needs-tap",
+  "cardHs": [
+   442,
+   442,
+   442,
+   442
+  ],
+  "cardW": 389,
+  "cardWs": [
+   389,
+   389,
+   389,
+   389
+  ],
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "working:Waiting for you\u2026 [ (off)]",
+   "orange:Off [Allow Camera]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "camera"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 80,
+  "ins": [
+   "",
+   "",
+   "Tap anywhere on the page.",
+   "Tap Allow Camera, then Allow. Only asks permissi"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "5-camera-fallback-and-strip",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 1,
+  "rowTops": 2,
+  "scrolls": false,
+  "seen": [],
+  "spinning": [
+   "motion"
+  ],
+  "strip": true,
+  "stripOverlap": false,
+  "sz": "ipad-portrait",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": false,
+  "btnBottoms": [
+   538,
+   538,
+   538
+  ],
+  "calls": [
+   "camera@1796855185335"
+  ],
+  "cam": "needs-tap",
+  "cardHs": [
+   526,
+   526,
+   526,
+   526
+  ],
+  "cardW": 276,
+  "cardWs": [
+   276,
+   276,
+   276,
+   276
+  ],
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "working:Waiting for you\u2026 [ (off)]",
+   "orange:Off [Allow Camera]"
+  ],
+  "clipped": [],
+  "cols": 4,
+  "current": [
+   "camera"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 56,
+  "ins": [
+   "",
+   "",
+   "Tap anywhere on the page.",
+   "Tap Allow Camera, then Allow. Only asks permissi"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "5-camera-fallback-and-strip",
+  "overflowX": 0,
+  "pageH": 820,
+  "pageW": 1180,
+  "polls": 1,
+  "rowTops": 1,
+  "scrolls": false,
+  "seen": [],
+  "spinning": [
+   "motion"
+  ],
+  "strip": true,
+  "stripOverlap": false,
+  "sz": "ipad-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 820
+ },
+ {
+  "banner": false,
+  "btnBottoms": [
+   521,
+   521,
+   521
+  ],
+  "calls": [
+   "camera@1796855186331"
+  ],
+  "cam": "needs-tap",
+  "cardHs": [
+   509,
+   509,
+   509,
+   509
+  ],
+  "cardW": 192,
+  "cardWs": [
+   192,
+   192,
+   192,
+   192
+  ],
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "working:Waiting for you\u2026 [ (off)]",
+   "orange:Off [Allow Camera]"
+  ],
+  "clipped": [],
+  "cols": 4,
+  "current": [
+   "camera"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 56,
+  "ins": [
+   "",
+   "",
+   "Tap anywhere on the page.",
+   "Tap Allow Camera, then Allow. Only asks permissi"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "5-camera-fallback-and-strip",
+  "overflowX": 0,
+  "pageH": 803,
+  "pageW": 844,
+  "polls": 1,
+  "rowTops": 1,
+  "scrolls": true,
+  "seen": [],
+  "spinning": [
+   "motion"
+  ],
+  "strip": true,
+  "stripOverlap": false,
+  "sz": "iphone-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 390
+ },
+ {
+  "banner": false,
+  "btnBottoms": [
+   404.6,
+   468.6
+  ],
+  "calls": [
+   "camera@1796855187333"
+  ],
+  "cam": "denied",
+  "cardHs": [
+   346,
+   346,
+   346,
+   346
+  ],
+  "cardW": 175,
+  "cardWs": [
+   174.5,
+   174.5,
+   174.5,
+   174.5
+  ],
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "working:Waiting for you\u2026 [ (off)]",
+   "red:Denied [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "motion"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 64,
+  "ins": [
+   "",
+   "",
+   "Tap anywhere on the page.",
+   "Settings > Safari > Camera, or the AA menu > Web"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "6a-camera-denied",
+  "overflowX": 0,
+  "pageH": 1053,
+  "pageW": 393,
+  "polls": 1,
+  "rowTops": 2,
+  "scrolls": true,
+  "seen": [],
+  "spinning": [
+   "motion"
+  ],
+  "strip": true,
+  "stripOverlap": false,
+  "sz": "iphone",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": false,
+  "btnBottoms": [
+   448,
+   512
+  ],
+  "calls": [
+   "camera@1796855189525"
+  ],
+  "cam": "denied",
+  "cardHs": [
+   442,
+   442,
+   442,
+   442
+  ],
+  "cardW": 389,
+  "cardWs": [
+   389,
+   389,
+   389,
+   389
+  ],
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "working:Waiting for you\u2026 [ (off)]",
+   "red:Denied [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [
+   "motion"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 80,
+  "ins": [
+   "",
+   "",
+   "Tap anywhere on the page.",
+   "Settings > Safari > Camera, or the AA menu > Web"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "6a-camera-denied",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 1,
+  "rowTops": 2,
+  "scrolls": false,
+  "seen": [],
+  "spinning": [
+   "motion"
+  ],
+  "strip": true,
+  "stripOverlap": false,
+  "sz": "ipad-portrait",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": false,
+  "btnBottoms": [
+   538,
+   538
+  ],
+  "calls": [
+   "camera@1796855191631"
+  ],
+  "cam": "denied",
+  "cardHs": [
+   526,
+   526,
+   526,
+   526
+  ],
+  "cardW": 276,
+  "cardWs": [
+   276,
+   276,
+   276,
+   276
+  ],
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "working:Waiting for you\u2026 [ (off)]",
+   "red:Denied [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 4,
+  "current": [
+   "motion"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 56,
+  "ins": [
+   "",
+   "",
+   "Tap anywhere on the page.",
+   "Settings > Safari > Camera, or the AA menu > Web"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "6a-camera-denied",
+  "overflowX": 0,
+  "pageH": 820,
+  "pageW": 1180,
+  "polls": 1,
+  "rowTops": 1,
+  "scrolls": false,
+  "seen": [],
+  "spinning": [
+   "motion"
+  ],
+  "strip": true,
+  "stripOverlap": false,
+  "sz": "ipad-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 820
+ },
+ {
+  "banner": false,
+  "btnBottoms": [
+   493.5,
+   493.5
+  ],
+  "calls": [
+   "camera@1796855193740"
+  ],
+  "cam": "denied",
+  "cardHs": [
+   481,
+   481,
+   481,
+   481
+  ],
+  "cardW": 192,
+  "cardWs": [
+   192,
+   192,
+   192,
+   192
+  ],
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "working:Waiting for you\u2026 [ (off)]",
+   "red:Denied [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 4,
+  "current": [
+   "motion"
+  ],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 56,
+  "ins": [
+   "",
+   "",
+   "Tap anywhere on the page.",
+   "Settings > Safari > Camera, or the AA menu > Web"
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "6a-camera-denied",
+  "overflowX": 0,
+  "pageH": 775,
+  "pageW": 844,
+  "polls": 1,
+  "rowTops": 1,
+  "scrolls": true,
+  "seen": [],
+  "spinning": [
+   "motion"
+  ],
+  "strip": true,
+  "stripOverlap": false,
+  "sz": "iphone-landscape",
+  "taps": "0",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 390
+ },
+ {
+  "banner": false,
+  "btnBottoms": [
+   459.6,
+   523.6
+  ],
+  "calls": [
+   "camera@1796855195837",
+   "stop",
+   "stop",
+   "motion@1796855195842"
+  ],
+  "cam": "",
+  "cardHs": [
+   401,
+   401,
+   401,
+   401
+  ],
+  "cardW": 175,
+  "cardWs": [
+   174.5,
+   174.5,
+   174.5,
+   174.5
+  ],
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "red:Denied [ (off)]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 64,
+  "ins": [
+   "",
+   "",
+   "Settings > Safari > Motion & Orientation Access,",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "6b-motion-denied",
+  "overflowX": 0,
+  "pageH": 1055,
+  "pageW": 393,
+  "polls": 1,
+  "rowTops": 2,
+  "scrolls": true,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "stripOverlap": null,
+  "sz": "iphone",
+  "taps": "1",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": false,
+  "btnBottoms": [
+   499,
+   563
+  ],
+  "calls": [
+   "camera@1796855197247",
+   "stop",
+   "stop",
+   "motion@1796855197250"
+  ],
+  "cam": "",
+  "cardHs": [
+   493,
+   493,
+   493,
+   493
+  ],
+  "cardW": 389,
+  "cardWs": [
+   389,
+   389,
+   389,
+   389
+  ],
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "red:Denied [ (off)]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 80,
+  "ins": [
+   "",
+   "",
+   "Settings > Safari > Motion & Orientation Access,",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "6b-motion-denied",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 1,
+  "rowTops": 2,
+  "scrolls": false,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "stripOverlap": null,
+  "sz": "ipad-portrait",
+  "taps": "1",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": false,
+  "btnBottoms": [
+   640,
+   640
+  ],
+  "calls": [
+   "camera@1796855198664",
+   "stop",
+   "stop",
+   "motion@1796855198669"
+  ],
+  "cam": "",
+  "cardHs": [
+   628,
+   628,
+   628,
+   628
+  ],
+  "cardW": 276,
+  "cardWs": [
+   276,
+   276,
+   276,
+   276
+  ],
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "red:Denied [ (off)]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 4,
+  "current": [],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 56,
+  "ins": [
+   "",
+   "",
+   "Settings > Safari > Motion & Orientation Access,",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "6b-motion-denied",
+  "overflowX": 0,
+  "pageH": 820,
+  "pageW": 1180,
+  "polls": 1,
+  "rowTops": 1,
+  "scrolls": false,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "stripOverlap": null,
+  "sz": "ipad-landscape",
+  "taps": "1",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 820
+ },
+ {
+  "banner": false,
+  "btnBottoms": [
+   490.2,
+   490.2
+  ],
+  "calls": [
+   "camera@1796855200074",
+   "stop",
+   "stop",
+   "motion@1796855200077"
+  ],
+  "cam": "",
+  "cardHs": [
+   478,
+   478,
+   478,
+   478
+  ],
+  "cardW": 192,
+  "cardWs": [
+   192,
+   192,
+   192,
+   192
+  ],
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "red:Denied [ (off)]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 4,
+  "current": [],
+  "doneShown": false,
+  "errs": 0,
+  "iconW": 56,
+  "ins": [
+   "",
+   "",
+   "Settings > Safari > Motion & Orientation Access,",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "6b-motion-denied",
+  "overflowX": 0,
+  "pageH": 670,
+  "pageW": 844,
+  "polls": 1,
+  "rowTops": 1,
+  "scrolls": true,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "stripOverlap": null,
+  "sz": "iphone-landscape",
+  "taps": "1",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 390
+ },
+ {
+  "banner": true,
+  "btnBottoms": [
+   631.3,
+   695.3
+  ],
+  "calls": [
+   "camera@1796855201478",
+   "stop",
+   "stop",
+   "motion@1796855201480"
+  ],
+  "cam": "",
+  "cardHs": [
+   325,
+   325,
+   325,
+   325
+  ],
+  "cardW": 175,
+  "cardWs": [
+   174.5,
+   174.5,
+   174.5,
+   174.5
+  ],
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "green:On [ (off)]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [],
+  "doneShown": true,
+  "errs": 0,
+  "iconW": 64,
+  "ins": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "4c-all-green",
+  "overflowX": 0,
+  "pageH": 1151,
+  "pageW": 393,
+  "polls": 1,
+  "rowTops": 2,
+  "scrolls": true,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "stripOverlap": null,
+  "sz": "iphone",
+  "taps": "1",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 852
+ },
+ {
+  "banner": true,
+  "btnBottoms": [
+   576.1,
+   640.1
+  ],
+  "calls": [
+   "camera@1796855204210",
+   "stop",
+   "stop",
+   "motion@1796855204214"
+  ],
+  "cam": "",
+  "cardHs": [
+   416,
+   416,
+   416,
+   416
+  ],
+  "cardW": 389,
+  "cardWs": [
+   389,
+   389,
+   389,
+   389
+  ],
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "green:On [ (off)]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 2,
+  "current": [],
+  "doneShown": true,
+  "errs": 0,
+  "iconW": 80,
+  "ins": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "4c-all-green",
+  "overflowX": 0,
+  "pageH": 1194,
+  "pageW": 834,
+  "polls": 1,
+  "rowTops": 2,
+  "scrolls": false,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "stripOverlap": null,
+  "sz": "ipad-portrait",
+  "taps": "1",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 1194
+ },
+ {
+  "banner": true,
+  "btnBottoms": [
+   640,
+   640
+  ],
+  "calls": [
+   "camera@1796855206932",
+   "stop",
+   "stop",
+   "motion@1796855206935"
+  ],
+  "cam": "",
+  "cardHs": [
+   505,
+   505,
+   505,
+   505
+  ],
+  "cardW": 276,
+  "cardWs": [
+   276,
+   276,
+   276,
+   276
+  ],
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "green:On [ (off)]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 4,
+  "current": [],
+  "doneShown": true,
+  "errs": 0,
+  "iconW": 56,
+  "ins": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "4c-all-green",
+  "overflowX": 0,
+  "pageH": 820,
+  "pageW": 1180,
+  "polls": 1,
+  "rowTops": 1,
+  "scrolls": false,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "stripOverlap": null,
+  "sz": "ipad-landscape",
+  "taps": "1",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 820
+ },
+ {
+  "banner": true,
+  "btnBottoms": [
+   479.4,
+   479.4
+  ],
+  "calls": [
+   "camera@1796855209650",
+   "stop",
+   "stop",
+   "motion@1796855209652"
+  ],
+  "cam": "",
+  "cardHs": [
+   313,
+   313,
+   313,
+   313
+  ],
+  "cardW": 192,
+  "cardWs": [
+   192,
+   192,
+   192,
+   192
+  ],
+  "cards": [
+   "green:Ready [Shortcut Installed (off)]",
+   "green:Trusted [Certificate Trusted (off)]",
+   "green:On [ (off)]",
+   "green:On [ (off)]"
+  ],
+  "clipped": [],
+  "cols": 4,
+  "current": [],
+  "doneShown": true,
+  "errs": 0,
+  "iconW": 56,
+  "ins": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "minTarget": 64,
+  "minText": 22,
+  "name": "4c-all-green",
+  "overflowX": 0,
+  "pageH": 659,
+  "pageW": 844,
+  "polls": 1,
+  "rowTops": 1,
+  "scrolls": true,
+  "seen": [],
+  "spinning": [],
+  "strip": false,
+  "stripOverlap": null,
+  "sz": "iphone-landscape",
+  "taps": "1",
+  "url": "http://127.0.0.1:8291/secure",
+  "viewH": 390
+ }
+]
