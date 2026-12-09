@@ -7,10 +7,10 @@ import {
   defaultSort, nextSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, episodeRows, nextScope, pressedTab, searchHits, hitMeta,
   sortMenuModel, pullOffset, pullReady, pullFrame, PULL_SPIN_MS, markRefresh, takeRefresh, calmRoute, pullAxis, pullMayStart, PULL_FIRE, GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry, stillOf, buildMediaIndex, playerTitleParts, playerTitleText, playsInline, fullscreenRoutes,
   DEVICE_KEY, GUEST, deviceFingerprint, startProfile, readIdentity, identityDecision, pkey, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, favoritesOf, recentOf, sortsOf, playedMap,
-  voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPath, notchMode, stripFit, NOTCH_PAD, playLayout, ROW_PAD, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
+  voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPath, notchMode, stripFit, TOGGLE_POP_DELAY_MS, TOGGLE_POP_FAILSAFE_MS, togglePopNext, NOTCH_PAD, playLayout, ROW_PAD, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
   posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, shouldCloseMenu, MENU_LABEL,
   motionMs, withSfxPref, sfxOn, sfxVolume, sameSequence, notchShouldShow, notchStep, PRESS_DOWN, pressSoundEvent, VIEWPORT_META, VIEWPORT_NUDGE, isZoomed, mashDue, isPalm, touchState, touchStep, tapAllowed, shouldReturnHome, anchorAction, GROWNUPS_HASH, SFX_LEVELS, sfxLevelOf, withSfxLevel,
-} from './lib.js?b=5.16.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
+} from './lib.js?b=5.17.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
 window.__kmBoot = 1;           // the watchdog in index.html reads this: the module graph linked and this file is running
 
 // Sound is optional. sfx.js is loaded on its own, after the page works, so a missing, stale or broken sfx.js (or no Web Audio at all) can only mean
@@ -22,6 +22,16 @@ let calmOn = false, quiet = false;
 try { calmOn = takeRefresh(sessionStorage, Date.now()) && calmRoute(location.hash); } catch { calmOn = false; }
 quiet = calmOn;
 if (calmOn) document.documentElement.dataset.calm = '1';
+// The footer toggle pops in on a first load (#49): index.html's head script set html[data-pop="wait"] before the first paint (not on a calm reload). revealToggle changes it once: 'go' = the pop (library in,
+// first screen on for TOGGLE_POP_DELAY_MS), 'plain' = the fail-safe fade if the page has not called it by TOGGLE_POP_FAILSAFE_MS after the first paint. After that it never animates again.
+function revealToggle(kind) {
+  const root = document.documentElement, next = togglePopNext(root.dataset.pop, kind);
+  if (next === root.dataset.pop) return false;
+  root.dataset.pop = next;
+  if (next === 'go') sfx('footer-toggle');      // an existing event, no new clip; it is quiet until the first touch has unlocked audio, as every sound is
+  return true;
+}
+setTimeout(() => revealToggle('plain'), Math.max(0, TOGGLE_POP_FAILSAFE_MS - (typeof performance !== 'undefined' ? performance.now() : 0)));
 function endCalm() {
   if (!calmOn) return;
   calmOn = false;
@@ -32,7 +42,7 @@ const sfx = (event) => { try { return !quiet && sfxPlay ? sfxPlay(event) : false
 const sfxDown = (event) => { try { return !quiet && sfxDownPlay ? sfxDownPlay(event) : false; } catch { return false; } };
 function startSfx() {
   try {
-    import('./sfx.js?b=5.16.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; }).catch(() => { /* silent */ });
+    import('./sfx.js?b=5.17.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; }).catch(() => { /* silent */ });
   } catch { /* an engine without dynamic import: silent */ }
 }
 
@@ -1288,7 +1298,7 @@ async function boot() {
   if (!S.ps.guest) migrateOnce(S.ps.id);
   document.body.dataset.notch = recentOf(S.ps.state(), Infinity).length ? 'on' : 'off';   // before the first paint: whether the page reserves room for the notch (renderStrip corrects it once the catalogue is known)
   const lib = await libP;
-  if (!lib) { $('#error').hidden = false; startSync(); identify(); return; }
+  if (!lib) { revealToggle('plain'); $('#error').hidden = false; startSync(); identify(); return; }
   S.lib = lib; S.v = encodeURIComponent(lib.generated);
   const by = (a, b) => (sortKey(a.title) < sortKey(b.title) ? -1 : 1);
   S.movies = [...lib.movies]; S.shows = [...lib.shows];
@@ -1305,10 +1315,11 @@ async function boot() {
   addEventListener('orientationchange', scheduleCaptions);
   scheduleCaptions();
   route();
+  requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => revealToggle('go'), TOGGLE_POP_DELAY_MS)));   // the first screen has been drawn: the toggle pops 250 ms later (a first load only: the attribute is 'wait' only then)
   if (calmOn) { scrollTo(0, 0); S.homeY = 0; }      // a refresh comes back from the top; the page just appears, drawn (no fade: a body fade would hide the top band at first paint, #46)
   startSync(); identify();                                   // behind the running app: who is this device, then sync
 }
 // A boot that throws must never leave the page blank: say so with the page's own error panel (Try again reloads).
 boot().catch((e) => {
-  try { console.error('boot failed:', e); $('#error').hidden = false; } catch { /* nothing left to show */ }
+  try { console.error('boot failed:', e); revealToggle('plain'); $('#error').hidden = false; } catch { /* nothing left to show */ }
 });

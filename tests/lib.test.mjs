@@ -459,9 +459,9 @@ test('sync: the status dot', () => {
   assert.equal(syncStatus({ pending: 0, lastOk: false }), 'offline'); assert.equal(syncStatus({ pending: 0, lastOk: null }), 'offline');
 });
 
-const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.16.05 (KHTML, like Gecko) Version/26.0 Safari/605.16.05';
-const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.16.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
-const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.16.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.17.05 (KHTML, like Gecko) Version/26.0 Safari/605.17.05';
+const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.17.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.17.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
 const ipadEnv = { ua: IPAD_MAC_UA, maxTouchPoints: 5, screenWidth: 834, screenHeight: 1194, dpr: 2, cores: 8, colorDepth: 24, language: 'en-US' };
 
 test('fingerprint: an iPad that presents a Mac UA is an iPad, an iPhone is an iPhone, a Mac without touch is a Mac', () => {
@@ -1110,7 +1110,7 @@ test('player title parts (#29): Show - Episode - S01E37, only the code is kept w
 });
 test('fullscreen routes (#29): iPhone drops playsinline so play() itself goes full screen; the video element routes are tried in order', () => {
   assert.equal(playsInline('Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)'), false);
-  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.16.05'), true);   // iPad reports a Mac
+  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.17.05'), true);   // iPad reports a Mac
   assert.equal(playsInline(''), true);
   assert.deepEqual(fullscreenRoutes({ requestFullscreen() {}, webkitEnterFullscreen() {} }), ['requestFullscreen', 'webkitEnterFullscreen']);
   assert.deepEqual(fullscreenRoutes({}), []); assert.deepEqual(fullscreenRoutes(null), []);
@@ -1406,7 +1406,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.16.0', 'app.js?b=5.16.0', 'lib.js?b=5.16.0', 'sfx.js?b=5.16.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.17.0', 'app.js?b=5.17.0', 'lib.js?b=5.17.0', 'sfx.js?b=5.17.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -1550,7 +1550,7 @@ test('#33: the close button is a red disc with a heavy white X, at least 44 px, 
   assert.ok(!/\.s-x svg[^{]*\{[^}]*rotate/.test(CSS) && !/\.s-go svg[^{]*\{[^}]*(rotate|transform)/.test(CSS));
 });
 
-// ============================================ the speaker and music buttons are gone; the grown-ups sheet (#40, 5.16.0) --
+// ============================================ the speaker and music buttons are gone; the grown-ups sheet (#40, 5.17.0) --
 import { GROWNUPS_HASH, SFX_LEVELS as GU_LEVELS, sfxLevelOf, withSfxLevel, sfxOn as guSfxOn, sfxVolume as guVol, voicePromptOn as guVoice, withVoicePref as guWithVoice } from '../web/lib.js';
 test('#40: #voiceBtn and #sfxBtn no longer exist anywhere in the child UI', () => {
   const html = readCss(new URL('../web/index.html', import.meta.url), 'utf8');
@@ -1586,7 +1586,7 @@ test('#40: the grown-ups sheet is reached only by the hash, has no button anywhe
   assert.ok(/\.gu-seg button \{ flex: 1 1 0; min-height: 68px;/.test(CSS));
 });
 
-// ============================================ the open search bar's ring stays on screen and is gold (#41, 5.16.0) --
+// ============================================ the open search bar's ring stays on screen and is gold (#41, 5.17.0) --
 test('#41: the open bar sits its ring plus a gap in from each screen edge, so the whole gold ring shows; no purple', () => {
   const root = CSS.slice(CSS.indexOf(':root'), CSS.indexOf('}', CSS.indexOf(':root')));
   const ring = +/--sring:\s*(\d+)px/.exec(root)[1], gap = +/--sgap:\s*(\d+)px/.exec(root)[1];
@@ -1892,4 +1892,52 @@ test('toggle geometry is static CSS from the first paint (#48): no measuring, no
   // the loading message is gone: no element, no string, no code that hides it; the friendly error panel stays
   assert.ok(!/Getting the shows ready|id="loading"|getElementById\('loading'\)/.test(html) && !/Getting the shows ready|#loading|'loading'\)/.test(app) && !/#loading/.test(CSS));
   assert.ok(/id="error"/.test(html) && /The shows are asleep/.test(html) && /id="retry"/.test(html) && /\$\('#error'\)\.hidden = false/.test(app));
+});
+
+import { togglePopWanted, togglePopNext, TOGGLE_POP_DELAY_MS, TOGGLE_POP_FAILSAFE_MS } from '../web/lib.js';
+import vm49 from 'node:vm';
+test('toggle pop (#49): only a first load pops: not a calm reload, not a later navigation; one change, then never again', () => {
+  const mem = (v) => ({ getItem: () => v, removeItem() {} });
+  const now = 1_000_000;
+  assert.equal(togglePopWanted(mem(null), now), true, 'a cold launch or a first visit: no flag');
+  assert.equal(togglePopWanted(mem(String(now - 1000)), now), false, 'a pull or watchdog reload (calm): the toggle is simply there');
+  assert.equal(togglePopWanted(mem(String(now - CALM_WINDOW_MS - 1)), now), true, 'a stale flag is not calm: a plain reload pops');
+  assert.equal(togglePopWanted(mem(String(now + 5)), now), true, 'a flag from the future is not trusted');
+  assert.equal(togglePopWanted({ getItem() { throw new Error('denied'); } }, now), true, 'no storage: the intro plays, so the pop does');
+  let reads = 0; assert.equal(togglePopWanted({ getItem() { reads++; return String(now); }, removeItem() { throw new Error('a peek never clears'); } }, now), false); assert.equal(reads, 1);
+  // the state machine: only a waiting toggle changes, once
+  assert.equal(togglePopNext('wait', 'go'), 'go'); assert.equal(togglePopNext('wait', 'plain'), 'plain');
+  for (const cur of [undefined, 'go', 'plain']) for (const kind of ['go', 'plain']) assert.equal(togglePopNext(cur, kind), cur, 'a calm boot (no attribute) and an already shown toggle never animate: ' + cur + ' + ' + kind);
+  assert.equal(togglePopNext('wait', 'nonsense'), 'wait');
+  assert.equal(TOGGLE_POP_DELAY_MS, 250); assert.equal(TOGGLE_POP_FAILSAFE_MS, 3000);
+});
+test('toggle pop (#49): the head script asks the same question as lib.js, and the CSS hides, pops and fails safe on the pill only', () => {
+  const html = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8'), app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
+  const m = html.match(/<script id="pop">([\s\S]*?)<\/script>/); assert.ok(m, 'a head script');
+  assert.ok(html.indexOf('<script id="pop">') < html.indexOf('rel="stylesheet"') && html.indexOf('<script id="pop">') < html.indexOf('<body'), 'it runs before the first paint');
+  assert.ok(html.indexOf('<script>') > html.indexOf('<script id="pop">') && /__kmBoot/.test(html.match(/<script>([\s\S]*?)<\/script>/)[1]), 'the watchdog is still the first plain inline script');
+  for (const [v, want] of [[null, 'wait'], ['', 'wait'], ['x', 'wait'], [String(5_000_000 - 1000), undefined], [String(5_000_000 - CALM_WINDOW_MS - 1), 'wait'], [String(5_000_000 + 9), 'wait']]) {
+    let attr; const ctx = { sessionStorage: { getItem: () => v }, Date: { now: () => 5_000_000 }, Number, isFinite, document: { documentElement: { setAttribute: (k, val) => { assert.equal(k, 'data-pop'); attr = val; } } } };
+    vm49.runInNewContext(m[1], ctx);
+    assert.equal(attr, want, 'flag ' + v);
+    assert.equal(attr === 'wait', togglePopWanted({ getItem: () => v }, 5_000_000), 'the same answer as lib.js: ' + v);
+  }
+  { let attr; vm49.runInNewContext(m[1], { sessionStorage: { getItem() { throw new Error('denied'); } }, Date, Number, isFinite, document: { documentElement: { setAttribute: (k, val) => { attr = val; } } } }); assert.equal(attr, 'wait', 'no storage: waits'); }
+  assert.ok(m[1].includes(CALM_KEY) && m[1].includes(String(CALM_WINDOW_MS)), 'the same key and window as lib.js');
+  const rule = (sel) => rulesOf(CSS).find((r) => r.sel === sel);
+  const wait = rule('html[data-pop="wait"] .toggle'), go = rule('html[data-pop="go"] .toggle'), plain = rule('html[data-pop="plain"] .toggle');
+  assert.ok(/animation:\s*toggle-wait var\(--dur-failsafe\) steps\(1, end\)/.test(wait.body) && !/forwards|both/.test(wait.body), 'hidden by an animation that simply ends (the fail-safe), no fill mode');
+  assert.ok(/animation:\s*toggle-pop var\(--dur-pop-toggle\) linear backwards/.test(go.body) && /animation:\s*fade-in var\(--dur-fade\) var\(--ease-out\) backwards/.test(plain.body));
+  const kf = CSS.match(/@keyframes toggle-pop \{([\s\S]*?)\n\}/)[1];
+  assert.ok(/0%\s*\{ scale: calc\(1 - var\(--mv\)\); opacity: 0;/.test(kf) && /15%\s*\{ opacity: 1; \}/.test(kf) && /55%\s*\{ scale: calc\(1 \+ \.18 \* var\(--mv\)\)/.test(kf) && /78%\s*\{ scale: calc\(1 - \.05 \* var\(--mv\)\)/.test(kf) && /100%\s*\{ scale: 1; opacity: 1; \}/.test(kf), 'scale 0 to 1.18 to .95 to 1, opacity 0 to 1 in the first 15%');
+  assert.ok(!/(^|[^-])transform|margin|inset|width|height|top|left/.test(kf), 'only the individual scale and opacity: no transform, size, margin or inset');
+  assert.ok(/@keyframes toggle-wait \{ 0%, 99% \{ visibility: hidden; opacity: 0; \} \}/.test(CSS), 'hidden means visibility hidden: no taps, no focus');
+  assert.ok(/--dur-failsafe:\s*calc\(1500ms \* var\(--spd\)\)/.test(CSS) && /--dur-pop-toggle:\s*calc\(900ms \* var\(--spd\)\)/.test(CSS), '1500 ms x 2 = 3 s at the shipped half speed');
+  assert.ok(/@media \(prefers-reduced-motion: reduce\) \{ html\[data-pop="go"\] \.toggle \{ animation: fade-in var\(--dur-fade\) var\(--ease-out\) backwards; \} \}/.test(CSS), 'reduced motion: the plain fade');
+  assert.ok(!/\.dock[^{}]*data-pop|data-pop[^{}]*\.dock/.test(CSS), 'never the dock');
+  // app.js: one reveal function, the pop after the first screen plus 250 ms, a fail-safe timer, the error paths, an existing sound
+  assert.ok(/function revealToggle\(kind\)/.test(app) && /togglePopNext\(root\.dataset\.pop, kind\)/.test(app) && /sfx\('footer-toggle'\)/.test(app));
+  assert.ok(/setTimeout\(\(\) => revealToggle\('plain'\), Math\.max\(0, TOGGLE_POP_FAILSAFE_MS/.test(app));
+  assert.ok(/requestAnimationFrame\(\(\) => requestAnimationFrame\(\(\) => setTimeout\(\(\) => revealToggle\('go'\), TOGGLE_POP_DELAY_MS\)\)\)/.test(app) && app.indexOf("revealToggle('go')") > app.indexOf('  route();\n'), 'after the first route() has drawn the screen');
+  assert.equal((app.match(/revealToggle\('plain'\)/g) || []).length, 3, 'the timer and both failure paths');
 });

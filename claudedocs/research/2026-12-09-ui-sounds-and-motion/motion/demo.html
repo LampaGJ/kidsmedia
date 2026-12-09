@@ -189,6 +189,8 @@ main.rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(1
   --dur-pop:          calc(480ms * var(--spd));          /* was .32 s (hold pop) */
   --dur-jelly:        calc(560ms * var(--spd));          /* new */
   --dur-spin:         calc(800ms * var(--spd));          /* v5.14 (#46): one turn of the pull-to-refresh spinner, linear */
+  --dur-pop-toggle:   calc(900ms * var(--spd));          /* v5.17 (#49): the footer toggle pops in on a first load */
+  --dur-failsafe:     calc(1500ms * var(--spd));         /* v5.17 (#49): the toggle is never hidden longer than this (3 s at the shipped half speed) if the page cannot call it in */
   --dur-heart:        calc(640ms * var(--spd));          /* was .45 s */
   --dur-menu:         calc(520ms * var(--spd));          /* was .38 s */
   --dur-menu-out:     calc(240ms * var(--spd));          /* was 0 (long-press menu) and .38 s (sort menu) */
@@ -426,6 +428,25 @@ html[data-calm] :is(.card.enter .poster, .tiles .ep.enter, .strip.arrive, .arriv
 html[data-calm] .arrive .mbar::before { animation: none; }
 html[data-calm] :is(.poster img, .poster img.hi, .hero img.hi, .hit .thumb img) { transition: none; }
 
+/* ====================================================================== the footer toggle pops in on a first load (v5.17, #49)
+   On a first load (a cold launch, a first visit, a plain reload; NOT a calm reload, not a tab switch, not a return from the player, not a bfcache restore) the toggle waits invisible and
+   then pops in at its own centre: scale 0 to 1.18 to .95 to 1, opacity 0 to 1 in the first 15%. A head script in index.html sets html[data-pop="wait"] before the first paint (unless the
+   calm flag is there); the toggle is then hidden by an animation that lasts at most --dur-failsafe (so a page that never calls it in still shows it: no fill mode, it simply ends); app.js sets
+   data-pop="go" once the library is in and the first screen has been on for 250 ms, which swaps in the pop; "plain" (a late fail-safe from script) is one fade. Hidden means visibility:
+   hidden, so there are no taps and no focus while it waits. Only the individual scale and opacity move, on the pill itself (the dock and the layout never move). --mv 0 = the fade only. */
+@keyframes toggle-wait { 0%, 99% { visibility: hidden; opacity: 0; } }
+html[data-pop="wait"] .toggle { animation: toggle-wait var(--dur-failsafe) steps(1, end); }
+html[data-pop="go"] .toggle { animation: toggle-pop var(--dur-pop-toggle) linear backwards; }
+html[data-pop="plain"] .toggle { animation: fade-in var(--dur-fade) var(--ease-out) backwards; }
+@keyframes toggle-pop {
+  0%   { scale: calc(1 - var(--mv)); opacity: 0; animation-timing-function: var(--ease-out); }
+  15%  { opacity: 1; }
+  55%  { scale: calc(1 + .18 * var(--mv)); opacity: 1; animation-timing-function: var(--ease-inout); }
+  78%  { scale: calc(1 - .05 * var(--mv)); animation-timing-function: var(--ease-out); }
+  100% { scale: 1; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { html[data-pop="go"] .toggle { animation: fade-in var(--dur-fade) var(--ease-out) backwards; } }
+
 /* demo only: the reduced-motion block above, mirrored under :root[data-rm] for the preview checkbox */
 :root[data-rm] html { scroll-behavior: auto; }
 :root[data-rm] /* kept from the old global block (nothing sets smooth scrolling,
@@ -605,6 +626,9 @@ row({ id: 37, title: 'Pull to refresh', sound: 'page-forward (at release)', sel:
 row({ id: 38, title: 'Refresh: calm', sound: '(none until the first touch)', sel: 'html[data-calm], body.calmfade', cur: 'a refresh replays the whole intro: notch drop, tile stagger, 12 poster pop-ins, bar wipes, 131 image fades, sounds', now: 'nothing animates: the page appears drawn, in place (no body fade: it would hide the top band)', extra: 'looks still; a cold launch keeps its intro',
   html: () => `<div id="calm-d" style="padding:18px;border-radius:24px;background:#2c1a6b;font-weight:900;font-size:22px;text-align:center">The page, already drawn</div>`, stageCls: 'col',
   play: () => {} });
+row({ id: 39, title: 'Footer toggle pops in on a first load', sound: 'footer-toggle (existing)', sel: 'html[data-pop="go"] .toggle', cur: 'the toggle is there from the first paint', now: 'it waits invisible, then pops in at its centre: scale 0, 1.18, .95, 1, opacity in the first 15%', extra: 'after the library is in and the first screen has been on for 250 ms; never on a calm reload or a tab switch',
+  html: () => `<style>#pop-d { display: inline-flex; gap: 14px; padding: 8px 22px; border-radius: 999px; background: linear-gradient(180deg, rgba(0,0,0,.8), rgba(28,28,30,.8)); font-weight: 900; font-size: 22px; color: #d8cfff; } @keyframes toggle-pop-d { 0% { scale: calc(1 - var(--mv)); opacity: 0; animation-timing-function: var(--ease-out); } 15% { opacity: 1; } 55% { scale: calc(1 + .18 * var(--mv)); opacity: 1; animation-timing-function: var(--ease-inout); } 78% { scale: calc(1 - .05 * var(--mv)); animation-timing-function: var(--ease-out); } 100% { scale: 1; opacity: 1; } } #pop-d.go { animation: toggle-pop-d var(--dur-pop-toggle) linear backwards; }</style><div style="height:70px;display:grid;place-items:center"><div id="pop-d"><span>📺 TV Shows</span><span>🍿 Movies</span></div></div>`, stageCls: 'col',
+  play: (s) => { const p = $('#pop-d', s); p.classList.remove('go'); void p.offsetWidth; p.classList.add('go'); } });
 
 document.addEventListener('click', (e) => { if (e.target.closest('a[href="#"]')) e.preventDefault(); });
 /* ---- build the page */

@@ -1,0 +1,48 @@
+{
+ "ipad-portrait": {
+  "library-hangs": {
+   "states": 28,
+   "popAttrAt": 2998,
+   "firstVisibleAt": 3015,
+   "hiddenFrames": 1,
+   "minScale": 1,
+   "maxScale": 1,
+   "finalScale": 1,
+   "finalOpacity": 1,
+   "offsetSizes": [
+    "544x73"
+   ],
+   "dockRects": 1,
+   "popAttr": "plain",
+   "libraryAtMs": null,
+   "toggleAnimStarts": [
+    "toggle-wait@98",
+    "fade-in@2998"
+   ],
+   "togglePopStarts": 0
+  }
+ },
+ "iphone-portrait": {
+  "library-hangs": {
+   "states": 28,
+   "popAttrAt": 3010,
+   "firstVisibleAt": 3027,
+   "hiddenFrames": 1,
+   "minScale": 1,
+   "maxScale": 1,
+   "finalScale": 1,
+   "finalOpacity": 1,
+   "offsetSizes": [
+    "369x64"
+   ],
+   "dockRects": 1,
+   "popAttr": "plain",
+   "libraryAtMs": null,
+   "toggleAnimStarts": [
+    "toggle-wait@20",
+    "fade-in@3010"
+   ],
+   "togglePopStarts": 0
+  }
+ }
+}

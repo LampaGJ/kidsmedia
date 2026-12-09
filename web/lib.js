@@ -1227,6 +1227,17 @@ export function takeRefresh(store, now) {
   const t = Number(v);
   return v != null && v !== '' && Number.isFinite(t) && now - t >= 0 && now - t <= CALM_WINDOW_MS;
 }
+// The footer toggle's pop-in (v5.17, #49): only on a first load. index.html's head script asks this same question (a peek at the calm flag, never clearing it) before the first paint and sets html[data-pop="wait"].
+export const TOGGLE_POP_DELAY_MS = 250;        // after the first screen is on, the toggle pops (real time, not scaled by --spd: it is a pause, not an animation)
+export const TOGGLE_POP_FAILSAFE_MS = 3000;    // after the first paint, the toggle is never hidden longer than this
+export function togglePopWanted(store, now) {
+  try {
+    const v = store.getItem(CALM_KEY), t = Number(v);
+    return !(v != null && v !== '' && Number.isFinite(t) && now - t >= 0 && now - t <= CALM_WINDOW_MS);   // a pull or watchdog reload (calm) comes back with the toggle simply there
+  } catch { return true; }                      // no storage: the intro plays, so the pop does too
+}
+/** The attribute after a reveal is asked for: only a waiting toggle changes ('go' = the pop, 'plain' = the fail-safe fade); once shown it never animates again (tab switches, pages, bfcache). */
+export const togglePopNext = (current, kind) => (current === 'wait' && (kind === 'go' || kind === 'plain') ? kind : current);
 /** Calm applies only when the reload lands on Home: a detail page has its own entrance and its elements keep their animation rules. */
 export const calmRoute = (hash) => !hash || hash === '#' || hash === '#/' ;
 

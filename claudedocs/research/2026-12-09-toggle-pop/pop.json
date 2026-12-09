@@ -1,0 +1,282 @@
+{
+ "ipad-portrait": {
+  "first-load-spd8": {
+   "states": 379,
+   "popAttrAt": 417,
+   "firstVisibleAt": 437,
+   "hiddenFrames": 1,
+   "minScale": 0,
+   "maxScale": 1.179028,
+   "finalScale": 0.975852,
+   "finalOpacity": 1,
+   "offsetSizes": [
+    "544x73"
+   ],
+   "dockRects": 1,
+   "popAttr": "go",
+   "libraryAtMs": 50,
+   "toggleAnimStarts": [
+    "toggle-wait@93",
+    "toggle-pop@416"
+   ],
+   "togglePopStarts": 1
+  },
+  "first-load-shipped-speed": {
+   "states": 110,
+   "popAttrAt": 360,
+   "firstVisibleAt": 378,
+   "hiddenFrames": 1,
+   "minScale": 0,
+   "maxScale": 1.173889,
+   "finalScale": 1,
+   "finalOpacity": 1,
+   "offsetSizes": [
+    "544x73"
+   ],
+   "dockRects": 1,
+   "popAttr": "go",
+   "libraryAtMs": 37,
+   "toggleAnimStarts": [
+    "toggle-wait@23",
+    "toggle-pop@360"
+   ],
+   "togglePopStarts": 1
+  },
+  "library-delayed-1500ms": {
+   "states": 111,
+   "popAttrAt": 1938,
+   "firstVisibleAt": 1954,
+   "hiddenFrames": 1,
+   "minScale": 0,
+   "maxScale": 1.174444,
+   "finalScale": 1,
+   "finalOpacity": 1,
+   "offsetSizes": [
+    "544x73"
+   ],
+   "dockRects": 1,
+   "popAttr": "go",
+   "libraryAtMs": 1541,
+   "toggleAnimStarts": [
+    "toggle-wait@26",
+    "toggle-pop@1938"
+   ],
+   "togglePopStarts": 1
+  },
+  "library-blocked": {
+   "states": 28,
+   "popAttrAt": 31,
+   "firstVisibleAt": 46,
+   "hiddenFrames": 1,
+   "minScale": 1,
+   "maxScale": 1,
+   "finalScale": 1,
+   "finalOpacity": 1,
+   "offsetSizes": [
+    "544x73"
+   ],
+   "dockRects": 1,
+   "popAttr": "plain",
+   "libraryAtMs": null,
+   "toggleAnimStarts": [
+    "toggle-wait@22",
+    "fade-in@31"
+   ],
+   "togglePopStarts": 0
+  },
+  "calm-reload": {
+   "states": 1,
+   "popAttrAt": null,
+   "firstVisibleAt": 25,
+   "hiddenFrames": 0,
+   "minScale": 1,
+   "maxScale": 1,
+   "finalScale": 1,
+   "finalOpacity": 1,
+   "offsetSizes": [
+    "544x73"
+   ],
+   "dockRects": 1,
+   "popAttr": "",
+   "libraryAtMs": 31,
+   "toggleAnimStarts": [],
+   "togglePopStarts": 0
+  },
+  "first-load-then-tab-switch": {
+   "states": 110,
+   "popAttrAt": 368,
+   "firstVisibleAt": 384,
+   "hiddenFrames": 1,
+   "minScale": 0,
+   "maxScale": 1.174444,
+   "finalScale": 1,
+   "finalOpacity": 1,
+   "offsetSizes": [
+    "544x73"
+   ],
+   "dockRects": 1,
+   "popAttr": "go",
+   "libraryAtMs": 34,
+   "toggleAnimStarts": [
+    "toggle-wait@21",
+    "toggle-pop@367"
+   ],
+   "togglePopStarts": 1
+  },
+  "tab-switch-starts": {
+   "toggleLevelPops": 0,
+   "others": [
+    "blob-in:BUTTON",
+    "jelly:lbl",
+    "emoji-hop:e",
+    "card-in:poster",
+    "card-in:poster",
+    "card-in:poster"
+   ]
+  },
+  "plain-reload": {
+   "pop": "go",
+   "popStarts": 1
+  }
+ },
+ "iphone-portrait": {
+  "first-load-spd8": {
+   "states": 374,
+   "popAttrAt": 366,
+   "firstVisibleAt": 386,
+   "hiddenFrames": 1,
+   "minScale": 0,
+   "maxScale": 1.178889,
+   "finalScale": 0.973043,
+   "finalOpacity": 1,
+   "offsetSizes": [
+    "369x64"
+   ],
+   "dockRects": 1,
+   "popAttr": "go",
+   "libraryAtMs": 43,
+   "toggleAnimStarts": [
+    "toggle-wait@28",
+    "toggle-pop@366"
+   ],
+   "togglePopStarts": 1
+  },
+  "first-load-shipped-speed": {
+   "states": 110,
+   "popAttrAt": 385,
+   "firstVisibleAt": 406,
+   "hiddenFrames": 1,
+   "minScale": 0,
+   "maxScale": 1.173889,
+   "finalScale": 1,
+   "finalOpacity": 1,
+   "offsetSizes": [
+    "369x64"
+   ],
+   "dockRects": 1,
+   "popAttr": "go",
+   "libraryAtMs": 71,
+   "toggleAnimStarts": [
+    "toggle-wait@35",
+    "toggle-pop@384"
+   ],
+   "togglePopStarts": 1
+  },
+  "library-delayed-1500ms": {
+   "states": 110,
+   "popAttrAt": 1918,
+   "firstVisibleAt": 1935,
+   "hiddenFrames": 1,
+   "minScale": 0,
+   "maxScale": 1.17404,
+   "finalScale": 1,
+   "finalOpacity": 1,
+   "offsetSizes": [
+    "369x64"
+   ],
+   "dockRects": 1,
+   "popAttr": "go",
+   "libraryAtMs": 1539,
+   "toggleAnimStarts": [
+    "toggle-wait@23",
+    "toggle-pop@1918"
+   ],
+   "togglePopStarts": 1
+  },
+  "library-blocked": {
+   "states": 28,
+   "popAttrAt": 42,
+   "firstVisibleAt": 59,
+   "hiddenFrames": 1,
+   "minScale": 1,
+   "maxScale": 1,
+   "finalScale": 1,
+   "finalOpacity": 1,
+   "offsetSizes": [
+    "369x64"
+   ],
+   "dockRects": 1,
+   "popAttr": "plain",
+   "libraryAtMs": null,
+   "toggleAnimStarts": [
+    "toggle-wait@21",
+    "fade-in@42"
+   ],
+   "togglePopStarts": 0
+  },
+  "calm-reload": {
+   "states": 1,
+   "popAttrAt": null,
+   "firstVisibleAt": 20,
+   "hiddenFrames": 0,
+   "minScale": 1,
+   "maxScale": 1,
+   "finalScale": 1,
+   "finalOpacity": 1,
+   "offsetSizes": [
+    "369x64"
+   ],
+   "dockRects": 1,
+   "popAttr": "",
+   "libraryAtMs": 34,
+   "toggleAnimStarts": [],
+   "togglePopStarts": 0
+  },
+  "first-load-then-tab-switch": {
+   "states": 109,
+   "popAttrAt": 383,
+   "firstVisibleAt": 383,
+   "hiddenFrames": 1,
+   "minScale": 0.002384,
+   "maxScale": 1.173889,
+   "finalScale": 1,
+   "finalOpacity": 1,
+   "offsetSizes": [
+    "369x64"
+   ],
+   "dockRects": 1,
+   "popAttr": "go",
+   "libraryAtMs": 33,
+   "toggleAnimStarts": [
+    "toggle-wait@22",
+    "toggle-pop@382"
+   ],
+   "togglePopStarts": 1
+  },
+  "tab-switch-starts": {
+   "toggleLevelPops": 0,
+   "others": [
+    "blob-in:BUTTON",
+    "jelly:lbl",
+    "emoji-hop:e",
+    "card-in:poster",
+    "card-in:poster",
+    "card-in:poster"
+   ]
+  },
+  "plain-reload": {
+   "pop": "go",
+   "popStarts": 1
+  }
+ }
+}
