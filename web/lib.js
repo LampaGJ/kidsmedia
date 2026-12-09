@@ -780,11 +780,22 @@ export const NOTCH_PLAY = 72;          // the Play triangle's tap target (72 px 
 // v5.15 (#47): the Play triangle sits close to the notch's wall and far from the first recent. Three spacings, measured from the triangle's INK (not its box), as tokens:
 // v5.20 (#52): the owner found 5.15's 16 px too far left and asked for about 15% more to the right: 15% of the span from the wall to the first recent's left edge (NOTCH_PLAY_SPAN, 93 px: it does
 // not change, so the recents stay where they are and the tile counts do not change), once, here. The triangle moves; the recents and the gaps between them do not.
-export const NOTCH_PLAY_SPAN = 93;     // wall to the first recent's left edge = wall gap + triangle ink + triangle-to-recent gap (16 + 45 + 32 in 5.15 to 5.19)
+export const NOTCH_PLAY_SPAN = 93;     // wall to the first recent's left edge = wall gap + triangle ink + triangle-to-recent gap (16 + 45 + 32 in 5.15 to 5.19; 30 + 36 + 27 now)
 export const NOTCH_PLAY_SHIFT = Math.round(0.15 * NOTCH_PLAY_SPAN);   // 14 px
-export const NOTCH_PLAY_WALL = 16 + NOTCH_PLAY_SHIFT;     // from the notch's wall to the triangle's left edge (39.5 px in 5.14, 16 in 5.15, 30 now)
-export const NOTCH_PLAY_TILE = 32 - NOTCH_PLAY_SHIFT;     // from the triangle's right edge to the first recent (13.5 px in 5.14, 32 in 5.15, 18 now: never less than STRIP_GAP, 14)
-export const NOTCH_PLAY_INK = { left: 23.5, width: 45 };   // where the triangle's ink lies inside its 72 px button (measured from pixels at four viewports: 23.5 to 23.7 and 45.0; the glyph itself is not moved)
+export const NOTCH_PLAY_WALL = 16 + NOTCH_PLAY_SHIFT;     // from the notch's wall to the triangle's left edge (39.5 px in 5.14, 16 in 5.15, 30 from 5.20 on: the left edge does not move in 5.25)
+// v5.25 (#55): the owner asked for a smaller Play triangle ("reduce size of recent play button"): 20% smaller, once, here. The triangle's left edge stays NOTCH_PLAY_WALL from the wall, only its right
+// side moves in; the recents stay where they are (the span above does not change), so the gap from the triangle to the first recent grows by the amount the triangle shrank.
+export const NOTCH_PLAY_SHRINK = 0.2;
+export const NOTCH_PLAY_ICON_BEFORE = 68;                                                  // the glyph's box in 5.12 to 5.24 (.stplay svg, px): a 36.8 x 42.5 px triangle plus its rounded 8.5 px stroke = 45 x 51 px of ink
+export const NOTCH_PLAY_ICON = Math.round(NOTCH_PLAY_ICON_BEFORE * (1 - NOTCH_PLAY_SHRINK));   // 54: the glyph's box now (.stplay svg width and height in app.css); everything below follows from it
+const PLAY_VIEWBOX = 24, PLAY_INK_UNITS = 13 + 3, PLAY_INK_X0 = 7 - 1.5, PLAY_CENTROID_SHIFT = 2 / 3;   // the path 'M7 4.5v15l13-7.5z' in a 24 box: 13 wide, 15 tall, drawn with a 3 stroke; its centroid is 2/3 of a unit left of the box's centre
+const PLAY_BTN_PAD = 6;                                                                    // the button's own side padding (the default 6 px): the glyph box is centred in the 60 px left between them, or starts at the left padding when it is wider (68 px: 6.0 measured from the button's edge; 54 px: 9.0)
+export const NOTCH_PLAY_INK = {                                                            // where the triangle's ink lies inside its 72 px button
+  left: PLAY_BTN_PAD + Math.max(0, (NOTCH_PLAY - 2 * PLAY_BTN_PAD - NOTCH_PLAY_ICON) / 2) + (PLAY_CENTROID_SHIFT * NOTCH_PLAY_ICON) / PLAY_VIEWBOX + (PLAY_INK_X0 * NOTCH_PLAY_ICON) / PLAY_VIEWBOX,   // 23.5 at 68 px (measured at four viewports: 23.5 to 23.7), 22.875 at 54
+  width: (PLAY_INK_UNITS * NOTCH_PLAY_ICON) / PLAY_VIEWBOX,                                // 45 at 68 px, 36 at 54 (20% less)
+  height: (15 + 3) * NOTCH_PLAY_ICON / PLAY_VIEWBOX,                                       // 51 at 68 px, 40.5 at 54
+};
+export const NOTCH_PLAY_TILE = NOTCH_PLAY_SPAN - NOTCH_PLAY_WALL - NOTCH_PLAY_INK.width;   // from the triangle's right edge to the first recent (13.5 px in 5.14, 32 in 5.15, 18 in 5.20 to 5.24, 27 now: never less than STRIP_GAP, 14)
 /**
  * The margins that put the Play button's ink `wall` px from the wall and `tile` px from the first recent, given the flex `gap` between the tiles and how far the row's own
  * padding already sits from the wall (`padFromWall`: 0 in the gap notch, whose box starts at the wall; 8 in the phone row). ml is negative: the button's transparent left slack reaches past the wall.

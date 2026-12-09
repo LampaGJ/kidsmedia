@@ -1137,7 +1137,7 @@ test('detail titles (#27): no text-wrap balance, no page width cap on the movie 
 
 // ------------------------------------------------------------------ the notch (#28) --
 import { playerTitleParts, playerTitleText, playsInline, fullscreenRoutes } from '../web/lib.js';
-import { notchGeometry, roundedPolygon, notchPath, notchArc, NOTCH_GAP, NOTCH_BAND_MIN, notchRadius, ROW_PAD_R, NOTCH_PAD, NOTCH_BELOW, NOTCH_PLAY, NOTCH_PLAY_WALL, NOTCH_PLAY_TILE, NOTCH_PLAY_SPAN, NOTCH_PLAY_SHIFT, NOTCH_PLAY_INK, playLayout, ROW_PAD, STRIP_GAP as GAP47, NOTCH_EXTRA, NOTCH_TILE_GROW } from '../web/lib.js';
+import { notchGeometry, roundedPolygon, notchPath, notchArc, NOTCH_GAP, NOTCH_BAND_MIN, notchRadius, ROW_PAD_R, NOTCH_PAD, NOTCH_BELOW, NOTCH_PLAY, NOTCH_PLAY_WALL, NOTCH_PLAY_TILE, NOTCH_PLAY_SPAN, NOTCH_PLAY_SHIFT, NOTCH_PLAY_INK, NOTCH_PLAY_ICON, NOTCH_PLAY_ICON_BEFORE, NOTCH_PLAY_SHRINK, playLayout, ROW_PAD, STRIP_GAP as GAP47, NOTCH_EXTRA, NOTCH_TILE_GROW } from '../web/lib.js';
 const SR = { left: 14, right: 157, top: 26, bottom: 106 }, BR = { left: 740, right: 820, top: 26, bottom: 106 };   // the 834 px iPad: buttons 80 px tall, 26 px under the top, 14 px from the edges
 test('notch geometry (#35, #43, #53): the notch ends level with the controls (it hung 8 px lower until 5.20), its tiles are as tall as the controls; the walls are the scoop radius out from the buttons', () => {
   const g = notchGeometry(SR, BR), a = notchArc(SR, BR);
@@ -1180,7 +1180,7 @@ test('css (#35, #44, #45): the notch is black fading to 80% at its bottom edge, 
   assert.ok(/background:\s*linear-gradient\(180deg, #000 var\(--tb\), rgba\(0,0,0,var\(--notch-a\)\) 100%\)/.test(st.body) && !/backdrop-filter/.test(st.body) && /isolation:\s*isolate/.test(st.body) && /transform-origin:\s*50% 0/.test(st.body));
   const pl = rule('.stplay');
   assert.ok(new RegExp(`width:\\s*${NOTCH_PLAY}px;\\s*height:\\s*var\\(--th`).test(pl.body) && /background:\s*none/.test(pl.body) && /color:\s*var\(--sun\)/.test(pl.body) && !/border-radius|box-shadow/.test(pl.body), 'no disc, no ring');
-  const sv = rule('.stplay svg'); assert.ok(/fill: var\(--sun\)/.test(sv.body) && /stroke: var\(--sun\)/.test(sv.body) && /stroke-linejoin: round/.test(sv.body) && /width: 68px/.test(sv.body));
+  const sv = rule('.stplay svg'); assert.ok(/fill: var\(--sun\)/.test(sv.body) && /stroke: var\(--sun\)/.test(sv.body) && /stroke-linejoin: round/.test(sv.body) && new RegExp(`width: ${NOTCH_PLAY_ICON}px; height: ${NOTCH_PLAY_ICON}px`).test(sv.body));
   assert.equal(NOTCH_PLAY, 72); assert.equal(NOTCH_EXTRA, 0, 'v5.21 (#53): the notch ends level with the controls');
   assert.ok(/#home \{[^}]*padding: calc\(var\(--sat\) \+ var\(--ctop\) \+ var\(--sb\) \+ var\(--ngap\)\) var\(--padx\)/.test(CSS), 'no notch: just the gap under the controls');
   assert.ok(/body\[data-strip="gap"\]:not\(\[data-notch="off"\]\) #home \{ padding-top: calc\(var\(--sat\) \+ var\(--ctop\) \+ var\(--sb\) \+ var\(--nextra\) \+ var\(--ngap\)\); \}/.test(CSS), 'gap notch: controls, the hang, the gap; sb counted once');
@@ -1406,7 +1406,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.24.0', 'app.js?b=5.24.0', 'lib.js?b=5.24.0', 'sfx.js?b=5.24.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.25.0', 'app.js?b=5.25.0', 'lib.js?b=5.25.0', 'sfx.js?b=5.25.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -1852,9 +1852,9 @@ test('#46 the thin black top band is static: in index.html as the first child of
 });
 
 test('notch spacing (#47): the Play triangle sits close to the wall and far from the first recent, the recents are further apart, the tap target stays wide', () => {
-  assert.equal(NOTCH_PLAY_WALL, 30); assert.equal(NOTCH_PLAY_TILE, 18); assert.equal(GAP47, 14);
+  assert.equal(NOTCH_PLAY_WALL, 30); assert.equal(NOTCH_PLAY_TILE, 27, 'v5.25: 18 before the triangle shrank'); assert.equal(GAP47, 14);
   assert.ok(NOTCH_PLAY_WALL < 39.5 && NOTCH_PLAY_TILE > 13.5 && GAP47 > 8, 'before: 39.5 from the wall, 13.5 to the first recent, 8 between recents');
-  assert.ok(NOTCH_PLAY >= 44 && NOTCH_PLAY === NOTCH_PLAY_INK.left + NOTCH_PLAY_INK.width + 3.5, 'tap target 72 px (at least 44), made of invisible padding round the 45 px ink; the glyph is not moved');
+  assert.ok(NOTCH_PLAY >= 44 && NOTCH_PLAY - NOTCH_PLAY_INK.left - NOTCH_PLAY_INK.width > 0, 'tap target 72 px (at least 44), made of invisible padding round the 36 px ink (45 before 5.25)');
   // the ink, from the wall: box left (wall + ml + padFromWall) + ink.left = NOTCH_PLAY_WALL; and the first recent starts NOTCH_PLAY_TILE after the ink's right edge
   for (const pad of [0, ROW_PAD]) {
     const l = playLayout(pad), boxLeft = pad + l.ml, inkL = boxLeft + NOTCH_PLAY_INK.left, inkR = inkL + NOTCH_PLAY_INK.width, boxR = boxLeft + NOTCH_PLAY, tile0 = boxR + l.mr + GAP47;
@@ -1865,8 +1865,8 @@ test('notch spacing (#47): the Play triangle sits close to the wall and far from
   const fitBefore = (w, h = 80) => stripFit(Array(30).fill('movie'), h, Math.max(0, w - (16 * 2 + 72 + 10)), 8), fitAfter = (w, h = 80) => stripFit(Array(30).fill('movie'), h, Math.max(0, w - playLayout().lead - NOTCH_PAD), GAP47);
   assert.equal(fitBefore(547), 7); assert.equal(fitAfter(547), 6);
   assert.ok(fitAfter(900) >= fitAfter(547), 'never fewer in a wider notch');
-  // the triangle stays clear of the rounded bottom corner: the ink is 51 px tall about the centre line and the corner starts 22 px under it, its curve at the ink's lowest point is 0.24 px from the wall
-  const r = 26, below = 48 - 25.5, dy = r - below, curveX = r - Math.sqrt(r * r - dy * dy);
+  // the triangle stays clear of the rounded bottom corner: the ink is 40.5 px tall about the centre line (51 before 5.25), so it clears the corner by more than before
+  const r = 26, below = 48 - NOTCH_PLAY_INK.height / 2, dy = r - below, curveX = r - Math.sqrt(r * r - dy * dy);
   assert.ok(NOTCH_PLAY_WALL - curveX > 15, 'clear of the corner curve');
   const html = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
   assert.ok(/playLayout\(0\)/.test(html) && /playLayout\(ROW_PAD\)/.test(html) && /--play-ml:\$\{pl\.ml\}px;--play-mr:\$\{pl\.mr\}px/.test(html));
@@ -1959,8 +1959,8 @@ test('notch bottom corners (#50): as round as the corner buttons, from one sourc
   const r = 40, clearOf = (px, py, rad = 0) => r - (Math.hypot(px, py) + rad);          // px, py: offset of the shape's own corner-circle centre from the curve's centre; rad: that shape's radius
   // the rightmost recent: 80 px tall tile (centre line cy, bottom 8 px above the notch bottom), its corner radius 14, 16 px from the right wall (NOTCH_PAD): the curve's centre is (x2 - 40, cy + 8)
   assert.ok(clearOf(40 - NOTCH_PAD - 14, (40 - 14) - 8, 14) >= 5, 'the last recent is at least 5 px clear of the bottom-right curve: ' + clearOf(40 - NOTCH_PAD - 14, 26 - 8, 14));
-  // the triangle: its ink's lowest corner is (NOTCH_PLAY_WALL, cy + 25.5) from the left curve's centre (x1 + 40, cy + 8)
-  assert.ok(r - Math.hypot(40 - NOTCH_PLAY_WALL, 25.5 - 8) >= 9, 'the triangle is at least 9 px clear of the bottom-left curve');
+  // the triangle: its ink's lowest corner is (NOTCH_PLAY_WALL, cy + height/2) from the left curve's centre (x1 + 40, cy + 8)
+  assert.ok(r - Math.hypot(40 - NOTCH_PLAY_WALL, NOTCH_PLAY_INK.height / 2 - 8) >= 9, 'the triangle is at least 9 px clear of the bottom-left curve');
   // the phone row: its right padding is as wide as the notch's, so the last recent clears the bigger corner there too (the row's bottom is 8 px under the tiles)
   assert.equal(ROW_PAD_R, NOTCH_PAD); assert.ok(clearOf(40 - ROW_PAD_R - 14, (40 - 14) - 8, 14) >= 5);
   assert.ok(/padding: 0 16px 0 8px/.test(rulesOf(CSS).find((x) => x.sel === '.strip[data-mode="row"]').body));
@@ -2047,12 +2047,13 @@ test('wobble wiring (#38): off until a grown-up allows it, https needed, permiss
 
 test('notch triangle offset (#52): 15% of the wall-to-first-recent span to the right, once; the recents, the counts and the tap target do not move', () => {
   assert.equal(NOTCH_PLAY_SPAN, 93); assert.equal(NOTCH_PLAY_SHIFT, Math.round(0.15 * NOTCH_PLAY_SPAN)); assert.equal(NOTCH_PLAY_SHIFT, 14);
-  assert.equal(NOTCH_PLAY_WALL, 16 + NOTCH_PLAY_SHIFT); assert.equal(NOTCH_PLAY_TILE, 32 - NOTCH_PLAY_SHIFT);
+  assert.equal(NOTCH_PLAY_WALL, 16 + NOTCH_PLAY_SHIFT); assert.equal(NOTCH_PLAY_TILE, NOTCH_PLAY_SPAN - NOTCH_PLAY_WALL - NOTCH_PLAY_INK.width, 'v5.25: the gap to the first recent is what is left of the span');
   assert.equal(NOTCH_PLAY_WALL + NOTCH_PLAY_INK.width + NOTCH_PLAY_TILE, NOTCH_PLAY_SPAN, 'the first recent starts where it did: the span is unchanged');
   assert.equal(playLayout().lead, NOTCH_PLAY_SPAN); assert.equal(playLayout(ROW_PAD).lead, NOTCH_PLAY_SPAN);
   assert.ok(NOTCH_PLAY_TILE >= GAP47, 'the triangle is never closer to the first recent than recents are to each other');
-  assert.ok(playLayout().ml >= 0 && playLayout().mr >= 0 && NOTCH_PLAY + playLayout().ml >= 44, 'the tap target keeps its 72 px and is at least 44');
-  assert.equal(NOTCH_PLAY, 72); assert.equal(NOTCH_PLAY_INK.width, 45);
+  assert.ok(playLayout().ml >= 0 && playLayout().mr >= -0.5 && NOTCH_PLAY + playLayout().ml >= 44,   // v5.25: the right margin only cancels the button's invisible right slack (13.1 px) against the 27 px gap, so it is about 0 and may be a hair under
+    'the tap target keeps its 72 px and is at least 44');
+  assert.equal(NOTCH_PLAY, 72); assert.equal(NOTCH_PLAY_INK.width, 36, '45 before 5.25');
   const fit = (w) => stripFit(Array(30).fill('movie'), 80, Math.max(0, w - playLayout().lead - NOTCH_PAD), GAP47);
   assert.equal(fit(547), 6); assert.equal(fit(557), 6);
 });
@@ -2156,7 +2157,7 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
   assert.ok(/\.cards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(html) && !/max-width: 680px/.test(html), '2x2 at every size, not a narrow column');
   assert.ok(!/class="num"|<details|Do it by hand|id="next"|id="check"/.test(html), 'no numbered steps, no single Next button, no by-hand section');
   for (const k of ['shortcut', 'certificate', 'motion', 'camera']) assert.ok(new RegExp(`<a class="btn" role="button" data-k="${k}">`).test(html), 'a bottom button on the ' + k + ' card');
-  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.24\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
+  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.25\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
   assert.ok(/fetch\('https:\/\/' \+ HOST \+ '\/healthz', \{ mode: 'no-cors'/.test(html) && /HOST = 'kidsmedia\.local'/.test(html) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 8000\)/.test(html) && /setInterval\(function \(\) \{ if \(!document\.hidden && certTrusted !== true\) testCert\(\); \}, 3000\)/.test(html), 'the trust test: no-cors, 8 s, every 3 s while visible and not green');
   assert.ok(/addEventListener\('pageshow'/.test(html) && /addEventListener\('visibilitychange'/.test(html) && /p\.onchange/.test(html), 'it re-reads when the page comes back and when a permission changes');
   assert.ok(/location\.replace\('https:\/\/' \+ HOST \+ '\/secure#setup=1&sc=' \+ saved\.sc \+ '&cert=1'\)/.test(html) && /window\.isSecureContext === true \|\| location\.protocol !== 'http:'/.test(html), 'trusted on http: it goes to https by itself, carrying the setup flag, the Shortcut state and the certificate in the hash');
@@ -2327,4 +2328,21 @@ test('secure page (#54 v2): live progress: a working spinner, one current ring, 
   assert.ok(/shown\[k\] !== 'green' && c\.state === 'green'/.test(html) && /\.card\.pop \{ animation: pop calc\(480ms \* var\(--ease\)?/.test(html.replace('var(--spd)) var(--ease-spring)', 'var(--ease)')) || /\.card\.pop \{ animation: pop calc\(480ms \* var\(--spd\)\) var\(--ease-spring\); \}/.test(html), 'the spring pop plays once, when a card turns green');
   assert.ok(/prefers-reduced-motion: reduce\) \{ \.card\.pop, \.strip \{ animation: none; \}/.test(html), 'off under reduced motion');
   for (const kf of html.match(/@keyframes [a-z]+ \{[^@]*?\}\s*\}?/g) || []) assert.ok(!/\b(width|height|top|left|margin|padding)\s*:/.test(kf), 'compositor properties only: ' + kf.slice(0, 40));
+});
+
+test('Play triangle size (#55, 5.25.0): 20% smaller from one token; the left edge, the centre line, the recents and the tap target stay', () => {
+  assert.equal(NOTCH_PLAY_SHRINK, 0.2); assert.equal(NOTCH_PLAY_ICON_BEFORE, 68);
+  assert.equal(NOTCH_PLAY_ICON, Math.round(NOTCH_PLAY_ICON_BEFORE * (1 - NOTCH_PLAY_SHRINK))); assert.equal(NOTCH_PLAY_ICON, 54);
+  assert.equal(NOTCH_PLAY_INK.width, 36, 'the ink is 36 px wide (45 before)'); assert.equal(NOTCH_PLAY_INK.width / 45, 0.8); assert.equal(NOTCH_PLAY_INK.height, 40.5, '40.5 px tall (51 before)');
+  const sv = (CSS.match(/\.stplay svg \{[^}]*\}/) || [''])[0];
+  assert.ok(new RegExp(`width: ${NOTCH_PLAY_ICON}px; height: ${NOTCH_PLAY_ICON}px`).test(sv) && /translate: 1\.5px 0/.test(sv), 'the CSS glyph box is the token, its centroid shift scales with it (1.9 px at 68, 1.5 px at 54)');
+  assert.ok(!/68px; height: 68px; fill: var\(--sun\)/.test(CSS));
+  // the left edge stays 30 px from the wall (30.5 measured), so only the right side moves in; the first recent starts where it did
+  assert.equal(NOTCH_PLAY_WALL, 30);
+  for (const pad of [0, ROW_PAD]) { const l = playLayout(pad); assert.equal(pad + l.ml + NOTCH_PLAY_INK.left, NOTCH_PLAY_WALL); assert.equal(l.lead, NOTCH_PLAY_SPAN); }
+  assert.equal(NOTCH_PLAY_SPAN, 93); assert.equal(NOTCH_PLAY_TILE, 27, 'the gap to the first recent grew by what the triangle shrank: 18 + 9');
+  assert.equal(NOTCH_PLAY, 72, 'the tap target is unchanged: 72 wide, as tall as the tiles, so at least 64'); assert.ok(NOTCH_PLAY >= 64);
+  // the vertical centre: the path's centroid is at the middle of its box at any size
+  assert.ok(/M7 4\.5v15l13-7\.5z/.test(readFileSync(new URL('../web/app.js', import.meta.url), 'utf8')), '(4.5 + 19.5 + 12) / 3 = 12: the centroid is on the centre line');
+  assert.equal(stripFit(Array(30).fill('movie'), 80, Math.max(0, 547 - playLayout().lead - NOTCH_PAD), GAP47), 6, 'the tile counts do not change (iPad portrait notch: 6)');
 });

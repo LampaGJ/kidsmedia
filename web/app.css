@@ -417,7 +417,7 @@ html[data-wobble] #grid .card .poster { rotate: calc(var(--wx, 0) * var(--mv) * 
   flex: none; display: grid; place-items: center; width: 72px; height: var(--th, 80px); margin-left: var(--play-ml, 0px); margin-right: var(--play-mr, 0px); margin-bottom: calc(-1 * var(--play-dy, 0px)); pointer-events: auto; background: none; color: var(--sun);
 }
 .stplay:disabled { opacity: .4; }
-.stplay svg { width: 68px; height: 68px; fill: var(--sun); stroke: var(--sun); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; translate: 1.9px 0; }   /* a 36.8 x 42.5 px triangle plus its rounded 8.5 px stroke; 1.9 px right puts its centroid, not its box, on the button's centre */
+.stplay svg { width: 54px; height: 54px; fill: var(--sun); stroke: var(--sun); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; translate: 1.5px 0; }   /* v5.25 (#55): 54 px = NOTCH_PLAY_ICON (68 until 5.24, 20% less): a 29.3 x 33.8 px triangle plus its rounded 6.75 px stroke = 36 x 40.5 px of ink; 1.5 px right puts its centroid, not its box, on the button's centre */
 .stplay:focus-visible { outline: 4px solid var(--ring-color, #fff); outline-offset: 3px; }
 body:not([data-view="home"]) .strip:not(.leaving), body[data-search="open"] .strip { opacity: 0; visibility: hidden; }   /* .leaving: the slide out (motion.css) runs first and ends hidden */
 .mini {
