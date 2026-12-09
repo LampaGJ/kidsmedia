@@ -7,7 +7,7 @@ import {
   defaultSort, nextSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, episodeRows, nextScope, pressedTab, searchHits, hitMeta,
   GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry, stillOf, buildMediaIndex, playerTitleParts, playerTitleText, playsInline, fullscreenRoutes,
   DEVICE_KEY, GUEST, deviceFingerprint, startProfile, readIdentity, identityDecision, pkey, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, favoritesOf, recentOf, sortsOf, playedMap,
-  voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPolygon, NOTCH_SLANT, NOTCH_PAD, NOTCH_PLAY, NOTCH_PLAY_GAP, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
+  voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, tabPad, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPolygon, NOTCH_SLANT, NOTCH_PAD, NOTCH_PLAY, NOTCH_PLAY_GAP, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
   posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, shouldCloseMenu, MENU_LABEL,
 } from './lib.js';
 
@@ -936,6 +936,13 @@ async function boot() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && S.lib) renderRows(); });
   const dock = $('#dock');                    // keep the bottom padding equal to the real footer height, so nothing hides behind it
   new ResizeObserver(() => { if (dock.offsetHeight) document.documentElement.style.setProperty('--dock', dock.offsetHeight + 'px'); }).observe(dock);
+  const tabs = $('#tabs');                    // the two ovals overlap by their own end padding (#31): measured from the real labels, kept on --tp
+  const fitTabs = () => {
+    const [l1, l2] = [...tabs.querySelectorAll('.lbl')].map((el) => el.getBoundingClientRect().width);
+    if (tabs.clientWidth && l1 && l2) tabs.style.setProperty('--tp', tabPad(tabs.clientWidth - 12, l1, l2).toFixed(2) + 'px');
+  };
+  new ResizeObserver(fitTabs).observe(tabs); addEventListener('orientationchange', fitTabs);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTabs);
   const libP = (async () => {
     try { const r = await fetch('/data/library.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return await r.json(); } catch { return null; }
   })();

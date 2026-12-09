@@ -61,17 +61,24 @@ svg.fill { fill: currentColor; stroke: none; }
    left edge. Nothing below it is touched: a fixed element is out of flow. */
 .dock {
   position: fixed; z-index: var(--z-dock); left: 0; right: 0; bottom: 0; display: flex; justify-content: center; pointer-events: none;
-  padding: 0 var(--padx) calc(var(--sab) + 12px);
+  padding: 0 var(--edgeR) calc(var(--sab) + 12px) var(--edgeL);        /* the same inset as the sort and search buttons above, not the poster grid's --padx (#31) */
 }
+/* The two ovals overlap by half their end padding (--tp, measured in app.js so the labels fill the pill): the space between the labels with
+   neither selected is then 1.5 --tp (it was about 4 and 1.7 times the padding), and the neighbouring label stands 0.5 --tp clear of the
+   selected oval. The selected oval is painted (and hit) on top. */
 .toggle {
-  pointer-events: auto; isolation: isolate; width: min(100%, 680px); display: flex; padding: 6px; gap: 6px; border-radius: 999px;
+  --tp: 24px;
+  pointer-events: auto; isolation: isolate; width: min(100%, 680px); display: flex; justify-content: center; padding: 6px; border-radius: 999px;
   background: rgba(27,17,64,.9); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
   box-shadow: 0 8px 28px rgba(0,0,0,.5), 0 0 0 2px rgba(255,255,255,.16);
 }
 .toggle button {
-  flex: 1; min-height: clamp(68px, 9.5vw, 96px); border-radius: 999px; font-size: var(--fs-big); font-weight: 900; color: var(--muted);
-  display: flex; align-items: center; justify-content: center; gap: .3em; transition: transform .15s;
+  position: relative; flex: none; min-height: clamp(68px, 9.5vw, 96px); padding: 0 var(--tp); border-radius: 999px; font-size: var(--fs-big); font-weight: 900; color: var(--muted);
+  display: flex; align-items: center; justify-content: center; transition: transform .15s;
 }
+.toggle button + button { margin-left: calc(-.5 * var(--tp)); }      /* TAB_OVERLAP (web/lib.js) of the end padding */
+.toggle button[aria-pressed="true"] { z-index: var(--z-pressed); }
+.toggle .lbl { display: inline-flex; align-items: center; gap: .3em; white-space: nowrap; }
 .toggle button:active, .round:active { transform: scale(.94); }
 .toggle button[aria-pressed="true"] { background: var(--sun); color: #2b1a00; }
 .toggle .e { font-size: 1.1em; }
@@ -460,6 +467,7 @@ body:not([data-view="home"]) .strip, body[data-search="open"] .strip { opacity: 
    One set of tokens and one grid for both detail pages, so they cannot drift. Portrait is untouched: everything below is
    inside (orientation: landscape), and .moviehead / .movieinfo are display: contents outside it. */
 :root {
+  --z-pressed: 1;                                            /* inside the footer pill: the selected oval over its neighbour */
   --z-pclose: 2;                                             /* inside the player: the close button over the video */
   --pw: clamp(130px, 33vw, 340px);                           /* poster column */
   --pgap: clamp(16px, 3vw, 32px);                            /* gap between the poster and the info column */

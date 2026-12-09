@@ -1,0 +1,16 @@
+393x852 pill [4, 760, 385, 80] | edges: pill left 4 right inset 4 | header sort left 4 search right inset 4 | grid left 24 right inset 24 | errs 0
+    none   selected none labelGap(TV->Movies) 51.8 clear-of-selected-oval 17.3 TV outer/inner 34.5 34.5 Movies inner/outer 34.5 34.5
+    tv     selected shows labelGap(TV->Movies) 51.8 clear-of-selected-oval 17.3 TV outer/inner 34.5 34.5 Movies inner/outer 34.5 34.5
+    movies selected movies labelGap(TV->Movies) 51.8 clear-of-selected-oval 17.3 TV outer/inner 34.5 34.5 Movies inner/outer 34.5 34.5
+834x1194 pill [77, 1090.8, 680, 91.2] | edges: pill left 77 right inset 77 | header sort left 4 search right inset 4 | grid left 40 right inset 40 | errs 0
+    none   selected none labelGap(TV->Movies) 76.2 clear-of-selected-oval 25.4 TV outer/inner 50.8 50.8 Movies inner/outer 50.8 50.8
+    tv     selected shows labelGap(TV->Movies) 76.2 clear-of-selected-oval 25.4 TV outer/inner 50.8 50.8 Movies inner/outer 50.8 50.8
+    movies selected movies labelGap(TV->Movies) 76.2 clear-of-selected-oval 25.4 TV outer/inner 50.8 50.8 Movies inner/outer 50.8 50.8
+1180x820 pill [250, 700, 680, 108] | edges: pill left 250 right inset 250 | header sort left 4 search right inset 4 | grid left 40 right inset 40 | errs 0
+    none   selected none labelGap(TV->Movies) 72.9 clear-of-selected-oval 24.3 TV outer/inner 48.6 48.6 Movies inner/outer 48.6 48.6
+    tv     selected shows labelGap(TV->Movies) 72.9 clear-of-selected-oval 24.3 TV outer/inner 48.6 48.6 Movies inner/outer 48.6 48.6
+    movies selected movies labelGap(TV->Movies) 72.9 clear-of-selected-oval 24.3 TV outer/inner 48.6 48.6 Movies inner/outer 48.6 48.6
+844x390 pill [82, 302, 680, 76] | edges: pill left 82 right inset 82 | header sort left 4 search right inset 4 | grid left 40 right inset 40 | errs 0
+    none   selected none labelGap(TV->Movies) 74.2 clear-of-selected-oval 24.8 TV outer/inner 49.4 49.4 Movies inner/outer 49.4 49.4
+    tv     selected shows labelGap(TV->Movies) 74.2 clear-of-selected-oval 24.8 TV outer/inner 49.4 49.4 Movies inner/outer 49.4 49.4
+    movies selected movies labelGap(TV->Movies) 74.2 clear-of-selected-oval 24.8 TV outer/inner 49.4 49.4 Movies inner/outer 49.4 49.4

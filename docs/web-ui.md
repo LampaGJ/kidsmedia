@@ -830,3 +830,32 @@ fullscreen first.
   28 px on the row (the gap notch's corners are in the polygon: 12 and 26 px); every tile 0.667 wide to tall; tile images
   `/data/art/<show-id>.jpg?v=...` (for example `s-bluey.jpg`), none under `art/ep/`; no console errors. Screenshots `v50-*-0|1|max.jpg`
   in the research folder (twelve: four sizes by three states).
+
+## The footer toggle: overlapping ovals and the header inset (v5.0, #31)
+
+- **Overlapping ovals.** Before, the two buttons were equal halves (`flex: 1`) with a 6 px gap, so with neither selected the space
+  between the labels was 4 times the TV oval's end padding and 1.7 times the Movies one. Now each button is its label plus `--tp` of
+  padding on both sides (`.toggle button { padding: 0 var(--tp) }`), the second overlaps the first by half of it (`margin-left:
+  calc(-.5 * var(--tp))`, `TAB_OVERLAP = 0.5` in `web/lib.js`), and the selected one is painted and hit on top (`--z-pressed`). The
+  label-to-label space is `1.5 p` and the neighbouring label stands `0.5 p` clear of a selected oval. `--tp` is measured in `app.js`
+  (`fitTabs`, on resize and when fonts are ready) so the two ovals fill the pill exactly: `tabPad(inner, l1, l2) = (inner - l1 - l2) /
+  3.5`, clamped to 22 to 64 px (CSS default 24 px before the first measure). The labels are wrapped in `.lbl` spans for that.
+- **Why 1.5 and not 1.0.** The request was a label-to-label space equal to the padding at the outer end of a selected oval. That is
+  `TAB_OVERLAP = 1` (the ovals overlap by a whole padding); at that value the neighbouring label touches the selected oval (0 px
+  clear; seen in the simulator at 1180x820 and 844x390), so the constant is 0.5 and the space reads 1.5 times the padding, down
+  from 4 and 1.7. It is one constant (and the matching `calc(-.5 ...)` in the CSS) if the exact 1.0 is wanted.
+- **Hit areas.** A tap in the label-to-label space goes to the selected oval, or to Movies when neither is selected; every label is
+  hit by its own button (checked with `elementFromPoint` on an iPhone frame).
+- **Measured** (label to its own oval end, px: TV outer / TV inner / Movies inner / Movies outer, then the TV-label to Movies-label
+  space and how far the neighbouring label is from a selected oval; identical for neither, TV and Movies selected, because selection
+  moves nothing), iPhone 393x852 | iPad 834x1194 | iPad 1180x820 | iPhone 844x390. Before: 11.2 / 11.2 / 26.2 / 26.2, space 43.4 |
+  28.2 / 28.2 / 57.6 / 57.6, 91.8 | 26.1 / 26.1 / 55.9 / 55.9, 88 | 26.9 / 26.9 / 56.6 / 56.6, 89.5. After: all four distances equal
+  (34.5 | 50.8 | 48.6 | 49.4), space 51.8 | 76.2 | 72.9 | 74.2 (1.5 times), clearance 17.3 | 25.4 | 24.3 | 24.8.
+- **Footer edges.** `.dock` padding is the header's inset (`--edgeL` and `--edgeR`: 4 px plus the safe area), no longer the page
+  margin `--padx` that the poster grid uses. iPhone portrait: the pill went from 24 px to 4 px from each edge, exactly the sort
+  button's left inset and the search button's right inset, and no longer in line with the poster grid (24 px). iPad portrait, iPad
+  landscape and the phone on its side: unchanged, the pill is still capped at 680 px and centred (77 | 250 | 82 px from the edges, the
+  grid at 40), so it already did not line up with the grid and its edges are not the header's; chosen because a 826 px pill with 96 px
+  buttons on an iPad portrait screen (or a full-width one in landscape) is far larger than the thing it holds. On a real iPhone in
+  landscape the grid margin includes the notch inset and the pill is 17 px outside it (not tested with real insets; the simulator
+  frames have none). Taps, selection and the safe-area padding at the bottom are unchanged.

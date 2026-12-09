@@ -763,6 +763,18 @@ export function stripPlacement(kinds, h, gapRoom, rowRoom, gap = STRIP_GAP) {
   const mode = notchMode(h, gapRoom, gap);
   return { mode, n: stripFit(kinds, h, mode === 'gap' ? gapRoom : rowRoom, gap) };
 }
+/**
+ * The TV / Movies toggle (#31): the two ovals overlap by TAB_OVERLAP of their own end padding p, so the space between the labels with
+ * neither selected is (2 - TAB_OVERLAP) * p and the neighbouring label stands (1 - TAB_OVERLAP) * p clear of a selected oval. At 1 the
+ * label gap would equal the padding exactly but the neighbouring label would touch the selected oval; 0.5 keeps 50% of p clear.
+ * With the pill's inner width `inner` and the label widths l1, l2: inner = (l1 + 2p) + (l2 + 2p) - TAB_OVERLAP * p, so
+ * p = (inner - l1 - l2) / (4 - TAB_OVERLAP), clamped to [min, max].
+ */
+export const TAB_OVERLAP = 0.5;
+export function tabPad(inner, l1, l2, min = 22, max = 64) {
+  const p = (inner - l1 - l2) / (4 - TAB_OVERLAP);
+  return Number.isFinite(p) ? Math.min(max, Math.max(min, p)) : min;
+}
 /** One tile per show or movie: the newest row of each (rows come newest first). */
 export function onePerTitle(rows) {
   const seen = new Set(), out = [];

@@ -1101,3 +1101,22 @@ test('notch (#30): every tile is the poster thumbnail, the notch is drawn even w
   assert.ok(/\.strip\[data-mode="row"\] \{[^}]*border-radius: 28px/.test(CSS));
 });
 
+// ----------------------------------------------------------- the TV / Movies toggle (#31) --
+import { tabPad, TAB_OVERLAP } from '../web/lib.js';
+test('toggle (#31): the ovals overlap by TAB_OVERLAP of the end padding and fill the pill exactly', () => {
+  assert.equal(TAB_OVERLAP, 0.5);
+  const inner = 373, l1 = 150, l2 = 135, p = tabPad(inner, l1, l2);
+  assert.ok(Math.abs(p - 88 / 3.5) < 1e-9);
+  assert.ok(Math.abs((l1 + 2 * p) + (l2 + 2 * p) - TAB_OVERLAP * p - inner) < 1e-9);       // the two ovals, overlapped, fill the pill
+  assert.ok(Math.abs(2 * p - TAB_OVERLAP * p - 1.5 * p) < 1e-9);                             // label to label: 1.5 p; the neighbour label 0.5 p clear of the oval
+  assert.equal(tabPad(1000, 100, 100), 64); assert.equal(tabPad(200, 150, 135), 22); assert.equal(tabPad(NaN, 1, 1), 22);   // clamped
+});
+test('toggle css (#31): no gap, the second oval overlaps the first by --tp, the selected one on top, the dock uses the header inset', () => {
+  assert.ok(/\.toggle button \+ button \{ margin-left: calc\(-\.5 \* var\(--tp\)\); \}/.test(CSS));
+  assert.ok(/\.toggle button \{[^}]*padding: 0 var\(--tp\)/.test(CSS) && !/\.toggle \{[^}]*gap: 6px/.test(CSS));
+  assert.ok(/\.toggle button\[aria-pressed="true"\] \{ z-index: var\(--z-pressed\); \}/.test(CSS));
+  assert.ok(/\.dock \{[^}]*padding: 0 var\(--edgeR\) calc\(var\(--sab\) \+ 12px\) var\(--edgeL\);/.test(CSS) && !/\.dock \{[^}]*var\(--padx\)/.test(CSS));
+  const app = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
+  assert.ok(/tabPad\(tabs\.clientWidth - 12, l1, l2\)/.test(app));
+  assert.equal((readCss(new URL('../web/index.html', import.meta.url), 'utf8').match(/class="lbl"/g) || []).length, 2);
+});

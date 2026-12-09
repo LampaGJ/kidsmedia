@@ -1,0 +1,16 @@
+393x852 pill [24, 760, 345, 80] | edges: pill left 24 right inset 24 | header sort left 4 search right inset 4 | grid left 24 right inset 24 | errs 0
+    none   selected none labelGap(TV->Movies) 43.4 TV outer/inner 11.2 11.2 Movies inner/outer 26.2 26.2
+    tv     selected shows labelGap(TV->Movies) 43.4 TV outer/inner 11.2 11.2 Movies inner/outer 26.2 26.2
+    movies selected movies labelGap(TV->Movies) 43.4 TV outer/inner 11.2 11.2 Movies inner/outer 26.2 26.2
+834x1194 pill [77, 1090.8, 680, 91.2] | edges: pill left 77 right inset 77 | header sort left 4 search right inset 4 | grid left 40 right inset 40 | errs 0
+    none   selected none labelGap(TV->Movies) 91.8 TV outer/inner 28.2 28.2 Movies inner/outer 57.6 57.6
+    tv     selected shows labelGap(TV->Movies) 91.8 TV outer/inner 28.2 28.2 Movies inner/outer 57.6 57.6
+    movies selected movies labelGap(TV->Movies) 91.8 TV outer/inner 28.2 28.2 Movies inner/outer 57.6 57.6
+1180x820 pill [250, 700, 680, 108] | edges: pill left 250 right inset 250 | header sort left 4 search right inset 4 | grid left 40 right inset 40 | errs 0
+    none   selected none labelGap(TV->Movies) 88 TV outer/inner 26.1 26.1 Movies inner/outer 55.9 55.9
+    tv     selected shows labelGap(TV->Movies) 88 TV outer/inner 26.1 26.1 Movies inner/outer 55.9 55.9
+    movies selected movies labelGap(TV->Movies) 88 TV outer/inner 26.1 26.1 Movies inner/outer 55.9 55.9
+844x390 pill [82, 302, 680, 76] | edges: pill left 82 right inset 82 | header sort left 4 search right inset 4 | grid left 40 right inset 40 | errs 0
+    none   selected none labelGap(TV->Movies) 89.5 TV outer/inner 26.9 26.9 Movies inner/outer 56.6 56.6
+    tv     selected shows labelGap(TV->Movies) 89.5 TV outer/inner 26.9 26.9 Movies inner/outer 56.6 56.6
+    movies selected movies labelGap(TV->Movies) 89.5 TV outer/inner 26.9 26.9 Movies inner/outer 56.6 56.6
