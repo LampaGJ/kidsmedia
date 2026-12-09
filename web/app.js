@@ -9,11 +9,18 @@ import {
   DEVICE_KEY, GUEST, deviceFingerprint, startProfile, readIdentity, identityDecision, pkey, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, favoritesOf, recentOf, sortsOf, playedMap,
   voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, tabPad, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPolygon, NOTCH_SLANT, NOTCH_PAD, NOTCH_PLAY, NOTCH_PLAY_GAP, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
   posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, shouldCloseMenu, MENU_LABEL,
+  motionMs, withSfxPref, sfxOn, sfxVolume,
 } from './lib.js';
+import { initSfx, sfx } from './sfx.js';
 
 const $ = (s) => document.querySelector(s);
 const store = makeStore();
 const DEFAULT_C = '#6b4bd8';
+// Every wait that matches a motion reads the same --spd token as the CSS (half speed = 2), so a timer and its animation cannot drift apart.
+const spd = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spd')) || 1;
+const wait = (baseMs, fn) => setTimeout(fn, motionMs(baseMs, spd()));
+/** Restart a one-shot class animation: off, reflow, on, then off again after `baseMs` (at speed 1). */
+function burst(el, cls, baseMs) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); wait(baseMs, () => el.classList.remove(cls)); }
 const ICONS = {
   play: ['fill', 'M7 4.5v15l13-7.5z'],
   back: ['', 'M15 5l-7 7 7 7'],
@@ -36,7 +43,7 @@ const icon = (name) => {
   return s;
 };
 
-const S = { ps: null, media: new Map(), under: null, playing: false, cb: null, lib: null, v: '', movies: [], shows: [], items: [], byKey: new Map(), cards: new Map(), scope: 'all', cur: null, i: null, homeY: 0 };
+const S = { ps: null, media: new Map(), under: null, playing: false, cb: null, lib: null, v: '', movies: [], shows: [], items: [], byKey: new Map(), cards: new Map(), scope: 'all', cur: null, i: null, homeY: 0, backHint: false };
 const art = (p) => artUrl(p, S.v);        // library.json urls carry ?v=<file hash>; old ones get the library version
 const setColor = (c) => document.body.style.setProperty('--c', c || DEFAULT_C);
 // Reads are synchronous on the profile's cached state (S.ps); every write is also queued for the Pi.
@@ -71,7 +78,7 @@ function sortControl(defs, cur, onChange, cls = '') {
   };
   const ctl = { el, setOpen };
   label.addEventListener('click', () => setOpen(el.dataset.open !== 'true'));
-  arrow.addEventListener('click', () => onChange(flipSort(cur)));
+  arrow.addEventListener('click', () => { sfx('sort-change'); onChange(flipSort(cur)); });
   el.paint = (sort) => {
     cur = sort;
     const text = defs.find((d) => d[0] === sort.key)[1];
@@ -83,7 +90,7 @@ function sortControl(defs, cur, onChange, cls = '') {
     arrow.setAttribute('aria-label', sort.dir === 'asc' ? 'Going up. Tap to go down' : 'Going down. Tap to go up');
     menu.replaceChildren(...defs.filter(([key]) => key !== sort.key).map(([key, t]) => h('button', {   // only the OTHER modes
       type: 'button', role: 'menuitem', class: 'smitem', 'data-key': key,
-      onclick: () => { onChange(chooseSort(cur, key)); setOpen(false); } }, icon(SORT_ICON[key]), h('span', {}, t))));
+      onclick: () => { sfx('sort-change'); onChange(chooseSort(cur, key)); setOpen(false); } }, icon(SORT_ICON[key]), h('span', {}, t))));
   };
   el.append(label, h('span', { class: 'seg-bar', 'aria-hidden': 'true' }), arrow, menu);
   el.paint(cur);
@@ -191,8 +198,17 @@ function applyScope() {
   }
   const empty = $('#empty'); empty.hidden = shown > 0; empty.textContent = 'Nothing here yet';
   applySort();
+  enterCards();
   renderRows();
   scheduleCaptions();
+}
+/** The first 12 visible posters bounce in, staggered: on a scope change and the first render only (a re-render never calls this), so the Home posters do not replay each time Home is shown again. */
+function enterCards() {
+  const cards = [...document.querySelectorAll('#grid .card')];
+  for (const a of cards) a.classList.remove('enter');
+  void document.body.offsetWidth;
+  cards.filter((a) => !a.hidden).slice(0, 12).forEach((a, i) => { a.style.setProperty('--i', i); a.classList.add('enter'); });
+  wait(1400, () => { for (const a of cards) a.classList.remove('enter'); });
 }
 
 /** Sort the main grid (Title, Year or Score), remembered per view. The corner control is built once and re-painted. */
@@ -291,6 +307,11 @@ function unlockPage() {
   if (!document.body.classList.contains('playing')) return;
   document.body.classList.remove('playing'); document.body.style.top = ''; scrollTo(0, S.lockY || 0);
 }
+/** The picture settles like a pillow when it enters or leaves fullscreen (the player's own scale, never an ancestor of anything but the video: H10). */
+function settleStage() {
+  const st = document.querySelector('#player .pstage');
+  if (st) { burst(st, 'settle', 480); sfx('fullscreen-enter'); }
+}
 function openPlayer(m, path, link) {
   stopPrompt();
   const box = $('#player');
@@ -299,14 +320,14 @@ function openPlayer(m, path, link) {
   // The picture (the episode still, else the poster) is drawn over the video until it is really playing; the native poster attribute
   // is not drawn reliably before the first frame, which can be black.
   const err = h('p', { class: 'perr', hidden: true }, SAD);
-  const big = h('button', { class: 'bigplay', hidden: true, 'aria-label': 'Play', onclick: () => { big.hidden = true; enterFullscreen(video); video.play().catch(fail); } }, icon('play'));
+  const big = h('button', { class: 'bigplay', hidden: true, 'aria-label': 'Play', onclick: () => { sfx('play-pressed'); big.hidden = true; enterFullscreen(video); video.play().catch(fail); } }, icon('play'));
   const pic = m.poster ? h('img', { class: 'pposter', src: art(m.poster), alt: '', draggable: 'false' }) : null;
   const fail = () => {                                       // a real media error: tell the Shortcut if it asked, else say so
     if (video.dataset.closed) return;                        // tearing the player down can raise an 'empty src' error: not a failure
     big.hidden = true;
     const code = video.error ? video.error.code : 0;
     if (link.xError && follow(withErrorMessage(link.xError, mediaErrorText(code)))) return;
-    err.hidden = false;
+    err.hidden = false; sfx('error');
   };
   // ---- resume and position (pos:<path> = { t, d }): written every 10 s of playing time, on pause, close, end, pagehide and hidden
   const prog0 = m.rec ? progressOf(path) : null;
@@ -336,6 +357,7 @@ function openPlayer(m, path, link) {
   video.addEventListener('play', () => { if (!counted) { counted = true; if (m.rec) recordPlayed(m.rec, m.kind, path); } });
   video.addEventListener('playing', () => { armed = true; big.hidden = true; err.hidden = true; if (pic) pic.hidden = true; });
   video.addEventListener('error', fail);
+  for (const t of ['webkitbeginfullscreen', 'webkitendfullscreen']) video.addEventListener(t, settleStage);   // the iOS native route (these do not bubble)
   video.addEventListener('ended', () => { savePos(); if (link.xSuccess) follow(link.xSuccess); });
   const parts = playerTitleParts(m);
   box.replaceChildren(
@@ -362,6 +384,7 @@ function closePlayer() {
 
 const backBtn = () => h('button', { class: 'round back', 'aria-label': 'Go back', onclick: goBack }, icon('back'));
 function goBack() {
+  S.backHint = true;
   if (S.i > 0) { history.back(); return; }
   const m = S.playing && S.media.get(parsePlayHash(location.hash));
   location.hash = m && m.rec ? `#/${m.kind}/${m.rec.id}` : '#/';
@@ -376,7 +399,8 @@ function heartBtn(rec) {
     const next = toggleFavorite(favorites(), key), on = next.includes(key);
     S.ps.set(favEntryKey(key), on ? true : null);
     b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', label(on));
-    b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');       // a quick springy pop (off under reduced motion, in CSS)
+    b.classList.remove('pop-on', 'pop-off'); burst(b, on ? 'pop-on' : 'pop-off', 700);   // the spring pop (motion.css); the sound starts with it
+    sfx(on ? 'favorite-on' : 'favorite-off');
   });
   return b;
 }
@@ -440,15 +464,15 @@ function openShow(rec, firstSeason) {
   for (const r of episodeRows(rec)) tiles.set(r.ep.path, buildTile(rec, r));
 
   const pills = h('div', { class: 'pills', role: 'group', 'aria-label': 'Seasons: tap to show only these' });
-  const all = h('button', { class: 'pill clear', onclick: () => { active = new Set(); redraw(); } }, 'Show all');
+  const all = h('button', { class: 'pill clear', onclick: () => { sfx('sort-change'); active = new Set(); redraw(); } }, 'Show all');
   const sorts = sortControl(SHOW_SORTS, sort, (next) => { sort = next; saveSort('show', sort); redraw(); }, 'inline');
   function redraw() {
     pills.replaceChildren(...rec.seasons.map((s, i) => h('button', {
       class: 'pill', 'aria-label': s.name, 'aria-pressed': String(active.has(i)),
-      onclick: () => { active = toggleSeason(active, i); redraw(); },
+      onclick: () => { sfx('sort-change'); active = toggleSeason(active, i); redraw(); },
     }, s.number === 0 ? '★' : s.number != null ? String(s.number) : s.name)), ...(active.size ? [all] : []));
     sorts.paint(sort);
-    list.replaceChildren(...showEpisodes(rec, active, sort).map((r) => tiles.get(r.ep.path)));
+    list.replaceChildren(...showEpisodes(rec, active, sort).map((r, k) => { const li = tiles.get(r.ep.path); li.style.setProperty('--i', Math.min(k, 11)); return li; }));
   }
   page.replaceChildren(backBtn(),
     h('div', { class: 'showhead' }, hero(rec),
@@ -543,16 +567,23 @@ function renderStrip() {
   const play = first
     ? h('button', { type: 'button', class: 'stplay', 'aria-label': `Play ${rec0.title}, ${menuHint('play', first, rec0)}`, onclick: () => menuAction('play', first, rec0) }, icon('play'))
     : h('button', { type: 'button', class: 'stplay', disabled: true, 'aria-label': 'Play, nothing played yet' }, icon('play'));     // nothing to resume yet: the button stays, dimmed
-  box.replaceChildren(play, ...shown.map((r) => miniTile(r, S.byKey.get(r.kind + ':' + r.id), g.tileH)));
+  play.style.setProperty('--i', 0);
+  const tiles = shown.map((r, k) => { const t = miniTile(r, S.byKey.get(r.kind + ':' + r.id), g.tileH); t.style.setProperty('--i', k + 1); return t; });
+  box.replaceChildren(play, ...tiles);
+  if (!S.stripSeen) { S.stripSeen = true; arriveStrip(); }      // the first draw drops in; later redraws (a resize, a play) never do
 }
+/** The notch tiles drop in. Called on the first draw and when a route returns to Home, never on resize (the tiles are rebuilt then, which would replay it). */
+function arriveStrip() { const box = $('#strip'); if (box) burst(box, 'arrive', 800); }
 
 // ---- the long-press menu: Play / Restart / Random
 const MENU_ICON = { play: 'play', restart: 'restart', random: 'dice' };
 let menu = null;
-function closeTileMenu(refocus = true) {
+function closeTileMenu(refocus = true, picked = null) {
   if (!menu) return;
   const { el, scrim, tile } = menu; menu = null;
-  el.remove(); scrim.remove(); document.body.classList.remove('menu-open');
+  scrim.remove(); document.body.classList.remove('menu-open');     // the page is live at once; the card shrinks away over 240 ms (x --spd), then goes
+  if (picked) picked.classList.add('picked');
+  el.classList.add('closing'); wait(240, () => el.remove());
   if (refocus && tile.isConnected) tile.focus({ preventScroll: true });
 }
 /** What each row does. Play = the resume target; Restart = the same file from 0; Random = another episode from 0. */
@@ -577,7 +608,7 @@ function openTileMenu(tile, row, rec, opener = {}) {
   const el = h('div', { class: 'tmenu', role: 'menu', 'aria-label': rec.title, style: 'visibility:hidden' },
     ...menuOptions(row.kind).map((opt) => h('button', { type: 'button', role: 'menuitem', class: 'tmitem', 'data-opt': opt,
       'aria-label': `${MENU_LABEL[opt]}, ${menuHint(opt, row, rec)}`,
-      onclick: () => { closeTileMenu(false); menuAction(opt, row, rec); } }, icon(MENU_ICON[opt]), h('span', {}, MENU_LABEL[opt]))));
+      onclick: (ev) => { sfx('menu-choose'); closeTileMenu(false, ev.currentTarget); menuAction(opt, row, rec); } }, icon(MENU_ICON[opt]), h('span', {}, MENU_LABEL[opt]))));
   document.body.append(scrim, el); document.body.classList.add('menu-open');
   const r = tile.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = innerHeight;
   const sortR = document.querySelector('#sortHost .sortseg'), findR = $('#finder');
@@ -587,7 +618,7 @@ function openTileMenu(tile, row, rec, opener = {}) {
   menu = { el, scrim, tile, at: performance.now(), pointerId: opener.pointerId, scrollY: scrollY };
   const stop = (e) => {                                       // every dismissal goes through shouldCloseMenu (lib.js): guard window, opener finger, real scroll
     if (!menu || menu.el !== el || !shouldCloseMenu({ openedAt: menu.at, pointerId: menu.pointerId, scrollY: menu.scrollY }, { type: e.type, t: performance.now(), pointerId: e.pointerId, scrollY })) return;
-    e.preventDefault(); closeTileMenu();
+    e.preventDefault(); sfx('tap-poster'); closeTileMenu();
   };
   scrim.addEventListener('pointerdown', stop);                // a tap outside closes it
   scrim.addEventListener('touchmove', stop, { passive: false }); scrim.addEventListener('wheel', stop, { passive: false });   // a scroll attempt closes it
@@ -598,7 +629,7 @@ function openTileMenu(tile, row, rec, opener = {}) {
     if (e.key === 'ArrowUp' || (e.key === 'Tab' && e.shiftKey)) { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
   });
   requestAnimationFrame(() => {
-    el.style.visibility = ''; el.classList.add('open');
+    el.style.visibility = ''; el.classList.add('open'); sfx('long-press-menu-open');
     requestAnimationFrame(() => {                             // the card must be what is on top at its own centre; if anything covers it, re-append it last
       if (!menu || menu.el !== el) return;
       const b = el.getBoundingClientRect(), top = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
@@ -615,19 +646,21 @@ addEventListener('pagehide', () => { if (S.flushPos) S.flushPos(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && S.flushPos) S.flushPos(); });
 
 function attachPress(tile, row, rec) {
-  let st = { phase: 'idle' }, timer = null;
-  const clear = () => { clearTimeout(timer); timer = null; tile.classList.remove('holding'); };
+  let st = { phase: 'idle' }, timer = null, snd = null;
+  const clear = () => { clearTimeout(timer); clearTimeout(snd); timer = null; snd = null; tile.classList.remove('holding'); };
   const swallow = () => { tile.dataset.swallow = '1'; setTimeout(() => { delete tile.dataset.swallow; }, 500); };
   const dispatch = (ev) => {
     const r = pressReducer(st, ev); st = r.state;
     switch (r.effect) {
-      case 'start': tile.classList.add('holding'); timer = setTimeout(() => dispatch({ type: 'timer', t: performance.now() }), LONGPRESS_MS); break;
+      case 'start': tile.classList.add('holding'); timer = setTimeout(() => dispatch({ type: 'timer', t: performance.now() }), LONGPRESS_MS);   // the hold stays 450 ms at any speed
+        snd = setTimeout(() => sfx('long-press-start'), 200); break;   // with the shake, which starts 200 ms in (not scaled: it is the hold's own feedback)
       case 'fire': case 'fire-swallow':
-        clear(); tile.classList.add('fired'); setTimeout(() => tile.classList.remove('fired'), 320);
+        clear(); burst(tile, 'fired', 480);
         if (r.effect === 'fire-swallow') swallow();
         openTileMenu(tile, row, rec, { pointerId: lastId }); break;
       case 'swallow': clear(); swallow(); break;
-      case 'abort': case 'tap': clear(); break;
+      case 'tap': clear(); sfx('recents-tap'); break;
+      case 'abort': clear(); break;
       default: break;
     }
   };
@@ -685,6 +718,14 @@ function stopPrompt() {
   if (!promptAudio) return;
   try { promptAudio.pause(); promptAudio.currentTime = 0; } catch { /* nothing to stop */ }
 }
+/** The two small switches under the search bar: the spoken hint and the sounds. They show only while the field is empty. */
+const prefsHidden = (hide) => { $('#voiceBtn').hidden = hide; $('#sfxBtn').hidden = hide; };
+const SFX_LEVELS = [[1, 'loud'], [0.5, 'quiet'], [0, 'off']];   // the sound button cycles these: volume 1, volume .5, switch off
+const sfxLevel = () => { const ui = S.ps && S.ps.get(UI_KEY); return !sfxOn(ui) ? 2 : sfxVolume(ui) < 1 ? 1 : 0; };
+function paintSfx() {
+  const b = $('#sfxBtn'), lv = sfxLevel();
+  b.dataset.level = String(lv); b.setAttribute('aria-label', 'Sounds: ' + SFX_LEVELS[lv][1] + '. Tap to change');
+}
 function paintVoice() {
   const b = $('#voiceBtn'), on = voiceOn();
   b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', 'Spoken hint: ' + (on ? 'on' : 'off'));
@@ -712,21 +753,24 @@ function hitRow(rec) {
 function initSearch() {
   const bar = $('#finder'), btn = $('#searchBtn'), q = $('#q'), out = $('#found'), res = $('#sresults'), x = $('#sx');
   const inner = [q, x];
+  let nothing = false;
   const isOpen = () => bar.dataset.open === 'true';
   const results = () => {
-    const text = q.value.trim(), hits = searchHits(S.items, text);
+    const text = q.value.trim(), hits = searchHits(S.items, text), had = out.children.length;
+    out.classList.toggle('fresh', !had && hits.length > 0);          // the rows bounce in only when the list goes from empty to filled, not on every key
+    const none = !!text && !hits.length; if (none && !nothing) sfx('error'); nothing = none;
     out.replaceChildren(...(hits.length ? hits.map(hitRow) : text ? [h('li', { class: 'snone' }, 'Hmm, nothing found. Try another name!')] : []));
     res.hidden = !isOpen() || !out.children.length;
     res.scrollTop = 0;
     if (q.value !== '') stopPrompt();                           // typing ends the spoken hint
-    $('#voiceBtn').hidden = !isOpen() || q.value !== '';       // the switch shows only while the field is empty
+    prefsHidden(!isOpen() || q.value !== '');       // the switch shows only while the field is empty
   };
   const open = () => {
     if (isOpen()) return;
     closeMenus();
-    q.value = ''; out.replaceChildren(); res.hidden = true;
-    playPrompt();                                   // inside the tap, before anything else can await
-    paintVoice(); $('#voiceBtn').hidden = false;
+    q.value = ''; out.replaceChildren(); res.hidden = true; nothing = false;
+    sfx('search-open'); playPrompt();                                   // inside the tap, before anything else can await
+    paintVoice(); paintSfx(); prefsHidden(false);
     for (const el of inner) el.inert = false;       // before focus(): an inert box cannot take focus, and iOS wants it inside the tap
     bar.dataset.open = 'true'; document.body.dataset.search = 'open';
     btn.setAttribute('aria-expanded', 'true');
@@ -734,7 +778,7 @@ function initSearch() {
   };
   closeSearch = () => {
     if (!isOpen()) return;
-    stopPrompt(); $('#voiceBtn').hidden = true;
+    sfx('search-close'); stopPrompt(); prefsHidden(true);
     bar.dataset.open = 'false'; delete document.body.dataset.search;
     btn.setAttribute('aria-expanded', 'false');
     q.blur(); q.value = ''; out.replaceChildren(); res.hidden = true;
@@ -748,13 +792,19 @@ function initSearch() {
   bar.addEventListener('submit', (e) => { e.preventDefault(); q.blur(); });
   res.addEventListener('click', (e) => { if (e.target.closest('a')) closeSearch(); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSearch(); });
-  q.addEventListener('input', results);
+  q.addEventListener('input', () => { results(); sfx('search-key'); });
   $('#voiceBtn').addEventListener('click', () => {
     const on = !voiceOn();
     S.ps.set(UI_KEY, withVoicePref(S.ps.get(UI_KEY), on)); if (!on) stopPrompt();
     paintVoice();
   });
   $('#voiceBtn').addEventListener('pointerdown', (e) => e.preventDefault());   // keep the keyboard up
+  $('#sfxBtn').addEventListener('click', () => {
+    const next = SFX_LEVELS[(sfxLevel() + 1) % SFX_LEVELS.length][0];
+    S.ps.set(UI_KEY, next === 0 ? withSfxPref(S.ps.get(UI_KEY), { on: false }) : withSfxPref(S.ps.get(UI_KEY), { on: true, vol: next }));
+    paintSfx(); sfx('tap-poster');                          // a sample at the new volume (nothing when it is off)
+  });
+  $('#sfxBtn').addEventListener('pointerdown', (e) => e.preventDefault());
 }
 
 // ----------------------------------------------------------------- router --
@@ -763,17 +813,23 @@ function initSearch() {
 // carries a depth counter: Back goes back when there is somewhere to go, else home.
 function route() {
   const st = history.state;
-  if (st && typeof st.i === 'number') S.i = st.i;
+  let back = false;
+  if (st && typeof st.i === 'number') { back = S.i != null && st.i < S.i; S.i = st.i; }
   else { S.i = S.i == null ? 0 : S.i + 1; history.replaceState({ i: S.i }, '', location.href); }
+  const hint = S.backHint; S.backHint = false;
   if (location.hash === S.cur) return;
+  back = back || hint;
   const wasPlaying = S.playing;
   S.cur = location.hash;
   closeSearch(); closeMenus();
   const link = parsePlayLink(location.hash, location.origin);
+  if (back) { document.body.dataset.nav = 'back'; wait(900, () => { delete document.body.dataset.nav; }); sfx('page-back'); }   // the hero slides in from the left; the sound starts with it
+  else delete document.body.dataset.nav;
   if (link !== null) {                                       // the player, drawn over the page of the title it belongs to
     const m = S.media.get(link.path) || fileEntry(link.path, link.title);   // a file outside the catalogue still plays
     if (m.rec) { if (S.under !== m.kind + ':' + m.rec.id) showDetail(m.kind, m.rec, null); }   // a reload or a deep link: draw that page underneath
     else if (document.body.dataset.view !== 'home') showHomeView();
+    if (!wasPlaying) sfx('play-pressed');
     openPlayer(m, link.path, link);
     return;
   }
@@ -790,11 +846,13 @@ function route() {
     document.body.dataset.view = 'home'; S.under = null;
     for (const [k, el] of Object.entries({ home: $('#home'), movie: $('#movie'), show: $('#show') })) el.hidden = k !== 'home';
     updateTabs(); setColor(); renderRows(); scrollTo(0, prev === 'home' ? 0 : S.homeY);
+    if (prev !== 'home') arriveStrip();
     return;
   }
   if (prev === 'home') S.homeY = scrollY;
   const i = n != null && Number.isFinite(Number(n)) && kind === 'show' ? Math.min(Math.max(Number(n), 0), rec.seasons.length - 1) : null;   // '/next' and '/at/<path>' (old links) open the plain page
   showDetail(kind, rec, i);
+  if (!back) { sfx('page-forward'); wait(280, () => sfx('item-opened')); }   // the hero's first peak is 280 ms in (x --spd)
 }
 
 /** Make Home the visible page (used under the player for a file that has no title page). */
@@ -916,10 +974,14 @@ function migrateGuest(toId) {
 
 // ------------------------------------------------------------------- boot --
 async function boot() {
+  initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null));
+  // A press that has no sound of its own: a poster, a sort label, the small switches. On click (the release), never on pointerdown: a swipe that starts on a poster must stay silent.
+  document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.card:not([data-path]), .seg-label, .vbtn:not(#sfxBtn)')) sfx('tap-poster'); }, true);
+  document.addEventListener('fullscreenchange', settleStage);
   $('#tabs').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-tab]'); if (!b) return;
     const onDetail = document.body.dataset.view !== 'home';
-    S.homeY = 0;
+    S.homeY = 0; sfx('footer-toggle');
     setScope(nextScope(S.scope, b.dataset.tab, onDetail));
     if (onDetail) location.hash = '#/';
   });

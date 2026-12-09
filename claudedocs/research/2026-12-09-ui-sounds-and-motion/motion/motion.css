@@ -1,12 +1,14 @@
 /* KidsMedia motion kit (#32, Phase A). Paste AFTER the existing rules of web/app.css, then delete the declarations listed in
    motion-spec.md section 5 ("Replace"). Every selector is the app's own. Transform and opacity only, except where the spec names
    an exception (width on .sbar, clip-path on .mbar::before, the --c tween on body, the existing --ring angle).
-   --spd scales every duration (1 = spec); --mv scales every distance, scale and angle (1 = full, 0 = reduced motion: fades only).
+   --spd scales every duration: it is 2 here, half speed (owner, 2026-12-09: "slow all animations 0.5x"), so each duration below is the Phase A
+   spec value times 2; --mv scales every distance, scale and angle (1 = full, 0 = reduced motion: fades only). The magnifier never spins
+   (owner, 2026-12-09): the bounce is on the X pop and the width only.
    No will-change anywhere in this file. No z-index literal (the app's test forbids one). No animation uses fill-mode forwards or both
    (the one exception: row-tilt, a scroll-driven animation), so no element keeps a layer or a stacking context after its motion. */
 
 :root {
-  --spd: 1;
+  --spd: 2;                                              /* the one place speed is set: 2 = half speed. JS timers read it too (app.js spd()) */
   --mv: 1;
 
   /* springs, fallback first (iOS before 17.2 has no linear()): a cubic-bezier whose peak matches the spring's overshoot */
@@ -20,7 +22,7 @@
   --ease-in-back: cubic-bezier(.36, 0, .66, -.56);       /* exits: a small pull back, then away */
   --ease-inout:   cubic-bezier(.65, 0, .35, 1);          /* closing the search bar, the hold */
 
-  --hold: 450ms;                                         /* = LONGPRESS_MS (web/lib.js:740). NOT scaled by --spd: the hold is behaviour */
+  --hold: 450ms;                                         /* = LONGPRESS_MS (web/lib.js). NOT scaled by --spd: the hold is a timing threshold, not an animation; the ring that shows it is tied to it */
   --dur-press:        calc(180ms * var(--spd));          /* was .12 to .15 s */
   --dur-release:      calc(380ms * var(--spd));          /* was .12 to .15 s (no bounce) */
   --dur-fast:         calc(220ms * var(--spd));          /* was .15 to .2 s */
@@ -83,7 +85,7 @@
 .mini { transition: transform var(--dur-release) var(--ease-spring); }
 .mini.holding {
   transform: scale(calc(1 - .14 * var(--mv))); transition: transform var(--hold) var(--ease-inout);
-  animation: hold-shake 110ms ease-in-out 200ms infinite alternate backwards;      /* the shake starts at 200 ms, when it is clearly a hold; ends when .holding does */
+  animation: hold-shake calc(110ms * var(--spd)) ease-in-out 200ms infinite alternate backwards;      /* the shake starts at 200 ms, when it is clearly a hold; ends when .holding does */
 }
 @keyframes hold-shake { from { rotate: calc(var(--mv) * -2.6deg); } to { rotate: calc(var(--mv) * 2.6deg); } }   /* the individual rotate property: it composes with the scale above */
 .mini.fired { animation: minipop var(--dur-pop) var(--ease-spring); }
@@ -110,10 +112,7 @@
 .sbar { transition: width var(--sdur) var(--ease-spring-tiny); }
 @media (min-width: 700px) { .sbar { transition-timing-function: var(--ease-out); } }     /* iPad: 1.5% of ~1000 px would leave the screen edge */
 .sbar:not([data-open="true"]) { transition: width var(--dur-search-close) var(--ease-inout); }   /* closing never undershoots the 80 px circle */
-.s-go svg { transition: transform var(--dur-flip) var(--ease-spring); }
-.sbar[data-open="true"] .s-go svg { transform: rotate(calc(var(--mv) * -360deg)); }     /* one full spin, ends upright */
-.sbar.tick .s-go svg { animation: key-tick var(--dur-fast) var(--ease-spring); }
-@keyframes key-tick { from { transform: rotate(calc(var(--mv) * -360deg)) scale(calc(1 + .22 * var(--mv))); } }
+/* the magnifier (.s-go svg) does not move at all: no spin on open or close, no tick on a key (owner, 2026-12-09) */
 .sbar > input { transition: opacity var(--dur-fast) var(--ease-out); }
 .sbar[data-open="true"] > input { transition: opacity var(--dur-fade) var(--ease-out) calc(220ms * var(--spd)); }
 .sbar > .s-x { transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-release) var(--ease-spring-big); }   /* the old rule here replaced the press transition: keep both */
@@ -195,7 +194,7 @@ body[data-nav="back"] .hero { animation-name: hero-in-back; }
 .pstage.settle { animation: stage-settle var(--dur-pop) var(--ease-spring); }
 @keyframes stage-in { from { transform: scale(calc(1 - .14 * var(--mv))); } }
 @keyframes stage-settle { from { transform: scale(calc(1 - .06 * var(--mv))); } }
-.bigplay { animation: bigplay-pulse calc(1400ms * var(--spd)) var(--ease-inout) 3; }     /* 3 runs, 4.2 s: under the 5 s that WCAG 2.2.2 allows without a stop control */
+.bigplay { animation: bigplay-pulse calc(1400ms * var(--spd)) var(--ease-inout) 1; }     /* one breath, 2.8 s at half speed (three would run 8.4 s, over the 5 s that WCAG 2.2.2 allows without a stop control) */
 @keyframes bigplay-pulse { 50% { transform: scale(calc(1 + .1 * var(--mv))); } }
 .perr { animation: err-in var(--dur-shake) ease-out backwards; }
 @keyframes err-in {
@@ -203,12 +202,15 @@ body[data-nav="back"] .hero { animation-name: hero-in-back; }
   55% { transform: translateX(calc(var(--mv) * -12px)); } 68% { transform: translateX(calc(var(--mv) * 9px)); } 80% { transform: translateX(calc(var(--mv) * -5px)); } 100% { transform: none; }
 }
 
+/* ---- the two fixed controls that fade out when the view changes (were .2 s) */
+.sortfix, .strip { transition: opacity var(--dur-fast) var(--ease-out); }
+
 /* ---- rows 31-35: notch arrival, bars, images, glow, row scroll */
 .mbar::before { animation: bar-fill var(--dur-bar) var(--ease-out) calc(200ms * var(--spd)) backwards; }
 @keyframes bar-fill { from { clip-path: inset(0 100% 0 0 round 999px); } to { clip-path: inset(0 0 0 0 round 999px); } }   /* both ends are inset(): none would not interpolate */
 .poster img { transform: scale(calc(1 + .08 * var(--mv))); transition: opacity var(--dur-fade-slow) var(--ease-out), transform var(--dur-fade-slow) var(--ease-out); }
 .poster img.in { transform: none; }
-.poster img.hi, .hero img.hi { transition-duration: calc(600ms * var(--spd)); }
+.poster img.hi, .hero img.hi { transition: opacity calc(600ms * var(--spd)) var(--ease-out); }
 .hit .thumb img { transition: opacity var(--dur-fade) var(--ease-out); }
 body { transition: --c var(--dur-glow) ease-in-out; }
 @supports (animation-timeline: view()) {                  /* Safari 26 and later; elsewhere the row is simply still */
@@ -224,12 +226,13 @@ body { transition: --c var(--dur-glow) ease-in-out; }
    and each squash becomes nothing; springs become a plain ease-out. What stays: fades (presence), the hold ring (progress),
    a dimmer pressed state (feedback). What goes: loops, shakes, tilts, the bar fill, the width tween. */
 @media (prefers-reduced-motion: reduce) {
-  :root { --mv: 0; --spd: .5; --ease-spring-tiny: var(--ease-out); --ease-spring-soft: var(--ease-out); --ease-spring: var(--ease-out); --ease-spring-big: var(--ease-out); --ease-in-back: var(--ease-out); --ease-inout: var(--ease-out); }
+  html { scroll-behavior: auto; }                        /* kept from the old global block (nothing sets smooth scrolling, so it is a guard) */
+  :root { --mv: 0; --spd: 1; --ease-spring-tiny: var(--ease-out); --ease-spring-soft: var(--ease-out); --ease-spring: var(--ease-out); --ease-spring-big: var(--ease-out); --ease-in-back: var(--ease-out); --ease-inout: var(--ease-out); }
   .round:active, .vbtn:active, .stplay:active, .s-x:active, .bigplay:active, .seg-arrow:active, .toggle button:active, .pill:active, .seg-label:active,
   .play:active, .alt:active, .resume:active, .restart:active, .card:active .poster, .eplink:active { opacity: .78; }
   .sbar { transition: none; }
   .sbar:not([data-open="true"]) { transition: none; }
-  .sbar[data-open="true"] { animation: sfade .2s ease-out; }
+  .sbar[data-open="true"] { animation: sfade calc(200ms * var(--spd)) ease-out; }
   .mini.holding { animation: none; }
   .bigplay, .mbar::before, .row .card.small .poster { animation: none; }
   .snone, .perr { animation-duration: calc(260ms * var(--spd)); }

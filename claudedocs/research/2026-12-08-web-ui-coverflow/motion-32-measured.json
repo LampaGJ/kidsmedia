@@ -1,0 +1,320 @@
+{
+ "back": {
+  "nav": "back",
+  "view": "home"
+ },
+ "back_after": {
+  "nav": "back"
+ },
+ "clips": {
+  "bytes": 91679,
+  "list": [
+   [
+    "tap-poster",
+    420
+   ],
+   [
+    "long-press-start",
+    385
+   ],
+   [
+    "long-press-menu-open",
+    620
+   ],
+   [
+    "menu-choose",
+    300
+   ],
+   [
+    "favorite-on",
+    500
+   ],
+   [
+    "favorite-off",
+    500
+   ],
+   [
+    "sort-change",
+    500
+   ],
+   [
+    "search-open",
+    498
+   ],
+   [
+    "search-close",
+    430
+   ],
+   [
+    "search-key",
+    120
+   ],
+   [
+    "footer-toggle",
+    250
+   ],
+   [
+    "page-forward",
+    450
+   ],
+   [
+    "page-back",
+    700
+   ],
+   [
+    "item-opened",
+    550
+   ],
+   [
+    "play-pressed",
+    496
+   ],
+   [
+    "fullscreen-enter",
+    600
+   ],
+   [
+    "error",
+    700
+   ],
+   [
+    "recents-tap",
+    700
+   ]
+  ],
+  "ok": 18,
+  "state": "suspended"
+ },
+ "durations": {
+  "arrive_mini": {
+   "ad": "0.96s",
+   "adl": "0s",
+   "ai": "1",
+   "an": "drop-in",
+   "td": "0.76s",
+   "tp": "transform"
+  },
+  "bigplay": {
+   "ad": "2.8s",
+   "adl": "0s",
+   "ai": "1",
+   "an": "bigplay-pulse",
+   "td": "0.76s",
+   "tp": "transform"
+  },
+  "card_enter": {
+   "ad": "0.84s",
+   "adl": "0s",
+   "ai": "1",
+   "an": "card-in",
+   "td": "0.76s",
+   "tp": "transform"
+  },
+  "heart_off": {
+   "ad": "1.12s",
+   "adl": "0s",
+   "ai": "1",
+   "an": "heart-off",
+   "td": "0s",
+   "tp": "all"
+  },
+  "heart_on": {
+   "ad": "1.28s",
+   "adl": "0s",
+   "ai": "1",
+   "an": "heart-on",
+   "td": "0s",
+   "tp": "all"
+  },
+  "mini_fired": {
+   "ad": "0.96s",
+   "adl": "0s",
+   "ai": "1",
+   "an": "minipop",
+   "td": "0.76s",
+   "tp": "transform"
+  },
+  "mini_holding": {
+   "ad": "0.22s",
+   "adl": "0.2s",
+   "ai": "infinite",
+   "an": "hold-shake",
+   "td": "0.45s",
+   "tp": "transform"
+  },
+  "mini_ring": {
+   "ad": "0.45s",
+   "adl": "0s",
+   "ai": "1",
+   "an": "ringfill",
+   "td": "0s",
+   "tp": "all"
+  },
+  "poster_img": {
+   "ad": "0s",
+   "adl": "0s",
+   "ai": "1",
+   "an": "none",
+   "td": "1.04s, 1.04s",
+   "tp": "opacity, transform"
+  },
+  "round": {
+   "ad": "0s",
+   "adl": "0s",
+   "ai": "1",
+   "an": "none",
+   "td": "0.76s",
+   "tp": "transform"
+  },
+  "s_go_svg": {
+   "ad": "0s",
+   "adl": "0s",
+   "ai": "1",
+   "an": "none",
+   "td": "0s",
+   "tp": "all"
+  },
+  "s_x": {
+   "ad": "0s",
+   "adl": "0s",
+   "ai": "1",
+   "an": "none",
+   "td": "0.44s, 0.76s",
+   "tp": "opacity, transform"
+  },
+  "sbar_width": {
+   "ad": "0s",
+   "adl": "0s",
+   "ai": "1",
+   "an": "none",
+   "td": "1.16s",
+   "tp": "width"
+  },
+  "smenu": {
+   "ad": "0s",
+   "adl": "0s",
+   "ai": "1",
+   "an": "none",
+   "td": "0.48s, 0.48s, 0s",
+   "tp": "transform, opacity, visibility"
+  },
+  "tmenu": {
+   "ad": "0s",
+   "adl": "0s",
+   "ai": "1",
+   "an": "none",
+   "td": "1.04s, 0.52s",
+   "tp": "transform, opacity"
+  },
+  "tmenu_closing": {
+   "ad": "0s",
+   "adl": "0s",
+   "ai": "1",
+   "an": "none",
+   "td": "0.48s, 0.48s",
+   "tp": "transform, opacity"
+  },
+  "tmitem": {
+   "ad": "0.96s",
+   "adl": "0.12s",
+   "ai": "1",
+   "an": "item-in",
+   "td": "0s",
+   "tp": "all"
+  },
+  "toggle_release": {
+   "ad": "0s",
+   "adl": "0s",
+   "ai": "1",
+   "an": "none",
+   "td": "0.76s",
+   "tp": "transform"
+  }
+ },
+ "errs": [],
+ "heart_after": {
+  "cls": "heart"
+ },
+ "heart_click": {
+  "cls": "heart pop-on",
+  "dur": "1.28s",
+  "pressed": "true",
+  "svg": "heart-on"
+ },
+ "heart_off_click": {
+  "cls": "heart pop-off",
+  "pressed": "false",
+  "svg": "heart-off"
+ },
+ "magnifier_closed": {
+  "anim": "none",
+  "trans": "all",
+  "transform": "none"
+ },
+ "movie": {
+  "h1": {
+   "ad": "0.96s",
+   "adl": "0.18s",
+   "ai": "1",
+   "an": "rise",
+   "td": "0s",
+   "tp": "all"
+  },
+  "hero": {
+   "ad": "1.28s",
+   "adl": "0s",
+   "ai": "1",
+   "an": "hero-in",
+   "td": "0s",
+   "tp": "all"
+  },
+  "navAttr": null
+ },
+ "search_closed": "false",
+ "search_open": {
+  "anim": "none",
+  "magnifier": "none",
+  "open": "true",
+  "sfx": [
+   325,
+   178,
+   64,
+   64
+  ],
+  "sfxHidden": false,
+  "sfxLabel": "Sounds: loud. Tap to change",
+  "voice": [
+   325,
+   104,
+   64,
+   64
+  ],
+  "voiceHidden": false
+ },
+ "sfx_cycle": [
+  [
+   "0",
+   "Sounds: loud. Tap to change"
+  ],
+  [
+   "1",
+   "Sounds: quiet. Tap to change"
+  ],
+  [
+   "2",
+   "Sounds: off. Tap to change"
+  ],
+  [
+   "0",
+   "Sounds: loud. Tap to change"
+  ]
+ ],
+ "strip_arrive": {
+  "cls": "strip arrive"
+ },
+ "tokens": {
+  "hold": "450ms",
+  "mv": "1",
+  "spd": "2"
+ }
+}

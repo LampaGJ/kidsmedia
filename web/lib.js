@@ -681,6 +681,38 @@ export const shouldPlayPrompt = ({ ui, text = '' }) => voicePromptOn(ui) && Stri
 /** pref:ui with the voice switch set; other members are kept, and the result stays a small object of scalars. */
 export const withVoicePref = (ui, on) => ({ ...(ui && typeof ui === 'object' && !Array.isArray(ui) ? ui : {}), [VOICE_PREF]: !!on });
 
+// ============================================================ sound effects and motion timing (v5.1, #32) --
+// Eighteen short clips in web/audio/sfx/ (picked in claudedocs/research/2026-12-09-ui-sounds-and-motion/sounds/events.json), played through
+// Web Audio after the first touch. Loudness is matched in the files, so the hierarchy is gain: quiet events at half. The switch and the
+// volume are members of the profile's pref:ui object (like the spoken hint), so they follow the child's device.
+export const SFX_FILES = {
+  'tap-poster': 'tap-poster.m4a', 'long-press-start': 'long-press-start.m4a', 'long-press-menu-open': 'long-press-menu-open.m4a',
+  'menu-choose': 'menu-choose.m4a', 'favorite-on': 'favorite-on.m4a', 'favorite-off': 'favorite-off.m4a', 'sort-change': 'sort-change.m4a',
+  'search-open': 'search-open.m4a', 'search-close': 'search-close.m4a', 'search-key': 'search-key.m4a', 'footer-toggle': 'footer-toggle.m4a',
+  'page-forward': 'page-forward.m4a', 'page-back': 'page-back.m4a', 'item-opened': 'item-opened.m4a', 'play-pressed': 'play-pressed.m4a',
+  'fullscreen-enter': 'fullscreen-enter.m4a', 'error': 'error.m4a', 'recents-tap': 'recents-tap.m4a',
+};
+export const SFX_QUIET = ['search-key', 'recents-tap'];     // gain .5; every other clip 1
+export const SFX_QUIET_GAIN = 0.5;
+export const SFX_MIN_GAP_MS = { 'search-key': 30 };         // the same event twice inside this is dropped (default below)
+export const SFX_DEFAULT_GAP_MS = 120;
+export const SFX_PREF_ON = 'sfx', SFX_PREF_VOL = 'sfxVol';   // members of pref:ui
+const uiObj = (ui) => (ui && typeof ui === 'object' && !Array.isArray(ui) ? ui : {});
+/** Sound effects are on unless the profile switched them off (default on). */
+export const sfxOn = (ui) => uiObj(ui)[SFX_PREF_ON] !== false;
+/** The volume pref, 0 to 1 (default 1; anything else is 1). */
+export const sfxVolume = (ui) => { const v = uiObj(ui)[SFX_PREF_VOL]; return typeof v === 'number' && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 1; };
+/** pref:ui with the sound switch and/or volume set; the other members are kept and the result stays a small object of scalars. */
+export const withSfxPref = (ui, { on, vol } = {}) => ({ ...uiObj(ui), ...(on === undefined ? {} : { [SFX_PREF_ON]: !!on }), ...(vol === undefined ? {} : { [SFX_PREF_VOL]: Math.min(1, Math.max(0, Number(vol) || 0)) }) });
+/** The gain for one event: 0 for an unknown event or when the switch is off; the quiet events at half; times the volume pref. */
+export const sfxGain = (event, ui) => (!Object.hasOwn(SFX_FILES, event) || !sfxOn(ui) ? 0 : (SFX_QUIET.includes(event) ? SFX_QUIET_GAIN : 1) * sfxVolume(ui));
+/** Whether any sound may play: the switch is on and the device does not ask for reduced motion. (The ringer switch is the OS's: Web Audio is muted by it on iOS.) */
+export const sfxAllowed = ({ ui, reduced }) => sfxOn(ui) && !reduced;
+/** Drop an event that played less than its gap ago (a double tap, a click after a press). */
+export const sfxDue = (lastAt, event, now) => !(Number.isFinite(lastAt) && now - lastAt < (SFX_MIN_GAP_MS[event] ?? SFX_DEFAULT_GAP_MS));
+/** JS timers that wait for a motion read the same --spd token as the CSS: base = the spec's duration at speed 1, in ms. */
+export const motionMs = (base, spd) => Math.round(base * (Number.isFinite(spd) && spd > 0 ? spd : 1));
+
 // ====================================================================== recents strip --
 // The row of mini tiles between the sort control and the search button: the newest play of each title, newest on the left,
 // as tall as the sort control, only as many as fully fit, one tile per show or movie, tap opens, hold plays.

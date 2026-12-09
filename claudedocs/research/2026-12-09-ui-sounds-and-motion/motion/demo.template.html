@@ -161,9 +161,9 @@ main.rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(1
 </head>
 <body>
 <header class="top">
-  <h1>KidsMedia motion proof <span class="snd">#32 Phase A</span></h1>
+  <h1>KidsMedia motion proof <span class="snd">#32 Phase B: 0.5x speed, no spin</span></h1>
   <div class="ctl">
-    <label>Speed <input id="spd" type="range" min="0.5" max="3" step="0.1" value="1"> <b id="spdv">1.0x</b> <small>(1.0 = the spec; higher = slower)</small></label>
+    <label>Speed <input id="spd" type="range" min="0.25" max="2" step="0.05" value="0.5"> <b id="spdv">0.50x</b> <small>(0.5x is the shipped speed, <code>--spd: 2</code>; the times printed in each row are at 1x, so double them)</small></label>
     <label><input id="rm" type="checkbox"> Preview reduced motion</label>
     <button class="btn" id="all" type="button">Replay all</button>
     <small>Press the real buttons too: every pressed state is live.</small>
@@ -229,13 +229,13 @@ row({ id: 9, title: 'Long-press menu: choose and close', sound: 'menu-choose', s
   html: () => `<div style="position:relative;width:100%;height:300px">${strip(3)}${menuHtml.replace('class="tmenu"', 'class="tmenu noanim" style="left:60px;top:84px"')}</div>`, stageCls: 'tall',
   play: async (s) => { const m = $('.tmenu', s), sc = $('.tscrim', s); m.className = 'tmenu'; m.style.visibility = 'hidden'; sc.hidden = false; void m.offsetWidth; await frame(); m.style.visibility = ''; m.classList.add('open'); await sleep(900);
     $$('.tmitem', m)[1].classList.add('picked'); await sleep(140); m.classList.add('closing'); sc.hidden = true; } });
-row({ id: 10, title: 'Search opens', sound: 'search-open', sel: '.sbar', cur: '450 ms width, 1% overshoot', now: '640 ms width tiny spring (iPad: ease-out), spin, X pops', extra: 'magnifier spins once, X pops in',
+row({ id: 10, title: 'Search opens', sound: 'search-open', sel: '.sbar', cur: '450 ms width, 1% overshoot', now: '640 ms width tiny spring (iPad: ease-out), X pops; no spin', extra: 'X pops in; the magnifier stays upright',
   html: () => `<div class="sbar" data-open="false"><button class="s-go" type="button">${ic('search')}</button><input type="search" placeholder="Search" tabindex="-1"><button class="s-x" type="button">${ic('close')}</button></div>`, stageCls: 'top',
   play: (s) => { const b = $('.sbar', s); b.classList.remove('tick'); return reset(s, () => { b.dataset.open = 'false'; }, () => { b.dataset.open = 'true'; }); } });
-row({ id: 11, title: 'Search: a key tick', sound: 'key', sel: '.sbar.tick .s-go svg', cur: 'none', now: '220 ms spring, 1.22 to 1', extra: 'the magnifier ticks on every key',
+row({ id: 11, title: 'Search: a key (no tick)', sound: 'key', sel: '(none: the magnifier does not move)', cur: 'none', now: 'no motion', extra: 'only the sound plays, at half gain',
   html: () => `<div class="sbar" data-open="true"><button class="s-go" type="button">${ic('search')}</button><input type="search" placeholder="Search" tabindex="-1"><button class="s-x" type="button">${ic('close')}</button></div>`, stageCls: 'top',
-  play: async (s) => { const b = $('.sbar', s); for (let i = 0; i < 4; i++) { restart(b, 'tick'); await sleep(260); } b.classList.remove('tick'); } });
-row({ id: 12, title: 'Search closes', sound: 'search-close', sel: '.sbar:not([data-open])', cur: '450 ms same spring back', now: '580 ms ease-inout, no undershoot, spin back', extra: 'spins back, X fades first',
+  play: async (s) => { const q = $('input', s); q.value = ''; for (const c of 'bluey') { q.value += c; await sleep(260); } await sleep(300); q.value = ''; } });
+row({ id: 12, title: 'Search closes', sound: 'search-close', sel: '.sbar:not([data-open])', cur: '450 ms same spring back', now: '580 ms ease-inout, no undershoot; no spin', extra: 'X fades first; the magnifier stays upright',
   html: () => `<div class="sbar" data-open="true"><button class="s-go" type="button">${ic('search')}</button><input type="search" placeholder="Search" tabindex="-1"><button class="s-x" type="button">${ic('close')}</button></div>`, stageCls: 'top',
   play: (s) => { const b = $('.sbar', s); return reset(s, () => { b.dataset.open = 'true'; }, () => { b.dataset.open = 'false'; }); } });
 row({ id: 13, title: 'Search results rows', sound: 'key', sel: '.found.fresh .hit', cur: 'none', now: '480 ms soft spring, 60 ms stagger, translate only', extra: 'rows hop up one by one (first results only)',
@@ -277,7 +277,7 @@ row({ id: 27, title: 'Player closes', sound: 'page-back', sel: '.player.closing 
   html: () => playerHtml('noenter'), stageCls: 'dark', play: async (s) => { const p = $('.player', s); p.classList.remove('closing'); p.hidden = false; await sleep(300); await press($('.close', s), 260); p.classList.add('closing'); await sleep(260); p.hidden = true; await sleep(500); p.classList.remove('closing'); p.hidden = false; } });
 row({ id: 28, title: 'Player error banner', sound: 'error', sel: '.perr', cur: 'none', now: '640 ms rise, bounce, shake', extra: 'banner lands and shakes its head',
   html: () => `<div class="pstage" style="width:100%;height:170px;margin:0"><div class="perr">Hmm, that did not play. Try again!</div></div>`, stageCls: 'dark', play: (s) => rehide($('.perr', s)) });
-row({ id: 29, title: 'Big play: idle pulse', sound: '(none; the tap is row 25)', sel: '.bigplay', cur: 'none', now: '1400 ms x 3 (4.2 s), then rests', extra: 'breathes three times, then stops',
+row({ id: 29, title: 'Big play: idle pulse', sound: '(none; the tap is row 25)', sel: '.bigplay', cur: 'none', now: '1400 ms x 1 (2.8 s at half speed), then rests', extra: 'breathes once, then stops',
   html: () => `<div class="pstage" style="width:100%;height:170px;margin:0"><button class="bigplay" type="button">${ic('play')}</button></div>`, stageCls: 'dark', play: (s) => rehide($('.bigplay', s)) });
 row({ id: 30, title: 'Back button', sound: 'page-back', sel: '.round.back:active svg', cur: '150 ms scale .94 on the blurred button', now: 'only the arrow moves: nudge left, squash, spring back', extra: 'the arrow bumps left',
   html: () => `<div style="position:absolute;inset:0;border-radius:18px;background:linear-gradient(120deg,#ff6b6b,#5aa9ff,#4ee6c0)"></div><button class="round back" type="button" style="position:relative">${ic('back')}</button>`,
@@ -306,19 +306,20 @@ for (const r of ROWS) {
   const sec = document.createElement('section'); sec.className = 'demo-row'; sec.id = 'r' + r.id;
   sec.innerHTML = `<header><span class="n">${r.id}</span><h2>${r.title}</h2><button class="rb" type="button">Replay</button></header>
     <div class="stage ${r.stageCls || ''}" data-stage>${r.html()}</div>
-    <div class="info"><span class="snd">sound: ${r.sound}</span> <code>${r.sel}</code><br>was ${r.cur}<br>now ${r.now}<br>extra: ${r.extra}</div>`;
+    <div class="info"><span class="snd">sound: ${r.sound}</span> <code>${r.sel}</code><br>was ${r.cur}<br>now ${r.now} <small>(at 1x)</small><br>extra: ${r.extra}</div>`;
   host.append(sec); r.sec = sec; r.stage = $('[data-stage]', sec);
   const go = async () => { try { await r.play(r.stage); } catch (e) { console.error('row ' + r.id, e); } };
   r.go = go; $('.rb', sec).addEventListener('click', go);
 }
 $('#all').addEventListener('click', () => { ROWS.forEach((r, i) => setTimeout(r.go, i * 40)); });
 const spd = $('#spd'), rm = $('#rm');
-const applySpeed = () => { const v = Number(spd.value); document.documentElement.style.setProperty('--spd', String(v * (rm.checked ? 0.5 : 1))); $('#spdv').textContent = v.toFixed(1) + 'x'; };
+// The slider is playback speed; --spd is its inverse (0.5x is --spd 2). Reduced motion lets the CSS decide (--mv 0, --spd 1), as in the app.
+const applySpeed = () => { const v = Number(spd.value); if (rm.checked) document.documentElement.style.removeProperty('--spd'); else document.documentElement.style.setProperty('--spd', String(1 / v)); $('#spdv').textContent = v.toFixed(2) + 'x'; };
 spd.addEventListener('input', applySpeed);
 rm.addEventListener('change', () => { document.documentElement.toggleAttribute('data-rm', rm.checked); applySpeed(); });
 applySpeed();
 
-/* ---- self-check for the Simulator run: #check or #check-rm. Plays every row at once and samples getAnimations() for 3.6 s. */
+/* ---- self-check for the Simulator run: #check or #check-rm. Plays every row at once and samples getAnimations() for 7.2 s (half speed). */
 window.__res = null;
 if (/^#check/.test(location.hash)) {
   const rmMode = location.hash === '#check-rm';
@@ -328,7 +329,7 @@ if (/^#check/.test(location.hash)) {
     const seen = new Map(ROWS.map((r) => [r.id, { max: 0, props: new Set(), kinds: new Set() }]));
     ROWS.forEach((r) => r.go());
     const t0 = performance.now();
-    while (performance.now() - t0 < 3600) {
+    while (performance.now() - t0 < 7200) {
       for (const r of ROWS) {
         const rec = seen.get(r.id);
         const anims = r.sec.getAnimations({ subtree: true }).filter((a) => !(a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('header.top')));

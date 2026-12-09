@@ -1,7 +1,7 @@
 # KidsMedia motion spec, v5.1 Phase A (#32)
 
 Owner, 2026-12-08: "lets also PLAY UP all the animations by making them more dramatic/slower/more bouncy/fun/excited".
-Scope: a spec and a proof page. No edit to `web/app.css`, `web/app.js`, `web/lib.js` or `docs/web-ui.md`. Phase B wires it in.
+Scope: a spec and a proof page. Phase A wrote it with no edit to `web/`. **Phase B (#32, v5.1) wired it in with two owner changes of 2026-12-09 ("dont spin the magnifying glass. slow all animations 0.5x"): the magnifier never spins or ticks, and every duration is doubled once, in the tokens (`--spd: 2`). Where a row below still says "spin" for the magnifier, or quotes a time, read it as changed: the record is section 7.** The times in the 36-row table are the Phase A values at `--spd: 1`; the app runs them twice as long.
 Line numbers below are `web/app.css` and `web/app.js` as read on 2026-12-08 on `feat/web-ui-and-library`; another agent is editing them, so they may have moved. Selectors are the stable key.
 
 Files in this folder:
@@ -9,7 +9,7 @@ Files in this folder:
 | File | What it is |
 |---|---|
 | `motion.css` | The tokens, keyframes and rules, with the app's own selectors. Paste it after the last rule of `web/app.css`. |
-| `demo.html` | The proof page: 36 rows, a replay button each, a global speed slider, a reduced-motion preview. It inlines `motion.css`, so it runs the CSS that ships. |
+| `demo.html` | The proof page: 36 rows, a replay button each, a speed slider (default 0.5x, the shipped speed, `--spd: 2`), a reduced-motion preview. It inlines `motion.css`, so it runs the CSS that ships. |
 | `gen-springs.py`, `build-demo.py`, `demo.template.html` | Generators. `python3 -I gen-springs.py` prints the spring tokens; `python3 -I build-demo.py` rebuilds `demo.html`. |
 
 ## 1. The rules this spec follows
@@ -19,7 +19,7 @@ Files in this folder:
 3. Slower means 1.3x to 2x the current duration. Where a row is longer than 2x, the old motion was a plain tween with no bounce; the extra time is the spring tail, and the first peak still arrives in about a third of the new time. Those rows say so.
 4. Press goes down fast and comes up slow. The browser uses the transition of the state it goes TO, so the base rule carries the spring (release) and the `:active` rule carries the quick ease (press).
 5. Every distance, scale and angle is multiplied by `--mv`. Reduced motion sets `--mv: 0`, so each entrance becomes a fade and each squash becomes nothing, with no second set of rules.
-6. Every duration is multiplied by `--spd`. The demo slider sets it; `--spd: 2` makes the whole app twice as slow. The hold is the one exception: `--hold: 450ms` equals `LONGPRESS_MS` (`web/lib.js:740`), which is behaviour, not decoration.
+6. Every duration is multiplied by `--spd`. The demo slider sets it; `--spd: 2` is the shipped default (half speed, owner 2026-12-09): the one place speed is set, and JS timers read it too (`app.js` `spd()`). The hold is the one exception: `--hold: 450ms` equals `LONGPRESS_MS` (`web/lib.js:740`), which is behaviour, not decoration.
 7. No `will-change` in any stylesheet. No `fill-mode: forwards` or `both` except `row-tilt`. No z-index literal (a test in `tests/lib.test.mjs` forbids one; `motion.css` uses `var(--z-under)`).
 
 ## 2. Tokens (paste into `:root`; the same block is at the top of `motion.css`)
@@ -41,7 +41,7 @@ Existing curve for comparison: `cubic-bezier(.34, 1.56, .64, 1)` (app.css:211, 3
 
 ```css
 :root {
-  --spd: 1;  --mv: 1;
+  --spd: 2;  --mv: 1;     /* Phase B: 2 = half speed (Phase A: 1) */
   --ease-out: cubic-bezier(.16, 1, .3, 1);
   --ease-press: cubic-bezier(.22, 1, .36, 1);
   --ease-in-back: cubic-bezier(.36, 0, .66, -.56);
@@ -63,7 +63,7 @@ Existing curve for comparison: `cubic-bezier(.34, 1.56, .64, 1)` (app.css:211, 3
 /* the four springs: the cubic-bezier fallbacks above, then the linear() versions inside @supports: see `motion.css` lines 48-55 */
 ```
 
-Duration budget check (stagger plus duration, all at `--spd: 1`): home posters 11 x 25 + 420 = 695 ms; episode tiles 160 + 6 x 28 + 370 = 698 ms; long-press menu 60 + 2 x 60 + 480 = 660 ms; detail page hero 640 ms, last text block 210 + 480 = 690 ms, heart 330 + 480 = 810 ms (a decoration after the page has landed; the page is usable from 640 ms).
+Duration budget check (stagger plus duration, all at `--spd: 1`; the app runs them at 2, so double each): home posters 11 x 25 + 420 = 695 ms; episode tiles 160 + 6 x 28 + 370 = 698 ms; long-press menu 60 + 2 x 60 + 480 = 660 ms; detail page hero 640 ms, last text block 210 + 480 = 690 ms, heart 330 + 480 = 810 ms (a decoration after the page has landed; the page is usable from 640 ms).
 
 ## 3. Inventory: what the code animates today (34 entries)
 
@@ -110,7 +110,7 @@ Not animated (checked): `.mbar` fill is a static `width: calc(var(--p) * 100%)` 
 
 ## 4. The spec: 36 rows
 
-Columns: new duration (ratio to today), easing token, stagger, the "excited" extra, the reduced-motion variant, the sound event and when it plays. "Reduced" is what `--mv: 0, --spd: .5` gives plus the named overrides. Sounds are silent under reduced motion per #32 Phase B; that is the sound agent's rule, restated here so nothing plays without its motion.
+Columns: new duration (ratio to today), easing token, stagger, the "excited" extra, the reduced-motion variant, the sound event and when it plays. "Reduced" is what `--mv: 0, --spd: 1` gives (Phase B; normal speed, fades only) plus the named overrides. Sounds are silent under reduced motion per #32 Phase B; that is the sound agent's rule, restated here so nothing plays without its motion.
 
 | # | Interaction (selector) | New duration (vs today) | Easing | Stagger | Excited extra | Reduced | Sound, cue |
 |---|---|---|---|---|---|---|---|
@@ -123,9 +123,9 @@ Columns: new duration (ratio to today), easing token, stagger, the "excited" ext
 | 7 | Hold completes: `.mini.fired` | 480 ms (1.5x); JS timeout 320 to 480 | two chained `--ease-spring`: .86, 1.12, 1 | none | pop plus a ring burst (opacity 1 to 0, scale to 1.08) | fade only | `menu-open` with row 8, one play |
 | 8 | Long-press menu opens: `.tmenu`, `.tmitem`, `.tscrim` | card 520 ms (1.37x); items 480 ms; scrim 260 ms | card `--ease-spring` from .5; items `--ease-spring`; icons `--ease-spring-big` | items 60 ms, first at 60 ms; icons +100 ms later | items pop in one by one, icons wiggle (-28 to 0 deg) | card and items fade in (130 ms) | `menu-open`, when `.open` is added |
 | 9 | Long-press menu choose or dismiss: `.tmitem.picked`, `.tmenu.closing` | pick 480 ms; exit 240 ms (today none) | pick `--ease-spring`; exit `--ease-in-back` | none | chosen row pops 1.1; the card pulls back then shrinks away | instant removal (today's behaviour) | `menu-choose` on choose; `tap` on a scrim dismiss |
-| 10 | Search opens: `.sbar`, `.s-go svg`, `.s-x`, `.vbtn`, `.sscrim` | width 640 ms (1.42x, token `--sdur`); spin 560; X pop 480 at 300 ms; scrim 260 | width `--ease-spring-tiny` (iPad, 700 px and wider: `--ease-out`); spin `--ease-spring`; X `--ease-spring` | X 300 ms, voice button 260 ms | the magnifier spins once (-360 deg) and the X pops in turning | plain fade, 200 ms (today's `sfade`) | `search-open`, at tap |
-| 11 | Search key tick: `.sbar.tick .s-go svg` | 220 ms (none today) | `--ease-spring` | none | the magnifier ticks 1.22 to 1 on every key | none | `key`, on each `input` event |
-| 12 | Search closes: `.sbar:not([data-open])` | width 580 ms (1.29x); spin back 560; inputs fade 220 | width `--ease-inout` (never undershoots the 80 px circle) | none | spins back | instant | `search-close`, at tap |
+| 10 | Search opens: `.sbar`, `.s-go svg`, `.s-x`, `.vbtn`, `.sscrim` | width 640 ms (1.42x, token `--sdur`); X pop 480 at 300 ms; scrim 260 (no spin: owner) | width `--ease-spring-tiny` (iPad, 700 px and wider: `--ease-out`); X `--ease-spring` | X 300 ms, voice button 260 ms | the X pops in turning; the magnifier stays upright | plain fade, 200 ms (today's `sfade`) | `search-open`, at tap |
+| 11 | **Dropped (owner).** Search key: no tick, the magnifier does not move | none | none | none | only the sound plays | none | `key`, on each `input` event |
+| 12 | Search closes: `.sbar:not([data-open])` | width 580 ms (1.29x); inputs fade 220 (no spin: owner) | width `--ease-inout` (never undershoots the 80 px circle) | none | the X fades first; the magnifier stays upright | instant | `search-close`, at tap |
 | 13 | Search result rows: `.found.fresh .hit` | 480 ms | `--ease-spring-soft`, translate only | 60 ms, rows 1 to 6 | rows hop up one by one, only when the list goes from empty to filled | fade | `key` (rides the key that produced them) |
 | 14 | No results: `.snone` | 640 ms | `ease-in-out` keyframes | none | a gentle uh-oh shake that settles (12, 10, 7, 4 px) | fade, 320 ms | `error`, softest variant |
 | 15 | Sort menu: `.smenu`, `.smitem` | open 520 ms (1.37x); close 240 ms (was 380 on the same spring) | open `--ease-spring`, close `--ease-in-back` | items 60 ms | items pop; closing pulls back first. Closing no longer overshoots | fade | `menu-open`, at open |
@@ -142,7 +142,7 @@ Columns: new duration (ratio to today), easing token, stagger, the "excited" ext
 | 26 | Fullscreen exit: `.pstage.settle` | 480 ms | `--ease-spring` from .94 | none | the picture settles like a pillow (entering fullscreen is the OS's own motion) | none | `fullscreen`, on `fullscreenchange` (enter and exit) |
 | 27 | Player closes: `.player.closing .pstage`, `.round.close:active svg` | exit 240 ms (today instant); close icon turns 90 deg | `--ease-in-back`; `--ease-spring-big` | none | the picture shrinks away. Optional: if Phase B will not delay `hidden`, ship the icon turn only | instant | `page-back`, at tap |
 | 28 | Player error: `.perr` | 640 ms | `ease-out` keyframes | none | rises 40 px, bounces, shakes its head (12, 9, 5 px) | fade, 320 ms | `error`, at show |
-| 29 | Big play idle pulse: `.bigplay` | 1400 ms x 3 = 4.2 s, then rests | `--ease-inout` | none | breathes 1.1 three times | removed (decorative) | none (the tap is row 25) |
+| 29 | Big play idle pulse: `.bigplay` | 1400 ms x 1 (Phase B; Phase A had x 3) = 2.8 s at half speed, then rests | `--ease-inout` | none | breathes 1.1 once | removed (decorative) | none (the tap is row 25) |
 | 30 | Back button: `.round.back` | down 180, up 380 | as row 1, on the arrow only | none | the arrow bumps 7 px left and squashes .82 | opacity .78 | `page-back`, at tap |
 | 31 | Notch tiles arrive: `.arrive .stplay`, `.arrive .mini` | 480 ms | `--ease-spring` | 28 ms, `--i` capped at 5 | tiles drop in from above the notch (-22 px; the notch's clip hides the start) | fade | none |
 | 32 | Progress bar: `.mbar::before` | 700 ms at 200 ms (today static) | `--ease-out`, `clip-path: inset()` both ends | none | the white bar wipes in from the left | removed (decorative) | none |
@@ -202,7 +202,7 @@ Will-change policy: nothing in a stylesheet. The browser already promotes an ele
 2. Long-press menu: `closeTileMenu` (`app.js:552-558`) adds `.closing` to the card, removes the scrim at once (so the page is live), and removes the card after 240 ms; set `menu = null` first as today. The chosen item gets `.picked` before the close. Change the `fired` removal from 320 to 480 ms (`app.js:626`).
 3. Stagger indices: set `style="--i:n"` on the first 12 `.card` (class `enter`, added on a scope change and on the first render only, never on a re-render from `renderRows`), the first 12 `.ep`, the first 6 `.hit`, and the strip's `.stplay` and `.mini` (1 to 5).
 4. `#found.fresh` when the result list goes from empty to filled (`app.js:~720`); removed when the query is cleared.
-5. `#finder.tick` toggled with the reflow trick on each `input` event.
+5. ~~`#finder.tick` on each `input` event~~ dropped (owner, no magnifier motion).
 6. `document.body.dataset.nav = 'back'` when `route()` sees `history.state.i` lower than `S.i` (`app.js:766`) or `goBack` runs; delete it 900 ms later.
 7. `#strip.arrive` on the first `renderStrip` and when `route()` returns to Home; remove it 800 ms later; never on `resize` or `orientationchange` (`app.js:660`).
 8. `.pstage.settle` on `fullscreenchange` and `webkitendfullscreen`; optional `#player.closing` before `hidden = true` in `closePlayer`.
@@ -219,8 +219,8 @@ Stacking, clipping and iOS Safari traps each new motion could trigger, with the 
 | H02 | `.ep` has `content-visibility: auto`, which implies paint containment: the press overshoot of `.eplink` (up to about 1.02) is clipped at the `.ep` box. | `.ep { padding: 10px; margin: -10px }` (rule 2 of the stacking rules, same pattern as `.row`). Entrance animates `.ep` itself, which is not clipped by its own containment. |
 | H03 | `backdrop-filter` surfaces (`.round.back`, `.toggle`, `.strip`): iOS Safari can drop or flicker the blur while the same element's transform or opacity animates. | Never transform the surface. `.round.back` squashes only its arrow. `.toggle` animates its children (`::before`, `.lbl`, `.e`), `.strip` its tiles. Check on a real iPad (the Simulator does not reproduce every backdrop bug). |
 | H04 | `.strip` is clipped by a polygon `clip-path`, 8 px above and below the tiles (`NOTCH_BELOW`). A pop beyond that is cut. | Hold pop peak 1.12 (spring 1.13: 4.2 px on a 64 px tile) and ring burst scale 1.08; the arrival drops from above, where the clip hides it. |
-| H05 | `.sbar` is `overflow: clip` with a 999 px radius: motion inside it is cut at the circle. | X pop uses `--ease-spring` (peak 1.13 x 64 = 72 px in an 80 px bar); the spin is a rotation about the centre, which stays inside. |
-| H06 | Search width: on iPad a 1.5% overshoot of about 1000 px is 15 px, past the 4 px margin to the screen edge; and on close an overshooting curve would go below 80 px and cut the magnifier. | At 700 px and wider the open curve is `--ease-out`; the close rule uses `--ease-inout` (no undershoot). The bounce lives in the spin and the X pop. |
+| H05 | `.sbar` is `overflow: clip` with a 999 px radius: motion inside it is cut at the circle. | X pop uses `--ease-spring` (peak 1.13 x 64 = 72 px in an 80 px bar); there is no spin (owner), so nothing but the X moves inside the bar. |
+| H06 | Search width: on iPad a 1.5% overshoot of about 1000 px is 15 px, past the 4 px margin to the screen edge; and on close an overshooting curve would go below 80 px and cut the magnifier. | At 700 px and wider the open curve is `--ease-out`; the close rule uses `--ease-inout` (no undershoot). The bounce lives in the X pop and the width only (owner, 2026-12-09: no magnifier spin). |
 | H07 | `.sresults` clips to its padding box (18 px sides, 12 top) and fades with a mask; `.hit` has an inset ring that a scale would blur (rule 4); results are rebuilt on every keystroke, so an entrance would replay on every key. | Translate only (28 px, overshoot 2 px); `.fresh` class only when the list goes from empty to filled. |
 | H08 | `.card.small` is the scroll-snap target in `.row`; a transform on it moves its snap area while it animates. The row clips to its padding (24 sides, 14 top, 34 bottom). | Animate `.poster` (the child), never `.card`; the overshoot stays inside the row's padding. |
 | H09 | `fill-mode: forwards` or `both` on a transform animation keeps a layer and a stacking context after it ends. For example `.sortseg.inline` would then paint its menu under the tiles that follow it. | Every animation uses `backwards` (or none). The one exception is `row-tilt`, which needs `both` for a scroll timeline. |
@@ -248,3 +248,35 @@ The demo ran in the iOS 26.5 Simulator (iPhone 17 Pro, 402 px, and iPad Pro 11-i
 - `linear()` and `animation-timeline: view()` both reported supported on iOS 26.5.
 
 Not verified here, to do in Phase B on a real iPad and iPhone: the backdrop-filter surfaces under their children's motion (H03), frame rate (Web Inspector Timelines; target 55 fps or better with 90th percentile under 12 ms), layer count (under 30), whether the individual `rotate` and `scale` properties run on the compositor (H18), and iOS before 17.2 with the `cubic-bezier` fallbacks.
+
+## 7. Phase B record (#32, v5.1)
+
+Owner, 2026-12-09: "they all seem fine. dont spin the magnifyinv glass. slow all animations 0.5x". Applied as: `web/app.css` now ends with `motion.css` byte for byte (a test checks it) and the old per-rule transitions, `:active` scales and the global reduced-motion block are deleted.
+
+1. **No magnifier motion.** `.s-go svg` has no transform, transition or animation in any state; `key-tick` and the `.sbar.tick` class are gone. The width tween and the X pop keep their bounce. Measured in Safari 26.5 (iOS Simulator): the magnifier's computed `transform` is `none` and its `animation-name` is `none`, closed and open.
+2. **Half speed, once.** `--spd: 2` in `:root`; every duration token is `calc(Nms * var(--spd))`, so each token is the Phase A value times 2. A test fails if any `transition`, `animation` or duration token carries a bare time (the exceptions are the 200 ms hold-shake delay and a `0s` visibility switch). JS timers that wait for a motion go through `wait()` / `motionMs()`, which read the same token.
+3. **The hold stays 450 ms.** `--hold: 450ms` equals `LONGPRESS_MS` and is not scaled; the ring (`ringfill`) and the press-squeeze use `var(--hold)`, so the ring still fills exactly as the hold counts. The shake starts 200 ms into the hold, also unscaled, because it is the hold's own feedback.
+4. **Overshoot at the longer times.** The spring curves are `linear()` tables over normalised time, so the same peak (1.07 to 1.27 depending on the token) is reached at the same fraction of the duration; only the pace changes. At 2x the peaks last twice as long (a 1.27 heart peak is visible for about 0.4 s), which reads as a soft boing, not a jolt. The width spring on iPad stays `--ease-out` (no overshoot) at 700 px and wider.
+5. **Overlaps.** Each sound starts with its motion: `item-opened` waits 280 ms x `--spd`, the hero's first peak; `long-press-start` plays at 200 ms with the shake; the hold-fired pop (0.96 s) and the menu (1.04 s) run together by design. The longest single stack is a Home arrival: 12 posters, last starts 11 x 50 ms = 0.55 s, ends at 1.39 s. `data-nav="back"` lasts 1.8 s (900 ms x `--spd`), the strip's `arrive` 1.6 s.
+6. **Big play pulse** runs once (2.8 s). Three runs would be 8.4 s at half speed, over the 5 s WCAG 2.2.2 allows without a stop control.
+
+Durations, before (the old `app.css`) and after (computed in Safari 26.5; the slowdown is exactly 2x the Phase A spec):
+
+| Interaction | Before | After |
+|---|---|---|
+| Press release (toggle, round, pills, tiles) | 0.12 to 0.15 s, no bounce | 0.76 s spring (press-down 0.36 s) |
+| Search opens (width) | 0.45 s | 1.28 s |
+| Search closes (width) | 0.45 s | 1.16 s |
+| X pop | 0.12 s | 0.76 s spring after a 0.44 s delay |
+| Long-press menu opens | 0.38 s | 1.04 s (opacity 0.52 s), items 0.96 s, 0.12 s apart |
+| Long-press menu closes | instant | 0.48 s |
+| Hold (the ring) | 0.45 s | 0.45 s, unchanged |
+| Hold released into the menu (pop) | 0.32 s | 0.96 s |
+| Heart on / off | 0.45 s | 1.28 s / 1.12 s |
+| Detail page hero | 0.35 s | 1.28 s (text blocks 0.96 s) |
+| Home poster arrival (each) | none | 0.84 s, 0.05 s apart, 12 at most |
+| Sort menu opens / closes | 0.38 s | 1.04 s / 0.48 s |
+| Poster picture fade-in | 0.3 s | 1.04 s |
+| Big play pulse | none | 2.8 s, once |
+
+Not verified: real touch, real device frame rate, the iOS ringer switch (a Simulator has none), and Web Audio on a real iPad.

@@ -52,12 +52,13 @@ CSS are removed, not hidden: git history (`7c4c644`) has it, and no `#/coverflow
   in its corner on every page (the favorite heart moved into the title, see Favorites).
 - **Search button and bar.** A round 72 to 88 px **white** button (solid white, the magnifier and the typed text in the deep purple `--bg`; no yellow in any state) floats in the upper-right corner
   (`position: fixed`, `env(safe-area-inset-top)` and the right inset, soft shadow, white ring). Tapping it
-  grows the same fixed element leftward to the full width minus the page margin: a `width` transition,
-  450 ms, `cubic-bezier(.34, 1.2, .64, 1)` (overshoots about 1%, then springs back). The magnifier is the
+  grows the same fixed element leftward to the full width minus the page margin: a `width` transition
+  (v5.1: 1.28 s open, 1.16 s close at half speed, a tiny spring on phones; the first version was 450 ms,
+  `cubic-bezier(.34, 1.2, .64, 1)`, and the figures below are that one). The magnifier is the
   element's first child, so it rides the left edge. The open bar is white with a bold 32 to 46 px dark input,
   and an X on the right (closes; so do tapping the dimmed page and Escape). The input
   takes focus inside the tap so the keyboard opens at once. With `prefers-reduced-motion` the bar appears
-  with a plain fade. Results list over the dimmed page, as before.
+  with a plain fade. The magnifier never spins or ticks (v5.1, owner). Results list over the dimmed page, as before.
   Measured in the iOS Simulator (iPhone 17 Pro, 402 px): width 112 px at 18 ms, 293 at 133 ms, 359 at
   233 ms, peak 373.7 at 333 ms, rest 370 px; the icon stays at offset 0 from the bar's left edge every frame;
   the content below moved 0 px and the page height changed 0 px.
@@ -579,8 +580,8 @@ loaded the page says "Can't load the library. Is the drive plugged in?" with a T
 again button.
 
 To save it to the iPad: Safari, Share, Add to Home Screen. It opens full screen with
-the KidsMedia icon. Dark and light themes follow the device, and animations turn off
-when the device asks for reduced motion.
+the KidsMedia icon. Dark and light themes follow the device, and motion shrinks to
+fades and the sounds go silent when the device asks for reduced motion (v5.1).
 
 ## Testing on the Mac
 
@@ -859,3 +860,53 @@ fullscreen first.
   buttons on an iPad portrait screen (or a full-width one in landscape) is far larger than the thing it holds. On a real iPhone in
   landscape the grid margin includes the notch inset and the pill is 17 px outside it (not tested with real insets; the simulator
   frames have none). Taps, selection and the safe-area padding at the bottom are unchanged.
+
+## Sounds and half-speed motion (v5.1, #32)
+
+Owner, 2026-12-09, after the proof page: "they all seem fine. dont spin the magnifyinv glass. slow all animations 0.5x". The spec and
+the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`motion/motion-spec.md` section 7 is the record).
+
+- **Sound effects.** Eighteen clips (`web/audio/sfx/*.m4a`, mono AAC, 91,679 bytes in all, loudness-matched to -20 LUFS; the picks and
+  their sources are `sounds/events.json`, committed in `b8f58d5`). `web/sfx.js` owns the audio: the bytes are fetched at start, and the
+  first touch (`pointerdown`, `touchend` or `keydown`) creates the Web Audio context, resumes it, plays a silent tick (what iOS wants
+  inside the gesture) and decodes them. `sfx(event)` then plays one buffer through a gain node. What plays is pure logic in `web/lib.js`
+  (`SFX_FILES`, `sfxGain`, `sfxAllowed`, `sfxDue`, tested): gain 0.5 for `search-key` and `recents-tap`, 1 for the other sixteen, times
+  the volume pref; the same event twice inside 120 ms (30 ms for `search-key`) is dropped; nothing plays while the page is hidden, before
+  the first touch or before a clip has decoded (no queue). Under `prefers-reduced-motion` all sound is off, so nothing sounds without
+  its motion.
+- **The ringer switch and the off switch.** Web Audio output on iOS follows the ringer switch, so a muted device is silent; Safari's
+  `navigator.audioSession.type = 'ambient'` is also set where it exists, so a clip never takes the audio focus from a playing video.
+  A second small button under the spoken-hint switch (shown with it, while the search bar is open and empty) cycles loud, quiet and
+  off: `sfx` (false = off) and `sfxVol` (1 or 0.5) in the profile's `pref:ui`, so it follows the child's device through the Pi.
+- **Served path.** The Pi serves `/audio/sfx/<name>.m4a` (nginx `root /opt/kidsmedia/web`): read-only GETs on 2026-12-09 returned 200
+  for all 18 with the local byte sizes; `/sfx/...` is 404. There is no service worker (only `manifest.webmanifest`), so the clips are
+  held by the HTTP cache alone, and `location /` sends `Cache-Control: no-cache`, which makes the browser revalidate each clip with a
+  tiny conditional request once per load. A long `immutable` cache header for `/audio/sfx/` in the nginx file would remove those 18
+  requests; that file is not part of this change.
+- **Where each event plays** (in `web/app.js`): a poster, a sort label or a small switch on `click` (the release, so a swipe that starts
+  on a poster stays silent): `tap-poster`; a recents tile held 200 ms: `long-press-start`; the long-press menu opening:
+  `long-press-menu-open`; a menu choice: `menu-choose`; a heart: `favorite-on` or `favorite-off`; the sort arrow, a sort choice, a season
+  pill: `sort-change`; the search bar: `search-open`, `search-close`, `search-key` on each input, `error` once when a query finds nothing;
+  a footer tab: `footer-toggle`; going into a movie or show: `page-forward`, then `item-opened` 280 ms x `--spd` later (the hero's first
+  peak); any step back: `page-back`; the player opening: `play-pressed`; entering or leaving fullscreen: `fullscreen-enter`; a playback
+  error: `error`; a recents tile tap: `recents-tap`.
+- **Half speed, once.** `--spd: 2` in `:root` and every duration token is `calc(Nms * var(--spd))`, so all animation times are twice the
+  spec's. `web/app.css` ends with `motion/motion.css` byte for byte (a test checks it). The hold stays 450 ms (`--hold` = `LONGPRESS_MS`)
+  and the ring is tied to it. JS timers that wait for a motion call `wait()` / `motionMs()` and read the same token. Reduced motion is
+  one switch, `--mv: 0` with `--spd: 1`: entrances become fades and presses dim; the old global `transition-duration: .01s` block that
+  defeated every rule is deleted (the hold ring is exempt, it is progress, not decoration).
+- **No magnifier motion.** The search button's icon has no transform, transition or animation in any state; the bounce is on the X pop and
+  the bar's width.
+- **JS hooks** (class toggles only): `pop-on` / `pop-off` on the heart, `closing` and `picked` on the long-press card (removed after
+  240 ms x `--spd`), `fired` for 480 ms x `--spd`, `enter` and `--i` on the first 12 posters (a scope change and the first render only),
+  `--i` on the first 12 episode tiles and the notch tiles, `fresh` on the results only when the list goes from empty to filled,
+  `data-nav="back"` for 900 ms x `--spd`, `arrive` on the strip (first draw and the return to Home, never on resize), `settle` on the
+  player stage on `fullscreenchange`. No transform, filter, opacity or will-change is on `#home`, `.page`, `.player` or `.pstage`'s
+  ancestors (the fixed notch, back button and the video need that); a test reads the rules.
+- **Measured** (iOS Simulator, Safari 26.5, computed styles): `--spd` 2, `--hold` 450 ms; press release 0.76 s; search open 1.28 s,
+  close 1.16 s; long-press menu 1.04 s (items 0.96 s, 0.12 s apart); heart 1.28 s; hero 1.28 s; hold ring 0.45 s; magnifier
+  `transform: none`, `animation-name: none`; all 18 clips fetch (91,679 bytes) and decode; no console errors on home, search, movie
+  and back. The player page still has `scrollHeight` equal to the viewport at 393x852, 834x1194, 1180x820 and 844x390 with the video
+  inside, and the notch is the same size and place as before (385 px at 393 wide, 507 | 853 | 517 at the other three) with 0 recents.
+- **Not tested:** real touch, the iOS ringer switch (the Simulator has none), Web Audio output on a real iPad or iPhone, frame rate, and
+  the `linear()` springs on iOS before 17.2 (the `cubic-bezier` fallbacks are in the CSS).

@@ -9,7 +9,7 @@ Open `demo.html` on the iPad or iPhone (it is one static file, no network):
 - from a Mac on the same network: `python3 -I -m http.server 8791 --directory <this folder>` then open `http://<mac>:8791/demo.html`;
 - or AirDrop the file and open it in Safari.
 
-36 rows, one per interaction. Each has a Replay button. Press the real buttons too: every pressed state is live. The Speed slider multiplies every duration (1.0 is the spec, 2.0 is twice as slow) and "Preview reduced motion" shows what a child with the iOS setting sees. The OS setting works as well. The hold ring (rows 6 and 7) is fixed at 450 ms on purpose: it is the long-press threshold, not decoration.
+36 rows, one per interaction. Each has a Replay button. Press the real buttons too: every pressed state is live. The Speed slider is playback speed (default 0.5x, the shipped speed: `--spd: 2`; the times printed in each row are at 1x, so double them) and "Preview reduced motion" shows what a child with the iOS setting sees. The OS setting works as well. The hold ring (rows 6 and 7) is fixed at 450 ms on purpose: it is the long-press threshold, not decoration.
 
 ## Read it
 
@@ -21,7 +21,7 @@ Open `demo.html` on the iPad or iPhone (it is one static file, no network):
 - Springs are real damped springs in `linear()` with a `cubic-bezier` fallback of matching overshoot. Four strengths: 1.5%, 7.8%, 17.9%, 33.3%.
 - One knob per axis: `--spd` (time) and `--mv` (distance). Reduced motion is `--mv: 0`, so every entrance becomes a fade with no second rule set.
 - Pages animate their leaves, never `#home`, `.page` or `.player`, because those hold fixed children (the notch, the back button) and the video.
-- The search bar keeps its width tween but its bounce is on the magnifier spin and the X pop, because a width overshoot would leave the screen on iPad.
+- The search bar keeps its width tween but its bounce is on the X pop only (the magnifier never spins: owner, 2026-12-09), because a width overshoot would leave the screen on iPad.
 - The hold is not slowed (behaviour, `LONGPRESS_MS`); the ring is kept under reduced motion because it is progress.
 - Row 35 (scroll tilt on the Favorites row) is optional and Safari 26 only; row 27 (player exit) is optional.
 

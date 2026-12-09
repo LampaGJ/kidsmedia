@@ -1,0 +1,50 @@
+// @pocTriage: simulator probe for #32 (computed durations, magnifier, sound button, 18 clips); reads the DOM, changes no data. Run with /tmp/km-work/sd.sh against the test site.
+(async()=>{const sleep=ms=>new Promise(r=>setTimeout(r,ms));const out={};
+let f=document.getElementById('mf');if(!f){f=document.createElement('iframe');f.id='mf';f.style.cssText='position:fixed;left:0;top:0;border:0;opacity:0;pointer-events:none';document.body.appendChild(f)}
+f.style.width='393px';f.style.height='852px';
+f.src='/?t='+Math.random();await sleep(3500);
+const W=f.contentWindow,d=f.contentDocument,cs=(e,p,ps)=>W.getComputedStyle(e,ps||null)[p];
+const root=d.documentElement;
+out.tokens={spd:W.getComputedStyle(root).getPropertyValue('--spd').trim(),mv:W.getComputedStyle(root).getPropertyValue('--mv').trim(),hold:W.getComputedStyle(root).getPropertyValue('--hold').trim()};
+const P=(html)=>{const x=d.createElement('div');x.innerHTML=html;d.body.append(x);return x.firstElementChild};
+const dur=(e,ps)=>({td:cs(e,'transitionDuration',ps),tp:cs(e,'transitionProperty',ps),ad:cs(e,'animationDuration',ps),an:cs(e,'animationName',ps),adl:cs(e,'animationDelay',ps),ai:cs(e,'animationIterationCount',ps)});
+const m={};
+m.toggle_release=dur(d.querySelector('.toggle button'));
+m.round=dur(P('<button class="round"></button>'));
+m.sbar_width=dur(d.querySelector('#finder'));
+m.s_x=dur(d.querySelector('#sx'));
+m.s_go_svg=dur(d.querySelector('#searchBtn svg'));
+m.tmenu=dur(P('<div class="tmenu"></div>'));
+m.tmenu_closing=dur(P('<div class="tmenu closing"></div>'));
+const tm=P('<div class="tmenu open"><button class="tmitem"></button></div>');m.tmitem=dur(tm.firstElementChild);
+m.mini_holding=dur(P('<a class="mini holding"></a>'));
+m.mini_ring=dur(P('<a class="mini holding"></a>'),'::after');
+m.mini_fired=dur(P('<a class="mini fired"></a>'));
+m.heart_on=dur(P('<button class="heart pop-on"><svg></svg></button>').firstElementChild);
+m.heart_off=dur(P('<button class="heart pop-off"><svg></svg></button>').firstElementChild);
+const cd=P('<a class="card enter"><div class="poster"></div></a>');m.card_enter=dur(cd.firstElementChild);
+m.bigplay=dur(P('<button class="bigplay"></button>'));
+m.smenu=dur(P('<div class="sortseg"><div class="smenu"></div></div>').firstElementChild);
+m.arrive_mini=dur(P('<div class="arrive"><a class="mini"></a></div>').firstElementChild);
+m.poster_img=dur(P('<div class="poster"><img></div>').firstElementChild);
+out.durations=m;
+const svg=d.querySelector('#searchBtn svg');out.magnifier_closed={transform:cs(svg,'transform'),anim:cs(svg,'animationName'),trans:cs(svg,'transitionProperty')};
+const sb=d.querySelector('#searchBtn');sb.click();await sleep(1800);
+const R=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(Math.round)};
+out.search_open={open:d.querySelector('#finder').dataset.open,voiceHidden:d.querySelector('#voiceBtn').hidden,sfxHidden:d.querySelector('#sfxBtn').hidden,magnifier:cs(svg,'transform'),anim:cs(svg,'animationName'),voice:R(d.querySelector('#voiceBtn')),sfx:R(d.querySelector('#sfxBtn')),sfxLabel:d.querySelector('#sfxBtn').getAttribute('aria-label')};
+const sfxb=d.querySelector('#sfxBtn');const lv=[];for(let i=0;i<4;i++){lv.push([sfxb.dataset.level,sfxb.getAttribute('aria-label')]);sfxb.click();await sleep(150)}out.sfx_cycle=lv;
+d.querySelector('#sx').click();await sleep(1500);out.search_closed=d.querySelector('#finder').dataset.open;
+const AC=W.AudioContext||W.webkitAudioContext;const ctx=new AC();const names=['tap-poster','long-press-start','long-press-menu-open','menu-choose','favorite-on','favorite-off','sort-change','search-open','search-close','search-key','footer-toggle','page-forward','page-back','item-opened','play-pressed','fullscreen-enter','error','recents-tap'];
+const dec=[];let bytes=0;for(const n of names){try{const r=await W.fetch('audio/sfx/'+n+'.m4a');const ab=await r.arrayBuffer();bytes+=ab.byteLength;const b=await new Promise((ok,no)=>{const p=ctx.decodeAudioData(ab,ok,no);if(p&&p.catch)p.catch(no)});dec.push([n,Math.round(b.duration*1000)])}catch(e){dec.push([n,'ERR '+e])}}
+out.clips={ok:dec.filter(x=>typeof x[1]==='number').length,bytes,state:ctx.state,list:dec};
+const mv=d.querySelectorAll('#grid a.card[href^="#/movie/"]')[0];
+W.location.hash=mv.getAttribute('href');await sleep(2600);
+const hero=d.querySelector('#movie .hero'),h1=d.querySelector('#movie h1'),heart=d.querySelector('#movie .heart');
+out.movie={hero:dur(hero),h1:dur(h1),navAttr:d.body.dataset.nav||null};
+heart.click();await sleep(120);out.heart_click={cls:heart.className,svg:cs(heart.querySelector('svg'),'animationName'),dur:cs(heart.querySelector('svg'),'animationDuration'),pressed:heart.getAttribute('aria-pressed')};
+await sleep(1500);out.heart_after={cls:heart.className};
+heart.click();await sleep(120);out.heart_off_click={cls:heart.className,svg:cs(heart.querySelector('svg'),'animationName'),pressed:heart.getAttribute('aria-pressed')};await sleep(1200);
+W.history.back();await sleep(300);out.back={nav:d.body.dataset.nav||null,view:d.body.dataset.view};await sleep(1200);out.back_after={nav:d.body.dataset.nav||null};
+out.strip_arrive={cls:d.querySelector('#strip').className};
+out.errs=(W.__errs||[]);
+return JSON.stringify(out)})()

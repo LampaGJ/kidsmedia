@@ -1032,7 +1032,7 @@ test('fullscreen routes (#29): iPhone drops playsinline so play() itself goes fu
   const src = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
   const p = src.slice(src.indexOf('function openPlayer('), src.indexOf('function closePlayer('));
   assert.ok(/enterFullscreen\(video\);\s*\/\/ the video's own route/.test(p) && /loadedmetadata', \(\) => enterFullscreen\(video\)/.test(p));
-  assert.ok(/onclick: \(\) => \{ big\.hidden = true; enterFullscreen\(video\); video\.play/.test(p));   // the big Play also asks, inside its own tap
+  assert.ok(/onclick: \(\) => \{ sfx\('play-pressed'\); big\.hidden = true; enterFullscreen\(video\); video\.play/.test(p));   // the big Play also asks, inside its own tap
 });
 
 test('movie page (#26): the poster size comes from the shared tokens, and the score chips end the facts line', () => {
@@ -1119,4 +1119,122 @@ test('toggle css (#31): no gap, the second oval overlaps the first by --tp, the 
   const app = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
   assert.ok(/tabPad\(tabs\.clientWidth - 12, l1, l2\)/.test(app));
   assert.equal((readCss(new URL('../web/index.html', import.meta.url), 'utf8').match(/class="lbl"/g) || []).length, 2);
+});
+
+// ============================================================ sounds and motion (v5.1, #32) --
+import { SFX_FILES, SFX_QUIET, sfxOn, sfxVolume, withSfxPref, sfxGain, sfxAllowed, sfxDue, motionMs, LONGPRESS_MS as HOLD_MS } from '../web/lib.js';
+import { readdirSync as lsDir, existsSync as fileThere } from 'node:fs';
+
+test('sfx (#32): all 18 clips are mapped to events and every mapped file is on disk and in events.json', () => {
+  const dir = new URL('../web/audio/sfx/', import.meta.url);
+  const onDisk = lsDir(dir).filter((f) => f.endsWith('.m4a')).sort();
+  assert.equal(Object.keys(SFX_FILES).length, 18);
+  assert.deepEqual(Object.values(SFX_FILES).sort(), onDisk, 'every clip on disk is wired, and no event names a missing clip');
+  const ev = JSON.parse(readCss(new URL('../claudedocs/research/2026-12-09-ui-sounds-and-motion/sounds/events.json', import.meta.url), 'utf8')).events;
+  assert.deepEqual(ev.map((e) => e.event).sort(), Object.keys(SFX_FILES).sort(), 'the picks and the wiring name the same 18 events');
+  for (const [e, f] of Object.entries(SFX_FILES)) assert.equal(f, e + '.m4a');
+  const app = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
+  for (const e of Object.keys(SFX_FILES)) assert.ok(app.includes(`'${e}'`), `app.js plays ${e}`);
+});
+
+test('sfx (#32): gain is .5 for search-key and recents-tap only, 1 for the rest, 0 when off or unknown; the volume pref multiplies', () => {
+  assert.deepEqual(SFX_QUIET, ['search-key', 'recents-tap']);
+  for (const e of Object.keys(SFX_FILES)) assert.equal(sfxGain(e, null), SFX_QUIET.includes(e) ? 0.5 : 1, e);
+  assert.equal(sfxGain('tap-poster', { sfx: false }), 0);
+  assert.equal(sfxGain('nope', null), 0);
+  assert.equal(sfxGain('tap-poster', { sfxVol: 0.5 }), 0.5);
+  assert.equal(sfxGain('search-key', { sfxVol: 0.5 }), 0.25);
+  assert.equal(sfxVolume({ sfxVol: 7 }), 1); assert.equal(sfxVolume({ sfxVol: -1 }), 0); assert.equal(sfxVolume({ sfxVol: 'x' }), 1); assert.equal(sfxVolume([]), 1);
+  assert.equal(sfxOn(undefined), true); assert.equal(sfxOn({ sfx: false }), false); assert.equal(sfxOn({ sfx: 0 }), true, 'only an explicit false switches it off');
+});
+
+test('sfx (#32): the prefs keep the other members of pref:ui and stay small scalars', () => {
+  const ui = withSfxPref({ voicePrompt: false, junk: 1 }, { on: true, vol: 0.5 });
+  assert.deepEqual(ui, { voicePrompt: false, junk: 1, sfx: true, sfxVol: 0.5 });
+  assert.deepEqual(withSfxPref(ui, { on: false }), { voicePrompt: false, junk: 1, sfx: false, sfxVol: 0.5 });
+  assert.equal(withSfxPref(null, { vol: 9 }).sfxVol, 1);
+  assert.deepEqual(withSfxPref([1], {}), {});
+});
+
+test('sfx (#32): silent under reduced motion or with the switch off; the same event twice inside its gap is dropped', () => {
+  assert.equal(sfxAllowed({ ui: null, reduced: false }), true);
+  assert.equal(sfxAllowed({ ui: null, reduced: true }), false);
+  assert.equal(sfxAllowed({ ui: { sfx: false }, reduced: false }), false);
+  assert.equal(sfxDue(undefined, 'tap-poster', 1000), true);
+  assert.equal(sfxDue(1000, 'tap-poster', 1050), false);
+  assert.equal(sfxDue(1000, 'tap-poster', 1130), true);
+  assert.equal(sfxDue(1000, 'search-key', 1040), true, 'typing may repeat quickly');
+});
+
+test('motion (#32): a timer waits motion time: base times the --spd token', () => {
+  assert.equal(motionMs(480, 2), 960); assert.equal(motionMs(480, 1), 480); assert.equal(motionMs(280, 0.5), 140);
+  assert.equal(motionMs(480, 0), 480, 'a missing or zero token falls back to 1x'); assert.equal(motionMs(480, NaN), 480);
+});
+
+test('motion css (#32): half speed lives in one token; reduced motion is the --mv switch, not a global block', () => {
+  assert.ok(/:root \{[^}]*--spd: 2;/.test(CSS), 'the default speed token is 2 (half speed)');
+  assert.ok(/prefers-reduced-motion: reduce\) \{[^:]{0,60}scroll-behavior: auto; \}\s*:root \{ --mv: 0; --spd: 1;/.test(CSS), 'reduced motion: no distance, normal speed (fades only)');
+  assert.ok(!/\*, \*::before, \*::after \{[^}]*transition-duration/.test(CSS), 'the global reduced-motion block is gone');
+  assert.ok(!/animation: none !important/.test(CSS));
+  assert.ok(/scroll-behavior: auto/.test(CSS), 'smooth scrolling stays off');
+  assert.ok(!/--sdur: 450ms/.test(CSS), 'the old search-time constant is gone; the token is --dur-search');
+  // every duration token is the spec value times --spd, none is a bare time
+  const tokens = [...CSS.matchAll(/--(dur-[a-z-]+|stagger[a-z-]*):\s*([^;]+);/g)];
+  assert.ok(tokens.length >= 20, 'the duration tokens are there: ' + tokens.length);
+  for (const [, name, v] of tokens) assert.ok(/^calc\(\d+ms \* var\(--spd\)\)$/.test(v.trim()), `${name} = ${v}`);
+});
+
+test('motion css (#32): every transition and animation takes its time from a token; the only bare times are the hold-shake delay and a visibility switch', () => {
+  const decls = [...CSS.matchAll(/(?:^|[;{\s])(transition|animation|animation-duration)\s*:\s*([^;}]+)/g)].map((m) => m[2]);
+  assert.ok(decls.length > 40, 'declarations found: ' + decls.length);
+  for (const d of decls) {
+    const rest = d.replace(/calc\([^)]*var\(--spd\)[^)]*\)/g, '').replace(/var\(--[a-z-]+\)/g, '').replace(/\b0s\b/g, '').replace(/\b200ms\b/, '');
+    assert.ok(!/\d(ms|s)\b/.test(rest), 'a bare duration in: ' + d);
+  }
+});
+
+test('motion css (#32): the magnifier never spins or ticks; the X pop and the width keep their bounce', () => {
+  assert.ok(!/key-tick/.test(CSS) && !/\.s-go svg[^{]*\{[^}]*(rotate|transform)/.test(CSS), 'no rule moves the magnifier svg');
+  assert.ok(!/\.s-go[^{]*\{[^}]*rotate/.test(CSS));
+  assert.ok(/\.sbar > \.s-x \{[^}]*transform var\(--dur-release\) var\(--ease-spring-big\)/.test(CSS), 'the X still pops');
+  assert.ok(/\.sbar \{ transition: width var\(--sdur\)/.test(CSS), 'the width still springs');
+  const app = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
+  assert.ok(!/\.tick\b|'tick'/.test(app), 'no key tick class is toggled');
+});
+
+test('motion css (#32): the hold is 450 ms at any speed and the ring is tied to it; one pulse on the big Play', () => {
+  assert.equal(HOLD_MS, 450);
+  assert.ok(/--hold: 450ms;/.test(CSS) && !/--hold:[^;]*--spd/.test(CSS), '--hold is the hold threshold and is not scaled');
+  assert.ok(/animation: ringfill var\(--hold\) linear forwards/.test(CSS));
+  const app = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
+  assert.ok(/\), LONGPRESS_MS\);/.test(app) && !/motionMs\(LONGPRESS_MS|wait\(LONGPRESS_MS/.test(app), 'the hold timer is not scaled');
+  assert.ok(/\.bigplay \{ animation: bigplay-pulse calc\(1400ms \* var\(--spd\)\) var\(--ease-inout\) 1;/.test(CSS), 'one breath: three at half speed would run 8.4 s');
+});
+
+test('motion css (#32): the stacking hazards hold: nothing transforms #home, .page, .player or the strip, no z-index literal, no will-change in a stylesheet', () => {
+  const rules = [...CSS.matchAll(/([^{}@]+)\{([^{}]*)\}/g)];
+  const moving = /(^|[;\s])(transform|rotate|scale|translate|filter|will-change|animation|animation-name)\s*:/;
+  let seen = 0;
+  for (const [, sel, body] of rules) for (const one of sel.split(',').map((x) => x.trim())) if (['#home', '.page', '.player', '.strip', '.pstage'].includes(one)) { seen++; assert.ok(!moving.test(body), `${one} { ${body.trim().slice(0, 80)} }`); }
+  assert.ok(seen >= 4, 'the container rules were found: ' + seen);
+  assert.ok(!/will-change/.test(CSS));
+  assert.ok(!/z-index:\s*-?\d/.test(CSS), 'tokens only');
+  const noFill = CSS.replace(/ringfill var\(--hold\) linear forwards/, '').replace(/row-tilt linear both/, '').replace(/animation-timeline[^;]*;/g, '');
+  assert.ok(!/animation[^;{}]*\b(forwards|both)\b/.test(noFill), 'backwards fill only (H09), ringfill and row-tilt excepted');
+});
+
+test('motion css (#32): the end of app.css is motion/motion.css byte for byte, so the spec folder and the shipped file cannot drift', () => {
+  const shipped = readCss(new URL('../web/app.css', import.meta.url), 'utf8');
+  const kit = readCss(new URL('../claudedocs/research/2026-12-09-ui-sounds-and-motion/motion/motion.css', import.meta.url), 'utf8');
+  assert.ok(shipped.endsWith(kit), 'web/app.css must end with motion.css');
+});
+
+test('motion (#32): the sound switch is a real button in index.html, and sfx.js is the only audio-context owner', () => {
+  const html = readCss(new URL('../web/index.html', import.meta.url), 'utf8');
+  assert.ok(/id="sfxBtn"[^>]*aria-label="Sounds/.test(html));
+  const sfxSrc = readCss(new URL('../web/sfx.js', import.meta.url), 'utf8');
+  assert.ok(/ctx\.resume\(\)/.test(sfxSrc) && /audioSession/.test(sfxSrc) && /prefers-reduced-motion/.test(sfxSrc));
+  const app = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
+  assert.ok(!/AudioContext/.test(app), 'app.js only calls sfx()');
+  assert.ok(fileThere(new URL('../web/audio/sfx/tap-poster.m4a', import.meta.url)));
 });
