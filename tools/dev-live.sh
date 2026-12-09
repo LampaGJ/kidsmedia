@@ -63,6 +63,9 @@ case "${1:-status}" in
     ;;
   stop)
     if running; then kill "$(cat "$PIDFILE")"; rm -f "$PIDFILE"; echo stopped; else echo "not running"; fi
+    # dev-server.py starts the state service as a child and does not stop it: end the one on our own state port too,
+    # or the next start cannot bind it and keeps serving the old code.
+    lsof -nP -tiTCP:"$STATE_PORT" -sTCP:LISTEN 2>/dev/null | xargs -r kill 2>/dev/null || true
     ;;
   status)
     if running; then
