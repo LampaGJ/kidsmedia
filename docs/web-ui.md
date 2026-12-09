@@ -888,7 +888,7 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
   requests; that file is not part of this change.
 - **Start-up is failure-safe (black-screen fix, 2026-12-09).** The owner's device showed only black after v5.1 was deployed; the simulator
   never reproduced it (details and evidence: `claudedocs/research/2026-12-09-black-screen/README.md`). Four rules now hold, each with a
-  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.19.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
+  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.20.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
   watchdog's `B`), `app.js` (`lib.js?b=`, `sfx.js?b=`) and `sfx.js` (`lib.js?b=`); a browser that holds an old `lib.js` under another url
   can never pair it with a new `app.js`. **Change the id in all six places when a web file changes in a way an older copy of another file
   would break (a new export, a new element id); the test fails if they differ.** (2) Sound is optional: `app.js` loads `sfx.js` with a
@@ -1226,3 +1226,18 @@ The posters lean a few degrees as the iPad is tipped, and a shake plays a surpri
 - **Tuning** (`?motion=debug`, also shows the sound read-out `#sfxdbg` at the bottom): `#mdbg` at the top shows mode, beta, gamma, the lean, the shake magnitude, the peak count (n/3), whether tilt and shake are allowed now, seconds since the last touch and since the last fire. Procedure on the iPad: open `https://kidsmedia.local/?motion=debug`, turn Wobble on, tip the iPad and watch the lean stay under 4 and settle; shake as hard as the child would and watch `mag`: if peaks never reach 3, lower `SHAKE_MS2` (25); if walking or a bump fires it, raise it or `SHAKE_PEAKS`; if the lean is too lively lower `TILT_GAIN` or `TILT_SMOOTH`. The overlay is `pointer-events: none` and writes nothing anywhere.
 - **Verified** (WebKit via Playwright on localhost, constructed events with the same fields, `claudedocs/research/2026-12-09-wobble/`): the sheet shows the three levels and the note; choosing Tilt and shake turns `html[data-wobble]` on; a 60 degree tip leans the poster `rotate: 4deg`, `translate: 0px -6px` (the 4 degree clamp, no `transform`); opening search takes the lean away; three 32 m/s2 peaks 110 ms apart opened the player on a random title (video with autoplay); a second shake inside the cooldown or while playing did nothing; choosing Off removed the variables and the listeners; no console error. Pure tests: tilt, shake, random play and the wiring in `tests/lib.test.mjs`.
 - **Needs the real device (not tested):** the real sensors and their units and sign conventions on the iPad, the iOS permission prompt and its persistence, whether an autoplayed `<video>` starts from a shake with no tap (iOS may show the big Play instead), the shake threshold against a child's real shake, tilt against a real hand, the Simulator trusting only localhost (so `https://kidsmedia.local` was not exercised), and the shake sound itself (no audio unlock in the harness).
+
+## The Play triangle 15% to the right (5.20.0, #52)
+
+Owner, 2026-12-09, after 5.18.0: "the play button in recents notch is now too far to the left. it needs to move to right by about 15%".
+
+The base is the span from the notch's wall to the left edge of the first recent: `NOTCH_PLAY_SPAN` = 93 px at every size (16 + 45 + 32 in 5.15 to 5.19, and still 93 now, because only the triangle moves). The shift is `NOTCH_PLAY_SHIFT` = round(0.15 x 93) = 14 px, derived once in `web/lib.js`; `NOTCH_PLAY_WALL` = 16 + 14 and `NOTCH_PLAY_TILE` = 32 - 14 follow from it.
+
+| size (WebKit via Playwright) | wall to triangle, before then after | triangle to first recent, before then after | recents (whole tiles), before then after |
+|---|---|---|---|
+| iPad portrait 834 | 16.5 then 30.5 px | 31.5 then 17.5 | 6 then 6 |
+| iPad landscape 1180 | 16.5 then 30.5 | 31.5 then 17.5 | 11 then 11 |
+| iPhone landscape 844 | 16.8 then 30.8 | 31.2 then 17.2 | 6 then 6 |
+| iPhone portrait 393 (the full-width row) | 16 then 30 (by construction: the row's wall is its own edge) | 31.2 then 17.2 | 4 then 4 |
+
+The gap between recents stays 14 px and the triangle-to-recent gap is now 17.2 to 17.5 px, never below 14 (tested; the shift was not stopped). The first recent starts at the same x as before (268 px on the iPad and the landscape phone, 107 px on the portrait phone). Unchanged: the glyph (45 px ink), the 72 px tap target (the button's margins change, its size does not), the centre-line residual (-0.5, -0.5, -0.33 px), the arcs, the corners and the tile counts. Method: `claudedocs/research/2026-12-09-notch-spacing/spacing.mjs`, `v52-before.json`, `v52-after.json` and before-over-after crops in `screenshots/v52-*`. Test: "notch triangle offset (#52)".

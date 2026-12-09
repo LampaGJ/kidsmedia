@@ -764,8 +764,12 @@ export const NOTCH_EXTRA = 8;          // v5.12 (#44): the notch hangs this much
 export const NOTCH_TILE_GROW = 0;      // ...and its tiles are as tall as the controls (80 px; they were 112 in 5.4.0), so the Play triangle, the tiles, the sort icon and the search glass share one centre line
 export const NOTCH_PLAY = 72;          // the Play triangle's tap target (72 px wide, as tall as the tiles; no disc): invisible padding round the ink, so the target stays at least 44 px wide however close the glyph sits to the wall
 // v5.15 (#47): the Play triangle sits close to the notch's wall and far from the first recent. Three spacings, measured from the triangle's INK (not its box), as tokens:
-export const NOTCH_PLAY_WALL = 16;     // from the notch's wall to the triangle's left edge (was 39.5 px)
-export const NOTCH_PLAY_TILE = 32;     // from the triangle's right edge to the first recent (was 13.5 px)
+// v5.20 (#52): the owner found 5.15's 16 px too far left and asked for about 15% more to the right: 15% of the span from the wall to the first recent's left edge (NOTCH_PLAY_SPAN, 93 px: it does
+// not change, so the recents stay where they are and the tile counts do not change), once, here. The triangle moves; the recents and the gaps between them do not.
+export const NOTCH_PLAY_SPAN = 93;     // wall to the first recent's left edge = wall gap + triangle ink + triangle-to-recent gap (16 + 45 + 32 in 5.15 to 5.19)
+export const NOTCH_PLAY_SHIFT = Math.round(0.15 * NOTCH_PLAY_SPAN);   // 14 px
+export const NOTCH_PLAY_WALL = 16 + NOTCH_PLAY_SHIFT;     // from the notch's wall to the triangle's left edge (39.5 px in 5.14, 16 in 5.15, 30 now)
+export const NOTCH_PLAY_TILE = 32 - NOTCH_PLAY_SHIFT;     // from the triangle's right edge to the first recent (13.5 px in 5.14, 32 in 5.15, 18 now: never less than STRIP_GAP, 14)
 export const NOTCH_PLAY_INK = { left: 23.5, width: 45 };   // where the triangle's ink lies inside its 72 px button (measured from pixels at four viewports: 23.5 to 23.7 and 45.0; the glyph itself is not moved)
 /**
  * The margins that put the Play button's ink `wall` px from the wall and `tile` px from the first recent, given the flex `gap` between the tiles and how far the row's own
