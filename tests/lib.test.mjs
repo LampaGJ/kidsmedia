@@ -459,9 +459,9 @@ test('sync: the status dot', () => {
   assert.equal(syncStatus({ pending: 0, lastOk: false }), 'offline'); assert.equal(syncStatus({ pending: 0, lastOk: null }), 'offline');
 });
 
-const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.6.15 (KHTML, like Gecko) Version/26.0 Safari/605.6.15';
-const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.6.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
-const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.6.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.11.05 (KHTML, like Gecko) Version/26.0 Safari/605.11.05';
+const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.11.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const IPAD_UA = 'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.11.05 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
 const ipadEnv = { ua: IPAD_MAC_UA, maxTouchPoints: 5, screenWidth: 834, screenHeight: 1194, dpr: 2, cores: 8, colorDepth: 24, language: 'en-US' };
 
 test('fingerprint: an iPad that presents a Mac UA is an iPad, an iPhone is an iPhone, a Mac without touch is a Mac', () => {
@@ -1110,7 +1110,7 @@ test('player title parts (#29): Show - Episode - S01E37, only the code is kept w
 });
 test('fullscreen routes (#29): iPhone drops playsinline so play() itself goes full screen; the video element routes are tried in order', () => {
   assert.equal(playsInline('Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)'), false);
-  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.6.15'), true);   // iPad reports a Mac
+  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.11.05'), true);   // iPad reports a Mac
   assert.equal(playsInline(''), true);
   assert.deepEqual(fullscreenRoutes({ requestFullscreen() {}, webkitEnterFullscreen() {} }), ['requestFullscreen', 'webkitEnterFullscreen']);
   assert.deepEqual(fullscreenRoutes({}), []); assert.deepEqual(fullscreenRoutes(null), []);
@@ -1400,7 +1400,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.6.1', 'app.js?b=5.6.1', 'lib.js?b=5.6.1', 'sfx.js?b=5.6.1'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.11.0', 'app.js?b=5.11.0', 'lib.js?b=5.11.0', 'sfx.js?b=5.11.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -1544,7 +1544,7 @@ test('#33: the close button is a red disc with a heavy white X, at least 44 px, 
   assert.ok(!/\.s-x svg[^{]*\{[^}]*rotate/.test(CSS) && !/\.s-go svg[^{]*\{[^}]*(rotate|transform)/.test(CSS));
 });
 
-// ============================================ the speaker and music buttons are gone; the grown-ups sheet (#40, 5.6.1) --
+// ============================================ the speaker and music buttons are gone; the grown-ups sheet (#40, 5.11.0) --
 import { GROWNUPS_HASH, SFX_LEVELS as GU_LEVELS, sfxLevelOf, withSfxLevel, sfxOn as guSfxOn, sfxVolume as guVol, voicePromptOn as guVoice, withVoicePref as guWithVoice } from '../web/lib.js';
 test('#40: #voiceBtn and #sfxBtn no longer exist anywhere in the child UI', () => {
   const html = readCss(new URL('../web/index.html', import.meta.url), 'utf8');
@@ -1580,7 +1580,7 @@ test('#40: the grown-ups sheet is reached only by the hash, has no button anywhe
   assert.ok(/\.gu-seg button \{ flex: 1 1 0; min-height: 68px;/.test(CSS));
 });
 
-// ============================================ the open search bar's ring stays on screen and is gold (#41, 5.6.1) --
+// ============================================ the open search bar's ring stays on screen and is gold (#41, 5.11.0) --
 test('#41: the open bar sits its ring plus a gap in from each screen edge, so the whole gold ring shows; no purple', () => {
   const root = CSS.slice(CSS.indexOf(':root'), CSS.indexOf('}', CSS.indexOf(':root')));
   const ring = +/--sring:\s*(\d+)px/.exec(root)[1], gap = +/--sgap:\s*(\d+)px/.exec(root)[1];
@@ -1671,4 +1671,29 @@ test('sort control (#42): teal selection with 3 px gap and concentric radii, a d
   const lum = (hex) => { const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((x) => (x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4)); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
   assert.ok(ratio('#4ee6c0', '#2b1a00') >= 7, 'dark ink on the teal: AAA');
+});
+
+// ------------------------------------------------------------------ instant sound (#43) --
+import { PRESS_DOWN, pressSoundEvent, clickAfterDown, latencyMs, DOWN_DEDUPE_MS } from '../web/lib.js';
+test('#43 pure scheduling: which events start on pointerdown, the click dedupe, the latency maths', () => {
+  const evs = PRESS_DOWN.map((p) => p[1]);
+  assert.deepEqual([...new Set(evs)].sort(), ['footer-toggle', 'heart', 'menu-choose', 'page-back', 'play-pressed', 'search-close', 'search-open', 'sort-change']);
+  for (const sel of PRESS_DOWN.map((p) => p[0]).join(',').split(',')) assert.ok(!/\.card|\.ep\b|\.eplink|\.mini/.test(sel), 'posters, episode rows and recents tiles stay on click: ' + sel);
+  assert.equal(pressSoundEvent('heart', false), 'favorite-on'); assert.equal(pressSoundEvent('heart', true), 'favorite-off'); assert.equal(pressSoundEvent('footer-toggle', true), 'footer-toggle');
+  assert.equal(clickAfterDown(undefined, 1000), false); assert.equal(clickAfterDown(1000, 1000 + DOWN_DEDUPE_MS - 1), true); assert.equal(clickAfterDown(1000, 1000 + DOWN_DEDUPE_MS), false); assert.equal(clickAfterDown(1000, 500), false);
+  assert.equal(latencyMs(100, 112.46), 12.5); assert.equal(latencyMs(0, 5000), null); assert.equal(latencyMs(undefined, 5), null); assert.equal(latencyMs(10, 5), null);
+  for (const e of Object.keys(SFX_FILES)) assert.ok(typeof e === 'string');
+  for (const e of evs.map((x) => pressSoundEvent(x, false)).concat(['favorite-off'])) assert.ok(Object.hasOwn(SFX_FILES, e), e + ' is a wired event');
+});
+test('#43 static: sfx.js makes the context at load, decodes all clips in the background, resumes from the first gesture and on pageshow and visibility, primes, reuses gains', () => {
+  const sfxSrc = readFileSync(new URL('../web/sfx.js', import.meta.url), 'utf8'), app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
+  assert.ok(/export function initSfx\(ui\) \{[\s\S]*?makeCtx\(\)/.test(sfxSrc) && /new AC\(\{ latencyHint: 'interactive' \}\)/.test(sfxSrc));
+  assert.ok(/Object\.entries\(SFX_FILES\)\.map\(async/.test(sfxSrc) && /decodeAudioData/.test(sfxSrc) && /requestAnimationFrame\(\(\) => setTimeout/.test(sfxSrc), 'all clips, after the first paint');
+  for (const t of ['pointerdown', 'touchstart']) assert.ok(sfxSrc.includes(`'${t}'`), t);
+  assert.ok(/capture: true, passive: true/.test(sfxSrc) && /'visibilitychange'/.test(sfxSrc) && /addEventListener\('pageshow'/.test(sfxSrc) && /createBuffer\(1, 1, 22050\)/.test(sfxSrc));
+  assert.ok(/gains\.set\(event, g\)/.test(sfxSrc) && !/createGain\(\)[^;]*;\s*\n\s*g\.gain\.value = gain/.test(sfxSrc.slice(sfxSrc.indexOf('function startNow'), sfxSrc.indexOf('function play'))), 'one gain node per clip, made once');
+  assert.ok(/\(sfx\|motion\)=debug/.test(sfxSrc) && /export const sfxDown/.test(sfxSrc));
+  assert.ok(/initPressSounds\(\)/.test(app) && /sfxDown\(pressSoundEvent\(/.test(app) && /e\.isPrimary/.test(app));
+  assert.ok(!sfxSrc.includes('loading = decodeAll'), 'no decode waiting for the first touch');
+  assert.ok(/warmShake\(\)/.test(sfxSrc.slice(sfxSrc.indexOf('const gesture')), 'the shake pool is warmed on the first touch, not at start'));
 });

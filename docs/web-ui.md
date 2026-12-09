@@ -888,7 +888,7 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
   requests; that file is not part of this change.
 - **Start-up is failure-safe (black-screen fix, 2026-12-09).** The owner's device showed only black after v5.1 was deployed; the simulator
   never reproduced it (details and evidence: `claudedocs/research/2026-12-09-black-screen/README.md`). Four rules now hold, each with a
-  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.6.1`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
+  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.11.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
   watchdog's `B`), `app.js` (`lib.js?b=`, `sfx.js?b=`) and `sfx.js` (`lib.js?b=`); a browser that holds an old `lib.js` under another url
   can never pair it with a new `app.js`. **Change the id in all six places when a web file changes in a way an older copy of another file
   would break (a new export, a new element id); the test fails if they differ.** (2) Sound is optional: `app.js` loads `sfx.js` with a
@@ -1066,3 +1066,22 @@ Owner, 2026-12-09: the selected option takes the button's teal, the divider is s
 | Option icon | 32 px box, stroke 3.4 | 40 px box, stroke 3.6: the closed button's icon box (40) and stroke (3.6); the tick stays 32 px |
 
 The ring around the container is a `box-shadow`, so nothing is clipped. Sounds, the item spring and the half-speed motion are unchanged. Screenshots: `screenshots/v561-*`.
+
+## Instant sound (5.11.0, #43 part 1)
+
+Owner, 2026-12-09, on a device: "UI sound effects seem delayed--we need to preload them in the browser for instant playback."
+
+- **Cause, measured** (`claudedocs/research/2026-12-09-sfx-latency/measurements.json`). Before 5.11.0 the audio context was created only on the first touch (`web/sfx.js`, `unlock()`), all 35 clips (the 18 UI clips and the 17-clip shake pool) were decoded only after that (121 ms in the Simulator, longer on a phone's CPU under a running animation), the first press sound was dropped outright (`sfx()` saw no running context, called `unlock()` and returned false), every later press sound started on `click` (after the finger lifted), and each play created a source and a gain node. nginx sends `no-cache` on `location /`, so each clip also revalidates once per load.
+- **Now.** The context is created at load, suspended; the 18 UI clips (91,679 bytes) are fetched and decoded in the background right after first paint (wall 294 ms in the Simulator, all 18 ready before any touch; `decodeAudioData` works on a suspended context), one gain node per clip is made once. The shake pool (17 clips, about 246 KB) loads on the first touch, not at start. The context is resumed from the first `pointerdown` or `touchstart` in the capture phase, on `visibilitychange`, on `pageshow` and whenever it is not running (iOS 'interrupted'), with a one-sample silent buffer played so the first real sound does not pay for a cold output. A sound asked for while the context is resuming starts the moment it runs if that is within 300 ms.
+- **Which sound starts when** (`PRESS_DOWN` in `web/lib.js`). On pointerdown: heart (the state it is going to), sort arrow and sort option, footer toggle, search button and its X, long-press menu option, Back, the big Play buttons. These fire 80 to 150 ms before a click. On click: poster cards, episode rows and recents tiles (a swipe that starts on them stays silent), and every sound that follows an action (page-forward, item-opened, long-press-start and menu-open, error, search-key, fullscreen-enter). A press sound that already played from pointerdown makes the click-time call for the same event drop itself for 900 ms; the per-event cooldown is unchanged.
+- **Debug line.** `?sfx=debug` (or `?motion=debug`) shows the context state, clips ready, bytes, decode time, `baseLatency` (0.003 s in the Simulator), `outputLatency` (Safari does not expose it) and the last landing-to-start latency.
+- **Only a real iPad can show:** the hardware output latency of the speaker path, landing-to-start on a running context (the Simulator cannot unlock audio from synthetic events), and the finger-down to click gap.
+- **Header block for nginx (to add after the HTTPS work lands; `rootfs/` is not touched here).** Inside the server block, before `location /`:
+
+```
+location /audio/ {
+    add_header Cache-Control "public, max-age=604800";
+}
+```
+
+  Clips keep their file names, so a changed clip needs a new name or a 7 day wait; use `max-age=86400` if clips will change often.

@@ -9,17 +9,18 @@ import {
   DEVICE_KEY, GUEST, deviceFingerprint, startProfile, readIdentity, identityDecision, pkey, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, favoritesOf, recentOf, sortsOf, playedMap,
   voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, tabPad, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPath, notchMode, stripFit, NOTCH_PAD, NOTCH_PLAY, NOTCH_PLAY_GAP, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
   posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, shouldCloseMenu, MENU_LABEL,
-  motionMs, withSfxPref, sfxOn, sfxVolume, sameSequence, VIEWPORT_META, VIEWPORT_NUDGE, isZoomed, mashDue, isPalm, touchState, touchStep, tapAllowed, shouldReturnHome, anchorAction, GROWNUPS_HASH, SFX_LEVELS, sfxLevelOf, withSfxLevel,
-} from './lib.js?b=5.6.1';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
+  motionMs, withSfxPref, sfxOn, sfxVolume, sameSequence, PRESS_DOWN, pressSoundEvent, VIEWPORT_META, VIEWPORT_NUDGE, isZoomed, mashDue, isPalm, touchState, touchStep, tapAllowed, shouldReturnHome, anchorAction, GROWNUPS_HASH, SFX_LEVELS, sfxLevelOf, withSfxLevel,
+} from './lib.js?b=5.11.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
 window.__kmBoot = 1;           // the watchdog in index.html reads this: the module graph linked and this file is running
 
 // Sound is optional. sfx.js is loaded on its own, after the page works, so a missing, stale or broken sfx.js (or no Web Audio at all) can only mean
 // silence: it can never stop app.js from starting, and `sfx()` never throws.
-let sfxPlay = null;
+let sfxPlay = null, sfxDownPlay = null;
 const sfx = (event) => { try { return sfxPlay ? sfxPlay(event) : false; } catch { return false; } };
+const sfxDown = (event) => { try { return sfxDownPlay ? sfxDownPlay(event) : false; } catch { return false; } };
 function startSfx() {
   try {
-    import('./sfx.js?b=5.6.1').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; }).catch(() => { /* silent */ });
+    import('./sfx.js?b=5.11.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; }).catch(() => { /* silent */ });
   } catch { /* an engine without dynamic import: silent */ }
 }
 
@@ -1158,6 +1159,21 @@ function migrateGuest(toId) {
 // ---------------------------------------------------------------- child-proof touch (#37) --
 // A young child pinches, mashes, long-presses, drags with a palm, swipes from the edge and walks away. This listens for all of it; every decision is a pure
 // function in lib.js (tested). A page cannot stop the system gestures; Guided Access is the real mitigation (docs/web-ui.md says so).
+// Press sounds start on pointerdown (#43): the rule per event is PRESS_DOWN in lib.js. Only the first finger of a gesture, and only on a control that is live (not disabled or inert).
+function initPressSounds() {
+  document.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (!e.isPrimary || !e.target.closest) return;
+    for (const [sel, event] of PRESS_DOWN) {
+      const el = e.target.closest(sel);
+      if (!el || el.closest('[inert], [disabled]')) continue;
+      if (sel === '#searchBtn' && $('#finder').dataset.open === 'true') return;
+      if (sel === '#sx' && $('#finder').dataset.open !== 'true') return;
+      sfxDown(pressSoundEvent(event, el.getAttribute('aria-pressed') === 'true'));
+      return;
+    }
+  }, true);
+}
 function initGuard() {
   const stop = (e) => { e.preventDefault(); };
   for (const t of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(t, stop, { passive: false });   // WebKit's pinch events
@@ -1210,7 +1226,7 @@ function initGuard() {
 }
 
 async function boot() {
-  initGuard();
+  initGuard(); initPressSounds();
   startSfx();
   // A press that has no sound of its own: a poster, a sort label, the small switches. On click (the release), never on pointerdown: a swipe that starts on a poster must stay silent.
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.card:not([data-path]), .seg-label')) sfx('tap-poster'); }, true);

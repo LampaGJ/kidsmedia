@@ -705,6 +705,24 @@ export const sfxVolume = (ui) => { const v = uiObj(ui)[SFX_PREF_VOL]; return typ
 /** pref:ui with the sound switch and/or volume set; the other members are kept and the result stays a small object of scalars. */
 export const withSfxPref = (ui, { on, vol } = {}) => ({ ...uiObj(ui), ...(on === undefined ? {} : { [SFX_PREF_ON]: !!on }), ...(vol === undefined ? {} : { [SFX_PREF_VOL]: Math.min(1, Math.max(0, Number(vol) || 0)) }) });
 /** The gain for one event: 0 for an unknown event or when the switch is off; the quiet events at half; times the volume pref. */
+// Sound timing (v5.11, #43). WHEN each sound starts is a rule per event, not a habit:
+//   ON POINTERDOWN (the press itself is the feedback, a control that is fixed on the screen or a hero button, and a finger that lands on it means to press it): the heart, the
+//   sort arrow and a sort option, the footer toggle, the search button and its X, a long-press menu option, the Back button, the big Play buttons. These start 80 to 150 ms
+//   earlier than a click, which fires only after the finger lifts.
+//   ON CLICK (a swipe that starts on it must stay silent): poster cards, episode rows, recents tiles; and every sound that follows an action (page-forward, item-opened,
+//   long-press-*, error, search-key, fullscreen-enter), which plays from the code that does the action.
+// A press sound that already played from pointerdown is dropped when the click-time call for the same event arrives within DOWN_DEDUPE_MS.
+export const DOWN_DEDUPE_MS = 900;
+export const PRESS_DOWN = [
+  ['.heart', 'heart'], ['.seg-arrow', 'sort-change'], ['.smitem:not(.sel)', 'sort-change'], ['#tabs button', 'footer-toggle'], ['#searchBtn', 'search-open'],
+  ['#sx', 'search-close'], ['.tmitem', 'menu-choose'], ['.round.back', 'page-back'], ['a.resume, a.mplay, a.alt, a.restart, .bigplay', 'play-pressed'],
+];
+/** The sound event for a press on a PRESS_DOWN key. A heart sounds the state it is going TO: pressed now means it is being turned off. */
+export const pressSoundEvent = (event, pressed) => (event === 'heart' ? (pressed ? 'favorite-off' : 'favorite-on') : event);
+/** True when a click-time sound call for `event` must be dropped because pointerdown already played it (downAt = performance.now() of that play, or undefined). */
+export const clickAfterDown = (downAt, now, ms = DOWN_DEDUPE_MS) => Number.isFinite(downAt) && now >= downAt && now - downAt < ms;
+/** Milliseconds from the finger landing to the source starting; null when there was no recent landing (a sound that did not come from a touch). */
+export const latencyMs = (down, start, max = 1500) => (Number.isFinite(down) && Number.isFinite(start) && start >= down && start - down <= max ? Math.round((start - down) * 10) / 10 : null);
 // The shake sound (#38) is a POOL: one clip, picked at random, never the same one twice in a row. Files are web/audio/sfx/shake/<name> (17 clips, 246 KB in all,
 // loaded lazily after the first touch, so they are NOT in SFX_FILES). shake-zany.m4a at the top of audio/sfx/ is a copy of shake-01 and is not used.
 export const SHAKE_DIR = 'shake/';
