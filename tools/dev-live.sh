@@ -51,6 +51,8 @@ case "${1:-status}" in
     if running; then echo "already running (pid $(cat "$PIDFILE"))"; else
       [ -f "$DATA/library.json" ] || { echo "no library.json in $DATA (set DEV_DATA)" >&2; exit 1; }
       build_media
+      # The state service serves the setup profile from <web root>/ca/ (the live web/ folder here).
+      export KIDSMEDIA_WEB_ROOT="$REPO/web"
       nohup python3 -I "$REPO/tools/dev-server.py" --data "$DATA" --media "$MEDIA" --web "$REPO/web" \
         --port "$PORT" --host 0.0.0.0 --state-port "$STATE_PORT" --state-dir "$STATE_DIR" >"$LOG" 2>&1 &
       echo $! >"$PIDFILE"
