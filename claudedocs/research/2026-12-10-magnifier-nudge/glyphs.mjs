@@ -2,8 +2,9 @@
 import { createRequire } from 'node:module';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { quiet, quietStats } from '../_harness/quiet.mjs';
 const require = createRequire(import.meta.url);
-const { webkit } = require('/private/tmp/eng-draft-443/node_modules/playwright-core');
+const { webkit } = require('/Volumes/Local Files/Projects/cutout/node_modules/playwright-core');
 const [base, tag] = process.argv.slice(2);
 const OUT = fileURLToPath(new URL('./screenshots/', import.meta.url)); mkdirSync(OUT, { recursive: true });
 const seed = JSON.parse(JSON.parse(readFileSync('/tmp/km-work/backup-pad.json', 'utf8')));
@@ -18,7 +19,7 @@ const browser = await webkit.launch({ executablePath: process.env.HOME + '/Libra
 const res = {};
 const r2 = (x) => Math.round(x * 100) / 100;
 for (const [name, [w, h, dpr]] of Object.entries(SIZES)) {
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, isMobile: true, hasTouch: true });
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, isMobile: true, hasTouch: true }); await quiet(ctx);
   const page = await ctx.newPage(); const errs = [];
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); }); page.on('pageerror', (e) => errs.push(String(e)));
   await seedAndLoad(page, base + '/?v=' + Math.random() + '&norec=2');

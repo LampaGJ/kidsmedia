@@ -2,8 +2,9 @@
 import { createRequire } from 'node:module';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { quiet, quietStats } from '../_harness/quiet.mjs';
 const require = createRequire(import.meta.url);
-const { webkit } = require('/private/tmp/eng-draft-443/node_modules/playwright-core');
+const { webkit } = require('/Volumes/Local Files/Projects/cutout/node_modules/playwright-core');
 const [base, tag] = process.argv.slice(2);
 const OUT = fileURLToPath(new URL('./screenshots/', import.meta.url)); mkdirSync(OUT, { recursive: true });
 const seed = JSON.parse(JSON.parse(readFileSync('/tmp/km-work/backup-pad.json', 'utf8')));
@@ -33,7 +34,7 @@ const boxes = (page, sel) => page.evaluate((s) => {
 const browser = await webkit.launch({ executablePath: process.env.HOME + '/Library/Caches/ms-playwright/webkit-2388/pw_run.sh' });
 const res = {};
 for (const [name, [w, h, dpr]] of Object.entries(SIZES)) {
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, isMobile: true, hasTouch: true });
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, isMobile: true, hasTouch: true }); await quiet(ctx);
   const { page, errs } = await openPage(ctx, null); const r = { arrivals: {} };
   // ---- Part A: where each arrival lands
   await page.waitForTimeout(1200); await page.evaluate(() => scrollTo(0, 500)); await page.waitForTimeout(500); r.arrivals.homeScrolledTo = await Y(page);
@@ -59,7 +60,7 @@ for (const [name, [w, h, dpr]] of Object.entries(SIZES)) {
   r.one.units = await page.evaluate(() => { const u = (v) => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;visibility:hidden;height:' + v; document.body.append(d); const h = d.getBoundingClientRect().height; d.remove(); return h; }; return { svh: u('100svh'), dvh: u('100dvh'), lvh: u('100lvh'), innerHeight }; });
   await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(500);
   await ctx.close();
-  const ctx2 = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, isMobile: true, hasTouch: true });
+  const ctx2 = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, isMobile: true, hasTouch: true }); await quiet(ctx2);
   const p2 = await openPage(ctx2, many); await go(p2.page, '#/movie/m-aladdin', 2400);
   r.many = { files: await p2.page.evaluate(() => document.querySelectorAll('#movie .alt').length + 1), top: await boxes(p2.page, '#movie') };
   await p2.page.screenshot({ path: OUT + tag + '-movie4-' + name + '.jpg', type: 'jpeg', quality: 55 });

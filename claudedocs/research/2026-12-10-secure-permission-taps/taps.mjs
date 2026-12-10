@@ -2,8 +2,9 @@
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-const require = createRequire('/private/tmp/eng-draft-443/');
-const { webkit } = require('playwright-core');
+import { quiet, quietStats } from '../_harness/quiet.mjs';
+const require = createRequire('/Volumes/Local Files/Projects/cutout/node_modules/playwright-core/');
+const { webkit } = require('./index.js');
 const URL0 = process.argv[2] || 'http://127.0.0.1:8199/secure';
 const OUT = fileURLToPath(new URL('./screenshots/' + (process.env.SUB || ''), import.meta.url)); mkdirSync(OUT, { recursive: true });
 const SIZES = { 'iphone': { width: 393, height: 852, deviceScaleFactor: 3 }, 'ipad-portrait': { width: 834, height: 1194, deviceScaleFactor: 2 }, 'ipad-landscape': { width: 1180, height: 820, deviceScaleFactor: 2 }, 'iphone-landscape': { width: 844, height: 390, deviceScaleFactor: 3 } };
@@ -37,7 +38,7 @@ async function run(name, o, { trusted = false, path = '', after, wait = 2400, si
   if (process.env.ONLY && !new RegExp(process.env.ONLY).test(name)) return;
   for (const [sz, vp] of Object.entries(SIZES)) {
     if (sizes && !sizes.includes(sz)) continue;
-    const ctx = await b.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.deviceScaleFactor, hasTouch: true, isMobile: true });
+    const ctx = await b.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.deviceScaleFactor, hasTouch: true, isMobile: true }); await quiet(ctx);
     const page = await ctx.newPage(); const errs = [];
     page.on('console', (m) => { if (m.type() === 'error' && !/healthz|Failed to load resource|kidsmedia\.local/.test(m.text())) errs.push(m.text()); }); page.on('pageerror', (e) => errs.push(String(e)));
     await page.route('https://kidsmedia.local/healthz', (r) => trusted ? r.fulfill({ status: 200, body: 'ok', headers: { 'access-control-allow-origin': '*' } }) : r.abort());

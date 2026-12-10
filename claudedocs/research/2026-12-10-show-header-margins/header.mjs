@@ -2,8 +2,9 @@
 import { createRequire } from 'node:module';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { quiet, quietStats } from '../_harness/quiet.mjs';
 const require = createRequire(import.meta.url);
-const { webkit } = require('/private/tmp/eng-draft-443/node_modules/playwright-core');
+const { webkit } = require('/Volumes/Local Files/Projects/cutout/node_modules/playwright-core');
 const [base, tag] = process.argv.slice(2);
 const OUT = fileURLToPath(new URL('./screenshots/', import.meta.url)); mkdirSync(OUT, { recursive: true });
 const seed = JSON.parse(JSON.parse(readFileSync('/tmp/km-work/backup-pad.json', 'utf8')));
@@ -31,13 +32,13 @@ async function open(ctx, library) {
 const browser = await webkit.launch({ executablePath: process.env.HOME + '/Library/Caches/ms-playwright/webkit-2388/pw_run.sh' });
 const res = {};
 for (const [name, [w, h, dpr]] of Object.entries(SIZES)) {
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, isMobile: true, hasTouch: true });
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, isMobile: true, hasTouch: true }); await quiet(ctx);
   const { page, errs } = await open(ctx, null); const r = {};
   r.m = await page.evaluate(M);
   await page.evaluate((m) => { for (const x of [m.backCx, m.searchCx]) { const d = document.createElement('div'); d.className = 'guide75'; d.style.cssText = 'position:fixed;top:0;bottom:0;width:1px;background:#ff2d9a;z-index:99999;pointer-events:none;left:' + x + 'px'; document.body.append(d); } }, r.m);
   await page.screenshot({ path: OUT + tag + '-' + name + '.jpg', type: 'jpeg', quality: 55 });
   await ctx.close();
-  const ctx2 = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, isMobile: true, hasTouch: true });
+  const ctx2 = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, isMobile: true, hasTouch: true }); await quiet(ctx2);
   const p2 = await open(ctx2, longT); r.long = await p2.page.evaluate(M); errs.push(...p2.errs);
   res[name] = { ...r, errs }; await ctx2.close();
 }
