@@ -1654,3 +1654,12 @@ Owner, 2026-12-10, completing the cut-off sentence of #79: "show toast messages 
 - **Header.** The header is the Back button's row (80 px, exactly, so a toast never moves the cards) and sits above `main`; the title is left-aligned, starting 16 px right of the button (x 110).
 - **Evidence:** `claudedocs/research/2026-12-10-secure-less-top/` (`toast.mjs`, `results-after80.json`, screenshots).
 - **Only a real iPad or iPhone can confirm:** that VoiceOver reads each toast once, and how the 24 px three-line toast reads at arm's length on a phone.
+
+## The player: one custom controls layer, the close X and AirPlay (#72, #73, #74, 5.48.0)
+
+The player has no native controls on any device or start path. The full notes, with the measurements and what only a real device can confirm, are in [`claudedocs/research/2026-12-10-player-rework/NOTES.md`](../claudedocs/research/2026-12-10-player-rework/NOTES.md).
+
+- **Close X (#72).** It is the Back button's twin: the same box (80 px), corner and glass as `.round.back`, from the same variables.
+- **One stage, three layers (#73).** `.pstage` fills the viewport and holds the media video, an empty hidden camera slot and our controls, in that order on the `--z-pmedia`, `--z-pcam` and `--z-pctl` tokens. The camera slot is where magic mode (#51) will draw; it asks for nothing today.
+- **Controls (#73).** A 120 px Play/Pause, a seek bar with a 64 px touch zone (applied when the finger lifts), elapsed and remaining time, Mute, AirPlay and the X. They hide after 3 s of play and a tap on the empty layer brings them back. `playsinline` is on for every device. Fullscreen is the stage's, never the video's (iPhone has no element fullscreen, so the stage's CSS fill is its fullscreen).
+- **AirPlay (#74).** The picker has one call site, on the player's own visible video. A card's AirPlay opens the player at the saved place and opens the picker in the same tap. The hidden 2 px element is only a probe for "a target is around". `window.__kmAir` holds the route facts for a real-device check. A web page cannot turn on iPadOS Screen Mirroring; only Control Center can.
