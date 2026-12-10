@@ -137,7 +137,7 @@
   </div>
 </main>
 <script type="module">
-import { secureState, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_VISIBLE_MS } from './secure-state.js?b=5.30.0';
+import { secureState, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_VISIBLE_MS, PING_STALE_MS, shortcutStateOf, hopFragment, parseHop } from './secure-state.js?b=5.31.0';
 var $ = function (id) { return document.getElementById(id); };
 var KEY = 'km.secure.v2', PENDING = 'pendingPing', HOST = 'kidsmedia.local';
 var KINDS = ['shortcut', 'certificate', 'camera', 'motion'];
@@ -145,23 +145,30 @@ var KINDS = ['shortcut', 'certificate', 'camera', 'motion'];
 // #reset in the address clears what this page saved (a debugging flag, no button)
 if (/[#&]reset=1(&|$)/.test(location.hash)) { try { localStorage.removeItem('km.secure.v2'); sessionStorage.removeItem('pendingPing'); } catch (e) { /* none */ } }
 // ---- saved progress: the round trip through Shortcuts and Settings RESTARTS this script (a navigation, not a function return), so everything lives in storage
-var saved = { sc: 'unknown', added: false, step: 'download', asked: false, trusting: false };
+var saved = { sc: 'unknown', at: 0, added: false, step: 'download', asked: false, trusting: false };   // sc 'ready' is only ever written from a pong this page asked for, with its timestamp `at` (#60)
 try { var raw = localStorage.getItem(KEY); if (raw) saved = Object.assign(saved, JSON.parse(raw)); } catch (e) { /* private mode: in memory only */ }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* in memory only */ } }
 function getPending() { try { var p = JSON.parse(sessionStorage.getItem(PENDING) || 'null'); return p && typeof p.t === 'number' ? p : null; } catch (e) { return null; } }
 function setPending(p) { try { if (p) sessionStorage.setItem(PENDING, JSON.stringify(p)); else sessionStorage.removeItem(PENDING); } catch (e) { /* none */ } }
+// the ping this page started is also noted in localStorage: Shortcuts may hand back to a NEW Safari tab, which has no sessionStorage; an answer is only believed when a ping is on record (a stale or foreign ?result=pong is not)
+var PINGED = 'km.secure.pingAt';
+function notePinged(on) { try { if (on) localStorage.setItem(PINGED, String(Date.now())); else localStorage.removeItem(PINGED); } catch (e) { /* none */ } }
+function pingedAge() { try { var t = Number(localStorage.getItem(PINGED)); return t > 0 ? Date.now() - t : null; } catch (e) { return null; } }
 
 // ---- what the address carries on arrival: a callback from Shortcuts (?result= or ?errorMessage=), and the state handed over from the http page (#sc=)
 var q = location.search, hash = location.hash;
 if (hasCallback(q)) {
-  var p0 = getPending();
-  var verdict = pingDecision({ pendingAge: p0 ? Date.now() - p0.t : null, callback: parseReturn(q), wasHidden: true, visibleMs: 0 });
-  if (verdict === 'ready' || verdict === 'missing') { saved.sc = verdict; if (verdict === 'missing') saved.added = false; }
-  setPending(null); save();
+  var p0 = getPending(), asked0 = p0 ? Date.now() - p0.t : pingedAge();   // a ping this page started, in this tab or (a new tab) on record
+  var verdict = pingDecision({ pendingAge: asked0, callback: parseReturn(q), wasHidden: true, visibleMs: 0 });
+  if (asked0 != null && asked0 <= PING_STALE_MS) {
+    if (verdict === 'ready') { saved.sc = 'ready'; saved.at = Date.now(); }   // the only place a Shortcut answer is believed, stamped with the time of the answer
+    else if (verdict === 'missing') { saved.sc = 'missing'; saved.at = 0; saved.added = false; }
+  }
+  setPending(null); notePinged(false); save();
 }
 var autoSetup = /[#&]setup=1(&|$)/.test(hash);       // only a page opened by the hop after the certificate turned green runs the automatic questions; a plain visit never asks by surprise
-var m = /[#&]sc=(ready|missing|unknown)/.exec(hash);
-if (m && saved.sc === 'unknown') { saved.sc = m[1]; save(); }
+var hopped0 = parseHop(hash, Date.now());      // the http page's fresh answer, with its timestamp; an untimed, stale or malformed #sc= is ignored
+if (hopped0 && saved.sc !== 'ready') { saved.sc = 'ready'; saved.at = hopped0.at; save(); }
 if (q || hash) { try { history.replaceState(null, '', location.pathname); } catch (e) { /* the address stays */ } }
 
 // ---- the facts
@@ -176,7 +183,7 @@ function listenMotion(ms) { window.addEventListener('devicemotion', onMotion); s
 function facts() {
   return {
     server: server, polling: !!pollTimer && !pollAbsent && !pollFailed, pollFailed: pollFailed && !pollAbsent, pingOut: !!getPending(), certWaiting: !!saved.trusting, settling: settling,
-    shortcutState: saved.sc, shortcutAdded: saved.added, certTrusted: certTrusted, certStep: saved.step, asked: saved.asked,
+    shortcutState: shortcutStateOf({ sc: saved.sc, at: saved.at, now: Date.now() }), shortcutAdded: saved.added, certTrusted: certTrusted, certStep: saved.step, asked: saved.asked,
     isSecureContext: window.isSecureContext === true,
     hasMotionApi: typeof DeviceMotionEvent !== 'undefined' || typeof DeviceOrientationEvent !== 'undefined',
     hasRequestPermission: typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function',
@@ -224,7 +231,7 @@ function testCert() {
 }
 function hop() {              // trusted, still on http: go to the secure page by ourselves, carrying what we know (the two origins do not share storage)
   if (hopped || window.isSecureContext === true || location.protocol !== 'http:') return;
-  hopped = true; location.replace('https://' + HOST + '/secure#setup=1&sc=' + saved.sc + '&cert=1');
+  hopped = true; location.replace('https://' + HOST + '/secure#' + hopFragment({ sc: saved.sc, at: saved.at, now: Date.now() }));   // the answer goes with its timestamp, only while fresh
 }
 
 
@@ -241,7 +248,7 @@ function poll() {
     pollFailed = false;
     if (j && j.v === 1 && typeof j.shortcut === 'boolean' && typeof j.profile === 'boolean' && typeof j.trusted === 'boolean') {
       server = { shortcut: j.shortcut, profile: j.profile, trusted: j.trusted };
-      if (j.shortcut && saved.sc === 'unknown') { saved.sc = 'ready'; setPending(null); save(); }   // the Pi's answer is history: it never overrules a ping that just found nothing ('missing') or one that answered
+      // #60: the Pi's shortcut fact is history (any Shortcut run phones home): it goes to `server` and only chooses the button word; it is never saved as ready
       if (j.profile && saved.step === 'download') { saved.step = 'install'; save(); }
       if (j.trusted) certTrusted = true;
     }
@@ -257,8 +264,8 @@ var visibleTimer = 0;
 function evalPing(visibleMs) {
   var p = getPending(); if (!p) return;
   var d = pingDecision({ pendingAge: Date.now() - p.t, callback: null, wasHidden: !!p.hidden, visibleMs: visibleMs });
-  if (d === 'missing') { saved.sc = 'missing'; saved.added = false; save(); setPending(null); render(); }
-  else if (d === 'cancelled') setPending(null);
+  if (d === 'missing') { saved.sc = 'missing'; saved.at = 0; saved.added = false; save(); setPending(null); notePinged(false); render(); }
+  else if (d === 'cancelled') { setPending(null); notePinged(false); }
 }
 function cameFront() {
   if (camStatus) cameraState = camStatus.state;
@@ -352,7 +359,7 @@ $('cards').addEventListener('click', function (e) {
 });
 function run(text) {
   var ping = text === 'ping';
-  if (ping) setPending({ t: Date.now(), hidden: false });
+  if (ping) { setPending({ t: Date.now(), hidden: false }); notePinged(true); }
   saved.asked = true; save();
   location.href = runUrl(text, ping);            // from inside this tap: Safari asks "Open in Shortcuts?"
 }

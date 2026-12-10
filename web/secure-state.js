@@ -3,13 +3,13 @@
 // tests/lib.test.mjs asserts every row. It imports this file and nothing of the app.
 //
 // Inputs (plain values):
-//   shortcutState     'ready' | 'missing' | 'unknown'   what the ping through the Shortcuts app said (unknown: not asked yet)
+//   shortcutState     'ready' | 'missing' | 'unknown'   'ready' only from a pong this page asked for, no older than SHORTCUT_FRESH_MS (shortcutStateOf decides); 'missing': a ping stayed silent; 'unknown': no fresh answer
 //   shortcutAdded     "Install Shortcut" was tapped, so the next button asks the Shortcuts app (Run Shortcut) instead of adding it again
 //   certTrusted       true | false | null               the https request to the box completed (true) or failed (false); null: not tried yet
 //   certStep          'download' | 'install' | 'trust'  'download': the profile has not been downloaded yet (Install Certificate); the other two mean it was (Trust Certificate; the step only picks which Shortcut mode opens Settings)
 //   asked             the Shortcuts app was opened from this page before (kept as an input; the page no longer says anything about it)
 //   isSecureContext, hasMotionApi, hasRequestPermission, motionSeen, motionPermission ('granted'|'denied'|'prompt'|null), hasGetUserMedia, cameraState ('granted'|'denied'|'prompt'|null)
-//   server       the Pi's answer from GET /state/v1/setup/status: { shortcut, profile, trusted } (booleans) or null when not known; the Pi's answer wins over the page's own guesses
+//   server       the Pi's answer from GET /state/v1/setup/status: { shortcut, profile, trusted } (booleans) or null when not known; profile and trusted win over the page's guesses; shortcut only picks the Shortcut button (Run Shortcut), never green (#60)
 //   polling           the status poll is running and answering (silent now: the ring says which card is next); pollFailed: it could not be reached (never red: the card to act on shows a spinner)
 //   pingOut      the Shortcut ping is out (the Shortcuts app was opened and has not answered yet)
 //   certWaiting  Trust Certificate was tapped: the page is polling the trust test until it passes
@@ -39,13 +39,16 @@ const busy = (c) => ({ ...c, state: 'working' });       // the same word, a spin
 export function secureState(i) {
   const secure = !!i.isSecureContext;
   const sv = i.server || {};
-  const trusted = i.certTrusted === true || sv.trusted === true, ready = i.shortcutState === 'ready' || (sv.shortcut === true && i.shortcutState !== 'missing');   // the Pi saw it: that wins, unless a ping just found nothing (the Pi's answer is history, the ping is live)
+  // #60 (5.31.0): the Shortcut is 'ready' (green) ONLY from an answer this page asked for and got (shortcutState 'ready', which the page sets from a fresh pong; see shortcutStateOf). The Pi's shortcut fact is history
+  // (any Shortcut run phones home, even a deleted one or an old name): it never makes the card green, it only chooses the button word.
+  const trusted = i.certTrusted === true || sv.trusted === true, ready = i.shortcutState === 'ready';
 
   let shortcut;
   const ping = { id: 'ping', mode: 'run', text: 'ping' };
-  if (ready) shortcut = card('green', BTN.shortcut.done, true, ping);   // detected, still tappable: a tap runs the ping and re-verifies; no answer and the card drops to not installed
-  else if (!i.shortcutAdded) shortcut = card('orange', BTN.shortcut.todo, true, { id: 'add-shortcut', mode: 'link', link: 'shortcut-file' });
-  else shortcut = card('orange', BTN.shortcut.run, true, ping);
+  const piSaw = sv.shortcut === true && i.shortcutState !== 'missing';   // the Pi has seen a Shortcut run, and no ping has just found nothing
+  if (ready) shortcut = card('green', BTN.shortcut.done, true, ping);   // answered: still tappable: a tap runs the ping and re-verifies; no answer and the card drops to not installed
+  else if (i.shortcutAdded || piSaw) shortcut = card('orange', BTN.shortcut.run, true, ping);   // Install tapped, or the Pi saw a run: a tap pings (a silent ping drops to Install Shortcut)
+  else shortcut = card('orange', BTN.shortcut.todo, true, { id: 'add-shortcut', mode: 'link', link: 'shortcut-file' });
   if (i.pingOut) shortcut = busy(shortcut);
 
   let certificate;
@@ -134,4 +137,29 @@ export function pingDecision({ pendingAge = null, callback = null, wasHidden = f
   if (pendingAge > PING_STALE_MS) return 'cancelled';
   if (!wasHidden) return 'wait';                  // still on the page: Safari's "Open in Shortcuts?" prompt may be up (or was cancelled: no event comes, the next tap starts a new ping)
   return visibleMs >= PING_VISIBLE_MS ? 'missing' : 'wait';
+}
+
+// ---- #60 (5.31.0): when is the Shortcut proven? Only by a pong this page asked for, and only for 30 minutes after the answer.
+export const SHORTCUT_FRESH_MS = 30 * 60 * 1000;
+/** Is an answer made at `at` (ms since the epoch) still fresh at `now`? An untimed, non-numeric, stale or future (beyond a minute of clock slack) value is not. */
+export function shortcutFresh(at, now) {
+  if (typeof at !== 'number' || !Number.isFinite(at) || at <= 0 || typeof now !== 'number') return false;
+  const age = now - at;
+  return age >= -60000 && age <= SHORTCUT_FRESH_MS;
+}
+/** The shortcutState the cards see, from what was saved: a saved 'ready' counts only while fresh; anything else saved as ready is 'unknown'. */
+export function shortcutStateOf({ sc, at, now }) {
+  if (sc === 'ready') return shortcutFresh(at, now) ? 'ready' : 'unknown';
+  return sc === 'missing' ? 'missing' : 'unknown';
+}
+/** The address fragment of the hop to https: the answer travels WITH its timestamp (sc=ready&sct=<ms>), only while fresh; the https page has its own storage and starts with nothing. */
+export function hopFragment({ sc, at, now }) {
+  return 'setup=1&' + (shortcutStateOf({ sc, at, now }) === 'ready' ? 'sc=ready&sct=' + Math.round(at) : 'sc=unknown') + '&cert=1';
+}
+/** What an arrival's fragment says about the Shortcut: { at } only for sc=ready with a fresh sct; an untimed, stale or malformed value is null (ignored). */
+export function parseHop(hash, now) {
+  const m = /[#&]sc=ready(?:&|$)/.test(hash || '') && /[#&]sct=(\d{1,16})(?:&|$)/.exec(hash || '');
+  if (!m) return null;
+  const at = Number(m[1]);
+  return shortcutFresh(at, now) ? { at } : null;
 }

@@ -888,7 +888,7 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
   requests; that file is not part of this change.
 - **Start-up is failure-safe (black-screen fix, 2026-12-09).** The owner's device showed only black after v5.1 was deployed; the simulator
   never reproduced it (details and evidence: `claudedocs/research/2026-12-09-black-screen/README.md`). Four rules now hold, each with a
-  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.30.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
+  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.31.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
   watchdog's `B`), `app.js` (`lib.js?b=`, `sfx.js?b=`) and `sfx.js` (`lib.js?b=`); a browser that holds an old `lib.js` under another url
   can never pair it with a new `app.js`. **Change the id in all six places when a web file changes in a way an older copy of another file
   would break (a new export, a new element id); the test fails if they differ.** (2) Sound is optional: `app.js` loads `sfx.js` with a
@@ -1397,3 +1397,15 @@ The owner (2026-12-09), after the 5.29.0 deploy: "the compact cards are, frankly
 - **Layout.** 2x2 in portrait and four across in landscape, the group centred, the cards large (portrait cards share the screen; landscape cards are 250 to 560 px tall). A phone on its side keeps the room with a smaller title.
 - **Dropped on purpose.** A denied permission shows only Camera Blocked or Motion Blocked: the where-to-fix hints (Settings > Safari ...) are no longer on the page, because the brief says no hint text on a card.
 - **Evidence:** `claudedocs/research/2026-12-09-secure-redesign/` (`redesign.mjs`, `before.mjs`, `results.jsonl`, `screenshots/` for 5.30.0 and `before/` for 5.29.0 at the same names: nothing done, Shortcut done, Shortcut and Certificate done, all done, working).
+
+## The Shortcut card is green only after a fresh pong (5.31.0, #60)
+
+Owner on 5.30.0: "it shows shortcut installed but i dont have it installed". Cause: three kinds of history counted as proof (the Pi's `shortcut:true`, saved to storage as `saved.sc = 'ready'`; `sv.shortcut` in `secure-state.js`; the `#sc=ready` hop value). The Pi sets that fact when ANY Shortcut run phones home, including a deleted Shortcut or the old `KidsMedia-Secure-Setup`.
+
+- **Green (Shortcut Installed) only from a pong this page asked for.** The page notes a ping (sessionStorage `pendingPing`, plus `km.secure.pingAt` in localStorage, because Shortcuts may hand back to a new Safari tab). A `?result=pong` is believed only with a ping on record no older than `PING_STALE_MS`; it is stored as `saved.sc = 'ready'` with `saved.at` = the time of the answer.
+- **30 minutes.** `shortcutStateOf({sc, at, now})` returns `ready` only while `shortcutFresh(at, now)` (`SHORTCUT_FRESH_MS` = 30 min; an untimed, stale or future value is `unknown`). The certificate action and the unlock of the lower row use that fresh answer only.
+- **The Pi's fact only chooses the button.** `server.shortcut` is never written to storage. With no fresh answer: Pi saw a run (and no ping just came back silent) gives **Run Shortcut** (a tap pings); otherwise **Install Shortcut**. A silent ping stores `missing` and drops to Install Shortcut even when the Pi remembers a run. Run Shortcut is one more word in `BTN.shortcut`; the card is still an icon, a label and one button.
+- **The hop carries the answer with its time**: `#setup=1&sc=ready&sct=<ms>&cert=1` (`hopFragment`); a stale or missing answer travels as `sc=unknown`. The https page restores it with `parseHop`, which ignores an untimed, stale or malformed `sc=`.
+- **All set** is unchanged: after a fresh pong with the other three green, `allSet` is true, polling stops and the Add-to-Home-Screen line shows; a stale answer is not all set.
+- **Tests:** 191 in `tests/lib.test.mjs`. **Evidence:** `claudedocs/research/2026-12-09-shortcut-fresh/` (WebKit, four sizes, five scenes).
+- **Only a real iPad can confirm:** the Shortcuts round trip (and that a new tab is handed the answer), and the 30-minute behaviour in real use.
