@@ -84,8 +84,8 @@ server {
         default_type application/x-x509-ca-cert;
         add_header Cache-Control "no-cache";
     }
-    # The guided Shortcut (shortcuts/KidsMedia-Secure-Setup.shortcut): Safari offers to open it in Shortcuts.
-    location = /ca/KidsMedia-Secure-Setup.shortcut {
+    # The guided Shortcut (shortcuts/KidsMediaSetup.shortcut): Safari offers to open it in Shortcuts.
+    location = /ca/KidsMediaSetup.shortcut {
         default_type application/vnd.apple.shortcut;
         add_header Cache-Control "no-cache";
     }

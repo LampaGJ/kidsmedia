@@ -1406,7 +1406,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.27.0', 'app.js?b=5.27.0', 'lib.js?b=5.27.0', 'sfx.js?b=5.27.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.28.0', 'app.js?b=5.28.0', 'lib.js?b=5.28.0', 'sfx.js?b=5.28.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -2144,8 +2144,8 @@ test('secure mode (#54): both nginx sites serve the profile as a profile, the ce
 });
 test('secure mode (#54 v2): the Shortcut file on the Pi is a byte-identical copy of shortcuts/, served as a Shortcut by both sites and the dev server', () => {
   const sha = (u) => createHash('sha256').update(readFileSync(new URL(u, import.meta.url))).digest('hex');
-  assert.equal(sha('../web/ca/KidsMedia-Secure-Setup.shortcut'), sha('../shortcuts/KidsMedia-Secure-Setup.shortcut'), 'copied from the original; re-copy it when the Shortcut agent changes it');
-  for (const n of ['kidsmedia', 'kidsmedia-tls']) assert.ok(/location = \/ca\/KidsMedia-Secure-Setup\.shortcut \{\s*default_type application\/vnd\.apple\.shortcut;\s*add_header Cache-Control "no-cache";\s*\}/.test(readFileSync(new URL('../rootfs/etc/nginx/sites-available/' + n, import.meta.url), 'utf8')), n);
+  assert.equal(sha('../web/ca/KidsMediaSetup.shortcut'), sha('../shortcuts/KidsMediaSetup.shortcut'), 'copied from the original; re-copy it when the Shortcut agent changes it');
+  for (const n of ['kidsmedia', 'kidsmedia-tls']) assert.ok(/location = \/ca\/KidsMediaSetup\.shortcut \{\s*default_type application\/vnd\.apple\.shortcut;\s*add_header Cache-Control "no-cache";\s*\}/.test(readFileSync(new URL('../rootfs/etc/nginx/sites-available/' + n, import.meta.url), 'utf8')), n);
   assert.ok(/add_type\("application\/vnd\.apple\.shortcut", "\.shortcut"\)/.test(readFileSync(new URL('../tools/dev-server.py', import.meta.url), 'utf8')));
 });
 test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 2x2 grid, a button at the bottom of each; the grown-ups sheet links to it', () => {
@@ -2157,7 +2157,7 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
   assert.ok(/\.cards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(html) && !/max-width: 680px/.test(html), '2x2 at every size, not a narrow column');
   assert.ok(!/class="num"|<details|Do it by hand|id="next"|id="check"/.test(html), 'no numbered steps, no single Next button, no by-hand section');
   for (const k of ['shortcut', 'certificate', 'motion', 'camera']) assert.ok(new RegExp(`<a class="btn" role="button" data-k="${k}">`).test(html), 'a bottom button on the ' + k + ' card');
-  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.27\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
+  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.28\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
   assert.ok(/fetch\('https:\/\/' \+ HOST \+ '\/healthz', \{ mode: 'no-cors'/.test(html) && /HOST = 'kidsmedia\.local'/.test(html) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 8000\)/.test(html) && /setInterval\(function \(\) \{ if \(!document\.hidden && certTrusted !== true\) testCert\(\); \}, 3000\)/.test(html), 'the trust test: no-cors, 8 s, every 3 s while visible and not green');
   assert.ok(/addEventListener\('pageshow'/.test(html) && /addEventListener\('visibilitychange'/.test(html) && /p\.onchange/.test(html), 'it re-reads when the page comes back and when a permission changes');
   assert.ok(/location\.replace\('https:\/\/' \+ HOST \+ '\/secure#setup=1&sc=' \+ saved\.sc \+ '&cert=1'\)/.test(html) && /window\.isSecureContext === true \|\| location\.protocol !== 'http:'/.test(html), 'trusted on http: it goes to https by itself, carrying the setup flag, the Shortcut state and the certificate in the hash');
@@ -2282,10 +2282,10 @@ test('secure page (#54 v2): the status poll runs every 2 s while visible and unf
 });
 test('secure state (#54 v2): the shortcuts:// URL and the return, as proven on iOS by the stopthemadness spike', () => {
   const u = buildShortcutUrl({ text: 'ping', successUrl: 'http://kidsmedia.local/secure', errorUrl: 'http://kidsmedia.local/secure' });
-  assert.equal(u, 'shortcuts://x-callback-url/run-shortcut?name=KidsMedia%20Secure%20Setup&input=text&text=ping&x-success=http%3A%2F%2Fkidsmedia.local%2Fsecure&x-error=http%3A%2F%2Fkidsmedia.local%2Fsecure');
-  assert.ok(!u.includes('+'), 'a space is %20, never +: the scheme does not read + as a space'); assert.equal(SHORTCUT_NAME, 'KidsMedia Secure Setup');
+  assert.equal(u, 'shortcuts://x-callback-url/run-shortcut?name=KidsMediaSetup&input=text&text=ping&x-success=http%3A%2F%2Fkidsmedia.local%2Fsecure&x-error=http%3A%2F%2Fkidsmedia.local%2Fsecure');
+  assert.ok(!u.includes('+'), 'a space is %20, never +: the scheme does not read + as a space'); assert.equal(SHORTCUT_NAME, 'KidsMediaSetup'); assert.ok(/^[A-Za-z0-9]+$/.test(SHORTCUT_NAME), 'one word: no space, no hyphen, so the file name, the page name and the URL name are the same string');
   assert.ok(buildShortcutUrl({ text: 'a+b c' }).includes('text=a%2Bb%20c'), 'a literal + is %2B');
-  assert.equal(buildShortcutUrl({ text: 'profile' }), 'shortcuts://x-callback-url/run-shortcut?name=KidsMedia%20Secure%20Setup&input=text&text=profile', 'no callbacks when none are given');
+  assert.equal(buildShortcutUrl({ text: 'profile' }), 'shortcuts://x-callback-url/run-shortcut?name=KidsMediaSetup&input=text&text=profile', 'no callbacks when none are given');
   assert.deepEqual(parseReturn('?result=pong'), { ok: true, result: 'pong' }); assert.deepEqual(parseReturn('?errorMessage=Not%20found&errorCode=1'), { ok: false, errorMessage: 'Not found', errorCode: '1' });
   assert.deepEqual(parseReturn(''), { ok: false, errorMessage: 'no result or errorMessage in callback' }); assert.deepEqual(parseReturn('?x=1'), { ok: false, errorMessage: 'no result or errorMessage in callback' });
   assert.equal(parseReturn('?result=a%C2%B7b').result, 'a·b'); assert.equal(hasCallback('?result=pong'), true); assert.equal(hasCallback('?errorMessage=x'), true); assert.equal(hasCallback('?x=1'), false); assert.equal(hasCallback(''), false);

@@ -128,7 +128,7 @@
   <div class="foot"><button type="button" class="small" id="over">Start over</button></div>
 </main>
 <script type="module">
-import { secureState, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_VISIBLE_MS } from './secure-state.js?b=5.27.0';
+import { secureState, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_VISIBLE_MS } from './secure-state.js?b=5.28.0';
 var $ = function (id) { return document.getElementById(id); };
 var KEY = 'km.secure.v2', PENDING = 'pendingPing', HOST = 'kidsmedia.local';
 var KINDS = ['shortcut', 'certificate', 'motion', 'camera'];
@@ -175,7 +175,7 @@ function facts() {
   };
 }
 var NAME = { shortcut: 'Shortcut', certificate: 'Certificate', motion: 'Motion', camera: 'Camera' };
-var LINKS = { 'shortcut-file': '/ca/KidsMedia-Secure-Setup.shortcut', 'profile-file': '/state/v1/setup/profile' };   // the profile comes through the Pi's state service, which records that it was downloaded
+var LINKS = { 'shortcut-file': '/ca/KidsMediaSetup.shortcut', 'profile-file': '/state/v1/setup/profile' };   // the profile comes through the Pi's state service, which records that it was downloaded
 var SECONDARY = { recheck: 'Recheck', 'check-shortcut': 'Already installed? Check', back: 'Back a step', again: 'Check again' };
 function runUrl(text, withReturn) {
   var back = location.origin + '/secure';          // absolute and reachable from the iPad: the Pi over http or https, or the dev server

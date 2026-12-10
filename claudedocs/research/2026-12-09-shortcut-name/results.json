@@ -1,0 +1,40 @@
+{
+ "installHref": "/ca/KidsMediaSetup.shortcut",
+ "installLabel": "Install Shortcut",
+ "runLabel": "Run Shortcut",
+ "pingUrls": [],
+ "pingNameOk": "not observable in WebKit (custom scheme is not surfaced); see module + pageRunUrlUsesConstant",
+ "module": {
+  "name": "KidsMediaSetup",
+  "ping": "shortcuts://x-callback-url/run-shortcut?name=KidsMediaSetup&input=text&text=ping&x-success=http%3A%2F%2F127.0.0.1%3A8291%2Fsecure&x-error=http%3A%2F%2F127.0.0.1%3A8291%2Fsecure",
+  "profile": "shortcuts://x-callback-url/run-shortcut?name=KidsMediaSetup&input=text&text=profile",
+  "ret": {
+   "ok": true,
+   "result": "ready"
+  },
+  "err": {
+   "ok": false,
+   "errorMessage": "x",
+   "errorCode": "1"
+  },
+  "has": true
+ },
+ "oldNameHits": {
+  "/secure": 0,
+  "/secure-state.js?b=5.28.0": 0
+ },
+ "/secure has KidsMediaSetup": true,
+ "/secure-state.js?b=5.28.0 has KidsMediaSetup": true,
+ "oldFileStatus": 404,
+ "newFile": {
+  "status": 200,
+  "type": "application/vnd.apple.shortcut",
+  "bytes": 29593
+ },
+ "consoleErrors": 2,
+ "consoleErrorTexts": [
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ],
+ "pageRunUrlUsesConstant": true
+}

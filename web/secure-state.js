@@ -107,9 +107,9 @@ export function secureState(i) {
 
 // ---- running the Shortcut from the page (#54 v2). Proven live on iOS by the stopthemadness spike (/Users/graham/Projects/stopthemadness/claudedocs/research/2026-12-06-shortcuts-roundtrip/findings.md,
 // diagnostics/out/spike/shortcuts/roundtrip.mjs): page JS navigates to shortcuts://x-callback-url/run-shortcut?..., Shortcuts opens x-success with ?result=<output> or x-error with ?errorMessage=&errorCode=.
-export const SHORTCUT_NAME = 'KidsMedia Secure Setup';
+export const SHORTCUT_NAME = 'KidsMediaSetup';
 
-/** The shortcuts:// URL. URLSearchParams writes a space as '+', and the shortcuts:// scheme does NOT read '+' as a space ('KidsMedia+Secure+Setup' silently matches nothing), so every '+' becomes '%20';
+/** The shortcuts:// URL. URLSearchParams writes a space as '+', and the shortcuts:// scheme does NOT read '+' as a space ('Name+With+Spaces' silently matches nothing), so every '+' becomes '%20';
  *  a literal '+' in a value is already '%2B' by then, so that is safe. Same as the spike's buildShortcutUrl. */
 export function buildShortcutUrl({ name = SHORTCUT_NAME, text, successUrl, errorUrl }) {
   const p = new URLSearchParams();
