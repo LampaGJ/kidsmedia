@@ -259,7 +259,7 @@ body[data-strip="row"]:not([data-notch="off"]) #home { padding-top: calc(var(--s
 .eptext .chip { align-self: flex-start; margin: 4px 0 2px; }   /* under the title, clear of the play icon and the tick */
 
 /* show page: poster left; title, "n seasons - n episodes" and the season buttons to its right */
-.showhead { display: grid; grid-template-columns: var(--pw) minmax(0, 1fr); gap: var(--pgap); align-items: start; margin-left: calc(var(--edgeL) - var(--lead)); }
+.showhead { display: grid; grid-template-columns: var(--pw) minmax(0, 1fr); gap: var(--pgap); align-items: start; margin-left: var(--hdr-l); margin-right: var(--hdr-r); }   /* #69: the header's edges lie on the centres of the Back and Search buttons */
 .showhead .hero { height: auto; width: 100%; margin: 0; }
 .showhead h1 { text-align: left; font-size: var(--h1-2c); margin-bottom: 6px; }
 .showinfo { padding-top: calc(var(--sb) + 4px); }   /* portrait: the title column starts under the search button, which sits over the top right (v5.3) */
@@ -543,6 +543,8 @@ body:has(.mini.latest.fired) .nglow i { animation: minipop var(--dur-pop) var(--
   --z-pclose: 2;                                             /* inside the player: the close button over the video */
   --pw: clamp(150px, 40vw, 360px);                           /* poster column (v5.3: bigger, and it starts at the screen edge) */
   --lead: calc((100vw - min(100vw, 1100px)) / 2 + var(--padx));   /* from the viewport edge to the page content's left edge */
+  --hdr-l: calc(var(--edgeL) + var(--sb) / 2 - var(--lead));        /* #69: the show header's left margin: its left edge on the Back button's centre (the button is --sb wide, --edgeL from the edge); the same variables the button uses */
+  --hdr-r: calc(var(--edgeR) + var(--sb) / 2 - var(--lead));        /* ...and its right edge on the Search button's centre (--edgeR from the right edge, --sb wide); negative where the page column is narrower than the screen */
   --pgap: clamp(16px, 3vw, 32px);                            /* gap between the poster and the info column */
   --h1-2c: clamp(34px, 7.4vw, 76px);                         /* title in a two-column head */
   --meta-2c: clamp(22px, 4vw, 38px);
@@ -553,7 +555,7 @@ body:has(.mini.latest.fired) .nglow i { animation: minipop var(--dur-pop) var(--
 }
 @media (orientation: landscape) {
   #movie.page, #show.page { padding-top: var(--ptop); }
-  .moviehead, .showhead { margin-left: calc(var(--edgeL) - var(--lead)); }   /* the poster starts at the screen edge; the Back button no longer decides where it goes (v5.3) */
+  .moviehead { margin-left: calc(var(--edgeL) - var(--lead)); }   /* the poster starts at the screen edge; the Back button no longer decides where it goes (v5.3) */
   .moviehead { display: grid; grid-template-columns: var(--mpw) minmax(0, 1fr); gap: var(--pgap); align-items: start; }
   .movieinfo { display: block; min-width: 0; }
   .moviehead .hero { height: auto; width: 100%; margin: 0; }
@@ -615,6 +617,14 @@ html:has(body[data-view="movie"]) { overscroll-behavior: none; }   /* no rubber 
   #movie .moviehead .hero { flex: none; width: 100%; height: auto; max-height: none; align-self: auto; margin: 0; }
   #movie .movieinfo { display: flex; flex-direction: column; min-height: 0; height: calc(100svh - var(--ptop) - 12px); }
   #movie .alts { flex: 1 1 auto; max-height: none; min-height: 68px; }
+}
+
+/* #69: on a phone in portrait the header is only the span between the two button centres (about 285 px wide), so the poster takes 38% of it (it was 40vw of the whole screen) and the buttons beside it tighten, or the column beside the poster would be too narrow to read */
+@media (orientation: portrait) and (max-width: 520px) {
+  .showhead { grid-template-columns: min(var(--pw), 38%) minmax(0, 1fr); }
+  .showinfo .resume { padding-inline: 16px; gap: 12px; }
+  .showinfo .rnd { padding: 0 12px; gap: 8px; font-size: 24px; }
+  .showinfo .rnd svg { width: 34px; height: 34px; }
 }
 
 /* The thin black top band (#46, replaces the #35 and #44 band): a STATIC element in index.html, first child of body, shown on every size, view and state (notch or none, home, detail pages, search open, player) and black from the very first paint

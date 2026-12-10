@@ -888,7 +888,7 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
   requests; that file is not part of this change.
 - **Start-up is failure-safe (black-screen fix, 2026-12-09).** The owner's device showed only black after v5.1 was deployed; the simulator
   never reproduced it (details and evidence: `claudedocs/research/2026-12-09-black-screen/README.md`). Four rules now hold, each with a
-  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.40.1`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
+  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.41.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
   watchdog's `B`), `app.js` (`lib.js?b=`, `sfx.js?b=`) and `sfx.js` (`lib.js?b=`); a browser that holds an old `lib.js` under another url
   can never pair it with a new `app.js`. **Change the id in all six places when a web file changes in a way an older copy of another file
   would break (a new export, a new element id); the test fails if they differ.** (2) Sound is optional: `app.js` loads `sfx.js` with a
@@ -1522,3 +1522,25 @@ Owner, 2026-12-10: "movie detail pages seem to shift layout on scroll--this shou
 - **Evidence:** `claudedocs/research/2026-12-10-movie-fit-and-top/` (`movie.mjs`, `results-before.json`, `results-after.json`, screenshots of the movie page, one file and four files, at the four sizes). Tests: "#75 ..." in `tests/lib.test.mjs`.
 - **Only a real iPad can confirm:** that a toolbar collapse no longer moves anything, and the look of the list of other files (its names are cut short on a phone: the files of one movie share a long prefix).
 - **Show page and Home.** The show page's portrait poster used `min(40dvh, 112vw)` too and is now `svh`; Home has no box sized from `dvh` (the `dvh` left in `app.css` is the body's `min-height`, a background fill that moves nothing, the page `min-height` on the other pages, and the grown-ups sheet's max height).
+
+
+## The show page's header lies between the centres of Back and Search (5.41.0, #69)
+
+Owner, 2026-12-10: "for show detail page, the left/right margins for the header area should be increased to lie at midsection of the back/search buttons"
+
+- **Reading (taken, not asked).** The header block (poster, title block, facts, action row) has its left edge on the horizontal centre of the Back button and its right edge on the centre of the Search button. The two buttons and the episode list do not move; the movie page and Home do not change.
+- **Derived, not copied.** `--hdr-l` and `--hdr-r` in `app.css` are `--edgeL` (or `--edgeR`) plus half of `--sb` (the buttons' own inset and size) minus `--lead` (the page column's inset), applied as `.showhead`'s side margins. A button change moves the header with it. The right margin is negative where the page column is narrower than the screen (iPad landscape).
+- **Measured in WebKit (px).** The edges are exact at all four sizes (0.00 px from each centre):
+
+| size | Back centre | Search centre | header left | header right | list (left to right) | column beside the poster |
+|---|---|---|---|---|---|---|
+| iphone-portrait | 54 | 339 | 14 to 54 | 369 to 339 | 24 to 369 (unchanged) | 182 to 161 |
+| ipad-portrait | 54 | 780 | 14 to 54 | 794 to 780 | 40 to 794 (unchanged) | 421 to 367 |
+| ipad-landscape | 54 | 1126 | 14 to 54 | 1100 to 1126 | 80 to 1100 (unchanged) | 794 to 780 |
+| iphone-landscape | 54 | 790 | 14 to 54 | 804 to 790 | 40 to 804 (unchanged) | 579 to 525 |
+
+- **The one adaptation: a phone in portrait.** The header there is only 285 px wide, and a poster at 40vw left the column beside it 112 px, too narrow for PLAY (the text ran one letter a line). On a phone in portrait the poster takes 38% of the header (108 px wide, it was 157) and Play and Random tighten (`@media (orientation: portrait) and (max-width: 520px)`), which leaves the column 161 px, 21 px narrower than before. If the smaller phone poster is wrong, the other reading is to apply the margins only from 600 px up (one media query on `--hdr-l` and `--hdr-r`).
+- **A long title** wraps inside the narrower header and widens nothing on the page at any size (`overflowX` 0). On the phone a title whose last word plus the heart is wider than the column (that pair is one nowrap unit, #27) still pokes 44 px past the column inside the header (23 px before this change); it was never clipped.
+- **The list stays wider than the header**, as asked; in the screenshots it reads as a tight header over a full-width list. It looks acceptable at iPad; on the phone the poster is small.
+- **Evidence:** `claudedocs/research/2026-12-10-show-header-margins/` (`header.mjs`, `results-before.json`, `results-after.json`, screenshots before and after with a thin pink guide at each button centre). Tests: "#69 ..." in `tests/lib.test.mjs`.
+- **Only a real iPad can confirm:** whether the header reads right between the button centres, and whether the smaller phone poster is acceptable.

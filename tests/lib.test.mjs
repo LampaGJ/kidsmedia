@@ -1042,7 +1042,7 @@ test('AirPlay and the episode card buttons (#34): hidden without the WebKit API,
 
 test('detail pages (#34): the poster starts at the screen edge and the page top; the Back button is ringed and sits on it', () => {
   assert.ok(/#movie\.page, #show\.page \{ padding-top: var\(--ptop\); \}/.test(CSS));
-  assert.ok(/\.moviehead, \.showhead \{ margin-left: calc\(var\(--edgeL\) - var\(--lead\)\); \}/.test(CSS) && /\.showhead \{ display: grid;[^}]*margin-left: calc\(var\(--edgeL\) - var\(--lead\)\)/.test(CSS));
+  assert.ok(/\.moviehead \{ margin-left: calc\(var\(--edgeL\) - var\(--lead\)\); \}/.test(CSS) && /\.showhead \{ display: grid;[^}]*margin-left: var\(--hdr-l\)/.test(CSS), '#69: the movie head starts at the screen edge; the show head lies between the button centres');
   assert.ok(!/padding-left: var\(--clear-back\)/.test(CSS));
   const bk = rulesOf(CSS).filter((r) => r.sel === '.round.back').map((r) => r.body).join(' ');
   assert.ok(/z-index: var\(--z-back\)/.test(bk) && /0 0 0 3px rgba\(255,255,255,\.92\)/.test(bk) && /width: var\(--sb\); height: var\(--sb\)/.test(bk));
@@ -1406,7 +1406,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.40.1', 'app.js?b=5.40.1', 'lib.js?b=5.40.1', 'sfx.js?b=5.40.1'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.41.0', 'app.js?b=5.41.0', 'lib.js?b=5.41.0', 'sfx.js?b=5.41.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -2157,7 +2157,7 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
   assert.ok(/\.cards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(html) && !/max-width: 680px/.test(html), '2x2 at every size, not a narrow column');
   assert.ok(!/class="num"|<details|Do it by hand|id="next"|id="check"/.test(html), 'no numbered steps, no single Next button, no by-hand section');
   for (const k of ['shortcut', 'certificate', 'motion', 'camera']) assert.ok(new RegExp(`<a class="btn" role="button" data-k="${k}">`).test(html), 'a bottom button on the ' + k + ' card');
-  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.40\.1'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
+  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.41\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
   assert.ok(/fetch\('https:\/\/' \+ HOST \+ '\/healthz', \{ mode: 'no-cors'/.test(html) && /HOST = 'kidsmedia\.local'/.test(html) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 8000\)/.test(html) && /setInterval\(function \(\) \{ if \(!document\.hidden && certTrusted !== true\) testCert\(\); \}, 3000\)/.test(html), 'the trust test: no-cors, 8 s, every 3 s while visible and not green');
   assert.ok(/addEventListener\('pageshow'/.test(html) && /addEventListener\('visibilitychange'/.test(html) && /p\.onchange/.test(html), 'it re-reads when the page comes back and when a permission changes');
   assert.ok(/location\.replace\('https:\/\/' \+ HOST \+ '\/secure#' \+ hopFragment\(\{ sc: saved\.sc, at: saved\.at, now: Date\.now\(\) \}\)\)/.test(html) && /window\.isSecureContext === true \|\| location\.protocol !== 'http:'/.test(html), 'trusted on http: it goes to https by itself, carrying the setup flag, the Shortcut state and the certificate in the hash');
@@ -2839,4 +2839,23 @@ test('#75 Part B (static): the poster and the movie page are sized from svh, nev
   assert.ok(/\.alts \{[^}]*overflow-y: auto; overscroll-behavior: contain;/.test(css) && /html:has\(body\[data-view="movie"\]\) \{ overscroll-behavior: none; \}/.test(css), 'only the list scrolls; no rubber band on the movie view');
   const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
   assert.ok(/h\('div', \{ class: 'alts' \}, \.\.\.more\.map\(\(f\) => h\('div', \{ class: 'altrow' \}/.test(app), 'the other files are one compact row each');
+});
+
+// ---- #69 (5.41.0): the show page's header lies between the centres of the Back and Search buttons
+test('#69 static: the header margins come from the buttons\' own inset and size variables; the movie head and the list are not touched', () => {
+  const css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.ok(/--hdr-l: calc\(var\(--edgeL\) \+ var\(--sb\) \/ 2 - var\(--lead\)\);/.test(css) && /--hdr-r: calc\(var\(--edgeR\) \+ var\(--sb\) \/ 2 - var\(--lead\)\);/.test(css), 'no hard-coded copy of the buttons\' numbers');
+  assert.ok(/\.round\.back \{ left: var\(--edgeL\);/.test(css) && /#searchBtn|right: var\(--edgeR\); height: var\(--sb\); width: var\(--sb\);/.test(css), 'the buttons use the same variables');
+  assert.ok(/\.showhead \{[^}]*margin-left: var\(--hdr-l\); margin-right: var\(--hdr-r\); \}/.test(css) && !/\.moviehead, \.showhead \{ margin-left/.test(css) && /\.moviehead \{ margin-left: calc\(var\(--edgeL\) - var\(--lead\)\); \}/.test(css), 'only the show head moved; the movie head keeps its margin');
+});
+test('#69 WebKit (header.mjs): the header\'s left edge is on the Back button\'s centre and its right edge on the Search button\'s, within 1 px, at the four sizes; the list keeps its edges; a long title overflows nothing on the page', () => {
+  const b = JSON.parse(readFileSync(new URL('../claudedocs/research/2026-12-10-show-header-margins/results-before.json', import.meta.url), 'utf8')), a = JSON.parse(readFileSync(new URL('../claudedocs/research/2026-12-10-show-header-margins/results-after.json', import.meta.url), 'utf8'));
+  assert.deepEqual(Object.keys(a), ['iphone-portrait', 'ipad-portrait', 'ipad-landscape', 'iphone-landscape']);
+  for (const [k, v] of Object.entries(a)) {
+    assert.ok(Math.abs(v.m.leftEdgeMinusBackCx) <= 1 && Math.abs(v.m.rightEdgeMinusSearchCx) <= 1, k + ': ' + [v.m.leftEdgeMinusBackCx, v.m.rightEdgeMinusSearchCx]);
+    assert.ok(Math.abs(b[k].m.leftEdgeMinusBackCx) > 1, k + ': before, the left edge was not on the centre');
+    assert.deepEqual([v.m.list.l, v.m.list.r], [b[k].m.list.l, b[k].m.list.r], k + ': the episode list keeps its margins and width');
+    assert.ok(v.m.info.w >= 150, k + ': the column beside the poster stays readable: ' + v.m.info.w);
+    assert.equal(v.long.overflowX, 0, k + ': a long title does not widen the page'); assert.ok(v.long.h1Lines > v.m.h1Lines, k + ': it wraps'); assert.deepEqual(v.errs, [], k);
+  }
 });
