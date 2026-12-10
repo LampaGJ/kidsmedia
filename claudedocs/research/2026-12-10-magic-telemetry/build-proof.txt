@@ -1,0 +1,33 @@
+# build proof, bdfd70b + working tree (#90); every line below is the real output of the command shown
+
+$ sha256sum web/vendor/magic/* web/vendor/magic/*/* | sort   (before)
+  191ac9529ae506ee0beefa6b2c945a172dab9d07d1e802a290a4e4038226658b  web/vendor/magic/selfie_segmenter-191ac952.tflite
+  419adffa595c5c1f61eecf930d637b3b198afdca45e96265102200b3c8259089  web/vendor/magic/magic-419adffa.js
+  62f5347861c3f6294b0c4b5075964f659134eb2b25efaf391579578e2d08c06c  web/vendor/magic/MANIFEST.json
+  63ccda62678e13d5070d638e067406717c299a6e72936979d7c6efc4ae9c272d  web/vendor/magic/wasm-214783d4/vision_wasm_internal.js
+  8707eef0533987efc5b155d64761eeb6e20793f50b9bd1a68dad1cf4719d0ed8  web/vendor/magic/LICENSE-mediapipe-tasks-vision.txt
+  c17c385bfc0000852dacf350f92c19a0e4bc353c2e17d96a866259bc9f68fe8e  web/vendor/magic/wasm-214783d4/vision_wasm_internal.wasm
+
+$ node tools/build-magic.mjs
+  build-magic: wrote 5 files and MANIFEST.json to web/vendor/magic/ (cutout 87c1ae8, esbuild 0.28.2)
+       336957  63ccda62678e  wasm-214783d4/vision_wasm_internal.js
+     14936533  c17c385bfc00  wasm-214783d4/vision_wasm_internal.wasm
+       249537  191ac9529ae5  selfie_segmenter-191ac952.tflite
+        12331  8707eef05339  LICENSE-mediapipe-tasks-vision.txt
+       697986  419adffa595c  magic-419adffa.js
+  exit=0
+
+$ sha256sum ... (after the rebuild)
+  IDENTICAL to before: a rebuild is byte-identical (5 files and MANIFEST.json)
+
+$ node tools/build-magic.mjs --check
+  build-magic --check: OK (138 inputs, 5 outputs, magic-419adffa.js)
+  exit=0
+
+$ the same tool with the pattern edited so that it matches 0 times (a copy in /tmp, as a new tasks-vision release would behave)
+  build-magic: transform neutralise-mediapipe-usage-logger: the pattern matched 0 times in @mediapipe/tasks-vision/vision_bundle.mjs, expected exactly 1. A new tasks-vision release has probably changed the logger: read its flush() and update USAGE_LOGGER in tools/build-magic.mjs; do NOT ship the unpatched bundle (it posts to Google every 60 s).
+  exit=1  (nothing was written: /tmp/bm/web does not exist)
+
+$ git ls-files / size
+size-pack: 74.08 MiB
+old module    698593 bytes, new module   697986 bytes

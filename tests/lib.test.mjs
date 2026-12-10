@@ -1549,7 +1549,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.53.0', 'app.js?b=5.53.0', 'lib.js?b=5.53.0', 'sfx.js?b=5.53.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.54.0', 'app.js?b=5.54.0', 'lib.js?b=5.54.0', 'sfx.js?b=5.54.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -2301,7 +2301,7 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
   assert.ok(/\.cards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(html) && !/max-width: 680px/.test(html), '2x2 at every size, not a narrow column');
   assert.ok(!/class="num"|<details|Do it by hand|id="next"|id="check"/.test(html), 'no numbered steps, no single Next button, no by-hand section');
   for (const k of ['shortcut', 'certificate', 'motion', 'camera']) assert.ok(new RegExp(`<a class="btn" role="button" data-k="${k}">`).test(html), 'a bottom button on the ' + k + ' card');
-  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.53\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
+  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.54\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
   assert.ok(/fetch\('https:\/\/' \+ HOST \+ '\/healthz', \{ mode: 'no-cors'/.test(html) && /HOST = 'kidsmedia\.local'/.test(html) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 8000\)/.test(html) && /setInterval\(function \(\) \{ if \(!document\.hidden && certTrusted !== true\) testCert\(\); \}, 3000\)/.test(html), 'the trust test: no-cors, 8 s, every 3 s while visible and not green');
   assert.ok(/addEventListener\('pageshow'/.test(html) && /addEventListener\('visibilitychange'/.test(html) && /p\.onchange/.test(html), 'it re-reads when the page comes back and when a permission changes');
   assert.ok(/location\.replace\('https:\/\/' \+ HOST \+ '\/secure#' \+ hopFragment\(\{ sc: saved\.sc, at: saved\.at, now: Date\.now\(\) \}\)\)/.test(html) && /window\.isSecureContext === true \|\| location\.protocol !== 'http:'/.test(html), 'trusted on http: it goes to https by itself, carrying the setup flag, the Shortcut state and the certificate in the hash');
@@ -3396,11 +3396,11 @@ test('/secure (#83, 5.50.0): the icon is 15 to 20 percent smaller and the title 
   for (const x of BAL('results-after.json').filter((y) => y.per)) { assert.ok(new Set(x.per.map((c) => c.cardH)).size === 1, 'the four cards are as tall as each other: ' + x.name + ' ' + x.sz); assert.equal(x.overflowX, 0); assert.ok(x.gold <= 1, 'one gold card at most'); assert.equal(x.errs, 0, 'no page errors'); }
 });
 
-test('/secure (#83, 5.50.1): a WebKit screenshot of each state at iPad landscape and iPhone portrait is committed; the build id is 5.53.0 everywhere', () => {
+test('/secure (#83, 5.50.1): a WebKit screenshot of each state at iPad landscape and iPhone portrait is committed; the build id is 5.54.0 everywhere', () => {
   const names = [...new Set(BAL('results-after.json').map((x) => x.name))];
   assert.equal(names.length, 7, 'nothing done, Shortcut working, Shortcut done, Certificate working, Camera next, Camera blocked, all done');
   for (const n of names) for (const sz of ['iphone', 'ipad-landscape']) assert.ok(existsSync(new URL(`../claudedocs/research/2026-12-10-secure-balance/screenshots/after-${n}-${sz}.jpg`, import.meta.url)), `a screenshot of ${n} at ${sz}`);
-  for (const f of ['app.js', 'index.html', 'sfx.js', 'secure.html']) assert.ok(readFileSync(new URL('../web/' + f, import.meta.url), 'utf8').includes('5.53.0'), f + ' carries the build id');
+  for (const f of ['app.js', 'index.html', 'sfx.js', 'secure.html']) assert.ok(readFileSync(new URL('../web/' + f, import.meta.url), 'utf8').includes('5.54.0'), f + ' carries the build id');
 });
 
 // ---- #83 (5.50.1): the flow walk, and the owner's rule "clicking buttons should not unset other buttons"
@@ -3577,10 +3577,10 @@ test('#85 glyph centres (WebKit, shots.mjs): every label glyph and the triangle 
   assert.ok(existsSync(POLISH('screenshots/before-top-edge-ipad-landscape.jpg')), 'the top edge before, for comparison');
 });
 
-test('#85 on a phone on its side the fixed pop-out has compact rows so the fourth row is reachable; the build id is 5.53.0 everywhere', () => {
+test('#85 on a phone on its side the fixed pop-out has compact rows so the fourth row is reachable; the build id is 5.54.0 everywhere', () => {
   assert.ok(/@media \(orientation: landscape\) and \(max-height: 500px\) \{[\s\S]*?\.sortseg\.corner \{ --smr: 28px; \}\s*\.sortseg\.corner \.smitem \{ min-height: 56px; \}/.test(CSS), '56 px rows, radius half of that');
   assert.ok(4 * 56 + 3 * 3 + 2 * 3 + 106 + 12 < 390, 'four rows end inside a 390 px screen');
-  for (const f of ['app.js', 'index.html', 'sfx.js', 'secure.html']) assert.ok(readFileSync(new URL('../web/' + f, import.meta.url), 'utf8').includes('5.53.0'), f + ' carries the build id');
+  for (const f of ['app.js', 'index.html', 'sfx.js', 'secure.html']) assert.ok(readFileSync(new URL('../web/' + f, import.meta.url), 'utf8').includes('5.54.0'), f + ' carries the build id');
   assert.ok(!/\?b=5\.50\.1/.test(APP85 + readFileSync(new URL('../web/index.html', import.meta.url), 'utf8')), 'no stale build id in a url');
 });
 
@@ -3942,4 +3942,109 @@ test('scenes (#89): WebKit evidence: save at 10 s and 40 s, seeks to 30 s, 50 s 
   assert.equal(E.full.shook, true); assert.equal(E.full.puts, 0, 'a full list sends nothing'); assert.equal(E.full.size, 64); assert.deepEqual(E.full.replace.keyframes, [64], 'a replace at the cap is sent');
   assert.equal(E.off.requestsAfterSeek, 0, 'nothing runs while magic is off'); assert.deepEqual(E.errors, []); assert.equal(E.quiet.active, true); assert.equal(E.quiet.spokenPrompts, 0);
   assert.ok(existsSync(new URL('../claudedocs/research/2026-12-10-magic-presets/screenshots/final-controls-with-scene-ipad-landscape.jpg', import.meta.url)), 'the screenshot of the controls with a saved scene');
+});
+
+// ---- #90 (5.54.0): the MediaPipe usage logger is cut out of the committed runtime; nothing in the page talks to a third party
+import { USAGE_LOGGER, neutraliseUsageLogger } from '../tools/build-magic.mjs';
+
+// The logger class exactly as tasks-vision 1.3.0 ships it in vision_bundle.mjs (names are the package's own minified ones): a 60 s timer, and a flush() that POSTs a protobuf to Google with an API key header.
+const LOGGER_1_3_0 = 'Sh=class{constructor(t){this.i=[],this.o=new mh,this.l=t??"",this.h=setInterval(()=>{this.flush()},6e4)}close(){void 0!==this.h&&(clearInterval(this.h),this.h=void 0),this.flush()}flush(t,e){if(this.error)e?.("net-send-failed");else if(0===this.i.length)t?.();else{var r=this.i;this.i=[],r=function(t){var e=new bh;return Lr(e=nr(e,2,Qt(1786)),3,t)}(r),r=kh(r),this.o.send({url:"https://odml.pa.googleapis.com/v1/log",ab:"POST",ka:1e4,body:r,fb:2,Za:{"Content-Type":"application/x-protobuf","x-goog-api-key":this.l},withCredentials:!1},()=>{t?.()},t=>{this.error=Error(`Logging failed with HTTP error: ${t}`),this.i=[],void 0!==this.h&&(clearInterval(this.h),this.h=void 0),e?.("net-send-failed",t)})}}};';
+const TV_FILE = 'var a=1;' + LOGGER_1_3_0 + 'class Lh{constructor(){this.ba=0}}function xh(t,e){(t=t.m).error||t.i.push(e)}';
+
+test('usage logger (#90): the build transform matches the logger exactly once and what it leaves never sends, never sets a timer, and stops the queue growing', () => {
+  const out = neutraliseUsageLogger(TV_FILE);
+  assert.ok(!/odml|googleapis|x-goog-api-key|net-send-failed|setInterval/.test(out), 'no URL, no key header, no timer in what is left');
+  assert.ok(out.startsWith('var a=1;Sh=class{') && out.endsWith('class Lh{constructor(){this.ba=0}}function xh(t,e){(t=t.m).error||t.i.push(e)}'), 'everything around the class is untouched');
+  // run the patched class with fakes for what it uses: no timer is set, send is never called, flush(ok) calls ok once, and the package's own `error` flag makes its callers (xh) stop queueing
+  const calls = { timers: 0, sends: 0 };
+  class Net { send() { calls.sends++; } }
+  const Logger = new Function('mh', 'setInterval', 'return ' + out.slice(out.indexOf('Sh=') + 3, out.indexOf(';class Lh')))(Net, () => { calls.timers++; return 1; });
+  const lg = new Logger('key'); lg.i.push({ x: 1 });
+  let ok = 0, bad = 0; lg.flush(() => ok++, () => bad++); lg.flush(); lg.close();
+  assert.deepEqual(calls, { timers: 0, sends: 0 }); assert.equal(ok, 1, 'the success callback is called'); assert.equal(bad, 0); assert.deepEqual(lg.i, [], 'the queue is emptied'); assert.ok(lg.error, 'error set: xh() does `t.m.error||t.i.push(e)`, so nothing queues');
+  // the same input gives the same output
+  assert.equal(neutraliseUsageLogger(TV_FILE), out);
+});
+test('usage logger (#90): the transform FAILS the build unless its pattern matches exactly once, so a tasks-vision upgrade cannot silently bring the logging back', () => {
+  assert.throws(() => neutraliseUsageLogger(TV_FILE.replace('6e4', '7e4')), /matched 0 times.*expected exactly 1/s, 'the timer changed: no match');
+  assert.throws(() => neutraliseUsageLogger(TV_FILE.replace('https://odml.pa.googleapis.com/v1/log', 'https://odml.pa.googleapis.com/v2/log')), /matched 0 times/, 'the URL changed: no match');
+  assert.throws(() => neutraliseUsageLogger(TV_FILE.replace('flush(t,e){', 'flushNow(t,e){')), /matched 0 times/, 'the method was renamed: no match');
+  assert.throws(() => neutraliseUsageLogger(TV_FILE + TV_FILE), /matched 2 times/, 'two copies of the logger: not exactly one');
+  assert.throws(() => neutraliseUsageLogger('var a=1;'), /matched 0 times/);
+  assert.match(USAGE_LOGGER.pattern, /odml/); assert.equal(USAGE_LOGGER.flags, 'g');
+  // another host in the same source would also stop the build, the one allowed googleapis host being the protobuf type name
+  assert.throws(() => neutraliseUsageLogger(TV_FILE + 'var u="https://clients2.googleapis.com/x";'), /still contains clients2\.googleapis\.com/);
+  assert.doesNotThrow(() => neutraliseUsageLogger(TV_FILE + 'Ur(r,1,"type.googleapis.com/mediapipe.tasks.vision.holistic_landmarker.pr");'));
+});
+test('usage logger (#90): MANIFEST.json records the transform and its pattern, and the committed runtime is what it produces from the real tasks-vision source (when ../cutout is here)', () => {
+  const m = JSON.parse(readFileSync(new URL('../web/vendor/magic/MANIFEST.json', import.meta.url), 'utf8')), t = m.transforms;
+  assert.equal(t.length, 1); assert.equal(t[0].name, USAGE_LOGGER.name); assert.equal(t[0].pattern, USAGE_LOGGER.pattern, 'the pattern in the manifest is the one in the tool'); assert.equal(t[0].flags, 'g'); assert.equal(t[0].matches, 1);
+  assert.equal(t[0].replacement, USAGE_LOGGER.replacement); assert.deepEqual(t[0].outputMustNotContain, ['odml.pa.googleapis.com', 'x-goog-api-key', 'gstatic.com']); assert.deepEqual(t[0].outputGoogleapisHostsAllowed, ['type.googleapis.com']);
+  assert.equal(t[0].input, 'node_modules/@mediapipe/tasks-vision/vision_bundle.mjs'); assert.equal(t[0].inputSha256, m.inputs[t[0].input].sha256, 'the transform names the very file whose hash is an input');
+  assert.match(t[0].patchedSha256, /^[0-9a-f]{64}$/); assert.notEqual(t[0].patchedSha256, t[0].inputSha256);
+  assert.match(m.esbuild.alias, /--alias:@mediapipe\/tasks-vision=/); assert.equal(m.packages['@mediapipe/tasks-vision'], '1.3.0');
+  const real = new URL('../../cutout/node_modules/@mediapipe/tasks-vision/vision_bundle.mjs', import.meta.url);
+  if (!existsSync(real)) return;   // a checkout without ../cutout: the fixture tests above still ran
+  const src = readFileSync(real), sha = (b) => createHash('sha256').update(b).digest('hex');
+  assert.equal(sha(src), t[0].inputSha256, 'the tasks-vision in ../cutout is the one the manifest was built from (else run node tools/build-magic.mjs)');
+  assert.equal(sha(neutraliseUsageLogger(src.toString('utf8'))), t[0].patchedSha256, 'the real source patched gives the recorded patched hash');
+});
+
+// the hosts the committed runtime may name, each with why it is inert (a string, a namespace or a doc link; none is requested)
+const INERT_HOSTS = {
+  'www.w3.org': 'the SVG namespace string "http://www.w3.org/2000/svg" (createElementNS), never fetched',
+  'json-schema.org': 'zod\'s JSON-Schema $schema identifiers (draft-04, draft-07, 2020-12) inside its toJSONSchema code, never fetched',
+};
+const hostsIn = (text) => [...new Set([...text.matchAll(/https?:\/\/([a-z0-9.-]+)/gi)].map((x) => x[1].toLowerCase()))].sort();
+const strangers = (text) => hostsIn(text).filter((x) => !(x in INERT_HOSTS));
+test('no third party (#90): the committed runtime names no host but the inert ones, and no googleapis.com or gstatic.com but the protobuf type name', () => {
+  const dir = new URL('../web/vendor/magic/', import.meta.url), m = JSON.parse(readFileSync(new URL('MANIFEST.json', dir), 'utf8'));
+  const bundle = readFileSync(new URL(m.entryFile, dir), 'utf8');
+  const loader = readFileSync(new URL(`${m.mediapipe.assetDir}/${m.mediapipe.wasmVariant}.js`, dir), 'utf8');
+  const wasm = readFileSync(new URL(`${m.mediapipe.assetDir}/${m.mediapipe.wasmVariant}.wasm`, dir)).toString('latin1');
+  assert.deepEqual(hostsIn(bundle), Object.keys(INERT_HOSTS).sort(), 'the bundle: exactly the inert hosts');
+  assert.deepEqual(strangers(bundle), []);
+  for (const bad of ['odml.pa.googleapis.com', 'x-goog-api-key', 'gstatic.com', 'net-send-failed', 'Logging failed with HTTP error', 'v1/log"']) assert.ok(!bundle.includes(bad), 'the bundle does not contain ' + bad);
+  assert.ok(bundle.includes('usage logging removed'), 'the neutralised logger is in the bundle');
+  // googleapis.com: only the protobuf message type names ("type.googleapis.com/<message>"), which are strings in the wasm API and not addresses anyone calls
+  for (const [name, text] of [['bundle', bundle], ['wasm', wasm]]) {
+    const hosts = [...new Set([...text.matchAll(/[A-Za-z0-9.-]*googleapis\.com/g)].map((x) => x[0]))];
+    assert.ok(hosts.every((x) => x === 'type.googleapis.com'), `${name}: googleapis.com only as type.googleapis.com, found ${hosts}`);
+    assert.ok(!/odml\.pa\./.test(text) && !text.includes('x-goog-api-key'), name + ': no usage-log endpoint, no key header');
+  }
+  // the wasm loader is Emscripten's unminified JavaScript: every URL in it sits in a // comment (the first // on its line comes before the URL), none in code
+  for (const line of loader.split('\n')) {
+    for (const x of line.matchAll(/https?:\/\/[a-z0-9.-]+/gi)) assert.ok(line.indexOf('//') < x.index, 'a URL in code, not in a comment: ' + line.trim().slice(0, 120));
+  }
+  assert.ok(!/googleapis|gstatic/.test(loader), 'the loader names neither');
+  // the scan itself sees the logger it is looking for (so a clean result means something)
+  assert.deepEqual(strangers('this.o.send({url:"https://odml.pa.googleapis.com/v1/log"})'), ['odml.pa.googleapis.com']);
+  assert.deepEqual(strangers('fetch("http://www.w3.org/x"); import("https://cdn.jsdelivr.net/a.js")'), ['cdn.jsdelivr.net']);
+});
+test('no third party (#90): web/index.html carries Content-Security-Policy connect-src \'self\' blob: data: in the head before any script; web/secure.html does not', () => {
+  const html = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8'), head = html.slice(0, html.indexOf('</head>'));
+  const metas = [...head.matchAll(/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/g)];
+  assert.equal(metas.length, 1); assert.equal(metas[0][1], "connect-src 'self' blob: data:");
+  assert.ok(metas[0].index < head.indexOf('<script') && metas[0].index < head.indexOf('<link rel="stylesheet"'), 'it comes before every script and style the page loads');
+  assert.ok(head.indexOf('<meta charset="utf-8">') < metas[0].index && metas[0].index < 1024 + 600, 'after the charset meta, early in the head');
+  const sec = readFileSync(new URL('../web/secure.html', import.meta.url), 'utf8');
+  assert.ok(!/Content-Security-Policy/i.test(sec), 'secure.html fetches https://kidsmedia.local/healthz from the http origin on purpose (the certificate test) and gets no policy');
+  assert.ok(/fetch\('https:\/\/' \+ HOST \+ '\/healthz'/.test(sec), 'and it still does that cross-origin fetch');
+});
+test('no third party (#90): WebKit evidence: through home, a video, the wand, 70 s, a saved preset and wand off every request is to the page\'s own origin and the policy saw nothing; the pre-#90 runtime is the control', () => {
+  const E = (m) => JSON.parse(readFileSync(new URL(`../claudedocs/research/2026-12-10-magic-telemetry/results-${m}.json`, import.meta.url), 'utf8'));
+  const f = E('fixed'), own = 'http://127.0.0.1:8199';
+  assert.deepEqual(Object.keys(f.requests.byOrigin), [own], 'one origin in the whole log'); assert.ok(f.requests.total > 100, 'a real flow, not an empty log'); assert.deepEqual(f.requests.thirdParty, []); assert.equal(f.checks.everyRequestIsOwnOrigin, true);
+  assert.deepEqual(f.csp.violations, [], 'zero securitypolicyviolation events through the flow'); assert.equal(f.checks.cspMetaPresent, "connect-src 'self' blob: data:");
+  assert.equal(f.runtimeTelemetryPageErrors, 0); assert.deepEqual(f.pageErrors, []); assert.deepEqual(f.consoleMsgs.filter((m) => /^error/.test(m)), []);
+  assert.ok(f.flow.waitedMs >= 70000, 'past the 60 s tick'); assert.equal(f.flow.stateAfterOn, 'on'); assert.equal(f.flow.stateAfterWait, 'on'); assert.ok(f.flow.framesAfterWait > f.flow.framesAtStart + 100, 'the cut kept running through the wait');
+  assert.equal(f.flow.camera.calls, 1); assert.equal(f.flow.camera.constraints.audio, false); assert.equal(f.flow.presetPuts.length, 1, 'the saved preset reached the (stubbed) state route'); assert.equal(f.flow.stateAfterOff, 'off'); assert.equal(f.flow.tracksEnded, true);
+  assert.equal(f.flow.videoAfterWait.error, false); assert.ok(f.flow.videoAfterWait.t > 60, 'the video played on'); assert.equal(f.checks.flowWorked, true);
+  assert.match(f.probe.thirdParty, /^refused/, 'a third-party fetch is refused by the policy'); assert.equal(f.probe.data, 'hi'); assert.equal(f.probe.blob, 'hi'); assert.equal(f.probe.same, 200); assert.equal(f.probe.violationsAfterProbe.length, 1, 'and that is the only violation');
+  assert.equal(f.quiet.active, true); assert.equal(f.quiet.spokenPrompts, 0);
+  // the controls: the same harness on the runtime from before #90 sees the POST to Google (logged, then aborted in the browser), and under the policy the browser refuses it
+  const a = E('old-no-csp'), b2 = E('old-with-csp');
+  assert.equal(a.oldRuntime.entryFile, 'magic-6735a9ef.js'); assert.equal(a.checks.cspMetaPresent, null);
+  assert.deepEqual(a.requests.thirdParty.map((r) => r.method + ' ' + r.url), ['POST https://odml.pa.googleapis.com/v1/log']); assert.ok(a.requests.thirdParty[0].at > 60000, 'at the 60 s tick');
+  assert.deepEqual(b2.requests.thirdParty, []); assert.deepEqual(b2.csp.violations.map((v) => v.blocked), ['https://odml.pa.googleapis.com/v1/log']); assert.equal(b2.csp.violations[0].directive, 'connect-src');
 });

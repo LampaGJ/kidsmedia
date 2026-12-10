@@ -13,8 +13,9 @@
     "  model: new URL(\"./selfie_segmenter-191ac952.tflite\", import.meta.url).href,",
     "});"
   ],
-  "entryFile": "magic-6735a9ef.js",
+  "entryFile": "magic-419adffa.js",
   "esbuild": {
+    "alias": "--alias:@mediapipe/tasks-vision=<the patched copy of node_modules/@mediapipe/tasks-vision/vision_bundle.mjs>",
     "args": [
       "--bundle",
       "--format=esm",
@@ -474,9 +475,9 @@
       "bytes": 12331,
       "sha256": "8707eef0533987efc5b155d64761eeb6e20793f50b9bd1a68dad1cf4719d0ed8"
     },
-    "magic-6735a9ef.js": {
-      "bytes": 698593,
-      "sha256": "6735a9ef65bf3aad58932c8ba2da1a4bf905ce5f889dea9b60c660d70dcee098"
+    "magic-419adffa.js": {
+      "bytes": 697986,
+      "sha256": "419adffa595c5c1f61eecf930d637b3b198afdca45e96265102200b3c8259089"
     },
     "selfie_segmenter-191ac952.tflite": {
       "bytes": 249537,
@@ -491,7 +492,7 @@
       "sha256": "c17c385bfc0000852dacf350f92c19a0e4bc353c2e17d96a866259bc9f68fe8e"
     }
   },
-  "outputsSha256": "7474ece45b1d72f5cb26d3102c87029b82a382b43bae338186861ebad719ca16",
+  "outputsSha256": "63523723b67f5d10bbe9fec777130c5cfaf53c04ab1a4f247c4119d9ca12cf64",
   "packages": {
     "@floating-ui/core": "1.8.0",
     "@floating-ui/dom": "1.8.0",
@@ -501,5 +502,26 @@
   },
   "purpose": "The committed Magic runtime (issue #86): cutout bundled for the browser, plus the MediaPipe wasm, loader and model it loads. Rebuild with the command below; check with --check.",
   "schema": 1,
-  "toolSha256": "803dc40aa4ecce08a8e7fcbaa3e81bdcbab0b55dca7c7245b0c704f228d1986e"
+  "toolSha256": "5a0f9d01aad0a8ca075fefbe5f87ac4b894214f9ecee23d2f869a8ba469fae8a",
+  "transforms": [
+    {
+      "flags": "g",
+      "input": "node_modules/@mediapipe/tasks-vision/vision_bundle.mjs",
+      "inputSha256": "3fafd86d571630b39ca04db9b4c86e78b08cee5aade8896f67e6adc806c058f6",
+      "matches": 1,
+      "name": "neutralise-mediapipe-usage-logger",
+      "outputGoogleapisHostsAllowed": [
+        "type.googleapis.com"
+      ],
+      "outputMustNotContain": [
+        "odml.pa.googleapis.com",
+        "x-goog-api-key",
+        "gstatic.com"
+      ],
+      "patchedSha256": "fcf48e44cb4628aac228a5212eac983f8aeccb036f70b3cfeac72aeec3c8cb8d",
+      "pattern": "this\\.h=setInterval\\(\\(\\)=>\\{this\\.flush\\(\\)\\},6e4\\)\\}close\\(\\)\\{[^}]*\\}flush\\(([\\w$]+),([\\w$]+)\\)\\{(?:(?!\\bflush\\()[\\s\\S])*?\"https:\\/\\/odml\\.pa\\.googleapis\\.com\\/v1\\/log\"(?:(?!\\bflush\\()[\\s\\S])*?net-send-failed\",[\\w$]+\\)\\}\\)\\}\\}\\}",
+      "replacement": "this.error=Error(\"usage logging removed\")}close(){this.i=[]}flush(<ok>,<fail>){this.i=[],<ok>?.()}}",
+      "why": "MediaPipe tasks-vision posts a protobuf usage log (task type, frame counts, timings) to https://odml.pa.googleapis.com/v1/log every 60 s with an x-goog-api-key header; this app must make no third-party request (issue #90)"
+    }
+  ]
 }

@@ -1,0 +1,112 @@
+{
+ "mode": "old-no-csp",
+ "base": "http://127.0.0.1:8199",
+ "flow": {
+  "requestsAtHome": 156,
+  "videoAtOpen": {
+   "t": 1.98,
+   "paused": false,
+   "ready": 4,
+   "error": false
+  },
+  "requestsAtPlayer": 175,
+  "wandOnMs": 4248,
+  "stateAfterOn": "on",
+  "camera": {
+   "calls": 1,
+   "constraints": {
+    "audio": false,
+    "video": {
+     "width": {
+      "ideal": 1280
+     },
+     "height": {
+      "ideal": 720
+     },
+     "frameRate": {
+      "ideal": 30
+     }
+    }
+   }
+  },
+  "framesAtStart": 44,
+  "requestsAtOn": 199,
+  "waitedMs": 70034,
+  "framesAfterWait": 1980,
+  "stateAfterWait": "on",
+  "videoAfterWait": {
+   "t": 78.06,
+   "paused": false,
+   "ready": 4,
+   "error": false
+  },
+  "requestsAfterWait": 232,
+  "presetPuts": [
+   [
+    79.4
+   ]
+  ],
+  "presetGets": 1,
+  "wandOffMs": 1,
+  "stateAfterOff": "off",
+  "tracksEnded": true,
+  "requestsAtEnd": 234
+ },
+ "checks": {
+  "everyRequestIsOwnOrigin": false,
+  "cspMetaPresent": null,
+  "flowWorked": true
+ },
+ "webkit": "27.2",
+ "oldRuntime": {
+  "ref": "bdfd70b",
+  "entryFile": "magic-6735a9ef.js",
+  "bytes": 698593
+ },
+ "build": "http://127.0.0.1:8199/app.js?b=5.54.0",
+ "requests": {
+  "total": 234,
+  "byOrigin": {
+   "http://127.0.0.1:8199": 233,
+   "https://odml.pa.googleapis.com": 1
+  },
+  "byType": {
+   "document": 1,
+   "fetch": 55,
+   "image": 130,
+   "other": 42,
+   "script": 5,
+   "stylesheet": 1
+  },
+  "byStatus": {
+   "200": 192,
+   "206": 41,
+   "null": 1
+  },
+  "thirdParty": [
+   {
+    "method": "POST",
+    "url": "https://odml.pa.googleapis.com/v1/log",
+    "at": 65884,
+    "failed": "Blocked by Web Inspector"
+   }
+  ]
+ },
+ "csp": {
+  "violations": []
+ },
+ "pageErrors": [],
+ "runtimeTelemetryPageErrors": 0,
+ "consoleMsgs": [
+  "warning: WebGL: non-portable extension enabled: WEBGL_polygon_mode",
+  "warning: W1210 23:31:14.564000 2333264 gl_context.cc:1136] OpenGL error checking is disabled"
+ ],
+ "consoleMsgsAll": 2,
+ "quiet": {
+  "active": true,
+  "blockedConnects": 19,
+  "mutedPlays": 3,
+  "spokenPrompts": 0
+ },
+ "ms": 84562
+}

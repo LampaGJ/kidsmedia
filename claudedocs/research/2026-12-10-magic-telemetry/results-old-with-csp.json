@@ -1,0 +1,123 @@
+{
+ "mode": "old-with-csp",
+ "base": "http://127.0.0.1:8199",
+ "flow": {
+  "requestsAtHome": 156,
+  "videoAtOpen": {
+   "t": 1.9,
+   "paused": false,
+   "ready": 4,
+   "error": false
+  },
+  "requestsAtPlayer": 175,
+  "wandOnMs": 4139,
+  "stateAfterOn": "on",
+  "camera": {
+   "calls": 1,
+   "constraints": {
+    "audio": false,
+    "video": {
+     "width": {
+      "ideal": 1280
+     },
+     "height": {
+      "ideal": 720
+     },
+     "frameRate": {
+      "ideal": 30
+     }
+    }
+   }
+  },
+  "framesAtStart": 43,
+  "requestsAtOn": 199,
+  "waitedMs": 70029,
+  "framesAfterWait": 1986,
+  "stateAfterWait": "on",
+  "videoAfterWait": {
+   "t": 77.85,
+   "paused": false,
+   "ready": 4,
+   "error": false
+  },
+  "requestsAfterWait": 230,
+  "presetPuts": [
+   [
+    79.2
+   ]
+  ],
+  "presetGets": 1,
+  "wandOffMs": 1,
+  "stateAfterOff": "off",
+  "tracksEnded": true,
+  "requestsAtEnd": 232
+ },
+ "checks": {
+  "everyRequestIsOwnOrigin": true,
+  "cspMetaPresent": "connect-src 'self' blob: data:",
+  "flowWorked": true
+ },
+ "webkit": "27.2",
+ "oldRuntime": {
+  "ref": "bdfd70b",
+  "entryFile": "magic-6735a9ef.js",
+  "bytes": 698593
+ },
+ "build": "http://127.0.0.1:8199/app.js?b=5.54.0",
+ "requests": {
+  "total": 232,
+  "byOrigin": {
+   "http://127.0.0.1:8199": 232
+  },
+  "byType": {
+   "document": 1,
+   "fetch": 54,
+   "image": 130,
+   "other": 41,
+   "script": 5,
+   "stylesheet": 1
+  },
+  "byStatus": {
+   "200": 192,
+   "206": 40
+  },
+  "thirdParty": []
+ },
+ "csp": {
+  "violations": [
+   {
+    "blocked": "https://odml.pa.googleapis.com/v1/log",
+    "directive": "connect-src",
+    "effective": "connect-src"
+   }
+  ]
+ },
+ "pageErrors": [],
+ "runtimeTelemetryPageErrors": 0,
+ "consoleMsgs": [
+  "warning: WebGL: non-portable extension enabled: WEBGL_polygon_mode",
+  "warning: W1210 23:31:15.566000 2333264 gl_context.cc:1136] OpenGL error checking is disabled",
+  "error: Refused to connect to https://odml.pa.googleapis.com/v1/log because it does not appear in the connect-src directive of the Content Security Policy."
+ ],
+ "consoleMsgsAll": 3,
+ "probe": {
+  "thirdParty": "refused: TypeError: Load failed",
+  "data": "hi",
+  "blob": "hi",
+  "same": 200,
+  "violationsAfterProbe": [
+   {
+    "blocked": "https://example.invalid/probe",
+    "directive": "connect-src",
+    "effective": "connect-src"
+   }
+  ]
+ },
+ "quiet": {
+  "active": true,
+  "blockedConnects": 19,
+  "mutedPlays": 3,
+  "spokenPrompts": 0
+ },
+ "ms": 84773
+}

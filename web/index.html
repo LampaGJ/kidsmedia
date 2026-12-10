@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- #90: a backstop, not a fix. Magic mode makes no third-party request (the MediaPipe usage logger is cut out of web/vendor/magic/ by tools/build-magic.mjs); this makes the browser refuse one if a future build ever brings it back. connect-src covers fetch, XHR, WebSocket, EventSource and sendBeacon; media, images, scripts and styles are not limited. NOT on secure.html, which fetches https://kidsmedia.local/healthz from the http origin on purpose. -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data:">
 <title>KidsMedia</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
@@ -17,7 +19,7 @@
 <script id="pop">/* #49: a first load (not a calm reload) starts with the footer toggle waiting invisible; app.js pops it in. Same rule as lib.js togglePopWanted. Plain ES5; nothing here can hide it for longer than the CSS fail-safe. */(function () { var w = true; try { var v = sessionStorage.getItem('km.v1.calm'), t = Number(v), n = Date.now(); if (v !== null && v !== '' && isFinite(t) && n - t >= 0 && n - t <= 60000) w = false; } catch (e) { } if (w) document.documentElement.setAttribute('data-pop', 'wait'); })();</script>
 <style>.topband { position: fixed; left: 0; right: 0; top: 0; height: 4px; background: #000; z-index: 200; }</style>
 <style>body { background: #1b1140; color: #fff; }</style>
-<link rel="stylesheet" href="app.css?b=5.53.0">
+<link rel="stylesheet" href="app.css?b=5.54.0">
 </head>
 <body data-view="home" data-scope="all">
 <!-- The thin black top band (#46): STATIC, first child of body, on every size, view and state, black from the very first paint. Safari colours its top bar from what is painted at the top edge when the page loads, and not again later; so this is not made by script, is not in the notch or in #home, and nothing animates it or its ancestors. -->
@@ -70,7 +72,7 @@
    after 12 s, re-fetch every file from the server once (cache: 'reload' replaces the cached copy), then reload once. If that does not
    help, say so on the page, with a Try again button, instead of leaving it empty. Plain ES5 on purpose. */
 (function () {
-  var B = '5.53.0', KEY = 'km.v1.heal', FILES = ['app.js', 'lib.js', 'sfx.js', 'app.css'], done = false;
+  var B = '5.54.0', KEY = 'km.v1.heal', FILES = ['app.js', 'lib.js', 'sfx.js', 'app.css'], done = false;
   function show() {
     try {
       var e = document.getElementById('error');
@@ -103,6 +105,6 @@
 })();
 </script>
 <script>/* ?band=<px> tries another thickness of the top band (tuning in Safari responsive design mode); nothing else reads it */(function () { var m = /[?&]band=(\d{1,3})\b/.exec(location.search); if (m) document.documentElement.style.setProperty('--tb', m[1] + 'px'); })();</script>
-<script type="module" src="app.js?b=5.53.0"></script>
+<script type="module" src="app.js?b=5.54.0"></script>
 </body>
 </html>

@@ -1,0 +1,111 @@
+{
+ "mode": "fixed",
+ "base": "http://127.0.0.1:8199",
+ "flow": {
+  "requestsAtHome": 156,
+  "videoAtOpen": {
+   "t": 1.95,
+   "paused": false,
+   "ready": 4,
+   "error": false
+  },
+  "requestsAtPlayer": 175,
+  "wandOnMs": 350,
+  "stateAfterOn": "on",
+  "camera": {
+   "calls": 1,
+   "constraints": {
+    "audio": false,
+    "video": {
+     "width": {
+      "ideal": 1280
+     },
+     "height": {
+      "ideal": 720
+     },
+     "frameRate": {
+      "ideal": 30
+     }
+    }
+   }
+  },
+  "framesAtStart": 42,
+  "requestsAtOn": 199,
+  "waitedMs": 70033,
+  "framesAfterWait": 1982,
+  "stateAfterWait": "on",
+  "videoAfterWait": {
+   "t": 74.1,
+   "paused": false,
+   "ready": 4,
+   "error": false
+  },
+  "requestsAfterWait": 231,
+  "presetPuts": [
+   [
+    75.4
+   ]
+  ],
+  "presetGets": 1,
+  "wandOffMs": 1,
+  "stateAfterOff": "off",
+  "tracksEnded": true,
+  "requestsAtEnd": 232
+ },
+ "checks": {
+  "everyRequestIsOwnOrigin": true,
+  "cspMetaPresent": "connect-src 'self' blob: data:",
+  "flowWorked": true
+ },
+ "webkit": "27.2",
+ "build": "http://127.0.0.1:8199/app.js?b=5.54.0",
+ "requests": {
+  "total": 232,
+  "byOrigin": {
+   "http://127.0.0.1:8199": 232
+  },
+  "byType": {
+   "document": 1,
+   "fetch": 53,
+   "image": 130,
+   "other": 42,
+   "script": 5,
+   "stylesheet": 1
+  },
+  "byStatus": {
+   "200": 191,
+   "206": 41
+  },
+  "thirdParty": []
+ },
+ "csp": {
+  "violations": []
+ },
+ "pageErrors": [],
+ "runtimeTelemetryPageErrors": 0,
+ "consoleMsgs": [
+  "warning: WebGL: non-portable extension enabled: WEBGL_polygon_mode",
+  "warning: W1210 23:31:02.604000 2333264 gl_context.cc:1136] OpenGL error checking is disabled"
+ ],
+ "consoleMsgsAll": 2,
+ "probe": {
+  "thirdParty": "refused: TypeError: Load failed",
+  "data": "hi",
+  "blob": "hi",
+  "same": 200,
+  "violationsAfterProbe": [
+   {
+    "blocked": "https://example.invalid/probe",
+    "directive": "connect-src",
+    "effective": "connect-src"
+   }
+  ]
+ },
+ "quiet": {
+  "active": true,
+  "blockedConnects": 19,
+  "mutedPlays": 3,
+  "spokenPrompts": 0
+ },
+ "ms": 81380
+}
