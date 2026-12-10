@@ -22,6 +22,9 @@
     --ease-out: cubic-bezier(.16, 1, .3, 1); --ease-press: cubic-bezier(.22, 1, .36, 1);
     --dur-press: calc(180ms * var(--spd)); --dur-release: calc(380ms * var(--spd)); --dur-fast: calc(220ms * var(--spd)); --dur-pop: calc(480ms * var(--spd)); --dur-spin: calc(800ms * var(--spd)); --dur-card: calc(420ms * var(--spd));
     --stagger-card: calc(25ms * var(--spd));
+    /* v5.47 (#80): the Back button's geometry is the app's, copied here because this page loads no stylesheet. Each value is the app stylesheet's; tests/lib.test.mjs fails if one drifts:
+       --sat and --sal the app's main stylesheet line 15-16, --sb line 19 (80 px), --edgeL line 20 (the notch plus 14 px), --ctop line 27 (26 px under the safe area), --z-back line 33 */
+    --sat: env(safe-area-inset-top, 0px); --sal: env(safe-area-inset-left, 0px); --sb: 80px; --edgeL: calc(var(--sal) + 14px); --ctop: 26px; --z-back: 15;
   }
   @supports (transition-timing-function: linear(0, 1)) {
     :root {
@@ -39,16 +42,18 @@
   }
   body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, var(--bg2), var(--bg)); background: radial-gradient(90% 45% at 50% 22%, color-mix(in srgb, var(--c) 55%, transparent), transparent 72%), linear-gradient(180deg, var(--bg2), var(--bg)); }   /* the app's soft glow */
   main { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; gap: clamp(14px, 2.6vw, 24px); width: 100%; max-width: 1100px; margin: 0 auto; }
-  header { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+  /* v5.47 (#80): the header is the Back button's row. The Back button is fixed where it is on the app's other pages (the stylesheet's .round.back rules, lines 224-225); the title starts 16 px to its right, left-aligned,
+     and is the ONE message place: a toast replaces its text for a few seconds (the page's script), so the header's height (the button's, exactly) is reserved and the cards never move. */
+  header { display: flex; align-items: center; width: 100%; height: var(--sb); margin-top: calc(var(--ctop) - 16px); margin-bottom: clamp(10px, 2vw, 18px); padding-left: calc(var(--edgeL) + var(--sb) + 16px - var(--padx)); }
   h1 { margin: 0; font-size: clamp(40px, 7.6vw, 80px); line-height: 1.05; font-weight: 900; white-space: nowrap; }
+  h1[data-toast] { white-space: normal; font-size: clamp(24px, 4.2vw, 36px); line-height: 1.05; overflow-wrap: break-word; }   /* a message is the title's weight and colour in the title's place; its size is smaller so two or three lines fit the header's reserved height */
+  h1.swap { animation: title-swap var(--dur-fast) var(--ease-out); }
+  @keyframes title-swap { from { opacity: 0; } }   /* a quick crossfade, never a slide */
   p { margin: 0; }
-  .back { display: grid; flex: none; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: rgba(255,255,255,.16); color: #fff; text-decoration: none; }   /* the app's round Back button */
-  .back svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+  .back { position: fixed; z-index: var(--z-back); top: calc(var(--sat) + var(--ctop)); left: var(--edgeL); display: grid; place-items: center; width: var(--sb); height: var(--sb); border-radius: 50%; color: #fff; text-decoration: none; background: rgba(27,17,64,.86); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 6px 18px rgba(0,0,0,.5), 0 0 0 3px rgba(255,255,255,.92); }   /* the app's round Back button: the stylesheet's .round (115) and .round.back (224-225) */
+  .back svg { width: 44%; height: 44%; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--dur-release) var(--ease-spring-big); }   /* the app's chevron (its icon table's back) and its press (the stylesheet, lines 736-737) */
+  .back:active svg { transform: translateX(calc(var(--mv) * -7px)) scale(calc(1 - .18 * var(--mv))); transition: transform var(--dur-press) var(--ease-press); }
   .back:focus-visible, .btn:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
-  .done { padding: 14px 22px; border-radius: 28px; background: rgba(78,230,192,.14); box-shadow: inset 0 0 0 3px var(--mint); text-align: center; }
-  .done[hidden] { display: none; }
-  .done h2 { margin: 0 0 2px; font-size: clamp(26px, 4vw, 40px); line-height: 1.05; font-weight: 900; color: var(--mint); }
-  .done p { font-size: clamp(22px, 2.6vw, 28px); font-weight: 800; color: var(--muted); }
   .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; align-content: start; gap: clamp(14px, 3vw, 28px); flex: none; align-self: stretch; }   /* v5.46 (#79): the rows are as tall as their content (they stretched to fill the screen, up to 980 px), so the room left over stays free under the cards */   /* 2x2 in portrait: the cards share the screen, three things each, so they can be big */
   .card {
     --c: var(--sun); --i: 0; --r: clamp(28px, 5vw, 44px); --in: clamp(8px, 2.4vw, 22px); --pt: clamp(18px, 3dvh, 34px); position: relative;   /* #63: --r the card radius, --in the even inset of the button on the left, right and bottom, --pt the top */ display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(12px, 2.4dvh, 24px); min-width: 0; padding: var(--pt) var(--in) var(--in);
@@ -97,25 +102,18 @@
   }
   @media (orientation: landscape) and (max-height: 500px) {   /* a phone on its side: a smaller title and header so the cards keep the room */
     body { padding-top: calc(env(safe-area-inset-top, 0px) + 8px); }
-    h1 { font-size: 40px; } .back { width: 64px; height: 64px; }
-    .done { padding: 8px 18px; } .done h2 { display: inline; margin: 0 12px 0 0; } .done p { display: inline; }
+    h1 { font-size: 40px; }
     .card { min-height: 0; gap: 10px; --pt: 12px; --in: 10px; }
   }
-    @media (prefers-reduced-motion: reduce) { :root { --mv: 0; --spd: 1; --ease-spring-soft: var(--ease-out); --ease-spring: var(--ease-out); --ease-spring-big: var(--ease-out); } .card.pop, .card { animation-name: none; } .sp { animation: none; stroke-dasharray: 8 10; } .btn:active:not([aria-disabled="true"]) { opacity: .78; } }
+    @media (prefers-reduced-motion: reduce) { :root { --mv: 0; --spd: 1; --ease-spring-soft: var(--ease-out); --ease-spring: var(--ease-out); --ease-spring-big: var(--ease-out); } .card.pop, .card, h1.swap { animation-name: none; } .sp { animation: none; stroke-dasharray: 8 10; } .btn:active:not([aria-disabled="true"]) { opacity: .78; } }
 </style>
 </head>
 <body>
+<header>
+  <h1 id="title" aria-live="polite" aria-atomic="true">Secure mode</h1>
+  <a class="back" href="/" aria-label="Back to the shows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+</header>
 <main>
-  <header>
-    <h1>Secure mode</h1>
-    <a class="back" href="/" aria-label="Back to the shows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12 H5 M11 5 L4 12 L11 19"/></svg></a>
-  </header>
-
-  <section class="done" id="done" hidden aria-labelledby="done-h">
-    <h2 id="done-h">All set</h2>
-    <p id="done-line"></p>
-  </section>
-
   <div class="cards" id="cards" role="group" aria-label="What is ready">
     <section class="card" id="c-shortcut" data-k="shortcut" data-state="orange" aria-labelledby="n-shortcut">
       <div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><g class="gl"><rect x="7.5" y="18" width="22" height="22" rx="6"/><rect x="18.5" y="8" width="22" height="22" rx="6"/></g><g class="badge"><circle cx="38" cy="38" r="9"/><path class="g g-green" d="M33.5 38 L36.5 41 L42.5 34.5"/><path class="g g-red" d="M34.5 34.5 L41.5 41.5 M41.5 34.5 L34.5 41.5"/><path class="g g-locked" d="M34.5 38.5 H41.5 V43 H34.5 Z M35.8 38.5 V36.6 A2.2 2.2 0 0 1 40.2 36.6 V38.5"/></g></svg></div>
@@ -140,7 +138,7 @@
   </div>
 </main>
 <script type="module">
-import { secureState, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_STALE_MS, shortcutRunDecision, shortcutStateOf, hopFragment, parseHop } from './secure-state.js?b=5.46.0';
+import { secureState, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_STALE_MS, shortcutRunDecision, shortcutStateOf, hopFragment, parseHop } from './secure-state.js?b=5.47.0';
 var $ = function (id) { return document.getElementById(id); };
 var KEY = 'km.secure.v2', PENDING = 'pendingPing', HOST = 'kidsmedia.local';
 var KINDS = ['shortcut', 'certificate', 'camera', 'motion'];
@@ -205,6 +203,36 @@ function runUrl(text, withReturn) {
   var back = location.origin + '/secure';          // absolute and reachable from the iPad: the Pi over http or https, or the dev server
   return buildShortcutUrl({ name: SHORTCUT_NAME, text: text, successUrl: withReturn ? back : undefined, errorUrl: withReturn ? back : undefined });
 }
+// ---- the message place (#80): the title, nothing else. A toast replaces its text for a few seconds and then the title returns; no element is added. The latest message wins and restarts the timer.
+// The h1 is aria-live polite, so VoiceOver reads the message. Never a toast for ordinary progress, never from a timer of its own: only on arrival at a state, or on a tap.
+var TITLE = 'Secure mode', titleEl = $('title'), toastTimer = 0, toldAll = false, toldRed = {};
+var SAY = {
+  all: ['All set. Add the app to the Home Screen', 6000],   // the old banner's line kept, short enough for the header's height
+   shortcutFirst: ['Install the Shortcut first', 4000], certFirst: ['Install the certificate first', 4000],
+  camera: { red: ['Camera is blocked: Settings, Safari, Camera', 6000], none: ['No camera on this device', 4000] },     // 6 s for a line that tells a grown-up what to do
+  motion: { red: ['Motion is blocked: Settings, Safari, Motion & Orientation', 6000], none: ['No motion sensor on this device', 4000] }
+};
+function swap() { titleEl.classList.remove('swap'); void titleEl.offsetWidth; titleEl.classList.add('swap'); }   // the quick crossfade (a plain swap under reduced motion, in the CSS)
+function toast(line) {
+  clearTimeout(toastTimer);
+  titleEl.textContent = line[0]; titleEl.setAttribute('data-toast', '1'); swap();
+  toastTimer = setTimeout(function () { toastTimer = 0; titleEl.textContent = TITLE; titleEl.removeAttribute('data-toast'); swap(); }, line[1]);
+}
+function redLine(k) { return SAY[k][/^No /.test(st[k].buttonLabel) ? 'none' : 'red']; }   // 'No Camera' and 'No Motion' are a missing sensor; 'Camera Blocked' and 'Motion Blocked' were refused
+function announce() {                                                                       // once per arrival at a state, never on every render
+  if (st.allSet) { if (!toldAll) { toldAll = true; toast(SAY.all); } return; }
+  toldAll = false;
+  var first = null;
+  ['camera', 'motion'].forEach(function (k) { if (st[k].state === 'red') { if (!toldRed[k]) { toldRed[k] = true; if (!first) first = k; } } else toldRed[k] = false; });
+  if (first) toast(redLine(first));
+}
+function tapped(k) {                                                                        // a tap on a card that cannot act: say what comes first
+  var c = st[k];
+  if (c.state === 'green') return;
+  if (c.state === 'red') { toast(redLine(k)); return; }
+  if (k !== 'shortcut' && st.shortcut.state !== 'green') { toast(SAY.shortcutFirst); return; }
+  if ((k === 'camera' || k === 'motion') && st.certificate.state !== 'green') toast(SAY.certFirst);
+}
 var st;
 function render() {
   st = secureState(facts());
@@ -220,7 +248,7 @@ function render() {
     if (c.buttonEnabled) { b.removeAttribute('aria-disabled'); if (c.action.mode === 'link') b.setAttribute('href', LINKS[c.action.link]); else b.setAttribute('href', '#'); }
     else { b.setAttribute('aria-disabled', 'true'); b.removeAttribute('href'); }
   });
-  $('done').hidden = !st.allSet; $('done-line').textContent = st.allSet ? 'Add this page to the Home Screen from https://' + HOST + ' so the app opens in secure mode.' : '';
+  announce();
   if (st.allSet) stopPoll();
   document.body.dataset.current = st.current || '';
   document.body.dataset.allset = st.allSet ? '1' : '';
@@ -367,9 +395,11 @@ function startSetup() {
 
 // ---- the buttons: each card's bottom button does that card's one action
 $('cards').addEventListener('click', function (e) {
-  var b = e.target.closest && e.target.closest('.btn');
-  if (!b) return;
-  if (b.getAttribute('aria-disabled') === 'true') { e.preventDefault(); return; }
+  var cardEl = e.target.closest && e.target.closest('.card');
+  if (!cardEl) return;
+  var b = e.target.closest('.btn');
+  if (!b) { tapped(cardEl.dataset.k); return; }                       // a tap on the card, not on its button
+  if (b.getAttribute('aria-disabled') === 'true') { e.preventDefault(); tapped(b.dataset.k); return; }
   var a = st[b.dataset.k].action;
   if (a.mode === 'link') {
     if (a.link === 'shortcut-file') { saved.added = true; save(); }

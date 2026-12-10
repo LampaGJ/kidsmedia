@@ -1407,7 +1407,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.46.0', 'app.js?b=5.46.0', 'lib.js?b=5.46.0', 'sfx.js?b=5.46.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.47.0', 'app.js?b=5.47.0', 'lib.js?b=5.47.0', 'sfx.js?b=5.47.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -2153,20 +2153,20 @@ test('secure mode (#54 v2): the Shortcut file on the Pi is a byte-identical copy
 test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 2x2 grid, a button at the bottom of each; the grown-ups sheet links to it', () => {
   const html = readFileSync(new URL('../web/secure.html', import.meta.url), 'utf8');
   assert.ok(!/app\.(js|css)|lib\.js|sfx\.js/.test(html), 'no dependency on the app');
-  assert.ok(/<title>Secure mode<\/title>/.test(html) && /<h1>Secure mode<\/h1>/.test(html) && !/<p class="lead"/.test(html), 'a title and no line under it');
+  assert.ok(/<title>Secure mode<\/title>/.test(html) && /<h1 id="title" aria-live="polite" aria-atomic="true">Secure mode<\/h1>/.test(html) && !/<p class="lead"/.test(html), 'a title and no line under it');
   assert.equal((html.match(/<section class="card"/g) || []).length, 4, 'four cards'); for (const k of ['shortcut', 'certificate', 'motion', 'camera']) assert.ok(html.includes(`id="c-${k}"`), k);
   assert.ok(html.indexOf('id="c-shortcut"') < html.indexOf('id="c-certificate"') && html.indexOf('id="c-certificate"') < html.indexOf('id="c-camera"') && html.indexOf('id="c-camera"') < html.indexOf('id="c-motion"'), 'Shortcut | Certificate, then Camera | Motion (the order they are done in)');
   assert.ok(/\.cards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(html) && !/max-width: 680px/.test(html), '2x2 at every size, not a narrow column');
   assert.ok(!/class="num"|<details|Do it by hand|id="next"|id="check"/.test(html), 'no numbered steps, no single Next button, no by-hand section');
   for (const k of ['shortcut', 'certificate', 'motion', 'camera']) assert.ok(new RegExp(`<a class="btn" role="button" data-k="${k}">`).test(html), 'a bottom button on the ' + k + ' card');
-  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.46\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
+  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.47\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
   assert.ok(/fetch\('https:\/\/' \+ HOST \+ '\/healthz', \{ mode: 'no-cors'/.test(html) && /HOST = 'kidsmedia\.local'/.test(html) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 8000\)/.test(html) && /setInterval\(function \(\) \{ if \(!document\.hidden && certTrusted !== true\) testCert\(\); \}, 3000\)/.test(html), 'the trust test: no-cors, 8 s, every 3 s while visible and not green');
   assert.ok(/addEventListener\('pageshow'/.test(html) && /addEventListener\('visibilitychange'/.test(html) && /p\.onchange/.test(html), 'it re-reads when the page comes back and when a permission changes');
   assert.ok(/location\.replace\('https:\/\/' \+ HOST \+ '\/secure#' \+ hopFragment\(\{ sc: saved\.sc, at: saved\.at, now: Date\.now\(\) \}\)\)/.test(html) && /window\.isSecureContext === true \|\| location\.protocol !== 'http:'/.test(html), 'trusted on http: it goes to https by itself, carrying the setup flag, the Shortcut state and the certificate in the hash');
   assert.ok(/location\.origin \+ '\/secure'/.test(html) && /location\.href = runUrl\(text, ping\)/.test(html), 'absolute return URL, navigation from inside the tap');
   assert.ok(/sessionStorage\.setItem\(PENDING/.test(html) && /PENDING = 'pendingPing'/.test(html) && /history\.replaceState\(null, '', location\.pathname\)/.test(html), 'the ping is remembered across the round trip and the callback is stripped from the address');
   assert.ok(/font: 800 var\(--fs-body\)\/1\.25 var\(--font\)/.test(html) && /--font: ui-rounded/.test(html) && /\.btn \{[^}]*min-height: clamp\(76px,/.test(html) && !/<link[^>]+(stylesheet|font)/.test(html) && !/@import|url\(http/.test(html), 'big rounded text, big buttons, nothing fetched');
-  assert.ok(/\.back \{[^}]*width: 68px; height: 68px/.test(html) && /aria-label="Back to the shows"/.test(html), 'the Back button is round, 68 px, and named for VoiceOver');
+  assert.ok(/\.back \{[^}]*width: var\(--sb\); height: var\(--sb\)/.test(html) && /aria-label="Back to the shows"/.test(html), 'the Back button is round, the app\'s size (#80), and named for VoiceOver');
   assert.ok(/padding: calc\(env\(safe-area-inset-top, 0px\) \+ 16px\) var\(--padx\) calc\(env\(safe-area-inset-bottom, 0px\) \+ 20px\)/.test(html) && /--padx: calc\(max\(env\(safe-area-inset-left, 0px\), env\(safe-area-inset-right, 0px\)\) \+ clamp\(24px, 5vw, 40px\)\)/.test(html), 'the whole screen, inside the safe areas, with the app\'s page margin');
   const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
   assert.ok(/h\('a', \{ class: 'gu-link', href: '\/secure' \}, 'Set up secure mode'\)/.test(app), 'a row in the grown-ups sheet, opening in the same tab');
@@ -2330,7 +2330,7 @@ test('secure page (#54 v2): live progress: a working spinner, one current ring, 
   assert.ok(/\.card\[data-state="working"\] \.sp \{ display: block; \}/.test(html) && /\.sp \{[^}]*animation: spin var\(--dur-spin\) linear infinite/.test(html) && /@keyframes spin \{ to \{ rotate: calc\(360deg \* var\(--mv\)\); \} \}/.test(html), 'a spinner on the button, the app\'s one-turn token');
   assert.ok(/\.card\[data-current="1"\] \{ box-shadow:/.test(html) && /setAttribute\('aria-current', 'step'\)/.test(html), 'one card carries the ring');
   assert.ok(/shown\[k\] !== 'green' && c\.state === 'green'/.test(html) && /\.card\.pop \{ animation: pop var\(--dur-pop\) var\(--ease-spring\); \}/.test(html), 'the spring pop plays once, when a card turns green');
-  assert.ok(/prefers-reduced-motion: reduce\) \{ :root \{ --mv: 0; --spd: 1;/.test(html) && /\.card\.pop, \.card \{ animation-name: none; \}/.test(html), 'off under reduced motion, the app\'s --mv 0');
+  assert.ok(/prefers-reduced-motion: reduce\) \{ :root \{ --mv: 0; --spd: 1;/.test(html) && /\.card\.pop, \.card, h1\.swap \{ animation-name: none; \}/.test(html), 'off under reduced motion, the app\'s --mv 0 (the title swap too: a plain swap)');
   for (const kf of html.match(/@keyframes [a-z]+ \{[^@]*?\}\s*\}?/g) || []) assert.ok(!/\b(width|height|top|left|margin|padding)\s*:/.test(kf), 'compositor properties only: ' + kf.slice(0, 40));
 });
 
@@ -2396,7 +2396,7 @@ test('secure page (#59, 5.30.0): each card is exactly an icon, a label and one b
   assert.ok(/\.card\[data-current="1"\] \{ box-shadow: [^}]*var\(--latest-shadow\)/.test(css), 'the current card keeps the app\'s gold ring');
   assert.ok(/\.card\.pop \{ animation: pop var\(--dur-pop\) var\(--ease-spring\)/.test(css), 'the completion pop');
   assert.ok(/font: 800 var\(--fs-body\)\/1\.25 var\(--font\)/.test(css) && /--font: ui-rounded, "SF Pro Rounded"/.test(css) && /\.n \{[^}]*font-weight: 900/.test(css), 'bold rounded type');
-  assert.ok(/\.btn \{[^}]*min-height: clamp\(76px,/.test(css) && /\.back \{[^}]*width: 68px; height: 68px/.test(css), 'buttons 76 px or more');
+  assert.ok(/\.btn \{[^}]*min-height: clamp\(76px,/.test(css) && /\.back \{[^}]*width: var\(--sb\); height: var\(--sb\)/.test(css), 'buttons 76 px or more, the Back button the app\'s 80');
   assert.ok(/\.card\[data-state="locked"\] \.btn \{[^}]*opacity: \.6/.test(css) && /\.card\[data-state="green"\] \.btn \{[^}]*var\(--mint\)/.test(css), 'locked: dimmed; done: green and calm');
 });
 test('secure state (#58, #59): the button word per state; the Shortcut button is conditional and a tap on Shortcut Installed re-verifies; the Certificate word follows the live state', () => {
@@ -2474,8 +2474,8 @@ test('secure page (#60, 5.31.0): the page believes only its own pong, stamps it,
   assert.ok(!/j\.shortcut && saved\.sc/.test(html) && !/saved\.sc = 'ready'[^\n]*j\.shortcut/.test(html), 'the Pi\'s shortcut fact is never written to storage');
   assert.equal((html.match(/saved\.sc = 'ready'/g) || []).length, 3, 'ready is written in exactly three places: the pong, the timed hash, and (#64) a change of the Pi\'s at.shortcut after the tap');
   assert.ok(/saved\.sc = 'missing'; saved\.at = 0; saved\.added = false/.test(html), 'a silent ping clears the answer');
-  const render = html.slice(html.indexOf('function render()'), html.indexOf('// ---- the certificate'));
-  assert.ok(/st\.allSet/.test(render) && /Home Screen/.test(html), 'the all-set banner and the Add-to-Home-Screen line stay');
+  const announce = html.slice(html.indexOf('function announce()'), html.indexOf('function tapped('));
+  assert.ok(/st\.allSet/.test(announce) && /Home Screen/.test(html), 'the all-set message, with the Add-to-Home-Screen line, is a toast since #80 (the #done banner is gone)');
 });
 
 test('secure page (#61, 5.32.0): the icons are bare: no tile, border, ring, fill or shadow around them; the badges, the spinner and the card\'s gold ring stay', () => {
@@ -3045,4 +3045,41 @@ test('/secure (#79): the content starts at the top, the cards are as tall as the
   assert.ok(/grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(html) && /grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/.test(html), '2x2 in portrait, 4 across in landscape');
   assert.ok(/min-height: clamp\(76px, 11dvh, 104px\)/.test(html) && /min-height: clamp\(72px, 12dvh, 100px\)/.test(html), 'the buttons keep their heights (at least 64 px)');
   assert.ok(/padding: calc\(env\(safe-area-inset-top, 0px\) \+ 16px\)/.test(html), 'the top padding keeps the safe-area inset');
+});
+
+// ---- #80 (5.47.0): /secure's messages are toasts in the title; its Back button is the app's
+test('/secure (#80): one title that toasts (no #done, no new element), the latest message wins, and the Back button copies the app\'s values (drift test)', () => {
+  const html = readFileSync(new URL('../web/secure.html', import.meta.url), 'utf8');
+  // no #done section, one h1, live
+  assert.ok(!/id="done|class="done|done-h|done-line/.test(html), 'the #done section is gone');
+  assert.equal((html.match(/<h1\b/g) || []).length, 1);
+  assert.ok(/<h1 id="title" aria-live="polite" aria-atomic="true">Secure mode<\/h1>/.test(html));
+  // a toast replaces the h1's text and restores it; a later toast wins and restarts the timer: run the page's own functions on a fake title
+  const fn = html.slice(html.indexOf('var TITLE = '), html.indexOf('function announce()'));
+  const timers = []; let now = 0; const cleared = [];
+  const el = { textContent: 'Secure mode', attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; }, offsetWidth: 1, classList: { remove() {}, add() {} } };
+  const $ = () => el, st = { camera: { buttonLabel: 'Camera Blocked' }, motion: { buttonLabel: 'No Motion' } };
+  const setTimeout = (f, ms) => { timers.push({ f, at: now + ms, id: timers.length + 1 }); return timers.length; }, clearTimeout = (id) => { cleared.push(id); const t = timers.find((x) => x.id === id); if (t) t.dead = true; };
+  const run = new Function('$', 'st', 'setTimeout', 'clearTimeout', fn + '; return { toast, redLine, SAY, TITLE };')($, st, setTimeout, clearTimeout);
+  const tick = (ms) => { now += ms; for (const t of timers.filter((x) => !x.dead && x.at <= now)) { t.dead = true; t.f(); } };
+  run.toast(run.SAY.shortcutFirst); assert.equal(el.textContent, 'Install the Shortcut first'); assert.equal(el.attrs['data-toast'], '1');
+  tick(3000); run.toast(run.SAY.certFirst); assert.equal(el.textContent, 'Install the certificate first', 'the later toast wins'); assert.ok(cleared.length >= 2, 'and restarts the timer');
+  tick(3000); assert.equal(el.textContent, 'Install the certificate first', '3 s after the second toast it is still showing (the first one\'s timer is gone)');
+  tick(1500); assert.equal(el.textContent, 'Secure mode', 'about 4 s after the last toast the title returns'); assert.ok(!('data-toast' in el.attrs));
+  assert.equal(run.redLine('camera')[0], 'Camera is blocked: Settings, Safari, Camera'); assert.equal(run.redLine('camera')[1], 6000, '6 s for a line that tells a grown-up what to do');
+  assert.equal(run.redLine('motion')[0], 'No motion sensor on this device');
+  // never from a timer on its own: toast() is called only from announce (arrival at a state, once) and tapped (a tap)
+  const calls = html.split('\n').filter((l) => /\btoast\(/.test(l) && !/function toast\(/.test(l)).join('\n');
+  assert.equal((calls.match(/\btoast\(/g) || []).length, 5, 'announce (all set, a blocked or missing sensor) and tapped (red, Shortcut first, certificate first): no other caller, so no timer toasts on its own');
+  // the Back button: the app's custom properties and rules, copied; fails if either side drifts
+  const css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8');
+  const grab = (src, re, what) => { const m = src.match(re); assert.ok(m, what + ' missing'); return m[1].replace(/\s+/g, ' ').trim(); };
+  for (const [name, re] of [['--sb', /--sb: (\d+px)/], ['--ctop', /--ctop: (\d+px)/], ['--edgeL', /--edgeL: (calc\(var\(--sal\) \+ \d+px\))/], ['--sat', /--sat: (env\(safe-area-inset-top, 0px\))/], ['--sal', /--sal: (env\(safe-area-inset-left, 0px\))/], ['--z-back', /--z-back: (\d+)/]]) {
+    assert.equal(grab(html, re, name + ' in secure.html'), grab(css, re, name + ' in app.css'), name + ' drifted from app.css');
+  }
+  const appBack = (css.match(/\.round\.back \{[^}]*\}/g) || []).join(' '), mine = (html.match(/\n\s*\.back \{[^}]*\}/) || [''])[0];
+  for (const piece of ['top: calc(var(--sat) + var(--ctop))', 'left: var(--edgeL)', 'width: var(--sb); height: var(--sb)', 'background: rgba(27,17,64,.86)', 'backdrop-filter: blur(12px)', 'box-shadow: 0 6px 18px rgba(0,0,0,.5), 0 0 0 3px rgba(255,255,255,.92)', 'z-index: var(--z-back)']) {
+    assert.ok(appBack.includes(piece), 'the app: ' + piece); assert.ok(mine.includes(piece), 'secure.html: ' + piece);
+  }
+  assert.ok(/<a class="back" href="\/" aria-label="Back to the shows">/.test(html), 'still goes to / and keeps its name');
 });

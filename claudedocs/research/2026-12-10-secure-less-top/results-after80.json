@@ -1,0 +1,722 @@
+[
+ {
+  "name": "1-normal",
+  "sz": "iphone",
+  "errs": 0,
+  "title": "Secure mode",
+  "toast": false,
+  "fontPx": 40,
+  "h1": {
+   "x": 110,
+   "y": 45,
+   "w": 257.2,
+   "h": 42
+  },
+  "header": {
+   "x": 24,
+   "y": 26,
+   "w": 345,
+   "h": 80
+  },
+  "back": {
+   "x": 14,
+   "y": 26,
+   "w": 80,
+   "h": 80
+  },
+  "cardsTop": 116,
+  "cardsBottom": 759.5,
+  "viewH": 852,
+  "pageH": 852,
+  "doneEls": 0,
+  "h1s": 1,
+  "states": "orange,orange,locked,locked",
+  "overflowX": 0
+ },
+ {
+  "name": "1-normal",
+  "sz": "ipad-portrait",
+  "errs": 0,
+  "title": "Secure mode",
+  "toast": false,
+  "fontPx": 63.383999,
+  "h1": {
+   "x": 110,
+   "y": 32.7,
+   "w": 402.8,
+   "h": 66.5
+  },
+  "header": {
+   "x": 40,
+   "y": 26,
+   "w": 754,
+   "h": 80
+  },
+  "back": {
+   "x": 14,
+   "y": 26,
+   "w": 80,
+   "h": 80
+  },
+  "cardsTop": 122.7,
+  "cardsBottom": 1070.8,
+  "viewH": 1194,
+  "pageH": 1194,
+  "doneEls": 0,
+  "h1s": 1,
+  "states": "orange,orange,locked,locked",
+  "overflowX": 0
+ },
+ {
+  "name": "1-normal",
+  "sz": "ipad-landscape",
+  "errs": 0,
+  "title": "Secure mode",
+  "toast": false,
+  "fontPx": 80,
+  "h1": {
+   "x": 110,
+   "y": 24,
+   "w": 505.5,
+   "h": 84
+  },
+  "header": {
+   "x": 40,
+   "y": 26,
+   "w": 1100,
+   "h": 80
+  },
+  "back": {
+   "x": 14,
+   "y": 26,
+   "w": 80,
+   "h": 80
+  },
+  "cardsTop": 124,
+  "cardsBottom": 508.4,
+  "viewH": 820,
+  "pageH": 820,
+  "doneEls": 0,
+  "h1s": 1,
+  "states": "orange,orange,locked,locked",
+  "overflowX": 0
+ },
+ {
+  "name": "1-normal",
+  "sz": "iphone-landscape",
+  "errs": 0,
+  "title": "Secure mode",
+  "toast": false,
+  "fontPx": 40,
+  "h1": {
+   "x": 110,
+   "y": 37,
+   "w": 257.6,
+   "h": 42
+  },
+  "header": {
+   "x": 40,
+   "y": 18,
+   "w": 764,
+   "h": 80
+  },
+  "back": {
+   "x": 14,
+   "y": 26,
+   "w": 80,
+   "h": 80
+  },
+  "cardsTop": 114.9,
+  "cardsBottom": 355.5,
+  "viewH": 390,
+  "pageH": 390,
+  "doneEls": 0,
+  "h1s": 1,
+  "states": "orange,orange,locked,locked",
+  "overflowX": 0
+ },
+ {
+  "name": "2-tap-locked",
+  "sz": "iphone",
+  "errs": 0,
+  "title": "Install the Shortcut first",
+  "toast": true,
+  "fontPx": 24,
+  "h1": {
+   "x": 110,
+   "y": 40.8,
+   "w": 259,
+   "h": 50.4
+  },
+  "header": {
+   "x": 24,
+   "y": 26,
+   "w": 345,
+   "h": 80
+  },
+  "back": {
+   "x": 14,
+   "y": 26,
+   "w": 80,
+   "h": 80
+  },
+  "cardsTop": 116,
+  "cardsBottom": 759.5,
+  "viewH": 852,
+  "pageH": 852,
+  "doneEls": 0,
+  "h1s": 1,
+  "states": "orange,orange,locked,locked",
+  "overflowX": 0
+ },
+ {
+  "name": "2-tap-locked",
+  "sz": "ipad-portrait",
+  "errs": 0,
+  "title": "Install the Shortcut first",
+  "toast": true,
+  "fontPx": 35.028,
+  "h1": {
+   "x": 110,
+   "y": 47.6,
+   "w": 410.9,
+   "h": 36.8
+  },
+  "header": {
+   "x": 40,
+   "y": 26,
+   "w": 754,
+   "h": 80
+  },
+  "back": {
+   "x": 14,
+   "y": 26,
+   "w": 80,
+   "h": 80
+  },
+  "cardsTop": 122.7,
+  "cardsBottom": 1070.8,
+  "viewH": 1194,
+  "pageH": 1194,
+  "doneEls": 0,
+  "h1s": 1,
+  "states": "orange,orange,locked,locked",
+  "overflowX": 0
+ },
+ {
+  "name": "2-tap-locked",
+  "sz": "ipad-landscape",
+  "errs": 0,
+  "title": "Install the Shortcut first",
+  "toast": true,
+  "fontPx": 36,
+  "h1": {
+   "x": 110,
+   "y": 47.1,
+   "w": 422.4,
+   "h": 37.8
+  },
+  "header": {
+   "x": 40,
+   "y": 26,
+   "w": 1100,
+   "h": 80
+  },
+  "back": {
+   "x": 14,
+   "y": 26,
+   "w": 80,
+   "h": 80
+  },
+  "cardsTop": 124,
+  "cardsBottom": 508.4,
+  "viewH": 820,
+  "pageH": 820,
+  "doneEls": 0,
+  "h1s": 1,
+  "states": "orange,orange,locked,locked",
+  "overflowX": 0
+ },
+ {
+  "name": "2-tap-locked",
+  "sz": "iphone-landscape",
+  "errs": 0,
+  "title": "Install the Shortcut first",
+  "toast": true,
+  "fontPx": 35.448002,
+  "h1": {
+   "x": 110,
+   "y": 39.4,
+   "w": 415.8,
+   "h": 37.2
+  },
+  "header": {
+   "x": 40,
+   "y": 18,
+   "w": 764,
+   "h": 80
+  },
+  "back": {
+   "x": 14,
+   "y": 26,
+   "w": 80,
+   "h": 80
+  },
+  "cardsTop": 114.9,
+  "cardsBottom": 355.5,
+  "viewH": 390,
+  "pageH": 390,
+  "doneEls": 0,
+  "h1s": 1,
+  "states": "orange,orange,locked,locked",
+  "overflowX": 0
+ },
+ {
+  "name": "3-all-done",
+  "sz": "iphone",
+  "errs": 0,
+  "title": "All set. Add the app to the Home Screen",
+  "toast": true,
+  "fontPx": 24,
+  "h1": {
+   "x": 110,
+   "y": 40.8,
+   "w": 259,
+   "h": 50.4
+  },
+  "header": {
+   "x": 24,
+   "y": 26,
+   "w": 345,
+   "h": 80
+  },
+  "back": {
+   "x": 14,
+   "y": 26,
+   "w": 80,
+   "h": 80
+  },
+  "cardsTop": 116,
+  "cardsBottom": 759.5,
+  "viewH": 852,
+  "pageH": 852,
+  "doneEls": 0,
+  "h1s": 1,
+  "states": "green,green,green,green",
+  "overflowX": 0
+ },
+ {
+  "name": "3-all-done",
+  "sz": "ipad-portrait",
+  "errs": 0,
+  "title": "All set. Add the app to the Home Screen",
+  "toast": true,
+  "fontPx": 35.028,
+  "h1": {
+   "x": 110,
+   "y": 47.6,
+   "w": 676.3,
+   "h": 36.8
+  },
+  "header": {
+   "x": 40,
+   "y": 26,
+   "w": 754,
+   "h": 80
+  },
+  "back": {
+   "x": 14,
+   "y": 26,
+   "w": 80,
+   "h": 80
+  },
+  "cardsTop": 122.7,
+  "cardsBottom": 1070.8,
+  "viewH": 1194,
+  "pageH": 1194,
+  "doneEls": 0,
+  "h1s": 1,
+  "states": "green,green,green,green",
+  "overflowX": 0
+ },
+ {
+  "name": "3-all-done",
+  "sz": "ipad-landscape",
+  "errs": 0,
+  "title": "All set. Add the app to the Home Screen",
+  "toast": true,
+  "fontPx": 36,
+  "h1": {
+   "x": 110,
+   "y": 47.1,
+   "w": 695.2,
+   "h": 37.8
+  },
+  "header": {
+   "x": 40,
+   "y": 26,
+   "w": 1100,
+   "h": 80
+  },
+  "back": {
+   "x": 14,
+   "y": 26,
+   "w": 80,
+   "h": 80
+  },
+  "cardsTop": 124,
+  "cardsBottom": 508.4,
+  "viewH": 820,
+  "pageH": 820,
+  "doneEls": 0,
+  "h1s": 1,
+  "states": "green,green,green,green",
+  "overflowX": 0
+ },
+ {
+  "name": "3-all-done",
+  "sz": "iphone-landscape",
+  "errs": 0,
+  "title": "All set. Add the app to the Home Screen",
+  "toast": true,
+  "fontPx": 35.448002,
+  "h1": {
+   "x": 110,
+   "y": 39.4,
+   "w": 684.4,
+   "h": 37.2
+  },
+  "header": {
+   "x": 40,
+   "y": 18,
+   "w": 764,
+   "h": 80
+  },
+  "back": {
+   "x": 14,
+   "y": 26,
+   "w": 80,
+   "h": 80
+  },
+  "cardsTop": 114.9,
+  "cardsBottom": 355.5,
+  "viewH": 390,
+  "pageH": 390,
+  "doneEls": 0,
+  "h1s": 1,
+  "states": "green,green,green,green",
+  "overflowX": 0
+ },
+ {
+  "name": "4-camera-blocked",
+  "sz": "iphone",
+  "errs": 0,
+  "title": "Camera is blocked: Settings, Safari, Camera",
+  "toast": true,
+  "fontPx": 24,
+  "h1": {
+   "x": 110,
+   "y": 28.2,
+   "w": 259,
+   "h": 75.6
+  },
+  "header": {
+   "x": 24,
+   "y": 26,
+   "w": 345,
+   "h": 80
+  },
+  "back": {
+   "x": 14,
+   "y": 26,
+   "w": 80,
+   "h": 80
+  },
+  "cardsTop": 116,
+  "cardsBottom": 759.5,
+  "viewH": 852,
+  "pageH": 852,
+  "doneEls": 0,
+  "h1s": 1,
+  "states": "green,green,red,working",
+  "overflowX": 0
+ },
+ {
+  "name": "4-camera-blocked",
+  "sz": "ipad-portrait",
+  "errs": 0,
+  "title": "Camera is blocked: Settings, Safari, Camera",
+  "toast": true,
+  "fontPx": 35.028,
+  "h1": {
+   "x": 110,
+   "y": 29.2,
+   "w": 684,
+   "h": 73.5
+  },
+  "header": {
+   "x": 40,
+   "y": 26,
+   "w": 754,
+   "h": 80
+  },
+  "back": {
+   "x": 14,
+   "y": 26,
+   "w": 80,
+   "h": 80
+  },
+  "cardsTop": 122.7,
+  "cardsBottom": 1070.8,
+  "viewH": 1194,
+  "pageH": 1194,
+  "doneEls": 0,
+  "h1s": 1,
+  "states": "green,green,red,working",
+  "overflowX": 0
+ },
+ {
+  "name": "4-camera-blocked",
+  "sz": "ipad-landscape",
+  "errs": 0,
+  "title": "Camera is blocked: Settings, Safari, Camera",
+  "toast": true,
+  "fontPx": 36,
+  "h1": {
+   "x": 110,
+   "y": 47.1,
+   "w": 770.6,
+   "h": 37.8
+  },
+  "header": {
+   "x": 40,
+   "y": 26,
+   "w": 1100,
+   "h": 80
+  },
+  "back": {
+   "x": 14,
+   "y": 26,
+   "w": 80,
+   "h": 80
+  },
+  "cardsTop": 124,
+  "cardsBottom": 508.4,
+  "viewH": 820,
+  "pageH": 820,
+  "doneEls": 0,
+  "h1s": 1,
+  "states": "green,green,red,working",
+  "overflowX": 0
+ },
+ {
+  "name": "4-camera-blocked",
+  "sz": "iphone-landscape",
+  "errs": 0,
+  "title": "Camera is blocked: Settings, Safari, Camera",
+  "toast": true,
+  "fontPx": 35.448002,
+  "h1": {
+   "x": 110,
+   "y": 20.8,
+   "w": 694,
+   "h": 74.4
+  },
+  "header": {
+   "x": 40,
+   "y": 18,
+   "w": 764,
+   "h": 80
+  },
+  "back": {
+   "x": 14,
+   "y": 26,
+   "w": 80,
+   "h": 80
+  },
+  "cardsTop": 114.9,
+  "cardsBottom": 355.5,
+  "viewH": 390,
+  "pageH": 390,
+  "doneEls": 0,
+  "h1s": 1,
+  "states": "green,green,red,working",
+  "overflowX": 0
+ },
+ {
+  "name": "5-no-motion",
+  "sz": "iphone",
+  "errs": 0,
+  "title": "No motion sensor on this device",
+  "toast": true,
+  "fontPx": 24,
+  "h1": {
+   "x": 110,
+   "y": 40.8,
+   "w": 259,
+   "h": 50.4
+  },
+  "header": {
+   "x": 24,
+   "y": 26,
+   "w": 345,
+   "h": 80
+  },
+  "back": {
+   "x": 14,
+   "y": 26,
+   "w": 80,
+   "h": 80
+  },
+  "cardsTop": 116,
+  "cardsBottom": 759.5,
+  "viewH": 852,
+  "pageH": 852,
+  "doneEls": 0,
+  "h1s": 1,
+  "states": "green,green,green,red",
+  "overflowX": 0
+ },
+ {
+  "name": "5-no-motion",
+  "sz": "ipad-portrait",
+  "errs": 0,
+  "title": "No motion sensor on this device",
+  "toast": true,
+  "fontPx": 35.028,
+  "h1": {
+   "x": 110,
+   "y": 47.6,
+   "w": 546.6,
+   "h": 36.8
+  },
+  "header": {
+   "x": 40,
+   "y": 26,
+   "w": 754,
+   "h": 80
+  },
+  "back": {
+   "x": 14,
+   "y": 26,
+   "w": 80,
+   "h": 80
+  },
+  "cardsTop": 122.7,
+  "cardsBottom": 1070.8,
+  "viewH": 1194,
+  "pageH": 1194,
+  "doneEls": 0,
+  "h1s": 1,
+  "states": "green,green,green,red",
+  "overflowX": 0
+ },
+ {
+  "name": "5-no-motion",
+  "sz": "ipad-landscape",
+  "errs": 0,
+  "title": "No motion sensor on this device",
+  "toast": true,
+  "fontPx": 36,
+  "h1": {
+   "x": 110,
+   "y": 47.1,
+   "w": 561.9,
+   "h": 37.8
+  },
+  "header": {
+   "x": 40,
+   "y": 26,
+   "w": 1100,
+   "h": 80
+  },
+  "back": {
+   "x": 14,
+   "y": 26,
+   "w": 80,
+   "h": 80
+  },
+  "cardsTop": 124,
+  "cardsBottom": 508.4,
+  "viewH": 820,
+  "pageH": 820,
+  "doneEls": 0,
+  "h1s": 1,
+  "states": "green,green,green,red",
+  "overflowX": 0
+ },
+ {
+  "name": "5-no-motion",
+  "sz": "iphone-landscape",
+  "errs": 0,
+  "title": "No motion sensor on this device",
+  "toast": true,
+  "fontPx": 35.448002,
+  "h1": {
+   "x": 110,
+   "y": 39.4,
+   "w": 553.2,
+   "h": 37.2
+  },
+  "header": {
+   "x": 40,
+   "y": 18,
+   "w": 764,
+   "h": 80
+  },
+  "back": {
+   "x": 14,
+   "y": 26,
+   "w": 80,
+   "h": 80
+  },
+  "cardsTop": 114.9,
+  "cardsBottom": 355.5,
+  "viewH": 390,
+  "pageH": 390,
+  "doneEls": 0,
+  "h1s": 1,
+  "states": "green,green,green,red",
+  "overflowX": 0
+ },
+ {
+  "name": "show-page",
+  "sz": "iphone",
+  "back": {
+   "x": 14,
+   "y": 26,
+   "w": 80,
+   "h": 80
+  }
+ },
+ {
+  "name": "show-page",
+  "sz": "ipad-portrait",
+  "back": {
+   "x": 14,
+   "y": 26,
+   "w": 80,
+   "h": 80
+  }
+ },
+ {
+  "name": "show-page",
+  "sz": "ipad-landscape",
+  "back": {
+   "x": 14,
+   "y": 26,
+   "w": 80,
+   "h": 80
+  }
+ },
+ {
+  "name": "show-page",
+  "sz": "iphone-landscape",
+  "back": {
+   "x": 14,
+   "y": 26,
+   "w": 80,
+   "h": 80
+  }
+ }
+]
