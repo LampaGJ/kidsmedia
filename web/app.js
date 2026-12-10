@@ -411,7 +411,7 @@ function openPlayer(m, path, link) {
   if (S.player) { S.player.stop(); S.player.video.pause(); }  // a second play link while one is open: the first video must not play on behind the new one
   // The media layer (#73): the video with NO native controls (no `controls` attribute, ever), playsinline on every device (iOS must never take it to its own
   // full-screen player), no picture-in-picture and no native fullscreen button. Our controls layer is the only player UI, for every way a video starts.
-  const video = h('video', { playsinline: playsInline(navigator.userAgent), preload: 'metadata', disablepictureinpicture: '', controlslist: 'nofullscreen', 'aria-label': m.title });
+  const video = h('video', { playsinline: playsInline(navigator.userAgent), preload: 'metadata', disablepictureinpicture: '', controlslist: 'nofullscreen', 'x-webkit-airplay': 'allow', 'aria-label': m.title });   // x-webkit-airplay: prefer video receivers (#74); never muted or audio-only by us
   video.disablePictureInPicture = true;
   if (link.autoplay) video.autoplay = true;
   // The picture (the episode still, else the poster) is drawn over the video until it is really playing; the native poster attribute
@@ -524,7 +524,18 @@ function openPlayer(m, path, link) {
   scrub.addEventListener('pointerup', (e) => endDrag(e, true));
   scrub.addEventListener('pointercancel', (e) => endDrag(e, false));
   ctl.addEventListener('pointerdown', (e) => { if (drag && e.pointerId !== drag.id) { drag = null; scrub.classList.remove('drag'); paintTime(); } }, true);   // a second finger: not a scrub, nothing is seeked
-  video.addEventListener('webkitcurrentplaybacktargetiswirelesschanged', () => air.classList.toggle('casting', !!video.webkitCurrentPlaybackTargetIsWireless));   // while casting the button shows it (the mint colour) and every control still works
+  // AirPlay (#74): this video is the one that casts. While casting the button is mint and every control still works (they drive this same element); a TV picked from a card's
+  // button starts playing there at the saved place (the seek above is already queued for loadedmetadata, so it runs first); the debug report is window.__kmAir.
+  air.disabled = AIR.avail === false;
+  video.addEventListener('webkitplaybacktargetavailabilitychanged', onAirAvail);
+  video.addEventListener('webkitcurrentplaybacktargetiswirelesschanged', () => {
+    const wireless = !!video.webkitCurrentPlaybackTargetIsWireless;
+    air.classList.toggle('casting', wireless); airReport(video, 'wireless-changed');
+    if (!wireless) return;
+    asked = true;                                            // no local fullscreen is wanted while the picture is on the TV
+    if (video.paused) { if (video.readyState >= 1) toggle(); else video.addEventListener('loadedmetadata', () => { if (video.paused) toggle(); }, { once: true }); }
+  });
+  for (const t of ['loadedmetadata', 'playing']) video.addEventListener(t, () => { if (video.webkitCurrentPlaybackTargetIsWireless) airReport(video, t); });
   S.player = { video, path, toggle, seekBy: (dir) => { video.currentTime = keySeek(video.currentTime, dir, video.duration); }, poke: () => step('tap'), stop: () => clearTimeout(hideT) };
   if (m.rec) S.lastRand = { key: m.kind + ':' + m.rec.id, path };            // the surprise never repeats what was just played (#38)
   box.hidden = false; S.playing = true; S.cb = { link, done: false }; lockPage();
@@ -554,7 +565,7 @@ function closePlayer() {
   if (S.flushPos) { S.flushPos(); S.flushPos = null; }       // the last position goes in before the video is torn down
   if (S.player) { S.player.stop(); S.player = null; }
   if (fsActive()) leaveFullscreen();
-  if (video) { video.dataset.closed = '1'; video.pause(); video.removeAttribute('src'); video.load(); }     // release the connection
+  if (video) { video.dataset.closed = '1'; video.pause(); video.removeAttribute('src'); video.load(); }     // release the connection; for a cast this ends it too: the casting element is torn down and has no source (#74)
   box.hidden = true; box.replaceChildren(); S.playing = false; unlockPage();
   renderStrip(); if (S.paintDetail) S.paintDetail();       // bars and the big PLAY follow what was just watched
 }
@@ -587,43 +598,38 @@ function titleWithHeart(rec) {
   return h('h1', {}, ...(words.length ? [words.join(' ') + ' '] : []), h('span', { class: 'nw' }, last, heartBtn(rec)));
 }
 
-// ------------------------------------------------------------------ AirPlay (v5.3, #34) --
-// AirPlay on the web is WebKit's own: HTMLVideoElement.webkitShowPlaybackTargetPicker(), which must be called from inside a tap and only works on a
-// real <video>. A card has no video, so one hidden, muted-until-cast <video> is kept for the page (created once at start so WebKit can report
-// webkitplaybacktargetavailabilitychanged), its src is pointed at the tapped file, and the picker opens in the same tap. When the child picks a
-// TV the element is "wireless" and we start it at the saved place. Where the API is missing (not WebKit) the buttons are hidden; where WebKit says
-// no target is around they are dimmed and disabled. Nothing here can be proved without a real AirPlay target on a real device.
-const AIR = { ok: typeof HTMLVideoElement !== 'undefined' && typeof HTMLVideoElement.prototype.webkitShowPlaybackTargetPicker === 'function', avail: null, video: null, path: '' };
+// ------------------------------------------------------------------ AirPlay (v5.3, #34; v5.45, #74) --
+// AirPlay on the web is WebKit's own: HTMLVideoElement.webkitShowPlaybackTargetPicker(), which must be called from inside a tap. It is ALWAYS called on the
+// player's own <video>: the real, visible, full-size one in the stage (#73), the one the child watches, so the picture can be routed and a cast started from a
+// card is the video the child then sees. A card's or an episode's AirPlay button opens the player on that file (at the saved place, waiting, no local sound)
+// and opens the picker in the same tap; when a TV is picked the player starts it there (openPlayer). The one hidden 2 px <video> (.airv) is a PROBE only: it is
+// there so WebKit reports webkitplaybacktargetavailabilitychanged before any player exists (the buttons dim when no target is around); it never gets a src,
+// never plays and never casts. Where the API is missing (not WebKit) the buttons are hidden. Which receiver the child picks (a speaker or a TV) is WebKit's list;
+// the page can only prefer video (x-webkit-airplay="allow", never muted by us, no audio-only attribute). A web page cannot switch on iPadOS Screen Mirroring.
+const AIR = { ok: typeof HTMLVideoElement !== 'undefined' && typeof HTMLVideoElement.prototype.webkitShowPlaybackTargetPicker === 'function', avail: null, probe: null };
 function paintAir() {
-  const wireless = !!(AIR.video && AIR.video.webkitCurrentPlaybackTargetIsWireless);
-  for (const b of document.querySelectorAll('.air')) {
-    b.hidden = !AIR.ok; b.disabled = AIR.avail === false;
-    b.classList.toggle('casting', wireless && b.dataset.path === AIR.path);
-  }
+  for (const b of document.querySelectorAll('.air')) { b.hidden = !AIR.ok; b.disabled = AIR.avail === false; }
 }
-function airVideo() {
-  if (AIR.video) return AIR.video;
-  const v = h('video', { class: 'airv', playsinline: '', preload: 'none', 'aria-hidden': 'true', tabindex: '-1' });
-  v.setAttribute('x-webkit-airplay', 'allow');
-  v.addEventListener('webkitplaybacktargetavailabilitychanged', (e) => { AIR.avail = e.availability === 'available'; paintAir(); });
-  v.addEventListener('webkitcurrentplaybacktargetiswirelesschanged', () => {
-    if (v.webkitCurrentPlaybackTargetIsWireless) {
-      const t = startAt(null, true, fileProgress(S.ps.state(), AIR.path));
-      const go = () => { if (t > 0) v.currentTime = t; v.play().catch(() => {}); };
-      if (v.readyState >= 1) go(); else v.addEventListener('loadedmetadata', go, { once: true });
-    } else v.pause();
-    paintAir();
-  });
-  document.body.append(v); AIR.video = v; return v;
+const onAirAvail = (e) => { AIR.avail = e.availability === 'available'; paintAir(); };
+function airProbe() {
+  if (AIR.probe) return AIR.probe;
+  const v = h('video', { class: 'airv', playsinline: '', preload: 'none', 'aria-hidden': 'true', tabindex: '-1' });   // no src, ever
+  v.addEventListener('webkitplaybacktargetavailabilitychanged', onAirAvail);
+  document.body.append(v); AIR.probe = v; return v;
+}
+/** What a real device can show about the cast, kept in window.__kmAir (never on screen): is the target wireless, the picture's size (0 x 0 means no picture to route) and the presentation mode. */
+function airReport(video, why) {
+  window.__kmAir = { why, wireless: !!video.webkitCurrentPlaybackTargetIsWireless, videoWidth: video.videoWidth, videoHeight: video.videoHeight, presentationMode: video.webkitPresentationMode || null, paused: video.paused, readyState: video.readyState, at: Math.round(performance.now()) };
+  console.debug('airplay', window.__kmAir);
 }
 function airplay(path) {
   if (!AIR.ok) return;
-  const pv = S.player && S.player.path === path ? S.player.video : null;   // #73: the player's own video is the one that casts (its AirPlay button is this function too)
-  if (pv) { sfx('tap-poster'); try { pv.webkitShowPlaybackTargetPicker(); } catch (e) { console.debug('airplay picker', e); } return; }
-  const v = airVideo();
-  if (AIR.path !== path) { AIR.path = path; v.src = mediaPath(path); v.preload = 'metadata'; }
-  sfx('tap-poster');
-  try { v.webkitShowPlaybackTargetPicker(); } catch (e) { console.debug('airplay picker', e); }   // inside the tap, no await before it
+  const open = !!(S.player && S.player.path === path);
+  if (!open) { location.hash = playHash(path) + '?resume=1&autoplay=0'; route(); }   // the player opens synchronously inside this tap, as every play link does; it waits, so nothing plays here while the child picks
+  else sfx('tap-poster');
+  const v = S.player && S.player.path === path ? S.player.video : null;
+  if (!v) return;
+  try { v.webkitShowPlaybackTargetPicker(); } catch (e) { console.debug('airplay picker', e); }   // inside the tap, no await before it; the video exists, its file may still be loading
 }
 function airplayBtn(path, cls, label) {
   const b = h('button', { type: 'button', class: 'air ' + cls, 'data-path': path, 'aria-label': 'Show on a TV with AirPlay', hidden: !AIR.ok },
@@ -1528,7 +1534,7 @@ async function boot() {
   S.scope = 'all';                            // launch on Home: neither tab selected
   buildGrid();
   applyScope();
-  initSearch(); initPull(); if (AIR.ok) airVideo();
+  initSearch(); initPull(); if (AIR.ok) airProbe();
   initStrip();
   initWobble();
   new ResizeObserver(scheduleCaptions).observe($('#grid'));      // shown, hidden, resized or rotated: refit the captions

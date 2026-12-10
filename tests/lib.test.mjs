@@ -1176,8 +1176,8 @@ test('player (#73): no native controls attribute, no picture-in-picture, no nati
   // one player: every play link, Restart, recents tile, Random, shake pick and deep link is a #/play/ hash, and route() is the only caller of openPlayer
   assert.equal([...src.matchAll(/\bopenPlayer\(/g)].length, 2, 'the definition and exactly one call');
   assert.ok(/if \(!wasPlaying\) sfx\('play-pressed'\);\s*openPlayer\(m, link\.path, link\);/.test(src), 'the call is route()\'s, for a #/play/ hash');
-  assert.equal([...src.matchAll(/h\('video'/g)].length, 2, 'two video elements exist in the app: the player\'s (openPlayer) and the AirPlay probe (airVideo)');
-  assert.ok(src.slice(src.indexOf('function airVideo('), src.indexOf('function airplay(')).includes("h('video'") && p.includes("h('video'"));
+  assert.equal([...src.matchAll(/h\('video'/g)].length, 2, 'two video elements exist in the app: the player\'s (openPlayer) and the AirPlay probe (airProbe)');
+  assert.ok(src.slice(src.indexOf('function airProbe('), src.indexOf('function airReport(')).includes("h('video'") && p.includes("h('video'"));
   assert.ok(!/<video/.test(readCss(new URL('../web/index.html', import.meta.url), 'utf8')), 'no video in the page itself');
   assert.ok(/a\[href\^="#\/play\/"\]/.test(src) && /playHash\(/.test(src), 'play links are #/play/ hashes');
 });
@@ -1230,6 +1230,34 @@ test('player controls CSS (#73): every target is at least 64 px, the seek bar\'s
   const raw = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
   assert.ok(/class: 'pcut', hidden: true, 'data-slot': 'cutout-controls'/.test(raw), 'the slot for the later cutout button is there, hidden');
   assert.ok(!/(^|[^-\w])(\.pctl|\.pbar|\.pbtn|\.bigplay)[^{]*:hover/.test(CSS), 'no hover-only affordance on the controls (touch has no hover)');
+});
+
+test('AirPlay (#74): the picker opens on the player\'s own video and never on the probe; the probe has no source; a card\'s AirPlay opens the player in the same tap', () => {
+  const raw = readCss(new URL('../web/app.js', import.meta.url), 'utf8'), src = noComments(raw);
+  const probe = src.slice(src.indexOf('function airProbe('), src.indexOf('function airReport(')), air = src.slice(src.indexOf('function airplay('), src.indexOf('function airplayBtn('));
+  // the probe: only availability, no src, no play, no picker, no cast
+  assert.ok(/webkitplaybacktargetavailabilitychanged/.test(probe) && /class: 'airv'/.test(probe) && /preload: 'none'/.test(probe));
+  assert.ok(!/\bsrc\b|\.play\(|webkitShowPlaybackTargetPicker|x-webkit-airplay|\.load\(\)/.test(probe), 'the probe never gets a src, never plays, never casts');
+  assert.ok(!/AIR\.probe\.(src|play|webkitShowPlaybackTargetPicker)|AIR\.probe\)\.(src|play)/.test(src) && !/airProbe\(\)\.(src|play|webkitShow)/.test(src), 'nothing reaches into the probe');
+  assert.equal([...src.matchAll(/\.webkitShowPlaybackTargetPicker\(\)/g)].length, 1, 'one call site for the picker in the whole app');
+  assert.ok(/const v = S\.player && S\.player\.path === path \? S\.player\.video : null;[\s\S]*v\.webkitShowPlaybackTargetPicker\(\)/.test(air), 'and it is the player\'s video');
+  assert.ok(!/await/.test(air), 'inside the tap, no await before the picker');
+  // a card or an episode: the player opens first, in the same tap, waiting at the saved place; then the picker
+  assert.ok(/if \(!open\) \{ location\.hash = playHash\(path\) \+ '\?resume=1&autoplay=0'; route\(\); \}/.test(air), 'a card\'s AirPlay opens the player on that file, resuming, without local playback');
+  assert.ok(air.indexOf('route()') < air.indexOf('webkitShowPlaybackTargetPicker'), 'the player exists before the picker is asked for');
+  assert.ok(/airplayBtn\(path, 'pbtn pair'\)/.test(raw) && /airplayBtn\(f0\.path, 'airbtn', 'AirPlay'\)|airplayBtn\(f0\.path/.test(src) && /airplayBtn\(ep\.path, 'epair'\)/.test(src), 'the player\'s control, the movie row\'s and the episode card\'s all go through airplay()');
+  assert.ok(/b\.addEventListener\('click', \(e\) => \{ e\.preventDefault\(\); e\.stopPropagation\(\); airplay\(b\.dataset\.path\); \}\)/.test(src));
+  // the real video prefers video receivers and is never muted or audio-only by us; the report is in window.__kmAir, not on screen
+  const p = raw.slice(raw.indexOf('function openPlayer('), raw.indexOf('function closePlayer('));
+  const v = p.match(/const video = h\('video', (\{[^}]*\})/)[1];
+  assert.ok(/'x-webkit-airplay': 'allow'/.test(v) && !/muted|audio/i.test(v), 'x-webkit-airplay allow, no muted or audio-only attribute');
+  assert.ok(/window\.__kmAir = \{[^}]*wireless: !!video\.webkitCurrentPlaybackTargetIsWireless, videoWidth: video\.videoWidth, videoHeight: video\.videoHeight, presentationMode: video\.webkitPresentationMode/.test(src), 'the debug state: wireless, picture size, presentation mode');
+  assert.ok(!/__kmAir[^;]*(textContent|innerHTML|\.append)/.test(src), 'never drawn on screen');
+  // while casting: mint, every control still works (they drive the same element), a TV picked from a card starts playing there, and closing ends it
+  assert.ok(/air\.classList\.toggle\('casting', wireless\); airReport\(video, 'wireless-changed'\);/.test(p) && /\.air\.casting \{ color: var\(--mint\); \}/.test(CSS));
+  assert.ok(/if \(video\.paused\) \{ if \(video\.readyState >= 1\) toggle\(\);/.test(p), 'picking a TV starts it (at the place the resume seek already set)');
+  assert.ok(/video\.removeAttribute\('src'\); video\.load\(\);/.test(src.slice(src.indexOf('function closePlayer('))), 'closing tears the casting element down');
+  assert.ok(!/disableRemotePlayback|noremoteplayback/i.test(src));
 });
 
 test('movie page (#26): the poster size comes from the shared tokens, and the score chips end the facts line', () => {
