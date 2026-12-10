@@ -1,4 +1,4 @@
-// The /secure page's state machine (#54, v2.1): four cards (Shortcut, Certificate, Motion, Camera) in a 2x2 grid, each with its own state and its own bottom button.
+// The /secure page's state machine (#54, v2.1; #59 redesign): four cards (Shortcut, Certificate, Camera, Motion), each an icon, a label and one button.
 // A pure function: no DOM, no browser globals. The page (secure.html) reads the browser and its own saved progress, passes the facts in, and draws what comes back;
 // tests/lib.test.mjs asserts every row. It imports this file and nothing of the app.
 //
@@ -6,96 +6,88 @@
 //   shortcutState     'ready' | 'missing' | 'unknown'   what the ping through the Shortcuts app said (unknown: not asked yet)
 //   shortcutAdded     "Install Shortcut" was tapped, so the next button asks the Shortcuts app (Run Shortcut) instead of adding it again
 //   certTrusted       true | false | null               the https request to the box completed (true) or failed (false); null: not tried yet
-//   certStep          'download' | 'install' | 'trust'  'download': the profile has not been downloaded yet; the other two mean it was (one label, 'Open Settings to Trust', covers both; the step only picks which Shortcut mode opens Settings)
-//   asked             the Shortcuts app was opened from this page before (so the "Safari will ask" line is only said the first time)
+//   certStep          'download' | 'install' | 'trust'  'download': the profile has not been downloaded yet (Install Certificate); the other two mean it was (Trust Certificate; the step only picks which Shortcut mode opens Settings)
+//   asked             the Shortcuts app was opened from this page before (kept as an input; the page no longer says anything about it)
 //   isSecureContext, hasMotionApi, hasRequestPermission, motionSeen, motionPermission ('granted'|'denied'|'prompt'|null), hasGetUserMedia, cameraState ('granted'|'denied'|'prompt'|null)
 //   server       the Pi's answer from GET /state/v1/setup/status: { shortcut, profile, trusted } (booleans) or null when not known; the Pi's answer wins over the page's own guesses
-//   polling      the status poll is running and answering; pollFailed: it could not be reached (never red: the current card reads 'Checking…')
+//   polling           the status poll is running and answering (silent now: the ring says which card is next); pollFailed: it could not be reached (never red: the card to act on shows a spinner)
 //   pingOut      the Shortcut ping is out (the Shortcuts app was opened and has not answered yet)
-//   certWaiting  Trust Profile was tapped: the page is polling the trust test until it passes
-//   settling     just arrived on https from the hop: the lower cards read 'Checking…' for a moment while the permissions are re-read
+//   certWaiting  Trust Certificate was tapped: the page is polling the trust test until it passes
+//   settling     just arrived on https from the hop: the lower cards spin for a moment while the permissions are re-read
 //   cameraPhase  'idle' (nothing asked) | 'prompting' (the page asked and the iPad's question is open) | 'gesture' (the call was refused at once: it needs a tap) | 'done'
-//   motionPhase  'idle' | 'wait' (the camera question comes first) | 'armed' (the next tap on the page asks, with no words about it: the Motion card is the current card and reads 'Waiting for a tap…') | 'missed' (a tap did not get an answer) | 'done'
-// Output: { shortcut, certificate, motion, camera, allSet, current }. A card is { state: 'red'|'orange'|'green'|'locked'|'working', word, buttonLabel, buttonEnabled, instruction, action, current }.
+//   motionPhase  'idle' | 'wait' (the camera question comes first) | 'armed' (the next tap on the page asks, with no words about it, #57: the Motion button spins) | 'missed' | 'done'
+// Output: { shortcut, certificate, motion, camera, allSet, current }. A card is { state: 'red'|'orange'|'green'|'locked'|'working', buttonLabel, buttonEnabled, action, current }.
 // red = unavailable or denied, orange = needed, green = done, locked = waiting for the top row (Shortcut and Certificate come first),
-// working = something is in flight (a ping, the trust test, a permission question): a spinner and a present-tense word; a valid button stays valid.
+// working = something is in flight (a ping, the trust test, a permission question): the same button word with a spinner; there is no state word.
 // current: exactly one card at a time is the one to act on or to wait for, in the order Shortcut, Certificate, Camera, Motion; none when all are green.
 // action: { id, mode, text?, link? }; mode 'run' (open the Shortcut with the text `text`), 'link' (a plain link, `link` names it), 'ask' (a permission call, inside the tap), 'advance' (the ladder moves on), 'check' (test the certificate now), 'none'.
 // #58 (5.29.0): there are no small links under the buttons and no reset control: the buttons do the checking. A tap on 'Shortcut Installed' runs the ping and re-verifies; the Pi's status and the 3 s https probe do the rest.
-export const HINT_HTTPS = 'Opens by itself at https://kidsmedia.local once the certificate is trusted.';
-export const HINT_CAMERA_DENIED = 'Settings > Safari > Camera, or the AA menu > Website Settings.';
-export const HINT_MOTION_DENIED = 'Settings > Safari > Motion & Orientation Access, or close Safari and open this page again.';
-export const HINT_NO_MOTION = 'This device has no motion sensor.';
-export const HINT_NO_CAMERA = 'This browser cannot use the camera.';
-export const NOTE_CAMERA_ASK = 'Only asks permission. Nothing is recorded.';
-export const LINE_ALL_SET = 'Add this page to the Home Screen from https://kidsmedia.local so the app opens in secure mode.';
-export const NOTE_SAFARI_OPEN = 'Safari will ask to open Shortcuts. Tap Open.';
-export const LABEL_LOCKED = 'Finish the top row first';
-export const LABEL_CERT_INSTALL = 'Install Certificate', LABEL_CERT_TRUST = 'Open Settings to Trust', LABEL_CERT_CHECK = 'Check Certificate';
+// #59 (5.30.0): a card is an icon, a label and ONE button, nothing else. The state is the button: its text is the action and implies the status (Install Shortcut / Shortcut Installed),
+// a done step is green, a step that must wait shows its action on a dimmed disabled button, a working step is the same word with a spinner. There is no state word, instruction or hint in the model.
+export const LABELS = { shortcut: 'Shortcut', certificate: 'Certificate', camera: 'Camera', motion: 'Motion' };
+export const BTN = {
+  shortcut: { todo: 'Install Shortcut', run: 'Run Shortcut', done: 'Shortcut Installed' },
+  certificate: { todo: 'Install Certificate', trust: 'Trust Certificate', done: 'Certificate Trusted' },
+  camera: { todo: 'Allow Camera', done: 'Camera Allowed', red: 'Camera Blocked', none: 'No Camera' },
+  motion: { todo: 'Allow Motion', done: 'Motion Allowed', red: 'Motion Blocked', none: 'No Motion' }
+};
 
 const none = { id: 'none', mode: 'none' };
-const card = (state, word, buttonLabel, buttonEnabled, instruction, action = none) => ({ state, word, buttonLabel, buttonEnabled, instruction, action, current: false });
-const busy = (c, word, line) => ({ ...c, state: 'working', word, instruction: line === undefined ? c.instruction : line });
-const first = (asked, line, action) => (action.mode === 'run' && !asked ? NOTE_SAFARI_OPEN + ' ' + line : line);
+const card = (state, buttonLabel, buttonEnabled, action = none) => ({ state, buttonLabel, buttonEnabled, action, current: false });
+const busy = (c) => ({ ...c, state: 'working' });       // the same word, a spinner
 
 export function secureState(i) {
-  const secure = !!i.isSecureContext, asked = !!i.asked;
+  const secure = !!i.isSecureContext;
   const sv = i.server || {};
   const trusted = i.certTrusted === true || sv.trusted === true, ready = i.shortcutState === 'ready' || (sv.shortcut === true && i.shortcutState !== 'missing');   // the Pi saw it: that wins, unless a ping just found nothing (the Pi's answer is history, the ping is live)
 
   let shortcut;
   const ping = { id: 'ping', mode: 'run', text: 'ping' };
-  if (ready) shortcut = card('green', 'Ready', 'Shortcut Installed', true, '', ping);   // #58: detected, still tappable: a tap runs the ping and re-verifies; no answer and the card drops to not installed
-  else if (!i.shortcutAdded) shortcut = card('orange', 'Missing', 'Install Shortcut', true,
-    i.shortcutState === 'missing' ? 'Not found here. Tap Install, then Add Shortcut.' : 'Tap Install, then Add Shortcut.',
-    { id: 'add-shortcut', mode: 'link', link: 'shortcut-file' });
-  else shortcut = card('orange', 'Missing', 'Run Shortcut', true, first(asked, 'Tap Run Shortcut. It tells this page it is there.', ping), ping);
-
-  if (i.pingOut) shortcut = busy(shortcut, 'Checking…', 'Waiting for the Shortcuts app...');
+  if (ready) shortcut = card('green', BTN.shortcut.done, true, ping);   // detected, still tappable: a tap runs the ping and re-verifies; no answer and the card drops to not installed
+  else if (!i.shortcutAdded) shortcut = card('orange', BTN.shortcut.todo, true, { id: 'add-shortcut', mode: 'link', link: 'shortcut-file' });
+  else shortcut = card('orange', BTN.shortcut.run, true, ping);
+  if (i.pingOut) shortcut = busy(shortcut);
 
   let certificate;
-  if (trusted) certificate = card('green', 'Trusted', 'Certificate Trusted', false, '', none);
+  if (trusted) certificate = card('green', BTN.certificate.done, false);
   else {
     let step = i.certStep === 'install' || i.certStep === 'trust' ? i.certStep : 'download';
     if (sv.profile === true && step === 'download') step = 'install';      // the Pi saw the profile download: on to the Settings step by itself
-    let a, label, line;
-    if (step === 'download') { label = LABEL_CERT_INSTALL; line = 'Tap Allow, then Close.'; a = ready ? { id: 'profile', mode: 'run', text: 'profile' } : { id: 'profile', mode: 'link', link: 'profile-file' }; }
-    else if (!ready) { label = LABEL_CERT_CHECK; line = 'Settings > Profile Downloaded > Install. Then Trust Settings > KidsMedia Local CA > on.'; a = { id: 'trust', mode: 'check' }; }
-    else if (step === 'install') { label = LABEL_CERT_TRUST; line = 'Tap Install, enter your passcode, Install, Done.'; a = { id: 'install', mode: 'run', text: 'settings' }; }
-    else { label = LABEL_CERT_TRUST; line = 'Trust Settings > KidsMedia Local CA > on.'; a = { id: 'trust', mode: 'run', text: 'trust' }; }
-    certificate = card('orange', 'Not trusted', label, true, first(asked, line, a), a);
-    if (i.certWaiting && (step === 'trust' || (step !== 'download' && !ready))) certificate = busy(certificate, 'Checking…');   // only the trust step polls (without the Shortcut the one button is the check)
+    let a, label;
+    if (step === 'download') { label = BTN.certificate.todo; a = ready ? { id: 'profile', mode: 'run', text: 'profile' } : { id: 'profile', mode: 'link', link: 'profile-file' }; }
+    else if (!ready) { label = BTN.certificate.trust; a = { id: 'trust', mode: 'check' }; }
+    else if (step === 'install') { label = BTN.certificate.trust; a = { id: 'install', mode: 'run', text: 'settings' }; }
+    else { label = BTN.certificate.trust; a = { id: 'trust', mode: 'run', text: 'trust' }; }
+    certificate = card('orange', label, true, a);
+    if (i.certWaiting && (step === 'trust' || (step !== 'download' && !ready))) certificate = busy(certificate);   // only the trust step polls (without the Shortcut the one button is the check)
   }
 
-  // while the setup polls, the card to act on reads 'Waiting for you…'; a poll that cannot be reached reads 'Checking…' (never red)
+  // a poll that cannot be reached is 'checking' on the card to act on (never red); a poll that works is silent: the ring says which card is next
   const top = [shortcut, certificate].find((c) => c.state !== 'green');
-  if (top && top.state === 'orange' && i.pollFailed) Object.assign(top, busy(top, 'Checking…'));
-  else if (top && top.state === 'orange' && i.polling) Object.assign(top, busy(top, 'Waiting for you…'));
+  if (top && top.state === 'orange' && i.pollFailed) Object.assign(top, busy(top));
 
   const open = ready && trusted;     // the lower row waits for the top row
-  const locked = () => card('locked', 'Locked', '', false, LABEL_LOCKED);   // a caption, no button
-  const status = (state, word, line) => card(state, word, '', false, line);   // status only: icon, word, one line
   const cphase = i.cameraPhase || 'idle', mphase = i.motionPhase || 'idle';
   let motion, camera;
-  if (!open) { motion = locked(); camera = locked(); }
-  else if (i.settling && secure) { motion = status('working', 'Checking…', ''); camera = status('working', 'Checking…', ''); }
+  if (!open) { motion = card('locked', BTN.motion.todo, false); camera = card('locked', BTN.camera.todo, false); }
+  else if (i.settling && secure) { motion = card('working', BTN.motion.todo, false); camera = card('working', BTN.camera.todo, false); }
   else {
-    // the normal path has no button: the camera question is asked by the page itself and the motion question by the first tap on the page (the setup arrival, #54 v2.2; #57: no instruction text, the card's word is the cue).
-    // A button appears only when that did not work (the camera call needs a tap on this iOS, or the motion tap was missed) or on a plain visit with nothing asked yet.
-    if (i.motionPermission === 'denied') motion = status('red', 'Denied', HINT_MOTION_DENIED);
-    else if (!secure) motion = status('red', 'Needs https', HINT_HTTPS);
-    else if (!i.hasMotionApi) motion = status('red', 'None', HINT_NO_MOTION);
-    else if (i.motionSeen || i.motionPermission === 'granted') motion = status('green', 'On', '');
-    else if (!i.hasRequestPermission) motion = status('red', 'None', HINT_NO_MOTION);   // an api, nothing to ask and no data: no sensor here (a computer)
-    else if (mphase === 'wait') motion = status('orange', 'Off', 'Asks right after the camera.');
-    else if (mphase === 'armed') motion = status('working', 'Waiting for a tap…', '');   // #57: no instruction line and no strip: the ring and this word are the cue; the listener is armed all the same
-    else motion = card('orange', 'Off', 'Allow Motion', true, mphase === 'missed' ? 'That tap did not reach the iPad. Tap Allow Motion.' : 'Tap Allow Motion, then Allow.', { id: 'allow-motion', mode: 'ask' });
-    if (i.cameraState === 'denied') camera = status('red', 'Denied', HINT_CAMERA_DENIED);
-    else if (!secure) camera = status('red', 'Needs https', HINT_HTTPS);
-    else if (!i.hasGetUserMedia) camera = status('red', 'None', HINT_NO_CAMERA);
-    else if (i.cameraState === 'granted') camera = status('green', 'On', '');
-    else if (cphase === 'prompting') camera = status('working', 'Waiting for the prompt…', 'Tap Allow on the iPad. ' + NOTE_CAMERA_ASK);
-    else camera = card('orange', 'Off', 'Allow Camera', true, 'Tap Allow Camera, then Allow. ' + NOTE_CAMERA_ASK, { id: 'allow-camera', mode: 'ask' });   // a plain visit, or the call needed a tap
+    // the normal path asks nothing by a button: the camera question is asked by the page itself and the motion question by the first tap on the page (the setup arrival, #54 v2.2; #57: no words about it,
+    // the ring and the spinner on the button are the cue). A button is live only when that did not work (the camera call needs a tap on this iOS, or the motion tap was missed) or on a plain visit.
+    if (i.motionPermission === 'denied') motion = card('red', BTN.motion.red, false);
+    else if (!secure) motion = card('locked', BTN.motion.todo, false);
+    else if (!i.hasMotionApi) motion = card('red', BTN.motion.none, false);
+    else if (i.motionSeen || i.motionPermission === 'granted') motion = card('green', BTN.motion.done, false);
+    else if (!i.hasRequestPermission) motion = card('red', BTN.motion.none, false);   // an api, nothing to ask and no data: no sensor here (a computer)
+    else if (mphase === 'wait') motion = card('orange', BTN.motion.todo, false);      // the camera question comes first: needed, but not yet (disabled; armMotion reads this state)
+    else if (mphase === 'armed') motion = card('working', BTN.motion.todo, false);    // waiting for the next tap on the page (the listener is armed); the button itself does nothing
+    else motion = card('orange', BTN.motion.todo, true, { id: 'allow-motion', mode: 'ask' });
+    if (i.cameraState === 'denied') camera = card('red', BTN.camera.red, false);
+    else if (!secure) camera = card('locked', BTN.camera.todo, false);
+    else if (!i.hasGetUserMedia) camera = card('red', BTN.camera.none, false);
+    else if (i.cameraState === 'granted') camera = card('green', BTN.camera.done, false);
+    else if (cphase === 'prompting') camera = card('working', BTN.camera.todo, false);
+    else camera = card('orange', BTN.camera.todo, true, { id: 'allow-camera', mode: 'ask' });   // a plain visit, or the call needed a tap
   }
   const allSet = [shortcut, certificate, motion, camera].every((c) => c.state === 'green');
   const order = { shortcut, certificate, camera, motion };

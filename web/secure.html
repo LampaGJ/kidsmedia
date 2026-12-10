@@ -6,75 +6,106 @@
 <meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex">
 <title>Secure mode</title>
-<!-- Standalone page for a grown-up (#54): it loads nothing of the app, only secure-state.js (the pure state machine, tested). Served at /secure. -->
+<!-- Standalone page for a grown-up (#54): it loads nothing of the app, only secure-state.js (the pure state machine, tested). Served at /secure.
+     v5.30 (#59): a card is an icon, a label and one button. The look is the main app's: the same colours, type scale, press squash, completion pop and the same slowed motion tokens (copied from the app's stylesheet, because this page loads none). -->
 <style>
-  :root { --sun: #ffd23f; --mint: #4ee6c0; --coral: #ff6b6b; --amber: #ff8a3d; --lock: #b7a6ee; --muted: #c9b8ff; --card: #2c1a6b; --spd: 1; --ease-spring: cubic-bezier(.34, 1.81, .64, 1); }
-  * { box-sizing: border-box; }
-  html { background: #000; }
+  :root {
+    color-scheme: dark;
+    --bg: #1b1140; --bg2: #2c1a6b; --text: #fff; --muted: #d6cfff; --sun: #ffd23f; --coral: #ff6b6b; --mint: #4ee6c0; --violet: #9b6bff; --lock: #b7a6ee;
+    --font: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --padx: calc(max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)) + clamp(24px, 5vw, 40px));   /* the app's page side margin */
+    --fs-h1: clamp(40px, 8.4vw, 80px); --fs-big: clamp(26px, 5.2vw, 44px); --fs-body: clamp(22px, 3.4vw, 30px);
+    --latest-shadow: 0 0 0 3px rgb(255,210,63), 0 0 6px 4px rgba(255,210,63,0.85), 0 0 22px 8px rgba(255,210,63,0.5), 0 0 30px 6px rgba(255,210,63,0.3);   /* the app's newest-tile gold ring and glow (--latest-shadow there), here the ring of the card to act on */
+    /* motion tokens, the app's: --spd 2 is half speed, --mv scales every distance (0 = reduced motion) */
+    --spd: 2; --mv: 1;
+    --ease-spring-soft: cubic-bezier(.34, 1.49, .64, 1); --ease-spring: cubic-bezier(.34, 1.81, .64, 1); --ease-spring-big: cubic-bezier(.34, 2.22, .64, 1);
+    --ease-out: cubic-bezier(.16, 1, .3, 1); --ease-press: cubic-bezier(.22, 1, .36, 1);
+    --dur-press: calc(180ms * var(--spd)); --dur-release: calc(380ms * var(--spd)); --dur-fast: calc(220ms * var(--spd)); --dur-pop: calc(480ms * var(--spd)); --dur-spin: calc(800ms * var(--spd)); --dur-card: calc(420ms * var(--spd));
+    --stagger-card: calc(25ms * var(--spd));
+  }
+  @supports (transition-timing-function: linear(0, 1)) {
+    :root {
+      --ease-spring-soft: linear(0, 0.045, 0.157, 0.303, 0.459, 0.61, 0.743, 0.853, 0.939, 1.002, 1.043, 1.067, 1.077, 1.077, 1.071, 1.061, 1.049, 1.036, 1.025, 1.016, 1.008, 1.002, 0.998, 0.996, 0.994, 0.994, 0.994, 1);
+      --ease-spring: linear(0, 0.06, 0.209, 0.404, 0.608, 0.796, 0.951, 1.065, 1.138, 1.173, 1.178, 1.161, 1.131, 1.095, 1.059, 1.027, 1.002, 0.984, 0.973, 0.968, 0.969, 0.973, 0.978, 0.985, 0.991, 0.997, 1.001, 1.004, 1.005, 1.006, 1.005, 1);
+      --ease-spring-big: linear(0, 0.082, 0.288, 0.555, 0.826, 1.057, 1.223, 1.313, 1.332, 1.294, 1.22, 1.129, 1.04, 0.967, 0.917, 0.892, 0.891, 0.906, 0.933, 0.964, 0.992, 1.015, 1.03, 1.037, 1.036, 1.03, 1.02, 1.01, 1.001, 0.994, 0.989, 0.988, 0.988, 0.991, 0.994, 0.997, 1, 1.003, 1.004, 1);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { background: var(--bg); -webkit-text-size-adjust: 100%; min-height: 100%; }
   body {
-    margin: 0; min-height: 100dvh; display: flex; flex-direction: column; background: #1b1140; color: #fff; -webkit-text-size-adjust: 100%;
-    font: 800 26px/1.3 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif;
-    padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 20px) calc(env(safe-area-inset-left) + 20px);
+    margin: 0; min-height: 100dvh; display: flex; flex-direction: column; color: var(--text); background: var(--bg); --c: #6b4bd8;
+    font: 800 var(--fs-body)/1.25 var(--font); letter-spacing: .005em;
+    padding: calc(env(safe-area-inset-top, 0px) + 16px) var(--padx) calc(env(safe-area-inset-bottom, 0px) + 20px);
   }
-  main { flex: 1; display: flex; flex-direction: column; gap: 14px; }   /* the whole screen: no narrow column */
-  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 20px; }
-  h1 { margin: 0; font-size: 48px; line-height: 1.1; font-weight: 900; }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, var(--bg2), var(--bg)); background: radial-gradient(90% 45% at 50% 22%, color-mix(in srgb, var(--c) 55%, transparent), transparent 72%), linear-gradient(180deg, var(--bg2), var(--bg)); }   /* the app's soft glow */
+  main { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: clamp(14px, 2.6vw, 24px); width: 100%; max-width: 1100px; margin: 0 auto; }
+  header { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+  h1 { margin: 0; font-size: clamp(40px, 7.6vw, 80px); line-height: 1.05; font-weight: 900; white-space: nowrap; }
   p { margin: 0; }
-  .back { display: inline-flex; align-items: center; min-height: 64px; color: var(--sun); font-size: 26px; text-decoration: none; }
+  .back { display: grid; flex: none; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: rgba(255,255,255,.16); color: #fff; text-decoration: none; }   /* the app's round Back button */
+  .back svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
   .back:focus-visible, .btn:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
-  .done { padding: 18px 22px; border-radius: 28px; background: var(--card); box-shadow: inset 0 0 0 3px var(--mint); }
+  .done { padding: 14px 22px; border-radius: 28px; background: rgba(78,230,192,.14); box-shadow: inset 0 0 0 3px var(--mint); text-align: center; }
   .done[hidden] { display: none; }
-  .done h2 { margin: 0 0 4px; font-size: 36px; line-height: 1.05; font-weight: 900; color: var(--mint); }
-  .done p { font-size: 24px; font-weight: 700; color: #efe9ff; }
-  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; gap: 16px; align-content: start; align-items: start; }   /* v5.29 (#58): rows are auto, the grid does not stretch to the screen and no card is stretched to its neighbour: a card is its own content plus padding, so the button always follows its text (the gap is the 8 px flex gap). 2x2 in portrait: Shortcut | Certificate, then Motion | Camera */
-  .card { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; padding: 20px 14px 16px; border-radius: 28px; background: var(--card); box-shadow: inset 0 0 0 3px var(--c, rgba(255,255,255,.18)); color: var(--c, #fff); text-align: center; -webkit-tap-highlight-color: transparent; }
-  .card[data-state="red"] { --c: var(--coral); }
-  .card[data-state="orange"] { --c: var(--amber); }
-  .card[data-state="green"] { --c: var(--mint); }
-  .card[data-state="working"] { --c: #fff; }
-  .card[data-current="1"] { box-shadow: inset 0 0 0 3px var(--c), 0 0 0 4px var(--sun), 0 0 22px 4px rgba(255,210,63,.35); }   /* one card at a time: the one to act on or to wait for */
-  .card[data-state="locked"] { --c: var(--lock); background: #221350; box-shadow: inset 0 0 0 3px rgba(183,166,238,.35); }
-  .card svg { width: 80px; height: 80px; flex: none; fill: none; stroke: currentColor; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
-  .card .badge circle { fill: currentColor; stroke: var(--card); stroke-width: 3; }
-  .card .badge path { stroke: var(--card); stroke-width: 3.5; }
-  .card[data-state="locked"] .badge path { stroke-width: 2.4; }
-  .card[data-state="working"] .badge path { stroke-width: 4.5; }
-  .card .spin { display: none; fill: none; stroke: currentColor; stroke-width: 3.5; stroke-dasharray: 36 134; transform-origin: 24px 24px; }
-  .card[data-state="working"] .spin { display: inline; animation: spin calc(1100ms * var(--spd)) linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .card .badge .g { display: none; }
-  .card[data-state="red"] .g-red, .card[data-state="orange"] .g-orange, .card[data-state="green"] .g-green, .card[data-state="locked"] .g-locked, .card[data-state="working"] .g-working { display: inline; }
-  .n { margin: 0; max-width: 100%; font-size: 26px; line-height: 1.1; font-weight: 900; color: #fff; overflow-wrap: anywhere; }
-  .w { max-width: 100%; font-size: 30px; line-height: 1.1; font-weight: 900; overflow-wrap: break-word; }
-  .ins { flex: none; max-width: 100%; font-size: 22px; line-height: 1.25; font-weight: 700; color: #efe9ff; overflow-wrap: anywhere; }
-  .ins:empty { display: none; }   /* no empty line between the state and the button */
-  .card[data-state="locked"] .ins { color: var(--lock); }
-  .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 72px; padding: 8px 10px; border-radius: 22px; font-size: 24px; line-height: 1.1; font-weight: 900; text-align: center; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; overflow-wrap: anywhere; background: rgba(255,255,255,.1); color: var(--c); box-shadow: inset 0 0 0 2px currentColor; }
-  .card[data-state="orange"] .btn, .card[data-state="working"] .btn:not([aria-disabled="true"]) { background: var(--amber); color: #2b1100; box-shadow: none; }
-  .card[data-state="orange"] .btn:active { opacity: .78; }
-  .card[data-state="green"] .btn { background: rgba(78,230,192,.14); }
-  .card[data-state="red"] .btn { background: rgba(255,107,107,.14); }
-  .btn[aria-disabled="true"] { cursor: default; }
-  .btn[hidden] { display: none; }
-  .card.pop { animation: pop calc(480ms * var(--spd)) var(--ease-spring); }
-  @keyframes pop { 0% { transform: scale(.96); } 40% { transform: scale(1.03); } 100% { transform: none; } }
-  /* v5.26 (#56): on a wide screen the four cards are ONE row of four, equal width. Portrait stays the 2x2 grid. (#58: the cards are no longer one height and the buttons no longer share a line: that needed a shared instruction row, which put a gap of up to 200 px between a short text and its button.) No overflow hidden anywhere: the current ring and the glow reach into the gaps. */
-  @media (orientation: landscape) {
-    .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-    .card { padding: 14px 10px 10px; }
-    .card svg { width: 56px; height: 56px; }
-    .n { font-size: 24px; }
-    .w { font-size: 28px; }
+  .done h2 { margin: 0 0 2px; font-size: clamp(26px, 4vw, 40px); line-height: 1.05; font-weight: 900; color: var(--mint); }
+  .done p { font-size: clamp(22px, 2.6vw, 28px); font-weight: 800; color: var(--muted); }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(min-content, 1fr); gap: clamp(14px, 3vw, 28px); flex: 0 1 min(100%, 980px); align-self: stretch; }   /* 2x2 in portrait: the cards share the screen, three things each, so they can be big */
+  .card {
+    --c: var(--sun); --i: 0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(12px, 2.4dvh, 24px); min-width: 0; padding: clamp(18px, 3dvh, 34px) clamp(8px, 2.4vw, 22px);
+    border-radius: clamp(28px, 5vw, 44px); text-align: center; background: linear-gradient(180deg, rgba(255,255,255,.17), rgba(255,255,255,.09)); box-shadow: 0 24px 60px -18px rgba(0,0,0,.6);
+    animation: card-in var(--dur-card) var(--ease-spring-soft) backwards; animation-delay: calc(var(--i) * var(--stagger-card));
   }
-  @media (max-width: 520px) { body { padding-left: calc(env(safe-area-inset-left) + 16px); padding-right: calc(env(safe-area-inset-right) + 16px); } .cards { gap: 12px; } .card { padding: 16px 10px 12px; } h1 { font-size: 44px; } .card svg { width: 64px; height: 64px; } .n { font-size: 24px; } .w { font-size: 28px; } .btn { font-size: 22px; } }
-  @media (prefers-reduced-motion: reduce) { .card.pop { animation: none; } .card[data-state="working"] .spin { animation: none; stroke-dasharray: 6 8; } }
+  .card:nth-child(1) { --i: 1; } .card:nth-child(2) { --i: 2; } .card:nth-child(3) { --i: 3; } .card:nth-child(4) { --i: 4; }
+  @keyframes card-in { from { opacity: 0; transform: translateY(calc(26px * var(--mv))) scale(calc(1 - .06 * var(--mv))); } }
+  .card[data-state="green"] { --c: var(--mint); }
+  .card[data-state="red"] { --c: var(--coral); }
+  .card[data-state="working"] { --c: var(--sun); }
+  .card[data-state="locked"] { --c: var(--lock); background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.05)); }
+  .card[data-current="1"] { box-shadow: 0 24px 60px -18px rgba(0,0,0,.6), var(--latest-shadow); }   /* the one card to act on or to wait for: the app's gold ring and glow */
+  .card.pop { animation: pop var(--dur-pop) var(--ease-spring); }   /* the completion pop, the app's minipop shape on a card */
+  @keyframes pop { 0% { transform: scale(calc(1 - .05 * var(--mv))); } 38% { transform: scale(calc(1 + .05 * var(--mv))); } 100% { transform: none; } }
+  .ico { --ic: clamp(104px, min(30vw, 19dvh), 210px); position: relative; flex: none; display: grid; place-items: center; width: var(--ic); height: var(--ic); border-radius: 30%; color: var(--c); background: rgba(0,0,0,.22); box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--c) 55%, transparent), 0 0 70px -18px var(--c); }
+  .ico svg { width: 66%; height: 66%; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+  .card[data-state="locked"] .ico svg { opacity: .7; }
+  .badge { display: none; } .badge circle { fill: currentColor; stroke: #2b1a4f; stroke-width: 2.6; } .badge path { stroke: #1b1140; stroke-width: 3.6; }
+  .card[data-state="green"] .badge, .card[data-state="red"] .badge, .card[data-state="locked"] .badge { display: inline; }
+  .badge .g { display: none; } .card[data-state="green"] .g-green, .card[data-state="red"] .g-red, .card[data-state="locked"] .g-locked { display: inline; }
+  .card[data-state="locked"] .badge path { stroke-width: 2.4; }
+  .n { margin: 0; max-width: 100%; font-size: clamp(26px, 5.2vw, 44px); line-height: 1.05; font-weight: 900; color: #fff; overflow-wrap: break-word; }
+  .btn {
+    --sx: 1; --sy: .92; display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: clamp(76px, 11dvh, 104px); padding: 10px 8px; border-radius: 999px; background: var(--sun); color: #2b1a00; box-shadow: 0 10px 28px -6px rgba(255,210,63,.55);
+    font-size: clamp(22px, 3.1vw, 30px); line-height: 1.1; font-weight: 900; text-align: center; text-decoration: none; cursor: pointer; overflow-wrap: break-word; transition: transform var(--dur-release) var(--ease-spring-big);
+  }
+  .btn:active:not([aria-disabled="true"]) { transform: scale(calc(1 + (var(--sx) - 1) * var(--mv)), calc(1 + (var(--sy) - 1) * var(--mv))); transition: transform var(--dur-press) var(--ease-press); }   /* the app's press: fast squash down, slow spring back */
+  .card[data-state="green"] .btn { background: rgba(78,230,192,.16); color: var(--mint); box-shadow: inset 0 0 0 3px var(--mint); }   /* done: calm */
+  .card[data-state="red"] .btn { background: rgba(255,107,107,.16); color: var(--coral); box-shadow: inset 0 0 0 3px var(--coral); }
+  .card[data-state="locked"] .btn { background: rgba(255,255,255,.1); color: var(--lock); box-shadow: none; opacity: .6; }   /* waits for an earlier step: the action word, dimmed */
+  .btn[aria-disabled="true"] { cursor: default; }
+  .card[data-state="orange"] .btn[aria-disabled="true"] { opacity: .55; }
+  .sp { display: none; flex: none; width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 4.5; stroke-linecap: round; animation: spin var(--dur-spin) linear infinite; }
+  .card[data-state="working"] .sp { display: block; }
+  @keyframes spin { to { rotate: calc(360deg * var(--mv)); } }
+  @media (orientation: landscape) {
+    .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: auto; gap: clamp(12px, 2vw, 24px); flex: none; }
+    .card { min-height: clamp(250px, 56dvh, 560px); padding: clamp(14px, 2.4dvh, 30px) clamp(10px, 1.4vw, 18px); }
+    .ico { --ic: clamp(84px, min(15vw, 26dvh), 190px); }
+    .btn { min-height: clamp(72px, 12dvh, 100px); font-size: clamp(22px, 2.2vw, 28px); }
+    .n { font-size: clamp(24px, 2.7vw, 36px); }
+  }
+  @media (orientation: landscape) and (max-height: 500px) {   /* a phone on its side: a smaller title and header so the cards keep the room */
+    body { padding-top: calc(env(safe-area-inset-top, 0px) + 8px); }
+    h1 { font-size: 40px; } .back { width: 64px; height: 64px; }
+    .done { padding: 8px 18px; } .done h2 { display: inline; margin: 0 12px 0 0; } .done p { display: inline; }
+    .card { min-height: 0; gap: 10px; padding: 12px 10px; }
+  }
+    @media (prefers-reduced-motion: reduce) { :root { --mv: 0; --spd: 1; --ease-spring-soft: var(--ease-out); --ease-spring: var(--ease-out); --ease-spring-big: var(--ease-out); } .card.pop, .card { animation-name: none; } .sp { animation: none; stroke-dasharray: 8 10; } .btn:active:not([aria-disabled="true"]) { opacity: .78; } }
 </style>
 </head>
 <body>
 <main>
   <header>
     <h1>Secure mode</h1>
-    <a class="back" href="/">&larr; Back to the shows</a>
+    <a class="back" href="/" aria-label="Back to the shows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12 H5 M11 5 L4 12 L11 19"/></svg></a>
   </header>
 
   <section class="done" id="done" hidden aria-labelledby="done-h">
@@ -84,40 +115,32 @@
 
   <div class="cards" id="cards" role="group" aria-label="What is ready">
     <section class="card" id="c-shortcut" data-k="shortcut" data-state="orange" aria-labelledby="n-shortcut">
-      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="15" width="22" height="22" rx="6"/><rect x="16" y="5" width="22" height="22" rx="6"/><circle class="spin" cx="24" cy="24" r="27"/><g class="badge"><circle cx="38" cy="38" r="9"/><path class="g g-green" d="M33.5 38 L36.5 41 L42.5 34.5"/><path class="g g-red" d="M34.5 34.5 L41.5 41.5 M41.5 34.5 L34.5 41.5"/><path class="g g-orange" d="M38 33 V39 M38 42.5 V42.6"/><path class="g g-working" d="M33.5 38 H33.6 M38 38 H38.1 M42.5 38 H42.6"/><path class="g g-locked" d="M34.5 38.5 H41.5 V43 H34.5 Z M35.8 38.5 V36.6 A2.2 2.2 0 0 1 40.2 36.6 V38.5"/></g></svg>
+      <div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="15" width="22" height="22" rx="6"/><rect x="16" y="5" width="22" height="22" rx="6"/><g class="badge"><circle cx="38" cy="38" r="9"/><path class="g g-green" d="M33.5 38 L36.5 41 L42.5 34.5"/><path class="g g-red" d="M34.5 34.5 L41.5 41.5 M41.5 34.5 L34.5 41.5"/><path class="g g-locked" d="M34.5 38.5 H41.5 V43 H34.5 Z M35.8 38.5 V36.6 A2.2 2.2 0 0 1 40.2 36.6 V38.5"/></g></svg></div>
       <h2 class="n" id="n-shortcut">Shortcut</h2>
-      <p class="w">...</p>
-      <p class="ins"></p>
-      <a class="btn" role="button" data-k="shortcut">...</a>
+      <a class="btn" role="button" data-k="shortcut"><svg class="sp" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="36 60"/></svg><span class="bt">Install Shortcut</span></a>
     </section>
     <section class="card" id="c-certificate" data-k="certificate" data-state="orange" aria-labelledby="n-certificate">
-      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="22" cy="17" r="11"/><path d="M15 27 L11 43 L22 38 L33 43 L29 27"/><circle class="spin" cx="24" cy="24" r="27"/><g class="badge"><circle cx="38" cy="38" r="9"/><path class="g g-green" d="M33.5 38 L36.5 41 L42.5 34.5"/><path class="g g-red" d="M34.5 34.5 L41.5 41.5 M41.5 34.5 L34.5 41.5"/><path class="g g-orange" d="M38 33 V39 M38 42.5 V42.6"/><path class="g g-working" d="M33.5 38 H33.6 M38 38 H38.1 M42.5 38 H42.6"/><path class="g g-locked" d="M34.5 38.5 H41.5 V43 H34.5 Z M35.8 38.5 V36.6 A2.2 2.2 0 0 1 40.2 36.6 V38.5"/></g></svg>
+      <div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="22" cy="17" r="11"/><path d="M15 27 L11 43 L22 38 L33 43 L29 27"/><g class="badge"><circle cx="38" cy="38" r="9"/><path class="g g-green" d="M33.5 38 L36.5 41 L42.5 34.5"/><path class="g g-red" d="M34.5 34.5 L41.5 41.5 M41.5 34.5 L34.5 41.5"/><path class="g g-locked" d="M34.5 38.5 H41.5 V43 H34.5 Z M35.8 38.5 V36.6 A2.2 2.2 0 0 1 40.2 36.6 V38.5"/></g></svg></div>
       <h2 class="n" id="n-certificate">Certificate</h2>
-      <p class="w">...</p>
-      <p class="ins"></p>
-      <a class="btn" role="button" data-k="certificate">...</a>
-    </section>
-    <section class="card" id="c-motion" data-k="motion" data-state="orange" aria-labelledby="n-motion">
-      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="14" y="5" width="16" height="28" rx="4" transform="rotate(-18 22 19)"/><path d="M6 36 Q10 43 19 44"/><path d="M40 12 Q44 18 41 25"/><circle class="spin" cx="24" cy="24" r="27"/><g class="badge"><circle cx="38" cy="38" r="9"/><path class="g g-green" d="M33.5 38 L36.5 41 L42.5 34.5"/><path class="g g-red" d="M34.5 34.5 L41.5 41.5 M41.5 34.5 L34.5 41.5"/><path class="g g-orange" d="M38 33 V39 M38 42.5 V42.6"/><path class="g g-working" d="M33.5 38 H33.6 M38 38 H38.1 M42.5 38 H42.6"/><path class="g g-locked" d="M34.5 38.5 H41.5 V43 H34.5 Z M35.8 38.5 V36.6 A2.2 2.2 0 0 1 40.2 36.6 V38.5"/></g></svg>
-      <h2 class="n" id="n-motion">Motion</h2>
-      <p class="w">...</p>
-      <p class="ins"></p>
-      <a class="btn" role="button" data-k="motion">...</a>
+      <a class="btn" role="button" data-k="certificate"><svg class="sp" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="36 60"/></svg><span class="bt">Install Certificate</span></a>
     </section>
     <section class="card" id="c-camera" data-k="camera" data-state="orange" aria-labelledby="n-camera">
-      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 15 H13 L16 10 H30 L33 15 H43 V37 H5 Z"/><circle cx="23" cy="26" r="6.5"/><circle class="spin" cx="24" cy="24" r="27"/><g class="badge"><circle cx="38" cy="38" r="9"/><path class="g g-green" d="M33.5 38 L36.5 41 L42.5 34.5"/><path class="g g-red" d="M34.5 34.5 L41.5 41.5 M41.5 34.5 L34.5 41.5"/><path class="g g-orange" d="M38 33 V39 M38 42.5 V42.6"/><path class="g g-working" d="M33.5 38 H33.6 M38 38 H38.1 M42.5 38 H42.6"/><path class="g g-locked" d="M34.5 38.5 H41.5 V43 H34.5 Z M35.8 38.5 V36.6 A2.2 2.2 0 0 1 40.2 36.6 V38.5"/></g></svg>
+      <div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 15 H13 L16 10 H30 L33 15 H43 V37 H5 Z"/><circle cx="23" cy="26" r="6.5"/><g class="badge"><circle cx="38" cy="38" r="9"/><path class="g g-green" d="M33.5 38 L36.5 41 L42.5 34.5"/><path class="g g-red" d="M34.5 34.5 L41.5 41.5 M41.5 34.5 L34.5 41.5"/><path class="g g-locked" d="M34.5 38.5 H41.5 V43 H34.5 Z M35.8 38.5 V36.6 A2.2 2.2 0 0 1 40.2 36.6 V38.5"/></g></svg></div>
       <h2 class="n" id="n-camera">Camera</h2>
-      <p class="w">...</p>
-      <p class="ins"></p>
-      <a class="btn" role="button" data-k="camera">...</a>
+      <a class="btn" role="button" data-k="camera"><svg class="sp" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="36 60"/></svg><span class="bt">Allow Camera</span></a>
+    </section>
+    <section class="card" id="c-motion" data-k="motion" data-state="orange" aria-labelledby="n-motion">
+      <div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="14" y="5" width="16" height="28" rx="4" transform="rotate(-18 22 19)"/><path d="M6 36 Q10 43 19 44"/><path d="M40 12 Q44 18 41 25"/><g class="badge"><circle cx="38" cy="38" r="9"/><path class="g g-green" d="M33.5 38 L36.5 41 L42.5 34.5"/><path class="g g-red" d="M34.5 34.5 L41.5 41.5 M41.5 34.5 L34.5 41.5"/><path class="g g-locked" d="M34.5 38.5 H41.5 V43 H34.5 Z M35.8 38.5 V36.6 A2.2 2.2 0 0 1 40.2 36.6 V38.5"/></g></svg></div>
+      <h2 class="n" id="n-motion">Motion</h2>
+      <a class="btn" role="button" data-k="motion"><svg class="sp" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="36 60"/></svg><span class="bt">Allow Motion</span></a>
     </section>
   </div>
 </main>
 <script type="module">
-import { secureState, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_VISIBLE_MS } from './secure-state.js?b=5.29.0';
+import { secureState, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_VISIBLE_MS } from './secure-state.js?b=5.30.0';
 var $ = function (id) { return document.getElementById(id); };
 var KEY = 'km.secure.v2', PENDING = 'pendingPing', HOST = 'kidsmedia.local';
-var KINDS = ['shortcut', 'certificate', 'motion', 'camera'];
+var KINDS = ['shortcut', 'certificate', 'camera', 'motion'];
 
 // #reset in the address clears what this page saved (a debugging flag, no button)
 if (/[#&]reset=1(&|$)/.test(location.hash)) { try { localStorage.removeItem('km.secure.v2'); sessionStorage.removeItem('pendingPing'); } catch (e) { /* none */ } }
@@ -162,7 +185,6 @@ function facts() {
     cameraState: cameraState, cameraPhase: cameraPhase, motionPhase: motionPhase
   };
 }
-var NAME = { shortcut: 'Shortcut', certificate: 'Certificate', motion: 'Motion', camera: 'Camera' };
 var LINKS = { 'shortcut-file': '/ca/KidsMediaSetup.shortcut', 'profile-file': '/state/v1/setup/profile' };   // the profile comes through the Pi's state service, which records that it was downloaded
 function runUrl(text, withReturn) {
   var back = location.origin + '/secure';          // absolute and reachable from the iPad: the Pi over http or https, or the dev server
@@ -173,13 +195,12 @@ function render() {
   st = secureState(facts());
   KINDS.forEach(function (k) {
     var c = st[k], el = $('c-' + k), b = el.querySelector('.btn');
-    el.querySelector('.w').textContent = c.word;
-    el.querySelector('.ins').textContent = c.instruction;
     if (shown[k] && shown[k] !== 'green' && c.state === 'green') { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }   // the spring pop, once, when a card turns green
     shown[k] = c.state;
     el.dataset.state = c.state;
     if (c.current) { el.dataset.current = '1'; el.setAttribute('aria-current', 'step'); } else { el.removeAttribute('data-current'); el.removeAttribute('aria-current'); }
-    b.hidden = !c.buttonLabel; b.textContent = c.buttonLabel; b.dataset.action = c.action.id; b.dataset.mode = c.action.mode;
+    b.querySelector('.bt').textContent = c.buttonLabel; b.dataset.action = c.action.id; b.dataset.mode = c.action.mode;   // the button is the whole state: its word is the action, its colour and spinner are the status
+    if (c.state === 'working') b.setAttribute('aria-busy', 'true'); else b.removeAttribute('aria-busy');
     if (c.buttonEnabled) { b.removeAttribute('aria-disabled'); if (c.action.mode === 'link') b.setAttribute('href', LINKS[c.action.link]); else b.setAttribute('href', '#'); }
     else { b.setAttribute('aria-disabled', 'true'); b.removeAttribute('href'); }
   });
