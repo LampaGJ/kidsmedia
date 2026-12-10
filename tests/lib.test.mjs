@@ -1090,14 +1090,16 @@ test('player (#29): one row and the video; nothing of the movie page is in it', 
   assert.ok(/class: 'ptitle'/.test(p) && /playerTitleParts\(m\)/.test(p) && /class: 'pstage in'/.test(p));
   assert.ok(!/pinfo|pshot|pcol|pplay|--z-pinfo/.test(CSS));
 });
-test('player (#29): CSS is the same one row in portrait and landscape; the title is one line; the page is locked; the video fits its cell', () => {
-  assert.ok(/\.player \{[^}]*grid-template-columns:\s*var\(--sb\) minmax\(0, 1fr\);\s*grid-template-rows:\s*var\(--sb\) minmax\(0, 1fr\)/.test(CSS));   // #72: the close button's column and row
+test('player (#29, #73): the same stage in portrait and landscape; the title is one line; the page is locked; the stage fills the viewport and clips nothing but the picture', () => {
   assert.ok(!/@media \(orientation: portrait\) \{\s*\.player/.test(CSS));              // no second layout for portrait
   assert.ok(/\.ptitle \{[^}]*white-space:\s*nowrap/.test(CSS) && /\.ptitle \.pt\.keep \{ flex: none;/.test(CSS) && /\.ptitle \.pt \{ min-width: 4ch;/.test(CSS));
   assert.ok(/body\.playing \{ position: fixed;[^}]*overflow: hidden; \}/.test(CSS));
   assert.ok(/\.pstage video \{ position: absolute; inset: 0; width: 100%; height: 100%;/.test(CSS));
-  assert.ok(/\.pstage \{[^}]*isolation: isolate;[^}]*border-radius: 18px;[^}]*overflow: hidden/.test(CSS));      // radius, clip and isolation on one element
+  assert.ok(/\.pstage \{ position: fixed; inset: 0; isolation: isolate; overflow: hidden; background: #000;/.test(CSS), '#73: the stage is fixed to all edges, black behind, one stacking context (and it is the fullscreen element)');
+  assert.ok(/\.pmedia, \.pcam \{ position: absolute; inset: var\(--sat\) var\(--sar\) var\(--sab\) var\(--sal\); \}/.test(CSS), 'the safe areas are respected, by the video and the camera slot alike');
   assert.ok(/\.player \.round\.close \{[^}]*width: var\(--sb\); height: var\(--sb\)/.test(CSS));  // 80 px tap target (#72: it was 64 px)
+  const title = rulesOf(CSS).find((r) => r.sel === '.ptitle').body;
+  assert.ok(/top: calc\(var\(--sat\) \+ var\(--ctop\)\)/.test(title) && /left: calc\(var\(--edgeL\) \+ var\(--sb\) \+ 14px\)/.test(title) && /height: var\(--sb\)/.test(title), '#72: the title is level with the X and starts 14 px right of it');
 });
 test('player close X (#72): the Back button\'s twin: same size, same top and left from the same variables, same glass and ring, the X keeps its press rotation and pop-in', () => {
   const rules = rulesOf(CSS);
@@ -1112,8 +1114,6 @@ test('player close X (#72): the Back button\'s twin: same size, same top and lef
   assert.ok(/\.player \.round\.close:active svg \{ transform: rotate\(calc\(var\(--mv\) \* 90deg\)\); \}/.test(CSS), 'the press rotation stays');
   assert.ok(/\.player:not\(\[hidden\]\) \.round\.close \{ animation: pop-in /.test(CSS), 'the pop-in stays');
   assert.ok(/\.player \.round\.close, \.player \.round\.close:active \{ transform: none; transition: none; \}/.test(CSS), 'a backdrop-filter surface is never transformed');
-  const player = rules.find((r) => r.sel === '.player').body;
-  assert.ok(/padding: calc\(var\(--sat\) \+ var\(--ctop\)\) var\(--edgeR\) calc\(var\(--sab\) \+ 10px\) var\(--edgeL\)/.test(player), 'the title and the stage start from the same insets as the button');
 });
 test('player title parts (#29): Show - Episode - S01E37, only the code is kept whole; a movie is its title', () => {
   const ep = { kind: 'show', rec: { title: 'Bluey' }, title: 'The Adventure', code: 'S01E37' };
@@ -1124,16 +1124,112 @@ test('player title parts (#29): Show - Episode - S01E37, only the code is kept w
   assert.equal(playerTitleText({ kind: 'movie', rec: {}, title: 'Up', code: 'Up (4K)' }), 'Up - Up (4K)');
   assert.equal(playerTitleText({ kind: 'file', rec: null, title: 'clip', code: '' }), 'clip');
 });
-test('fullscreen routes (#29): iPhone drops playsinline so play() itself goes full screen; the video element routes are tried in order', () => {
-  assert.equal(playsInline('Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)'), false);
-  assert.equal(playsInline('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.20.05'), true);   // iPad reports a Mac
-  assert.equal(playsInline(''), true);
-  assert.deepEqual(fullscreenRoutes({ requestFullscreen() {}, webkitEnterFullscreen() {} }), ['requestFullscreen', 'webkitEnterFullscreen']);
+const noComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1');
+test('fullscreen routes (#73): playsinline on every device, and the route list is for the STAGE: the video is never the target and webkitEnterFullscreen is never a route', () => {
+  for (const ua of ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.20.05', '']) assert.equal(playsInline(ua), true, 'playsinline for ' + ua);   // iPhone included: iOS must never take the video to its own player
+  assert.deepEqual(fullscreenRoutes({ requestFullscreen() {}, webkitRequestFullscreen() {} }), ['requestFullscreen', 'webkitRequestFullscreen']);
+  assert.deepEqual(fullscreenRoutes({ requestFullscreen() {}, webkitEnterFullscreen() {} }), ['requestFullscreen'], 'the iOS native route is not offered');
+  assert.deepEqual(fullscreenRoutes({ webkitEnterFullscreen() {} }), [], 'a video that only has the native route gets none: the stage is the fullscreen on iPhone');
   assert.deepEqual(fullscreenRoutes({}), []); assert.deepEqual(fullscreenRoutes(null), []);
-  const src = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
-  const p = src.slice(src.indexOf('function openPlayer('), src.indexOf('function closePlayer('));
-  assert.ok(/enterFullscreen\(video\);\s*\/\/ the video's own route/.test(p) && /loadedmetadata', \(\) => enterFullscreen\(video\)/.test(p));
-  assert.ok(/onclick: \(\) => \{ sfx\('play-pressed'\); big\.hidden = true; enterFullscreen\(video\); video\.play/.test(p));   // the big Play also asks, inside its own tap
+  const raw = readCss(new URL('../web/app.js', import.meta.url), 'utf8'), src = noComments(raw), lib = noComments(readCss(new URL('../web/lib.js', import.meta.url), 'utf8'));
+  const p = raw.slice(raw.indexOf('function openPlayer('), raw.indexOf('function closePlayer('));
+  assert.ok(!/webkitEnterFullscreen|webkitDisplayingFullscreen|webkitbeginfullscreen|webkitendfullscreen/.test(src), 'app.js never uses the video\'s native fullscreen');
+  assert.ok(!/webkitEnterFullscreen/.test(lib.slice(lib.indexOf('export function fullscreenRoutes('), lib.indexOf('export const CTL_HIDE_MS'))), 'and the route list never names it');
+  const targets = [...src.matchAll(/\b(?:enterFullscreen|fullscreenRoutes)\((\w[\w.]*)\)/g)].map((m) => m[1]);
+  assert.ok(targets.length >= 4, 'call sites found: ' + targets.join());
+  for (const t of targets) assert.ok(['stage', 'document.documentElement'].includes(t), 'a fullscreen call targets the stage (or the page, to ask whether there is any), never the video: ' + t);
+  assert.ok(/enterFullscreen\(stage\);\s*\/\/ the STAGE's route, in the same tap/.test(p), 'at the start tap');
+  assert.ok(/onclick: \(\) => \{ sfx\('play-pressed'\); if \(!asked\) \{ asked = true; enterFullscreen\(stage\); \} toggle\(\); \}/.test(p), 'the first Play tap, when it did not autoplay');
+  assert.ok(/stage\[route\]\(\)/.test(src), 'the stage is what is called');
+});
+
+import { CTL_HIDE_MS, KEY_SEEK_S, ctlState, ctlStep, seekFraction, seekTime, keySeek, bufferedFraction } from '../web/lib.js';
+test('player layers (#73): the stage holds the media layer, the camera slot and the controls layer, bottom to top, in one stacking order set by tokens', () => {
+  const raw = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
+  const p = raw.slice(raw.indexOf('function openPlayer('), raw.indexOf('function closePlayer('));
+  const at = p.indexOf("const stage = h('div', { class: 'pstage in' }");
+  assert.ok(at > 0);
+  const built = p.slice(at, p.indexOf('box.replaceChildren(stage)'));
+  const media = built.indexOf("class: 'pmedia'"), cam = built.indexOf("class: 'pcam'"), ctl = built.lastIndexOf('ctl)');
+  assert.ok(media > 0 && cam > media && ctl > cam, 'media, then the camera slot, then the controls');
+  assert.ok(/h\('div', \{ class: 'pmedia' \}, video, pic\)/.test(built), 'the media layer holds the video');
+  assert.ok(/class: 'pcam', hidden: true, 'aria-hidden': 'true', 'data-slot': 'camera' \}\)/.test(built), 'the camera slot is present, hidden and empty');
+  assert.ok(!/getUserMedia|mediaDevices|MediaRecorder|<canvas|createElement\('canvas'\)|h\('canvas'/.test(raw), 'nothing runs in the slot: no camera access, no permission asked, no canvas yet');
+  const z = Object.fromEntries([...CSS.matchAll(/--z-(pmedia|pcam|pctl|pclose):\s*(\d+)/g)].map((m) => [m[1], +m[2]]));
+  assert.ok(z.pmedia < z.pcam && z.pcam < z.pctl, JSON.stringify(z));
+  assert.ok(z.pclose > 0, 'the X keeps its z order inside the controls');
+  const R = rulesOf(CSS), body = (sel) => (R.find((r) => r.sel === sel) || { body: '' }).body;
+  assert.ok(/z-index: var\(--z-pmedia\)/.test(body('.pmedia')) && /z-index: var\(--z-pcam\)/.test(body('.pcam')) && /pointer-events: none/.test(body('.pcam')) && /z-index: var\(--z-pctl\)/.test(body('.pctl')));
+  assert.ok(/position: absolute; inset: 0/.test(body('.pctl')), 'the controls cover the whole stage and take every tap');
+  const playerCss = CSS.slice(CSS.indexOf('/* player (#29, #73)'), CSS.indexOf('.pbar {'));
+  assert.ok(!/z-index:\s*-?\d/.test(playerCss), 'no raw z-index in the player');
+  assert.ok(/\.ptitle \{[^}]*pointer-events: none/.test(CSS), 'the title never takes a tap from the layer');
+});
+test('player (#73): no native controls attribute, no picture-in-picture, no native fullscreen button; every start path opens the one player', () => {
+  const raw = readCss(new URL('../web/app.js', import.meta.url), 'utf8'), src = noComments(raw);
+  const p = raw.slice(raw.indexOf('function openPlayer('), raw.indexOf('function closePlayer('));
+  const v = p.match(/const video = h\('video', (\{[^}]*\})/)[1];
+  assert.ok(!/\bcontrols\b/.test(v) && !/\.controls\b|setAttribute\('controls'/.test(src), 'the controls attribute is never set');
+  assert.ok(/playsinline: playsInline\(navigator\.userAgent\)/.test(v) && /disablepictureinpicture: ''/.test(v) && /controlslist: 'nofullscreen'/.test(v));
+  assert.ok(/video\.disablePictureInPicture = true/.test(p));
+  assert.ok(!/noremoteplayback|disableRemotePlayback/i.test(src), 'AirPlay is not switched off');
+  // one player: every play link, Restart, recents tile, Random, shake pick and deep link is a #/play/ hash, and route() is the only caller of openPlayer
+  assert.equal([...src.matchAll(/\bopenPlayer\(/g)].length, 2, 'the definition and exactly one call');
+  assert.ok(/if \(!wasPlaying\) sfx\('play-pressed'\);\s*openPlayer\(m, link\.path, link\);/.test(src), 'the call is route()\'s, for a #/play/ hash');
+  assert.equal([...src.matchAll(/h\('video'/g)].length, 2, 'two video elements exist in the app: the player\'s (openPlayer) and the AirPlay probe (airVideo)');
+  assert.ok(src.slice(src.indexOf('function airVideo('), src.indexOf('function airplay(')).includes("h('video'") && p.includes("h('video'"));
+  assert.ok(!/<video/.test(readCss(new URL('../web/index.html', import.meta.url), 'utf8')), 'no video in the page itself');
+  assert.ok(/a\[href\^="#\/play\/"\]/.test(src) && /playHash\(/.test(src), 'play links are #/play/ hashes');
+});
+test('player controls state (#73): shown while paused; hide 3 s after play or the last tap; any tap brings them back; a finger on the seek bar keeps them', () => {
+  assert.equal(CTL_HIDE_MS, 3000);
+  let s = ctlState();
+  assert.deepEqual(s, { shown: true, playing: false, hideAt: null }, 'they start shown, paused');
+  s = ctlStep(s, 'fade', 99999); assert.equal(s.shown, true, 'paused: never hidden, whenever the timer fires');
+  s = ctlStep(s, 'play', 1000); assert.deepEqual(s, { shown: true, playing: true, hideAt: 4000 });
+  assert.equal(ctlStep(s, 'fade', 3999).shown, true, 'not yet');
+  const hidden = ctlStep(s, 'fade', 4000); assert.deepEqual(hidden, { shown: false, playing: true, hideAt: null }, 'hidden 3 s after play started');
+  const back = ctlStep(hidden, 'tap', 9000); assert.deepEqual(back, { shown: true, playing: true, hideAt: 12000 }, 'a tap shows them and restarts the 3 s');
+  assert.equal(ctlStep(back, 'tap', 11000).hideAt, 14000, 'every tap restarts the clock');
+  const held = ctlStep(back, 'hold', 9500); assert.deepEqual(held, { shown: true, playing: true, hideAt: null }, 'a finger on the bar: no clock');
+  assert.equal(ctlStep(held, 'fade', 99999).shown, true);
+  assert.equal(ctlStep(held, 'tap', 20000).hideAt, 23000, 'let go: 3 s again');
+  const paused = ctlStep(back, 'pause', 10000); assert.deepEqual(paused, { shown: true, playing: false, hideAt: null }, 'pause: they stay');
+  assert.deepEqual(ctlStep(paused, 'tap', 10500), { shown: true, playing: false, hideAt: null }, 'a tap while paused starts no clock');
+  assert.equal(ctlStep(hidden, 'pause', 9000).shown, true, 'pausing a hidden layer shows it (and so does ending or failing)');
+  assert.equal(ctlStep(s, 'nonsense', 5000), s);
+  const raw = readCss(new URL('../web/app.js', import.meta.url), 'utf8'), p = raw.slice(raw.indexOf('function openPlayer('), raw.indexOf('function closePlayer('));
+  assert.ok(/video\.addEventListener\('playing', \(\) => \{ paintPlay\(\); step\('play'\); \}\)/.test(p) && /video\.addEventListener\('pause', \(\) => \{ paintPlay\(\); step\('pause'\); \}\)/.test(p));
+  assert.ok(/ctl\.addEventListener\('click', \(e\) => \{ if \(e\.target === ctl\)/.test(p), 'a tap on the blank layer brings them back');
+  assert.ok(/\.pctl\[data-show="0"\] > \* \{ visibility: hidden;/.test(CSS) && /\.pctl\[data-show="0"\] \{ opacity: 0; \}/.test(CSS), 'hidden controls press nothing; the layer itself still takes the tap');
+  assert.ok(/'data-show': '1'/.test(p), 'shown at the start');
+});
+test('player seek bar (#73): the finger-to-time maths, the buffered fraction and the 10 s keys', () => {
+  assert.equal(seekFraction(150, 100, 200), 0.25); assert.equal(seekFraction(50, 100, 200), 0, 'left of the bar clamps to the start'); assert.equal(seekFraction(900, 100, 200), 1);
+  assert.equal(seekFraction(150, 100, 0), 0, 'a bar with no width'); assert.equal(seekFraction(NaN, 100, 200), 0);
+  assert.equal(seekTime(0.5, 7200), 3600); assert.equal(seekTime(1, 7200), 7200); assert.equal(seekTime(-1, 7200), 0);
+  assert.equal(seekTime(0.5, NaN), null, 'no duration yet: no seek'); assert.equal(seekTime(0.5, Infinity), null); assert.equal(seekTime(0.5, 0), null);
+  assert.equal(KEY_SEEK_S, 10);
+  assert.equal(keySeek(100, 1, 1000), 110); assert.equal(keySeek(100, -1, 1000), 90); assert.equal(keySeek(4, -1, 1000), 0); assert.equal(keySeek(995, 1, 1000), 1000); assert.equal(keySeek(5, 1, NaN), 15);
+  assert.equal(bufferedFraction([[0, 300], [600, 900]], 650, 1200), 0.75, 'the range that holds the playing position'); assert.equal(bufferedFraction([[0, 300]], 650, 1200), 0);
+  assert.equal(bufferedFraction([], 5, 100), 0); assert.equal(bufferedFraction([[0, 50]], 5, NaN), 0); assert.equal(bufferedFraction([[0, 500]], 5, 100), 1);
+  const raw = readCss(new URL('../web/app.js', import.meta.url), 'utf8'), p = raw.slice(raw.indexOf('function openPlayer('), raw.indexOf('function closePlayer('));
+  assert.ok(/scrub\.addEventListener\('pointerdown', \(e\) => \{\s*if \(!e\.isPrimary \|\| drag/.test(p) && /setPointerCapture/.test(p), 'one primary finger starts a scrub, on the bar only');
+  assert.ok(/if \(drag && e\.pointerId !== drag\.id\) \{ drag = null;/.test(p), 'a second finger ends it without a seek');
+  assert.ok(/scrub\.addEventListener\('pointercancel', \(e\) => endDrag\(e, false\)\)/.test(p) && /commit \? seekTime\(f, video\.duration\) : null/.test(p), 'a cancelled gesture seeks nothing; the seek is applied when the finger lifts');
+  assert.ok(/if \(e\.key === ' '\) \{ if \(e\.target\.closest && e\.target\.closest\('button'\)\) return;/.test(raw) && /e\.key === 'ArrowLeft' \|\| e\.key === 'ArrowRight'/.test(raw), 'Space (a focused button keeps its own) and the arrows');
+});
+test('player controls CSS (#73): every target is at least 64 px, the seek bar\'s touch zone is 64 px and takes the touch itself, the bottom bar wraps on a phone', () => {
+  const R = rulesOf(CSS), body = (sel) => (R.find((r) => r.sel === sel) || { body: '' }).body;
+  assert.ok(/width: 64px; height: 64px/.test(body('.pbtn')) && /width: 120px; height: 120px/.test(body('.bigplay')), 'AirPlay, Mute and Full screen are 64 px; Play/Pause is 120');
+  const scrub = body('.pscrub');
+  assert.ok(/height: 64px/.test(scrub) && /touch-action: none/.test(scrub), 'touch zone 64 px, over the 24 px WCAG 2.5.8 floor, and the page never takes the swipe');
+  assert.ok(/height: 20px/.test(body('.pbuf, .pfill')) && /width: calc\(var\(--p\) \* 100%\)/.test(body('.pfill')) && /width: calc\(var\(--b\) \* 100%\)/.test(body('.pbuf')), 'a 20 px thick track that shows progress and buffered');
+  assert.ok(/flex-wrap: wrap/.test(body('.pbar')) && /flex: 1 1 340px/.test(body('.pseek')), 'one row when wide, two on a phone in portrait');
+  assert.ok(/\.pcut \{[^}]*width: var\(--sb\); height: var\(--sb\)/.test(CSS), 'the cutout slot is the Search button\'s size and corner');
+  const raw = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
+  assert.ok(/class: 'pcut', hidden: true, 'data-slot': 'cutout-controls'/.test(raw), 'the slot for the later cutout button is there, hidden');
+  assert.ok(!/(^|[^-\w])(\.pctl|\.pbar|\.pbtn|\.bigplay)[^{]*:hover/.test(CSS), 'no hover-only affordance on the controls (touch has no hover)');
 });
 
 test('movie page (#26): the poster size comes from the shared tokens, and the score chips end the facts line', () => {

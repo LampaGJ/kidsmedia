@@ -298,31 +298,63 @@ body[data-strip="row"]:not([data-notch="off"]) #home { padding-top: calc(var(--s
 .badge { position: absolute; left: 10px; bottom: 10px; padding: 4px 14px; border-radius: 999px; background: rgba(27,17,64,.82); color: var(--sun); font-size: 20px; }
 .seen-mark { position: absolute; left: 8px; top: 8px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--mint); color: #05352b; font-size: 26px; line-height: 1; }
 
-/* player (#29): the one way to play. A full-screen overlay of exactly one row and a video: the close button, then 'Show - Episode - S01E37' on one
-   line (the show and episode names give way with an ellipsis, the code stays), then the video in all the room left. Its box is the grid cell, so it is
-   never wider or taller than the screen; the body is locked while the player is open (body.playing), so the document is the screen tall. */
-.player {
-  position: fixed; inset: 0; z-index: var(--z-player); background: #000; color: #fff; overscroll-behavior: contain; overflow: hidden;
-  display: grid; grid-template-columns: var(--sb) minmax(0, 1fr); grid-template-rows: var(--sb) minmax(0, 1fr); column-gap: 14px;   /* #72: the first column is the close button's width (the button is out of the flow: it sits where Back sits), the first row its height */
-  padding: calc(var(--sat) + var(--ctop)) var(--edgeR) calc(var(--sab) + 10px) var(--edgeL);   /* #72: the same top and side insets as the Back button and the corner buttons */
-}
+/* player (#29, #73): the one way to play. A full-screen overlay holding ONE stage that fills the viewport (position fixed to all edges, black behind). The stage
+   has three layers in one stacking order, set by tokens: the media layer (the video, no native controls), the camera layer (an empty hidden slot for magic mode,
+   never in the way of a tap) and the controls layer (ours, on top, the only thing that receives taps): the close X, 'Show - Episode - S01E37' on one line (the
+   show and episode names give way with an ellipsis, the code stays), Play/Pause, the seek bar, AirPlay, Mute and Full screen. The stage is also the element that
+   goes fullscreen (never the video); on iPhone, which has no element fullscreen, this fill is the fullscreen. The body is locked while the player is open
+   (body.playing), so the document is the screen tall. */
+.player { position: fixed; inset: 0; z-index: var(--z-player); background: #000; color: #fff; overscroll-behavior: contain; overflow: hidden; }
 body.playing { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden; }      /* top is set to minus the scroll position when the player opens */
 /* #72: the X is the Back button's twin: the same size, top and left from the same variables, the same dark glass and white ring; only the glyph differs (a chevron on the pages, an X here). */
 .player .round.close { position: fixed; z-index: var(--z-pclose); top: calc(var(--sat) + var(--ctop)); left: var(--edgeL); width: var(--sb); height: var(--sb); background: rgba(27,17,64,.86); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 6px 18px rgba(0,0,0,.5), 0 0 0 3px rgba(255,255,255,.92); }
 .player .round.close, .player .round.close:active { transform: none; transition: none; }   /* #72: like Back, a backdrop-filter surface is never transformed (this beats the motion tail's .round:active squash by specificity) */
 .player .round.close svg { width: 46%; height: 46%; stroke-width: 3.4; }
-.ptitle { grid-column: 2; grid-row: 1; align-self: center; min-width: 0; margin: 0; display: flex; align-items: baseline; white-space: nowrap;
-  font-size: clamp(22px, 4vw, 40px); line-height: 1.3; font-weight: 900; overflow: hidden; }
+.ptitle { position: absolute; top: calc(var(--sat) + var(--ctop)); left: calc(var(--edgeL) + var(--sb) + 14px); right: var(--edgeR); height: var(--sb); min-width: 0; margin: 0; display: flex; align-items: center; white-space: nowrap; pointer-events: none;   /* #72/#73: starts 14 px right of the X, level with it */
+  font-size: clamp(22px, 4vw, 40px); line-height: 1.3; font-weight: 900; overflow: hidden; text-shadow: 0 2px 10px rgba(0,0,0,.85); }
 .ptitle .pt { min-width: 4ch; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }   /* the names give way in proportion to their length, never below 4 characters */
 .ptitle .pt.keep { flex: none; color: var(--sun); }                                       /* the episode code never does */
 .ptitle .psep { flex: none; padding: 0 .3em; color: var(--muted); }
-.pstage { grid-column: 1 / -1; grid-row: 2; position: relative; isolation: isolate; min-width: 0; min-height: 0; margin-top: 10px; border-radius: 18px; overflow: hidden; }
-.pstage video { position: absolute; inset: 0; width: 100%; height: 100%; background: #000; object-fit: contain; border-radius: inherit; }
-.pposter { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; border-radius: 18px; background: #000; pointer-events: none; }
+.pstage { position: fixed; inset: 0; isolation: isolate; overflow: hidden; background: #000; }   /* #73: the stage fills the viewport; it is the fullscreen element, and on iPhone this fill is the fullscreen */
+.pmedia, .pcam { position: absolute; inset: var(--sat) var(--sar) var(--sab) var(--sal); }       /* the video and the camera slot share one box inside the safe areas, so a camera picture lines up with the video */
+.pmedia { z-index: var(--z-pmedia); }                      /* layer 1: the media */
+.pcam { z-index: var(--z-pcam); pointer-events: none; }   /* layer 2: the camera slot (empty and hidden until magic mode fills it) */
+.pstage video { position: absolute; inset: 0; width: 100%; height: 100%; background: #000; object-fit: contain; }
+.pposter { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; pointer-events: none; }
+/* layer 3: the controls. A dark scrim top and bottom keeps white text readable on a bright picture. They fade as one layer (opacity on this sibling of the video, never on the video, the stage or the player: H10);
+   hidden, the children are visibility:hidden so nothing under a finger is pressed, and the layer itself still catches the tap that brings them back. */
+.pctl { position: absolute; inset: 0; z-index: var(--z-pctl); background: linear-gradient(180deg, rgba(0,0,0,.6), rgba(0,0,0,0) calc(var(--sat) + var(--ctop) + var(--sb) + 40px), rgba(0,0,0,0) 60%, rgba(0,0,0,.65));
+  transition: opacity var(--dur-fade) var(--ease-out); }
+.pctl[data-show="0"] { opacity: 0; }
+.pctl[data-show="0"] > * { visibility: hidden; transition: visibility 0s linear var(--dur-fade); }   /* hidden after the fade, shown at once */
 .bigplay { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; display: grid; place-items: center; background: var(--sun); color: #2b1a00; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
 .bigplay svg { width: 60%; height: 60%; margin-left: 6%; }   /* #78: 15% bigger (52% before) */
+.bigplay[data-state="playing"] svg[data-g="play"], .bigplay[data-state="paused"] svg[data-g="pause"] { display: none; }   /* one glyph at a time: Play when paused, Pause when playing */
+.bigplay svg[data-g="pause"] { margin-left: 0; }
 .bigplay:active { transform: scale(.94); }
-.perr { position: absolute; left: 16px; right: 16px; bottom: 16px; padding: 18px 22px; border-radius: 26px; background: rgba(27,17,64,.92); text-align: center; color: var(--sun); font-size: var(--fs-big); line-height: 1.15; }
+.perr { position: absolute; left: 16px; right: 16px; bottom: calc(var(--sab) + 168px); padding: 18px 22px; border-radius: 26px; background: rgba(27,17,64,.92); text-align: center; color: var(--sun); font-size: var(--fs-big); line-height: 1.15; }
+.pcut { position: absolute; top: calc(var(--sat) + var(--ctop)); right: var(--edgeR); width: var(--sb); height: var(--sb); }   /* the later 'open cutout controls' button (#51): same size and corner as the Search button; empty and hidden for now */
+/* the bottom bar: one row on a wide screen, two on a phone in portrait (the seek row takes its basis, the buttons wrap under it). Every target is at least 64 px; the seek bar's touch zone is 64 px tall, its track 20. */
+.pbar { position: absolute; left: var(--edgeL); right: var(--edgeR); bottom: calc(var(--sab) + 14px); display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 10px; padding: 4px 16px; border-radius: 44px;
+  background: rgba(27,17,64,.78); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+.pseek { flex: 1 1 340px; min-width: 0; display: flex; align-items: center; gap: 12px; }
+.pbtns { flex: none; display: flex; gap: 6px; }
+.pclk { flex: none; min-width: 4.4ch; font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; }
+.pscrub { --p: 0; --b: 0; position: relative; flex: 1 1 0; min-width: 0; height: 64px; touch-action: none; cursor: pointer; border-radius: 12px; }   /* touch-action: none, so a finger on the bar scrubs and the page never takes the swipe */
+.pscrub::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 20px; margin-top: -10px; border-radius: 10px; background: rgba(255,255,255,.26); }
+.pbuf, .pfill { position: absolute; left: 0; top: 50%; height: 20px; margin-top: -10px; border-radius: 10px; }
+.pbuf { width: calc(var(--b) * 100%); background: rgba(255,255,255,.34); }       /* how much is loaded */
+.pfill { width: calc(var(--p) * 100%); background: var(--sun); }                  /* how far you are */
+.pthumb { position: absolute; top: 50%; left: calc(var(--p) * 100%); width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
+.pscrub.drag .pthumb { background: var(--sun); }
+.pscrub:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.pbtn { flex: none; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+.pbtn svg { width: 38px; height: 38px; stroke-width: 3; }
+.pbtn:active { background: rgba(255,255,255,.18); }
+.pbtn:focus-visible { outline: 3px solid var(--sun); outline-offset: -3px; }
+.pmute[aria-pressed="false"] svg[data-g="muted"], .pmute[aria-pressed="true"] svg[data-g="volume"] { display: none; }
+.pfs[aria-pressed="false"] svg[data-g="shrink"], .pfs[aria-pressed="true"] svg[data-g="expand"] { display: none; }
+@media (max-height: 500px) { .bigplay { width: 96px; height: 96px; margin: -48px 0 0 -48px; } }   /* a phone on its side: the big button leaves room for the bar under it */
 
 
 /* season filter buttons beside the poster: compact (64 px) so a long show like The Simpsons stays beside its poster */
@@ -545,7 +577,8 @@ body:has(.mini.latest.fired) .nglow i { animation: minipop var(--dur-pop) var(--
    inside (orientation: landscape), and .moviehead / .movieinfo are display: contents outside it. */
 :root {
   --z-pressed: 1;                                            /* inside the footer pill: the selected oval over its neighbour */
-  --z-pclose: 2;                                             /* inside the player: the close button over the video */
+  --z-pclose: 2;                                             /* inside the controls layer: the close button over the rest of it */
+  --z-pmedia: 1; --z-pcam: 2; --z-pctl: 3;                   /* #73, inside the player's stage, bottom to top: the media layer (the video), the camera slot, the controls layer */
   --pw: clamp(150px, 40vw, 360px);                           /* poster column (v5.3: bigger, and it starts at the screen edge) */
   --lead: calc((100vw - min(100vw, 1100px)) / 2 + var(--padx));   /* from the viewport edge to the page content's left edge */
   --hdr-l: calc(var(--edgeL) + var(--sb) / 2 - var(--lead));        /* #69: the show header's left margin: its left edge on the Back button's centre (the button is --sb wide, --edgeL from the edge); the same variables the button uses */

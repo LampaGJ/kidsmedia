@@ -382,19 +382,58 @@ export function playerTitleParts(m) {
 /** The same line as plain text, for the accessible name. */
 export const playerTitleText = (m) => playerTitleParts(m).map((p) => p.t).join(' - ');
 /**
- * Whether the video gets the `playsinline` attribute. iPhone Safari plays a video that lacks it full screen at once, inside the tap,
- * which is the one route to "fullscreen by default" there that needs no metadata (webkitEnterFullscreen throws before it); iPad and
- * everything else keep it inline and enter fullscreen through requestFullscreen on the video. iPadOS reports a Mac user agent, so
- * only an explicit iPhone/iPod counts here.
+ * Whether the video gets the `playsinline` attribute: on EVERY device (#73). Until 5.43 iPhone was the exception (a video without it goes to
+ * iOS's own full-screen player at play(), with native controls our layer can never sit over); now the custom controls are the only player UI,
+ * so iOS must never take the video. "Fullscreen by default" on iPhone is the stage filling the viewport in CSS. The argument (the user agent)
+ * is kept so the call sites and the old signature stay as they were.
  */
-export const playsInline = (ua) => !/\b(iPhone|iPod)\b/.test(ua || '');
-/** The fullscreen routes a video element offers, in the order to try them: the standard one, the WebKit element one, the iOS native one. */
-export function fullscreenRoutes(v) {
+export const playsInline = (_ua) => true;
+/**
+ * The fullscreen routes an ELEMENT offers, in the order to try them: the standard one, then the WebKit element one (iPad). The target is
+ * always the player's STAGE (the container of the media, camera and controls layers), never the <video>: a fullscreen video hides every
+ * other element, our controls included (#73). webkitEnterFullscreen is not a route here on purpose: it is the video's own native iOS
+ * player. Where there is no route (iPhone has no element fullscreen) the stage's CSS fill is the fullscreen.
+ */
+export function fullscreenRoutes(el) {
   const r = [];
-  if (v && typeof v.requestFullscreen === 'function') r.push('requestFullscreen');
-  if (v && typeof v.webkitRequestFullscreen === 'function') r.push('webkitRequestFullscreen');
-  if (v && typeof v.webkitEnterFullscreen === 'function') r.push('webkitEnterFullscreen');
+  if (el && typeof el.requestFullscreen === 'function') r.push('requestFullscreen');
+  if (el && typeof el.webkitRequestFullscreen === 'function') r.push('webkitRequestFullscreen');
   return r;
+}
+// ---- the player's custom controls (#73): pure helpers; app.js openPlayer only listens and calls them
+/** The controls fade out this long after play starts or after the last touch (the issue says 3 s). */
+export const CTL_HIDE_MS = 3000;
+/** Left and right arrow keys seek this many seconds (for a grown-up with a keyboard). */
+export const KEY_SEEK_S = 10;
+/** The controls layer's state: shown or not, playing or not, and when the fade is due (ms on the page clock, null = never while this holds). */
+export const ctlState = () => ({ shown: true, playing: false, hideAt: null });
+/**
+ * One step of that state. Events: 'play' (real playback began: shown, the 3 s clock starts), 'pause' (paused, ended or failed: shown, no clock, they stay),
+ * 'tap' (any touch on the layer: shown, and while playing the clock restarts), 'hold' (a finger is on the seek bar: shown, no clock), 'fade' (the timer fired:
+ * hide only if playing and due). Anything else leaves the state as it was.
+ */
+export function ctlStep(s, ev, now) {
+  if (ev === 'play') return { shown: true, playing: true, hideAt: now + CTL_HIDE_MS };
+  if (ev === 'pause') return { shown: true, playing: false, hideAt: null };
+  if (ev === 'hold') return { shown: true, playing: s.playing, hideAt: null };
+  if (ev === 'tap') return { shown: true, playing: s.playing, hideAt: s.playing ? now + CTL_HIDE_MS : null };
+  if (ev === 'fade') return s.playing && s.hideAt != null && now >= s.hideAt ? { shown: false, playing: true, hideAt: null } : s;
+  return s;
+}
+/** Where a finger is on the seek bar: 0 at its left edge, 1 at its right, clamped; 0 for a bar with no width or a bad number. */
+export const seekFraction = (x, left, width) => (Number.isFinite(x) && Number.isFinite(left) && width > 0 ? Math.min(1, Math.max(0, (x - left) / width)) : 0);
+/** The time a bar fraction means; null while the duration is unknown (metadata not in yet, or a live stream): no seek then. */
+export const seekTime = (frac, duration) => (Number.isFinite(duration) && duration > 0 && Number.isFinite(frac) ? Math.min(duration, Math.max(0, frac) * duration) : null);
+/** A key seek: t moved by dir (-1 or 1) times KEY_SEEK_S, kept inside 0 and the duration (when it is known). */
+export const keySeek = (t, dir, duration) => {
+  const next = Math.max(0, (Number.isFinite(t) ? t : 0) + dir * KEY_SEEK_S);
+  return Number.isFinite(duration) && duration > 0 ? Math.min(duration, next) : next;
+};
+/** How much of the file is loaded ahead of the playing position, as a bar fraction: the end of the buffered range [start, end] that holds t. ranges = [[start, end], ...]. */
+export function bufferedFraction(ranges, t, duration) {
+  if (!(Number.isFinite(duration) && duration > 0)) return 0;
+  for (const [a, b] of ranges || []) if (t >= a - 0.25 && t <= b) return Math.min(1, b / duration);
+  return 0;
 }
 
 export function buildMediaIndex(movies, shows) {

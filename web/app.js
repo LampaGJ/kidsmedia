@@ -11,6 +11,7 @@ import {
   posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, shouldCloseMenu, MENU_LABEL,
   motionMs, withSfxPref, sfxOn, sfxVolume, sameSequence, notchShouldShow, notchStep, PRESS_DOWN, pressSoundEvent, VIEWPORT_META, VIEWPORT_NUDGE, isZoomed, mashDue, isPalm, touchState, touchStep, tapAllowed, shouldReturnHome, anchorAction, GROWNUPS_HASH, SFX_LEVELS, sfxLevelOf, withSfxLevel,
 } from './lib.js?b=5.47.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
+import { ctlState, ctlStep, seekFraction, seekTime, keySeek, bufferedFraction } from './lib.js?b=5.47.0';   // the player's controls layer (#73)
 window.__kmBoot = 1;           // the watchdog in index.html reads this: the module graph linked and this file is running
 
 // Sound is optional. sfx.js is loaded on its own, after the page works, so a missing, stale or broken sfx.js (or no Web Audio at all) can only mean
@@ -361,17 +362,22 @@ function follow(target) {
   S.cb.done = true; location.href = target;
   return true;
 }
-// The player page (#29) is one row, the close button then 'Show - Episode - S01E37' on one line, and the video in all the room that is
-// left, never wider or taller than the screen; nothing else is on it (a movie's poster, facts, score and Restart are on the movie page
-// underneath, behind the close button). Playback starts full screen on the video's own route (enterFullscreen below).
-const fsActive = (v) => !!(document.fullscreenElement || document.webkitFullscreenElement || v.webkitDisplayingFullscreen);
-/** Ask for fullscreen on the video, the first route that takes it. Returns true when a route was called without throwing (async rejections are swallowed). */
-function enterFullscreen(v) {
-  if (fsActive(v)) return true;
-  for (const route of fullscreenRoutes(v)) {
-    try { const r = v[route](); if (r && r.catch) r.catch(() => {}); return true; } catch { /* this route refuses (no metadata yet, or no gesture): try the next */ }
+// The player (#29, #73) is ONE stage that fills the viewport, black behind, with three layers in one stacking order (the --z-pmedia, --z-pcam and --z-pctl tokens):
+// the media layer (the <video>, no native controls), the camera layer (an empty hidden slot that magic mode fills later) and our controls layer (the close X,
+// 'Show - Episode - S01E37', Play/Pause, the seek bar, AirPlay, Mute, Full screen), always on top and the only thing that receives taps. A movie's poster, facts,
+// score and Restart are on the movie page underneath. Fullscreen is the STAGE's (enterFullscreen below), never the video's: a fullscreen video hides every other
+// element, our controls included. Where there is no element fullscreen (iPhone), the stage's CSS fill is the fullscreen.
+const fsActive = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+/** Ask for fullscreen on the STAGE (never the video), the first route that takes it. Returns true when a route was called without throwing (async rejections are swallowed). */
+function enterFullscreen(stage) {
+  if (fsActive()) return true;
+  for (const route of fullscreenRoutes(stage)) {
+    try { const r = stage[route](); if (r && r.catch) r.catch(() => {}); return true; } catch { /* this route refuses (no gesture): try the next */ }
   }
   return false;
+}
+function leaveFullscreen() {
+  try { const r = (document.exitFullscreen || document.webkitExitFullscreen || (() => {})).call(document); if (r && r.catch) r.catch(() => {}); } catch { /* already out */ }
 }
 function lockPage() {                                        // the page under the player cannot scroll: the document is exactly the screen tall
   if (document.body.classList.contains('playing')) return;
@@ -391,15 +397,28 @@ function settleStage() {
   st.classList.remove('in');                                 // never leave the entrance behind to restart when the settle ends
   burst(st, 'settle', 480); sfx('fullscreen-enter');
 }
+// The controls layer's glyphs (#73), added here so the shared ICONS table above stays as it was.
+Object.assign(ICONS, {
+  pause: ['fill', 'M6 4.5h4v15H6zM14 4.5h4v15h-4z'],
+  volume: ['', 'M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4.5 4.5 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11'],
+  muted: ['', 'M4 9.5h3.5L12 5.5v13l-4.5-4H4zM16 9.5l5 5M21 9.5l-5 5'],
+  expand: ['', 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'],
+  shrink: ['', 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5'],
+});
 function openPlayer(m, path, link) {
   stopPrompt();
   const box = $('#player');
-  const video = h('video', { controls: true, playsinline: playsInline(navigator.userAgent), preload: 'metadata', 'aria-label': m.title });
+  if (S.player) { S.player.stop(); S.player.video.pause(); }  // a second play link while one is open: the first video must not play on behind the new one
+  // The media layer (#73): the video with NO native controls (no `controls` attribute, ever), playsinline on every device (iOS must never take it to its own
+  // full-screen player), no picture-in-picture and no native fullscreen button. Our controls layer is the only player UI, for every way a video starts.
+  const video = h('video', { playsinline: playsInline(navigator.userAgent), preload: 'metadata', disablepictureinpicture: '', controlslist: 'nofullscreen', 'aria-label': m.title });
+  video.disablePictureInPicture = true;
   if (link.autoplay) video.autoplay = true;
   // The picture (the episode still, else the poster) is drawn over the video until it is really playing; the native poster attribute
   // is not drawn reliably before the first frame, which can be black.
   const err = h('p', { class: 'perr', hidden: true }, SAD);
-  const big = h('button', { class: 'bigplay', hidden: true, 'aria-label': 'Play', onclick: () => { sfx('play-pressed'); big.hidden = true; enterFullscreen(video); video.play().catch(fail); } }, icon('play'));
+  let asked = !!link.autoplay;                               // fullscreen is asked once by default: at the start tap when it autoplays, else at the first Play tap
+  const big = h('button', { class: 'bigplay', type: 'button', 'data-state': 'paused', 'aria-label': 'Play', onclick: () => { sfx('play-pressed'); if (!asked) { asked = true; enterFullscreen(stage); } toggle(); } }, icon('play'), icon('pause'));
   const pic = m.poster ? h('img', { class: 'pposter', src: art(m.poster), alt: '', draggable: 'false' }) : null;
   const fail = () => {                                       // a real media error: tell the Shortcut if it asked, else say so
     if (video.dataset.closed) return;                        // tearing the player down can raise an 'empty src' error: not a failure
@@ -434,31 +453,107 @@ function openPlayer(m, path, link) {
   }
   let counted = false;
   video.addEventListener('play', () => { if (!counted) { counted = true; if (m.rec) recordPlayed(m.rec, m.kind, path); } });
-  video.addEventListener('playing', () => { armed = true; big.hidden = true; err.hidden = true; if (pic) pic.hidden = true; });
+  video.addEventListener('playing', () => { armed = true; big.hidden = false; err.hidden = true; if (pic) pic.hidden = true; });
   video.addEventListener('error', fail);
-  for (const t of ['webkitbeginfullscreen', 'webkitendfullscreen']) video.addEventListener(t, settleStage);   // the iOS native route (these do not bubble)
   video.addEventListener('ended', () => { savePos(); if (link.xSuccess) follow(link.xSuccess); });
+  // ---- the controls layer (#73): ours, always on top. All state is the video's; the layer only paints it and calls play, pause and currentTime.
   const parts = playerTitleParts(m);
-  box.replaceChildren(
-    h('button', { class: 'round close', 'aria-label': 'Close the player', onclick: goBack }, icon('close')),
-    h('h1', { class: 'ptitle', 'aria-label': playerTitleText(m) }, ...parts.flatMap((p, k) => [k ? h('span', { class: 'psep', 'aria-hidden': 'true' }, '-') : null, h('span', { class: p.keep ? 'pt keep' : 'pt' }, p.t)])),
-    h('div', { class: 'pstage in' }, video, pic, big, err));
-  const stage = box.querySelector('.pstage');
+  const close = h('button', { class: 'round close', type: 'button', 'aria-label': 'Close the player', onclick: goBack }, icon('close'));
+  const title = h('h1', { class: 'ptitle', 'aria-label': playerTitleText(m) }, ...parts.flatMap((p, k) => [k ? h('span', { class: 'psep', 'aria-hidden': 'true' }, '-') : null, h('span', { class: p.keep ? 'pt keep' : 'pt' }, p.t)]));
+  const cut = h('div', { class: 'pcut', hidden: true, 'data-slot': 'cutout-controls' });   // the later 'open cutout controls' button (#51): empty and hidden for now
+  const clockL = h('span', { class: 'pclk', 'aria-hidden': 'true' }, '0:00'), clockR = h('span', { class: 'pclk', 'aria-hidden': 'true' }, '');
+  const scrub = h('div', { class: 'pscrub', role: 'slider', tabindex: '0', 'aria-label': 'Where you are in the video', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0' }, h('i', { class: 'pbuf' }), h('i', { class: 'pfill' }), h('i', { class: 'pthumb' }));
+  const air = airplayBtn(path, 'pbtn pair');
+  const mute = h('button', { class: 'pbtn pmute', type: 'button', 'aria-label': 'Sound off', 'aria-pressed': 'false', onclick: () => { sfx('footer-toggle'); video.muted = !video.muted; step('tap'); } }, icon('volume'), icon('muted'));
+  const fsBtn = h('button', { class: 'pbtn pfs', type: 'button', 'aria-label': 'Full screen', 'aria-pressed': 'false', hidden: !fullscreenRoutes(document.documentElement).length,   // iPhone has no element fullscreen: the stage already fills the screen, so no button
+    onclick: () => { if (fsActive()) leaveFullscreen(); else enterFullscreen(stage); step('tap'); } }, icon('expand'), icon('shrink'));   // the settle sound comes from fullscreenchange, once
+  const ctl = h('div', { class: 'pctl', 'data-show': '1' }, close, title, cut, big, err,
+    h('div', { class: 'pbar' }, h('div', { class: 'pseek' }, clockL, scrub, clockR), h('div', { class: 'pbtns' }, air, mute, fsBtn)));
+  const stage = h('div', { class: 'pstage in' }, h('div', { class: 'pmedia' }, video, pic),
+    h('div', { class: 'pcam', hidden: true, 'aria-hidden': 'true', 'data-slot': 'camera' }),   // the camera layer: empty, hidden, pointer-events none; nothing runs here and no camera is asked for
+    ctl);
+  box.replaceChildren(stage);
   stage.addEventListener('animationend', (e) => { if (e.target === stage && e.animationName === 'stage-in') stage.classList.remove('in'); });   // the entrance is over: dropped, so the settle can never fall back into it
+  const toggle = () => {
+    if (video.paused || video.ended) { err.hidden = true; const pr = video.play(); if (pr && pr.catch) pr.catch(playFail); } else video.pause();
+  };
+  const playFail = (e) => { if (e && e.name === 'NotAllowedError') step('pause'); else if (!e || e.name !== 'AbortError') fail(); };   // refused without a tap: the Play button waits, controls on
+  // fade: shown while paused, hidden 3 s after play or the last touch; any tap brings them back (ctlStep in lib.js is the whole rule)
+  let cs = ctlState(), hideT = 0;
+  const step = (ev) => {
+    cs = ctlStep(cs, ev, performance.now()); ctl.dataset.show = cs.shown ? '1' : '0';
+    clearTimeout(hideT); if (cs.hideAt != null) hideT = setTimeout(() => step('fade'), Math.max(0, cs.hideAt - performance.now()) + 20);
+  };
+  ctl.addEventListener('click', (e) => { if (e.target === ctl) { if (ctl.dataset.show === '0') sfx('tap-poster'); step('tap'); } });   // a tap on blank layer: the controls come back (hidden, nothing under it is pressed)
+  ctl.addEventListener('pointerdown', (e) => { if (e.target !== ctl && ctl.dataset.show === '1') step('tap'); }, true);              // a press on any control restarts the clock
+  ctl.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') step('tap'); });                                       // a Mac pointer moving shows them too
+  const paintPlay = () => { const on = !video.paused && !video.ended; big.dataset.state = on ? 'playing' : 'paused'; big.setAttribute('aria-label', on ? 'Pause' : 'Play'); };
+  video.addEventListener('play', paintPlay);
+  video.addEventListener('playing', () => { paintPlay(); step('play'); });
+  video.addEventListener('pause', () => { paintPlay(); step('pause'); });
+  video.addEventListener('ended', () => { paintPlay(); step('pause'); });
+  video.addEventListener('volumechange', () => { mute.setAttribute('aria-pressed', String(video.muted)); mute.setAttribute('aria-label', video.muted ? 'Sound on' : 'Sound off'); });
+  // the seek bar: pointer events on the bar only; a stray swipe elsewhere does nothing, a second finger cancels the scrub, a drag is applied when the finger lifts
+  const lay = (p, t) => {
+    const d = video.duration, known = Number.isFinite(d) && d > 0;
+    scrub.style.setProperty('--p', String(p)); scrub.setAttribute('aria-valuenow', String(Math.round(p * 100)));
+    clockL.textContent = clock(t); clockR.textContent = known ? '-' + clock(Math.max(0, d - t)) : '';
+  };
+  const paintTime = () => {
+    if (drag) return;
+    const d = video.duration, t = video.currentTime, known = Number.isFinite(d) && d > 0;
+    const ranges = []; for (let i = 0; i < video.buffered.length; i++) ranges.push([video.buffered.start(i), video.buffered.end(i)]);
+    scrub.style.setProperty('--b', String(bufferedFraction(ranges, t, d)));
+    lay(known ? Math.min(1, t / d) : 0, t);
+  };
+  for (const t of ['timeupdate', 'progress', 'durationchange', 'loadedmetadata', 'seeked']) video.addEventListener(t, paintTime);
+  let drag = null;
+  const fracAt = (e) => { const r = scrub.getBoundingClientRect(); return seekFraction(e.clientX, r.left, r.width); };
+  scrub.addEventListener('pointerdown', (e) => {
+    if (!e.isPrimary || drag || (e.pointerType === 'mouse' && e.button !== 0) || !Number.isFinite(video.duration)) return;
+    drag = { id: e.pointerId }; scrub.setPointerCapture(e.pointerId); scrub.classList.add('drag'); step('hold'); lay(fracAt(e), fracAt(e) * video.duration);
+  });
+  scrub.addEventListener('pointermove', (e) => { if (drag && e.pointerId === drag.id) lay(fracAt(e), fracAt(e) * video.duration); });
+  const endDrag = (e, commit) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const f = fracAt(e); drag = null; scrub.classList.remove('drag'); step('tap');
+    const t = commit ? seekTime(f, video.duration) : null;
+    if (t != null) { video.currentTime = t; sfx('menu-choose'); }
+    paintTime();
+  };
+  scrub.addEventListener('pointerup', (e) => endDrag(e, true));
+  scrub.addEventListener('pointercancel', (e) => endDrag(e, false));
+  ctl.addEventListener('pointerdown', (e) => { if (drag && e.pointerId !== drag.id) { drag = null; scrub.classList.remove('drag'); paintTime(); } }, true);   // a second finger: not a scrub, nothing is seeked
+  video.addEventListener('webkitcurrentplaybacktargetiswirelesschanged', () => air.classList.toggle('casting', !!video.webkitCurrentPlaybackTargetIsWireless));   // while casting the button shows it (the mint colour) and every control still works
+  S.player = { video, path, toggle, seekBy: (dir) => { video.currentTime = keySeek(video.currentTime, dir, video.duration); }, poke: () => step('tap'), stop: () => clearTimeout(hideT) };
   if (m.rec) S.lastRand = { key: m.kind + ':' + m.rec.id, path };            // the surprise never repeats what was just played (#38)
   box.hidden = false; S.playing = true; S.cb = { link, done: false }; lockPage();
   video.src = mediaPath(path);
-  if (!link.autoplay) { big.hidden = false; return; }          // autoplay=0: wait for the big Play button
-  const pr = video.play();                                   // on iPhone (no playsinline) this alone takes the video full screen, inside the tap
-  enterFullscreen(video);                                    // the video's own route, in the same tap; before metadata only some routes take it
-  video.addEventListener('loadedmetadata', () => enterFullscreen(video), { once: true });   // the iOS native route needs metadata: asked again at once
-  if (pr && pr.catch) pr.catch((e) => { if (e && e.name === 'NotAllowedError') big.hidden = false; else if (!e || e.name !== 'AbortError') fail(); });
+  if (!link.autoplay) return;                                // autoplay=0: wait for the Play button, paused, controls on
+  const pr = video.play();                                   // inside the tap: the video starts with sound, inline, on every device
+  enterFullscreen(stage);                                    // the STAGE's route, in the same tap; on iPhone there is none and the stage's CSS fill is the fullscreen
+  if (pr && pr.catch) pr.catch(playFail);
 }
+/** The player's keys, for a grown-up on a Mac: Space plays or pauses (a focused button keeps its own Space), left and right seek 10 s. One listener for the page. */
+document.addEventListener('keydown', (e) => {
+  const pl = S.player;
+  if (!pl || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === ' ') { if (e.target.closest && e.target.closest('button')) return; e.preventDefault(); pl.toggle(); pl.poke(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); pl.seekBy(e.key === 'ArrowLeft' ? -1 : 1); pl.poke(); }
+});
+/** The Full screen button follows the real state, whoever changed it (the button, the Esc key, the iPad's own gesture). */
+function paintFs() {
+  const b = document.querySelector('#player .pfs'); if (!b) return;
+  b.setAttribute('aria-pressed', String(fsActive())); b.setAttribute('aria-label', fsActive() ? 'Leave full screen' : 'Full screen');
+}
+for (const t of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(t, paintFs);
+document.addEventListener('webkitfullscreenchange', settleStage);   // iPad Safari raises this one (the 400 ms rule in settleStage keeps one settle and one sound when both fire)
 function closePlayer() {
   const box = $('#player');
   const video = box.querySelector('video');
   if (S.flushPos) { S.flushPos(); S.flushPos = null; }       // the last position goes in before the video is torn down
-  if (video) { try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); else if (video.webkitDisplayingFullscreen && video.webkitExitFullscreen) video.webkitExitFullscreen(); } catch { /* already out */ } }
+  if (S.player) { S.player.stop(); S.player = null; }
+  if (fsActive()) leaveFullscreen();
   if (video) { video.dataset.closed = '1'; video.pause(); video.removeAttribute('src'); video.load(); }     // release the connection
   box.hidden = true; box.replaceChildren(); S.playing = false; unlockPage();
   renderStrip(); if (S.paintDetail) S.paintDetail();       // bars and the big PLAY follow what was just watched
@@ -523,6 +618,8 @@ function airVideo() {
 }
 function airplay(path) {
   if (!AIR.ok) return;
+  const pv = S.player && S.player.path === path ? S.player.video : null;   // #73: the player's own video is the one that casts (its AirPlay button is this function too)
+  if (pv) { sfx('tap-poster'); try { pv.webkitShowPlaybackTargetPicker(); } catch (e) { console.debug('airplay picker', e); } return; }
   const v = airVideo();
   if (AIR.path !== path) { AIR.path = path; v.src = mediaPath(path); v.preload = 'metadata'; }
   sfx('tap-poster');
