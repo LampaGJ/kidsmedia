@@ -9,6 +9,8 @@
   --bg: #1b1140; --bg2: #2c1a6b; --text: #fff; --muted: #d6cfff;
   --sun: #ffd23f; --pink: #ff7ab8; --coral: #ff6b6b; --red: #d62828; --mint: #4ee6c0; --violet: #9b6bff; --ring: #fff;
   --grad: linear-gradient(135deg, #ff6b6b, #ffb23f);
+  /* #70: the dark blurred glass of the TV Shows / Movies toggle, written once. The toggle and the sort pop-out both read these three, so they cannot drift: black to dark gray (#000 to #1c1c1e) at 80% opacity over a 14 px blur of what lies beneath, with a soft drop shadow and a thin 2 px ring. */
+  --glass-bg: linear-gradient(180deg, rgba(0,0,0,.8), rgba(28,28,30,.8)); --glass-blur: blur(14px); --glass-shadow: 0 8px 28px rgba(0,0,0,.5), 0 0 0 2px rgba(255,255,255,.16);
   --font: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
   --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px);
@@ -65,6 +67,7 @@ button, a, .card, .ep, .toggle, .hero, .poster { -webkit-user-select: none; user
 h1, h2, p, ul { margin: 0; }
 svg { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 svg.fill { fill: currentColor; stroke: none; }
+svg.solid { fill: currentColor; }   /* filled and still stroked (round joins), so it keeps the weight and size of the outline glyphs beside it: the sort UI's star (#70) */
 
 /* ------------------------------------------------------------------ footer + search
    Footer: the TV / Movies pill is fixed to the bottom, centred, above the home indicator. Home is the state with
@@ -90,9 +93,9 @@ svg.fill { fill: currentColor; stroke: none; }
   --tp: clamp(22px, calc((100cqw - (var(--w1) + var(--w2)) * var(--fs)) / 3.5), 64px);
   container-type: inline-size;                                       /* --ts = TOGGLE_SCALE (web/lib.js): v5.13 (#45) draws the whole toggle at 80% of its v5.12 size: every length below is its old value times --ts */
   pointer-events: auto; isolation: isolate; width: min(100%, calc(680px * var(--ts))); display: flex; justify-content: center; padding: calc(6px * var(--ts)); border-radius: 999px;
-  background: linear-gradient(180deg, rgba(0,0,0,.8), rgba(28,28,30,.8));   /* black to dark gray (#000 to #1c1c1e) at 80% opacity, over a blur of what scrolls beneath; the pill itself is the blur layer, in no transformed container */
-  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-  box-shadow: 0 8px 28px rgba(0,0,0,.5), 0 0 0 2px rgba(255,255,255,.16);
+  background: var(--glass-bg);   /* black to dark gray at 80% opacity, over a blur of what scrolls beneath (tokens in :root, shared with the sort pop-out, #70); the pill itself is the blur layer, in no transformed container */
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
 }
 .toggle button {
   position: relative; flex: none; min-height: calc(clamp(68px, 9.5vw, 96px) * var(--ts)); padding: 0 var(--tp); border-radius: 999px; font-size: var(--fs-big); font-weight: 900; color: var(--muted);
@@ -333,33 +336,33 @@ body.playing { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden
 .sortfix { position: fixed; z-index: var(--z-controls); top: calc(var(--sat) + var(--ctop)); left: var(--edgeL); }
 body:not([data-view="home"]) .sortfix, body[data-search="open"] .sortfix { opacity: 0; visibility: hidden; pointer-events: none; }
 .sortseg {
-  position: relative; display: inline-flex; align-items: stretch; height: var(--sb); border-radius: 999px; background: var(--mint); color: #2b1a00;
+  position: relative; display: inline-flex; align-items: stretch; height: var(--sb); border-radius: 999px; background: var(--mint); color: #fff;   /* #70: white glyphs on the teal (contrast in docs/web-ui.md) */
   box-shadow: 0 8px 22px rgba(0,0,0,.5), 0 0 0 3px rgba(255,255,255,.92);
 }
 /* v5.3 (#34): the closed control is two equal cells, [mode icon | direction arrow], and nothing else: no label, so it is the same size for every mode.
    Both glyphs are the same box (--gl) and the same stroke, each centred in a cell as wide as the control is tall, so the side padding is equal and
    the two carry the same visual weight. */
-.sortseg { --cell: var(--sb); --gl: 40px; --go: calc((var(--cell) - var(--gl)) / 2); --gg: calc(var(--go) / 2); }
+.sortseg { --cell: var(--sb); --gl: 40px; --go: calc((var(--cell) - var(--gl)) / 2); --gg: calc(var(--go) / 2); --atrim: calc(var(--go) / 10); }
 /* v5.7 (#42): the outer space (glyph to the round end) stays --go; the space between each glyph and the divider is half of it (--gg), so the icon, the divider and the arrow sit
    closer together, equal on both sides of the divider (the boxes are equal, 10 px each side; the +-.5 px trim evens the measured ink gaps for the default book: 16.5 and 16.0 px; the calendar and the star have wider ink, 13.0 and 12.0 px against the arrow's 16.0); the divider is 60% of the glyph height (it was 54% of the control, 43 px, taller than the 40 px glyphs). */
-.seg-label, .seg-arrow { display: flex; align-items: center; justify-content: center; color: #2b1a00; flex: none; }
+.seg-label, .seg-arrow { display: flex; align-items: center; justify-content: center; color: #fff; flex: none; }
 .seg-label { padding: 0 calc(var(--gg) - .5px) 0 var(--go); border-radius: 999px 0 0 999px; }
 .seg-label svg, .seg-arrow svg { flex: none; width: var(--gl); height: var(--gl); stroke-width: 3.6; }
-.seg-bar { flex: none; align-self: center; width: 3px; height: calc(var(--gl) * .6); border-radius: 2px; background: rgba(43,26,0,.28); }
-.seg-arrow { padding: 0 var(--go) 0 calc(var(--gg) + .5px); border-radius: 0 999px 999px 0; }
+.seg-bar { flex: none; align-self: center; width: 3px; height: calc(var(--gl) * .6); border-radius: 2px; background: rgba(255,255,255,.35); }   /* #70: the divider is white at .35 (it was the brown at .28) */
+.seg-arrow { padding: 0 calc(var(--go) - var(--atrim)) 0 calc(var(--gg) + .5px - var(--atrim)); border-radius: 0 999px 999px 0; }   /* #70: a tenth of --go (2 px at the 80 px control) off both sides of the arrow's cell, so the arrow, the narrowest glyph, sits closer to the divider and the round end */
 .seg-arrow[data-dir="desc"] svg { transform: rotate(180deg); }
 /* v5.7 (#42): 3 px between the container edge and the selected item; the item's radius is half its 72 px height and the container's is that plus the gap, so the corners are concentric. */
 .sortseg { --smgap: 3px; --smr: 36px; }
 .smenu {
   position: absolute; top: calc(100% + 12px); left: 0; z-index: var(--z-pop); min-width: 100%; display: flex; flex-direction: column; gap: var(--smgap); padding: var(--smgap);
-  border-radius: calc(var(--smr) + var(--smgap)); background: #fff7dc; box-shadow: 0 12px 30px rgba(0,0,0,.55), 0 0 0 3px rgba(255,255,255,.92);
+  border-radius: calc(var(--smr) + var(--smgap)); background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-shadow);   /* #70: the toggle's glass, the same three tokens */
   transform-origin: 40px 0;
 }
-.smitem { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 0 24px 0 var(--go); border-radius: var(--smr); color: #2b1a00; font-size: 30px; font-weight: 900; text-align: left; white-space: nowrap; }
+.smitem { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 0 24px 0 var(--go); border-radius: var(--smr); color: #fff; font-size: 30px; font-weight: 900; text-align: left; white-space: nowrap; }
 .smitem svg { flex: none; width: var(--gl); height: var(--gl); stroke-width: 3.6; }   /* the same box and stroke as the closed button's icon */
 .smitem .smname ~ svg { width: 32px; height: 32px; stroke-width: 3.4; }   /* the tick is smaller */
 .smname { flex: 1; }
-.smitem.sel { background: var(--mint); color: #2b1a00; }   /* the current mode: the same teal as the closed button (the token, not a copy) with the dark ink, and a tick, so it is not colour alone */
+.smitem.sel { background: var(--mint); color: #fff; }   /* the current mode: the same teal as the closed button (the token, not a copy) with white text (#70), and a tick, so it is not colour alone */
 .smitem:active { transform: scale(.96); }
 .sortseg.inline { --cell: 72px; display: inline-flex; margin-top: 16px; height: 72px; }
 .sortseg.inline .smenu { left: auto; right: 0; transform-origin: calc(100% - 36px) 0; min-width: 0; width: max-content; }
@@ -639,12 +642,13 @@ html:has(body[data-view="movie"]) { overscroll-behavior: none; }   /* no rubber 
 .strip[data-empty="true"] { display: none; }
 
 /* Top-row glyph alignment (v5.12, #44): each glyph's INK centroid, measured from rendered pixels, is moved onto the row's centre line (GLYPH_SHIFT in lib.js, claudedocs/research/2026-12-09-glyph-align).
-   The individual `translate` property is applied before any rotate or transform, so the arrow's turn and the icon swap are unaffected. */
+   The individual `translate` property is applied before any rotate or transform, so the arrow's turn and the icon swap are unaffected.
+   The two ARROW values are the exception since 5.43.0 (#70): the owner asked for the up arrow higher and the down arrow a touch lower than the centred ink, so they are no longer the ink centroid (-0.7 and -0.8, was +1.86 and -1.86). */
 .seg-label svg[data-g="book"] { translate: 0 -.59px; }
 .seg-label svg[data-g="calendar"] { translate: 0 -.37px; }
 .seg-label svg[data-g="star"] { translate: 0 -1.18px; }
-.seg-arrow[data-dir="asc"] svg { translate: 0 1.86px; }
-.seg-arrow[data-dir="desc"] svg { translate: 0 -1.86px; }
+.seg-arrow[data-dir="asc"] svg { translate: 0 -.7px; }     /* #70: the up arrow 2.56 px higher (+1.86 to -.7) and the down arrow 1.06 px lower (-1.86 to -.8): the arrowhead's optical centre was 3.97 px off the centre line, now 6.53 up and 5.03 down */
+.seg-arrow[data-dir="desc"] svg { translate: 0 -.8px; }
 #searchBtn { --smidge: 2px; --nudge-x: 3; --nudge-y: 2; }   /* v5.39.1 (#71): ONE offset for the closed and the open button: a smidge is 2 px at the 43 px glyph (2/43 of its size), the owner's nudge is 3 right and 2 down (SEARCH_GLYPH.smidge, nudgeX, nudgeY in lib.js) */
 #searchBtn svg { translate: calc(-4.24px + var(--nudge-x) * var(--smidge)) calc(-2.02px + var(--nudge-y) * var(--smidge)); }   /* v5.38 (#65) placed the ring 8 px left and 7 px up of the button's centre (base -4.24, -2.02); #71 moves the glyph from there: the ring lands 2 px left and 3 px up. The ring is the heavy end, so the ring is what is placed */
 

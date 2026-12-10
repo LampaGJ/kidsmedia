@@ -888,7 +888,7 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
   requests; that file is not part of this change.
 - **Start-up is failure-safe (black-screen fix, 2026-12-09).** The owner's device showed only black after v5.1 was deployed; the simulator
   never reproduced it (details and evidence: `claudedocs/research/2026-12-09-black-screen/README.md`). Four rules now hold, each with a
-  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.42.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
+  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.43.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
   watchdog's `B`), `app.js` (`lib.js?b=`, `sfx.js?b=`) and `sfx.js` (`lib.js?b=`); a browser that holds an old `lib.js` under another url
   can never pair it with a new `app.js`. **Change the id in all six places when a web file changes in a way an older copy of another file
   would break (a new export, a new element id); the test fails if they differ.** (2) Sound is optional: `app.js` loads `sfx.js` with a
@@ -1584,3 +1584,39 @@ Owner, 2026-12-10: "de-emphasize the score on show pages by removing its pill tr
 - **Measured in WebKit (px, `real` = the library's Bluey, score only).** Pills in the header 1 to 0; pills in the episode rows 149 to 0; the header's facts line 55 to 82.5 high on the iPhone in portrait (two lines to three, the pill row is gone), 83.4 to 83.4 iPad portrait, 37.5 and 27.5 unchanged in landscape; the whole info column 723.7 to 703.2 (iPhone portrait), 651.1 to 600.9 (iPad portrait), 237.5 to 233.2 (iPad landscape), 252.5 to 243.5 (iPhone landscape). No piece of the line reaches past its column or its tile's padding (0 px at all four sizes, header and rows), the page does not widen (`overflowX` 0). In an iPad-landscape tile the meta line is now two lines (`7.8 - 7 min - 2018 -` / `TV-G`) where it was one; the pill above it, about 34 px, is gone, so the tile is not taller.
 - **Evidence:** `claudedocs/research/2026-12-10-show-score-inline/` (`score.mjs`, `results-before.json`, `results-after.json`, screenshots before and after of the header at the four sizes for three libraries, and of the episode rows). Tests: "#76 ..." in `tests/lib.test.mjs`.
 - **Only a real iPad or iPhone can confirm:** whether the bare number reads as a score without its star, and whether the three-line header on a phone in portrait is acceptable.
+
+## Sort button polish: arrow heights, solid star, white on the teal, the pop-out on the toggle's glass (5.43.0, #70)
+
+Owner, 2026-12-10: "for sort button, up arrow needs to be somewhat higher. down arrow can be a touch lower. use solid star rather than outline" and "use white text on the teal background, for the dropdown menu use the same background as from the tv shows/.movies toggle", then "removing a bit of padding to left and right of sort arrow to better balance with icon (in addition to the other slight tweaks I requested e.g. up arrow being a bit higher)".
+
+- **Arrow heights.** Judged by the arrowhead's optical centre (the chevron, y 5 to 12 of the 24 box, so its centre is y 8.5; the box centre is y 12), not by the box. `GLYPH_SHIFT.arrowAsc` (`web/lib.js`) goes from +1.86 to **-0.7** px and `arrowDesc` from -1.86 to **-0.8** px (the two named values to change; the CSS carries them, a #44 test ties the two). That is the up arrow 2.56 px higher and the down arrow 1.06 px lower. The two arrows were symmetric, 3.97 px off the centre line; now the up arrowhead is 6.53 px above it and the down arrowhead 5.03 px below it.
+- **Arrow offsets from the button's centre line (px, WebKit, negative = above).** The same at all four sizes for the Home corner control (it is 80 px high everywhere):
+
+| control, state | box centre before to after | arrowhead centre before to after |
+|---|---|---|
+| Home, ascending (up arrow), book and star | +1.86 to -0.7 | -3.97 to -6.53 |
+| Home, descending (down arrow), book and star | -1.86 to -0.8 | +3.97 to +5.03 |
+| show page inline (72 px), up | +1.86 to -0.7 | -3.97 to -6.53 |
+| show page inline (72 px), down | -1.86 to -0.8 | +3.97 to +5.03 |
+| show page inline, phone on its side (64 px, glyph 36), up | +1.86 to -0.7 | -3.39 to -5.95 |
+| show page inline, phone on its side, down | -1.86 to -0.8 | +3.39 to +4.45 |
+
+- **Height and width.** The height does not change (80, 72 and 64 px). The width does, because of the padding trim below: Home 143 to **139** px, inline 131 to 127.78 px, phone-on-its-side inline 117 to 114.19 px. The `translate` property moves the glyph only, never the layout.
+- **The arrow cell's padding (the owner's comment).** `--atrim: calc(var(--go) / 10)` comes off BOTH sides of the arrow's cell: left `calc(var(--gg) + .5px - var(--atrim))`, right `calc(var(--go) - var(--atrim))`. Home: left 10.5 to 8.5 px, right 20 to 18 px (the label cell stays 20 and 9.5). Ink distances (px; the glyph's ink from its path box plus half the stroke):
+
+| Home control, 80 px | icon ink to divider | divider to arrow ink | left end to icon ink | arrow ink to right end |
+|---|---|---|---|---|
+| book (A-Z), before | 16.5 | 15.83 | 25.33 | 25.33 |
+| book (A-Z), after | 16.5 | 13.83 | 25.33 | 23.33 |
+| star (Score), before | 12.17 | 15.83 | 22.67 | 25.33 |
+| star (Score), after | 12.17 | 13.83 | 22.67 | 23.33 |
+
+  Why this much: the star and the calendar have wider ink than the arrow, so before the trim the arrow looked loose (15.83 against 12.17 for the star). After it the star side is 1.66 px apart and its two outer gaps 0.66 px apart; the book, which had been equal, is now 2.67 px closer on the arrow side. The inline control follows in proportion (arrow cell 8.5/16 to 6.9/14.4).
+- **Solid star.** `ICONS.star` has the class `solid` (`svg.solid { fill: currentColor; }`): filled and still stroked with round joins, so it keeps the weight and size of the outline glyphs beside it (a `fill` class with no stroke would draw it 3.6 units smaller). It is the Score mode in the button and in the pop-out row. The star is used nowhere else in the app (`SORT_ICON` is its only use), so no outline star is left in the sort UI. Measured: the star's computed `fill` is white in both places and was `none`.
+- **White on the teal.** The closed button's glyphs, its divider and the pop-out's option text, icons and tick are white; the divider is `rgba(255,255,255,.35)` (it was the brown at .28). The teal is `var(--mint)`, `#4ee6c0`, unchanged.
+- **Contrast of white on the teal: 1.57:1, under the 3:1 that large bold UI needs. I did not change the teal.** The same applies to the selected pop-out row (white 30 px bold on the teal), which the owner asked to keep. For the owner to choose: the same hue and saturation darkened to **#18a884** gives 3.01:1, or to **#138669** gives 4.52:1 (a test checks both numbers). The brown ink it replaces was 10.72:1.
+- **The pop-out on the toggle's glass, one source.** `:root` holds `--glass-bg` (the black to `#1c1c1e` gradient at 80%), `--glass-blur` (`blur(14px)`) and `--glass-shadow` (`0 8px 28px rgba(0,0,0,.5), 0 0 0 2px rgba(255,255,255,.16)`, the soft shadow and the thin ring). `.toggle` and `.smenu` read only those; the gradient is written once in the stylesheet (a test counts it). The pop-out's backdrop filter is the same `-webkit-` and unprefixed pair. Computed in WebKit the pop-out's `background-image`, `backdrop-filter` and `box-shadow` equal the toggle's, string for string, at all four sizes, for the Home pop-out (A-Z and Score selected) and the show page's. The pop-out's size and corner radius did not change (243.94 x 228 px, 39 px; items 72 px, 2.88 px apart) and the selected row keeps the teal with white text.
+- **Not changed:** other pages, the toggle itself, the search button.
+- **Evidence:** `claudedocs/research/2026-12-10-sort-button-polish/` (`sort.mjs`, `results-before.json`, `results-after.json`, screenshots of the closed button in both directions for A-Z and Score, and the open pop-out, Home and show page, at the four sizes, before and after). Tests: "#70 ..." in `tests/lib.test.mjs`; the #34, #42, #44 and #45 tests were updated to the new numbers.
+- **Only a real iPad or iPhone can confirm:** whether the arrow now reads as centred to the eye, whether the glass pop-out blurs what is beneath it the way the footer toggle does on the device, and whether white on the light teal is legible enough.
+

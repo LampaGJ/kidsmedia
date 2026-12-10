@@ -979,9 +979,9 @@ test('sort control (#34): the closed control is the mode icon and the arrow only
   assert.ok(/sortMenuModel\(defs, sort\.key\)\.map/.test(body) && !/key !== sort\.key/.test(body), 'the current mode is in the list');
   assert.ok(/role: 'menuitemradio', 'aria-checked'/.test(body) && /m\.selected \? icon\('check'\)/.test(body), 'marked by a class and a tick, not by colour alone');
   assert.ok(/SORT_ICON = \{ title: 'book', year: 'calendar', score: 'star'/.test(src));
-  assert.ok(/\.sortseg \{ --cell: var\(--sb\); --gl: 40px; --go: calc\(\(var\(--cell\) - var\(--gl\)\) \/ 2\); --gg: calc\(var\(--go\) \/ 2\); \}/.test(CSS) && /\.seg-label svg, \.seg-arrow svg \{[^}]*width: var\(--gl\); height: var\(--gl\); stroke-width: 3\.6/.test(CSS), 'equal glyph boxes and strokes');
-  assert.ok(/\.seg-label \{ padding: 0 calc\(var\(--gg\) - \.5px\) 0 var\(--go\);/.test(CSS) && /\.seg-arrow \{ padding: 0 var\(--go\) 0 calc\(var\(--gg\) \+ \.5px\);/.test(CSS) && !/\.seg-label, \.seg-arrow \{[^}]*width: var\(--cell\)/.test(CSS), 'equal space on both sides of the divider, nothing sized by the label');
-  assert.ok(/\.smitem\.sel \{ background: var\(--mint\); color: #2b1a00; \}/.test(CSS) && /\.sortseg \{[^}]*background: var\(--mint\)/.test(CSS), 'the selected option and the closed button use the same token');
+  assert.ok(/\.sortseg \{ --cell: var\(--sb\); --gl: 40px; --go: calc\(\(var\(--cell\) - var\(--gl\)\) \/ 2\); --gg: calc\(var\(--go\) \/ 2\); --atrim: calc\(var\(--go\) \/ 10\); \}/.test(CSS) && /\.seg-label svg, \.seg-arrow svg \{[^}]*width: var\(--gl\); height: var\(--gl\); stroke-width: 3\.6/.test(CSS), 'equal glyph boxes and strokes');
+  assert.ok(/\.seg-label \{ padding: 0 calc\(var\(--gg\) - \.5px\) 0 var\(--go\);/.test(CSS) && /\.seg-arrow \{ padding: 0 calc\(var\(--go\) - var\(--atrim\)\) 0 calc\(var\(--gg\) \+ \.5px - var\(--atrim\)\);/.test(CSS) && !/\.seg-label, \.seg-arrow \{[^}]*width: var\(--cell\)/.test(CSS), 'the label side keeps its space; the arrow side is trimmed by --atrim on both sides (#70); nothing sized by the label');
+  assert.ok(/\.smitem\.sel \{ background: var\(--mint\); color: #fff; \}/.test(CSS) && /\.sortseg \{[^}]*background: var\(--mint\)/.test(CSS), 'the selected option and the closed button use the same token (white text since #70)');
   assert.ok(!/seg-stack|label-in/.test(CSS));
 });
 
@@ -1406,7 +1406,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.42.0', 'app.js?b=5.42.0', 'lib.js?b=5.42.0', 'sfx.js?b=5.42.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.43.0', 'app.js?b=5.43.0', 'lib.js?b=5.43.0', 'sfx.js?b=5.43.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -1676,7 +1676,7 @@ test('sort control (#42): teal selection with 3 px gap and concentric radii, a d
   assert.ok(/\.smitem svg \{ flex: none; width: var\(--gl\); height: var\(--gl\); stroke-width: 3\.6; \}/.test(CSS), 'same box and stroke as .seg-label svg');
   const lum = (hex) => { const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((x) => (x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4)); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
-  assert.ok(ratio('#4ee6c0', '#2b1a00') >= 7, 'dark ink on the teal: AAA');
+  assert.ok(ratio('#4ee6c0', '#2b1a00') >= 7, 'the brown that was the ink until 5.43.0 is AAA on the teal; the ink is white now (#70, its contrast is reported in docs/web-ui.md), the teal itself did not change');
 });
 
 // ------------------------------------------------------------------ instant sound (#43) --
@@ -1754,8 +1754,9 @@ test('#45 footer toggle: every length is its v5.12 value times one scale token, 
   const tg = rulesOf(CSS).find((r) => r.sel === '.toggle');
   assert.equal(Number(tg.body.match(/--ts:\s*([\d.]+)/)[1]), TOGGLE_SCALE); assert.equal(TOGGLE_SCALE, 0.8);
   assert.ok(/width: min\(100%, calc\(680px \* var\(--ts\)\)\)/.test(tg.body) && /padding: calc\(6px \* var\(--ts\)\)/.test(tg.body));
-  assert.ok(/background: linear-gradient\(180deg, rgba\(0,0,0,\.8\), rgba\(28,28,30,\.8\)\)/.test(tg.body), '#000 to #1c1c1e, each at 80%');
-  assert.ok(/-webkit-backdrop-filter: blur\(14px\)/.test(tg.body) && /[^-]backdrop-filter: blur\(14px\)/.test(tg.body));
+  const rootBody = rulesOf(CSS).find((r) => r.sel === ':root').body;
+  assert.ok(/--glass-bg: linear-gradient\(180deg, rgba\(0,0,0,\.8\), rgba\(28,28,30,\.8\)\)/.test(rootBody), '#000 to #1c1c1e, each at 80% (the shared token since #70)');
+  assert.ok(/--glass-blur: blur\(14px\)/.test(rootBody) && /background: var\(--glass-bg\)/.test(tg.body) && /-webkit-backdrop-filter: var\(--glass-blur\)/.test(tg.body) && /[^-]backdrop-filter: var\(--glass-blur\)/.test(tg.body), 'the blur, on the pill itself');
   assert.ok(!/transform|filter:\s/.test(tg.body.replace(/backdrop-filter[^;]*;/g, '')), 'no transform on the blur layer');
   assert.ok(/\.toggle button \{[^}]*min-height: calc\(clamp\(68px, 9\.5vw, 96px\) \* var\(--ts\)\)/.test(CSS));
   assert.ok(/\.toggle button\[data-tab\] \{ font-size: var\(--fs\);/.test(CSS) && /--fs:\s*calc\(clamp\(22px, 5\.2vw, 44px\) \* var\(--ts\)\)/.test(CSS));
@@ -2157,7 +2158,7 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
   assert.ok(/\.cards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(html) && !/max-width: 680px/.test(html), '2x2 at every size, not a narrow column');
   assert.ok(!/class="num"|<details|Do it by hand|id="next"|id="check"/.test(html), 'no numbered steps, no single Next button, no by-hand section');
   for (const k of ['shortcut', 'certificate', 'motion', 'camera']) assert.ok(new RegExp(`<a class="btn" role="button" data-k="${k}">`).test(html), 'a bottom button on the ' + k + ' card');
-  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.42\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
+  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.43\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
   assert.ok(/fetch\('https:\/\/' \+ HOST \+ '\/healthz', \{ mode: 'no-cors'/.test(html) && /HOST = 'kidsmedia\.local'/.test(html) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 8000\)/.test(html) && /setInterval\(function \(\) \{ if \(!document\.hidden && certTrusted !== true\) testCert\(\); \}, 3000\)/.test(html), 'the trust test: no-cors, 8 s, every 3 s while visible and not green');
   assert.ok(/addEventListener\('pageshow'/.test(html) && /addEventListener\('visibilitychange'/.test(html) && /p\.onchange/.test(html), 'it re-reads when the page comes back and when a permission changes');
   assert.ok(/location\.replace\('https:\/\/' \+ HOST \+ '\/secure#' \+ hopFragment\(\{ sc: saved\.sc, at: saved\.at, now: Date\.now\(\) \}\)\)/.test(html) && /window\.isSecureContext === true \|\| location\.protocol !== 'http:'/.test(html), 'trusted on http: it goes to https by itself, carrying the setup flag, the Shortcut state and the certificate in the hash');
@@ -2937,6 +2938,76 @@ test('#76 WebKit (score.mjs): no pill in a show header or an episode row, the sc
     assert.ok(v.real.epOvershootMax <= 0, k + ': no episode meta piece reaches past its tile\'s padding: ' + v.real.epOvershootMax);
     for (const key of ['real', 'rt', 'noscore']) assert.equal(v[key].overflowX, 0, k + ' ' + key + ': the page does not widen');
     if (k.endsWith('landscape')) assert.ok(v.real.head.srow.t >= v.real.head.box.b - 1, k + ': the action row starts below the facts line, as before');
+    assert.deepEqual(v.errs, [], k); assert.equal(v.quiet.active, true, k + ': the run was quiet');
+  }
+});
+
+// ---- #70 (5.43.0): sort button polish: arrow heights, solid star, white on the teal, the pop-out on the toggle's glass
+test('#70 static: one glass token set for the toggle and the pop-out; white glyphs, divider and text; a solid star; the arrow heights and trim are named values', () => {
+  const css = CSS, root = rulesOf(css).find((r) => r.sel === ':root').body, rule = (sel) => rulesOf(css).find((r) => r.sel === sel);
+  assert.ok(/--glass-bg: linear-gradient\(180deg, rgba\(0,0,0,\.8\), rgba\(28,28,30,\.8\)\); --glass-blur: blur\(14px\); --glass-shadow: 0 8px 28px rgba\(0,0,0,\.5\), 0 0 0 2px rgba\(255,255,255,\.16\);/.test(root));
+  for (const sel of ['.toggle', '.smenu']) {
+    const b = rule(sel).body;
+    assert.ok(/background: var\(--glass-bg\)/.test(b) && /-webkit-backdrop-filter: var\(--glass-blur\); backdrop-filter: var\(--glass-blur\)/.test(b) && /box-shadow: var\(--glass-shadow\)/.test(b), sel + ' reads the three tokens');
+    assert.ok(!/rgba\(|linear-gradient|blur\(/.test(b), sel + ' carries no copied value');
+  }
+  assert.equal(css.split('rgba(28,28,30,.8)').length - 1, 1, 'the gradient is written once in the whole stylesheet');
+  assert.ok(/--mint: #4ee6c0/.test(root), 'the teal did not change');
+  const sortCss = css.slice(css.indexOf('.sortfix {'), css.indexOf('.toggle { position: relative; }'));
+  assert.ok(!/#2b1a00|rgba\(43,26,0/.test(sortCss), 'no brown ink left in the sort control or its pop-out');
+  assert.ok(/\.sortseg \{[^}]*background: var\(--mint\); color: #fff;/.test(sortCss) && /\.seg-label, \.seg-arrow \{[^}]*color: #fff;/.test(sortCss) && /\.seg-bar \{[^}]*background: rgba\(255,255,255,\.35\)/.test(sortCss) && /\.smitem \{[^}]*color: #fff;/.test(sortCss) && /\.smitem\.sel \{ background: var\(--mint\); color: #fff; \}/.test(sortCss));
+  assert.deepEqual([GLYPH_SHIFT.arrowAsc, GLYPH_SHIFT.arrowDesc], [-0.7, -0.8], 'the named values the owner can change');
+  assert.ok(/\.seg-arrow\[data-dir="asc"\] svg \{ translate: 0 -\.7px; \}/.test(css) && /\.seg-arrow\[data-dir="desc"\] svg \{ translate: 0 -\.8px; \}/.test(css), 'the CSS carries them (the #44 test ties it to GLYPH_SHIFT)');
+  assert.ok(!/translate: 0 1\.86px|translate: 0 -1\.86px/.test(css), 'the old offsets are gone');
+  assert.ok(/svg\.solid \{ fill: currentColor; \}/.test(css));
+  const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
+  assert.ok(/star: \['solid', 'M12 3\.6l2\.6 5\.5/.test(app), 'the star icon is the solid one'); assert.equal((app.match(/\['solid',/g) || []).length, 1, 'only the star');
+  assert.ok(!/icon\('star'\)/.test(app) && /score: 'star'/.test(app), 'the only star in the app is the sort UI\'s SORT_ICON');
+});
+test('#70 contrast: white on the teal is under 3:1 (reported, the teal is not changed); the proposed teals are checkable', () => {
+  const lum = (hex) => { const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((x) => (x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4)); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+  assert.ok(Math.abs(ratio('#ffffff', '#4ee6c0') - 1.57) < .01, 'white on #4ee6c0: ' + ratio('#ffffff', '#4ee6c0'));
+  assert.ok(ratio('#ffffff', '#4ee6c0') < 3);
+  assert.ok(ratio('#ffffff', '#18a884') >= 3 && ratio('#ffffff', '#138669') >= 4.5, 'the proposals: #18a884 3.01:1 and #138669 4.52:1, same hue and saturation');
+});
+test('#70 WebKit (sort.mjs): the up arrow is higher and the down arrow lower, the arrow cell is trimmed, white on the teal, a solid star, the pop-out is the toggle\'s glass and keeps its size, at the four sizes', () => {
+  const dir = '../claudedocs/research/2026-12-10-sort-button-polish/';
+  const b = JSON.parse(readFileSync(new URL(dir + 'results-before.json', import.meta.url), 'utf8')), a = JSON.parse(readFileSync(new URL(dir + 'results-after.json', import.meta.url), 'utf8'));
+  assert.deepEqual(Object.keys(a), ['iphone-portrait', 'ipad-portrait', 'ipad-landscape', 'iphone-landscape']);
+  const WHITE = 'rgb(255, 255, 255)';
+  for (const [k, v] of Object.entries(a)) {
+    const w = b[k];
+    for (const key of ['title', 'score']) {
+      const up = v.home[key + '-asc'], down = v.home[key + '-desc'], up0 = w.home[key + '-asc'], down0 = w.home[key + '-desc'];
+      assert.ok(up.arrowOffset.head <= up0.arrowOffset.head - 2, k + ' ' + key + ': the up arrowhead is at least 2 px higher: ' + up0.arrowOffset.head + ' to ' + up.arrowOffset.head);
+      assert.ok(down.arrowOffset.head >= down0.arrowOffset.head + .5 && down.arrowOffset.head <= down0.arrowOffset.head + 2, k + ' ' + key + ': the down arrowhead is a touch lower: ' + down0.arrowOffset.head + ' to ' + down.arrowOffset.head);
+      assert.equal(up.seg.h, up0.seg.h, k + ': the height does not change'); assert.equal(up.seg.h, 80);
+      assert.equal(+(up0.seg.w - up.seg.w).toFixed(1), 4, k + ': the width is 4 px less, all of it the arrow cell (2 px a side)');
+      assert.deepEqual([up.pad.labelL, up.pad.labelR], [up0.pad.labelL, up0.pad.labelR], k + ': the label cell is as it was');
+      assert.deepEqual([up.pad.arrowL, up.pad.arrowR], ['8.5px', '18px'], k); assert.deepEqual([up0.pad.arrowL, up0.pad.arrowR], ['10.5px', '20px'], k);
+      assert.ok(Math.abs(up.gaps.barToArrow - (up0.gaps.barToArrow - 2)) < .1 && Math.abs(up.gaps.outerRight - (up0.gaps.outerRight - 2)) < .1 && up.gaps.iconToBar === up0.gaps.iconToBar, k + ': only the arrow side moved in');
+      for (const st of [up, down]) {
+        assert.deepEqual([st.colors.seg, st.colors.label, st.colors.arrow, st.colors.labelStroke], [WHITE, WHITE, WHITE, WHITE], k + ': white glyphs');
+        assert.equal(st.colors.bar, 'rgba(255, 255, 255, 0.35)', k + ': the divider'); assert.equal(st.colors.bg, 'rgb(78, 230, 192)', k + ': the teal is the same');
+      }
+    }
+    assert.equal(v.home['score-asc'].colors.starFill, WHITE, k + ': the star in the button is filled'); assert.equal(w.home['score-asc'].colors.starFill, 'none', k + ': it was an outline');
+    for (const open of [v.home['open-title'].menu, v.home['open-score'].menu, v.show.open.menu]) {
+      assert.equal(open.bgImage, open.toggle.bgImage, k + ': the pop-out background is the toggle\'s'); assert.equal(open.backdrop, open.toggle.backdrop); assert.equal(open.shadow, open.toggle.shadow);
+      assert.equal(open.backdrop, 'blur(14px)'); assert.equal(open.text, WHITE, k + ': option text is white');
+      assert.ok(open.svgs.every((s) => s.color === WHITE && s.stroke === WHITE), k + ': option icons are white');
+      assert.ok(open.svgs.filter((s) => s.g === 'star').every((s) => s.fill === WHITE), k + ': the pop-out\'s star is filled');
+      assert.ok(open.svgs.filter((s) => s.g !== 'star').every((s) => s.fill === 'none'), k + ': the other icons stay outlines');
+      assert.equal(open.sel.bg, 'rgb(78, 230, 192)', k + ': the selected row keeps the teal'); assert.equal(open.sel.color, WHITE); assert.ok(open.sel.svgColors.every((c) => c === WHITE), k + ': with a white tick');
+    }
+    for (const key of ['open-title', 'open-score']) {
+      const A = v.home[key].menu, B = w.home[key].menu;
+      assert.deepEqual([A.box.w, A.box.h, A.radius], [B.box.w, B.box.h, B.radius], k + ' ' + key + ': the pop-out keeps its size and corner radius');
+      assert.ok(A.item.every((h, i) => Math.abs(h - B.item[i]) < .2) && Math.abs(A.itemGap - B.itemGap) < .1, k + ' ' + key + ': item heights and spacing');
+    }
+    assert.notEqual(w.home['open-score'].menu.bgImage, w.home['open-score'].menu.toggle.bgImage, k + ': before, the pop-out was cream, not the toggle\'s');
+    for (const [dirKey, key] of [['asc', 'up'], ['desc', 'down']]) assert.ok(v.show[dirKey].arrowOffset.head !== w.show[dirKey].arrowOffset.head, k + ': the show page\'s inline control follows too (' + key + ')');
     assert.deepEqual(v.errs, [], k); assert.equal(v.quiet.active, true, k + ': the run was quiet');
   }
 });

@@ -1274,7 +1274,8 @@ export function alignResidual(items, shifts, line) {
  * claudedocs/research/2026-12-09-glyph-align (align.mjs renders, align.py measures, alignShifts computes). The CSS carries the same numbers (a test compares them).
  * The magnifier's 3.05 px is the up-shift #34 gave it, taken back on the vertical axis only: the row line is now the one rule; its left shift stays.
  */
-export const GLYPH_SHIFT = { book: -0.59, calendar: -0.37, star: -1.18, arrowAsc: 1.86, arrowDesc: -1.86, search: -2.02, play: 0 };   // search: the vertical part of the magnifier's BASE translate (5.38, #65); #71's nudge is added on top, see SEARCH_GLYPH
+/** (#70) arrowAsc and arrowDesc: the up arrow 2.56 px higher (+1.86 to -0.7) and the down arrow 1.06 px lower (-1.86 to -0.8); the arrowhead's centre was 3.97 px off the button's centre line either way, now 6.53 above it (up) and 5.03 below it (down). */
+export const GLYPH_SHIFT = { book: -0.59, calendar: -0.37, star: -1.18, arrowAsc: -0.7, arrowDesc: -0.8, search: -2.02, play: 0 };   // search: the vertical part of the magnifier's BASE translate (5.38, #65); #71's nudge is added on top, see SEARCH_GLYPH
 /**
  * The magnifier (v5.38, #65: "reduce size of magnifying glass symbol and move up and to the left"). It is 20% smaller, once (54 to 43 px, the stroke scales with the viewBox), and its RING (the heavy end;
  * the handle weighs less) sits `ringDx`, `ringDy` px from the middle of its 80 px button: 8 left and 7 up (4.7 and 3.1 in 5.37). The CSS translate is the difference between that and where the viewBox
