@@ -1547,7 +1547,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.49.1', 'app.js?b=5.49.1', 'lib.js?b=5.49.1', 'sfx.js?b=5.49.1'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.50.0', 'app.js?b=5.50.0', 'lib.js?b=5.50.0', 'sfx.js?b=5.50.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -2299,13 +2299,13 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
   assert.ok(/\.cards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(html) && !/max-width: 680px/.test(html), '2x2 at every size, not a narrow column');
   assert.ok(!/class="num"|<details|Do it by hand|id="next"|id="check"/.test(html), 'no numbered steps, no single Next button, no by-hand section');
   for (const k of ['shortcut', 'certificate', 'motion', 'camera']) assert.ok(new RegExp(`<a class="btn" role="button" data-k="${k}">`).test(html), 'a bottom button on the ' + k + ' card');
-  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.49\.1'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
+  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.50\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
   assert.ok(/fetch\('https:\/\/' \+ HOST \+ '\/healthz', \{ mode: 'no-cors'/.test(html) && /HOST = 'kidsmedia\.local'/.test(html) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 8000\)/.test(html) && /setInterval\(function \(\) \{ if \(!document\.hidden && certTrusted !== true\) testCert\(\); \}, 3000\)/.test(html), 'the trust test: no-cors, 8 s, every 3 s while visible and not green');
   assert.ok(/addEventListener\('pageshow'/.test(html) && /addEventListener\('visibilitychange'/.test(html) && /p\.onchange/.test(html), 'it re-reads when the page comes back and when a permission changes');
   assert.ok(/location\.replace\('https:\/\/' \+ HOST \+ '\/secure#' \+ hopFragment\(\{ sc: saved\.sc, at: saved\.at, now: Date\.now\(\) \}\)\)/.test(html) && /window\.isSecureContext === true \|\| location\.protocol !== 'http:'/.test(html), 'trusted on http: it goes to https by itself, carrying the setup flag, the Shortcut state and the certificate in the hash');
   assert.ok(/location\.origin \+ '\/secure'/.test(html) && /location\.href = runUrl\(text, ping\)/.test(html), 'absolute return URL, navigation from inside the tap');
   assert.ok(/sessionStorage\.setItem\(PENDING/.test(html) && /PENDING = 'pendingPing'/.test(html) && /history\.replaceState\(null, '', location\.pathname\)/.test(html), 'the ping is remembered across the round trip and the callback is stripped from the address');
-  assert.ok(/font: 800 var\(--fs-body\)\/1\.25 var\(--font\)/.test(html) && /--font: ui-rounded/.test(html) && /\.btn \{[^}]*min-height: clamp\(76px,/.test(html) && !/<link[^>]+(stylesheet|font)/.test(html) && !/@import|url\(http/.test(html), 'big rounded text, big buttons, nothing fetched');
+  assert.ok(/font: 800 var\(--fs-body\)\/1\.25 var\(--font\)/.test(html) && /--font: ui-rounded/.test(html) && /\.btn \{[^}]*min-height: clamp\(64px,/.test(html) && !/<link[^>]+(stylesheet|font)/.test(html) && !/@import|url\(http/.test(html), 'big rounded text, big buttons, nothing fetched');
   assert.ok(/\.back \{[^}]*width: var\(--sb\); height: var\(--sb\)/.test(html) && /aria-label="Back to the shows"/.test(html), 'the Back button is round, the app\'s size (#80), and named for VoiceOver');
   assert.ok(/padding: calc\(env\(safe-area-inset-top, 0px\) \+ 16px\) var\(--padx\) calc\(env\(safe-area-inset-bottom, 0px\) \+ 20px\)/.test(html) && /--padx: calc\(max\(env\(safe-area-inset-left, 0px\), env\(safe-area-inset-right, 0px\)\) \+ clamp\(24px, 5vw, 40px\)\)/.test(html), 'the whole screen, inside the safe areas, with the app\'s page margin');
   const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
@@ -2459,8 +2459,8 @@ test('secure page (#54 v2): the automatic questions run only after the hop; the 
   assert.ok(/, function \(\) \{ motionOpenAt = 0; motionPhase = 'missed'; render\(\); \}/.test(asks), 'a motion call refused for want of a gesture is a missed tap, not a denial');
   assert.ok(!/srcObject|createObjectURL|MediaRecorder|\.play\(\)/.test(html), 'nothing recorded or shown');
   assert.ok(/permissions\.query\(\{ name: 'camera' \}\)/.test(html) && /n >= 5/.test(html) && /2000\)/.test(html) && /removeEventListener\('devicemotion', onMotion\)/.test(html), 'permission change, 2 s for 10 s, brief motion listener');
-  assert.ok(/<svg viewBox="0 0 48 48"/.test(html) && !/<img|url\(|href="http/.test(html), 'inline icons, nothing fetched');
-  for (const w of ['green', 'red', 'locked']) assert.ok(new RegExp('g-' + w).test(html), 'a badge glyph for ' + w + ': never colour alone (an action state shows its action word, a working state a spinner on the button)');
+  assert.ok(/<svg viewBox="3 5\.3 42 37\.4"/.test(html) && !/<img|url\(|href="http/.test(html), 'inline icons, nothing fetched');
+  for (const w of ['green', 'red', 'locked']) assert.ok(new RegExp('mk-' + w).test(html), 'a mark in the button for ' + w + ' (#83: the badge moved from the icon into the button): never colour alone (an action state shows its action word, a working state a spinner on the button)');
   assert.ok(/--coral: #ff6b6b/.test(html) && /--mint: #4ee6c0/.test(html) && /--sun: #ffd23f/.test(html), 'the app\'s colours');
   assert.ok(!/id="strip"|\.strip\b|@keyframes pulse/.test(html) && !/tap anywhere/i.test(html), '#57: no strip element, no strip CSS, no words about tapping anywhere anywhere in the page');
   assert.ok(/addEventListener\('click', fire, true\)/.test(html) && /addEventListener\('touchend', fire, \{ capture: true, passive: true \}\)/.test(html), 'the one-shot listener is still armed (#66: touchend and click)');
@@ -2536,7 +2536,7 @@ test('secure page (#59, 5.30.0): each card is exactly an icon, a label and one b
   assert.ok(/\.card\[data-current="1"\] \{ box-shadow: [^}]*var\(--latest-shadow\)/.test(css), 'the current card keeps the app\'s gold ring');
   assert.ok(/\.card\.pop \{ animation: pop var\(--dur-pop\) var\(--ease-spring\)/.test(css), 'the completion pop');
   assert.ok(/font: 800 var\(--fs-body\)\/1\.25 var\(--font\)/.test(css) && /--font: ui-rounded, "SF Pro Rounded"/.test(css) && /\.n \{[^}]*font-weight: 900/.test(css), 'bold rounded type');
-  assert.ok(/\.btn \{[^}]*min-height: clamp\(76px,/.test(css) && /\.back \{[^}]*width: var\(--sb\); height: var\(--sb\)/.test(css), 'buttons 76 px or more, the Back button the app\'s 80');
+  assert.ok(/\.btn \{[^}]*min-height: clamp\(64px,/.test(css) && /\.back \{[^}]*width: var\(--sb\); height: var\(--sb\)/.test(css), 'buttons 64 px or more (#83: tighter), the Back button the app\'s 80');
   assert.ok(/\.card\[data-state="locked"\] \.btn \{[^}]*opacity: \.6/.test(css) && /\.card\[data-state="green"\] \.btn \{[^}]*var\(--mint\)/.test(css), 'locked: dimmed; done: green and calm');
 });
 test('secure state (#58, #59): the button word per state; the Shortcut button is conditional and a tap on Shortcut Installed re-verifies; the Certificate word follows the live state', () => {
@@ -2618,16 +2618,16 @@ test('secure page (#60, 5.31.0): the page believes only its own pong, stamps it,
   assert.ok(/st\.allSet/.test(announce) && /Home Screen/.test(html), 'the all-set message, with the Add-to-Home-Screen line, is a toast since #80 (the #done banner is gone)');
 });
 
-test('secure page (#61, 5.32.0): the icons are bare: no tile, border, ring, fill or shadow around them; the badges, the spinner and the card\'s gold ring stay', () => {
+test('secure page (#61, 5.32.0; #83): the icons are bare: no tile, border, ring, fill or shadow around them; the spinner and the card\'s gold ring stay (the badges moved into the button, #83)', () => {
   const html = readFileSync(new URL('../web/secure.html', import.meta.url), 'utf8');
   const rule = (sel) => { const i = html.indexOf(sel + ' {'); return i < 0 ? '' : html.slice(i, html.indexOf('}', i)); };
   const ico = rule('  .ico'), svg = rule('  .ico svg');
   assert.ok(ico && svg, 'the icon rules exist');
   assert.ok(!/border|background|box-shadow|outline|filter|drop-shadow/.test(ico + svg), 'nothing is drawn around the icon: ' + ico);
-  assert.ok(/width: var\(--ic\); height: var\(--ic\)/.test(ico), 'the box keeps the card layout');
+  assert.ok(/width: var\(--ic\); height: calc\(var\(--ic\) \* \.8905\)/.test(ico), 'the box keeps the card layout (#83: as tall as the glyphs are on average, 37.4 of 42 units)');
   assert.ok(/width: 100%; height: 100%/.test(svg) && !/66%/.test(svg), 'the icon fills the box that the tile padding used to take (it was 66%)');
   assert.ok(!/@media[^{]*\{[^]*?\.ico[^{]*\{[^}]*(background|box-shadow|border)/.test(html), 'no media rule brings a tile back');
-  assert.ok(/\.badge circle \{ fill: currentColor/.test(html) && /g-green/.test(html) && /g-locked/.test(html), 'the check and padlock badges stay');
+  assert.ok(!/\.badge|class="badge"|g-green|g-locked/.test(html), '#83: no badge on the icon; the check and padlock are marks in the button');
   assert.ok(/\.card\[data-state="working"\] \.sp \{ display: block; \}/.test(html), 'the working spinner stays');
   assert.ok(/\.card\[data-current="1"\] \{ box-shadow: 0 24px 60px -18px rgba\(0,0,0,\.6\), var\(--latest-shadow\); \}/.test(html), 'the gold ring around the card stays');
 });
@@ -2662,11 +2662,11 @@ test('secure state (#62, 5.33.0): one card is current and the only gold one: the
   assert.deepEqual(S54({ shortcutState: 'ready' }).certificate.action, { id: 'profile', mode: 'run', text: 'profile' });
   assert.equal(S54({ shortcutState: 'ready', certStep: 'install' }).certificate.buttonEnabled, true);
 });
-test('secure page (#62, 5.33.0): the glyph is its own group, centred without the badge; the badge is an overlay; a dim card is not gold; the measured centre is within 1 px', () => {
+test('secure page (#62, 5.33.0; #83): the glyph is its own group; there is no badge overlay any more; a dim card is not gold; the measured centre is within 1 px', () => {
   const html = readFileSync(new URL('../web/secure.html', import.meta.url), 'utf8');
   assert.equal((html.match(/<g class="gl">/g) || []).length, 4, 'one glyph group per card');
-  for (const m of html.matchAll(/<div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true">([^]*?)<\/svg><\/div>/g)) {
-    assert.ok(/^<g class="gl">/.test(m[1]) && m[1].indexOf('</g><g class="badge">') > 0, 'the glyph first, the badge after it as a separate overlay group');
+  for (const m of html.matchAll(/<div class="ico"><svg viewBox="3 5\.3 42 37\.4" aria-hidden="true">([^]*?)<\/svg><\/div>/g)) {
+    assert.ok(/^<g class="gl">/.test(m[1]) && m[1].endsWith('</g>') && !/badge/.test(m[1]), '#83: the icon is the glyph group and nothing else');
   }
   assert.ok(/data-dim/.test(html) && /if \(c\.dim\) el\.dataset\.dim = '1'/.test(html), 'the page draws dim');
   const css = html.slice(html.indexOf('<style'), html.indexOf('</style>'));
@@ -2687,7 +2687,7 @@ test('secure page (#63, 5.34.0): the button sits snug in the card: an even inset
   const css = html.slice(html.indexOf('<style'), html.indexOf('</style>'));
   assert.ok(/--r: clamp\(28px, 5vw, 44px\); --in: clamp\(8px, 2\.4vw, 22px\); --pt: clamp\(18px, 3dvh, 34px\);/.test(css), 'the card radius, the inset and the top padding are tokens');
   assert.ok(/padding: var\(--pt\) var\(--in\) var\(--in\);\s*border-radius: var\(--r\);/.test(css), 'the bottom padding is the side inset');
-  assert.ok(/border-radius: calc\(var\(--r\) - var\(--in\)\); margin-top: auto;/.test(css), 'the button radius is the card radius minus the inset; the button sits at the bottom');
+  assert.ok(/border-radius: calc\(var\(--r\) - var\(--in\)\); background: var\(--sun\)/.test(css), 'the button radius is the card radius minus the inset (#83: the card centres its block, the button no longer takes the free room with an auto margin)');
   assert.ok(!/999px/.test(css.slice(css.indexOf('.btn {'), css.indexOf('.btn:active'))), 'no pill radius on the button');
   assert.equal((css.match(/\.card \{[^}]*padding:/g) || []).length, 1, 'only the base rule sets the card padding; the media rules set --pt and --in');
   assert.ok(/--pt: clamp\(14px, 2\.4dvh, 30px\); --in: clamp\(10px, 1\.4vw, 18px\);/.test(css) && /--pt: 12px; --in: 10px;/.test(css), 'the landscape and short-landscape insets');
@@ -3269,7 +3269,7 @@ test('/secure (#79): the content starts at the top, the cards are as tall as the
   assert.ok(/grid-auto-rows: auto; align-content: start;/.test(cards) && /flex: none;/.test(cards) && !/minmax\(min-content, 1fr\)/.test(cards) && !/980px/.test(cards), 'rows from content, no fill-the-screen basis: ' + cards.slice(0, 160));
   assert.ok(!/min-height: clamp\(250px, 56dvh, 560px\)/.test(html), 'the landscape card no longer has a 56dvh floor');
   assert.ok(/grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(html) && /grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/.test(html), '2x2 in portrait, 4 across in landscape');
-  assert.ok(/min-height: clamp\(76px, 11dvh, 104px\)/.test(html) && /min-height: clamp\(72px, 12dvh, 100px\)/.test(html), 'the buttons keep their heights (at least 64 px)');
+  assert.ok(/min-height: clamp\(64px, 8\.6dvh, 84px\)/.test(html) && /min-height: clamp\(64px, 10dvh, 80px\)/.test(html), '#83: the buttons are shorter, never under the 64 px touch floor');
   assert.ok(/padding: calc\(env\(safe-area-inset-top, 0px\) \+ 16px\)/.test(html), 'the top padding keeps the safe-area inset');
 });
 
@@ -3308,4 +3308,96 @@ test('/secure (#80): one title that toasts (no #done, no new element), the lates
     assert.ok(appBack.includes(piece), 'the app: ' + piece); assert.ok(mine.includes(piece), 'secure.html: ' + piece);
   }
   assert.ok(/<a class="back" href="\/" aria-label="Back to the shows">/.test(html), 'still goes to / and keeps its name');
+});
+
+// ---- #83 (5.50.0): /secure cards: tighter buttons, the status mark inside the button, a smaller icon, the title midway between icon and button
+const BAL = (f) => JSON.parse(readFileSync(new URL('../claudedocs/research/2026-12-10-secure-balance/' + f, import.meta.url), 'utf8'));
+const balCards = (rows) => rows.filter((x) => x.per).flatMap((x) => x.per.map((c) => ({ scene: x.name, sz: x.sz, ...c })));
+
+test('/secure (#83, 5.50.0): no badge on any card icon; the mark (spinner, check, padlock, cross) is inside the button, before the label, one at a time', () => {
+  const html = readFileSync(new URL('../web/secure.html', import.meta.url), 'utf8');
+  const css = html.slice(html.indexOf('<style'), html.indexOf('</style>'));
+  assert.ok(!/badge/.test(html), 'no badge in the markup, the styles or the script');
+  const cards = [...html.matchAll(/<section class="card" id="c-(\w+)"[^>]*>([\s\S]*?)<\/section>/g)];
+  assert.equal(cards.length, 4);
+  for (const [, k, inner] of cards) {
+    const ico = inner.match(/<div class="ico">([\s\S]*?)<\/div>/)[1];
+    assert.ok(/^<svg[^>]*><g class="gl">[\s\S]*<\/g><\/svg>$/.test(ico) && (ico.match(/<g class="gl">/g) || []).length === 1 && !/<circle[^>]*r="9"/.test(ico), `${k}: the big icon is its glyph and nothing else`);
+    const btn = inner.match(/<a class="btn"[^>]*>([\s\S]*?)<\/a>/)[1];
+    const kids = [...btn.matchAll(/<(svg class="(?:sp|mk mk-(?:green|red|locked))"|span class="bt")/g)].map((m) => m[1]);
+    assert.deepEqual(kids, ['svg class="sp"', 'svg class="mk mk-green"', 'svg class="mk mk-red"', 'svg class="mk mk-locked"', 'span class="bt"'], `${k}: every mark comes before the label, inside the button`);
+  }
+  // which mark shows when: working the spinner, done the check, blocked the cross, locked or unfinished-and-not-next the padlock; a card that is working shows its spinner even when it is not next (the armed Motion button)
+  assert.ok(/\.card\[data-state="working"\] \.sp \{ display: block; \}/.test(css), 'working: the spinner');
+  assert.ok(/\.card\[data-state="green"\] \.mk-green, \.card\[data-state="red"\] \.mk-red, \.card\[data-state="locked"\] \.mk-locked, \.card\[data-dim="1"\]:not\(\[data-state="working"\]\) \.mk-locked \{ display: block; \}/.test(css), 'done, blocked, locked and dim: check, cross, padlock, padlock');
+  assert.ok(/\.sp, \.mk \{ display: none;/.test(css), 'hidden unless its state shows it');
+  assert.ok(/\.btn \{[^}]*container-type: inline-size;/.test(css) && /@container \(max-width: 11em\) \{ \.bt \{ flex: none; width: min-content; \} \}/.test(css), 'the label hugs its mark: stacked words when it would wrap');
+  assert.ok(/\.card\[data-state="green"\] \.btn \{[^}]*color: var\(--mint\)/.test(css) && /\.card\[data-state="red"\] \.btn \{[^}]*color: var\(--coral\)/.test(css) && /\.card\[data-state="locked"\] \.btn \{[^}]*color: var\(--lock\)/.test(css), 'each state keeps its colour; the mark takes it (currentColor)');
+  assert.ok(/\.card\[data-current="1"\] \{ box-shadow: 0 24px 60px -18px rgba\(0,0,0,\.6\), var\(--latest-shadow\); \}/.test(css), 'the single gold card rule (#62) stays');
+  // the script still writes only the label's text, so the marks are never wiped
+  assert.ok(/b\.querySelector\('\.bt'\)\.textContent = c\.buttonLabel/.test(html), 'only .bt gets text');
+  // WebKit, four sizes, seven scenes: the mark that each state shows is the right one, left of the label, and the pair is centred in the button
+  const rows = balCards(BAL('results-after.json'));
+  assert.ok(rows.length >= 7 * 4 * 4, 'every scene, size and card');
+  const want = (c) => (c.state === 'working' ? 'sp' : c.state === 'green' ? 'mk-green' : c.state === 'red' ? 'mk-red' : c.state === 'locked' || c.dim ? 'mk-locked' : null);
+  const seen = new Set();
+  for (const c of rows) {
+    const id = [c.scene, c.sz, c.k, c.state].join(' ');
+    assert.equal(c.mark, want(c), 'the mark for the state: ' + id); assert.ok(c.marksShown <= 1, 'one mark at a time: ' + id);
+    if (c.mark) { assert.ok(c.markBeforeLabel && c.markLeftOfLabel, 'left of the label, inside the button: ' + id); assert.ok(Math.abs(c.pairCentreOff) <= 3, 'the mark and label are centred as a pair (' + c.pairCentreOff + ' px off): ' + id); }
+    assert.ok(c.btnOverflow <= 0, 'nothing pokes out of the button (a word never breaks): ' + id);
+    seen.add(c.mark || 'none');
+  }
+  for (const m of ['sp', 'mk-green', 'mk-red', 'mk-locked', 'none']) assert.ok(seen.has(m), 'the run shows ' + m);
+  assert.ok(balCards(BAL('results-before.json')).every((c) => c.badge && (c.mark === null || c.mark === 'sp')), 'the 5.49.1 measurement has the badge on every icon and, in the button, only the spinner: this is what changed');
+  assert.ok(balCards(BAL('results-after.json')).every((c) => c.badge === false), 'no .badge in any card of the 5.50.0 run');
+  assert.ok(balCards(BAL('results-after.json')).every((c) => c.state !== 'orange' || c.dim || c.current), 'a card that is orange and not dim is the one gold card');
+});
+
+test('/secure (#83, 5.50.0): the card buttons are tighter (shorter, narrower padding), never under 64 px, text 22 px or more, and the nested corners and even gaps stay', () => {
+  const html = readFileSync(new URL('../web/secure.html', import.meta.url), 'utf8');
+  const css = html.slice(html.indexOf('<style'), html.indexOf('</style>'));
+  assert.ok(/\.btn \{[^}]*min-height: clamp\(64px, 8\.6dvh, 84px\); padding: 4px 6px;/.test(css), 'portrait: 64 to 84 px high (it was 76 to 104), padding 4 and 6 px (it was 10 and 8)');
+  assert.ok(/@media \(orientation: landscape\) \{[^]*?\.btn \{ min-height: clamp\(64px, 10dvh, 80px\); font-size: clamp\(22px, 2\.2vw, 28px\); \}/.test(css), 'landscape: 64 to 80 px (it was 72 to 100), text from 22 px');
+  assert.ok(/\.btn \{[^}]*font-size: clamp\(22px, 3\.1vw, 30px\)/.test(css), 'text 22 px or more');
+  assert.ok(/border-radius: calc\(var\(--r\) - var\(--in\)\)/.test(css) && /padding: var\(--pt\) var\(--in\) var\(--in\);/.test(css), '#63 stays: the radius is the card radius minus the inset, the same inset left, right and bottom');
+  const after = balCards(BAL('results-after.json')), before = balCards(BAL('results-before.json'));
+  for (const c of after) {
+    const id = [c.scene, c.sz, c.k].join(' ');
+    assert.ok(c.btnH >= 64, 'the touch height is at least 64 px: ' + id + ' ' + c.btnH); assert.ok(parseFloat(c.btnFont) >= 22, 'text 22 px or more: ' + id);
+    assert.ok(Math.abs(c.left - c.right) <= 1 && Math.abs(c.left - c.bottom) <= 1, 'equal left, right and bottom gaps: ' + [id, c.left, c.right, c.bottom]);
+    assert.ok(Math.abs(c.btnR - (c.cardR - c.left)) <= 1, 'nested corners: ' + [id, c.btnR, c.cardR, c.left]);
+    assert.ok(parseFloat(c.padL) <= 6 && parseFloat(c.padT) <= 4, 'the padding is 6 and 4 px: ' + id);
+    const b = before.find((x) => x.scene === c.scene && x.sz === c.sz && x.k === c.k); assert.ok(c.btnH < b.btnH && c.cardH < b.cardH, `the button and the card are shorter: ${id} ${b.btnH} -> ${c.btnH}, ${b.cardH} -> ${c.cardH}`);
+  }
+});
+
+test('/secure (#83, 5.50.0): the icon is 15 to 20 percent smaller and the title sits midway between the icon and the button (the gaps measured at four sizes)', () => {
+  const html = readFileSync(new URL('../web/secure.html', import.meta.url), 'utf8');
+  assert.ok(/\.ico \{ --ic: clamp\(76px, min\(21\.8vw, 13\.8dvh\), 152px\);/.test(html) && /\.ico \{ --ic: clamp\(61px, min\(10\.9vw, 18\.9dvh\), 138px\); \}/.test(html), 'the icon box tokens, portrait and landscape');
+  assert.ok(!/\.ico \{[^}]*margin-top: auto|\.btn \{[^}]*margin-top: auto/.test(html), 'no auto margin takes the free room above the icon or the button');
+  assert.ok(!/\.n \{[^}]*margin: auto|\.n \{[^}]*margin-(top|bottom): auto/.test(html), 'and none on the title: its two gaps are the card gap, equal by construction');
+  const after = balCards(BAL('results-after.json')), before = balCards(BAL('results-before.json'));
+  assert.equal(new Set(after.map((c) => c.sz)).size, 4, 'four sizes');
+  for (const c of after) {
+    const b = before.find((x) => x.scene === c.scene && x.sz === c.sz && x.k === c.k), r = c.inkH / b.inkH, rw = c.inkW / b.inkW;
+    assert.ok(r >= .80 && r <= .85 && rw >= .80 && rw <= .85, `the glyph is 15 to 20 percent smaller: ${c.sz} ${c.k} ${r.toFixed(3)} (height) ${rw.toFixed(3)} (width)`);
+    assert.ok(Math.abs(c.boxGapAbove - c.boxGapBelow) <= 2, `the title's two gaps by the layout boxes are equal within 2 px: ${c.sz} ${c.k} ${c.boxGapAbove} / ${c.boxGapBelow}`);
+  }
+  // the gap you see, from the ink of the glyph: equal within 2 px on average over the four cards (the camera glyph is short and the motion glyph tall, so each differs from the mean by up to 3 units)
+  for (const sz of new Set(after.map((c) => c.sz))) for (const scene of new Set(after.map((c) => c.scene))) {
+    const a = after.filter((c) => c.sz === sz && c.scene === scene), mean = a.reduce((t, c) => t + c.inkGapAbove, 0) / a.length;
+    assert.ok(Math.abs(mean - a[0].boxGapBelow) <= 2, `the visible gap above the title, averaged, equals the gap below it within 2 px: ${sz} ${scene} ${mean.toFixed(1)} / ${a[0].boxGapBelow}`);
+  }
+  const bMean = (sz) => { const a = before.filter((c) => c.sz === sz && c.scene === '1-nothing'); return a.reduce((t, c) => t + c.inkGapAbove, 0) / a.length - a[0].boxGapBelow; };
+  assert.ok(['iphone', 'ipad-portrait', 'ipad-landscape'].every((sz) => bMean(sz) > 8), 'the 5.49.1 run: the visible gap above the title was more than 8 px larger than the gap below it at every size but the short phone');
+  // the block as a whole is centred: the card has the same height for all four cards of a scene, and nothing overflows sideways or scrolls the page
+  for (const x of BAL('results-after.json').filter((y) => y.per)) { assert.ok(new Set(x.per.map((c) => c.cardH)).size === 1, 'the four cards are as tall as each other: ' + x.name + ' ' + x.sz); assert.equal(x.overflowX, 0); assert.ok(x.gold <= 1, 'one gold card at most'); assert.equal(x.errs, 0, 'no page errors'); }
+});
+
+test('/secure (#83, 5.50.0): a WebKit screenshot of each state at iPad landscape and iPhone portrait is committed; the build id is 5.50.0 everywhere', () => {
+  const names = [...new Set(BAL('results-after.json').map((x) => x.name))];
+  assert.equal(names.length, 7, 'nothing done, Shortcut working, Shortcut done, Certificate working, Camera next, Camera blocked, all done');
+  for (const n of names) for (const sz of ['iphone', 'ipad-landscape']) assert.ok(existsSync(new URL(`../claudedocs/research/2026-12-10-secure-balance/screenshots/after-${n}-${sz}.jpg`, import.meta.url)), `a screenshot of ${n} at ${sz}`);
+  for (const f of ['app.js', 'index.html', 'sfx.js', 'secure.html']) assert.ok(readFileSync(new URL('../web/' + f, import.meta.url), 'utf8').includes('5.50.0'), f + ' carries the build id');
 });
