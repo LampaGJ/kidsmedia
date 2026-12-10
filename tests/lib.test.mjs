@@ -1054,15 +1054,15 @@ test('search glyph (#34): bigger, with the lens shifted up and left by the viewB
   assert.ok(/\.s-go svg \{ width: 43px; height: 43px; stroke-width: 3\.2; \}/.test(CSS) && !/\.s-go svg[^{]*\{[^}]*transform/.test(CSS));
 });
 
-test('icons (#34): make-icon.py places the play triangle by its centroid, left of centre, and the manifest and links carry a version', () => {
+test('icons (#34, #78): make-icon.py places the play triangle by its centroid, left of centre and 20% of its width further left since 5.44.0, 15% bigger, and the manifest and links carry a version', () => {
   const py = readCss(new URL('../tools/make-icon.py', import.meta.url), 'utf8');
-  assert.ok(/TRI_S = 1\.3/.test(py) && /TRI_DX = -0\.8/.test(py) && /safe zone/.test(py));
+  assert.ok(/TRI_GROW = 1\.15/.test(py) && /TRI_SHIFT = 0\.2/.test(py) && /TRI_S = 1\.3 \* TRI_GROW/.test(py) && /TRI_DX = -0\.8 - TRI_SHIFT \* TRI_W/.test(py) && /safe zone/.test(py));
   const svg = readCss(new URL('../web/favicon.svg', import.meta.url), 'utf8');
-  assert.ok(/M10 6\.9l15\.6 9\.1-15\.6 9\.1z/.test(svg));
+  assert.ok(/M5\.63 5\.54l17\.94 10\.46-17\.94 10\.46z/.test(svg), 'the favicon triangle is the script\'s: 17.94 wide, base at 5.63');
   const man = readCss(new URL('../web/manifest.webmanifest', import.meta.url), 'utf8');
-  assert.equal([...man.matchAll(/\.png\?v=5\.3"/g)].length, 4);
+  assert.equal([...man.matchAll(/\.png\?v=5\.44"/g)].length, 4);
   const html = readCss(new URL('../web/index.html', import.meta.url), 'utf8');
-  assert.ok(/apple-touch-icon\.png\?v=5\.3/.test(html) && /favicon\.svg\?v=5\.3/.test(html));
+  assert.ok(/apple-touch-icon\.png\?v=5\.44/.test(html) && /favicon\.svg\?v=5\.44/.test(html));
 });
 test('show page: opens at the top, no scroll-to-episode and no flash (#24)', () => {
   const src = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
@@ -1137,6 +1137,7 @@ test('detail titles (#27): no text-wrap balance, no page width cap on the movie 
 
 // ------------------------------------------------------------------ the notch (#28) --
 import { playerTitleParts, playerTitleText, playsInline, fullscreenRoutes } from '../web/lib.js';
+import { PLAY_GLYPH, PLAY_SHIFT, PLAY_GROW, playPath, NOTCH_PLAY_ICON_5_43, NOTCH_PLAY_INK_KEPT, NOTCH_PLAY_TRANSLATE } from '../web/lib.js';
 import { notchGeometry, roundedPolygon, notchPath, notchArc, NOTCH_GAP, NOTCH_BAND_MIN, notchRadius, ROW_PAD_R, NOTCH_PAD, NOTCH_BELOW, NOTCH_PLAY, NOTCH_PLAY_WALL, NOTCH_PLAY_TILE, NOTCH_PLAY_SPAN, NOTCH_PLAY_SHIFT, NOTCH_PLAY_INK, NOTCH_PLAY_ICON, NOTCH_PLAY_ICON_BEFORE, NOTCH_PLAY_SHRINK, playLayout, ROW_PAD, STRIP_GAP as GAP47, NOTCH_EXTRA, NOTCH_TILE_GROW } from '../web/lib.js';
 const SR = { left: 14, right: 157, top: 26, bottom: 106 }, BR = { left: 740, right: 820, top: 26, bottom: 106 };   // the 834 px iPad: buttons 80 px tall, 26 px under the top, 14 px from the edges
 test('notch geometry (#35, #43, #53): the notch ends level with the controls (it hung 8 px lower until 5.20), its tiles are as tall as the controls; the walls are the scoop radius out from the buttons', () => {
@@ -1406,7 +1407,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.43.0', 'app.js?b=5.43.0', 'lib.js?b=5.43.0', 'sfx.js?b=5.43.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.44.0', 'app.js?b=5.44.0', 'lib.js?b=5.44.0', 'sfx.js?b=5.44.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -1853,13 +1854,13 @@ test('#46 the thin black top band is static: in index.html as the first child of
 });
 
 test('notch spacing (#47): the Play triangle sits close to the wall and far from the first recent, the recents are further apart, the tap target stays wide', () => {
-  assert.equal(NOTCH_PLAY_WALL, 30); assert.equal(NOTCH_PLAY_TILE, 27, 'v5.25: 18 before the triangle shrank'); assert.equal(GAP47, 14);
+  assert.equal(NOTCH_PLAY_WALL, 30); assert.ok(Math.abs(NOTCH_PLAY_TILE - 21.67) < .01, 'v5.44.0 (#78): the triangle grew 15%, the gap to the first recent is what is left of the span (27 in 5.25 to 5.43.0)'); assert.equal(GAP47, 14);
   assert.ok(NOTCH_PLAY_WALL < 39.5 && NOTCH_PLAY_TILE > 13.5 && GAP47 > 8, 'before: 39.5 from the wall, 13.5 to the first recent, 8 between recents');
   assert.ok(NOTCH_PLAY >= 44 && NOTCH_PLAY - NOTCH_PLAY_INK.left - NOTCH_PLAY_INK.width > 0, 'tap target 72 px (at least 44), made of invisible padding round the 36 px ink (45 before 5.25)');
   // the ink, from the wall: box left (wall + ml + padFromWall) + ink.left = NOTCH_PLAY_WALL; and the first recent starts NOTCH_PLAY_TILE after the ink's right edge
   for (const pad of [0, ROW_PAD]) {
     const l = playLayout(pad), boxLeft = pad + l.ml, inkL = boxLeft + NOTCH_PLAY_INK.left, inkR = inkL + NOTCH_PLAY_INK.width, boxR = boxLeft + NOTCH_PLAY, tile0 = boxR + l.mr + GAP47;
-    assert.equal(inkL, NOTCH_PLAY_WALL); assert.equal(tile0 - inkR, NOTCH_PLAY_TILE); assert.equal(l.lead, tile0);
+    assert.ok(Math.abs(inkL - NOTCH_PLAY_WALL) < 1e-9); assert.ok(Math.abs(tile0 - inkR - NOTCH_PLAY_TILE) < 1e-9, 'float-safe since 5.44.0 (#78): the ink is 41.33 wide'); assert.ok(Math.abs(l.lead - tile0) < 1e-9);
   }
   assert.ok(NOTCH_PLAY + Math.min(0, playLayout().ml) >= 44, 'the part of the button inside the wall is still at least 44 px');
   // the recents that fit whole, before (gap 8, 39.5 / 13.5) and after (gap 14, 16 / 32): the iPad portrait notch is 547 px between its walls, 834 px wide
@@ -2054,7 +2055,7 @@ test('notch triangle offset (#52): 15% of the wall-to-first-recent span to the r
   assert.ok(NOTCH_PLAY_TILE >= GAP47, 'the triangle is never closer to the first recent than recents are to each other');
   assert.ok(playLayout().ml >= 0 && playLayout().mr >= -0.5 && NOTCH_PLAY + playLayout().ml >= 44,   // v5.25: the right margin only cancels the button's invisible right slack (13.1 px) against the 27 px gap, so it is about 0 and may be a hair under
     'the tap target keeps its 72 px and is at least 44');
-  assert.equal(NOTCH_PLAY, 72); assert.equal(NOTCH_PLAY_INK.width, 36, '45 before 5.25');
+  assert.equal(NOTCH_PLAY, 72); assert.ok(Math.abs(NOTCH_PLAY_INK.width - 41.33) < .01, '45 before 5.25, 36 in 5.25 to 5.43.0, 41.33 since 5.44.0 (#78)');
   const fit = (w) => stripFit(Array(30).fill('movie'), 80, Math.max(0, w - playLayout().lead - NOTCH_PAD), GAP47);
   assert.equal(fit(547), 6); assert.equal(fit(557), 6);
 });
@@ -2158,7 +2159,7 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
   assert.ok(/\.cards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(html) && !/max-width: 680px/.test(html), '2x2 at every size, not a narrow column');
   assert.ok(!/class="num"|<details|Do it by hand|id="next"|id="check"/.test(html), 'no numbered steps, no single Next button, no by-hand section');
   for (const k of ['shortcut', 'certificate', 'motion', 'camera']) assert.ok(new RegExp(`<a class="btn" role="button" data-k="${k}">`).test(html), 'a bottom button on the ' + k + ' card');
-  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.43\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
+  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.44\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
   assert.ok(/fetch\('https:\/\/' \+ HOST \+ '\/healthz', \{ mode: 'no-cors'/.test(html) && /HOST = 'kidsmedia\.local'/.test(html) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 8000\)/.test(html) && /setInterval\(function \(\) \{ if \(!document\.hidden && certTrusted !== true\) testCert\(\); \}, 3000\)/.test(html), 'the trust test: no-cors, 8 s, every 3 s while visible and not green');
   assert.ok(/addEventListener\('pageshow'/.test(html) && /addEventListener\('visibilitychange'/.test(html) && /p\.onchange/.test(html), 'it re-reads when the page comes back and when a permission changes');
   assert.ok(/location\.replace\('https:\/\/' \+ HOST \+ '\/secure#' \+ hopFragment\(\{ sc: saved\.sc, at: saved\.at, now: Date\.now\(\) \}\)\)/.test(html) && /window\.isSecureContext === true \|\| location\.protocol !== 'http:'/.test(html), 'trusted on http: it goes to https by itself, carrying the setup flag, the Shortcut state and the certificate in the hash');
@@ -2335,18 +2336,18 @@ test('secure page (#54 v2): live progress: a working spinner, one current ring, 
 
 test('Play triangle size (#55, 5.25.0): 20% smaller from one token; the left edge, the centre line, the recents and the tap target stay', () => {
   assert.equal(NOTCH_PLAY_SHRINK, 0.2); assert.equal(NOTCH_PLAY_ICON_BEFORE, 68);
-  assert.equal(NOTCH_PLAY_ICON, Math.round(NOTCH_PLAY_ICON_BEFORE * (1 - NOTCH_PLAY_SHRINK))); assert.equal(NOTCH_PLAY_ICON, 54);
-  assert.equal(NOTCH_PLAY_INK.width, 36, 'the ink is 36 px wide (45 before)'); assert.equal(NOTCH_PLAY_INK.width / 45, 0.8); assert.equal(NOTCH_PLAY_INK.height, 40.5, '40.5 px tall (51 before)');
+  assert.equal(NOTCH_PLAY_ICON_5_43, Math.round(NOTCH_PLAY_ICON_BEFORE * (1 - NOTCH_PLAY_SHRINK))); assert.equal(NOTCH_PLAY_ICON_5_43, 54); assert.equal(NOTCH_PLAY_ICON, Math.round(54 * (1 + PLAY_GROW)), '#78: 15% more'); assert.equal(NOTCH_PLAY_ICON, 62);
+  assert.ok(Math.abs(NOTCH_PLAY_INK.width - 41.33) < .01, 'the ink is 41.33 px wide (36 in 5.25 to 5.43.0, 45 before)'); assert.equal(NOTCH_PLAY_INK.height, 46.5, '46.5 px tall (40.5, 51)');
   const sv = (CSS.match(/\.stplay svg \{[^}]*\}/) || [''])[0];
-  assert.ok(new RegExp(`width: ${NOTCH_PLAY_ICON}px; height: ${NOTCH_PLAY_ICON}px`).test(sv) && /translate: 1\.5px 0/.test(sv), 'the CSS glyph box is the token, its centroid shift scales with it (1.9 px at 68, 1.5 px at 54)');
+  assert.ok(new RegExp(`width: ${NOTCH_PLAY_ICON}px; height: ${NOTCH_PLAY_ICON}px`).test(sv) && new RegExp(`translate: ${NOTCH_PLAY_TRANSLATE}px 0`).test(sv), 'the CSS glyph box is the token and its box shift is NOTCH_PLAY_TRANSLATE (#78)');
   assert.ok(!/68px; height: 68px; fill: var\(--sun\)/.test(CSS));
   // the left edge stays 30 px from the wall (30.5 measured), so only the right side moves in; the first recent starts where it did
   assert.equal(NOTCH_PLAY_WALL, 30);
   for (const pad of [0, ROW_PAD]) { const l = playLayout(pad); assert.equal(pad + l.ml + NOTCH_PLAY_INK.left, NOTCH_PLAY_WALL); assert.equal(l.lead, NOTCH_PLAY_SPAN); }
-  assert.equal(NOTCH_PLAY_SPAN, 93); assert.equal(NOTCH_PLAY_TILE, 27, 'the gap to the first recent grew by what the triangle shrank: 18 + 9');
+  assert.equal(NOTCH_PLAY_SPAN, 93); assert.ok(Math.abs(NOTCH_PLAY_TILE - 21.67) < .01, 'the gap to the first recent is what is left of the span (27 before the 15% growth of #78)');
   assert.equal(NOTCH_PLAY, 72, 'the tap target is unchanged: 72 wide, as tall as the tiles, so at least 64'); assert.ok(NOTCH_PLAY >= 64);
   // the vertical centre: the path's centroid is at the middle of its box at any size
-  assert.ok(/M7 4\.5v15l13-7\.5z/.test(readFileSync(new URL('../web/app.js', import.meta.url), 'utf8')), '(4.5 + 19.5 + 12) / 3 = 12: the centroid is on the centre line');
+  assert.ok(/M4\.4 4\.5v15l13-7\.5z/.test(playPath()), '(4.5 + 19.5 + 12) / 3 = 12: the centroid is still on the centre line (only x moved)');
   assert.equal(stripFit(Array(30).fill('movie'), 80, Math.max(0, 547 - playLayout().lead - NOTCH_PAD), GAP47), 6, 'the tile counts do not change (iPad portrait notch: 6)');
 });
 
@@ -3010,4 +3011,26 @@ test('#70 WebKit (sort.mjs): the up arrow is higher and the down arrow lower, th
     for (const [dirKey, key] of [['asc', 'up'], ['desc', 'down']]) assert.ok(v.show[dirKey].arrowOffset.head !== w.show[dirKey].arrowOffset.head, k + ': the show page\'s inline control follows too (' + key + ')');
     assert.deepEqual(v.errs, [], k); assert.equal(v.quiet.active, true, k + ': the run was quiet');
   }
+});
+
+// ---- #78 (5.44.0): every play triangle is drawn 20% of its own width further left inside its box, and 15% bigger
+test('#78: one path, one named shift; every icon(play) uses it; the notch keeps its drawn left edge; the glyphs are 15% bigger; the app icons follow the same rule', () => {
+  assert.equal(PLAY_SHIFT, 0.2); assert.equal(PLAY_GROW, 0.15);
+  assert.equal(playPath(0), 'M7 4.5v15l13-7.5z', 'shift 0 is the old path'); assert.equal(playPath(), 'M4.4 4.5v15l13-7.5z');
+  assert.equal(+(PLAY_GLYPH.x - 4.4).toFixed(2), 0.2 * PLAY_GLYPH.w, 'the left edge is 20 percent of the glyph width (2.6 units of 13) left of where it was');
+  const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
+  assert.ok(/play: \['fill', playPath\(\)\]/.test(app) && !/M7 4\.5v15/.test(app) && !/M4\.4 4\.5/.test(app), 'the icon table builds the path from lib.js and holds no copy');
+  for (const call of app.match(/icon\('play'\)|MENU_ICON = \{ play: 'play'/g) || []) assert.ok(call, call);
+  assert.ok((app.match(/icon\('play'\)/g) || []).length >= 6 && !/<path d="M[\d.]+ [\d.]+v15l13/.test(app), 'every play glyph goes through icon()');
+  // the notch: the drawn left edge is where the owner approved it; only the size grew
+  assert.ok(Math.abs(NOTCH_PLAY_INK.left - NOTCH_PLAY_INK_KEPT) < .01 && NOTCH_PLAY_INK_KEPT === 22.875, 'drawn left edge ' + NOTCH_PLAY_INK.left);
+  assert.ok(Math.abs(NOTCH_PLAY_INK.width - 41.33) < .01 && NOTCH_PLAY_TRANSLATE === 9.38);
+  // the growth, in each container's CSS
+  const css = CSS, has = (re) => assert.ok(re.test(css), String(re));
+  has(/\.resume svg \{ flex: none; width: 46px; height: 46px; \}/); has(/\.mplay svg \{ flex: none; width: 41px; height: 41px; \}/); has(/\.alt svg \{ width: 1\.15em; height: 1\.15em; \}/);
+  has(/\.playicon svg \{ width: 60%; height: 60%; margin-left: 6%; \}/); has(/\.bigplay svg \{ width: 60%; height: 60%; margin-left: 6%; \}/); has(/\.tmitem svg\[data-g="play"\] \{ width: 37px; height: 37px; margin: -2\.5px; \}/);
+  assert.ok(46 / 40 === 1.15 && Math.round(36 * 1.15) === 41 && Math.round(32 * 1.15) === 37 && Math.round(.52 * 1.15 * 100) === 60, 'each is the old size times 1.15');
+  // the app icons: make-icon.py and the favicon carry the same rule (the PNGs are regenerated from the script)
+  const py = readFileSync(new URL('../tools/make-icon.py', import.meta.url), 'utf8');
+  assert.ok(/TRI_GROW = 1\.15/.test(py) && /TRI_SHIFT = 0\.2/.test(py));
 });

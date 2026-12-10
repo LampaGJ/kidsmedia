@@ -18,10 +18,14 @@ import zlib
 
 # The play triangle, in a 32-unit box. Its base is on the left, so its centre of mass (the centroid, one third of the way from the base) sits left of the
 # middle of its bounding box. v5.3 (#34): bigger (TRI_S times the old 12 x 14), and placed by its CENTROID, which sits TRI_DX units left of the icon centre
-# (the owner: the heavy base end felt too centred, so the whole shape moves left). Before: centroid 0.6 right of centre, bounding box 2.6 right.
-TRI_S = 1.3
+# (the owner: the heavy base end felt too centred, so the whole shape moves left). Before #34: centroid 0.6 right of centre, bounding box 2.6 right.
+# v5.44.0 (#78, the owner, 2026-12-10: every play icon "shifted by 20% of its own width and generally increased in size"): TRI_GROW makes the triangle 15% bigger, and TRI_SHIFT moves it a further 20% of its OWN width
+# left of where #34 put it. Same rule as the in-app icon (web/lib.js PLAY_SHIFT, PLAY_GROW).
+TRI_GROW = 1.15
+TRI_SHIFT = 0.2
+TRI_S = 1.3 * TRI_GROW
 TRI_W, TRI_H = 12 * TRI_S, 14 * TRI_S
-TRI_DX = -0.8
+TRI_DX = -0.8 - TRI_SHIFT * TRI_W
 TRI_CX = 16 + TRI_DX                                   # the centroid's x
 TRI_BASE, TRI_TIP = TRI_CX - TRI_W / 3, TRI_CX + 2 * TRI_W / 3
 

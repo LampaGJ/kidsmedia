@@ -811,6 +811,14 @@ export const latestReach = (l) => l.spread + l.blur;   // how far a glow layer r
 export const isLatestTile = (i) => i === 0;
 export const NOTCH_TOP_INSET = latestReach(LATEST_GLOW[0]);   // v5.21 (#53): 10 px, from the top strip's lower edge to the first tile: the tight glow's own reach (ring 3 px, then the glow fading out to 10), no more; it was 18 px of black (the tile row hung centred on the controls). The phone row keeps its 8 px
 export const NOTCH_TILE_GROW = 0;      // ...and its tiles are as tall as the controls (80 px; they were 112 in 5.4.0), so the Play triangle, the tiles, the sort icon and the search glass share one centre line
+/** (#78, 5.44.0) The Play triangle as it was drawn until 5.43.0: 'M7 4.5v15l13-7.5z' in a 24 box, 13 wide and 15 tall. */
+export const PLAY_GLYPH = { x: 7, y: 4.5, w: 13, h: 15 };
+/** (#78) ONE named value (owner, 2026-12-10): every Play triangle is drawn this share of its OWN width further LEFT inside its box, because the broad base at the left looks heavy. 0.2 of 13 units = 2.6 units. Change it here and nowhere else. */
+export const PLAY_SHIFT = 0.2;
+/** (#78) The growth (owner: "generally increasing their size within any container"): about 15 percent, in each container's own CSS. */
+export const PLAY_GROW = 0.15;
+/** The path of the Play icon in the icon table (app.js): 'M4.4 4.5v15l13-7.5z' at the default shift. */
+export const playPath = (shift = PLAY_SHIFT) => 'M' + +(PLAY_GLYPH.x - shift * PLAY_GLYPH.w).toFixed(2) + ' ' + PLAY_GLYPH.y + 'v' + PLAY_GLYPH.h + 'l' + PLAY_GLYPH.w + '-' + PLAY_GLYPH.h / 2 + 'z';
 export const NOTCH_PLAY = 72;          // the Play triangle's tap target (72 px wide, as tall as the tiles; no disc): invisible padding round the ink, so the target stays at least 44 px wide however close the glyph sits to the wall
 // v5.15 (#47): the Play triangle sits close to the notch's wall and far from the first recent. Three spacings, measured from the triangle's INK (not its box), as tokens:
 // v5.20 (#52): the owner found 5.15's 16 px too far left and asked for about 15% more to the right: 15% of the span from the wall to the first recent's left edge (NOTCH_PLAY_SPAN, 93 px: it does
@@ -822,13 +830,19 @@ export const NOTCH_PLAY_WALL = 16 + NOTCH_PLAY_SHIFT;     // from the notch's wa
 // side moves in; the recents stay where they are (the span above does not change), so the gap from the triangle to the first recent grows by the amount the triangle shrank.
 export const NOTCH_PLAY_SHRINK = 0.2;
 export const NOTCH_PLAY_ICON_BEFORE = 68;                                                  // the glyph's box in 5.12 to 5.24 (.stplay svg, px): a 36.8 x 42.5 px triangle plus its rounded 8.5 px stroke = 45 x 51 px of ink
-export const NOTCH_PLAY_ICON = Math.round(NOTCH_PLAY_ICON_BEFORE * (1 - NOTCH_PLAY_SHRINK));   // 54: the glyph's box now (.stplay svg width and height in app.css); everything below follows from it
-const PLAY_VIEWBOX = 24, PLAY_INK_UNITS = 13 + 3, PLAY_INK_X0 = 7 - 1.5, PLAY_CENTROID_SHIFT = 2 / 3;   // the path 'M7 4.5v15l13-7.5z' in a 24 box: 13 wide, 15 tall, drawn with a 3 stroke; its centroid is 2/3 of a unit left of the box's centre
+export const NOTCH_PLAY_ICON_5_43 = Math.round(NOTCH_PLAY_ICON_BEFORE * (1 - NOTCH_PLAY_SHRINK));   // 54: the glyph's box in 5.25 to 5.43.0
+// v5.44.0 (#78): the notch's triangle grows by PLAY_GROW like every other, but keeps the DRAWN position the owner approved (5.38.x, #65 and #71): its left edge stays NOTCH_PLAY_INK_KEPT px from the button's edge and only the right side
+// moves out. The shift now lives inside the glyph (PLAY_SHIFT), so the glyph's box moves right by NOTCH_PLAY_TRANSLATE (.stplay svg translate) to put the drawn pixels back.
+export const NOTCH_PLAY_ICON = Math.round(NOTCH_PLAY_ICON_5_43 * (1 + PLAY_GROW));   // 62: the glyph's box now (.stplay svg width and height in app.css); everything below follows from it
+export const NOTCH_PLAY_INK_KEPT = 22.875;                                                  // the triangle's drawn left edge, px from the button's left edge, in 5.25 to 5.43.0 (6 + 3 + 1.5 + 12.375): it does not move
+const PLAY_VIEWBOX = 24, PLAY_INK_UNITS = PLAY_GLYPH.w + 3, PLAY_INK_X0 = PLAY_GLYPH.x - PLAY_SHIFT * PLAY_GLYPH.w - 1.5;   // the ink: the (shifted) path's left edge less half the 3-unit stroke = 2.9 units (5.5 until 5.43.0), the path 13 wide, 15 tall, drawn with a 3 stroke
 const PLAY_BTN_PAD = 6;                                                                    // the button's own side padding (the default 6 px): the glyph box is centred in the 60 px left between them, or starts at the left padding when it is wider (68 px: 6.0 measured from the button's edge; 54 px: 9.0)
+const NOTCH_BOX_LEFT = PLAY_BTN_PAD + Math.max(0, (NOTCH_PLAY - 2 * PLAY_BTN_PAD - NOTCH_PLAY_ICON) / 2);   // 6: the 62 px box is wider than the 60 px between the button's paddings, so it starts at the left padding
+export const NOTCH_PLAY_TRANSLATE = +(NOTCH_PLAY_INK_KEPT - NOTCH_BOX_LEFT - (PLAY_INK_X0 * NOTCH_PLAY_ICON) / PLAY_VIEWBOX).toFixed(2);   // 9.38 px: the glyph's box moves right (1.5 px until 5.43.0, which was its centroid's shift)
 export const NOTCH_PLAY_INK = {                                                            // where the triangle's ink lies inside its 72 px button
-  left: PLAY_BTN_PAD + Math.max(0, (NOTCH_PLAY - 2 * PLAY_BTN_PAD - NOTCH_PLAY_ICON) / 2) + (PLAY_CENTROID_SHIFT * NOTCH_PLAY_ICON) / PLAY_VIEWBOX + (PLAY_INK_X0 * NOTCH_PLAY_ICON) / PLAY_VIEWBOX,   // 23.5 at 68 px (measured at four viewports: 23.5 to 23.7), 22.875 at 54
-  width: (PLAY_INK_UNITS * NOTCH_PLAY_ICON) / PLAY_VIEWBOX,                                // 45 at 68 px, 36 at 54 (20% less)
-  height: (15 + 3) * NOTCH_PLAY_ICON / PLAY_VIEWBOX,                                       // 51 at 68 px, 40.5 at 54
+  left: NOTCH_BOX_LEFT + NOTCH_PLAY_TRANSLATE + (PLAY_INK_X0 * NOTCH_PLAY_ICON) / PLAY_VIEWBOX,   // 22.87 (22.875 until 5.43.0: the same drawn edge)
+  width: (PLAY_INK_UNITS * NOTCH_PLAY_ICON) / PLAY_VIEWBOX,                                // 45 at 68 px, 36 at 54, 41.33 at 62 (15% more)
+  height: (15 + 3) * NOTCH_PLAY_ICON / PLAY_VIEWBOX,                                       // 51 at 68 px, 40.5 at 54, 46.5 at 62
 };
 export const NOTCH_PLAY_TILE = NOTCH_PLAY_SPAN - NOTCH_PLAY_WALL - NOTCH_PLAY_INK.width;   // from the triangle's right edge to the first recent (13.5 px in 5.14, 32 in 5.15, 18 in 5.20 to 5.24, 27 now: never less than STRIP_GAP, 14)
 /**

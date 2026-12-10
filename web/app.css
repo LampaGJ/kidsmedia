@@ -215,12 +215,12 @@ body[data-strip="row"]:not([data-notch="off"]) #home { padding-top: calc(var(--s
   min-height: clamp(112px, 16vw, 150px); border-radius: 40px; background: var(--grad); color: #2b0f00;
   font-size: clamp(48px, 10vw, 84px); font-weight: 900; box-shadow: 0 14px 36px -6px rgba(255,107,107,.6);
 }
-.play svg { width: .95em; height: .95em; }
+.play svg { width: 1.09em; height: 1.09em; }   /* #78: 15% bigger (.95em before). No element uses .play today; the rule stays in step */
 .alt {
   display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 76px; margin-top: 16px;
   border-radius: 30px; background: rgba(255,255,255,.16); font-size: var(--fs-big);
 }
-.alt svg { width: 1em; height: 1em; }
+.alt svg { width: 1.15em; height: 1.15em; }   /* #78: 15% bigger ('Play this one') */
 .round.back { position: fixed; z-index: var(--z-back); top: calc(var(--sat) + var(--ctop)); width: var(--sb); height: var(--sb); background: rgba(27,17,64,.72); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .round.back { left: var(--edgeL); background: rgba(27,17,64,.86); box-shadow: 0 6px 18px rgba(0,0,0,.5), 0 0 0 3px rgba(255,255,255,.92); }   /* v5.3: it can sit on the poster, so it is ringed and nearly solid */
 /* The favorite heart sits at the END of the title, inside a nowrap span with the last word, so it never wraps alone. Inactive:
@@ -290,7 +290,7 @@ body[data-strip="row"]:not([data-notch="off"]) #home { padding-top: calc(var(--s
   position: absolute; left: 50%; top: 50%; width: clamp(60px, 14vw, 100px); height: clamp(60px, 14vw, 100px); margin: calc(clamp(60px, 14vw, 100px) / -2) 0 0 calc(clamp(60px, 14vw, 100px) / -2);
   display: grid; place-items: center; border-radius: 50%; background: rgba(27,17,64,.68); color: #fff; box-shadow: 0 6px 20px rgba(0,0,0,.4);
 }
-.playicon svg { width: 52%; height: 52%; margin-left: 6%; }
+.playicon svg { width: 60%; height: 60%; margin-left: 6%; }   /* #78: 15% bigger (52% before): the ink reaches 0.47 of the circle's radius at the farthest corner */
 .eptext { padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 4px; }
 .eptitle { padding-bottom: .16em; font-size: clamp(24px, 3.6vw, 34px); line-height: 1.1; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .epmeta { color: var(--muted); font-size: var(--fs-small); }
@@ -318,7 +318,7 @@ body.playing { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden
 .pstage video { position: absolute; inset: 0; width: 100%; height: 100%; background: #000; object-fit: contain; border-radius: inherit; }
 .pposter { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; border-radius: 18px; background: #000; pointer-events: none; }
 .bigplay { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; display: grid; place-items: center; background: var(--sun); color: #2b1a00; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
-.bigplay svg { width: 52%; height: 52%; margin-left: 6%; }
+.bigplay svg { width: 60%; height: 60%; margin-left: 6%; }   /* #78: 15% bigger (52% before) */
 .bigplay:active { transform: scale(.94); }
 .perr { position: absolute; left: 16px; right: 16px; bottom: 16px; padding: 18px 22px; border-radius: 26px; background: rgba(27,17,64,.92); text-align: center; color: var(--sun); font-size: var(--fs-big); line-height: 1.15; }
 
@@ -419,7 +419,7 @@ html[data-wobble] #grid .card .poster { rotate: calc(var(--wx, 0) * var(--mv) * 
   flex: none; display: grid; place-items: center; width: 72px; height: var(--th, 80px); margin-left: var(--play-ml, 0px); margin-right: var(--play-mr, 0px); margin-bottom: calc(-1 * var(--play-dy, 0px)); pointer-events: auto; background: none; color: var(--sun);
 }
 .stplay:disabled { opacity: .4; }
-.stplay svg { width: 54px; height: 54px; fill: var(--sun); stroke: var(--sun); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; translate: 1.5px 0; }   /* v5.25 (#55): 54 px = NOTCH_PLAY_ICON (68 until 5.24, 20% less): a 29.3 x 33.8 px triangle plus its rounded 6.75 px stroke = 36 x 40.5 px of ink; 1.5 px right puts its centroid, not its box, on the button's centre */
+.stplay svg { width: 62px; height: 62px; fill: var(--sun); stroke: var(--sun); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; translate: 9.38px 0; }   /* v5.44.0 (#78): 62 px = NOTCH_PLAY_ICON (54 until 5.43.0, 15% more): a 41.3 x 46.5 px ink. The glyph is drawn 20% of its width further left inside its box now, so the BOX moves right by NOTCH_PLAY_TRANSLATE (9.38 px) and the drawn left edge stays 22.87 px from the button's edge, where the owner approved it (#65, #71): only the right side grew */
 .stplay:focus-visible { outline: 4px solid var(--ring-color, #fff); outline-offset: 3px; }
 body:not([data-view="home"]) .strip:not(.leaving), body[data-search="open"] .strip { opacity: 0; visibility: hidden; }   /* .leaving: the slide out (motion.css) runs first and ends hidden */
 .mini {
@@ -473,6 +473,7 @@ body:has(.mini.latest.fired) .nglow i { animation: minipop var(--dur-pop) var(--
 }
 .tmitem { display: flex; align-items: center; gap: 16px; min-height: 72px; padding: 0 26px 0 20px; border-radius: 16px; font-size: 26px; font-weight: 900; text-align: left; color: #2b1a00; }
 .tmitem svg { flex: none; width: 32px; height: 32px; stroke-width: 2.5px; }
+.tmitem svg[data-g="play"] { width: 37px; height: 37px; margin: -2.5px; }   /* #78: the Play row's triangle 15% bigger; the negative margin keeps its layout box 32 px, so the three labels still start at the same x */
 .tmitem svg path { vector-effect: non-scaling-stroke; }
 .tmitem svg { stroke-width: 2.5; }
 .tmitem:active, .tmitem.hot { background: var(--mint); }
@@ -498,7 +499,7 @@ body:has(.mini.latest.fired) .nglow i { animation: minipop var(--dur-pop) var(--
   display: flex; align-items: center; gap: 18px; width: 100%; min-height: 88px; padding: 12px 28px; border-radius: 28px;
   background: var(--sun); color: #2b1a00; box-shadow: 0 10px 28px -6px rgba(255,210,63,.55); text-align: left;
 }
-.resume svg { flex: none; width: 40px; height: 40px; }
+.resume svg { flex: none; width: 46px; height: 46px; }   /* #78: 15% bigger (40 px before) */
 .resume .rtext { display: flex; flex-direction: column; min-width: 0; }
 .resume b { font-size: 34px; font-weight: 900; line-height: 1.05; letter-spacing: .02em; }
 .resume .rsub { font-size: clamp(20px, 3.2vw, 26px); font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
@@ -508,7 +509,7 @@ body:has(.mini.latest.fired) .nglow i { animation: minipop var(--dur-pop) var(--
 .mrow { --mh: clamp(88px, 12vw, 120px); display: flex; flex-wrap: nowrap; align-items: stretch; gap: 12px; }
 .mrow > * { min-height: var(--mh); }
 .mplay { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 14px; border-radius: 32px; background: var(--sun); color: #2b1a00; box-shadow: 0 10px 28px -6px rgba(255,210,63,.55); }
-.mplay svg { flex: none; width: 36px; height: 36px; }
+.mplay svg { flex: none; width: 41px; height: 41px; }   /* #78: 15% bigger (36 px before) */
 .mplay .rtext { display: flex; flex-direction: column; min-width: 0; text-align: left; }
 .mplay b { font-size: clamp(34px, 6vw, 56px); font-weight: 900; line-height: 1.05; letter-spacing: .02em; }
 .mplay .rsub { font-size: clamp(18px, 2.6vw, 24px); font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }

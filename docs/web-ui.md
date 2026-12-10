@@ -888,7 +888,7 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
   requests; that file is not part of this change.
 - **Start-up is failure-safe (black-screen fix, 2026-12-09).** The owner's device showed only black after v5.1 was deployed; the simulator
   never reproduced it (details and evidence: `claudedocs/research/2026-12-09-black-screen/README.md`). Four rules now hold, each with a
-  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.43.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
+  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.44.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
   watchdog's `B`), `app.js` (`lib.js?b=`, `sfx.js?b=`) and `sfx.js` (`lib.js?b=`); a browser that holds an old `lib.js` under another url
   can never pair it with a new `app.js`. **Change the id in all six places when a web file changes in a way an older copy of another file
   would break (a new export, a new element id); the test fails if they differ.** (2) Sound is optional: `app.js` loads `sfx.js` with a
@@ -1620,3 +1620,15 @@ Owner, 2026-12-10: "for sort button, up arrow needs to be somewhat higher. down 
 - **Evidence:** `claudedocs/research/2026-12-10-sort-button-polish/` (`sort.mjs`, `results-before.json`, `results-after.json`, screenshots of the closed button in both directions for A-Z and Score, and the open pop-out, Home and show page, at the four sizes, before and after). Tests: "#70 ..." in `tests/lib.test.mjs`; the #34, #42, #44 and #45 tests were updated to the new numbers.
 - **Only a real iPad or iPhone can confirm:** whether the arrow now reads as centred to the eye, whether the glass pop-out blurs what is beneath it the way the footer toggle does on the device, and whether white on the light teal is legible enough.
 
+
+## Play triangles: 20% of their width further left, 15% bigger (5.44.0, #78)
+
+Owner, 2026-12-10: every play triangle is shifted by 20% of its own width (left is optically right: the broad base heavy at the left) and made generally bigger inside its container.
+
+- **One path, one named value.** `web/lib.js` holds `PLAY_SHIFT = 0.2`, `PLAY_GROW = 0.15`, `PLAY_GLYPH` and `playPath()`. The icon table in `web/app.js` is `play: ['fill', playPath()]`, so every `icon('play')` (show Play row, movie Play, "Play this one", the episode overlay, the recents notch, the tile menu, the player's big play) draws `M4.4 4.5v15l13-7.5z`: 2.6 units, 20% of the 13-unit width, left of the old `M7 4.5v15l13-7.5z`. Pause and every other icon are unchanged.
+- **Growth, in each container's CSS:** `.resume svg` 40 to 46 px, `.mplay svg` 36 to 41 px, `.alt svg` 1em to 1.15em, `.playicon svg` and `.bigplay svg` 52% to 60%, the tile menu's Play row 32 to 37 px (`svg[data-g="play"]`, with a -2.5px margin so the label stays where it was). Tap targets are unchanged (the notch button is still 72 px wide; the rows and circles are at least 64 px).
+- **The recents notch keeps its drawn place.** Its triangle grows 54 to 62 px but its drawn left edge stays 22.875 px from the button's edge (`NOTCH_PLAY_INK_KEPT`), where #65 and #71 approved it: the glyph's box moves right by `NOTCH_PLAY_TRANSLATE` (9.38 px, `.stplay svg translate`), which cancels the shift. Only the right side grew (ink 36 x 40.5 to 41.33 x 46.5). Measured in WebKit: ink left 22.88 before, 22.87 after.
+- **App icons.** `tools/make-icon.py` has `TRI_GROW = 1.15` and `TRI_SHIFT = 0.2` (a further 20% of the triangle's own width left of the #34 position); the four PNGs and `web/favicon.svg` are regenerated from it (the maskable safe-zone assertion still holds), and the icon links and manifest carry `?v=5.44`.
+- **Known and unchanged:** the show page's Play row on a 393 px phone breaks the episode label mid-word ("Hospita / l - 4:24 / in" before, one letter fewer per line now); the icon is 6 px wider, the text column 6 px narrower.
+- **Evidence:** `claudedocs/research/2026-12-10-play-icons/` (`play.mjs`, `results-before.json` at four sizes, `results-after.json` at iPad and iPhone portrait, screenshots).
+- **Only a real iPad or iPhone can confirm:** whether the shifted triangle reads as centred in the circles and the tile menu row, and how the home-screen icon looks at 180 px after the version bump re-fetches it.
