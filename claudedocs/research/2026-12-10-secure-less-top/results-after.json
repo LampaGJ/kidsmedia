@@ -1,0 +1,542 @@
+[
+ {
+  "name": "1-nothing",
+  "sz": "iphone",
+  "errs": 0,
+  "viewH": 852,
+  "pageH": 852,
+  "scrolls": false,
+  "bodyPadTop": "16px",
+  "cardsTop": 98,
+  "cardsBottom": 741.5,
+  "freeBelowViewport": 110.5,
+  "freeBelowPage": 110.5,
+  "h1": {
+   "x": 24,
+   "y": 29,
+   "w": 257.2,
+   "h": 42
+  },
+  "back": {
+   "x": 301.2,
+   "y": 16,
+   "w": 68,
+   "h": 68
+  },
+  "cardH": [
+   314.8,
+   314.8,
+   314.8,
+   314.8
+  ],
+  "btnH": [
+   93.7,
+   93.7,
+   93.7,
+   93.7
+  ],
+  "btnPx": 22,
+  "icoPx": 117.9,
+  "cols": 2,
+  "gold": 1,
+  "overflowX": 0,
+  "states": "orange,orange,locked,locked",
+  "gapX": 14,
+  "gapY": 14
+ },
+ {
+  "name": "1-nothing",
+  "sz": "ipad-portrait",
+  "errs": 0,
+  "viewH": 1194,
+  "pageH": 1194,
+  "scrolls": false,
+  "bodyPadTop": "16px",
+  "cardsTop": 105.7,
+  "cardsBottom": 1053.8,
+  "freeBelowViewport": 140.3,
+  "freeBelowPage": 140.3,
+  "h1": {
+   "x": 40,
+   "y": 16.7,
+   "w": 402.8,
+   "h": 66.5
+  },
+  "back": {
+   "x": 726,
+   "y": 16,
+   "w": 68,
+   "h": 68
+  },
+  "cardH": [
+   461.5,
+   461.5,
+   461.5,
+   461.5
+  ],
+  "btnH": [
+   104,
+   104,
+   104,
+   104
+  ],
+  "btnPx": 25.854,
+  "icoPx": 210,
+  "cols": 2,
+  "gold": 1,
+  "overflowX": 0,
+  "states": "orange,orange,locked,locked",
+  "gapX": 25,
+  "gapY": 25
+ },
+ {
+  "name": "1-nothing",
+  "sz": "ipad-landscape",
+  "errs": 0,
+  "viewH": 820,
+  "pageH": 820,
+  "scrolls": false,
+  "bodyPadTop": "16px",
+  "cardsTop": 124,
+  "cardsBottom": 508.4,
+  "freeBelowViewport": 311.6,
+  "freeBelowPage": 311.6,
+  "h1": {
+   "x": 40,
+   "y": 16,
+   "w": 505.5,
+   "h": 84
+  },
+  "back": {
+   "x": 1072,
+   "y": 24,
+   "w": 68,
+   "h": 68
+  },
+  "cardH": [
+   384.4,
+   384.4,
+   384.4,
+   384.4
+  ],
+  "btnH": [
+   98.4,
+   98.4,
+   98.4,
+   98.4
+  ],
+  "btnPx": 25.959999,
+  "icoPx": 177,
+  "cols": 4,
+  "gold": 1,
+  "overflowX": 0,
+  "states": "orange,orange,locked,locked",
+  "gapX": 23.6,
+  "gapY": null
+ },
+ {
+  "name": "1-nothing",
+  "sz": "iphone-landscape",
+  "errs": 0,
+  "viewH": 390,
+  "pageH": 390,
+  "scrolls": false,
+  "bodyPadTop": "8px",
+  "cardsTop": 93.9,
+  "cardsBottom": 334.5,
+  "freeBelowViewport": 55.5,
+  "freeBelowPage": 55.5,
+  "h1": {
+   "x": 40,
+   "y": 19,
+   "w": 257.6,
+   "h": 42
+  },
+  "back": {
+   "x": 740,
+   "y": 8,
+   "w": 64,
+   "h": 64
+  },
+  "cardH": [
+   240.6,
+   240.6,
+   240.6,
+   240.6
+  ],
+  "btnH": [
+   72,
+   72,
+   72,
+   72
+  ],
+  "btnPx": 22,
+  "icoPx": 101.4,
+  "cols": 4,
+  "gold": 1,
+  "overflowX": 0,
+  "states": "orange,orange,locked,locked",
+  "gapX": 16.9,
+  "gapY": null
+ },
+ {
+  "name": "2-shortcut",
+  "sz": "iphone",
+  "errs": 0,
+  "viewH": 852,
+  "pageH": 852,
+  "scrolls": false,
+  "bodyPadTop": "16px",
+  "cardsTop": 98,
+  "cardsBottom": 741.5,
+  "freeBelowViewport": 110.5,
+  "freeBelowPage": 110.5,
+  "h1": {
+   "x": 24,
+   "y": 29,
+   "w": 257.2,
+   "h": 42
+  },
+  "back": {
+   "x": 301.2,
+   "y": 16,
+   "w": 68,
+   "h": 68
+  },
+  "cardH": [
+   314.8,
+   314.8,
+   314.8,
+   314.8
+  ],
+  "btnH": [
+   93.7,
+   93.7,
+   93.7,
+   93.7
+  ],
+  "btnPx": 22,
+  "icoPx": 117.9,
+  "cols": 2,
+  "gold": 1,
+  "overflowX": 0,
+  "states": "green,orange,locked,locked",
+  "gapX": 14,
+  "gapY": 14
+ },
+ {
+  "name": "2-shortcut",
+  "sz": "ipad-portrait",
+  "errs": 0,
+  "viewH": 1194,
+  "pageH": 1194,
+  "scrolls": false,
+  "bodyPadTop": "16px",
+  "cardsTop": 105.7,
+  "cardsBottom": 1053.8,
+  "freeBelowViewport": 140.3,
+  "freeBelowPage": 140.3,
+  "h1": {
+   "x": 40,
+   "y": 16.7,
+   "w": 402.8,
+   "h": 66.5
+  },
+  "back": {
+   "x": 726,
+   "y": 16,
+   "w": 68,
+   "h": 68
+  },
+  "cardH": [
+   461.5,
+   461.5,
+   461.5,
+   461.5
+  ],
+  "btnH": [
+   104,
+   104,
+   104,
+   104
+  ],
+  "btnPx": 25.854,
+  "icoPx": 210,
+  "cols": 2,
+  "gold": 1,
+  "overflowX": 0,
+  "states": "green,orange,locked,locked",
+  "gapX": 25,
+  "gapY": 25
+ },
+ {
+  "name": "2-shortcut",
+  "sz": "ipad-landscape",
+  "errs": 0,
+  "viewH": 820,
+  "pageH": 820,
+  "scrolls": false,
+  "bodyPadTop": "16px",
+  "cardsTop": 124,
+  "cardsBottom": 508.4,
+  "freeBelowViewport": 311.6,
+  "freeBelowPage": 311.6,
+  "h1": {
+   "x": 40,
+   "y": 16,
+   "w": 505.5,
+   "h": 84
+  },
+  "back": {
+   "x": 1072,
+   "y": 24,
+   "w": 68,
+   "h": 68
+  },
+  "cardH": [
+   384.4,
+   384.4,
+   384.4,
+   384.4
+  ],
+  "btnH": [
+   98.4,
+   98.4,
+   98.4,
+   98.4
+  ],
+  "btnPx": 25.959999,
+  "icoPx": 177,
+  "cols": 4,
+  "gold": 1,
+  "overflowX": 0,
+  "states": "green,orange,locked,locked",
+  "gapX": 23.6,
+  "gapY": null
+ },
+ {
+  "name": "2-shortcut",
+  "sz": "iphone-landscape",
+  "errs": 0,
+  "viewH": 390,
+  "pageH": 390,
+  "scrolls": false,
+  "bodyPadTop": "8px",
+  "cardsTop": 93.9,
+  "cardsBottom": 334.5,
+  "freeBelowViewport": 55.5,
+  "freeBelowPage": 55.5,
+  "h1": {
+   "x": 40,
+   "y": 19,
+   "w": 257.6,
+   "h": 42
+  },
+  "back": {
+   "x": 740,
+   "y": 8,
+   "w": 64,
+   "h": 64
+  },
+  "cardH": [
+   240.6,
+   240.6,
+   240.6,
+   240.6
+  ],
+  "btnH": [
+   72,
+   72,
+   72,
+   72
+  ],
+  "btnPx": 22,
+  "icoPx": 101.4,
+  "cols": 4,
+  "gold": 1,
+  "overflowX": 0,
+  "states": "green,orange,locked,locked",
+  "gapX": 16.9,
+  "gapY": null
+ },
+ {
+  "name": "3-all-done",
+  "sz": "iphone",
+  "errs": 0,
+  "viewH": 852,
+  "pageH": 970,
+  "scrolls": true,
+  "bodyPadTop": "16px",
+  "cardsTop": 306.8,
+  "cardsBottom": 950.3,
+  "freeBelowViewport": -98.3,
+  "freeBelowPage": 19.7,
+  "h1": {
+   "x": 24,
+   "y": 29,
+   "w": 257.2,
+   "h": 42
+  },
+  "back": {
+   "x": 301.2,
+   "y": 16,
+   "w": 68,
+   "h": 68
+  },
+  "cardH": [
+   314.8,
+   314.8,
+   314.8,
+   314.8
+  ],
+  "btnH": [
+   93.7,
+   93.7,
+   93.7,
+   93.7
+  ],
+  "btnPx": 22,
+  "icoPx": 117.9,
+  "cols": 2,
+  "gold": 0,
+  "overflowX": 0,
+  "states": "green,green,green,green",
+  "gapX": 14,
+  "gapY": 14
+ },
+ {
+  "name": "3-all-done",
+  "sz": "ipad-portrait",
+  "errs": 0,
+  "viewH": 1194,
+  "pageH": 1215,
+  "scrolls": true,
+  "bodyPadTop": "16px",
+  "cardsTop": 247.4,
+  "cardsBottom": 1195.4,
+  "freeBelowViewport": -1.4,
+  "freeBelowPage": 19.6,
+  "h1": {
+   "x": 40,
+   "y": 16.7,
+   "w": 402.8,
+   "h": 66.5
+  },
+  "back": {
+   "x": 726,
+   "y": 16,
+   "w": 68,
+   "h": 68
+  },
+  "cardH": [
+   461.5,
+   461.5,
+   461.5,
+   461.5
+  ],
+  "btnH": [
+   104,
+   104,
+   104,
+   104
+  ],
+  "btnPx": 25.854,
+  "icoPx": 210,
+  "cols": 2,
+  "gold": 0,
+  "overflowX": 0,
+  "states": "green,green,green,green",
+  "gapX": 25,
+  "gapY": 25
+ },
+ {
+  "name": "3-all-done",
+  "sz": "ipad-landscape",
+  "errs": 0,
+  "viewH": 820,
+  "pageH": 820,
+  "scrolls": false,
+  "bodyPadTop": "16px",
+  "cardsTop": 290,
+  "cardsBottom": 674.4,
+  "freeBelowViewport": 145.6,
+  "freeBelowPage": 145.6,
+  "h1": {
+   "x": 40,
+   "y": 16,
+   "w": 505.5,
+   "h": 84
+  },
+  "back": {
+   "x": 1072,
+   "y": 24,
+   "w": 68,
+   "h": 68
+  },
+  "cardH": [
+   384.4,
+   384.4,
+   384.4,
+   384.4
+  ],
+  "btnH": [
+   98.4,
+   98.4,
+   98.4,
+   98.4
+  ],
+  "btnPx": 25.959999,
+  "icoPx": 177,
+  "cols": 4,
+  "gold": 0,
+  "overflowX": 0,
+  "states": "green,green,green,green",
+  "gapX": 23.6,
+  "gapY": null
+ },
+ {
+  "name": "3-all-done",
+  "sz": "iphone-landscape",
+  "errs": 0,
+  "viewH": 390,
+  "pageH": 466,
+  "scrolls": true,
+  "bodyPadTop": "8px",
+  "cardsTop": 205.3,
+  "cardsBottom": 445.9,
+  "freeBelowViewport": -55.9,
+  "freeBelowPage": 20.1,
+  "h1": {
+   "x": 40,
+   "y": 19,
+   "w": 257.6,
+   "h": 42
+  },
+  "back": {
+   "x": 740,
+   "y": 8,
+   "w": 64,
+   "h": 64
+  },
+  "cardH": [
+   240.6,
+   240.6,
+   240.6,
+   240.6
+  ],
+  "btnH": [
+   72,
+   72,
+   72,
+   72
+  ],
+  "btnPx": 22,
+  "icoPx": 101.4,
+  "cols": 4,
+  "gold": 0,
+  "overflowX": 0,
+  "states": "green,green,green,green",
+  "gapX": 16.9,
+  "gapY": null
+ }
+]

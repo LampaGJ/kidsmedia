@@ -1407,7 +1407,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.44.0', 'app.js?b=5.44.0', 'lib.js?b=5.44.0', 'sfx.js?b=5.44.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.46.0', 'app.js?b=5.46.0', 'lib.js?b=5.46.0', 'sfx.js?b=5.46.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -2159,7 +2159,7 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
   assert.ok(/\.cards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(html) && !/max-width: 680px/.test(html), '2x2 at every size, not a narrow column');
   assert.ok(!/class="num"|<details|Do it by hand|id="next"|id="check"/.test(html), 'no numbered steps, no single Next button, no by-hand section');
   for (const k of ['shortcut', 'certificate', 'motion', 'camera']) assert.ok(new RegExp(`<a class="btn" role="button" data-k="${k}">`).test(html), 'a bottom button on the ' + k + ' card');
-  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.44\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
+  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.46\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
   assert.ok(/fetch\('https:\/\/' \+ HOST \+ '\/healthz', \{ mode: 'no-cors'/.test(html) && /HOST = 'kidsmedia\.local'/.test(html) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 8000\)/.test(html) && /setInterval\(function \(\) \{ if \(!document\.hidden && certTrusted !== true\) testCert\(\); \}, 3000\)/.test(html), 'the trust test: no-cors, 8 s, every 3 s while visible and not green');
   assert.ok(/addEventListener\('pageshow'/.test(html) && /addEventListener\('visibilitychange'/.test(html) && /p\.onchange/.test(html), 'it re-reads when the page comes back and when a permission changes');
   assert.ok(/location\.replace\('https:\/\/' \+ HOST \+ '\/secure#' \+ hopFragment\(\{ sc: saved\.sc, at: saved\.at, now: Date\.now\(\) \}\)\)/.test(html) && /window\.isSecureContext === true \|\| location\.protocol !== 'http:'/.test(html), 'trusted on http: it goes to https by itself, carrying the setup flag, the Shortcut state and the certificate in the hash');
@@ -3033,4 +3033,16 @@ test('#78: one path, one named shift; every icon(play) uses it; the notch keeps 
   // the app icons: make-icon.py and the favicon carry the same rule (the PNGs are regenerated from the script)
   const py = readFileSync(new URL('../tools/make-icon.py', import.meta.url), 'utf8');
   assert.ok(/TRI_GROW = 1\.15/.test(py) && /TRI_SHIFT = 0\.2/.test(py));
+});
+
+// ---- #79 (5.46.0): /secure keeps the room under the cards free
+test('/secure (#79): the content starts at the top, the cards are as tall as their content, the room under them stays free; the grids, gold card and button sizes are as before', () => {
+  const html = readFileSync(new URL('../web/secure.html', import.meta.url), 'utf8');
+  assert.ok(/main \{ flex: 1; display: flex; flex-direction: column; justify-content: flex-start;/.test(html), 'main does not centre the content in the screen');
+  const cards = (html.match(/\n\s*\.cards \{[^}]*\}/) || [''])[0];
+  assert.ok(/grid-auto-rows: auto; align-content: start;/.test(cards) && /flex: none;/.test(cards) && !/minmax\(min-content, 1fr\)/.test(cards) && !/980px/.test(cards), 'rows from content, no fill-the-screen basis: ' + cards.slice(0, 160));
+  assert.ok(!/min-height: clamp\(250px, 56dvh, 560px\)/.test(html), 'the landscape card no longer has a 56dvh floor');
+  assert.ok(/grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(html) && /grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/.test(html), '2x2 in portrait, 4 across in landscape');
+  assert.ok(/min-height: clamp\(76px, 11dvh, 104px\)/.test(html) && /min-height: clamp\(72px, 12dvh, 100px\)/.test(html), 'the buttons keep their heights (at least 64 px)');
+  assert.ok(/padding: calc\(env\(safe-area-inset-top, 0px\) \+ 16px\)/.test(html), 'the top padding keeps the safe-area inset');
 });

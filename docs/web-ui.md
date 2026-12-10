@@ -888,7 +888,7 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
   requests; that file is not part of this change.
 - **Start-up is failure-safe (black-screen fix, 2026-12-09).** The owner's device showed only black after v5.1 was deployed; the simulator
   never reproduced it (details and evidence: `claudedocs/research/2026-12-09-black-screen/README.md`). Four rules now hold, each with a
-  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.44.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
+  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.46.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
   watchdog's `B`), `app.js` (`lib.js?b=`, `sfx.js?b=`) and `sfx.js` (`lib.js?b=`); a browser that holds an old `lib.js` under another url
   can never pair it with a new `app.js`. **Change the id in all six places when a web file changes in a way an older copy of another file
   would break (a new export, a new element id); the test fails if they differ.** (2) Sound is optional: `app.js` loads `sfx.js` with a
@@ -1632,3 +1632,14 @@ Owner, 2026-12-10: every play triangle is shifted by 20% of its own width (left 
 - **Known and unchanged:** the show page's Play row on a 393 px phone breaks the episode label mid-word ("Hospita / l - 4:24 / in" before, one letter fewer per line now); the icon is 6 px wider, the text column 6 px narrower.
 - **Evidence:** `claudedocs/research/2026-12-10-play-icons/` (`play.mjs`, `results-before.json` at four sizes, `results-after.json` at iPad and iPhone portrait, screenshots).
 - **Only a real iPad or iPhone can confirm:** whether the shifted triangle reads as centred in the circles and the tile menu row, and how the home-screen icon looks at 180 px after the version bump re-fetches it.
+
+## /secure: less room above, cards as tall as their content, the rest left free (5.46.0, #79)
+
+Owner, 2026-12-10 (cut off after "Only show toast messages in", completed in #80): reduce the top padding so the cards are shorter overall and room is left on the page.
+
+- **What changed (`web/secure.html`):** `main` starts at the top (`justify-content: flex-start`; it centred the content in the screen before, which put 61 to 124 px of empty space above the header); `.cards` has `grid-auto-rows: auto; flex: none` (the rows were `minmax(min-content, 1fr)` in a `flex: 0 1 min(100%, 980px)` box, which stretched them toward the screen height); the landscape card lost its `min-height: clamp(250px, 56dvh, 560px)` floor. The safe-area inset in the body padding stays.
+- **Unchanged:** the 2x2 and 4-across grids and their gaps, the one gold card, the bare icons, the button heights (76 to 104 px portrait, 72 to 100 px landscape) and text (22 px or more), card order, states, texts, prompts and the setup chain. No toast is built here (#80).
+- **Measured in WebKit, nothing done / Shortcut done (before to after):** the first card row starts at 143.3 to 98 px (iPhone portrait), 165.8 to 105.7 (iPad portrait), 232.4 to 124 (iPad landscape), 111.7 to 93.9 (iPhone landscape); the header's own top went from 61.3 / 76.1 / 132.4 / 25.7 px to 16 / 16 / 24 / 8 px. That is about two thirds of today's gap above the cards, not half: the header (68 px) plus its gap is a floor. Card height: unchanged in portrait (314.8 iPhone, 461.5 iPad: they were already content-sized there), 459.2 to 384.4 px on iPad landscape, 240.6 px on iPhone landscape (as before). Free height under the cards: 65.3 to 110.5 (iPhone portrait), 80.1 to 140.3 (iPad portrait), 128.4 to 311.6 (iPad landscape), 37.8 to 55.5 (iPhone landscape, where the page may still scroll as before).
+- **Known, fixed by #80:** with all four cards done, the "All set" section above the cards still takes about 140 px, so the page scrolls by about 20 px on iPad portrait (free height -1.4 px) until #80 turns that section into a toast.
+- **Evidence:** `claudedocs/research/2026-12-10-secure-less-top/` (`secure.mjs`, `results-before.json`, `results-after.json`, screenshots for nothing done, Shortcut done and all done at four sizes).
+- **Only a real iPad or iPhone can confirm:** how the page sits under the Safari toolbar and the home indicator with the real safe-area insets.
