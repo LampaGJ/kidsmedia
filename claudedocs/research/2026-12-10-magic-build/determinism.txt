@@ -1,0 +1,17 @@
+# two builds, the second into an emptied web/vendor/magic/ and with another TMPDIR; shasum -a 256 of every file, then diff
+## build 1
+8707eef0533987efc5b155d64761eeb6e20793f50b9bd1a68dad1cf4719d0ed8  ./LICENSE-mediapipe-tasks-vision.txt
+6735a9ef65bf3aad58932c8ba2da1a4bf905ce5f889dea9b60c660d70dcee098  ./magic-6735a9ef.js
+8e3652235620cff0d771878720ce7f7717e5a892edcf6faf33dc158db2607528  ./MANIFEST.json
+191ac9529ae506ee0beefa6b2c945a172dab9d07d1e802a290a4e4038226658b  ./selfie_segmenter-191ac952.tflite
+63ccda62678e13d5070d638e067406717c299a6e72936979d7c6efc4ae9c272d  ./wasm-214783d4/vision_wasm_internal.js
+c17c385bfc0000852dacf350f92c19a0e4bc353c2e17d96a866259bc9f68fe8e  ./wasm-214783d4/vision_wasm_internal.wasm
+## build 2 (from scratch)
+8707eef0533987efc5b155d64761eeb6e20793f50b9bd1a68dad1cf4719d0ed8  ./LICENSE-mediapipe-tasks-vision.txt
+6735a9ef65bf3aad58932c8ba2da1a4bf905ce5f889dea9b60c660d70dcee098  ./magic-6735a9ef.js
+8e3652235620cff0d771878720ce7f7717e5a892edcf6faf33dc158db2607528  ./MANIFEST.json
+191ac9529ae506ee0beefa6b2c945a172dab9d07d1e802a290a4e4038226658b  ./selfie_segmenter-191ac952.tflite
+63ccda62678e13d5070d638e067406717c299a6e72936979d7c6efc4ae9c272d  ./wasm-214783d4/vision_wasm_internal.js
+c17c385bfc0000852dacf350f92c19a0e4bc353c2e17d96a866259bc9f68fe8e  ./wasm-214783d4/vision_wasm_internal.wasm
+## diff run1 run2
+(no difference: byte-identical, MANIFEST.json included)

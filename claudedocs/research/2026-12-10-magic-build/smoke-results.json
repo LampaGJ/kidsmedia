@@ -1,0 +1,83 @@
+{
+  "webkit": "27.2",
+  "manifestEntry": "magic-6735a9ef.js",
+  "module": {
+    "importMs": 32,
+    "exports": [
+      "GlobalSettings",
+      "PresetKey",
+      "SettingsPreset",
+      "SlotSettings",
+      "StoredSettings",
+      "attachControls",
+      "createLiveVideo",
+      "fitRect",
+      "magicAssets",
+      "parseFocus",
+      "parseStored",
+      "persistenceActions"
+    ],
+    "createLiveVideo": "function",
+    "attachControls": "function",
+    "magicAssets": {
+      "wasm": "http://127.0.0.1:55920/vendor/magic/wasm-214783d4",
+      "model": "http://127.0.0.1:55920/vendor/magic/selfie_segmenter-191ac952.tflite"
+    },
+    "exportsMatchManifest": true,
+    "fetched": [
+      {
+        "path": "/vendor/magic/magic-6735a9ef.js",
+        "status": 200,
+        "raw": 698593,
+        "wire": 194451
+      }
+    ],
+    "wireBytes": 194451
+  },
+  "live": {
+    "mode": "live",
+    "readyMs": 575,
+    "frames": 13,
+    "lastMs": 6,
+    "avgMs": 5.92,
+    "path": "gpu",
+    "error": null,
+    "width": 640,
+    "height": 480,
+    "getUserMediaCalls": [
+      "{\"audio\":false,\"video\":{\"width\":{\"ideal\":1280},\"height\":{\"ideal\":720},\"frameRate\":{\"ideal\":30}}}"
+    ],
+    "fetched": [
+      {
+        "path": "/vendor/magic/wasm-214783d4/vision_wasm_internal.js",
+        "status": 200,
+        "raw": 336957,
+        "wire": 82817
+      },
+      {
+        "path": "/vendor/magic/wasm-214783d4/vision_wasm_internal.wasm",
+        "status": 200,
+        "raw": 14936533,
+        "wire": 4317505
+      },
+      {
+        "path": "/vendor/magic/selfie_segmenter-191ac952.tflite",
+        "status": 200,
+        "raw": 249537,
+        "wire": 249537
+      }
+    ],
+    "wireBytes": 4649859
+  },
+  "totalWireBytes": 4844310,
+  "quiet": {
+    "active": true,
+    "blockedConnects": 0,
+    "mutedPlays": 1,
+    "spokenPrompts": 0
+  },
+  "consoleMessages": [
+    "warning: WebGL: non-portable extension enabled: WEBGL_polygon_mode",
+    "warning: W1210 22:37:46.295000 2333264 gl_context.cc:1136] OpenGL error checking is disabled"
+  ]
+}

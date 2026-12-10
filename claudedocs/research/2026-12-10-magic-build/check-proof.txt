@@ -1,0 +1,20 @@
+committed state                                            exit 0 (want 0)  PASS
+    build-magic --check: OK (138 inputs, 5 outputs, magic-6735a9ef.js)
+unchanged copy of cutout at another path                   exit 0 (want 0)  PASS
+    build-magic --check: OK (138 inputs, 5 outputs, magic-6735a9ef.js)
+copy with src/rate.ts changed (an input)                   exit 1 (want 1)  PASS
+    DIFFERS: input differs: src/rate.ts
+    build-magic --check: 1 difference(s); run node tools/build-magic.mjs
+magic-<hash8>.js changed on disk (an output)               exit 1 (want 1)  PASS
+    DIFFERS: output size differs: magic-6735a9ef.js (698594, manifest 698593)
+    DIFFERS: output sha256 differs: magic-6735a9ef.js
+    build-magic --check: 2 difference(s); run node tools/build-magic.mjs
+an extra file in web/vendor/magic/                         exit 1 (want 1)  PASS
+    DIFFERS: output not in the manifest: stray.txt
+    build-magic --check: 1 difference(s); run node tools/build-magic.mjs
+the wasm file missing                                      exit 1 (want 1)  PASS
+    DIFFERS: output missing: wasm-214783d4/vision_wasm_internal.wasm
+    build-magic --check: 1 difference(s); run node tools/build-magic.mjs
+restored: committed state again                            exit 0 (want 0)  PASS
+    build-magic --check: OK (138 inputs, 5 outputs, magic-6735a9ef.js)
+failures: 0

@@ -3583,3 +3583,53 @@ test('#85 on a phone on its side the fixed pop-out has compact rows so the fourt
   for (const f of ['app.js', 'index.html', 'sfx.js', 'secure.html']) assert.ok(readFileSync(new URL('../web/' + f, import.meta.url), 'utf8').includes('5.51.0'), f + ' carries the build id');
   assert.ok(!/\?b=5\.50\.1/.test(APP85 + readFileSync(new URL('../web/index.html', import.meta.url), 'utf8')), 'no stale build id in a url');
 });
+
+// ---- the Magic runtime (#86): the committed build in web/vendor/magic/ and the nginx rules that serve it
+import { readdirSync as lsMagic, statSync as statMagic } from 'node:fs';
+import { fileURLToPath as pathMagic } from 'node:url';
+
+test('magic runtime (#86): every file in MANIFEST.json exists with its recorded size and sha256, the names carry the hash, and nothing else is in the folder', () => {
+  const dir = new URL('../web/vendor/magic/', import.meta.url);
+  const m = JSON.parse(readFileSync(new URL('MANIFEST.json', dir), 'utf8'));
+  const sha = (b) => createHash('sha256').update(b).digest('hex');
+  const names = Object.keys(m.outputs);
+  assert.ok(names.length >= 5, 'the module, the wasm, its loader, the model and the licence');
+  for (const name of names) {
+    const b = readFileSync(new URL(name, dir));
+    assert.equal(b.length, m.outputs[name].bytes, name + ' size');
+    assert.equal(sha(b), m.outputs[name].sha256, name + ' sha256');
+  }
+  // the folder holds the manifest's files and MANIFEST.json, nothing stale from an older build
+  const onDisk = lsMagic(pathMagic(dir), { recursive: true }).filter((f) => statMagic(new URL(f, dir)).isFile()).map((f) => f.split('\\').join('/')).sort();
+  assert.deepEqual(onDisk, [...names, 'MANIFEST.json'].sort());
+  // a name carries the first 8 hex of its content hash, so a changed file is a new url and may be cached for a year
+  const h8 = (b) => sha(b).slice(0, 8);
+  assert.equal(m.entryFile, 'magic-' + h8(readFileSync(new URL(m.entryFile, dir))) + '.js');
+  assert.equal(m.mediapipe.modelFile, 'selfie_segmenter-' + h8(readFileSync(new URL(m.mediapipe.modelFile, dir))) + '.tflite');
+  const wd = m.mediapipe.assetDir, wv = m.mediapipe.wasmVariant;
+  assert.equal(wd, 'wasm-' + h8(Buffer.concat([readFileSync(new URL(`${wd}/${wv}.js`, dir)), readFileSync(new URL(`${wd}/${wv}.wasm`, dir))])));
+  assert.equal(wv, 'vision_wasm_internal', 'the one variant FilesetResolver.forVisionTasks(base) loads');
+  // the model is the file cutout's models.manifest.json describes
+  assert.equal(m.outputs[m.mediapipe.modelFile].sha256, m.model.sha256);
+  // what the player needs from the module, and the replay record
+  for (const e of ['createLiveVideo', 'attachControls', 'magicAssets']) assert.ok(m.exports.includes(e), 'exports ' + e);
+  assert.ok(readFileSync(new URL(m.entryFile, dir), 'utf8').includes('magicAssets'));
+  assert.equal(m.esbuild.version, '0.28.2');
+  assert.match(m.cutout.commit, /^[0-9a-f]{40}$/);
+  assert.match(m.inputsSha256, /^[0-9a-f]{64}$/);
+  assert.equal(m.outputsSha256, sha(Object.keys(m.outputs).sort().map((k) => `${k}\0${m.outputs[k].sha256}\n`).join('')));
+  assert.equal(m.toolSha256, sha(readFileSync(new URL('../tools/build-magic.mjs', import.meta.url))), 'tools/build-magic.mjs changed since the manifest was written: run node tools/build-magic.mjs');
+});
+
+test('magic runtime (#86): both nginx site files gzip wasm and cache /vendor/magic/ for a year, and stay identical after server_name', () => {
+  const read = (f) => readFileSync(new URL('../rootfs/etc/nginx/sites-available/' + f, import.meta.url), 'utf8');
+  const [plain, tls] = [read('kidsmedia'), read('kidsmedia-tls')];
+  const body = (s) => s.slice(s.indexOf('    server_name _;'));                  // verify/check-all.sh compares the two files from this line on
+  assert.equal(body(plain), body(tls));
+  for (const s of [plain, tls]) {
+    assert.match(s, /gzip_types [^;]*\bapplication\/wasm\b/);
+    assert.match(s, /location \/vendor\/magic\/ \{\s*add_header Cache-Control "public, max-age=31536000, immutable";/);
+    assert.match(s, /location ~ \^\/vendor\/magic\/\.\+\\\.wasm\$ \{\s*default_type application\/wasm;/);
+    assert.match(s, /location = \/vendor\/magic\/MANIFEST\.json \{\s*add_header Cache-Control "no-cache";/);
+  }
+});

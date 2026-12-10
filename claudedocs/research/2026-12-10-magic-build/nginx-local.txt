@@ -1,0 +1,53 @@
+== nginx -t on the port 80 site file, then on the TLS site file (certificate paths and listen address swapped for a throwaway ones)
+   nginx: the configuration file /tmp/magic-nginx/http.conf syntax is ok
+   nginx: configuration file /tmp/magic-nginx/http.conf test is successful
+   nginx: the configuration file /tmp/magic-nginx/tls.conf syntax is ok
+   nginx: configuration file /tmp/magic-nginx/tls.conf test is successful
+   nginx nginx/1.29.6, mime.types has wasm line: 1
+== curl -I (Accept-Encoding gzip)
+-- wasm-214783d4/vision_wasm_internal.wasm (-H Accept-Encoding:gzip)
+   HTTP/1.1 200 OK
+   Content-Type: application/wasm
+   Cache-Control: public, max-age=31536000, immutable
+   Content-Encoding: gzip
+-- wasm-214783d4/vision_wasm_internal.js (-H Accept-Encoding:gzip)
+   HTTP/1.1 200 OK
+   Content-Type: application/javascript
+   Cache-Control: public, max-age=31536000, immutable
+   Content-Encoding: gzip
+-- magic-6735a9ef.js (-H Accept-Encoding:gzip)
+   HTTP/1.1 200 OK
+   Content-Type: application/javascript
+   Cache-Control: public, max-age=31536000, immutable
+   Content-Encoding: gzip
+-- selfie_segmenter-191ac952.tflite (-H Accept-Encoding:gzip)
+   HTTP/1.1 200 OK
+   Content-Type: application/octet-stream
+   Content-Length: 249537
+   Cache-Control: public, max-age=31536000, immutable
+-- MANIFEST.json (-H Accept-Encoding:gzip)
+   HTTP/1.1 200 OK
+   Content-Type: application/json
+   Cache-Control: no-cache
+   Content-Encoding: gzip
+== curl -I without Accept-Encoding, the wasm
+-- wasm-214783d4/vision_wasm_internal.wasm ()
+   HTTP/1.1 200 OK
+   Content-Type: application/wasm
+   Content-Length: 14936533
+   Cache-Control: public, max-age=31536000, immutable
+== bytes on the wire (curl --compressed, size_download = bytes received, time = seconds; this Mac's CPU, not the Pi Zero W's)
+   wasm-214783d4/vision_wasm_internal.wasm              raw  14936533  wire 4317505  time 0.267691s
+   wasm-214783d4/vision_wasm_internal.js                raw    336957  wire 82817  time 0.005842s
+   magic-6735a9ef.js                                    raw    698593  wire 194451  time 0.010585s
+   selfie_segmenter-191ac952.tflite                     raw    249537  wire 249537  time 0.000776s
+== gzip -5 (nginx gzip_comp_level 5) and gzip -9 of the wasm, by hand
+   gzip -5: 4317531 bytes   gzip -9: 4243442 bytes
+== a dotfile under /vendor/magic/ is still refused
+   /vendor/magic/.DS_Store -> 404
+== the same wasm request on an nginx whose mime.types has NO wasm line (an older Pi nginx): the regex location must still give application/wasm
+-- wasm-214783d4/vision_wasm_internal.wasm ()
+   HTTP/1.1 200 OK
+   Content-Type: application/wasm
+   Content-Length: 14936533
+   Cache-Control: public, max-age=31536000, immutable
