@@ -219,7 +219,7 @@ export const LEAD_GLYPHS = false;
 /** (#76) The values that LEAD a show's facts line or an episode's, as plain text with no pill: [{ text: '9.2', label: 'Score 9.2 out of 10', lead: true }, ...].
  *  The score first, then Rotten Tomatoes. A value that is unknown is left out, so nothing stands in its place. The label is what a screen reader says. */
 export const scoreParts = (score, rt, glyphs = LEAD_GLYPHS) => [
-  scoreText(score) && { text: glyphs ? scoreText(score) : score.toFixed(1), label: 'Score ' + score.toFixed(1) + ' out of 10', lead: true },
+  scoreText(score) && { text: glyphs ? scoreText(score) : score.toFixed(1), label: 'Score ' + score.toFixed(1) + ' out of 10', lead: true, star: !glyphs },   // #81: star: the show header and the episode rows draw a white filled star before this value (app.js factNodes)
   rtText(rt) && { text: glyphs ? rtText(rt) : Math.round(rt) + '%', label: 'Rotten Tomatoes ' + Math.round(rt) + ' percent', lead: true },
 ].filter(Boolean);
 

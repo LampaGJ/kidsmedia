@@ -227,6 +227,7 @@ body[data-strip="row"]:not([data-notch="off"]) #home { padding-top: calc(var(--s
    a bare outline (no circle, no background) in the pale secondary-text lavender. Active: filled pink with a soft glow.
    The box is at least 64 x 64 px so a finger finds it; the glyph is .9em of the title, the rest is invisible padding. */
 .nw { white-space: nowrap; }
+.score svg { width: .9em; height: .9em; margin: 0 .22em 0 0; vertical-align: -.1em; color: #fff; stroke-width: 2; }   /* #81: the star before a score, in a show's facts line and in the episode rows: white, filled (svg.solid), .9 of the line's font size; it sits inside the .nw piece, so the star and the number never part */
 .grp { display: inline-block; max-width: 100%; }   /* #76: a lead value (score) and the part after it stay on one line together; wider than the column, the group wraps inside at its own separators (each piece is .nw) */
 .heart {
   --hbox: max(64px, 1.1em);
@@ -263,9 +264,10 @@ body[data-strip="row"]:not([data-notch="off"]) #home { padding-top: calc(var(--s
 /* show page: poster left; title, "n seasons - n episodes" and the season buttons to its right */
 .showhead { display: grid; grid-template-columns: var(--pw) minmax(0, 1fr); gap: var(--pgap); align-items: start; margin-left: var(--hdr-l); margin-right: var(--hdr-r); }   /* #69: the header's edges lie on the centres of the Back and Search buttons */
 .showhead .hero { height: auto; width: 100%; margin: 0; }
-.showhead h1 { text-align: left; font-size: var(--h1-2c); margin-bottom: 6px; }
+.showhead h1 { text-align: left; font-size: var(--h1-2c); margin-bottom: 0; }
 /* #77: no top offset on the info column any more: it starts level with the poster (the search button is cleared by the title's padding-right, in the portrait block near the end of this file) */
-.showhead .meta { text-align: left; margin-bottom: 16px; font-size: var(--meta-2c); }
+.showinfo { display: flex; flex-direction: column; gap: clamp(6px, 1.2vw, 12px); align-self: stretch; min-width: 0; }   /* #81: title, facts, actions at the top; the controls row (.ctrl) takes margin-top: auto, so its bottom edge is the poster's bottom edge wherever the stack is shorter than the poster */
+.showhead .meta { text-align: left; margin: 0; font-size: var(--meta-show); }   /* #81: 14% smaller than the movie page's facts line (--meta-2c) */
 .moviehead .hero { height: calc(min(40svh, 112vw) * var(--mscale-p)); }      /* portrait: the movie page's fit block (#75) replaces this with the height that is left; the landscape rule below sets height: auto */
 .moviehead, .movieinfo { display: contents; }               /* portrait: no box of their own; landscape rules are at the end of the file */
 .pills { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -357,11 +359,13 @@ body.playing { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden
 @media (max-height: 500px) { .bigplay { width: 96px; height: 96px; margin: -48px 0 0 -48px; } }   /* a phone on its side: the big button leaves room for the bar under it */
 
 
-/* season filter buttons beside the poster: compact (64 px) so a long show like The Simpsons stays beside its poster */
-.showhead .pills { gap: 8px; }
-.showhead .pills .pill { min-width: 64px; min-height: 64px; padding: 0 12px; font-size: clamp(24px, 4.2vw, 40px); }
-.showhead .pills .pill.clear { padding: 0 18px; }
-@media (min-width: 700px) { .showhead .pills .pill { min-width: 76px; min-height: 76px; } }
+/* #81: the header's last row: the season buttons at the left, the sort control at the far right, ONE line, the divider between the header and the episode list. It is the info column's last child with margin-top: auto, so its bottom edge is the poster's bottom edge (no rule under it: a rule would sit below the poster's edge and break that alignment; the list's own top margin is the space under it). Too many seasons for the room: they scroll sideways inside their own area, never wrap, never push the page; the sort control never moves or shrinks. --ch: the one height of both controls (the sort control's own 72 px, 64 px on a phone on its side). */
+.ctrl { --ch: 72px; margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+.ctrl .pills { flex: 0 1 auto; flex-wrap: nowrap; gap: 8px; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-block: 10px; margin-block: -10px; }   /* the vertical padding is room for a pill's pop and press scale inside the scroller, taken back by the negative margin: the row is exactly --ch tall */
+.ctrl .pills::-webkit-scrollbar { display: none; }
+.ctrl .pill { flex: none; min-width: var(--ch); min-height: var(--ch); padding: 0 12px; font-size: clamp(24px, 4.2vw, 40px); }
+.ctrl .pill.clear { padding: 0 18px; }
+.ctrl .sortseg.inline { flex: none; margin: 0; }
 
 /* ------------------------------------------------------------------ sort control
    One segmented pill: [label v | arrow]. In the upper-left corner on the home screens it mirrors the search button
@@ -516,19 +520,18 @@ body:has(.mini.latest.fired) .nglow i { animation: minipop var(--dur-pop) var(--
 /* ------------------------------------------------------------------ the big PLAY on an info page (v4.0)
    Under the title of a show with an unfinished episode; on a movie page it replaces the Play button, with Restart under it. */
 .resumebox { margin: 4px 0 18px; }
-/* The show page's action row (#67): the big PLAY (while some episode is unfinished) grows, Random keeps a fixed slot beside it; the same size and press feel as the movie page's Restart. Alone, Random fills the row. */
-.srow { margin: 4px 0 18px; }
-.srow .resumebox { flex: 1 1 0; min-width: 0; margin: 0; }
+/* The show page's action row (#67, #81): ONE row, [Resume (primary, grows) | Random], alongside, in every orientation. Resume exists only while some episode is unfinished (the .resumebox is hidden otherwise). Random keeps a fixed slot: its icon alone while the row is narrow, icon and 'Random' as soon as the row has the room (a container query on the row, not a guess at the screen width). Without Resume, Random is the primary: the gold of the PLAY button, its word always shown, at most 420 px wide so a wide column never gets a full-width bar. The same size and press feel as the movie page's Restart. */
+.srow { margin: 0; container: srow / inline-size; }
+.srow .resumebox { flex: 1 1 0; min-width: 0; margin: 0; container: rbox / inline-size; }
 .srow .resumebox .resume { min-height: var(--mh); height: 100%; }
-.srow .resumebox[hidden] + .rnd { flex: 1 1 auto; width: auto; }
-.srow .rnd { animation: rise var(--dur-pop) var(--ease-spring) calc(210ms * var(--spd)) backwards; }   /* the same entrance as the PLAY beside it (the keyframes are in the motion kit below) */
-@media (orientation: portrait) {   /* the info column is only the room beside the poster, and the PLAY line is long: Play and Random stack, each full width, Random keeps its word */
-  .srow { flex-direction: column; }
-  .srow .resumebox { flex: none; }
-  .srow .resumebox .resume { height: auto; }
-  .srow .restart.rnd { flex: none; width: auto; padding: 0 18px; }
-  .srow .rnd .bl { display: inline; }
-}
+.srow .restart.rnd { flex: none; width: var(--mh); padding: 0; animation: rise var(--dur-pop) var(--ease-spring) calc(210ms * var(--spd)) backwards; }   /* the same entrance as the PLAY beside it (the keyframes are in the motion kit below) */
+.srow .rnd .bl { display: none; }
+@container srow (min-width: 400px) { .srow .restart.rnd { width: auto; padding: 0 22px; } .srow .rnd .bl { display: inline; } }
+.srow .resumebox[hidden] + .rnd { flex: 1 1 auto; width: auto; min-width: var(--mh); max-width: 420px; padding: 0 22px; background: var(--sun); color: #2b1a00; box-shadow: 0 10px 28px -6px rgba(255,210,63,.55); }
+.srow .resumebox[hidden] + .rnd .bl { display: inline; }
+@container rbox (max-width: 230px) { .srow .resumebox .resume .rsub { display: none; } .srow .resumebox .resume { padding-inline: 14px; gap: 10px; } .srow .resumebox .resume b { font-size: 30px; } .srow .resumebox .resume svg { width: 36px; height: 36px; } }
+@container rbox (max-width: 125px) { .srow .resumebox .resume .rtext { display: none; } .srow .resumebox .resume { justify-content: center; padding-inline: 0; } }
+svg[data-g="dice"] path { fill-rule: evenodd; }   /* #81: the pips are holes: the background shows through them */
 .resume {
   display: flex; align-items: center; gap: 18px; width: 100%; min-height: 88px; padding: 12px 28px; border-radius: 28px;
   background: var(--sun); color: #2b1a00; box-shadow: 0 10px 28px -6px rgba(255,210,63,.55); text-align: left;
@@ -586,6 +589,7 @@ body:has(.mini.latest.fired) .nglow i { animation: minipop var(--dur-pop) var(--
   --pgap: clamp(16px, 3vw, 32px);                            /* gap between the poster and the info column */
   --h1-2c: clamp(34px, 7.4vw, 76px);                         /* title in a two-column head */
   --meta-2c: clamp(22px, 4vw, 38px);
+  --meta-show: clamp(19px, 3.44vw, 33px);                    /* #81: the show page's facts line, 14% under --meta-2c (22 / 38 px and 4vw times .86); the movie page keeps --meta-2c */
   --ptop: calc(var(--sat) + var(--ctop));                    /* landscape: the head starts level with the Back button, not under it */
   --clear-back: max(0px, calc(var(--edgeL) + var(--sb) + 14px - ((100vw - min(100vw, 1100px)) / 2 + var(--padx))));   /* ...and to its right */
   --mscale-p: 1.25;                                          /* the movie page's poster, portrait: min(50dvh, 140vw) tall (v5.3; it was 85% of min(40dvh, 112vw)) */
@@ -603,16 +607,12 @@ body:has(.mini.latest.fired) .nglow i { animation: minipop var(--dur-pop) var(--
   /* the show's poster is a thumbnail here: its own column, a third of the movie poster or less */
   .showhead { --pw: clamp(150px, 22vw, 300px); }
   .showhead .hero { border-radius: 18px; }
-  .showinfo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-width: 0; padding-top: 0; }
   .moviehead h1, .showinfo h1 { padding-right: calc(var(--sb) + 8px); }   /* landscape: the title stops short of the search button instead */
-  .showinfo h1 { order: 1; flex: 1 1 100%; margin: 0; }                  /* full size (--h1-2c) wherever the screen is tall; the compact size is in the phone-on-its-side block below */
-  .showinfo .meta { order: 2; flex: 1 1 100%; margin: 0; font-size: clamp(22px, 2.6vw, 30px); }   /* its own row, as the score chips beside it used to make it (#76): the action row starts below it */
-  .showinfo .srow { order: 3; flex: 1 1 300px; min-width: 0; margin: 0; }   /* min-width 0: the long PLAY line ellipsizes instead of pushing Random off the screen */
+  .showinfo h1 { margin: 0; }                                            /* full size (--h1-2c) wherever the screen is tall; the compact size is in the phone-on-its-side block below */
+  .showinfo .meta { font-size: clamp(19px, 2.24vw, 26px); }              /* #81: 14% under the old clamp(22px, 2.6vw, 30px) */
   .showinfo .srow .resume .rtext { min-width: 0; }
   .showinfo .resumebox .resume { min-height: 76px; border-radius: 32px; }
   .showinfo .srow { --mh: 76px; }
-  .showinfo .pills { order: 4; flex: 0 1 auto; }
-  .showinfo .sortseg.inline { order: 4; flex: none; margin-top: 0; }
   .showinfo .resume .rsub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* one line: the episode and the time */
   #show .tiles { margin-top: 18px; }
 }
@@ -626,7 +626,8 @@ body:has(.mini.latest.fired) .nglow i { animation: minipop var(--dur-pop) var(--
   .showinfo .resumebox .resume { min-height: 64px; padding-block: 8px; }
   .showinfo .resume .rtext { flex-direction: row; align-items: baseline; gap: 14px; }   /* PLAY and its line side by side */
   .showinfo .sortseg.inline { --cell: 64px; --gl: 36px; height: 64px; }
-  .showhead .pills .pill { min-width: 64px; min-height: 64px; }
+  .ctrl { --ch: 64px; }
+  .showinfo { gap: 4px; }                                                  /* #81: a two-line title (Star Trek: The Next Generation) made the stack 14 px taller than the 278 px poster at 6 to 10 px gaps: spacing shrinks before type */
   #show .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
   #show .eplink { flex-direction: row; align-items: stretch; }
   #show .shot { flex: 0 0 44%; align-self: flex-start; border-radius: var(--rep) 0 0 var(--rep); }
@@ -662,6 +663,16 @@ html:has(body[data-view="movie"]) { overscroll-behavior: none; }   /* no rubber 
   .showinfo .resume { padding-inline: 16px; gap: 12px; }
   .showinfo .rnd { padding: 0 12px; gap: 8px; font-size: 24px; }
   .showinfo .rnd svg { width: 34px; height: 34px; }
+  /* #81: the column beside the poster is about 160 px wide here, far too narrow for the stack to fit the poster's 160 px height, and the season buttons need room to scroll in. So the info column dissolves into the header's grid: the poster spans the rows of title, facts and actions on the left, and the controls row (seasons left, sort right) takes the header's whole width as the divider under both. Its bottom edge is then NOT the poster's bottom (the stack is taller than the poster here); everywhere else it is. */
+  .showhead { row-gap: 10px; }
+  .showinfo { display: contents; }
+  .showhead .hero { grid-row: 1 / span 3; }
+  .showinfo > * { grid-column: 2; min-width: 0; }
+  .showinfo > .ctrl { grid-column: 1 / -1; margin-top: 6px; }
+  /* the sort pop-out is right-anchored to the sort control, which ends on the search button's centre: here it is 395 px wide on a 393 px screen and ran 56 px off the left edge (it did before this too, 89 px). It is moved out to the screen's right margin and kept inside the left one: a smaller type and tighter rows, and the name gives way with an ellipsis only if it still does not fit. */
+  .ctrl .sortseg.inline .smenu { right: calc(var(--sb) / -2); max-width: calc(100vw - var(--edgeL) - var(--edgeR)); }
+  .ctrl .smitem { font-size: 28px; gap: 10px; padding-right: 16px; }
+  .ctrl .smname { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 }
 
 /* #77: portrait show page, the text beside the poster starts at the poster's top. The title's cap-height top is level with the poster's top edge: the line box has leading and the font's ascent above the capitals, 0.2em in this font (measured, ui-rounded at 34 to 62 px: 0.195 to 0.207), so the title is pulled up by .2em; the heart's 64 px box no longer stretches the line (its vertical margins cancel the excess), or the first line would sit lower on a phone than on an iPad.
@@ -669,6 +680,12 @@ html:has(body[data-view="movie"]) { overscroll-behavior: none; }   /* no rubber 
 @media (orientation: portrait) {
   .showhead h1 { margin-top: -.2em; padding-right: calc(var(--sb) / 2 + 8px); min-height: calc(var(--sb) + .2em + 2px); }
   .showhead h1 .heart { margin-block: calc((1em - var(--hbox)) / 2); }
+}
+/* #81: the Resume | Random row in portrait: its own height, one line for the episode under PLAY (the row's width gives it an ellipsis), the same flex rules as landscape */
+@media (orientation: portrait) {
+  .showinfo .srow { --mh: clamp(64px, 11vw, 88px); }
+  .showinfo .srow .resume .rtext { min-width: 0; }
+  .showinfo .resume .rsub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 
 /* The thin black top band (#46, replaces the #35 and #44 band): a STATIC element in index.html, first child of body, shown on every size, view and state (notch or none, home, detail pages, search open, player) and black from the very first paint

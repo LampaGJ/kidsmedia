@@ -1271,7 +1271,7 @@ test('movie page (#26): the poster size comes from the shared tokens, and the sc
 test('detail titles (#27): no text-wrap balance, no page width cap on the movie page, full-size show title on tall landscape', () => {
   assert.ok(!/text-wrap:\s*balance/.test(CSS));
   assert.ok(!/#movie\.page\s*\{[^}]*max-width/.test(CSS));
-  assert.ok(/\.showinfo h1 \{ order: 1; flex: 1 1 100%; margin: 0; \}/.test(CSS));                  // no font-size: the token decides
+  assert.ok(/\.showinfo h1 \{ margin: 0; \}/.test(CSS));                  // no font-size: the token decides (#81: the info column is a flex column, so the title's order and flex-basis are gone)
   assert.ok(/max-height: 500px\) \{[^}]*\.moviehead h1, \.showinfo h1 \{ font-size: clamp\(44px, 5vw, 60px\)/s.test(CSS));
 });
 
@@ -2864,17 +2864,18 @@ test('#67 show page (static): the Random button is in the action row beside the 
   const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8'), css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8');
   const show = app.slice(app.indexOf('function openShow('), app.indexOf('function buildTile('));
   assert.ok(/h\('a', \{ class: 'restart rnd', role: 'button', draggable: 'false' \}, icon\('dice'\), h\('span', \{ class: 'bl' \}, 'Random'\)\)/.test(show), 'a dice button labelled Random, the Restart look');
-  assert.ok(/const srow = h\('div', \{ class: 'mrow srow' \}, resumeBox, rnd\)/.test(show) && /titleWithHeart\(rec\), srow,/.test(show), 'one row: the big PLAY and Random');
+  assert.ok(/const srow = h\('div', \{ class: 'mrow srow' \}, resumeBox, rnd\)/.test(show) && /srow, h\('div', \{ class: 'ctrl' \}, pills, sorts\)/.test(show), 'one row: the big PLAY and Random (#81: the controls row follows it in the info column)');
   assert.ok(/const ep = pickRandomEpisode\(rec, lastPicks\(\)\[rec\.id\], Math\.random, active\)/.test(show), 'the existing pick, the last-pick memory, the pool of the active seasons');
   assert.ok(/store\.set\(pkey\(S\.ps\.id, 'lastpick'\), \{ \.\.\.lastPicks\(\), \[rec\.id\]: ep\.path \}\)/.test(show) && /location\.hash = playHash\(ep\.path\); route\(\);/.test(show) && /sfx\('menu-choose'\)/.test(show), 'remembered, played from 0 at once, with the recents\' Random sound');
   assert.ok(/paintRandom\(\);\s*sorts\.paint\(sort\)/.test(show) && /rnd\.setAttribute\('aria-label', label\)/.test(show) && /rnd\.removeAttribute\('href'\); rnd\.setAttribute\('aria-disabled', 'true'\)/.test(show), 'the label follows every redraw; nothing to pick: dimmed, no href');
   assert.ok(/\.mrow \.restart, \.mrow \.air \{ flex: none;/.test(css) && /\.restart\[aria-disabled="true"\]/.test(css) && /\.srow \.resumebox\[hidden\] \+ \.rnd \{ flex: 1 1 auto;/.test(css), 'the Restart size, the dimmed look, and the fill when there is no PLAY');
   assert.ok(/\.play, \.alt, \.resume, \.restart,/.test(css), 'the press feel is the Restart\'s');
 });
-test('#67 show page (layout): portrait stacks PLAY over Random (the info column is only the room beside the poster), landscape keeps one row that cannot push Random off the screen', () => {
-  const css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8');
-  assert.ok(/@media \(orientation: portrait\) \{[^}]*\n  \.srow \{ flex-direction: column; \}/.test(css) && /\.srow \.restart\.rnd \{ flex: none; width: auto;/.test(css) && /\.srow \.rnd \.bl \{ display: inline; \}/.test(css), 'portrait: a column, Random full width with its word');
-  assert.ok(/\.showinfo \.srow \{ order: 3; flex: 1 1 300px; min-width: 0;/.test(css) && /\.showinfo \.srow \.resume \.rtext \{ min-width: 0; \}/.test(css), 'landscape: min-width 0 so the PLAY line ellipsizes');
+test('#67 show page (layout, #81): one row in every orientation (no portrait column), Random keeps a fixed slot and shows its word by a container query on the row, min-width 0 so the PLAY line ellipsizes', () => {
+  const css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.ok(!/\.srow \{ flex-direction: column; \}/.test(css), 'portrait no longer stacks PLAY over Random');
+  assert.ok(/\.srow \{ margin: 0; container: srow \/ inline-size; \}/.test(css) && /@container srow \(min-width: 400px\) \{ \.srow \.restart\.rnd \{ width: auto; padding: 0 22px; \} \.srow \.rnd \.bl \{ display: inline; \} \}/.test(css), 'Random: the icon in a fixed slot, the word when the row is 400 px or wider');
+  assert.ok(/\.showinfo \.srow \.resume \.rtext \{ min-width: 0; \}/.test(css), 'min-width 0 so the PLAY line ellipsizes');
 });
 test('#67 WebKit evidence (random.mjs): at four viewports the label names the pool, every roll lands in Season 1 with no repeat, the row fits, Random stays on screen, no console errors', () => {
   const r = JSON.parse(readFileSync(new URL('../claudedocs/research/2026-12-10-show-random/results.json', import.meta.url), 'utf8'));
@@ -3007,7 +3008,56 @@ test('#77 static: portrait only: no top offset on the info column, the title pul
   const css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.ok(/@media \(orientation: portrait\) \{\s*\.showhead h1 \{ margin-top: -\.2em; padding-right: calc\(var\(--sb\) \/ 2 \+ 8px\); min-height: calc\(var\(--sb\) \+ \.2em \+ 2px\); \}\s*\.showhead h1 \.heart \{ margin-block: calc\(\(1em - var\(--hbox\)\) \/ 2\); \}/.test(css));
   assert.ok(!/\.showinfo \{ padding-top: calc\(var\(--sb\) \+ 4px\); \}/.test(css), 'the old top offset is gone');
-  assert.ok(/\.showinfo \{ display: flex; flex-wrap: wrap; align-items: center;/.test(css), 'landscape is untouched');
+  assert.ok(/\.showinfo \{ display: flex; flex-direction: column;/.test(css), '#81: the info column is a flex column in both orientations (it was a wrapping row in landscape)');
+});
+// ------------------------------------------------------------------ show page header (#81) --
+test('#81 static: a white filled star before the score (one nowrap piece with the number), the facts line 14% smaller, the dice is one path with the pips as holes', () => {
+  const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8'), css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.equal(scoreParts(8.7)[0].star, true, 'the score carries the star'); assert.equal(scoreParts(8.7, 94)[1].star, undefined, 'Rotten Tomatoes does not'); assert.equal(scoreParts(8.7, null, true)[0].star, false, 'the text-glyph form already has its own star');
+  assert.ok(/x\.star \? icon\('star'\) : null, x\.text/.test(app) && /h\('span', \{ class: 'nw' \}, typeof x === 'object' \? h\('span', \{ class: 'score'/.test(app), 'the star is inside the .nw piece, before the number');
+  assert.ok(/\.score svg \{[^}]*width: \.9em; height: \.9em;[^}]*color: #fff;/.test(css) && /svg\.solid \{ fill: currentColor; \}/.test(css), 'white, filled, .9 of the line\'s font size');
+  assert.ok(/--meta-show: clamp\(19px, 3\.44vw, 33px\)/.test(css) && /\.showhead \.meta \{[^}]*font-size: var\(--meta-show\)/.test(css) && /\.showinfo \.meta \{ font-size: clamp\(19px, 2\.24vw, 26px\); \}/.test(css), 'the sizes: 22 to 38 px becomes 19 to 33 px (portrait), 22 to 30 px becomes 19 to 26 px (landscape)');
+  const dice = app.match(/dice: \['fill', '([^']+)'\]/); assert.ok(dice, 'the dice is a filled glyph');
+  assert.equal((dice[1].match(/M/g) || []).length, 7, 'one path: the square and six pips'); assert.equal((dice[1].match(/z/gi) || []).length, 7);
+  assert.ok(/svg\[data-g="dice"\] path \{ fill-rule: evenodd; \}/.test(css), 'evenodd: the pips are holes');
+  assert.equal((app.match(/icon\('dice'\)/g) || []).length, 1); assert.ok(/random: 'dice'/.test(app), 'every use shares the one entry: the show page button and the recents menu row');
+});
+test('#81 static: one controls row (seasons left and scrolling, sort right and fixed), Random is the primary without Resume and capped, the info column is a flex column with the row pinned to the bottom', () => {
+  const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8'), css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.ok(/titleWithHeart\(rec\),[^\n]*\n\s*h\('p', \{ class: 'meta' \}[\s\S]*srow, h\('div', \{ class: 'ctrl' \}, pills, sorts\)/.test(app), 'title, facts, actions, then the one controls row');
+  assert.ok(/\.ctrl \{ --ch: 72px; margin-top: auto; display: flex; align-items: center; justify-content: space-between;/.test(css), 'space between, pinned to the column\'s bottom');
+  assert.ok(/\.ctrl \.pills \{ flex: 0 1 auto; flex-wrap: nowrap;[^}]*overflow-x: auto;/.test(css) && /\.ctrl \.sortseg\.inline \{ flex: none; margin: 0; \}/.test(css), 'the seasons scroll sideways inside their own area; the sort control never shrinks');
+  assert.ok(/\.showinfo \{ display: flex; flex-direction: column;[^}]*align-self: stretch;/.test(css), 'the column is as tall as the poster');
+  assert.ok(/\.srow \.resumebox\[hidden\] \+ \.rnd \{[^}]*max-width: 420px;[^}]*background: var\(--sun\);/.test(css), 'without Resume: Random is the gold primary, 420 px at most');
+  assert.ok(/@container srow \(min-width: 400px\)/.test(css) && /\.srow \.restart\.rnd \{ flex: none; width: var\(--mh\);/.test(css), 'Random: a fixed slot, its word by a container query on the row');
+});
+test('#81 WebKit (show-header.mjs): the star is white and filled before the score; the controls row is one line, seasons left and sort right; its bottom is the poster\'s bottom (2 px) except on a phone in portrait; Resume and Random share a row, Random is the gold primary without Resume, never wider than 420 px; the dice has holes; the facts line is 14% smaller', () => {
+  const dir = '../claudedocs/research/2026-12-10-show-header/';
+  const b = JSON.parse(readFileSync(new URL(dir + 'results-before.json', import.meta.url), 'utf8')), a = JSON.parse(readFileSync(new URL(dir + 'results-after.json', import.meta.url), 'utf8'));
+  assert.deepEqual(Object.keys(a), ['iphone-portrait', 'ipad-portrait', 'ipad-landscape', 'iphone-landscape']);
+  const WHITE = 'rgb(255, 255, 255)', GOLD = 'rgb(255, 210, 63)';
+  for (const [k, v] of Object.entries(a)) {
+    for (const key of ['resume', 'plain', 'long']) {
+      const x = v[key], tag = k + ' ' + key;
+      assert.ok(x.star && x.star.fill === WHITE && x.star.color === WHITE && x.star.em === 0.9 && x.star.nowrapPair === 'nowrap', tag + ': a white, filled star, .9em, in a nowrap piece');
+      assert.ok(x.epStar > 0, tag + ': the episode rows carry it too');
+      assert.ok(x.ctrl.h <= 72 && x.pillsScroll.wrap === 'nowrap' && x.pillsScroll.ox === 'auto', tag + ': one line, the seasons scroll in their own area');
+      assert.ok(x.pills.r - 0.5 <= x.sort.l && x.pills.l >= x.ctrl.l - 0.5, tag + ': the seasons are left of the sort control'); assert.ok(Math.abs(x.ctrl.r - x.sort.r) <= 1, tag + ': the sort control is at the far right: ' + (x.ctrl.r - x.sort.r));
+      assert.equal(x.sortInView, true, tag); assert.deepEqual(x.overlaps, [], tag + ': nothing overlaps');
+      assert.ok(x.overflowX <= b[k][key].overflowX, tag + ': the page is no wider than before (' + b[k][key].overflowX + ')');
+      if (k === 'iphone-portrait') assert.ok(x.ctrlBottomMinusPoster >= 0, tag + ': a phone in portrait: the stack is taller than the poster, the row lies under both, never over the poster');
+      else assert.ok(Math.abs(x.ctrlBottomMinusPoster) <= 2, tag + ': the row\'s bottom is the poster\'s bottom: ' + x.ctrlBottomMinusPoster);
+      assert.ok(x.rnd.box.w <= 420 && x.rnd.box.h >= 64, tag + ': Random is capped and a touch target: ' + x.rnd.box.w);
+      assert.equal(x.dice.rule, 'evenodd', tag + ': the pips are holes'); assert.ok((x.dice.d.match(/M/g) || []).length === 7);
+      assert.ok(Math.abs(parseFloat(x.metaFont) / parseFloat(b[k][key].metaFont) - 0.86) < 0.025, tag + ': the facts line is about 14% smaller: ' + b[k][key].metaFont + ' to ' + x.metaFont);
+    }
+    const r = v.resume; assert.ok(r.resume && Math.abs(r.rnd.box.t - r.resume.t) <= 1 && r.resume.r <= r.rnd.box.l, k + ': Resume and Random in one row'); assert.equal(r.rnd.bg, 'rgba(27, 17, 64, 0.55)', k + ': Random is the quiet one beside Resume');
+    for (const key of ['plain', 'long']) { assert.equal(v[key].resume, null, k + ' ' + key + ': no Resume'); assert.equal(v[key].rnd.bg, GOLD, k + ' ' + key + ': Random is the highlighted primary'); assert.ok(v[key].rnd.label, k + ': with its word'); }
+    assert.ok(v.menu.inView || k === 'iphone-landscape', k + ': the sort pop-out stays on screen (a phone on its side is 390 px tall: it scrolls)');
+    assert.deepEqual(v.errs, [], k); assert.equal(v.quiet.active, true, k + ': the run was quiet');
+  }
+  assert.equal(a['ipad-landscape'].resume.rnd.label, true, 'room beside Resume: the word shows'); assert.equal(a['iphone-portrait'].resume.rnd.label, false, 'a 161 px row: the icon alone');
+  assert.ok(a['ipad-landscape'].plain.rnd.box.w < a['ipad-landscape'].plain.info.w / 1.5, 'landscape never shows a full-width bar');
 });
 test('#77 WebKit (top.mjs): in portrait the title\'s cap-height top is level with the poster\'s top (2 px), the action row starts below the search button, landscape did not move', () => {
   const b = JSON.parse(readFileSync(new URL('../claudedocs/research/2026-12-10-show-header-top/results-before.json', import.meta.url), 'utf8')), a = JSON.parse(readFileSync(new URL('../claudedocs/research/2026-12-10-show-header-top/results-after.json', import.meta.url), 'utf8'));
@@ -3057,7 +3107,7 @@ test('#76 static: no .chip in a show header or an episode row; the score is the 
   assert.ok(!/(^|\n)\.chips \{/.test(css) && !/\.eptext \.chip/.test(css) && !/\.showinfo \.chips/.test(css), 'the rules for the removed row and pill are gone');
   assert.ok(/\.chip \{ display: inline-flex;/.test(css) && /\.mfacts \.chip \{/.test(css), 'the chip itself stays for the movie page and search');
   assert.ok(/\.grp \{ display: inline-block; max-width: 100%; \}/.test(css) && /\.nw \{ white-space: nowrap; \}/.test(css), 'a score and the part after it are one inline-block of nowrap pieces');
-  assert.ok(/\.showinfo \.meta \{ order: 2; flex: 1 1 100%;/.test(css), 'landscape: the facts line keeps its own row, so the action row stays below it');
+  assert.ok(/\.showinfo \.meta \{ font-size: clamp\(19px, 2\.24vw, 26px\); \}/.test(css), 'landscape: the facts line keeps its own row (#81: a flex column), 14% smaller than the old clamp(22px, 2.6vw, 30px)');
   assert.ok(!/\.score \{/.test(css), 'the score has no style of its own: it is the line\'s colour, weight and size');
 });
 test('#76 WebKit (score.mjs): no pill in a show header or an episode row, the score is the first piece of the line in the line\'s own colour, weight and size, a missing score leaves the line as it was, nothing reaches past its column, at the four sizes', () => {
@@ -3103,7 +3153,7 @@ test('#70 static: one glass token set for the toggle and the pop-out; white glyp
   assert.ok(/svg\.solid \{ fill: currentColor; \}/.test(css));
   const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
   assert.ok(/star: \['solid', 'M12 3\.6l2\.6 5\.5/.test(app), 'the star icon is the solid one'); assert.equal((app.match(/\['solid',/g) || []).length, 1, 'only the star');
-  assert.ok(!/icon\('star'\)/.test(app) && /score: 'star'/.test(app), 'the only star in the app is the sort UI\'s SORT_ICON');
+  assert.ok((app.match(/icon\('star'\)/g) || []).length === 1 && /x\.star \? icon\('star'\) : null/.test(app) && /score: 'star'/.test(app), 'the stars in the app: the sort UI\'s SORT_ICON, and (#81) the one before a score in the facts line');
 });
 test('#70 contrast: white on the teal is under 3:1 (reported, the teal is not changed); the proposed teals are checkable', () => {
   const lum = (hex) => { const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((x) => (x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4)); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };

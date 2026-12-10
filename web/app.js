@@ -77,7 +77,7 @@ const ICONS = {
   star: ['solid', 'M12 3.6l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 17.2l-5.3 2.9 1.1-6-4.4-4.2 6-.8z'],   // #70: a solid star (the Score mode, in the button and in the pop-out row); no outline star in the sort UI
   list: ['', 'M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01'],
   restart: ['', 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5'],
-  dice: ['', 'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM8.5 7.5h.01M15.5 7.5h.01M8.5 12h.01M15.5 12h.01M8.5 16.5h.01M15.5 16.5h.01'],
+  dice: ['fill', 'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM8.5 6a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3zM15.5 6a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3zM8.5 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3zM15.5 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3zM8.5 15a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3zM15.5 15a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3z'],   // #81: a filled rounded square with six pips cut out as holes (one path; the pips run the other way round and the CSS sets fill-rule: evenodd, so they are holes under either fill rule)
   check: ['', 'M5 12.5l4.5 4.5L19 7'],
   airplay: ['', 'M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1M12 15l5 6H7z'],
   heart: ['', 'M12 20.5s-8-4.9-8-11a4.5 4.5 0 018-2.8 4.5 4.5 0 018 2.8c0 6.1-8 11-8 11z'],
@@ -336,7 +336,7 @@ function factNodes(parts) {
     const lastGroup = i === groups.length - 1;
     const pieces = g.flatMap((x, j) => {
       const dash = lastGroup && j === g.length - 1 ? null : ' -';
-      return [h('span', { class: 'nw' }, typeof x === 'object' ? h('span', { class: 'score', 'aria-label': x.label }, x.text) : String(x), dash), j < g.length - 1 ? ' ' : null];
+      return [h('span', { class: 'nw' }, typeof x === 'object' ? h('span', { class: 'score', 'aria-label': x.label }, x.star ? icon('star') : null, x.text) : String(x), dash), j < g.length - 1 ? ' ' : null];   // #81: the score carries a white, filled star before the number; the star and the number are one nowrap piece
     });
     return [...(g.length > 1 ? [h('span', { class: 'grp' }, pieces)] : pieces), lastGroup ? null : ' '];
   });
@@ -748,9 +748,9 @@ function openShow(rec, firstSeason) {
   }
   page.replaceChildren(backBtn(),
     h('div', { class: 'showhead' }, hero(rec),
-      h('div', { class: 'showinfo' }, titleWithHeart(rec), srow,
+      h('div', { class: 'showinfo' }, titleWithHeart(rec),      // #81: one column, top to bottom: title, facts, the Resume | Random row, then the controls row (seasons left, sort right) pinned to the poster's bottom edge
         h('p', { class: 'meta' }, factNodes([...scoreParts(rec.score, rec.rt), `${n} ${n === 1 ? 'season' : 'seasons'}`, `${eps} ${eps === 1 ? 'episode' : 'episodes'}`])),   // #76: score and Rotten Tomatoes lead the line as plain text, no pills
-        pills, sorts)),
+        srow, h('div', { class: 'ctrl' }, pills, sorts))),
     list);
   const paintResume = () => {                                // the big PLAY only while some episode is unfinished; 'Continue' on those tiles
     const r = resumeNodes('show', rec);
