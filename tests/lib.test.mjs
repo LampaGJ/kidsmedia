@@ -1406,7 +1406,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.41.0', 'app.js?b=5.41.0', 'lib.js?b=5.41.0', 'sfx.js?b=5.41.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.41.1', 'app.js?b=5.41.1', 'lib.js?b=5.41.1', 'sfx.js?b=5.41.1'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -2157,7 +2157,7 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
   assert.ok(/\.cards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(html) && !/max-width: 680px/.test(html), '2x2 at every size, not a narrow column');
   assert.ok(!/class="num"|<details|Do it by hand|id="next"|id="check"/.test(html), 'no numbered steps, no single Next button, no by-hand section');
   for (const k of ['shortcut', 'certificate', 'motion', 'camera']) assert.ok(new RegExp(`<a class="btn" role="button" data-k="${k}">`).test(html), 'a bottom button on the ' + k + ' card');
-  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.41\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
+  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.41\.1'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
   assert.ok(/fetch\('https:\/\/' \+ HOST \+ '\/healthz', \{ mode: 'no-cors'/.test(html) && /HOST = 'kidsmedia\.local'/.test(html) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 8000\)/.test(html) && /setInterval\(function \(\) \{ if \(!document\.hidden && certTrusted !== true\) testCert\(\); \}, 3000\)/.test(html), 'the trust test: no-cors, 8 s, every 3 s while visible and not green');
   assert.ok(/addEventListener\('pageshow'/.test(html) && /addEventListener\('visibilitychange'/.test(html) && /p\.onchange/.test(html), 'it re-reads when the page comes back and when a permission changes');
   assert.ok(/location\.replace\('https:\/\/' \+ HOST \+ '\/secure#' \+ hopFragment\(\{ sc: saved\.sc, at: saved\.at, now: Date\.now\(\) \}\)\)/.test(html) && /window\.isSecureContext === true \|\| location\.protocol !== 'http:'/.test(html), 'trusted on http: it goes to https by itself, carrying the setup flag, the Shortcut state and the certificate in the hash');
@@ -2858,4 +2858,22 @@ test('#69 WebKit (header.mjs): the header\'s left edge is on the Back button\'s 
     assert.ok(v.m.info.w >= 150, k + ': the column beside the poster stays readable: ' + v.m.info.w);
     assert.equal(v.long.overflowX, 0, k + ': a long title does not widen the page'); assert.ok(v.long.h1Lines > v.m.h1Lines, k + ': it wraps'); assert.deepEqual(v.errs, [], k);
   }
+});
+
+// ---- #77 (5.41.1): portrait show page, the text beside the poster starts at the poster's top
+test('#77 static: portrait only: no top offset on the info column, the title pulled up by its leading, cleared from the search button by padding-right, the heart does not stretch the line', () => {
+  const css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.ok(/@media \(orientation: portrait\) \{\s*\.showhead h1 \{ margin-top: -\.2em; padding-right: calc\(var\(--sb\) \/ 2 \+ 8px\); min-height: calc\(var\(--sb\) \+ \.2em \+ 2px\); \}\s*\.showhead h1 \.heart \{ margin-block: calc\(\(1em - var\(--hbox\)\) \/ 2\); \}/.test(css));
+  assert.ok(!/\.showinfo \{ padding-top: calc\(var\(--sb\) \+ 4px\); \}/.test(css), 'the old top offset is gone');
+  assert.ok(/\.showinfo \{ display: flex; flex-wrap: wrap; align-items: center;/.test(css), 'landscape is untouched');
+});
+test('#77 WebKit (top.mjs): in portrait the title\'s cap-height top is level with the poster\'s top (2 px), the action row starts below the search button, landscape did not move', () => {
+  const b = JSON.parse(readFileSync(new URL('../claudedocs/research/2026-12-10-show-header-top/results-before.json', import.meta.url), 'utf8')), a = JSON.parse(readFileSync(new URL('../claudedocs/research/2026-12-10-show-header-top/results-after.json', import.meta.url), 'utf8'));
+  for (const k of ['iphone-portrait', 'ipad-portrait']) {
+    assert.ok(Math.abs(a[k].m.poster_top_minus_capTop) <= 2, k + ': ' + a[k].m.poster_top_minus_capTop); assert.ok(b[k].m.poster_top_minus_capTop < -80, k + ': before, the title hung ~' + b[k].m.poster_top_minus_capTop + ' px below the poster top');
+    assert.ok(a[k].m.srowVsSearchBottom >= 4, k + ': the action row clears the search button'); assert.ok(a[k].m.h1.t <= a[k].m.hero.t + 1, k);
+    assert.equal(a[k].long.overflowX, 0, k + ': a long title widens nothing');
+  }
+  for (const k of ['ipad-landscape', 'iphone-landscape']) assert.deepEqual([a[k].m.capTop, a[k].m.blockBottom, a[k].m.srowTop], [b[k].m.capTop, b[k].m.blockBottom, b[k].m.srowTop], k + ': landscape unchanged');
+  for (const [k, v] of Object.entries(a)) { assert.deepEqual(v.errs, [], k); assert.equal(v.quiet.active, true, k + ': the run was quiet'); }
 });

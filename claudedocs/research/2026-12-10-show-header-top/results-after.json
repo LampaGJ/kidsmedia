@@ -1,0 +1,438 @@
+{
+ "iphone-portrait": {
+  "m": {
+   "vw": 393,
+   "hero": {
+    "l": 54,
+    "r": 162.3,
+    "t": 26,
+    "b": 188.44,
+    "w": 108.3,
+    "h": 162.44
+   },
+   "info": {
+    "l": 178.3,
+    "r": 339,
+    "t": 26,
+    "b": 749.69,
+    "w": 160.7,
+    "h": 723.69
+   },
+   "h1": {
+    "l": 178.3,
+    "r": 339,
+    "t": 19.2,
+    "b": 108,
+    "w": 160.7,
+    "h": 88.8
+   },
+   "fontSize": 34,
+   "lineHeight": 35.699997,
+   "capOffsetInLine": 6.88,
+   "capTop": 26.08,
+   "poster_top_minus_capTop": -0.08,
+   "blockBottom": 749.69,
+   "posterBottom": 188.44,
+   "blockBottomMinusPosterBottom": 561.25,
+   "search": {
+    "l": 299,
+    "r": 379,
+    "t": 26,
+    "b": 106,
+    "w": 80,
+    "h": 80
+   },
+   "h1PaddingRight": "48px",
+   "h1Right": 339,
+   "h1RightToSearchLeft": -40,
+   "srowTop": 114,
+   "srowVsSearchBottom": 8,
+   "overflowX": 0,
+   "h1Rects": 2
+  },
+  "quiet": {
+   "active": true,
+   "blockedConnects": 19,
+   "mutedPlays": 0,
+   "spokenPrompts": 0
+  },
+  "long": {
+   "vw": 393,
+   "hero": {
+    "l": 54,
+    "r": 162.3,
+    "t": 26,
+    "b": 188.44,
+    "w": 108.3,
+    "h": 162.44
+   },
+   "info": {
+    "l": 178.3,
+    "r": 339,
+    "t": 26,
+    "b": 1020.69,
+    "w": 160.7,
+    "h": 994.69
+   },
+   "h1": {
+    "l": 178.3,
+    "r": 339,
+    "t": 19.2,
+    "b": 379,
+    "w": 160.7,
+    "h": 359.8
+   },
+   "fontSize": 34,
+   "lineHeight": 35.699997,
+   "capOffsetInLine": 6.88,
+   "capTop": 26.08,
+   "poster_top_minus_capTop": -0.08,
+   "blockBottom": 1020.69,
+   "posterBottom": 188.44,
+   "blockBottomMinusPosterBottom": 832.25,
+   "search": {
+    "l": 299,
+    "r": 379,
+    "t": 26,
+    "b": 106,
+    "w": 80,
+    "h": 80
+   },
+   "h1PaddingRight": "48px",
+   "h1Right": 339,
+   "h1RightToSearchLeft": -40,
+   "srowTop": 385,
+   "srowVsSearchBottom": 279,
+   "overflowX": 0,
+   "h1Rects": 11
+  },
+  "errs": []
+ },
+ "ipad-portrait": {
+  "m": {
+   "vw": 834,
+   "hero": {
+    "l": 54,
+    "r": 387.59,
+    "t": 26,
+    "b": 526.39,
+    "w": 333.59,
+    "h": 500.39
+   },
+   "info": {
+    "l": 412.61,
+    "r": 780,
+    "t": 26,
+    "b": 677.09,
+    "w": 367.39,
+    "h": 651.09
+   },
+   "h1": {
+    "l": 412.61,
+    "r": 780,
+    "t": 13.67,
+    "b": 108,
+    "w": 367.39,
+    "h": 94.33
+   },
+   "fontSize": 61.716,
+   "lineHeight": 64.801796,
+   "capOffsetInLine": 12.58,
+   "capTop": 26.25,
+   "poster_top_minus_capTop": -0.25,
+   "blockBottom": 677.09,
+   "posterBottom": 526.39,
+   "blockBottomMinusPosterBottom": 150.7,
+   "search": {
+    "l": 740,
+    "r": 820,
+    "t": 26,
+    "b": 106,
+    "w": 80,
+    "h": 80
+   },
+   "h1PaddingRight": "48px",
+   "h1Right": 780,
+   "h1RightToSearchLeft": -40,
+   "srowTop": 114,
+   "srowVsSearchBottom": 8,
+   "overflowX": 0,
+   "h1Rects": 2
+  },
+  "quiet": {
+   "active": true,
+   "blockedConnects": 19,
+   "mutedPlays": 0,
+   "spokenPrompts": 0
+  },
+  "long": {
+   "vw": 834,
+   "hero": {
+    "l": 54,
+    "r": 387.59,
+    "t": 26,
+    "b": 526.39,
+    "w": 333.59,
+    "h": 500.39
+   },
+   "info": {
+    "l": 412.61,
+    "r": 780,
+    "t": 26,
+    "b": 1041.53,
+    "w": 367.39,
+    "h": 1015.53
+   },
+   "h1": {
+    "l": 412.61,
+    "r": 780,
+    "t": 13.67,
+    "b": 472.44,
+    "w": 367.39,
+    "h": 458.77
+   },
+   "fontSize": 61.716,
+   "lineHeight": 64.801796,
+   "capOffsetInLine": 12.58,
+   "capTop": 26.25,
+   "poster_top_minus_capTop": -0.25,
+   "blockBottom": 1041.53,
+   "posterBottom": 526.39,
+   "blockBottomMinusPosterBottom": 515.14,
+   "search": {
+    "l": 740,
+    "r": 820,
+    "t": 26,
+    "b": 106,
+    "w": 80,
+    "h": 80
+   },
+   "h1PaddingRight": "48px",
+   "h1Right": 780,
+   "h1RightToSearchLeft": -40,
+   "srowTop": 478.44,
+   "srowVsSearchBottom": 372.44,
+   "overflowX": 0,
+   "h1Rects": 8
+  },
+  "errs": []
+ },
+ "ipad-landscape": {
+  "m": {
+   "vw": 1180,
+   "hero": {
+    "l": 54,
+    "r": 313.59,
+    "t": 26,
+    "b": 415.39,
+    "w": 259.59,
+    "h": 389.39
+   },
+   "info": {
+    "l": 345.59,
+    "r": 1126,
+    "t": 26,
+    "b": 263.48,
+    "w": 780.41,
+    "h": 237.48
+   },
+   "h1": {
+    "l": 345.59,
+    "r": 1126,
+    "t": 26,
+    "b": 116.11,
+    "w": 780.41,
+    "h": 90.11
+   },
+   "fontSize": 76,
+   "lineHeight": 79.799995,
+   "capOffsetInLine": 14.61,
+   "capTop": 40.61,
+   "poster_top_minus_capTop": -14.61,
+   "blockBottom": 254.69,
+   "posterBottom": 415.39,
+   "blockBottomMinusPosterBottom": -160.7,
+   "search": {
+    "l": 1086,
+    "r": 1166,
+    "t": 26,
+    "b": 106,
+    "w": 80,
+    "h": 80
+   },
+   "h1PaddingRight": "88px",
+   "h1Right": 1126,
+   "h1RightToSearchLeft": -40,
+   "srowTop": 173.91,
+   "srowVsSearchBottom": 67.91,
+   "overflowX": 0,
+   "h1Rects": 2
+  },
+  "quiet": {
+   "active": true,
+   "blockedConnects": 19,
+   "mutedPlays": 0,
+   "spokenPrompts": 0
+  },
+  "long": {
+   "vw": 1180,
+   "hero": {
+    "l": 54,
+    "r": 313.59,
+    "t": 26,
+    "b": 415.39,
+    "w": 259.59,
+    "h": 389.39
+   },
+   "info": {
+    "l": 345.59,
+    "r": 1126,
+    "t": 26,
+    "b": 502.88,
+    "w": 780.41,
+    "h": 476.88
+   },
+   "h1": {
+    "l": 345.59,
+    "r": 1126,
+    "t": 26,
+    "b": 355.5,
+    "w": 780.41,
+    "h": 329.5
+   },
+   "fontSize": 76,
+   "lineHeight": 79.799995,
+   "capOffsetInLine": 14.61,
+   "capTop": 40.61,
+   "poster_top_minus_capTop": -14.61,
+   "blockBottom": 494.08,
+   "posterBottom": 415.39,
+   "blockBottomMinusPosterBottom": 78.69,
+   "search": {
+    "l": 1086,
+    "r": 1166,
+    "t": 26,
+    "b": 106,
+    "w": 80,
+    "h": 80
+   },
+   "h1PaddingRight": "88px",
+   "h1Right": 1126,
+   "h1RightToSearchLeft": -40,
+   "srowTop": 413.3,
+   "srowVsSearchBottom": 307.3,
+   "overflowX": 0,
+   "h1Rects": 5
+  },
+  "errs": []
+ },
+ "iphone-landscape": {
+  "m": {
+   "vw": 844,
+   "hero": {
+    "l": 54,
+    "r": 239.67,
+    "t": 26,
+    "b": 304.5,
+    "w": 185.67,
+    "h": 278.5
+   },
+   "info": {
+    "l": 264.98,
+    "r": 790,
+    "t": 26,
+    "b": 278.52,
+    "w": 525.02,
+    "h": 252.52
+   },
+   "h1": {
+    "l": 264.98,
+    "r": 790,
+    "t": 26,
+    "b": 90,
+    "w": 525.02,
+    "h": 64
+   },
+   "fontSize": 44,
+   "lineHeight": 46.199997,
+   "capOffsetInLine": 13.2,
+   "capTop": 39.2,
+   "poster_top_minus_capTop": -13.2,
+   "blockBottom": 278.52,
+   "posterBottom": 304.5,
+   "blockBottomMinusPosterBottom": -25.98,
+   "search": {
+    "l": 750,
+    "r": 830,
+    "t": 26,
+    "b": 106,
+    "w": 80,
+    "h": 80
+   },
+   "h1PaddingRight": "88px",
+   "h1Right": 790,
+   "h1RightToSearchLeft": -40,
+   "srowTop": 142.52,
+   "srowVsSearchBottom": 36.52,
+   "overflowX": 0,
+   "h1Rects": 2
+  },
+  "quiet": {
+   "active": true,
+   "blockedConnects": 19,
+   "mutedPlays": 0,
+   "spokenPrompts": 0
+  },
+  "long": {
+   "vw": 844,
+   "hero": {
+    "l": 54,
+    "r": 239.67,
+    "t": 26,
+    "b": 304.5,
+    "w": 185.67,
+    "h": 278.5
+   },
+   "info": {
+    "l": 264.98,
+    "r": 790,
+    "t": 26,
+    "b": 417.08,
+    "w": 525.02,
+    "h": 391.08
+   },
+   "h1": {
+    "l": 264.98,
+    "r": 790,
+    "t": 26,
+    "b": 228.56,
+    "w": 525.02,
+    "h": 202.56
+   },
+   "fontSize": 44,
+   "lineHeight": 46.199997,
+   "capOffsetInLine": 9.19,
+   "capTop": 35.19,
+   "poster_top_minus_capTop": -9.19,
+   "blockBottom": 417.08,
+   "posterBottom": 304.5,
+   "blockBottomMinusPosterBottom": 112.58,
+   "search": {
+    "l": 750,
+    "r": 830,
+    "t": 26,
+    "b": 106,
+    "w": 80,
+    "h": 80
+   },
+   "h1PaddingRight": "88px",
+   "h1Right": 790,
+   "h1RightToSearchLeft": -40,
+   "srowTop": 281.08,
+   "srowVsSearchBottom": 175.08,
+   "overflowX": 0,
+   "h1Rects": 5
+  },
+  "errs": []
+ }
+}

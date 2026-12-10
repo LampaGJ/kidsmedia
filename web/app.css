@@ -262,7 +262,7 @@ body[data-strip="row"]:not([data-notch="off"]) #home { padding-top: calc(var(--s
 .showhead { display: grid; grid-template-columns: var(--pw) minmax(0, 1fr); gap: var(--pgap); align-items: start; margin-left: var(--hdr-l); margin-right: var(--hdr-r); }   /* #69: the header's edges lie on the centres of the Back and Search buttons */
 .showhead .hero { height: auto; width: 100%; margin: 0; }
 .showhead h1 { text-align: left; font-size: var(--h1-2c); margin-bottom: 6px; }
-.showinfo { padding-top: calc(var(--sb) + 4px); }   /* portrait: the title column starts under the search button, which sits over the top right (v5.3) */
+/* #77: no top offset on the info column any more: it starts level with the poster (the search button is cleared by the title's padding-right, in the portrait block near the end of this file) */
 .showhead .meta { text-align: left; margin-bottom: 16px; font-size: var(--meta-2c); }
 .moviehead .hero { height: calc(min(40svh, 112vw) * var(--mscale-p)); }      /* portrait: the movie page's fit block (#75) replaces this with the height that is left; the landscape rule below sets height: auto */
 .moviehead, .movieinfo { display: contents; }               /* portrait: no box of their own; landscape rules are at the end of the file */
@@ -625,6 +625,13 @@ html:has(body[data-view="movie"]) { overscroll-behavior: none; }   /* no rubber 
   .showinfo .resume { padding-inline: 16px; gap: 12px; }
   .showinfo .rnd { padding: 0 12px; gap: 8px; font-size: 24px; }
   .showinfo .rnd svg { width: 34px; height: 34px; }
+}
+
+/* #77: portrait show page, the text beside the poster starts at the poster's top. The title's cap-height top is level with the poster's top edge: the line box has leading and the font's ascent above the capitals, 0.2em in this font (measured, ui-rounded at 34 to 62 px: 0.195 to 0.207), so the title is pulled up by .2em; the heart's 64 px box no longer stretches the line (its vertical margins cancel the excess), or the first line would sit lower on a phone than on an iPad.
+   The search button, which overlaps the header's right half-width, is cleared by padding-right on the title (half the button plus 8 px: the header ends on the button's centre), and the action row starts below the button's bottom edge (the title block is at least as tall as the button) instead of the whole column starting under it. */
+@media (orientation: portrait) {
+  .showhead h1 { margin-top: -.2em; padding-right: calc(var(--sb) / 2 + 8px); min-height: calc(var(--sb) + .2em + 2px); }
+  .showhead h1 .heart { margin-block: calc((1em - var(--hbox)) / 2); }
 }
 
 /* The thin black top band (#46, replaces the #35 and #44 band): a STATIC element in index.html, first child of body, shown on every size, view and state (notch or none, home, detail pages, search open, player) and black from the very first paint

@@ -888,7 +888,7 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
   requests; that file is not part of this change.
 - **Start-up is failure-safe (black-screen fix, 2026-12-09).** The owner's device showed only black after v5.1 was deployed; the simulator
   never reproduced it (details and evidence: `claudedocs/research/2026-12-09-black-screen/README.md`). Four rules now hold, each with a
-  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.41.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
+  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.41.1`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
   watchdog's `B`), `app.js` (`lib.js?b=`, `sfx.js?b=`) and `sfx.js` (`lib.js?b=`); a browser that holds an old `lib.js` under another url
   can never pair it with a new `app.js`. **Change the id in all six places when a web file changes in a way an older copy of another file
   would break (a new export, a new element id); the test fails if they differ.** (2) Sound is optional: `app.js` loads `sfx.js` with a
@@ -1544,3 +1544,28 @@ Owner, 2026-12-10: "for show detail page, the left/right margins for the header 
 - **The list stays wider than the header**, as asked; in the screenshots it reads as a tight header over a full-width list. It looks acceptable at iPad; on the phone the poster is small.
 - **Evidence:** `claudedocs/research/2026-12-10-show-header-margins/` (`header.mjs`, `results-before.json`, `results-after.json`, screenshots before and after with a thin pink guide at each button centre). Tests: "#69 ..." in `tests/lib.test.mjs`.
 - **Only a real iPad can confirm:** whether the header reads right between the button centres, and whether the smaller phone poster is acceptable.
+
+
+## Portrait show page: the text beside the poster starts at the poster's top (5.41.1, #77)
+
+Owner, 2026-12-10: "show detail pages in vertical orientation should vertical-align the text, button etc alongside the poster image in header rather than middle align"
+
+- **Cause.** In portrait `.showinfo` had `padding-top: calc(var(--sb) + 4px)` so the column cleared the search button, which left the stack hanging about 90 px below the poster's top. That rule is gone.
+- **Build (portrait only).** The title's cap-height top is level with the poster's top. The line box has leading and the font's ascent above the capitals; in this font that gap is 0.2 em (measured from the canvas font metrics at 34 to 62 px: 0.195 to 0.207 em), so the title is pulled up by `margin-top: -.2em`. The heart's 64 px box had stretched the first line on a phone (cap top 10 px lower than on an iPad), so on this page its vertical margins cancel the excess (`margin-block: calc((1em - var(--hbox)) / 2)`; the 64 px tap box and its place are unchanged).
+- **The search button** is cleared the way landscape does it: `padding-right` on the title, half the button plus 8 px (the header now ends on the button's centre, #69), so the title's text stops 8 px short of the button and a long title wraps inside. The action row starts 8 px below the button's bottom edge: the title block is at least as tall as the button, so a short title leaves a gap under it, never a button under the search circle. Top aligned only: no stretching, centring or spreading; the stack is taller than the poster in portrait, so the page continues below as before.
+- **Measured in WebKit (px).** Poster top, the title's cap top, the distance from poster top to cap top, the block's bottom against the poster's bottom, and the action row against the search button's bottom:
+
+| size | poster top | cap top | poster top minus cap top | block bottom minus poster bottom | action row minus search bottom |
+|---|---|---|---|---|---|
+| iphone-portrait | 26 | 127.25 to 26.08 | -101.25 to -0.08 | 627.25 to 561.25 | 74 to 8 |
+| ipad-portrait | 26 | 122.58 to 26.25 | -96.58 to -0.25 | 225.86 to 150.7 | 83.16 to 8 |
+| ipad-landscape | 26 | 40.61 to 40.61 | -14.61 to -14.61 | -160.7 to -160.7 | 67.91 to 67.91 |
+| iphone-landscape | 26 | 39.2 to 39.2 | -13.2 to -13.2 | -25.98 to -25.98 | 36.52 to 36.52 |
+
+- **Landscape did not change** (the cap top, the block bottom and the action row are identical before and after); there the title sits 13 to 15 px below the poster's top (the wrapping flex centres its rows), which is the look the owner can judge. The alternative the owner may prefer (title at the top, the buttons level with the poster's bottom) is one rule change: in the portrait block, give `.showinfo` a `min-height` of the poster's height and `justify-content: space-between`.
+- **Evidence:** `claudedocs/research/2026-12-10-show-header-top/` (`top.mjs`, `results-before.json`, `results-after.json`, screenshots before and after at the four sizes). Tests: "#77 ..." in `tests/lib.test.mjs`.
+- **Only a real iPad can confirm:** whether the optical alignment (cap top, not line top) reads right.
+
+## The WebKit harnesses run silent (`claudedocs/research/_harness/quiet.mjs`)
+
+Owner, 2026-12-10: "sounds continue to play from long-running tests? its super weird and annoying". The Playwright harnesses load the real app, so its UI sounds (Web Audio, `web/sfx.js`) came out of the Mac's speakers. `quiet(context)` is one shared init script for every harness: a connect to an `AudioDestinationNode` does nothing and returns its target (the graph, `start()` and spies still work), `HTMLMediaElement.play` mutes and zeroes the volume first, new media elements start muted, and `speechSynthesis.speak` is a no-op. It sets `window.__quiet = true`; the helper reads it back on every page load and exits with code 97 if it is missing, and `quietStats(page)` reports what was swallowed. The app's own sound code and its pref are untouched, and nothing touches the Mac's volume. `_harness/check-quiet.mjs` proves it: it taps the footer toggle and a heart, and fails unless the wrapper is active and swallowed at least one sound (measured: 19 speaker connections swallowed, active true). Every harness of 2026-12-10 calls `quiet()`; older ones should do the same when they are next run.
