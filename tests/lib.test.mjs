@@ -1292,7 +1292,7 @@ test('notch geometry (#35, #43, #53): the notch ends level with the controls (it
 });
 test('notch arc (#43, #85): the scoop is tangent to the top band, concentric with the button, gap up to 24 px, band at least 4 px thick', () => {
   const a = notchArc(SR, BR);
-  assert.equal(a.cy, 66); assert.equal(a.gap, 22); assert.equal(a.R, 40 + 22); assert.equal(a.tb, NOTCH_BAND_MIN); assert.equal(NOTCH_BAND_MIN, 4);   // the gap fills what is above the buttons, band 4 px (#85; 8 px and an 18 px gap until 5.50.1)
+  assert.equal(a.cy, 66); assert.equal(a.gap, 18); assert.equal(a.R, 40 + 18); assert.equal(a.tb, NOTCH_BAND_MIN); assert.equal(NOTCH_BAND_MIN, 8);   // the gap fills what is above the buttons, band 8 px (5.54.1: 4 px, a 22 px gap, did not keep Safari's bar black on the owner's iPad)
   assert.equal(a.cxL, 157 - 40); assert.equal(a.cxR, 740 + 40);
   assert.equal(a.cy - a.R, a.tb);                                                                                  // the top of the circle IS the band's lower edge: tangent, 0 degrees
   assert.ok(a.gap >= 2 * 6, 'at least double the 5.4.0 gap of 6 px');
@@ -1549,7 +1549,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.54.0', 'app.js?b=5.54.0', 'lib.js?b=5.54.0', 'sfx.js?b=5.54.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.54.1', 'app.js?b=5.54.1', 'lib.js?b=5.54.1', 'sfx.js?b=5.54.1'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -1978,7 +1978,7 @@ test('#46 the thin black top band is static: in index.html as the first child of
   const html = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
   const bodyAt = html.indexOf('<body'), band = html.indexOf('id="topband"');
   assert.ok(band > bodyAt && html.slice(html.indexOf('>', bodyAt) + 1, band).replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, '') === '<divclass="topband"', 'first element in body');
-  assert.ok(/<style>\.topband \{ position: fixed; left: 0; right: 0; top: 0; height: 4px; background: #000; z-index: 200; \}<\/style>\s*<style>body \{ background: #1b1140; color: #fff; \}<\/style>\s*<link rel="stylesheet"/.test(html), 'painted before app.css loads');
+  assert.ok(/<style>\.topband \{ position: fixed; left: 0; right: 0; top: 0; height: 8px; background: #000; z-index: 200; \}<\/style>\s*<style>body \{ background: #1b1140; color: #fff; \}<\/style>\s*<link rel="stylesheet"/.test(html), 'painted before app.css loads');
   const rs = rulesOf(CSS);
   const mine = rs.filter((r) => /topband/.test(r.sel));
   assert.equal(mine.length, 1, 'one rule names it: no state or breakpoint variant');
@@ -1990,7 +1990,7 @@ test('#46 the thin black top band is static: in index.html as the first child of
   // no @media, @supports or state rule re-declares it, and no ancestor of it (html, body) carries a transform, opacity, filter or animation
   { const at = CSS.indexOf('.topband {'); const before = CSS.slice(0, at); assert.equal((before.match(/\{/g) || []).length, (before.match(/\}/g) || []).length, 'the rule is at the top level: in no @media or @supports'); assert.equal(CSS.split('topband').length - 1, 1, 'named once'); }
   for (const r of rs) for (const one of r.sel.split(',').map((x) => x.trim())) if (one === 'body' || one === 'html' || /^body\.[\w-]+$/.test(one)) assert.ok(!/(^|[;\s])(transform|opacity|filter|animation|visibility|display)\s*:/.test(r.body.replace(/backdrop-filter/g, '')), `no ${one} rule may hide or move the band: ${r.body.trim().slice(0, 60)}`);
-  assert.ok(/--tb: max\(var\(--tb-min\), calc\(var\(--sat\) \+ var\(--ctop\) - 24px\)\)/.test(CSS) && /--tb-min: 4px;/.test(CSS), 'a thin band: 4 px at its floor, the one shared number (#85; 8 px until 5.50.1)');
+  assert.ok(/--tb: max\(var\(--tb-min\), calc\(var\(--sat\) \+ var\(--ctop\) - 24px\)\)/.test(CSS) && /--tb-min: 8px;/.test(CSS), 'a thin band: 8 px at its floor, the one shared number (#85; 4 px in 5.51.0 to 5.54.0 did not hold Safari\'s black bar on the owner\'s iPad)');
   assert.ok(/\[\?&\]band=/.test(html) && html.includes("setProperty('--tb'"), 'the ?band= tuning knob');
   assert.ok(/<meta name="theme-color" content="#000000">/.test(html) && (html.match(/name="theme-color"/g) || []).length === 1, 'one theme-color, black, no media variant');
 });
@@ -2225,11 +2225,11 @@ test('latest tile (#53): one source for the ring and the glow; the stack is a so
 test('notch geometry (#53): no top padding but the tight glow\'s reach; the notch is shorter, still level with the controls, corners as round as the buttons, the Play triangle on the controls\' centre line', () => {
   assert.equal(NOTCH_TOP_INSET, latestReach(LATEST_GLOW[0])); assert.equal(NOTCH_TOP_INSET, 10);
   const g = notchGeometry(SR, BR), a = notchArc(SR, BR);
-  assert.equal(g.tileTop - a.tb, NOTCH_TOP_INSET, 'band lower edge to the first tile: 10 px (it was 18)'); assert.equal(g.tileTop, NOTCH_BAND_MIN + 10); assert.equal(g.tileTop, 14, '#85: the tiles ride up with the thinner band (18 until 5.50.1)');
-  assert.equal(g.height, 106); assert.equal(g.padBottom, 106 - 14 - 80); assert.equal(g.padBottom, 12, 'bottom padding: 8 until 5.50.1 (NOTCH_BELOW is the least it may be); the 4 px the band gave up land here');
+  assert.equal(g.tileTop - a.tb, NOTCH_TOP_INSET, 'band lower edge to the first tile: 10 px (it was 18)'); assert.equal(g.tileTop, NOTCH_BAND_MIN + 10); assert.equal(g.tileTop, 18, '5.54.1: the band is 8 px again, so the first tile sits 18 px down (14 at 4 px, 5.51.0 to 5.54.0)');
+  assert.equal(g.height, 106); assert.equal(g.padBottom, 106 - 18 - 80); assert.equal(g.padBottom, 8, 'bottom padding: 8 (NOTCH_BELOW is the least it may be); 12 while the band was 4 px, 5.51.0 to 5.54.0');
   assert.equal(g.height, SR.bottom, 'the notch ends level with the controls (it hung 8 px lower)');
   assert.equal(notchPath(834, SR, BR, g.height).r, 40, 'the bottom corners are still the buttons\' radius (#50)');
-  assert.equal(g.playDy, 0, '#65: the triangle is on the poster row\'s centre, no longer 8 px lower on the controls\' line'); assert.equal(a.cy + g.tileH / 2 - (g.height - g.padBottom), 12, 'the raise is the 8 px the controls\' line used to put it lower (#44) and the 4 px the band gave up (#85)');
+  assert.equal(g.playDy, 0, '#65: the triangle is on the poster row\'s centre, no longer 8 px lower on the controls\' line'); assert.equal(a.cy + g.tileH / 2 - (g.height - g.padBottom), 8, 'the raise is exactly the 8 px the controls\' line used to put it lower (#44)');
   // an iPad home-screen app: the buttons sit lower, the band is thicker; the notch never gets shorter than the controls, so the corners stay round
   const lo = notchGeometry({ ...SR, top: 50, bottom: 130 }, { ...BR, top: 50, bottom: 130 }), al = notchArc({ ...SR, top: 50, bottom: 130 }, { ...BR, top: 50, bottom: 130 });
   assert.equal(lo.tileTop - al.tb, NOTCH_TOP_INSET); assert.ok(lo.height >= 130 && lo.height - lo.padBottom - lo.tileTop === 80);
@@ -2301,7 +2301,7 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
   assert.ok(/\.cards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(html) && !/max-width: 680px/.test(html), '2x2 at every size, not a narrow column');
   assert.ok(!/class="num"|<details|Do it by hand|id="next"|id="check"/.test(html), 'no numbered steps, no single Next button, no by-hand section');
   for (const k of ['shortcut', 'certificate', 'motion', 'camera']) assert.ok(new RegExp(`<a class="btn" role="button" data-k="${k}">`).test(html), 'a bottom button on the ' + k + ' card');
-  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.54\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
+  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.54\.1'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
   assert.ok(/fetch\('https:\/\/' \+ HOST \+ '\/healthz', \{ mode: 'no-cors'/.test(html) && /HOST = 'kidsmedia\.local'/.test(html) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 8000\)/.test(html) && /setInterval\(function \(\) \{ if \(!document\.hidden && certTrusted !== true\) testCert\(\); \}, 3000\)/.test(html), 'the trust test: no-cors, 8 s, every 3 s while visible and not green');
   assert.ok(/addEventListener\('pageshow'/.test(html) && /addEventListener\('visibilitychange'/.test(html) && /p\.onchange/.test(html), 'it re-reads when the page comes back and when a permission changes');
   assert.ok(/location\.replace\('https:\/\/' \+ HOST \+ '\/secure#' \+ hopFragment\(\{ sc: saved\.sc, at: saved\.at, now: Date\.now\(\) \}\)\)/.test(html) && /window\.isSecureContext === true \|\| location\.protocol !== 'http:'/.test(html), 'trusted on http: it goes to https by itself, carrying the setup flag, the Shortcut state and the certificate in the hash');
@@ -3396,11 +3396,11 @@ test('/secure (#83, 5.50.0): the icon is 15 to 20 percent smaller and the title 
   for (const x of BAL('results-after.json').filter((y) => y.per)) { assert.ok(new Set(x.per.map((c) => c.cardH)).size === 1, 'the four cards are as tall as each other: ' + x.name + ' ' + x.sz); assert.equal(x.overflowX, 0); assert.ok(x.gold <= 1, 'one gold card at most'); assert.equal(x.errs, 0, 'no page errors'); }
 });
 
-test('/secure (#83, 5.50.1): a WebKit screenshot of each state at iPad landscape and iPhone portrait is committed; the build id is 5.54.0 everywhere', () => {
+test('/secure (#83, 5.50.1): a WebKit screenshot of each state at iPad landscape and iPhone portrait is committed; the build id is 5.54.1 everywhere', () => {
   const names = [...new Set(BAL('results-after.json').map((x) => x.name))];
   assert.equal(names.length, 7, 'nothing done, Shortcut working, Shortcut done, Certificate working, Camera next, Camera blocked, all done');
   for (const n of names) for (const sz of ['iphone', 'ipad-landscape']) assert.ok(existsSync(new URL(`../claudedocs/research/2026-12-10-secure-balance/screenshots/after-${n}-${sz}.jpg`, import.meta.url)), `a screenshot of ${n} at ${sz}`);
-  for (const f of ['app.js', 'index.html', 'sfx.js', 'secure.html']) assert.ok(readFileSync(new URL('../web/' + f, import.meta.url), 'utf8').includes('5.54.0'), f + ' carries the build id');
+  for (const f of ['app.js', 'index.html', 'sfx.js', 'secure.html']) assert.ok(readFileSync(new URL('../web/' + f, import.meta.url), 'utf8').includes('5.54.1'), f + ' carries the build id');
 });
 
 // ---- #83 (5.50.1): the flow walk, and the owner's rule "clicking buttons should not unset other buttons"
@@ -3535,9 +3535,9 @@ test('#85 the teal #0b8a73 is on the sort button and its selected row, and nowhe
   assert.deepEqual(rulesOf(CSS).filter((r) => /var\(--mint\)/.test(r.body)).map((r) => r.sel), ['.seen-mark', '.tmitem:active, .tmitem.hot', '.air.casting'], 'the other uses of --mint stay: the seen mark, the toggle menu\'s press, AirPlay casting');
 });
 
-test('#85 the top band: ONE number, 4 px at its floor, in lib.js, in the CSS variable and in the inline rule that paints before the CSS loads; the notch arc meets it flat for any safe-area height', () => {
+test('#85 the top band: ONE number, 8 px at its floor (4 px in 5.51.0 to 5.54.0 did not hold Safari\'s black bar on the owner\'s iPad), in lib.js, in the CSS variable and in the inline rule that paints before the CSS loads; the notch arc meets it flat for any safe-area height', () => {
   const html = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
-  assert.equal(NOTCH_BAND_MIN, 4);
+  assert.equal(NOTCH_BAND_MIN, 8);
   assert.equal(Number(CSS.match(/--tb-min:\s*([\d.]+)px;/)[1]), NOTCH_BAND_MIN, 'app.css --tb-min = NOTCH_BAND_MIN');
   assert.equal(Number(html.match(/\.topband \{[^}]*height: ([\d.]+)px;/)[1]), NOTCH_BAND_MIN, 'index.html\'s inline .topband height = NOTCH_BAND_MIN');
   assert.ok(/--tb: max\(var\(--tb-min\), calc\(var\(--sat\) \+ var\(--ctop\) - 24px\)\);/.test(CSS) && !/max\(8px/.test(CSS), 'the floor is the variable, no literal');
@@ -3548,7 +3548,7 @@ test('#85 the top band: ONE number, 4 px at its floor, in lib.js, in the CSS var
     const a = notchArc({ left: 14, right: 157, top, bottom: top + 80 }, { left: 740, right: 820, top, bottom: top + 80 });
     assert.equal(a.tb, cssTb, 'sat ' + sat + ': the arcs end on the band\'s lower edge'); assert.equal(a.cy - a.R, a.tb, 'sat ' + sat + ': tangent, so they run flat into it');
   }
-  assert.equal(notchArc(SR, BR).gap, 22, 'on a 0 px safe area the scoop gap is 22 px (18 at an 8 px band): the buttons stay where they are, the arcs end on the thinner band');
+  assert.equal(notchArc(SR, BR).gap, 18, 'on a 0 px safe area the scoop gap is 18 px at an 8 px band (22 at 4 px, 5.51.0 to 5.54.0): the buttons stay where they are, the arcs end on the band');
   assert.ok(/<meta name="theme-color" content="#000000">/.test(html), 'Safari\'s bar colour: still one black theme-color');
 });
 
@@ -3577,10 +3577,10 @@ test('#85 glyph centres (WebKit, shots.mjs): every label glyph and the triangle 
   assert.ok(existsSync(POLISH('screenshots/before-top-edge-ipad-landscape.jpg')), 'the top edge before, for comparison');
 });
 
-test('#85 on a phone on its side the fixed pop-out has compact rows so the fourth row is reachable; the build id is 5.54.0 everywhere', () => {
+test('#85 on a phone on its side the fixed pop-out has compact rows so the fourth row is reachable; the build id is 5.54.1 everywhere', () => {
   assert.ok(/@media \(orientation: landscape\) and \(max-height: 500px\) \{[\s\S]*?\.sortseg\.corner \{ --smr: 28px; \}\s*\.sortseg\.corner \.smitem \{ min-height: 56px; \}/.test(CSS), '56 px rows, radius half of that');
   assert.ok(4 * 56 + 3 * 3 + 2 * 3 + 106 + 12 < 390, 'four rows end inside a 390 px screen');
-  for (const f of ['app.js', 'index.html', 'sfx.js', 'secure.html']) assert.ok(readFileSync(new URL('../web/' + f, import.meta.url), 'utf8').includes('5.54.0'), f + ' carries the build id');
+  for (const f of ['app.js', 'index.html', 'sfx.js', 'secure.html']) assert.ok(readFileSync(new URL('../web/' + f, import.meta.url), 'utf8').includes('5.54.1'), f + ' carries the build id');
   assert.ok(!/\?b=5\.50\.1/.test(APP85 + readFileSync(new URL('../web/index.html', import.meta.url), 'utf8')), 'no stale build id in a url');
 });
 
@@ -3944,7 +3944,7 @@ test('scenes (#89): WebKit evidence: save at 10 s and 40 s, seeks to 30 s, 50 s 
   assert.ok(existsSync(new URL('../claudedocs/research/2026-12-10-magic-presets/screenshots/final-controls-with-scene-ipad-landscape.jpg', import.meta.url)), 'the screenshot of the controls with a saved scene');
 });
 
-// ---- #90 (5.54.0): the MediaPipe usage logger is cut out of the committed runtime; nothing in the page talks to a third party
+// ---- #90 (5.54.1): the MediaPipe usage logger is cut out of the committed runtime; nothing in the page talks to a third party
 import { USAGE_LOGGER, neutraliseUsageLogger } from '../tools/build-magic.mjs';
 
 // The logger class exactly as tasks-vision 1.3.0 ships it in vision_bundle.mjs (names are the package's own minified ones): a 60 s timer, and a flush() that POSTs a protobuf to Google with an API key header.

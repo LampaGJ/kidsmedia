@@ -25,7 +25,7 @@
   --latest-shadow: 0 0 0 3px rgb(255,210,63), 0 0 6px 4px rgba(255,210,63,0.85), 0 0 22px 8px rgba(255,210,63,0.5), 0 0 30px 6px rgba(255,210,63,0.3);   /* #53: the newest tile's gold ring and three-layer glow = latestShadow() in lib.js (a test holds them equal) */
   --ngap: 16px;                                            /* v5.12 (#44): the even gap between the bottom of the notch (or of the controls when there is none) and the first row of posters */
   --ctop: 26px;                                            /* the top-bar buttons sit this far under the safe area (v5.11.1: 26 px, was 10, so the scoops have room to run flat into the top band) */
-  --tb-min: 4px;                                           /* #85: the thinnest the black top band gets: ONE number, = NOTCH_BAND_MIN in lib.js and the inline .topband height in index.html (a test holds the three equal); 8 px until 5.50.1. To change the band, change these three together */
+  --tb-min: 8px;                                           /* #85, 5.54.1: the thinnest the black top band gets: ONE number, = NOTCH_BAND_MIN in lib.js and the inline .topband height in index.html (a test holds the three equal); 8 px until 5.50.1. To change the band, change these three together */
   --tb: max(var(--tb-min), calc(var(--sat) + var(--ctop) - 24px));   /* the black top band: --tb-min thin, thicker only where the buttons sit lower than the scoop gap (24 px) allows: = notchArc's tb */
   --n: 3; --gap: 18px;                                     /* posters across: 3 in portrait, 5 in landscape */
   --dock: 120px;                                           /* footer height; app.js replaces it with the measured value */
@@ -707,7 +707,7 @@ html:has(body[data-view="movie"]) { overscroll-behavior: none; }   /* no rubber 
 
 /* The thin black top band (#46, replaces the #35 and #44 band): a STATIC element in index.html, first child of body, shown on every size, view and state (notch or none, home, detail pages, search open, player) and black from the very first paint
    (index.html also carries the same rule inline, so it is there before this file loads). Safari colours its top bar from what is painted at the top edge when the page loads and does not look again, so nothing may hide, move, fade or create it: no display or
-   visibility rule, no transform or opacity on it or any ancestor, not inside #home or the notch. Height --tb: --tb-min (4 px), or the safe area plus the gap where the buttons sit lower (the notch's tangent arcs end on its lower edge). Above every other layer (--z-band). */
+   visibility rule, no transform or opacity on it or any ancestor, not inside #home or the notch. Height --tb: --tb-min (8 px), or the safe area plus the gap where the buttons sit lower (the notch's tangent arcs end on its lower edge). Above every other layer (--z-band). */
 .topband { position: fixed; z-index: var(--z-band); left: 0; right: 0; top: 0; height: var(--tb); background: #000; pointer-events: none; }
 .strip[data-empty="true"] { display: none; }
 
