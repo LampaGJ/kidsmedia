@@ -64,8 +64,8 @@
   .card[data-current="1"] { box-shadow: 0 24px 60px -18px rgba(0,0,0,.6), var(--latest-shadow); }   /* the one card to act on or to wait for: the app's gold ring and glow */
   .card.pop { animation: pop var(--dur-pop) var(--ease-spring); }   /* the completion pop, the app's minipop shape on a card */
   @keyframes pop { 0% { transform: scale(calc(1 - .05 * var(--mv))); } 38% { transform: scale(calc(1 + .05 * var(--mv))); } 100% { transform: none; } }
-  .ico { --ic: clamp(104px, min(30vw, 19dvh), 210px); position: relative; flex: none; display: grid; place-items: center; width: var(--ic); height: var(--ic); border-radius: 30%; color: var(--c); background: rgba(0,0,0,.22); box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--c) 55%, transparent), 0 0 70px -18px var(--c); }
-  .ico svg { width: 66%; height: 66%; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+  .ico { --ic: clamp(104px, min(30vw, 19dvh), 210px); position: relative; flex: none; display: grid; place-items: center; width: var(--ic); height: var(--ic); color: var(--c); }   /* #61: the bare icon: no tile, border, ring, fill or shadow around it; the box only keeps the card layout */
+  .ico svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }   /* the freed tile padding goes to the icon: 100% of its box, it was 66% */
   .card[data-state="locked"] .ico svg { opacity: .7; }
   .badge { display: none; } .badge circle { fill: currentColor; stroke: #2b1a4f; stroke-width: 2.6; } .badge path { stroke: #1b1140; stroke-width: 3.6; }
   .card[data-state="green"] .badge, .card[data-state="red"] .badge, .card[data-state="locked"] .badge { display: inline; }
@@ -137,7 +137,7 @@
   </div>
 </main>
 <script type="module">
-import { secureState, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_VISIBLE_MS, PING_STALE_MS, shortcutStateOf, hopFragment, parseHop } from './secure-state.js?b=5.31.0';
+import { secureState, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_VISIBLE_MS, PING_STALE_MS, shortcutStateOf, hopFragment, parseHop } from './secure-state.js?b=5.32.0';
 var $ = function (id) { return document.getElementById(id); };
 var KEY = 'km.secure.v2', PENDING = 'pendingPing', HOST = 'kidsmedia.local';
 var KINDS = ['shortcut', 'certificate', 'camera', 'motion'];

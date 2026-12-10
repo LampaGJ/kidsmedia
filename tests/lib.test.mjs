@@ -1406,7 +1406,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.31.0', 'app.js?b=5.31.0', 'lib.js?b=5.31.0', 'sfx.js?b=5.31.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.32.0', 'app.js?b=5.32.0', 'lib.js?b=5.32.0', 'sfx.js?b=5.32.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -2157,7 +2157,7 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
   assert.ok(/\.cards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(html) && !/max-width: 680px/.test(html), '2x2 at every size, not a narrow column');
   assert.ok(!/class="num"|<details|Do it by hand|id="next"|id="check"/.test(html), 'no numbered steps, no single Next button, no by-hand section');
   for (const k of ['shortcut', 'certificate', 'motion', 'camera']) assert.ok(new RegExp(`<a class="btn" role="button" data-k="${k}">`).test(html), 'a bottom button on the ' + k + ' card');
-  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.31\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
+  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.32\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
   assert.ok(/fetch\('https:\/\/' \+ HOST \+ '\/healthz', \{ mode: 'no-cors'/.test(html) && /HOST = 'kidsmedia\.local'/.test(html) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 8000\)/.test(html) && /setInterval\(function \(\) \{ if \(!document\.hidden && certTrusted !== true\) testCert\(\); \}, 3000\)/.test(html), 'the trust test: no-cors, 8 s, every 3 s while visible and not green');
   assert.ok(/addEventListener\('pageshow'/.test(html) && /addEventListener\('visibilitychange'/.test(html) && /p\.onchange/.test(html), 'it re-reads when the page comes back and when a permission changes');
   assert.ok(/location\.replace\('https:\/\/' \+ HOST \+ '\/secure#' \+ hopFragment\(\{ sc: saved\.sc, at: saved\.at, now: Date\.now\(\) \}\)\)/.test(html) && /window\.isSecureContext === true \|\| location\.protocol !== 'http:'/.test(html), 'trusted on http: it goes to https by itself, carrying the setup flag, the Shortcut state and the certificate in the hash');
@@ -2362,7 +2362,7 @@ test('secure page (#56, #58, #59): 2x2 in portrait, four across in landscape; ca
   assert.ok(!/tap anywhere/i.test(html) && /addEventListener\('pointerup', fire, \{ capture: true, passive: true \}\)/.test(html), '#57 still holds');
 });
 
-test('secure page (#59, 5.31.0): each card is exactly an icon, a label and one button; the look is the main app\'s', () => {
+test('secure page (#59, 5.30.0): each card is exactly an icon, a label and one button; the look is the main app\'s', () => {
   const html = readFileSync(new URL('../web/secure.html', import.meta.url), 'utf8');
   const css = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
   const cards = [...html.matchAll(/<section class="card" id="c-(\w+)"[^>]*>([\s\S]*?)<\/section>/g)];
@@ -2471,4 +2471,18 @@ test('secure page (#60, 5.31.0): the page believes only its own pong, stamps it,
   assert.ok(/saved\.sc = 'missing'; saved\.at = 0; saved\.added = false/.test(html), 'a silent ping clears the answer');
   const render = html.slice(html.indexOf('function render()'), html.indexOf('// ---- the certificate'));
   assert.ok(/st\.allSet/.test(render) && /Home Screen/.test(html), 'the all-set banner and the Add-to-Home-Screen line stay');
+});
+
+test('secure page (#61, 5.32.0): the icons are bare: no tile, border, ring, fill or shadow around them; the badges, the spinner and the card\'s gold ring stay', () => {
+  const html = readFileSync(new URL('../web/secure.html', import.meta.url), 'utf8');
+  const rule = (sel) => { const i = html.indexOf(sel + ' {'); return i < 0 ? '' : html.slice(i, html.indexOf('}', i)); };
+  const ico = rule('  .ico'), svg = rule('  .ico svg');
+  assert.ok(ico && svg, 'the icon rules exist');
+  assert.ok(!/border|background|box-shadow|outline|filter|drop-shadow/.test(ico + svg), 'nothing is drawn around the icon: ' + ico);
+  assert.ok(/width: var\(--ic\); height: var\(--ic\)/.test(ico), 'the box keeps the card layout');
+  assert.ok(/width: 100%; height: 100%/.test(svg) && !/66%/.test(svg), 'the icon fills the box that the tile padding used to take (it was 66%)');
+  assert.ok(!/@media[^{]*\{[^]*?\.ico[^{]*\{[^}]*(background|box-shadow|border)/.test(html), 'no media rule brings a tile back');
+  assert.ok(/\.badge circle \{ fill: currentColor/.test(html) && /g-green/.test(html) && /g-locked/.test(html), 'the check and padlock badges stay');
+  assert.ok(/\.card\[data-state="working"\] \.sp \{ display: block; \}/.test(html), 'the working spinner stays');
+  assert.ok(/\.card\[data-current="1"\] \{ box-shadow: 0 24px 60px -18px rgba\(0,0,0,\.6\), var\(--latest-shadow\); \}/.test(html), 'the gold ring around the card stays');
 });

@@ -888,7 +888,7 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
   requests; that file is not part of this change.
 - **Start-up is failure-safe (black-screen fix, 2026-12-09).** The owner's device showed only black after v5.1 was deployed; the simulator
   never reproduced it (details and evidence: `claudedocs/research/2026-12-09-black-screen/README.md`). Four rules now hold, each with a
-  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.31.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
+  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.32.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
   watchdog's `B`), `app.js` (`lib.js?b=`, `sfx.js?b=`) and `sfx.js` (`lib.js?b=`); a browser that holds an old `lib.js` under another url
   can never pair it with a new `app.js`. **Change the id in all six places when a web file changes in a way an older copy of another file
   would break (a new export, a new element id); the test fails if they differ.** (2) Sound is optional: `app.js` loads `sfx.js` with a
@@ -1409,3 +1409,7 @@ Owner on 5.30.0: "it shows shortcut installed but i dont have it installed". Cau
 - **All set** is unchanged: after a fresh pong with the other three green, `allSet` is true, polling stops and the Add-to-Home-Screen line shows; a stale answer is not all set.
 - **Tests:** 191 in `tests/lib.test.mjs`. **Evidence:** `claudedocs/research/2026-12-09-shortcut-fresh/` (WebKit, four sizes, five scenes).
 - **Only a real iPad can confirm:** the Shortcuts round trip (and that a new tab is handed the answer), and the 30-minute behaviour in real use.
+
+## /secure: bare icons (5.32.0, #61)
+
+Owner: "remove the outline around the icons and just have the icons on the secure cards!" The rounded tile behind each icon (fill, inset ring, glow and 30% corner radius) is gone from `.ico`; the icon is its line drawing alone, in the card's state colour. The `.ico` box keeps its size (`--ic`), so the card and button layout do not move; the drawing now fills that box (`width/height: 100%`, it was 66%) with a stroke of 3 (it was 3.4), so the icon is about 1.5 times bigger. The check, cross and padlock badges, the working spinner on the button and the gold ring around the current card are unchanged. Test: "secure page (#61, 5.32.0)" in `tests/lib.test.mjs` (192 tests). Evidence: `claudedocs/research/2026-12-09-secure-bare-icons/` (iPad and iPhone, portrait and landscape; nothing done, Shortcut done, all done).
