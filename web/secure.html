@@ -140,7 +140,7 @@
   </div>
 </main>
 <script type="module">
-import { secureState, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_STALE_MS, shortcutRunDecision, shortcutStateOf, hopFragment, parseHop } from './secure-state.js?b=5.50.0';
+import { secureState, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_STALE_MS, shortcutRunDecision, shortcutStateOf, hopFragment, parseHop } from './secure-state.js?b=5.50.1';
 var $ = function (id) { return document.getElementById(id); };
 var KEY = 'km.secure.v2', PENDING = 'pendingPing', HOST = 'kidsmedia.local';
 var KINDS = ['shortcut', 'certificate', 'camera', 'motion'];
@@ -173,7 +173,7 @@ if (hasCallback(q)) {
   }
   setPending(null); notePinged(false); save();
 }
-var autoSetup = /[#&]setup=1(&|$)/.test(hash);       // only a page opened by the hop after the certificate turned green runs the automatic questions; a plain visit never asks by surprise
+var arrivedByHop = /[#&]setup=1(&|$)/.test(hash);       // v5.50.1 (#83): only the hop to https after the certificate turned green carries this flag, and it only holds the cards for a moment while the permissions are re-read (below). Nothing is asked by itself: a permission is asked by a tap on its own card's button, inside that tap
 var hopped0 = parseHop(hash, Date.now());      // the http page's fresh answer, with its timestamp; an untimed, stale or malformed #sc= is ignored
 if (hopped0 && saved.sc !== 'ready') { saved.sc = 'ready'; saved.at = hopped0.at; save(); }
 if (q || hash) { try { history.replaceState(null, '', location.pathname); } catch (e) { /* the address stays */ } }
@@ -181,7 +181,7 @@ if (q || hash) { try { history.replaceState(null, '', location.pathname); } catc
 // ---- the facts
 var server = null, pollFailed = false, pollAbsent = false, pollTimer = 0, polls = 0;
 var lastAt = null, lastOkAt = 0, frontAt = Date.now(), pendTimer = 0;   // #64: at.shortcut from the last good status read (null: the Pi never saw a run), when that read finished, when the page last came to the front
-var cameraPhase = 'idle', motionPhase = 'idle', setupStarted = false, settling = false;
+var cameraPhase = 'idle', settling = false;
 var seen = false, motionPermission = null, cameraState = null, camStatus = null, certTrusted = location.protocol === 'https:' ? true : null, shown = {}, hopped = false;
 function onMotion(e) {
   var has = function (o) { return !!o && (o.x != null || o.y != null || o.z != null || o.alpha != null || o.beta != null || o.gamma != null); };
@@ -197,7 +197,7 @@ function facts() {
     hasRequestPermission: typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function',
     motionSeen: seen, motionPermission: motionPermission,
     hasGetUserMedia: !!(navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function'),
-    cameraState: cameraState, cameraPhase: cameraPhase, motionPhase: motionPhase
+    cameraState: cameraState, cameraPhase: cameraPhase
   };
 }
 var LINKS = { 'shortcut-file': '/ca/KidsMediaSetup.shortcut', 'profile-file': '/state/v1/setup/profile' };   // the profile comes through the Pi's state service, which records that it was downloaded
@@ -254,7 +254,6 @@ function render() {
   if (st.allSet) stopPoll();
   document.body.dataset.current = st.current || '';
   document.body.dataset.allset = st.allSet ? '1' : '';
-  setTimeout(startSetup, 0);
   return st;
 }
 
@@ -316,7 +315,7 @@ function evalPing() {
 function pendTick() { if (!getPending()) { clearInterval(pendTimer); pendTimer = 0; return; } if (document.hidden) return; if (!pollAbsent) poll(); evalPing(); }
 function startPend() { if (!pendTimer && getPending()) pendTimer = setInterval(pendTick, 1000); }   // once a second while a tap is waiting for its answer
 function cameFront() {
-  if (camStatus) cameraState = camStatus.state;
+  readCamStatus();
   frontAt = Date.now(); evalPing(); startPoll(); startPend();
   render(); testCert();
 }
@@ -328,17 +327,21 @@ addEventListener('pageshow', function () { cameFront(); });
 setInterval(function () { if (!document.hidden && certTrusted !== true) testCert(); }, 3000);
 
 // ---- motion and camera: each card has its own button; the permission call is made inside the tap
+// v5.50 (#83): a granted camera stays granted while the page lives. Some builds' status object keeps saying 'prompt' after an allowed stream was stopped, and every return to the page (and every tap, through recheckSoon) re-reads it:
+// the Camera card went from green back to orange when the tap was on a DIFFERENT card. Only 'denied' (a revoked permission) overrides a grant.
+var camGranted = false;
+function readCamStatus() { if (!camStatus) return; var s = camStatus.state; if (s === 'granted') camGranted = true; cameraState = (s === 'prompt' && camGranted) ? 'granted' : s; }
 function queryCamera() {
   try {
     if (!navigator.permissions || !navigator.permissions.query) return;
     navigator.permissions.query({ name: 'camera' }).then(function (p) {
-      camStatus = p; cameraState = p.state; p.onchange = function () { cameraState = p.state; render(); }; render();
+      camStatus = p; readCamStatus(); p.onchange = function () { readCamStatus(); render(); }; render();
     }, function () { /* Safari before 16: unknown, treated as prompt */ });
   } catch (e) { /* the same */ }
 }
 var recheck = 0;
-function recheckSoon() { clearInterval(recheck); var n = 0; recheck = setInterval(function () { n++; if (camStatus) cameraState = camStatus.state; render(); if (n >= 5) clearInterval(recheck); }, 2000); }
-var ASK_OPEN_MS = 3000, CAMERA_WAIT_MS = 3000, motionOpenAt = 0, camOpenAt = 0, camTimer = 0;   // #66: a call open longer than this may be asked again; a camera call unanswered this long means the button needs a tap
+function recheckSoon() { clearInterval(recheck); var n = 0; recheck = setInterval(function () { n++; readCamStatus(); render(); if (n >= 5) clearInterval(recheck); }, 2000); }
+var ASK_OPEN_MS = 3000, motionOpenAt = 0, camOpenAt = 0;   // #66: a call open longer than this may be asked again by the next tap
 function askMotion() {         // the permission calls are made synchronously, inside a tap (the iOS gesture rule); a refusal is a missed tap, not a denial: iOS answers 'denied' when the child said no
   if (motionOpenAt && Date.now() - motionOpenAt < ASK_OPEN_MS) return Promise.resolve();   // a call is already open: no second one stacks; after 3 s a tap asks again
   motionOpenAt = Date.now();
@@ -348,52 +351,30 @@ function askMotion() {         // the permission calls are made synchronously, i
   return Promise.all(calls).then(function (r) {
     motionOpenAt = 0;
     motionPermission = r.indexOf('denied') >= 0 ? 'denied' : (r.indexOf('granted') >= 0 ? 'granted' : null);
-    motionPhase = motionPermission ? 'done' : 'missed';
     if (motionPermission === 'granted') { seen = false; listenMotion(1200); }
     render();
-  }, function () { motionOpenAt = 0; motionPhase = 'missed'; render(); });
+  }, function () { motionOpenAt = 0; render(); });   // refused for want of a gesture: a missed tap, not a denial; the button is still there
 }
 function askCamera() {         // This page only asks permission: the stream is stopped at once, nothing is recorded, shown or sent.
   if (camOpenAt && Date.now() - camOpenAt < ASK_OPEN_MS) return Promise.resolve();   // a call is already open: no second one stacks; after 3 s a tap asks again
   var t0 = Date.now(), before = camStatus ? camStatus.state : cameraState;
   camOpenAt = t0; cameraPhase = 'prompting'; render();
-  clearTimeout(camTimer); camTimer = setTimeout(function () { if (cameraPhase === 'prompting') { cameraPhase = 'gesture'; document.body.dataset.camera = 'needs-tap'; render(); } }, CAMERA_WAIT_MS);   // iOS may leave a call without a tap pending for ever: no answer in 3 s is a button to tap; a late answer still updates the card
   return navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false }).then(function (stream) {
     stream.getTracks().forEach(function (t) { t.stop(); });
-    camOpenAt = 0; clearTimeout(camTimer); cameraState = 'granted'; cameraPhase = 'done'; render();
+    camOpenAt = 0; camGranted = true; cameraState = 'granted'; cameraPhase = 'done'; render();
   }, function (err) {
-    camOpenAt = 0; clearTimeout(camTimer);
+    camOpenAt = 0;
     var name = err && err.name, quick = Date.now() - t0 < 150, now = camStatus ? camStatus.state : cameraState;
     // refused at once with nothing shown and no change in the permission: this iOS wants a tap for it, so the card shows its button
     if (name === 'NotAllowedError' && quick && now === before && now !== 'denied') { cameraPhase = 'gesture'; document.body.dataset.camera = 'needs-tap'; }
-    else if (name === 'NotAllowedError' || name === 'NotReadableError' || name === 'SecurityError') { cameraState = 'denied'; cameraPhase = 'done'; document.body.dataset.camera = 'denied'; }
+    else if (name === 'NotAllowedError' || name === 'NotReadableError' || name === 'SecurityError') { camGranted = false; cameraState = 'denied'; cameraPhase = 'done'; document.body.dataset.camera = 'denied'; }
     else { cameraPhase = 'gesture'; document.body.dataset.camera = name || 'error'; }
     render();
   });
 }
-// the automatic questions, only after the hop (autoSetup): the camera question by itself, then the first tap on the page asks for motion (no words about it, #57)
-var armed = false;
-function armMotion() {
-  if (armed || motionPhase === 'done') return;
-  if (!st.motion || st.motion.state !== 'orange') { motionPhase = 'done'; render(); return; }
-  armed = true; motionPhase = 'armed'; render();
-  var fire = function () {
-    document.removeEventListener('touchend', fire, true); document.removeEventListener('click', fire, true);   // one shot: it removes itself first
-    armed = false; document.body.dataset.motionTaps = String((+document.body.dataset.motionTaps || 0) + 1);
-    askMotion();                                  // inside this very handler
-  };
-  // #66: touchend or click, the events iOS counts as a tap for the permission call (pointerup is not known to be accepted)
-  document.addEventListener('touchend', fire, { capture: true, passive: true }); document.addEventListener('click', fire, true);
-}
-function startSetup() {
-  if (!autoSetup || setupStarted || settling) return;
-  if (!(window.isSecureContext === true && st.shortcut.state === 'green' && st.certificate.state === 'green')) return;
-  setupStarted = true;
-  var cam = st.camera;
-  // #66: the two asks are independent: the camera question by itself (it may never answer: 3 s, then a button), the motion one on the first tap
-  if (cam.state === 'orange') askCamera();
-  armMotion();
-}
+// v5.50.1 (#83): there are no automatic questions. The camera call and the motion call are made only from the click handler below, inside the tap on that card's own button (the iOS gesture rule), and nothing listens for a tap on
+// the whole page. Removed: startSetup, which asked the camera by itself after the hop and could hang on iOS (with its 3 s fallback), and armMotion, whose capture listener on the document turned the first tap on any part
+// of the page (the Camera button, Back, an empty area) into the motion question and flipped the Motion card.
 
 // ---- the buttons: each card's bottom button does that card's one action
 $('cards').addEventListener('click', function (e) {
@@ -401,6 +382,9 @@ $('cards').addEventListener('click', function (e) {
   if (!cardEl) return;
   var b = e.target.closest('.btn');
   if (!b) { tapped(cardEl.dataset.k); return; }                       // a tap on the card, not on its button
+  // v5.50 (#83): a ping still waiting belongs to the tap on the Shortcut's own button. If the page is in front and the child taps ANOTHER card's button, that "Open in Shortcuts?" question was cancelled: drop the ping,
+  // or the trip this tap raises (a permission prompt, Shortcuts, Settings) would count as the Shortcut's trip, find no change on the Pi and mark the Shortcut missing, which locks Camera and Motion. A tap changes its own card only.
+  if (b.dataset.k !== 'shortcut' && getPending()) { clearPing(); render(); }
   if (b.getAttribute('aria-disabled') === 'true') { e.preventDefault(); tapped(b.dataset.k); return; }
   var a = st[b.dataset.k].action;
   if (a.mode === 'link') {
@@ -417,11 +401,11 @@ $('cards').addEventListener('click', function (e) {
 function run(text) {
   var ping = text === 'ping';
   if (ping) { var pend = { t: Date.now(), hidden: false, base: lastAt, bs: lastOkAt > 0 ? 1 : 0 }; setPending(pend); notePinged(true, pend); if (!pollAbsent) poll(); startPend(); }   // the baseline is the last status read; one more read from inside the tap refreshes it while the page is still in front
-  saved.asked = true; save();
+  saved.asked = true; save(); render();          // the spinner or the next word shows at once, not at the next poll
   location.href = runUrl(text, ping);            // from inside this tap: Safari asks "Open in Shortcuts?"
 }
 
-if (autoSetup && window.isSecureContext === true) { settling = true; setTimeout(function () { settling = false; render(); }, 700); }   // arrived by the hop: the finished cards show at once, the permissions are re-read for a moment
+if (arrivedByHop && window.isSecureContext === true) { settling = true; setTimeout(function () { settling = false; render(); }, 700); }   // arrived by the hop: the finished cards show at once, the permissions are re-read for a moment
 seenTrust();
 render(); queryCamera(); listenMotion(1000); cameFront();
 </script>

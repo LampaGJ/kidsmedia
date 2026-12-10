@@ -14,8 +14,7 @@
 //   pingOut      the Shortcut ping is out (the Shortcuts app was opened and has not answered yet)
 //   certWaiting  Trust Certificate was tapped: the page is polling the trust test until it passes
 //   settling     just arrived on https from the hop: the lower cards spin for a moment while the permissions are re-read
-//   cameraPhase  'idle' (nothing asked) | 'prompting' (the page asked and the iPad's question is open) | 'gesture' (the call was refused at once: it needs a tap) | 'done'
-//   motionPhase  'idle' | 'wait' (the camera question comes first) | 'armed' (the next tap on the page asks, with no words about it, #57: the Motion button spins) | 'missed' | 'done'
+//   cameraPhase  'idle' (nothing asked) | 'prompting' (a tap asked and the iPad's question is open) | 'gesture' (the call was refused at once) | 'done'   (v5.50.1, #83: nothing is asked by itself; the page asks only inside a tap on the card's own button)
 // Output: { shortcut, certificate, motion, camera, allSet, current }. A card is { state: 'red'|'orange'|'green'|'locked'|'working', buttonLabel, buttonEnabled, action, current }.
 // red = unavailable or denied, orange = needed, green = done, locked = waiting for the top row (Shortcut and Certificate come first),
 // working = something is in flight (a ping, the trust test, a permission question): the same button word with a spinner; there is no state word.
@@ -71,26 +70,24 @@ export function secureState(i) {
   if (top && top.state === 'orange' && i.pollFailed) Object.assign(top, busy(top));
 
   const open = ready && trusted;     // the lower row waits for the top row
-  const cphase = i.cameraPhase || 'idle', mphase = i.motionPhase || 'idle';
+  const cphase = i.cameraPhase || 'idle';
   let motion, camera;
   if (!open) { motion = card('locked', BTN.motion.todo, false); camera = card('locked', BTN.camera.todo, false); }
   else if (i.settling && secure) { motion = card('working', BTN.motion.todo, false); camera = card('working', BTN.camera.todo, false); }
   else {
-    // the normal path asks nothing by a button: the camera question is asked by the page itself and the motion question by the first tap on the page (the setup arrival, #54 v2.2; #57: no words about it,
-    // the ring and the spinner on the button are the cue). A button is live only when that did not work (the camera call needs a tap on this iOS, or the motion tap was missed) or on a plain visit.
+    // v5.50.1 (#83): nothing is asked by itself. Each button is live whenever its step is open and asks its own permission inside the tap; the first unfinished card is gold (#62), the other dim but live (#66).
     if (i.motionPermission === 'denied') motion = card('red', BTN.motion.red, false);
     else if (!secure) motion = card('locked', BTN.motion.todo, false);
     else if (!i.hasMotionApi) motion = card('red', BTN.motion.none, false);
     else if (i.motionSeen || i.motionPermission === 'granted') motion = card('green', BTN.motion.done, false);
     else if (!i.hasRequestPermission) motion = card('red', BTN.motion.none, false);   // an api, nothing to ask and no data: no sensor here (a computer)
-    else if (mphase === 'armed') motion = card('working', BTN.motion.todo, true, { id: 'allow-motion', mode: 'ask' });   // the next tap on the page asks (the listener is armed): a spinner, and the button is live too
     else motion = card('orange', BTN.motion.todo, true, { id: 'allow-motion', mode: 'ask' });   // #66: never dead while its step is open, whatever the camera is doing (the two asks are independent)
     if (i.cameraState === 'denied') camera = card('red', BTN.camera.red, false);
     else if (!secure) camera = card('locked', BTN.camera.todo, false);
     else if (!i.hasGetUserMedia) camera = card('red', BTN.camera.none, false);
     else if (i.cameraState === 'granted') camera = card('green', BTN.camera.done, false);
-    else if (cphase === 'prompting') camera = card('working', BTN.camera.todo, true, { id: 'allow-camera', mode: 'ask' });   // the question is open: a spinner; the page turns this into a plain live button after 3 s of no answer
-    else camera = card('orange', BTN.camera.todo, true, { id: 'allow-camera', mode: 'ask' });   // a plain visit, or the call needed a tap
+    else if (cphase === 'prompting') camera = card('working', BTN.camera.todo, true, { id: 'allow-camera', mode: 'ask' });   // a tap asked and the question is open: a spinner, the button stays live (a tap after 3 s asks again)
+    else camera = card('orange', BTN.camera.todo, true, { id: 'allow-camera', mode: 'ask' });   // nothing asked yet, or the call was refused
   }
   const allSet = [shortcut, certificate, motion, camera].every((c) => c.state === 'green');
   const order = { shortcut, certificate, camera, motion };

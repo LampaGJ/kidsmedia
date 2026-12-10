@@ -1,0 +1,142 @@
+[
+ {
+  "flow": "A happy",
+  "step": "0 nothing done",
+  "expected": "Shortcut gold \"Install Shortcut\" (no mark); Certificate dim padlock; Camera and Motion padlocks; one gold card; title unchanged",
+  "got": "shortcut:Install Shortcut[-,gold] certificate:Install Certificate[mk-locked,dim] camera:Allow Camera[mk-locked,dim] motion:Allow Motion[mk-locked,dim]",
+  "ok": true
+ },
+ {
+  "flow": "A happy",
+  "step": "0b tap a locked Camera",
+  "expected": "toast \"Install the Shortcut first\" once, no permission call",
+  "got": "[\"Install the Shortcut first\"] calls 0",
+  "ok": true
+ },
+ {
+  "flow": "A happy",
+  "step": "1 tap Install Shortcut",
+  "expected": "the shortcut file is fetched once, the button becomes \"Run Shortcut\"",
+  "got": "requests shortcut-file; Run Shortcut",
+  "ok": true
+ },
+ {
+  "flow": "A happy",
+  "step": "2 tap Run Shortcut, the Pi confirms",
+  "expected": "spinner in the button while waiting (one ping noted), then green \"Shortcut Installed\" with the check, Certificate gold",
+  "got": "waiting: Run Shortcut[sp] pend=true; after: shortcut:Shortcut Installed[mk-green] certificate:Install Certificate[-,gold]",
+  "ok": true
+ },
+ {
+  "flow": "A happy",
+  "step": "3 tap Install Certificate (the Shortcut is ready, so it runs the Shortcut with \"profile\"; no file link)",
+  "expected": "the step moves to install by itself and the button becomes \"Trust Certificate\"",
+  "got": "step=install; Trust Certificate",
+  "ok": true
+ },
+ {
+  "flow": "A happy",
+  "step": "4 tap Trust Certificate (opens Settings through the Shortcut)",
+  "expected": "the page stays, the button is still \"Trust Certificate\", still gold",
+  "got": "certificate:Trust Certificate[-,gold]",
+  "ok": true
+ },
+ {
+  "flow": "A happy",
+  "step": "5 tap Trust Certificate (waits), the https probe passes",
+  "expected": "spinner while it waits; then the page hops to https://kidsmedia.local/secure with Shortcut and Certificate green",
+  "got": "waiting: [sp]; now https://kidsmedia.local/secure shortcut:Shortcut Installed[mk-green] certificate:Certificate Trusted[mk-green]",
+  "ok": true
+ },
+ {
+  "flow": "A happy",
+  "step": "6 arrived by the hop (v5.50.1: nothing is asked by itself)",
+  "expected": "no permission call at all after 4 s; Camera gold with a live \"Allow Camera\"; Motion dim but live \"Allow Motion\" (padlock)",
+  "got": "camera:Allow Camera[-,gold] motion:Allow Motion[mk-locked,dim] calls []",
+  "ok": true
+ },
+ {
+  "flow": "A happy",
+  "step": "7 tap Allow Camera",
+  "expected": "the camera is asked once, inside the tap (click or touchend); Camera green with the check; Motion not touched: still \"Allow Motion\", now gold; no toast",
+  "got": "camera:Camera Allowed[mk-green] motion:Allow Motion[-,gold] calls camera:click,stop toasts 0",
+  "ok": true
+ },
+ {
+  "flow": "A happy",
+  "step": "8 tap Allow Motion",
+  "expected": "asked once inside the tap; Motion green with the check; Camera still green; the all-done toast fires once",
+  "got": "camera:Camera Allowed[mk-green] motion:Motion Allowed[mk-green] calls camera:click,stop,motion:click toasts [\"All set. Add the app to the Home Screen\"]",
+  "ok": true
+ },
+ {
+  "flow": "A happy",
+  "step": "9 the title returns, no second toast",
+  "expected": "title \"Secure mode\", still one toast, no page errors",
+  "got": "Secure mode 1 toast(s), errors 0",
+  "ok": true
+ },
+ {
+  "flow": "B motion first",
+  "step": "1 arrived by the hop",
+  "expected": "nothing asked; Camera gold, Motion dim but live",
+  "got": "camera:Allow Camera[-,gold] motion:Allow Motion[mk-locked,dim] calls 0",
+  "ok": true
+ },
+ {
+  "flow": "B motion first",
+  "step": "2 tap Allow Motion first",
+  "expected": "asked once inside the tap; Motion green; Camera not touched and still gold; no toast",
+  "got": "camera:Allow Camera[-,gold] motion:Motion Allowed[mk-green] calls motion:click toasts 0",
+  "ok": true
+ },
+ {
+  "flow": "B motion first",
+  "step": "3 tap Allow Camera",
+  "expected": "asked once inside the tap; both green; \"All set\" once",
+  "got": "camera:Camera Allowed[mk-green] motion:Motion Allowed[mk-green] calls motion:click,camera:click,stop toasts 1",
+  "ok": true
+ },
+ {
+  "flow": "C taps elsewhere",
+  "step": "1 tap an empty area, the header, a card title",
+  "expected": "no permission call; no card changes",
+  "got": "calls 0; camera:Allow Camera[-,gold] motion:Allow Motion[mk-locked,dim]",
+  "ok": true
+ },
+ {
+  "flow": "F1 camera blocked",
+  "step": "tap Allow Camera, the child says no",
+  "expected": "Camera red \"Camera Blocked\" with the cross, not gold; one toast naming Settings, Safari, Camera; Motion is the gold card, untouched",
+  "got": "camera:Camera Blocked[mk-red] motion:Allow Motion[-,gold] [\"Camera is blocked: Settings, Safari, Camera\"]",
+  "ok": true
+ },
+ {
+  "flow": "F1 camera blocked",
+  "step": "tap the red button, then Motion",
+  "expected": "the red button only repeats the toast (no second camera call); Motion asks inside its tap and goes green; no \"All set\" with a blocked camera",
+  "got": "toasts 2 after the red tap; motion:Motion Allowed[mk-green] calls camera:click,motion:click",
+  "ok": true
+ },
+ {
+  "flow": "F2 motion blocked",
+  "step": "tap Allow Motion, the child says no",
+  "expected": "Motion red \"Motion Blocked\" with the cross; one toast naming Settings, Safari, Motion & Orientation; Camera untouched and gold",
+  "got": "camera:Allow Camera[-,gold] motion:Motion Blocked[mk-red] [\"Motion is blocked: Settings, Safari, Motion & Orientation\"]",
+  "ok": true
+ },
+ {
+  "flow": "F3 no camera",
+  "step": "arrived on a device with no camera",
+  "expected": "Camera red \"No Camera\" with the cross; one toast \"No camera on this device\"; no call",
+  "got": "camera:No Camera[mk-red] [\"No camera on this device\"]",
+  "ok": true
+ },
+ {
+  "flow": "F4 no motion sensor",
+  "step": "arrived on a device with nothing to ask for motion",
+  "expected": "Motion red \"No Motion\" with the cross; one toast \"No motion sensor on this device\"; Camera untouched",
+  "got": "camera:Allow Camera[-,gold] motion:No Motion[mk-red] [\"No motion sensor on this device\"]",
+  "ok": true
+ }
+]

@@ -1,0 +1,244 @@
+[
+ {
+  "name": "T4 g,g,o,o tap shortcut",
+  "want": "green,green,orange,orange",
+  "start": "green,green,orange,orange",
+  "asked": [],
+  "askedAlone": [],
+  "askOk": true,
+  "own": "green -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T4 g,g,o,o tap certificate",
+  "want": "green,green,orange,orange",
+  "start": "green,green,orange,orange",
+  "asked": [],
+  "askedAlone": [],
+  "askOk": true,
+  "own": "green -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T4 g,g,o,o tap camera",
+  "want": "green,green,orange,orange",
+  "start": "green,green,orange,orange",
+  "asked": [
+   "camera:click"
+  ],
+  "askedAlone": [],
+  "askOk": true,
+  "own": "orange -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T4 g,g,o,o tap motion",
+  "want": "green,green,orange,orange",
+  "start": "green,green,orange,orange",
+  "asked": [
+   "motion:click"
+  ],
+  "askedAlone": [],
+  "askOk": true,
+  "own": "orange -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T7 g,g,g,g tap shortcut",
+  "want": "green,green,green,green",
+  "start": "green,green,green,green",
+  "asked": [],
+  "askedAlone": [],
+  "askOk": true,
+  "own": "green -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T7 g,g,g,g tap certificate",
+  "want": "green,green,green,green",
+  "start": "green,green,green,green",
+  "asked": [],
+  "askedAlone": [],
+  "askOk": true,
+  "own": "green -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T7 g,g,g,g tap camera",
+  "want": "green,green,green,green",
+  "start": "green,green,green,green",
+  "asked": [],
+  "askedAlone": [],
+  "askOk": true,
+  "own": "green -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T7 g,g,g,g tap motion",
+  "want": "green,green,green,green",
+  "start": "green,green,green,green",
+  "asked": [],
+  "askedAlone": [],
+  "askOk": true,
+  "own": "green -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "H g,g,o,o hop tap shortcut",
+  "want": "green,green,orange,orange",
+  "start": "green,green,green,working",
+  "asked": [
+   "camera:none",
+   "motion:touchend"
+  ],
+  "askedAlone": [
+   "camera:none"
+  ],
+  "askOk": false,
+  "own": "green -> green",
+  "changed": [
+   "motion: working \"Allow Motion\" -> green \"Motion Allowed\""
+  ],
+  "errs": 0,
+  "ok": false
+ },
+ {
+  "name": "H g,g,o,o hop tap certificate",
+  "want": "green,green,orange,orange",
+  "start": "green,green,green,working",
+  "asked": [
+   "camera:none",
+   "motion:touchend"
+  ],
+  "askedAlone": [
+   "camera:none"
+  ],
+  "askOk": false,
+  "own": "green -> green",
+  "changed": [
+   "motion: working \"Allow Motion\" -> green \"Motion Allowed\""
+  ],
+  "errs": 0,
+  "ok": false
+ },
+ {
+  "name": "H g,g,o,o hop tap camera",
+  "want": "green,green,orange,orange",
+  "start": "green,green,green,working",
+  "asked": [
+   "camera:none",
+   "motion:touchend"
+  ],
+  "askedAlone": [
+   "camera:none"
+  ],
+  "askOk": false,
+  "own": "green -> green",
+  "changed": [
+   "motion: working \"Allow Motion\" -> green \"Motion Allowed\""
+  ],
+  "errs": 0,
+  "ok": false
+ },
+ {
+  "name": "H g,g,o,o hop tap motion",
+  "want": "green,green,orange,orange",
+  "start": "green,green,green,working",
+  "asked": [
+   "camera:none",
+   "motion:touchend"
+  ],
+  "askedAlone": [
+   "camera:none"
+  ],
+  "askOk": false,
+  "own": "working -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": false
+ },
+ {
+  "name": "P1 g(ping),g,o,o tap shortcut",
+  "want": "working,green,orange,orange",
+  "start": "working,green,orange,orange",
+  "asked": [],
+  "askedAlone": [],
+  "askOk": true,
+  "own": "working -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "P1 g(ping),g,o,o tap certificate",
+  "want": "working,green,orange,orange",
+  "start": "working,green,orange,orange",
+  "asked": [],
+  "askedAlone": [],
+  "askOk": true,
+  "own": "green -> green",
+  "changed": [
+   "shortcut: working \"Shortcut Installed\" -> orange \"Install Shortcut\"",
+   "camera: orange \"Allow Camera\" -> locked \"Allow Camera\"",
+   "motion: orange \"Allow Motion\" -> locked \"Allow Motion\""
+  ],
+  "errs": 0,
+  "ok": false
+ },
+ {
+  "name": "P1 g(ping),g,o,o tap camera",
+  "want": "working,green,orange,orange",
+  "start": "working,green,orange,orange",
+  "asked": [
+   "camera:click"
+  ],
+  "askedAlone": [],
+  "askOk": true,
+  "own": "orange -> locked",
+  "changed": [
+   "shortcut: working \"Shortcut Installed\" -> orange \"Install Shortcut\"",
+   "motion: orange \"Allow Motion\" -> locked \"Allow Motion\""
+  ],
+  "errs": 0,
+  "ok": false
+ },
+ {
+  "name": "P1 g(ping),g,o,o tap motion",
+  "want": "working,green,orange,orange",
+  "start": "working,green,orange,orange",
+  "asked": [
+   "motion:click"
+  ],
+  "askedAlone": [],
+  "askOk": true,
+  "own": "orange -> locked",
+  "changed": [
+   "shortcut: working \"Shortcut Installed\" -> orange \"Install Shortcut\"",
+   "camera: orange \"Allow Camera\" -> locked \"Allow Camera\""
+  ],
+  "errs": 0,
+  "ok": false
+ },
+ {
+  "name": "seq camera then motion, camera status stays prompt",
+  "start": "green,green,green,orange",
+  "after": "green,green,orange,green",
+  "ok": false
+ }
+]
