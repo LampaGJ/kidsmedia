@@ -3059,6 +3059,42 @@ test('#81 WebKit (show-header.mjs): the star is white and filled before the scor
   assert.equal(a['ipad-landscape'].resume.rnd.label, true, 'room beside Resume: the word shows'); assert.equal(a['iphone-portrait'].resume.rnd.label, false, 'a 161 px row: the icon alone');
   assert.ok(a['ipad-landscape'].plain.rnd.box.w < a['ipad-landscape'].plain.info.w / 1.5, 'landscape never shows a full-width bar');
 });
+// ------------------------------------------------------------------ toggle, pop-outs and search outline (#82) --
+test('#82 static: the selected tab is white with the dark ink, the kit text is untouched, the open search ring is one solid gold line on top of the plain black drop shadow, the pop-out reads the toggle\'s glass tokens', () => {
+  const css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8'), bare = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.ok(/\.toggle button\[aria-pressed="true"\] \{ background: #fff; color: var\(--bg\); \}/.test(bare) && /\.toggle button\[data-tab\]::before \{ background: #fff; \}/.test(bare), 'white fill, the ink the search field uses on white');
+  assert.ok([...bare.matchAll(/\.toggle button\[aria-pressed="true"\] \{[^}]*\}/g)].every((m) => !/var\(--sun\)|#2b1a00/.test(m[0])), 'no gold, no brown on the selected tab');
+  assert.ok(/\.toggle button::before \{ content: ""; position: absolute; inset: 0; z-index: var\(--z-under\); border-radius: inherit; background: var\(--sun\); opacity: 0; \}/.test(bare), 'the motion kit\'s own line is as it was (a test holds the kit byte for byte); the white comes from the higher specificity');
+  const open = bare.match(/\.sbar\[data-open="true"\], \.sbar\[data-open="true"\]:focus-within \{[^}]*\}/)[0];
+  assert.ok(/box-shadow: 0 0 0 var\(--sring\) var\(--sun\), 0 8px 22px rgba\(0,0,0,\.5\);/.test(open), 'the ring first (it paints on top), then the plain black drop shadow');
+  assert.ok(!/gradient|conic|animation|filter|outline|0 0 [1-9]\d*px/.test(open), 'no gradient, no ring animation, no glow: ' + open);
+  assert.ok(/--sring: 5px; --sgap: 6px;/.test(bare), '#41: the 5 px ring and the 6 px gap to the screen edge are as they were');
+  assert.ok(/\.smenu \{[^}]*background: var\(--glass-bg\); -webkit-backdrop-filter: var\(--glass-blur\); backdrop-filter: var\(--glass-blur\); box-shadow: var\(--glass-shadow\);/.test(bare) && /\.toggle \{[^}]*background: var\(--glass-bg\);[^}]*backdrop-filter: var\(--glass-blur\);[^}]*box-shadow: var\(--glass-shadow\);/s.test(bare), 'the pop-out and the toggle share one source (#70): nothing to change');
+  assert.equal(bare.split('rgba(28,28,30,.8)').length - 1, 1, 'the gradient is written once');
+});
+test('#82 WebKit (toggle-search.mjs): the selected tab is white with dark text, the pop-outs equal the toggle\'s glass, the open search outline is one colour on every edge (pixels), 6 px inside the screen on both sides, the closed state did not change, at the four sizes', () => {
+  const dir = '../claudedocs/research/2026-12-10-show-header/';
+  const b = JSON.parse(readFileSync(new URL(dir + 'results-toggle-before.json', import.meta.url), 'utf8')), a = JSON.parse(readFileSync(new URL(dir + 'results-toggle-after.json', import.meta.url), 'utf8'));
+  assert.deepEqual(Object.keys(a), ['iphone-portrait', 'ipad-portrait', 'ipad-landscape', 'iphone-landscape']);
+  const WHITE = 'rgb(255, 255, 255)', INK = 'rgb(27, 17, 64)', GOLD = [255, 210, 63];
+  for (const [k, v] of Object.entries(a)) {
+    for (const tab of ['shows', 'movies']) {
+      const t = v['toggle-' + tab], t0 = b[k]['toggle-' + tab];
+      assert.equal(t.selTab, tab, k); assert.equal(t.selFill, WHITE, k + ' ' + tab + ': the selected tab\'s fill is white'); assert.equal(t.selFillOpacity, '1'); assert.equal(t.selBgImage, 'none', k + ': a flat fill, no gradient');
+      assert.equal(t.selText, INK, k + ': dark ink'); assert.equal(t.lblText, INK); assert.equal(t.otherFill, '0', k + ': the other tab has no fill'); assert.equal(t0.selFill, 'rgb(255, 210, 63)', k + ': it was gold');
+      assert.deepEqual([t.box.w, t.box.h, t.z], [t0.box.w, t0.box.h, t0.z], k + ': size and pressed z-order did not change');
+    }
+    for (const key of ['popHome', 'popShow']) { const m = v[key]; assert.deepEqual(m.menu, m.toggle, k + ' ' + key + ': the pop-out\'s background, blur and shadow are the toggle\'s'); assert.equal(m.menu.backdrop, 'blur(14px)'); assert.ok(/linear-gradient\(rgba\(0, 0, 0, 0\.8\), rgba\(28, 28, 30, 0\.8\)\)/.test(m.menu.bgImage)); assert.deepEqual(m.menu, b[k][key].menu, k + ' ' + key + ': #70 already did this: unchanged'); }
+    const s = v.search;
+    assert.equal(s.open, 'true'); assert.equal(s.shadow, 'rgb(255, 210, 63) 0px 0px 0px 5px, rgba(0, 0, 0, 0.5) 0px 8px 22px 0px', k + ': one solid gold ring, then the plain black drop shadow');
+    assert.ok(!/gradient/.test(s.shadow + s.bgImage + s.filter) && s.animation === 'none' && s.outline[0] === 'none' && s.inputOutline === 'none' && s.hasBefore === 'normal' && s.hasAfter === 'normal', k + ': no gradient, no animated ring, no outline, no pseudo-element ring');
+    for (const [edge, pts] of Object.entries(v.pixels)) if (edge !== 'bottomJustBelow') for (const p of pts) assert.deepEqual(p, GOLD, k + ' ' + edge + ': the ring is #ffd23f on every edge');
+    assert.ok(Object.values(b[k].pixels).flat(1).length && b[k].pixels.bottom.every((p) => p[0] < 200), k + ': before, the drop shadow painted over the ring and darkened it (bottom ' + b[k].pixels.bottom[0] + ')');
+    assert.deepEqual([s.margins.left, s.margins.right], [6, 6], k + ': the whole outline is on screen with equal margins (#41)');
+    assert.deepEqual(v.closed, b[k].closed, k + ': the closed state is unchanged');
+    assert.deepEqual(v.errs, [], k); assert.equal(v.quiet.active, true, k + ': the run was quiet');
+  }
+});
 test('#77 WebKit (top.mjs): in portrait the title\'s cap-height top is level with the poster\'s top (2 px), the action row starts below the search button, landscape did not move', () => {
   const b = JSON.parse(readFileSync(new URL('../claudedocs/research/2026-12-10-show-header-top/results-before.json', import.meta.url), 'utf8')), a = JSON.parse(readFileSync(new URL('../claudedocs/research/2026-12-10-show-header-top/results-after.json', import.meta.url), 'utf8'));
   for (const k of ['iphone-portrait', 'ipad-portrait']) {

@@ -104,7 +104,8 @@ svg.solid { fill: currentColor; }   /* filled and still stroked (round joins), s
 .toggle button + button { margin-left: calc(-.5 * var(--tp)); }      /* TAB_OVERLAP (web/lib.js) of the end padding */
 .toggle button[aria-pressed="true"] { z-index: var(--z-pressed); }
 .toggle .lbl { display: inline-flex; align-items: center; gap: .3em; white-space: nowrap; }
-.toggle button[aria-pressed="true"] { background: var(--sun); color: #2b1a00; }
+.toggle button[aria-pressed="true"] { background: #fff; color: var(--bg); }   /* #82: the selected tab is white with the dark ink the search field uses on white (--bg); gold is kept for what is to be tapped next (Play, Resume, a primary Random, the open search outline) */
+.toggle button[data-tab]::before { background: #fff; }   /* #82: the highlight is the button's ::before (the motion kit below draws it with --sun and pops it in); this one has the higher specificity, so the kit text stays byte for byte and the fill is white */
 .toggle .e { font-size: 1.1em; }
 @media (max-height: 520px) { .toggle button { min-height: calc(64px * var(--ts)); } }
 @media (max-width: 422px) { .toggle { --w1: 6.65; --w2: 5.27; } }                     /* below 423 px the label is at its 22 px minimum, where the emoji advance is relatively wider (measured 6.65 and 5.27 em at 17.6 px) */
@@ -135,7 +136,7 @@ body[data-search="open"] .sscrim {
 /* Open (#41): the ring is a 5 px box-shadow, which paints OUTSIDE the box. Until 5.3.1 the open bar sat 4 px from the screen edges (--edgeL, --edgeR) with
    that 5 px ring, so the ring's outer edge was at -1 px on both sides (cut off), and the width spring's 1.5% overshoot pushed it to -5.6 px at 393 wide. The open
    bar now sits --sring + --sgap in from each edge, so the whole ring is on screen with an even gap. Gold (--sun), open, focused or typing. */
-.sbar[data-open="true"], .sbar[data-open="true"]:focus-within { right: var(--sinR); width: calc(100vw - var(--sinL) - var(--sinR)); box-shadow: 0 8px 22px rgba(0,0,0,.5), 0 0 0 var(--sring) var(--sun); }
+.sbar[data-open="true"], .sbar[data-open="true"]:focus-within { right: var(--sinR); width: calc(100vw - var(--sinL) - var(--sinR)); box-shadow: 0 0 0 var(--sring) var(--sun), 0 8px 22px rgba(0,0,0,.5); }   /* #82: ONE solid gold line. The first shadow of a list is the top one: the black drop shadow used to be first and was painted over the ring, darkening it from #ffd23f to #a98b2a at the bottom and #ebc23a at the top (measured, claudedocs/research/2026-12-10-show-header). The ring is first now: pure --sun on every edge, with the same plain black drop shadow under it */
 .s-go { flex: none; width: var(--sb); height: var(--sb); display: grid; place-items: center; border-radius: 50%; color: var(--bg); }
 .s-go svg { width: 43px; height: 43px; stroke-width: 3.2; }   /* v5.3 (#34): glyph ink 26 to 44 px; the viewBox is shifted in index.html so the lens (the heavy end) sits up and left of the circle's centre */
 .sbar input {

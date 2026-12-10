@@ -1,0 +1,862 @@
+{
+ "iphone-portrait": {
+  "errs": [],
+  "toggle-shows": {
+   "selTab": "shows",
+   "selBg": "rgba(0, 0, 0, 0)",
+   "selBgImage": "none",
+   "selFill": "rgb(255, 255, 255)",
+   "selFillOpacity": "1",
+   "selFillImage": "none",
+   "selText": "rgb(27, 17, 64)",
+   "lblText": "rgb(27, 17, 64)",
+   "otherText": "rgb(214, 207, 255)",
+   "otherFill": "0",
+   "box": {
+    "l": 16.8,
+    "t": 780.8,
+    "w": 202.5,
+    "h": 54.4
+   },
+   "toggleBox": {
+    "l": 12,
+    "t": 776,
+    "w": 369,
+    "h": 64
+   },
+   "z": "1"
+  },
+  "toggle-movies": {
+   "selTab": "movies",
+   "selBg": "rgba(0, 0, 0, 0)",
+   "selBgImage": "none",
+   "selFill": "rgb(255, 255, 255)",
+   "selFillOpacity": "1",
+   "selFillImage": "none",
+   "selText": "rgb(27, 17, 64)",
+   "lblText": "rgb(27, 17, 64)",
+   "otherText": "rgb(214, 207, 255)",
+   "otherFill": "0",
+   "box": {
+    "l": 198,
+    "t": 780.8,
+    "w": 178.2,
+    "h": 54.4
+   },
+   "toggleBox": {
+    "l": 12,
+    "t": 776,
+    "w": 369,
+    "h": 64
+   },
+   "z": "1"
+  },
+  "popHome": {
+   "menu": {
+    "bgImage": "linear-gradient(rgba(0, 0, 0, 0.8), rgba(28, 28, 30, 0.8))",
+    "bgColor": "rgba(0, 0, 0, 0)",
+    "backdrop": "blur(14px)",
+    "shadow": "rgba(0, 0, 0, 0.5) 0px 8px 28px 0px, rgba(255, 255, 255, 0.16) 0px 0px 0px 2px"
+   },
+   "toggle": {
+    "bgImage": "linear-gradient(rgba(0, 0, 0, 0.8), rgba(28, 28, 30, 0.8))",
+    "bgColor": "rgba(0, 0, 0, 0)",
+    "backdrop": "blur(14px)",
+    "shadow": "rgba(0, 0, 0, 0.5) 0px 8px 28px 0px, rgba(255, 255, 255, 0.16) 0px 0px 0px 2px"
+   },
+   "box": {
+    "l": 14,
+    "r": 226.9,
+    "w": 212.9,
+    "h": 228
+   }
+  },
+  "popShow": {
+   "menu": {
+    "bgImage": "linear-gradient(rgba(0, 0, 0, 0.8), rgba(28, 28, 30, 0.8))",
+    "bgColor": "rgba(0, 0, 0, 0)",
+    "backdrop": "blur(14px)",
+    "shadow": "rgba(0, 0, 0, 0.5) 0px 8px 28px 0px, rgba(255, 255, 255, 0.16) 0px 0px 0px 2px"
+   },
+   "toggle": {
+    "bgImage": "linear-gradient(rgba(0, 0, 0, 0.8), rgba(28, 28, 30, 0.8))",
+    "bgColor": "rgba(0, 0, 0, 0)",
+    "backdrop": "blur(14px)",
+    "shadow": "rgba(0, 0, 0, 0.5) 0px 8px 28px 0px, rgba(255, 255, 255, 0.16) 0px 0px 0px 2px"
+   },
+   "box": {
+    "l": 16.7,
+    "r": 379,
+    "w": 362.3,
+    "h": 303
+   }
+  },
+  "closed": {
+   "open": "false",
+   "shadow": "rgba(0, 0, 0, 0.5) 0px 8px 22px 0px, rgba(255, 255, 255, 0.92) 0px 0px 0px 3px",
+   "outline": [
+    "none",
+    "3px"
+   ],
+   "inputOutline": "none",
+   "bg": "rgb(255, 255, 255)",
+   "bgImage": "none",
+   "borderW": "0px",
+   "hasBefore": "normal",
+   "hasAfter": "normal",
+   "animation": "none",
+   "filter": "none",
+   "box": {
+    "l": 299,
+    "r": 379,
+    "t": 26,
+    "b": 106,
+    "w": 80,
+    "h": 80
+   },
+   "vw": 393,
+   "vh": 852,
+   "ring": 5
+  },
+  "search": {
+   "open": "true",
+   "shadow": "rgb(255, 210, 63) 0px 0px 0px 5px, rgba(0, 0, 0, 0.5) 0px 8px 22px 0px",
+   "outline": [
+    "none",
+    "3px"
+   ],
+   "inputOutline": "none",
+   "bg": "rgb(255, 255, 255)",
+   "bgImage": "none",
+   "borderW": "0px",
+   "hasBefore": "normal",
+   "hasAfter": "normal",
+   "animation": "none",
+   "filter": "none",
+   "box": {
+    "l": 11,
+    "r": 382,
+    "t": 26,
+    "b": 106,
+    "w": 371,
+    "h": 80
+   },
+   "vw": 393,
+   "vh": 852,
+   "ring": 5,
+   "margins": {
+    "left": 6,
+    "right": 6,
+    "top": 21
+   }
+  },
+  "pixels": {
+   "top": [
+    [
+     255,
+     210,
+     63
+    ],
+    [
+     255,
+     210,
+     63
+    ],
+    [
+     255,
+     210,
+     63
+    ]
+   ],
+   "bottom": [
+    [
+     255,
+     210,
+     63
+    ],
+    [
+     255,
+     210,
+     63
+    ],
+    [
+     255,
+     210,
+     63
+    ]
+   ],
+   "left": [
+    [
+     255,
+     210,
+     63
+    ]
+   ],
+   "right": [
+    [
+     255,
+     210,
+     63
+    ]
+   ],
+   "bottomJustBelow": [
+    [
+     26,
+     17,
+     62
+    ]
+   ]
+  },
+  "quiet": {
+   "active": true,
+   "blockedConnects": 19,
+   "mutedPlays": 1,
+   "spokenPrompts": 0
+  }
+ },
+ "ipad-portrait": {
+  "errs": [],
+  "toggle-shows": {
+   "selTab": "shows",
+   "selBg": "rgba(0, 0, 0, 0)",
+   "selBgImage": "none",
+   "selFill": "rgb(255, 255, 255)",
+   "selFillOpacity": "1",
+   "selFillImage": "none",
+   "selText": "rgb(27, 17, 64)",
+   "lblText": "rgb(27, 17, 64)",
+   "otherText": "rgb(214, 207, 255)",
+   "otherFill": "0",
+   "box": {
+    "l": 149.8,
+    "t": 1113.8,
+    "w": 300.4,
+    "h": 63.4
+   },
+   "toggleBox": {
+    "l": 145,
+    "t": 1109,
+    "w": 544,
+    "h": 73
+   },
+   "z": "1"
+  },
+  "toggle-movies": {
+   "selTab": "movies",
+   "selBg": "rgba(0, 0, 0, 0)",
+   "selBgImage": "none",
+   "selFill": "rgb(255, 255, 255)",
+   "selFillOpacity": "1",
+   "selFillImage": "none",
+   "selText": "rgb(27, 17, 64)",
+   "lblText": "rgb(27, 17, 64)",
+   "otherText": "rgb(214, 207, 255)",
+   "otherFill": "0",
+   "box": {
+    "l": 430.6,
+    "t": 1113.8,
+    "w": 253.5,
+    "h": 63.4
+   },
+   "toggleBox": {
+    "l": 145,
+    "t": 1109,
+    "w": 544,
+    "h": 73
+   },
+   "z": "1"
+  },
+  "popHome": {
+   "menu": {
+    "bgImage": "linear-gradient(rgba(0, 0, 0, 0.8), rgba(28, 28, 30, 0.8))",
+    "bgColor": "rgba(0, 0, 0, 0)",
+    "backdrop": "blur(14px)",
+    "shadow": "rgba(0, 0, 0, 0.5) 0px 8px 28px 0px, rgba(255, 255, 255, 0.16) 0px 0px 0px 2px"
+   },
+   "toggle": {
+    "bgImage": "linear-gradient(rgba(0, 0, 0, 0.8), rgba(28, 28, 30, 0.8))",
+    "bgColor": "rgba(0, 0, 0, 0)",
+    "backdrop": "blur(14px)",
+    "shadow": "rgba(0, 0, 0, 0.5) 0px 8px 28px 0px, rgba(255, 255, 255, 0.16) 0px 0px 0px 2px"
+   },
+   "box": {
+    "l": 14,
+    "r": 226.9,
+    "w": 212.9,
+    "h": 228
+   }
+  },
+  "popShow": {
+   "menu": {
+    "bgImage": "linear-gradient(rgba(0, 0, 0, 0.8), rgba(28, 28, 30, 0.8))",
+    "bgColor": "rgba(0, 0, 0, 0)",
+    "backdrop": "blur(14px)",
+    "shadow": "rgba(0, 0, 0, 0.5) 0px 8px 28px 0px, rgba(255, 255, 255, 0.16) 0px 0px 0px 2px"
+   },
+   "toggle": {
+    "bgImage": "linear-gradient(rgba(0, 0, 0, 0.8), rgba(28, 28, 30, 0.8))",
+    "bgColor": "rgba(0, 0, 0, 0)",
+    "backdrop": "blur(14px)",
+    "shadow": "rgba(0, 0, 0, 0.5) 0px 8px 28px 0px, rgba(255, 255, 255, 0.16) 0px 0px 0px 2px"
+   },
+   "box": {
+    "l": 385.9,
+    "r": 780,
+    "w": 394.1,
+    "h": 303
+   }
+  },
+  "closed": {
+   "open": "false",
+   "shadow": "rgba(0, 0, 0, 0.5) 0px 8px 22px 0px, rgba(255, 255, 255, 0.92) 0px 0px 0px 3px",
+   "outline": [
+    "none",
+    "3px"
+   ],
+   "inputOutline": "none",
+   "bg": "rgb(255, 255, 255)",
+   "bgImage": "none",
+   "borderW": "0px",
+   "hasBefore": "normal",
+   "hasAfter": "normal",
+   "animation": "none",
+   "filter": "none",
+   "box": {
+    "l": 740,
+    "r": 820,
+    "t": 26,
+    "b": 106,
+    "w": 80,
+    "h": 80
+   },
+   "vw": 834,
+   "vh": 1194,
+   "ring": 5
+  },
+  "search": {
+   "open": "true",
+   "shadow": "rgb(255, 210, 63) 0px 0px 0px 5px, rgba(0, 0, 0, 0.5) 0px 8px 22px 0px",
+   "outline": [
+    "none",
+    "3px"
+   ],
+   "inputOutline": "none",
+   "bg": "rgb(255, 255, 255)",
+   "bgImage": "none",
+   "borderW": "0px",
+   "hasBefore": "normal",
+   "hasAfter": "normal",
+   "animation": "none",
+   "filter": "none",
+   "box": {
+    "l": 11,
+    "r": 823,
+    "t": 26,
+    "b": 106,
+    "w": 812,
+    "h": 80
+   },
+   "vw": 834,
+   "vh": 1194,
+   "ring": 5,
+   "margins": {
+    "left": 6,
+    "right": 6,
+    "top": 21
+   }
+  },
+  "pixels": {
+   "top": [
+    [
+     255,
+     210,
+     63
+    ],
+    [
+     255,
+     210,
+     63
+    ],
+    [
+     255,
+     210,
+     63
+    ]
+   ],
+   "bottom": [
+    [
+     255,
+     210,
+     63
+    ],
+    [
+     255,
+     210,
+     63
+    ],
+    [
+     255,
+     210,
+     63
+    ]
+   ],
+   "left": [
+    [
+     255,
+     210,
+     63
+    ]
+   ],
+   "right": [
+    [
+     255,
+     210,
+     63
+    ]
+   ],
+   "bottomJustBelow": [
+    [
+     26,
+     16,
+     59
+    ]
+   ]
+  },
+  "quiet": {
+   "active": true,
+   "blockedConnects": 19,
+   "mutedPlays": 1,
+   "spokenPrompts": 0
+  }
+ },
+ "ipad-landscape": {
+  "errs": [],
+  "toggle-shows": {
+   "selTab": "shows",
+   "selBg": "rgba(0, 0, 0, 0)",
+   "selBgImage": "none",
+   "selFill": "rgb(255, 255, 255)",
+   "selFillOpacity": "1",
+   "selFillImage": "none",
+   "selText": "rgb(27, 17, 64)",
+   "lblText": "rgb(27, 17, 64)",
+   "otherText": "rgb(214, 207, 255)",
+   "otherFill": "0",
+   "box": {
+    "l": 322.8,
+    "t": 726.4,
+    "w": 300.3,
+    "h": 76.8
+   },
+   "toggleBox": {
+    "l": 318,
+    "t": 721.6,
+    "w": 544,
+    "h": 86.4
+   },
+   "z": "1"
+  },
+  "toggle-movies": {
+   "selTab": "movies",
+   "selBg": "rgba(0, 0, 0, 0)",
+   "selBgImage": "none",
+   "selFill": "rgb(255, 255, 255)",
+   "selFillOpacity": "1",
+   "selFillImage": "none",
+   "selText": "rgb(27, 17, 64)",
+   "lblText": "rgb(27, 17, 64)",
+   "otherText": "rgb(214, 207, 255)",
+   "otherFill": "0",
+   "box": {
+    "l": 604.4,
+    "t": 726.4,
+    "w": 252.8,
+    "h": 76.8
+   },
+   "toggleBox": {
+    "l": 318,
+    "t": 721.6,
+    "w": 544,
+    "h": 86.4
+   },
+   "z": "1"
+  },
+  "popHome": {
+   "menu": {
+    "bgImage": "linear-gradient(rgba(0, 0, 0, 0.8), rgba(28, 28, 30, 0.8))",
+    "bgColor": "rgba(0, 0, 0, 0)",
+    "backdrop": "blur(14px)",
+    "shadow": "rgba(0, 0, 0, 0.5) 0px 8px 28px 0px, rgba(255, 255, 255, 0.16) 0px 0px 0px 2px"
+   },
+   "toggle": {
+    "bgImage": "linear-gradient(rgba(0, 0, 0, 0.8), rgba(28, 28, 30, 0.8))",
+    "bgColor": "rgba(0, 0, 0, 0)",
+    "backdrop": "blur(14px)",
+    "shadow": "rgba(0, 0, 0, 0.5) 0px 8px 28px 0px, rgba(255, 255, 255, 0.16) 0px 0px 0px 2px"
+   },
+   "box": {
+    "l": 14,
+    "r": 226.9,
+    "w": 212.9,
+    "h": 228
+   }
+  },
+  "popShow": {
+   "menu": {
+    "bgImage": "linear-gradient(rgba(0, 0, 0, 0.8), rgba(28, 28, 30, 0.8))",
+    "bgColor": "rgba(0, 0, 0, 0)",
+    "backdrop": "blur(14px)",
+    "shadow": "rgba(0, 0, 0, 0.5) 0px 8px 28px 0px, rgba(255, 255, 255, 0.16) 0px 0px 0px 2px"
+   },
+   "toggle": {
+    "bgImage": "linear-gradient(rgba(0, 0, 0, 0.8), rgba(28, 28, 30, 0.8))",
+    "bgColor": "rgba(0, 0, 0, 0)",
+    "backdrop": "blur(14px)",
+    "shadow": "rgba(0, 0, 0, 0.5) 0px 8px 28px 0px, rgba(255, 255, 255, 0.16) 0px 0px 0px 2px"
+   },
+   "box": {
+    "l": 731.9,
+    "r": 1126,
+    "w": 394.1,
+    "h": 303
+   }
+  },
+  "closed": {
+   "open": "false",
+   "shadow": "rgba(0, 0, 0, 0.5) 0px 8px 22px 0px, rgba(255, 255, 255, 0.92) 0px 0px 0px 3px",
+   "outline": [
+    "none",
+    "3px"
+   ],
+   "inputOutline": "none",
+   "bg": "rgb(255, 255, 255)",
+   "bgImage": "none",
+   "borderW": "0px",
+   "hasBefore": "normal",
+   "hasAfter": "normal",
+   "animation": "none",
+   "filter": "none",
+   "box": {
+    "l": 1086,
+    "r": 1166,
+    "t": 26,
+    "b": 106,
+    "w": 80,
+    "h": 80
+   },
+   "vw": 1180,
+   "vh": 820,
+   "ring": 5
+  },
+  "search": {
+   "open": "true",
+   "shadow": "rgb(255, 210, 63) 0px 0px 0px 5px, rgba(0, 0, 0, 0.5) 0px 8px 22px 0px",
+   "outline": [
+    "none",
+    "3px"
+   ],
+   "inputOutline": "none",
+   "bg": "rgb(255, 255, 255)",
+   "bgImage": "none",
+   "borderW": "0px",
+   "hasBefore": "normal",
+   "hasAfter": "normal",
+   "animation": "none",
+   "filter": "none",
+   "box": {
+    "l": 11,
+    "r": 1169,
+    "t": 26,
+    "b": 106,
+    "w": 1158,
+    "h": 80
+   },
+   "vw": 1180,
+   "vh": 820,
+   "ring": 5,
+   "margins": {
+    "left": 6,
+    "right": 6,
+    "top": 21
+   }
+  },
+  "pixels": {
+   "top": [
+    [
+     255,
+     210,
+     63
+    ],
+    [
+     255,
+     210,
+     63
+    ],
+    [
+     255,
+     210,
+     63
+    ]
+   ],
+   "bottom": [
+    [
+     255,
+     210,
+     63
+    ],
+    [
+     255,
+     210,
+     63
+    ],
+    [
+     255,
+     210,
+     63
+    ]
+   ],
+   "left": [
+    [
+     255,
+     210,
+     63
+    ]
+   ],
+   "right": [
+    [
+     255,
+     210,
+     63
+    ]
+   ],
+   "bottomJustBelow": [
+    [
+     26,
+     17,
+     62
+    ]
+   ]
+  },
+  "quiet": {
+   "active": true,
+   "blockedConnects": 18,
+   "mutedPlays": 1,
+   "spokenPrompts": 0
+  }
+ },
+ "iphone-landscape": {
+  "errs": [],
+  "toggle-shows": {
+   "selTab": "shows",
+   "selBg": "rgba(0, 0, 0, 0)",
+   "selBgImage": "none",
+   "selFill": "rgb(255, 255, 255)",
+   "selFillOpacity": "1",
+   "selFillImage": "none",
+   "selText": "rgb(27, 17, 64)",
+   "lblText": "rgb(27, 17, 64)",
+   "otherText": "rgb(214, 207, 255)",
+   "otherFill": "0",
+   "box": {
+    "l": 154.8,
+    "t": 322,
+    "w": 300.3,
+    "h": 51.2
+   },
+   "toggleBox": {
+    "l": 150,
+    "t": 317.2,
+    "w": 544,
+    "h": 60.8
+   },
+   "z": "1"
+  },
+  "toggle-movies": {
+   "selTab": "movies",
+   "selBg": "rgba(0, 0, 0, 0)",
+   "selBgImage": "none",
+   "selFill": "rgb(255, 255, 255)",
+   "selFillOpacity": "1",
+   "selFillImage": "none",
+   "selText": "rgb(27, 17, 64)",
+   "lblText": "rgb(27, 17, 64)",
+   "otherText": "rgb(214, 207, 255)",
+   "otherFill": "0",
+   "box": {
+    "l": 436.3,
+    "t": 322,
+    "w": 252.9,
+    "h": 51.2
+   },
+   "toggleBox": {
+    "l": 150,
+    "t": 317.2,
+    "w": 544,
+    "h": 60.8
+   },
+   "z": "1"
+  },
+  "popHome": {
+   "menu": {
+    "bgImage": "linear-gradient(rgba(0, 0, 0, 0.8), rgba(28, 28, 30, 0.8))",
+    "bgColor": "rgba(0, 0, 0, 0)",
+    "backdrop": "blur(14px)",
+    "shadow": "rgba(0, 0, 0, 0.5) 0px 8px 28px 0px, rgba(255, 255, 255, 0.16) 0px 0px 0px 2px"
+   },
+   "toggle": {
+    "bgImage": "linear-gradient(rgba(0, 0, 0, 0.8), rgba(28, 28, 30, 0.8))",
+    "bgColor": "rgba(0, 0, 0, 0)",
+    "backdrop": "blur(14px)",
+    "shadow": "rgba(0, 0, 0, 0.5) 0px 8px 28px 0px, rgba(255, 255, 255, 0.16) 0px 0px 0px 2px"
+   },
+   "box": {
+    "l": 14,
+    "r": 226.9,
+    "w": 212.9,
+    "h": 228
+   }
+  },
+  "popShow": {
+   "menu": {
+    "bgImage": "linear-gradient(rgba(0, 0, 0, 0.8), rgba(28, 28, 30, 0.8))",
+    "bgColor": "rgba(0, 0, 0, 0)",
+    "backdrop": "blur(14px)",
+    "shadow": "rgba(0, 0, 0, 0.5) 0px 8px 28px 0px, rgba(255, 255, 255, 0.16) 0px 0px 0px 2px"
+   },
+   "toggle": {
+    "bgImage": "linear-gradient(rgba(0, 0, 0, 0.8), rgba(28, 28, 30, 0.8))",
+    "bgColor": "rgba(0, 0, 0, 0)",
+    "backdrop": "blur(14px)",
+    "shadow": "rgba(0, 0, 0, 0.5) 0px 8px 28px 0px, rgba(255, 255, 255, 0.16) 0px 0px 0px 2px"
+   },
+   "box": {
+    "l": 405.9,
+    "r": 790,
+    "w": 384.1,
+    "h": 303
+   }
+  },
+  "closed": {
+   "open": "false",
+   "shadow": "rgba(0, 0, 0, 0.5) 0px 8px 22px 0px, rgba(255, 255, 255, 0.92) 0px 0px 0px 3px",
+   "outline": [
+    "none",
+    "3px"
+   ],
+   "inputOutline": "none",
+   "bg": "rgb(255, 255, 255)",
+   "bgImage": "none",
+   "borderW": "0px",
+   "hasBefore": "normal",
+   "hasAfter": "normal",
+   "animation": "none",
+   "filter": "none",
+   "box": {
+    "l": 750,
+    "r": 830,
+    "t": 26,
+    "b": 106,
+    "w": 80,
+    "h": 80
+   },
+   "vw": 844,
+   "vh": 390,
+   "ring": 5
+  },
+  "search": {
+   "open": "true",
+   "shadow": "rgb(255, 210, 63) 0px 0px 0px 5px, rgba(0, 0, 0, 0.5) 0px 8px 22px 0px",
+   "outline": [
+    "none",
+    "3px"
+   ],
+   "inputOutline": "none",
+   "bg": "rgb(255, 255, 255)",
+   "bgImage": "none",
+   "borderW": "0px",
+   "hasBefore": "normal",
+   "hasAfter": "normal",
+   "animation": "none",
+   "filter": "none",
+   "box": {
+    "l": 11,
+    "r": 833,
+    "t": 26,
+    "b": 106,
+    "w": 822,
+    "h": 80
+   },
+   "vw": 844,
+   "vh": 390,
+   "ring": 5,
+   "margins": {
+    "left": 6,
+    "right": 6,
+    "top": 21
+   }
+  },
+  "pixels": {
+   "top": [
+    [
+     255,
+     210,
+     63
+    ],
+    [
+     255,
+     210,
+     63
+    ],
+    [
+     255,
+     210,
+     63
+    ]
+   ],
+   "bottom": [
+    [
+     255,
+     210,
+     63
+    ],
+    [
+     255,
+     210,
+     63
+    ],
+    [
+     255,
+     210,
+     63
+    ]
+   ],
+   "left": [
+    [
+     255,
+     210,
+     63
+    ]
+   ],
+   "right": [
+    [
+     255,
+     210,
+     63
+    ]
+   ],
+   "bottomJustBelow": [
+    [
+     26,
+     17,
+     60
+    ]
+   ]
+  },
+  "quiet": {
+   "active": true,
+   "blockedConnects": 18,
+   "mutedPlays": 1,
+   "spokenPrompts": 0
+  }
+ }
+}

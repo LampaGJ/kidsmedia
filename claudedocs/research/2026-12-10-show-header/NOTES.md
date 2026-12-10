@@ -37,3 +37,16 @@ Gold elsewhere, left as it is for the owner to decide:
 - That the 1x WebKit layout matches iPadOS Safari and iOS Safari: the Mac WebKit has no Safari toolbar, no safe-area insets and no real `ui-rounded` font metrics (the 160 px phone column and the 400 px container threshold were set from it).
 - That the sideways scroll of the season buttons feels right under a thumb (momentum, no accidental page scroll) and that a pill's press scale is not clipped at the scroller's edges.
 - That the sort pop-out on a 393 px phone is comfortable, and on a phone on its side (390 px tall) it still runs below the screen as before.
+
+## #82 lines for docs/web-ui.md
+
+- The selected tab of the TV Shows / Movies toggle is white (`#fff`) with the dark ink the search field uses on white (`--bg`), not gold with brown. The fill is the button's `::before`; the motion kit still draws it with `--sun` (its text is held byte for byte), so `.toggle button[data-tab]::before { background: #fff }` overrides it by specificity. Size, shape, pop-in and pressed z-order are untouched.
+- The sort pop-out already takes the toggle's glass since #70 (one source, `--glass-bg`, `--glass-blur`, `--glass-shadow`): computed background, blur and shadow of the home pop-out and the show page's pop-out are equal to the toggle's at the four sizes. Nothing changed. The long-press recents menu (`.tmenu`, cream) is not a sort pop-out and was left alone.
+- The open search outline is one solid gold line: `box-shadow: 0 0 0 5px var(--sun), 0 8px 22px rgba(0,0,0,.5)`. There was never a gradient, conic ring, glow or second ring in the rules; the visible treatment was the black drop shadow, listed first, so it painted over the ring and darkened it (measured pixels: top `#ebc23a`, right `#dbb436`, left `#d1ac34`, bottom `#a98b2a`). The ring is first now and reads `#ffd23f` on every edge. The plain black drop shadow stays, as in the closed state; the closed state is unchanged.
+- The outline's outer edge is 6 px inside the screen on both sides at all four sizes (#41), so the fix did not move it.
+- Gold remains for: Play and Resume, a primary Random, the current card on /secure, the open search outline.
+
+## What only a real device can confirm (#82)
+
+- That the white tab with the dark ink reads well on the translucent glass over a bright poster under iOS Safari's own blur (WebKit on the Mac renders the same `backdrop-filter`, but not the Safari bottom-bar compositing).
+- That the open search ring looks even on a real Retina panel (the 5 px ring was read at 1x here; at 2x or 3x it is 10 or 15 device pixels of the same colour).
