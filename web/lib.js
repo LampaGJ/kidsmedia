@@ -86,9 +86,17 @@ export function toggleFavorite(list, key) {
 
 export const allEpisodes = (show) => show.seasons.flatMap((s) => s.episodes);
 
-/** Uniform random episode of a show; never lastPath unless it is the only one. rand() in [0,1). */
-export function pickRandomEpisode(show, lastPath, rand = Math.random) {
-  const all = allEpisodes(show);
+/** The episodes Random may pick from on a show page (#67): exactly the rows the page lists with `active` (a Set of season indexes) switched on, none on = the whole show. The sort never changes it. */
+export const randomPool = (show, active) => filterSeasons(episodeRows(show), active).map((r) => r.ep);
+/** What the show page's Random button says it does: 'Random, Season 1' / 'Random, Season 1 and Season 2' / 'Random, any season'; nothing to pick when the pool is empty. */
+export function randomLabel(show, active) {
+  if (!randomPool(show, active).length) return 'Random, nothing to pick';
+  const names = active && active.size ? show.seasons.filter((_, i) => active.has(i)).map((s) => s.name) : [];
+  return names.length ? 'Random, ' + (names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0]) : 'Random, any season';
+}
+/** Uniform random episode of a show; never lastPath unless it is the only one. rand() in [0,1). With `active` (a Set of season indexes) only the pool of those seasons (#67). */
+export function pickRandomEpisode(show, lastPath, rand = Math.random, active = null) {
+  const all = active && active.size ? randomPool(show, active) : allEpisodes(show);
   const pool = all.length > 1 ? all.filter((e) => e.path !== lastPath) : all;
   if (!pool.length) return null;
   return pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))];

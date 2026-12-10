@@ -479,6 +479,19 @@ body:has(.mini.latest.fired) .nglow i { animation: minipop var(--dur-pop) var(--
 /* ------------------------------------------------------------------ the big PLAY on an info page (v4.0)
    Under the title of a show with an unfinished episode; on a movie page it replaces the Play button, with Restart under it. */
 .resumebox { margin: 4px 0 18px; }
+/* The show page's action row (#67): the big PLAY (while some episode is unfinished) grows, Random keeps a fixed slot beside it; the same size and press feel as the movie page's Restart. Alone, Random fills the row. */
+.srow { margin: 4px 0 18px; }
+.srow .resumebox { flex: 1 1 0; min-width: 0; margin: 0; }
+.srow .resumebox .resume { min-height: var(--mh); height: 100%; }
+.srow .resumebox[hidden] + .rnd { flex: 1 1 auto; width: auto; }
+.srow .rnd { animation: rise var(--dur-pop) var(--ease-spring) calc(210ms * var(--spd)) backwards; }   /* the same entrance as the PLAY beside it (the keyframes are in the motion kit below) */
+@media (orientation: portrait) {   /* the info column is only the room beside the poster, and the PLAY line is long: Play and Random stack, each full width, Random keeps its word */
+  .srow { flex-direction: column; }
+  .srow .resumebox { flex: none; }
+  .srow .resumebox .resume { height: auto; }
+  .srow .restart.rnd { flex: none; width: auto; padding: 0 18px; }
+  .srow .rnd .bl { display: inline; }
+}
 .resume {
   display: flex; align-items: center; gap: 18px; width: 100%; min-height: 88px; padding: 12px 28px; border-radius: 28px;
   background: var(--sun); color: #2b1a00; box-shadow: 0 10px 28px -6px rgba(255,210,63,.55); text-align: left;
@@ -555,8 +568,10 @@ body:has(.mini.latest.fired) .nglow i { animation: minipop var(--dur-pop) var(--
   .showinfo h1 { order: 1; flex: 1 1 100%; margin: 0; }                  /* full size (--h1-2c) wherever the screen is tall; the compact size is in the phone-on-its-side block below */
   .showinfo .meta { order: 2; margin: 0; font-size: clamp(22px, 2.6vw, 30px); }
   .showinfo .chips { order: 2; margin: 0; }
-  .showinfo .resumebox { order: 3; flex: 1 1 300px; margin: 0; }
+  .showinfo .srow { order: 3; flex: 1 1 300px; min-width: 0; margin: 0; }   /* min-width 0: the long PLAY line ellipsizes instead of pushing Random off the screen */
+  .showinfo .srow .resume .rtext { min-width: 0; }
   .showinfo .resumebox .resume { min-height: 76px; border-radius: 32px; }
+  .showinfo .srow { --mh: 76px; }
   .showinfo .pills { order: 4; flex: 0 1 auto; }
   .showinfo .sortseg.inline { order: 4; flex: none; margin-top: 0; }
   .showinfo .resume .rsub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* one line: the episode and the time */
@@ -568,6 +583,7 @@ body:has(.mini.latest.fired) .nglow i { animation: minipop var(--dur-pop) var(--
 @media (orientation: landscape) and (max-height: 500px) {
   .moviehead h1, .showinfo h1 { font-size: clamp(44px, 5vw, 60px); }       /* the same compact title for the movie and show heads */
   .moviehead .meta { font-size: clamp(22px, 2.6vw, 30px); margin-bottom: 10px; }
+  .showinfo .srow { --mh: 64px; }
   .showinfo .resumebox .resume { min-height: 64px; padding-block: 8px; }
   .showinfo .resume .rtext { flex-direction: row; align-items: baseline; gap: 14px; }   /* PLAY and its line side by side */
   .showinfo .sortseg.inline { --cell: 64px; --gl: 36px; height: 64px; }

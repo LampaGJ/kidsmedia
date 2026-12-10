@@ -3,14 +3,14 @@
 // PROFILE and lives on the Pi (/state/v1/); localStorage is the instant cache and an outbox feeds the sync (lib.js).
 import {
   h, mediaPath, fold, sortKey, runtime, epCode, metaLine,
-  makeStore, KEYS, favKey, toggleFavorite, pickRandomEpisode, allEpisodes,
+  makeStore, KEYS, favKey, toggleFavorite, pickRandomEpisode, allEpisodes, randomPool, randomLabel,
   defaultSort, nextSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, episodeRows, nextScope, pressedTab, searchHits, hitMeta,
   sortMenuModel, pullOffset, pullReady, pullFrame, PULL_SPIN_MS, markRefresh, takeRefresh, calmRoute, pullAxis, pullMayStart, PULL_FIRE, GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry, stillOf, buildMediaIndex, playerTitleParts, playerTitleText, playsInline, fullscreenRoutes,
   DEVICE_KEY, GUEST, deviceFingerprint, startProfile, readIdentity, identityDecision, pkey, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, favoritesOf, recentOf, sortsOf, playedMap,
   voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPath, notchMode, stripFit, isLatestTile, TOGGLE_POP_DELAY_MS, TOGGLE_POP_FAILSAFE_MS, togglePopNext, WOBBLE_LEVELS, wobbleOf, withWobble, motionCapable, needsMotionPermission, tiltState, tiltStep, tiltAllowed, shakeMagnitude, shakeState, shakeStep, shakeAllowed, shakeTarget, NOTCH_PAD, playLayout, ROW_PAD, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
   posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, shouldCloseMenu, MENU_LABEL,
   motionMs, withSfxPref, sfxOn, sfxVolume, sameSequence, notchShouldShow, notchStep, PRESS_DOWN, pressSoundEvent, VIEWPORT_META, VIEWPORT_NUDGE, isZoomed, mashDue, isPalm, touchState, touchStep, tapAllowed, shouldReturnHome, anchorAction, GROWNUPS_HASH, SFX_LEVELS, sfxLevelOf, withSfxLevel,
-} from './lib.js?b=5.38.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
+} from './lib.js?b=5.39.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
 window.__kmBoot = 1;           // the watchdog in index.html reads this: the module graph linked and this file is running
 
 // Sound is optional. sfx.js is loaded on its own, after the page works, so a missing, stale or broken sfx.js (or no Web Audio at all) can only mean
@@ -42,7 +42,7 @@ const sfx = (event) => { try { return !quiet && sfxPlay ? sfxPlay(event) : false
 const sfxDown = (event) => { try { return !quiet && sfxDownPlay ? sfxDownPlay(event) : false; } catch { return false; } };
 function startSfx() {
   try {
-    import('./sfx.js?b=5.38.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; sfxShake = m.playShake; sfxWarm = m.warmShake; }).catch(() => { /* silent */ });
+    import('./sfx.js?b=5.39.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; sfxShake = m.playShake; sfxWarm = m.warmShake; }).catch(() => { /* silent */ });
   } catch { /* an engine without dynamic import: silent */ }
 }
 
@@ -590,6 +590,23 @@ function openShow(rec, firstSeason) {
   let sort = sortOf('show', SHOW_SORTS, defaultSort('order'));
   const tiles = new Map();                                   // episode path -> <li>
   const resumeBox = h('div', { class: 'resumebox' });
+  // Random (#67): a dice button next to the big PLAY. Its pool is the episodes the page lists right now (the seasons switched on; none on = the whole show; the sort changes nothing),
+  // picked with pickRandomEpisode and the per-show last-pick memory, played in the browser from 0 by the same call the recents' Random uses.
+  const rnd = h('a', { class: 'restart rnd', role: 'button', draggable: 'false' }, icon('dice'), h('span', { class: 'bl' }, 'Random'));
+  const paintRandom = () => {
+    const pool = randomPool(rec, active), label = randomLabel(rec, active);
+    rnd.setAttribute('aria-label', label); rnd.title = label;
+    if (pool.length) { rnd.href = '#'; rnd.removeAttribute('aria-disabled'); rnd.removeAttribute('tabindex'); }
+    else { rnd.removeAttribute('href'); rnd.setAttribute('aria-disabled', 'true'); rnd.tabIndex = -1; }
+  };
+  rnd.addEventListener('click', (e) => {
+    e.preventDefault();
+    const ep = pickRandomEpisode(rec, lastPicks()[rec.id], Math.random, active); if (!ep) return;
+    store.set(pkey(S.ps.id, 'lastpick'), { ...lastPicks(), [rec.id]: ep.path });     // the next roll never repeats this one
+    sfx('menu-choose');                                                              // the sound the recents' Random already makes
+    location.hash = playHash(ep.path); route();                                      // from 0, in the browser, at once
+  });
+  const srow = h('div', { class: 'mrow srow' }, resumeBox, rnd);
   for (const r of episodeRows(rec)) tiles.set(r.ep.path, buildTile(rec, r));
 
   const pills = h('div', { class: 'pills', role: 'group', 'aria-label': 'Seasons: tap to show only these' });
@@ -606,6 +623,7 @@ function openShow(rec, firstSeason) {
   function redraw() {
     seasonBtns.forEach((b, i) => { const on = String(active.has(i)); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); });
     all.hidden = !active.size;
+    paintRandom();
     sorts.paint(sort);
     const present = new Set(list.children);
     let entering = 0;
@@ -617,7 +635,7 @@ function openShow(rec, firstSeason) {
   }
   page.replaceChildren(backBtn(),
     h('div', { class: 'showhead' }, hero(rec),
-      h('div', { class: 'showinfo' }, titleWithHeart(rec), resumeBox,
+      h('div', { class: 'showinfo' }, titleWithHeart(rec), srow,
         h('p', { class: 'meta' }, `${n} ${n === 1 ? 'season' : 'seasons'} - ${eps} ${eps === 1 ? 'episode' : 'episodes'}`),
         h('div', { class: 'chips' }, chips(rec)), pills, sorts)),
     list);

@@ -888,7 +888,7 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
   requests; that file is not part of this change.
 - **Start-up is failure-safe (black-screen fix, 2026-12-09).** The owner's device showed only black after v5.1 was deployed; the simulator
   never reproduced it (details and evidence: `claudedocs/research/2026-12-09-black-screen/README.md`). Four rules now hold, each with a
-  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.38.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
+  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.39.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
   watchdog's `B`), `app.js` (`lib.js?b=`, `sfx.js?b=`) and `sfx.js` (`lib.js?b=`); a browser that holds an old `lib.js` under another url
   can never pair it with a new `app.js`. **Change the id in all six places when a web file changes in a way an older copy of another file
   would break (a new export, a new element id); the test fails if they differ.** (2) Sound is optional: `app.js` loads `sfx.js` with a
@@ -1465,3 +1465,15 @@ Owner, 2026-12-10: "move the recents play button higher, reduce size of magnifyi
 - **Magnifier.** It is 20% smaller, once (54 to 43 px, `SEARCH_GLYPH` in `lib.js`; the stroke scales with the viewBox). The ring is the heavy end, so the ring is what is placed: its centre is 8 px left and 7 px up of the middle of the 80 px button (it was 4.73 left and 3.08 up), by one `translate` in `app.css`. Open and closed are the same element and measured the same (-8 and -7 px). The button, the open bar and the tap target did not change.
 - **Evidence:** `claudedocs/research/2026-12-10-recents-play-and-search/` (`glyphs.mjs`, `glyphs-before.json`, `glyphs-after.json`, screenshots before and after at iPad and iPhone, portrait and landscape; the ring crops). Test: "#65 (5.38.0)" in `tests/lib.test.mjs`.
 - **Only a real iPad can confirm:** the look (is 8 left and 7 up enough, is 80% small enough) and the Play triangle's new place against the posters on the device's own status-bar offset.
+
+## Random on a show page (5.39.0, #67)
+
+Owner, 2026-12-10: "for show detail pages, add a Random button with a dice icon to play a random episode from the current view eg if on season 1 the dice rolls and picks a season 1 show to play."
+
+- **Where.** In the show page's action row, beside the big PLAY (`.srow` in `app.css`; the same size, look and press feel as the movie page's Restart). When no episode is unfinished the PLAY is hidden and Random fills the row.
+- **The pool is the current view.** `randomPool(show, active)` in `lib.js` is exactly the episodes the page lists: no season chip on = the whole show; one or more on = those seasons. The sort does not change it. `randomLabel` names it for VoiceOver and the tooltip ("Random, Season 1").
+- **The pick.** The existing `pickRandomEpisode` (uniform, never the last pick twice in a row, a pool of one plays that one) with the pool as its fourth argument, and the per-show last-pick memory. It plays from 0 at once through the ordinary player route, with the existing `menu-choose` sound; no new asset.
+- **Empty show.** The button dims and has no `href` (`aria-disabled`).
+- **Layout.** Portrait (phone or iPad): PLAY over Random, each the full width of the info column, because the column is only the room beside the poster and the PLAY line is long. Landscape: one row; `min-width: 0` lets the PLAY line ellipsize instead of pushing Random off the screen (the first run showed it clipped at the right edge on iPhone landscape; the driver now checks `rndInView`).
+- **Evidence:** `claudedocs/research/2026-12-10-show-random/` (`random.mjs`, `results.json`, screenshots at iPhone and iPad, portrait and landscape, with all seasons, Season 1 on, and a show with no unfinished episode). Tests: "#67 ..." in `tests/lib.test.mjs`.
+- **Only a real iPad can confirm:** the look of the stacked buttons, and that the roll feels instant on the Pi's player route.

@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  makeStore, toggleFavorite, favKey, pickRandomEpisode,
+  makeStore, toggleFavorite, favKey, pickRandomEpisode, randomPool, randomLabel,
   nextUnwatched, epCode, metaLine, runtime, KEYS,
 } from '../web/lib.js';
 
@@ -1406,7 +1406,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.38.0', 'app.js?b=5.38.0', 'lib.js?b=5.38.0', 'sfx.js?b=5.38.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.39.0', 'app.js?b=5.39.0', 'lib.js?b=5.39.0', 'sfx.js?b=5.39.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -2157,7 +2157,7 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
   assert.ok(/\.cards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(html) && !/max-width: 680px/.test(html), '2x2 at every size, not a narrow column');
   assert.ok(!/class="num"|<details|Do it by hand|id="next"|id="check"/.test(html), 'no numbered steps, no single Next button, no by-hand section');
   for (const k of ['shortcut', 'certificate', 'motion', 'camera']) assert.ok(new RegExp(`<a class="btn" role="button" data-k="${k}">`).test(html), 'a bottom button on the ' + k + ' card');
-  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.38\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
+  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.39\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
   assert.ok(/fetch\('https:\/\/' \+ HOST \+ '\/healthz', \{ mode: 'no-cors'/.test(html) && /HOST = 'kidsmedia\.local'/.test(html) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 8000\)/.test(html) && /setInterval\(function \(\) \{ if \(!document\.hidden && certTrusted !== true\) testCert\(\); \}, 3000\)/.test(html), 'the trust test: no-cors, 8 s, every 3 s while visible and not green');
   assert.ok(/addEventListener\('pageshow'/.test(html) && /addEventListener\('visibilitychange'/.test(html) && /p\.onchange/.test(html), 'it re-reads when the page comes back and when a permission changes');
   assert.ok(/location\.replace\('https:\/\/' \+ HOST \+ '\/secure#' \+ hopFragment\(\{ sc: saved\.sc, at: saved\.at, now: Date\.now\(\) \}\)\)/.test(html) && /window\.isSecureContext === true \|\| location\.protocol !== 'http:'/.test(html), 'trusted on http: it goes to https by itself, carrying the setup flag, the Shortcut state and the certificate in the hash');
@@ -2681,4 +2681,66 @@ test('#65 (5.38.0): the Play triangle sits on the poster row, the magnifier is 2
   }
   const app = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8');
   assert.ok(/\.stplay \{[^}]*width: 72px; height: var\(--th, 80px\)/.test(app) && /margin-bottom: calc\(-1 \* var\(--play-dy, 0px\)\)/.test(app), 'the Play tap target and its margin rule are unchanged');
+});
+
+// ---- #67 (5.39.0): Random on a show page, from the episodes the page lists right now
+import { toggleSeason as toggleSeason67 } from '../web/lib.js';
+const show67 = { id: 's-r', title: 'R', seasons: [
+  { name: 'Season 1', number: 1, episodes: [{ path: 'a1', episode: 1 }, { path: 'a2', episode: 2 }, { path: 'a3', episode: 3 }] },
+  { name: 'Season 2', number: 2, episodes: [{ path: 'b1', episode: 1 }, { path: 'b2', episode: 2 }] },
+  { name: 'Season 3', number: 3, episodes: [{ path: 'c1', episode: 1 }] },
+] };
+test('#67 Random pool: it is exactly the episodes the page lists: none on = the whole show, one season, two seasons; the sort does not change it', () => {
+  const paths = (a) => randomPool(show67, a).map((e) => e.path);
+  assert.deepEqual(paths(new Set()), ['a1', 'a2', 'a3', 'b1', 'b2', 'c1'], 'none switched on: the whole show'); assert.deepEqual(paths(null), paths(new Set()));
+  assert.deepEqual(paths(new Set([0])), ['a1', 'a2', 'a3'], 'season 1'); assert.deepEqual(paths(new Set([1])), ['b1', 'b2']);
+  assert.deepEqual(paths(new Set([0, 2])), ['a1', 'a2', 'a3', 'c1'], 'two seasons');
+  for (const a of [new Set(), new Set([0]), new Set([1, 2]), new Set([0, 1, 2])]) for (const sort of [{ key: 'order', dir: 'asc' }, { key: 'order', dir: 'desc' }, { key: 'title', dir: 'asc' }, { key: 'score', dir: 'desc' }]) {
+    assert.deepEqual(showEpisodes(show67, a, sort).map((r) => r.ep.path).sort(), paths(a).slice().sort(), 'the pool is the listed rows whatever the sort');
+  }
+  // toggling the way the season buttons do
+  let act = new Set(); act = toggleSeason67(act, 1); assert.deepEqual(paths(act), ['b1', 'b2']); act = toggleSeason67(act, 1); assert.deepEqual(paths(act), paths(new Set()), 'switched off again: the whole show');
+});
+test('#67 Random pick: only from the pool, never the last pick twice in a row, a pool of one plays that one, an empty show picks nothing', () => {
+  const act = new Set([1]);
+  for (let i = 0; i < 40; i++) assert.ok(['b1', 'b2'].includes(pickRandomEpisode(show67, null, Math.random, act).path), 'season 2 only');
+  // no immediate repeat: with the last pick b1 the pool minus it is b2, for any random value; and back
+  for (const r of [0, 0.4, 0.99]) { assert.equal(pickRandomEpisode(show67, 'b1', () => r, act).path, 'b2'); assert.equal(pickRandomEpisode(show67, 'b2', () => r, act).path, 'b1'); }
+  let last = null; for (let i = 0; i < 60; i++) { const p = pickRandomEpisode(show67, last, Math.random, new Set([0])).path; assert.notEqual(p, last); last = p; }
+  assert.equal(pickRandomEpisode(show67, 'c1', Math.random, new Set([2])).path, 'c1', 'a pool of one plays that one, even straight after itself');
+  assert.equal(pickRandomEpisode(show67, 'a2', () => 0, new Set()).path, 'a1', 'no filter: the whole show, as before'); assert.equal(pickRandomEpisode(show67, 'a2', () => 0).path, 'a1');
+  assert.equal(pickRandomEpisode(show67, 'zzz', () => 0, new Set([1])).path, 'b1', 'a last pick outside the pool changes nothing');
+  assert.equal(pickRandomEpisode({ id: 'e', seasons: [] }, null, Math.random), null); assert.deepEqual(randomPool({ id: 'e', seasons: [] }, new Set()), []);
+  assert.equal(pickRandomEpisode({ id: 'e', seasons: [{ name: 'S', episodes: [] }] }, null, Math.random, new Set([0])), null);
+});
+test('#67 Random label: it names the pool', () => {
+  assert.equal(randomLabel(show67, new Set()), 'Random, any season'); assert.equal(randomLabel(show67, new Set([0])), 'Random, Season 1');
+  assert.equal(randomLabel(show67, new Set([0, 1])), 'Random, Season 1 and Season 2'); assert.equal(randomLabel(show67, new Set([2, 0, 1])), 'Random, Season 1, Season 2 and Season 3', 'in show order');
+  assert.equal(randomLabel({ id: 'e', seasons: [] }, new Set()), 'Random, nothing to pick');
+});
+test('#67 show page (static): the Random button is in the action row beside the big PLAY, dims with nothing to pick, plays from 0 by the recents\' route, and remembers the pick', () => {
+  const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8'), css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8');
+  const show = app.slice(app.indexOf('function openShow('), app.indexOf('function buildTile('));
+  assert.ok(/h\('a', \{ class: 'restart rnd', role: 'button', draggable: 'false' \}, icon\('dice'\), h\('span', \{ class: 'bl' \}, 'Random'\)\)/.test(show), 'a dice button labelled Random, the Restart look');
+  assert.ok(/const srow = h\('div', \{ class: 'mrow srow' \}, resumeBox, rnd\)/.test(show) && /titleWithHeart\(rec\), srow,/.test(show), 'one row: the big PLAY and Random');
+  assert.ok(/const ep = pickRandomEpisode\(rec, lastPicks\(\)\[rec\.id\], Math\.random, active\)/.test(show), 'the existing pick, the last-pick memory, the pool of the active seasons');
+  assert.ok(/store\.set\(pkey\(S\.ps\.id, 'lastpick'\), \{ \.\.\.lastPicks\(\), \[rec\.id\]: ep\.path \}\)/.test(show) && /location\.hash = playHash\(ep\.path\); route\(\);/.test(show) && /sfx\('menu-choose'\)/.test(show), 'remembered, played from 0 at once, with the recents\' Random sound');
+  assert.ok(/paintRandom\(\);\s*sorts\.paint\(sort\)/.test(show) && /rnd\.setAttribute\('aria-label', label\)/.test(show) && /rnd\.removeAttribute\('href'\); rnd\.setAttribute\('aria-disabled', 'true'\)/.test(show), 'the label follows every redraw; nothing to pick: dimmed, no href');
+  assert.ok(/\.mrow \.restart, \.mrow \.air \{ flex: none;/.test(css) && /\.restart\[aria-disabled="true"\]/.test(css) && /\.srow \.resumebox\[hidden\] \+ \.rnd \{ flex: 1 1 auto;/.test(css), 'the Restart size, the dimmed look, and the fill when there is no PLAY');
+  assert.ok(/\.play, \.alt, \.resume, \.restart,/.test(css), 'the press feel is the Restart\'s');
+});
+test('#67 show page (layout): portrait stacks PLAY over Random (the info column is only the room beside the poster), landscape keeps one row that cannot push Random off the screen', () => {
+  const css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8');
+  assert.ok(/@media \(orientation: portrait\) \{[^}]*\n  \.srow \{ flex-direction: column; \}/.test(css) && /\.srow \.restart\.rnd \{ flex: none; width: auto;/.test(css) && /\.srow \.rnd \.bl \{ display: inline; \}/.test(css), 'portrait: a column, Random full width with its word');
+  assert.ok(/\.showinfo \.srow \{ order: 3; flex: 1 1 300px; min-width: 0;/.test(css) && /\.showinfo \.srow \.resume \.rtext \{ min-width: 0; \}/.test(css), 'landscape: min-width 0 so the PLAY line ellipsizes');
+});
+test('#67 WebKit evidence (random.mjs): at four viewports the label names the pool, every roll lands in Season 1 with no repeat, the row fits, Random stays on screen, no console errors', () => {
+  const r = JSON.parse(readFileSync(new URL('../claudedocs/research/2026-12-10-show-random/results.json', import.meta.url), 'utf8'));
+  assert.deepEqual(Object.keys(r).sort(), ['ipad-landscape', 'ipad-portrait', 'iphone-landscape', 'iphone-portrait']);
+  for (const [name, v] of Object.entries(r)) {
+    assert.equal(v.none.label, 'Random, any season', name); assert.equal(v.season1.label, 'Random, Season 1', name);
+    assert.ok(v.allSeason1 && v.noRepeat && v.picks.length >= 6 && v.distinct >= 3, name + ': rolls stay in the pool, never twice in a row, and vary');
+    for (const k of ['none', 'season1', 'noPlay']) { assert.ok(v[k].rowFits && v[k].rndInView && v[k].pageOverflow <= 0, name + ' ' + k + ' fits'); assert.ok(v[k].rnd.h >= 64 && v[k].rnd.w >= 64, name + ' ' + k + ' touch target'); }
+    assert.equal(v.noPlay.playShown, false, name + ': Random alone when no episode is unfinished'); assert.deepEqual(v.errs, [], name + ': no console errors');
+  }
 });
