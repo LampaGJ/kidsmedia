@@ -1549,7 +1549,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.52.0', 'app.js?b=5.52.0', 'lib.js?b=5.52.0', 'sfx.js?b=5.52.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.53.0', 'app.js?b=5.53.0', 'lib.js?b=5.53.0', 'sfx.js?b=5.53.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -2301,7 +2301,7 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
   assert.ok(/\.cards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(html) && !/max-width: 680px/.test(html), '2x2 at every size, not a narrow column');
   assert.ok(!/class="num"|<details|Do it by hand|id="next"|id="check"/.test(html), 'no numbered steps, no single Next button, no by-hand section');
   for (const k of ['shortcut', 'certificate', 'motion', 'camera']) assert.ok(new RegExp(`<a class="btn" role="button" data-k="${k}">`).test(html), 'a bottom button on the ' + k + ' card');
-  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.52\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
+  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.53\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
   assert.ok(/fetch\('https:\/\/' \+ HOST \+ '\/healthz', \{ mode: 'no-cors'/.test(html) && /HOST = 'kidsmedia\.local'/.test(html) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 8000\)/.test(html) && /setInterval\(function \(\) \{ if \(!document\.hidden && certTrusted !== true\) testCert\(\); \}, 3000\)/.test(html), 'the trust test: no-cors, 8 s, every 3 s while visible and not green');
   assert.ok(/addEventListener\('pageshow'/.test(html) && /addEventListener\('visibilitychange'/.test(html) && /p\.onchange/.test(html), 'it re-reads when the page comes back and when a permission changes');
   assert.ok(/location\.replace\('https:\/\/' \+ HOST \+ '\/secure#' \+ hopFragment\(\{ sc: saved\.sc, at: saved\.at, now: Date\.now\(\) \}\)\)/.test(html) && /window\.isSecureContext === true \|\| location\.protocol !== 'http:'/.test(html), 'trusted on http: it goes to https by itself, carrying the setup flag, the Shortcut state and the certificate in the hash');
@@ -3396,11 +3396,11 @@ test('/secure (#83, 5.50.0): the icon is 15 to 20 percent smaller and the title 
   for (const x of BAL('results-after.json').filter((y) => y.per)) { assert.ok(new Set(x.per.map((c) => c.cardH)).size === 1, 'the four cards are as tall as each other: ' + x.name + ' ' + x.sz); assert.equal(x.overflowX, 0); assert.ok(x.gold <= 1, 'one gold card at most'); assert.equal(x.errs, 0, 'no page errors'); }
 });
 
-test('/secure (#83, 5.50.1): a WebKit screenshot of each state at iPad landscape and iPhone portrait is committed; the build id is 5.52.0 everywhere', () => {
+test('/secure (#83, 5.50.1): a WebKit screenshot of each state at iPad landscape and iPhone portrait is committed; the build id is 5.53.0 everywhere', () => {
   const names = [...new Set(BAL('results-after.json').map((x) => x.name))];
   assert.equal(names.length, 7, 'nothing done, Shortcut working, Shortcut done, Certificate working, Camera next, Camera blocked, all done');
   for (const n of names) for (const sz of ['iphone', 'ipad-landscape']) assert.ok(existsSync(new URL(`../claudedocs/research/2026-12-10-secure-balance/screenshots/after-${n}-${sz}.jpg`, import.meta.url)), `a screenshot of ${n} at ${sz}`);
-  for (const f of ['app.js', 'index.html', 'sfx.js', 'secure.html']) assert.ok(readFileSync(new URL('../web/' + f, import.meta.url), 'utf8').includes('5.52.0'), f + ' carries the build id');
+  for (const f of ['app.js', 'index.html', 'sfx.js', 'secure.html']) assert.ok(readFileSync(new URL('../web/' + f, import.meta.url), 'utf8').includes('5.53.0'), f + ' carries the build id');
 });
 
 // ---- #83 (5.50.1): the flow walk, and the owner's rule "clicking buttons should not unset other buttons"
@@ -3577,10 +3577,10 @@ test('#85 glyph centres (WebKit, shots.mjs): every label glyph and the triangle 
   assert.ok(existsSync(POLISH('screenshots/before-top-edge-ipad-landscape.jpg')), 'the top edge before, for comparison');
 });
 
-test('#85 on a phone on its side the fixed pop-out has compact rows so the fourth row is reachable; the build id is 5.52.0 everywhere', () => {
+test('#85 on a phone on its side the fixed pop-out has compact rows so the fourth row is reachable; the build id is 5.53.0 everywhere', () => {
   assert.ok(/@media \(orientation: landscape\) and \(max-height: 500px\) \{[\s\S]*?\.sortseg\.corner \{ --smr: 28px; \}\s*\.sortseg\.corner \.smitem \{ min-height: 56px; \}/.test(CSS), '56 px rows, radius half of that');
   assert.ok(4 * 56 + 3 * 3 + 2 * 3 + 106 + 12 < 390, 'four rows end inside a 390 px screen');
-  for (const f of ['app.js', 'index.html', 'sfx.js', 'secure.html']) assert.ok(readFileSync(new URL('../web/' + f, import.meta.url), 'utf8').includes('5.52.0'), f + ' carries the build id');
+  for (const f of ['app.js', 'index.html', 'sfx.js', 'secure.html']) assert.ok(readFileSync(new URL('../web/' + f, import.meta.url), 'utf8').includes('5.53.0'), f + ' carries the build id');
   assert.ok(!/\?b=5\.50\.1/.test(APP85 + readFileSync(new URL('../web/index.html', import.meta.url), 'utf8')), 'no stale build id in a url');
 });
 
@@ -3736,25 +3736,26 @@ test('magic (#87): the performance fallback lowers the camera\'s rate after late
   assert.ok(/settings\.patch\(\{ camera: \{ frameRate: r\.rate \} \}\)/.test(m), 'the camera\'s frame rate is what is lowered');
   assert.ok(!/playbackRate|video\.(currentTime|pause|play)\s*=/.test(m.replace(/video\.currentTime, /g, '')) && !/playbackRate/.test(m), 'nothing here touches the movie\'s speed or frames');
 });
-test('magic (#87): Save preset raises a named event with the current settings, and does nothing else yet (#89 stores it)', () => {
+test('magic (#87, #89): Save preset raises a named event with the current settings and the time snapped to 0.1 s; the page listens once, and only while magic runs (#89 stores it)', () => {
   assert.equal(MAGIC_SAVE_EVENT, 'km:magic-save');
   const slot = { cutout: { enabled: true, mirror: false }, filters: { sepia: 0.2 }, frame: { shape: 'source', fit: 'contain', x: 0.3, y: 0.55, width: 0.4, height: 0.45, focusX: 0.5, focusY: 0.5, zoom: 1 } };
   const seg = { edgeLo: 0.35, edgeHi: 0.75, feather: 0 };
   const d = magicSaveDetail(83.9, slot, seg);
-  assert.equal(d.t, 83, 'whole seconds of the movie');
+  assert.equal(d.t, 83.9, 'the movie\'s time, snapped to 0.1 s (#89)');
   assert.deepEqual(Object.keys(d.preset), ['cutout', 'filters', 'frame', 'segmenter']);
   assert.deepEqual(d.preset.frame, slot.frame); assert.deepEqual(d.preset.segmenter, seg);
   slot.frame.x = 0.9; assert.equal(d.preset.frame.x, 0.3, 'a copy: a later change does not reach the event');
-  assert.equal(magicSaveDetail(NaN, slot, seg).t, 0); assert.equal(magicSaveDetail(-4, slot, seg).t, 0);
+  assert.equal(magicSaveDetail(NaN, slot, seg).t, 0); assert.equal(magicSaveDetail(-4, slot, seg).t, 0); assert.equal(magicSaveDetail(83.96, slot, seg).t, 83.9, 'snapped down');
   const target = new EventTarget(), got = [];
   target.addEventListener(MAGIC_SAVE_EVENT, (e) => got.push(e));
   const ev = emitMagicSave(target, d);
   assert.equal(got.length, 1); assert.equal(got[0], ev); assert.equal(ev.type, 'km:magic-save'); assert.deepEqual(ev.detail, d);
-  // the page raises it on the window, from the panel's own button, and wires nothing to it yet
+  // the page raises it on the window, from the panel's own button, and (#89) listens to it while magic runs
   const m = APPJS.slice(APPJS.indexOf('function magicMode('), APPJS.indexOf("document.addEventListener('visibilitychange'"));
   assert.ok(/emitMagicSave\(window, magicSaveDetail\(video\.currentTime, live\.settings\.slot\(sink\)\.get\(\), live\.settings\.get\(\)\.segmenter\)\)/.test(m), 'the button raises the event with the movie time and the settings now');
   assert.ok(/dataset\.action = 'savePreset'/.test(m) && /addEventListener\('click', savePreset\)/.test(m) && /Save preset/.test(m), 'the button is in the panel and is called Save preset');
-  assert.equal((APPJS.match(/MAGIC_SAVE_EVENT|km:magic-save/g) || []).length, 0, 'app.js listens for nothing: #89 does');
+  assert.equal((APPJS.match(/addEventListener\(MAGIC_SAVE_EVENT/g) || []).length, 1, 'app.js listens for it once (#89), and removes it with the rest in disarm');
+  assert.ok(/removeEventListener\(MAGIC_SAVE_EVENT, onSave\)/.test(m), 'the listener goes with the camera');
 });
 test('magic (#87): the wand and the cutout button are glyphs of 64 px in the controls group; sounds are the app\'s own; z order is the tokens', () => {
   const R = rulesOf(CSS), body = (sel) => (R.find((r) => r.sel === sel) || { body: '' }).body;
@@ -3825,4 +3826,120 @@ test('magic (#87): WebKit evidence, iPad landscape and iPhone portrait: nothing 
     for (const n of ['1-wand-off', '2-wand-on', '2b-placement-uncut', '3-controls-open']) assert.ok(existsSync(new URL(`../claudedocs/research/2026-12-10-magic-player/screenshots/final-${n}-${sz}.jpg`, import.meta.url)), `a screenshot of ${n} at ${sz}`);
   }
   assert.deepEqual(R.errors, [], 'no console errors');
+});
+
+// ---- #89 (5.53.0): magic mode scenes: the player saves, loads and plays the shared per-video presets
+import { MAGIC_PRESET_CAP, snapT, magicPresetsUrl, presetAt, sceneStep, saveKeyframe, mergeKeyframes, parseKeyframes, magicKeyframe, scenePatches } from '../web/lib.js';
+const kf = (t, label = 'x') => ({ t, preset: { label, values: { cutout: { enabled: true } } } });
+test('scenes (#89): a time snaps DOWN to 0.1 s, so a keyframe is never after the moment that saved it', () => {
+  assert.equal(snapT(10), 10); assert.equal(snapT(10.04), 10); assert.equal(snapT(10.06), 10); assert.equal(snapT(10.1), 10.1); assert.equal(snapT(40.3), 40.3); assert.equal(snapT(0.3), 0.3); assert.equal(snapT(1.1), 1.1); assert.equal(snapT(83.96), 83.9);
+  assert.equal(snapT(0), 0); assert.equal(snapT(-3), 0); assert.equal(snapT(NaN), 0); assert.equal(snapT(Infinity), 0); assert.equal(snapT('7'), 0); assert.equal(snapT(null), 0); assert.equal(snapT(1e9), 86400, 'the service allows a day at most');
+  for (let n = 0; n < 5000; n++) { const t = n / 10 + 0.0499; assert.ok(snapT(t) <= t, 'never after ' + t); assert.equal(snapT(snapT(t)), snapT(t), 'snapping twice changes nothing'); }
+});
+test('scenes (#89): the address is the video path, percent-encoded, the same string as pos:<path>', () => {
+  assert.equal(magicPresetsUrl('Movies/Up.mp4'), '/state/v1/magic/presets?video=Movies%2FUp.mp4');
+  assert.equal(magicPresetsUrl("TV Shows/Bluey/Season 1/Bluey - S01E04 - Daddy Robot.mp4"), '/state/v1/magic/presets?video=TV%20Shows%2FBluey%2FSeason%201%2FBluey%20-%20S01E04%20-%20Daddy%20Robot.mp4');
+  assert.equal(magicPresetsUrl('Movies/Wait... what & why?.mp4'), '/state/v1/magic/presets?video=Movies%2FWait...%20what%20%26%20why%3F.mp4');
+});
+test('scenes (#89): presetAt is the latest keyframe at or before t: nothing before the first, exact hits, between, after the last, empty, unsorted', () => {
+  const a = kf(10, 'a'), b = kf(40, 'b'), list = [a, b];
+  assert.equal(presetAt(list, 0), null, 'before the first one the live settings stay as they are'); assert.equal(presetAt(list, 9.99), null);
+  assert.equal(presetAt(list, 10), a, 'exactly at a keyframe'); assert.equal(presetAt(list, 25), a, 'between two'); assert.equal(presetAt(list, 39.9), a);
+  assert.equal(presetAt(list, 40), b); assert.equal(presetAt(list, 5000), b, 'after the last one');
+  assert.equal(presetAt([], 12), null, 'an empty list'); assert.equal(presetAt(null, 12), null); assert.equal(presetAt(undefined, 12), null);
+  assert.equal(presetAt(list, NaN), null); assert.equal(presetAt(list, undefined), null);
+  assert.equal(presetAt([b, a], 25), a, 'the list need not be sorted');
+  assert.equal(presetAt(list, 30), presetAt(list, 12), 'seeking backwards from 50 s to 30 s: the same answer as playing there'); assert.equal(presetAt(list, 5), null, 'and back to 5 s: none');
+});
+test('scenes (#89): sceneStep applies only when the answer changes, including after a seek backwards, and forgets before the first keyframe', () => {
+  const a = kf(10, 'a'), b = kf(40, 'b'), list = [a, b];
+  let s = sceneStep(list, 3, null); assert.deepEqual(s, { kf: null, applied: null }, 'before the first: nothing, nothing remembered');
+  s = sceneStep(list, 10, s.applied); assert.equal(s.kf, a); assert.equal(s.applied, 10);
+  for (const t of [10.2, 10.45, 20, 39.99]) { const n = sceneStep(list, t, s.applied); assert.equal(n.kf, null, 'the same keyframe is not applied again at ' + t); assert.equal(n.applied, 10); }
+  s = sceneStep(list, 40.2, s.applied); assert.equal(s.kf, b); assert.equal(s.applied, 40);
+  s = sceneStep(list, 30, s.applied); assert.equal(s.kf, a, 'a seek backwards to 30 s applies the first one'); assert.equal(s.applied, 10);
+  s = sceneStep(list, 50, s.applied); assert.equal(s.kf, b, 'to 50 s the second');
+  s = sceneStep(list, 5, s.applied); assert.deepEqual(s, { kf: null, applied: null }, 'back to 5 s: none, and it forgets');
+  s = sceneStep(list, 12, s.applied); assert.equal(s.kf, a, 'playing on past the first applies it again');
+  assert.equal(sceneStep(list, 12, undefined).kf, a, 'undefined as applied forces the current keyframe (a turned stage, a late list)'); assert.equal(sceneStep(list, 3, undefined).kf, null);
+  assert.deepEqual(sceneStep([], 12, null), { kf: null, applied: null }, 'a video without scenes: nothing ever');
+  // a walk over a whole movie applies each keyframe once, in order
+  const seen = []; let ap = null; for (let t = 0; t <= 60; t += 0.25) { const r = sceneStep(list, t, ap); ap = r.applied; if (r.kf) seen.push(r.kf.t); } assert.deepEqual(seen, [10, 40]);
+});
+test('scenes (#89): saveKeyframe adds in sorted place, the same time replaces, a new time at the cap is refused (the list is unchanged), a replace at the cap is allowed', () => {
+  let r = saveKeyframe([], kf(40, 'b')); assert.equal(r.status, 'added'); r = saveKeyframe(r.list, kf(10, 'a')); assert.equal(r.status, 'added'); assert.deepEqual(r.list.map((k) => k.t), [10, 40], 'sorted by t');
+  const before = r.list; r = saveKeyframe(before, kf(10, 'a2')); assert.equal(r.status, 'replaced'); assert.deepEqual(r.list.map((k) => k.preset.label), ['a2', 'b']); assert.deepEqual(before.map((k) => k.preset.label), ['a', 'b'], 'the input is never changed');
+  const full = Array.from({ length: MAGIC_PRESET_CAP }, (_, i) => kf(i)); assert.equal(MAGIC_PRESET_CAP, 64);
+  r = saveKeyframe(full, kf(100)); assert.equal(r.status, 'full'); assert.equal(r.list, full, 'refused: the 64 stay'); assert.equal(r.list.length, 64);
+  r = saveKeyframe(full, kf(63.5)); assert.equal(r.status, 'full', 'any new time, even in the middle');
+  r = saveKeyframe(full, kf(7, 'again')); assert.equal(r.status, 'replaced'); assert.equal(r.list.length, 64); assert.equal(r.list[7].preset.label, 'again');
+  r = saveKeyframe(full.slice(0, 63), kf(100)); assert.equal(r.status, 'added'); assert.equal(r.list.length, 64);
+  // the snapped time is the identity: two saves in the same tenth are one keyframe
+  r = saveKeyframe([], kf(snapT(10.04))); r = saveKeyframe(r.list, kf(snapT(10.09), 'later')); assert.equal(r.list.length, 1); assert.equal(r.list[0].preset.label, 'later');
+});
+test('scenes (#89): what waits to be sent is laid over the Pi\'s list; the Pi\'s list is never wiped by a save made while it was out of reach', () => {
+  const server = [kf(5, 's5'), kf(10, 's10')], out = [kf(10, 'mine10'), kf(20, 'mine20')];
+  assert.deepEqual(mergeKeyframes(server, out).map((k) => [k.t, k.preset.label]), [[5, 's5'], [10, 'mine10'], [20, 'mine20']]);
+  assert.deepEqual(mergeKeyframes(server, []), server); assert.deepEqual(mergeKeyframes([], out).map((k) => k.t), [10, 20]);
+  const full = Array.from({ length: 64 }, (_, i) => kf(i)); assert.equal(mergeKeyframes(full, [kf(99)]).length, 64, 'a full list drops the late one, never goes over 64');
+});
+const okParse = (p) => (p && typeof p === 'object' && typeof p.label === 'string' && p.values && typeof p.values === 'object' ? { ...p, parsed: true } : null);
+test('scenes (#89): the boundary parses every preset read and DROPS one that does not parse, never repairs it; bad times and repeated times go; sorted and capped', () => {
+  const raw = [{ t: 40, preset: { label: 'b', values: {} } }, { t: 10, preset: { label: 'a', values: {} } }, { t: 20, preset: { label: 7, values: {} } }, { t: 30, preset: 'nope' }, { t: 'x', preset: { label: 'c', values: {} } },
+    { t: -1, preset: { label: 'd', values: {} } }, { t: 90000, preset: { label: 'e', values: {} } }, { t: NaN, preset: { label: 'f', values: {} } }, null, 5, { t: 10, preset: { label: 'again', values: {} } }, { preset: { label: 'g', values: {} } }, { t: 50 }];
+  const out = parseKeyframes(raw, okParse);
+  assert.deepEqual(out.map((k) => [k.t, k.preset.label, k.preset.parsed]), [[10, 'a', true], [40, 'b', true]], 'only the two that parse, in order, in their parsed form');
+  assert.deepEqual(parseKeyframes(undefined, okParse), []); assert.deepEqual(parseKeyframes({ keyframes: [] }, okParse), []); assert.deepEqual(parseKeyframes('x', okParse), []); assert.deepEqual(parseKeyframes([], okParse), []);
+  const many = Array.from({ length: 80 }, (_, i) => ({ t: 79 - i, preset: { label: 'p' + i, values: {} } })); const cut = parseKeyframes(many, okParse); assert.equal(cut.length, 64); assert.equal(cut[0].t, 0); assert.equal(cut[63].t, 63, 'the earliest 64 stay');
+  let calls = 0; parseKeyframes([{ t: 1, preset: {} }, { t: 1, preset: {} }], (p) => { calls++; return p; }); assert.equal(calls, 1, 'a repeated time is dropped before its preset is parsed');
+});
+test('scenes (#89): the bundle\'s own parser (SettingsPreset, in the committed runtime) is the parser at the boundary; the app builds a stored keyframe the same way', async () => {
+  const mf = JSON.parse(readFileSync(new URL('../web/vendor/magic/MANIFEST.json', import.meta.url), 'utf8'));
+  assert.ok(mf.exports.includes('SettingsPreset'), 'the module exports SettingsPreset');
+  assert.ok(/m\.SettingsPreset\.safeParse\(x\)/.test(APPJS) && /magicMod\.SettingsPreset\.safeParse\(kf\.preset\)/.test(APPJS), 'what is read and what is saved both go through safeParse');
+  assert.ok(/parseKeyframes\(\(await r\.json\(\)\)\.keyframes, sceneParse\(m\)\)/.test(APPJS), 'the list read from the Pi is parsed at the boundary');
+});
+test('scenes (#89): a Save becomes a stored keyframe { t, preset: { label, values } } in cutout\'s SettingsPreset shape, small enough for the service', () => {
+  const frame = { shape: 'source', fit: 'contain', x: 0.3, y: 0.55, width: 0.4, height: 0.45, focusX: 0.5, focusY: 0.5, zoom: 1 };
+  const k = magicKeyframe({ t: 70.04, preset: { cutout: { enabled: true, mirror: false }, filters: undefined, frame, segmenter: { edgeLo: 0.35, edgeHi: 0.75, feather: 0 } } });
+  assert.equal(k.t, 70); assert.equal(k.preset.label, '1:10'); assert.deepEqual(Object.keys(k.preset.values), ['cutout', 'frame', 'segmenter'], 'a missing group is left out'); assert.deepEqual(k.preset.values.frame, frame);
+  assert.ok(JSON.stringify(k.preset).length < 2048); assert.equal(magicKeyframe({ t: NaN, preset: {} }).t, 0); assert.deepEqual(magicKeyframe(null), { t: 0, preset: { label: '0:00', values: {} } });
+  assert.ok(magicKeyframe({ t: 5, preset: {} }).preset.label.length >= 1 && magicKeyframe({ t: 86400, preset: {} }).preset.label.length <= 40, 'the label is 1 to 40 characters');
+});
+test('scenes (#89): a preset is put on the cutout the way cutout\'s own apply does: whole groups on the slot, the mask edge on the shared settings', () => {
+  const v = { cutout: { enabled: true }, frame: { x: 0.1 }, segmenter: { edgeLo: 0.3 } };
+  assert.deepEqual(scenePatches({ label: 'x', values: v }), { slot: { cutout: v.cutout, frame: v.frame }, global: { segmenter: v.segmenter } });
+  assert.deepEqual(scenePatches({ label: 'x', values: { filters: { sepia: 1 } } }), { slot: { filters: { sepia: 1 } }, global: null });
+  assert.deepEqual(scenePatches({ label: 'x', values: { segmenter: { feather: 2 } } }), { slot: null, global: { segmenter: { feather: 2 } } });
+  assert.deepEqual(scenePatches(null), { slot: null, global: null }); assert.deepEqual(scenePatches({}), { slot: null, global: null });
+});
+test('scenes (#89): the page wires them: the list is read when magic turns on, applied on timeupdate, every frame where there is one, and seeked; sent through fetchT; retried on the sync tick; nothing runs while magic is off', () => {
+  const m = APPJS.slice(APPJS.indexOf('function magicMode('), APPJS.indexOf("document.addEventListener('visibilitychange'"));
+  assert.ok(/const scenes = sceneLoad\(path, m\)/.test(m) && /await scenes; if \(my === run\) apply\(true\)/.test(m), 'start() reads the list while the camera comes up and applies the scene for this moment');
+  assert.ok(/addEventListener\('timeupdate', watch\)/.test(m) && /addEventListener\('seeked', watch\)/.test(m) && /requestVideoFrameCallback\(frame\)/.test(m), 'timeupdate, seeked and requestVideoFrameCallback when present');
+  assert.ok(/removeEventListener\('timeupdate', watch\)/.test(m) && /removeEventListener\('seeked', watch\)/.test(m) && /cancelVideoFrameCallback\(vfc\)/.test(m), 'all of them are removed when the camera is released');
+  assert.ok(/if \(st !== 'on' \|\| !live \|\| !sink\) return;/.test(m), 'apply does nothing while magic is off');
+  assert.ok(/sceneStep\(sceneRec\(path\)\.list, video\.currentTime, force \? undefined : applied\)/.test(m));
+  const net = APPJS.slice(APPJS.indexOf('const SCENES = new Map()'), APPJS.indexOf('const MAGIC_PANEL_CSS'));
+  assert.equal((net.match(/fetchT\(/g) || []).length, 2, 'one GET and one PUT, both through the app\'s own timed fetch'); assert.ok(!/[^a-zA-Z]fetch\(/.test(net), 'no second fetch layer');
+  assert.ok(/method: 'PUT'/.test(net) && /JSON\.stringify\(\{ keyframes: rec\.list \}\)/.test(net), 'the whole list goes in one PUT');
+  assert.ok(/async function runSync\(\) \{\s*if \(!S\.ps\) return;\s*scenesRetry\(\);/.test(APPJS), 'the profile sync tick retries what the Pi has not confirmed');
+  assert.ok(/if \(!rec\.loaded\) \{ const got = await sceneRead/.test(net), 'a list never read is read before the first PUT, so a save made offline cannot wipe the others');
+  assert.ok(/r\.status >= 400 && r\.status < 500/.test(net), 'a refusal that can never succeed is not retried forever');
+  assert.ok(/sfx\('favorite-on'\); if \(saveBtn\) burst\(saveBtn, 'pop-on', 700\)/.test(m) && /sfx\('error'\); if \(saveBtn\) burst\(saveBtn, 'nope', 700\)/.test(m), 'feedback is the app\'s own sparkle and a pop, or one shake: no text');
+  assert.ok(/\.button\[data-action="savePreset"\]\.nope/.test(APPJS) && /@keyframes km-pop/.test(APPJS), 'the pop and the shake are in the panel\'s own shadow-root sheet');
+});
+test('scenes (#89): WebKit evidence: save at 10 s and 40 s, seeks to 30 s, 50 s and 5 s, playing through 40 s, a reload, a dropped bad keyframe, the Pi down, a full list, magic off', () => {
+  const E = JSON.parse(readFileSync(new URL('../claudedocs/research/2026-12-10-magic-presets/results-final.json', import.meta.url), 'utf8')), V = 'Movies/Abominable/Abominable (1080p HD).mp4';
+  assert.deepEqual(E.checks.getOnTurnOn, [V], 'turning magic on reads this video\'s list'); assert.equal(E.checks.noPutYet, 0, 'reading sends nothing');
+  assert.deepEqual(E.save1.puts, [[10]]); assert.deepEqual(E.save2.puts, [[10, 40]]); assert.equal(E.save1.label, '0:10'); assert.deepEqual(E.save1.groups, ['cutout', 'filters', 'frame', 'segmenter']); assert.ok(E.save1.bytes < 2048);
+  assert.equal(E.checks.sameTimeReplaces.size, 2, 'the same time replaces'); assert.equal(E.checks.sameTimeReplaces.puts, 1);
+  assert.equal(E.seek30.isA, true, 'seek to 30 s: the first applies'); assert.equal(E.seek50.isB, true, 'to 50 s: the second'); assert.deepEqual(E.seek5.patches, [], 'back to 5 s: nothing is applied'); assert.equal(E.seek5.stayed, true);
+  assert.equal(E.seek30b.isA, true); assert.equal(E.checks.sameKeyframeNotAgain, true, 'the same keyframe is not applied again');
+  assert.ok(E.play.reached && E.play.reached.at >= 40, 'playing through 40 s applied the second'); assert.equal(E.play.patchesDuringPlay.length, 1, 'once');
+  assert.deepEqual(E.reload.gets, [V]); assert.equal(E.reload.at30isA, true); assert.equal(E.reload.at50isB, true, 'after a reload both are read back'); assert.equal(E.reload.badDropped.isA, true, 'a keyframe that does not parse is dropped, not applied');
+  assert.equal(E.offline.putsWhileDown, 0); assert.deepEqual(E.offline.after, [{ method: 'GET', keyframes: null }, { method: 'PUT', keyframes: [20, 100] }], 'the Pi back: the list is read, then the save goes with the other device\'s keyframe kept'); assert.equal(E.offline.noMediaError, true, 'playback is never blocked');
+  assert.equal(E.full.shook, true); assert.equal(E.full.puts, 0, 'a full list sends nothing'); assert.equal(E.full.size, 64); assert.deepEqual(E.full.replace.keyframes, [64], 'a replace at the cap is sent');
+  assert.equal(E.off.requestsAfterSeek, 0, 'nothing runs while magic is off'); assert.deepEqual(E.errors, []); assert.equal(E.quiet.active, true); assert.equal(E.quiet.spokenPrompts, 0);
+  assert.ok(existsSync(new URL('../claudedocs/research/2026-12-10-magic-presets/screenshots/final-controls-with-scene-ipad-landscape.jpg', import.meta.url)), 'the screenshot of the controls with a saved scene');
 });

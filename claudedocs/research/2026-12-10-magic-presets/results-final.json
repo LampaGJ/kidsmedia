@@ -1,0 +1,240 @@
+{
+ "checks": {
+  "getOnTurnOn": [
+   "Movies/Abominable/Abominable (1080p HD).mp4"
+  ],
+  "noPutYet": 0,
+  "lookAtStart": {
+   "x": 0.292,
+   "y": 0.55,
+   "w": 0.417,
+   "sepia": 0,
+   "gray": 0,
+   "bright": 1
+  },
+  "t10": 10,
+  "t40": 40,
+  "sameTimeReplaces": {
+   "after": [
+    [
+     10,
+     0.8
+    ],
+    [
+     40,
+     0.3
+    ]
+   ],
+   "size": 2,
+   "puts": 1
+  },
+  "sameTimeReplacesAgain": {
+   "size": 2,
+   "sepia": 0
+  },
+  "sameKeyframeNotAgain": true
+ },
+ "onMs": 344,
+ "save1": {
+  "puts": [
+   [
+    10
+   ]
+  ],
+  "stored": [
+   10
+  ],
+  "label": "0:10",
+  "groups": [
+   "cutout",
+   "filters",
+   "frame",
+   "segmenter"
+  ],
+  "bytes": 465
+ },
+ "save2": {
+  "puts": [
+   [
+    10,
+    40
+   ]
+  ],
+  "stored": [
+   10,
+   40
+  ]
+ },
+ "seek30": {
+  "look": {
+   "x": 0.08,
+   "y": 0.12,
+   "w": 0.3,
+   "sepia": 0.8,
+   "gray": 0,
+   "bright": 1
+  },
+  "patches": [
+   "cutout+filters+frame"
+  ],
+  "isA": true
+ },
+ "seek50": {
+  "look": {
+   "x": 0.6,
+   "y": 0.1,
+   "w": 0.32,
+   "sepia": 0,
+   "gray": 0.9,
+   "bright": 1.4
+  },
+  "patches": [
+   "cutout+filters+frame"
+  ],
+  "isB": true
+ },
+ "seek5": {
+  "look": {
+   "x": 0.4,
+   "y": 0.4,
+   "w": 0.2,
+   "sepia": 0.1,
+   "gray": 0.1,
+   "bright": 1
+  },
+  "patches": [],
+  "stayed": true
+ },
+ "seek30b": {
+  "look": {
+   "x": 0.08,
+   "y": 0.12,
+   "w": 0.3,
+   "sepia": 0.8,
+   "gray": 0,
+   "bright": 1
+  },
+  "patches": [
+   "cutout+filters+frame"
+  ],
+  "isA": true
+ },
+ "play": {
+  "reached": {
+   "at": 40.04,
+   "look": {
+    "x": 0.6,
+    "y": 0.1,
+    "w": 0.32,
+    "sepia": 0,
+    "gray": 0.9,
+    "bright": 1.4
+   }
+  },
+  "patchesDuringPlay": [
+   "cutout+filters+frame"
+  ],
+  "rVFC": "function"
+ },
+ "storedBeforeReload": [
+  10,
+  40
+ ],
+ "onMs2": 295,
+ "reload": {
+  "gets": [
+   "Movies/Abominable/Abominable (1080p HD).mp4"
+  ],
+  "listSize": 3,
+  "at30": {
+   "x": 0.08,
+   "y": 0.12,
+   "w": 0.3,
+   "sepia": 0.8,
+   "gray": 0,
+   "bright": 1
+  },
+  "at30isA": true,
+  "at50": {
+   "x": 0.6,
+   "y": 0.1,
+   "w": 0.32,
+   "sepia": 0,
+   "gray": 0.9,
+   "bright": 1.4
+  },
+  "at50isB": true,
+  "badDropped": {
+   "at22": {
+    "x": 0.08,
+    "y": 0.12,
+    "w": 0.3,
+    "sepia": 0.8,
+    "gray": 0,
+    "bright": 1
+   },
+   "isA": true,
+   "patches": [
+    "cutout+filters+frame"
+   ]
+  }
+ },
+ "onMs3": 245,
+ "offline": {
+  "putsWhileDown": 0,
+  "requestsWhileDown": [
+   "GET:down",
+   "GET:down"
+  ],
+  "stored": [
+   100
+  ],
+  "after": [
+   {
+    "method": "GET",
+    "keyframes": null
+   },
+   {
+    "method": "PUT",
+    "keyframes": [
+     20,
+     100
+    ]
+   }
+  ],
+  "storedAfter": [
+   20,
+   100
+  ],
+  "noMediaError": true
+ },
+ "full": {
+  "playerOpen": true,
+  "shook": true,
+  "puts": 0,
+  "size": 64,
+  "replace": {
+   "puts": 1,
+   "size": 64,
+   "keyframes": [
+    64
+   ]
+  }
+ },
+ "off": {
+  "state": "off",
+  "requestsAfterSeek": 0
+ },
+ "errors": [],
+ "runtimeTelemetryPageErrors": 1,
+ "quiet": {
+  "active": true,
+  "blockedConnects": 19,
+  "mutedPlays": 6,
+  "spokenPrompts": 0
+ },
+ "requestCount": {
+  "GET": 7,
+  "PUT": 6
+ }
+}

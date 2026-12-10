@@ -10,9 +10,10 @@ import {
   voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPath, notchMode, stripFit, isLatestTile, TOGGLE_POP_DELAY_MS, TOGGLE_POP_FAILSAFE_MS, togglePopNext, WOBBLE_LEVELS, wobbleOf, withWobble, motionCapable, needsMotionPermission, tiltState, tiltStep, tiltAllowed, shakeMagnitude, shakeState, shakeStep, shakeAllowed, shakeTarget, NOTCH_PAD, playLayout, ROW_PAD, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
   posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, shouldCloseMenu, MENU_LABEL,
   motionMs, withSfxPref, sfxOn, sfxVolume, sameSequence, notchShouldShow, notchStep, PRESS_DOWN, pressSoundEvent, VIEWPORT_META, VIEWPORT_NUDGE, isZoomed, mashDue, isPalm, touchState, touchStep, tapAllowed, shouldReturnHome, anchorAction, GROWNUPS_HASH, SFX_LEVELS, sfxLevelOf, withSfxLevel,
-} from './lib.js?b=5.52.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
-import { ctlState, ctlStep, seekFraction, seekTime, keySeek, bufferedFraction } from './lib.js?b=5.52.0';   // the player's controls layer (#73)
-import { cutoutBox, cutoutFrame, magicEntryUrl, magicStep, magicLook, magicReleases, magicRateState, magicRateStep, MAGIC_RATE_WINDOW_MS, magicSaveDetail, emitMagicSave } from './lib.js?b=5.52.0';   // magic mode: the wand (#87)
+} from './lib.js?b=5.53.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
+import { ctlState, ctlStep, seekFraction, seekTime, keySeek, bufferedFraction } from './lib.js?b=5.53.0';   // the player's controls layer (#73)
+import { cutoutBox, cutoutFrame, magicEntryUrl, magicStep, magicLook, magicReleases, magicRateState, magicRateStep, MAGIC_RATE_WINDOW_MS, magicSaveDetail, emitMagicSave } from './lib.js?b=5.53.0';   // magic mode: the wand (#87)
+import { MAGIC_SAVE_EVENT, magicPresetsUrl, parseKeyframes, mergeKeyframes, saveKeyframe, sceneStep, scenePatches, magicKeyframe } from './lib.js?b=5.53.0';   // magic mode: the scenes (#89)
 window.__kmBoot = 1;           // the watchdog in index.html reads this: the module graph linked and this file is running
 
 // Sound is optional. sfx.js is loaded on its own, after the page works, so a missing, stale or broken sfx.js (or no Web Audio at all) can only mean
@@ -44,7 +45,7 @@ const sfx = (event) => { try { return !quiet && sfxPlay ? sfxPlay(event) : false
 const sfxDown = (event) => { try { return !quiet && sfxDownPlay ? sfxDownPlay(event) : false; } catch { return false; } };
 function startSfx() {
   try {
-    import('./sfx.js?b=5.52.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; sfxShake = m.playShake; sfxWarm = m.warmShake; }).catch(() => { /* silent */ });
+    import('./sfx.js?b=5.53.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; sfxShake = m.playShake; sfxWarm = m.warmShake; }).catch(() => { /* silent */ });
   } catch { /* an engine without dynamic import: silent */ }
 }
 
@@ -481,7 +482,7 @@ function openPlayer(m, path, link) {
   const cam = h('div', { class: 'pcam', hidden: true, 'aria-hidden': 'true', 'data-slot': 'camera' });   // the camera layer: hidden and empty until the first wand tap, pointer-events none; the cut-out child is drawn here
   const stage = h('div', { class: 'pstage in' }, h('div', { class: 'pmedia' }, video, pic), cam, ctl);
   box.replaceChildren(stage);
-  const magic = magicMode({ cam, wand, cutBtn, video });
+  const magic = magicMode({ cam, wand, cutBtn, video, path });
   wand.addEventListener('click', () => magic.tap());
   cutBtn.addEventListener('click', () => { sfx('menu-choose'); magic.openControls(); });
   video.addEventListener('ended', () => magic.stop('ended'));
@@ -598,24 +599,92 @@ function magicModule() {                                    // the runtime, once
   }).then((m) => (magicMod = m)).catch((e) => { magicLoading = null; throw e; });
   return magicLoading;
 }
+// ---- scenes (#89): the shared list of { t, preset } keyframes of one video, on the Pi (GET and PUT /state/v1/magic/presets?video=<path>, the same path string as pos:<path>; one list for every profile and device)
+// The rules are pure (lib.js: presetAt, sceneStep, saveKeyframe, parseKeyframes, mergeKeyframes, magicKeyframe, scenePatches); this is the I/O, through the app's own timed fetch (fetchT) and its sync tick (runSync calls scenesRetry).
+// The Pi checks only the shape and the size, so every preset read is parsed by the bundle's own SettingsPreset and a keyframe that does not parse is dropped, never repaired; what is saved is parsed the same way before it is kept.
+const SCENES = new Map();   // video path -> { list: sorted keyframes (the Pi's as last read, ours laid over), loaded: the last read worked, out: keyframes saved here the Pi has not confirmed (kept for the session), busy }
+const sceneRec = (path) => { let r = SCENES.get(path); if (!r) { r = { list: [], loaded: false, out: [], busy: false }; SCENES.set(path, r); } return r; };
+const sceneParse = (m) => (x) => { const r = m.SettingsPreset.safeParse(x); return r.success ? r.data : null; };
+async function sceneRead(path, m) {                         // the list from the Pi, parsed at the boundary; null when the Pi is not reached
+  try {
+    const r = await fetchT(magicPresetsUrl(path), { cache: 'no-store' }, 8000);
+    return r.ok ? parseKeyframes((await r.json()).keyframes, sceneParse(m)) : null;
+  } catch { return null; }
+}
+async function sceneLoad(path, m) {                         // when magic turns on: read the list again (another device's save appears now); never throws, never blocks playback
+  const rec = sceneRec(path), got = await sceneRead(path, m);
+  if (got) { rec.loaded = true; rec.list = mergeKeyframes(got, rec.out); }
+}
+async function sceneFlush(path) {                           // send what waits: the whole list in one PUT. Offline or a server error keeps it for the next sync tick; a list never read is read first so a save cannot wipe the others
+  const rec = sceneRec(path), m = magicMod;
+  if (!m || rec.busy || !rec.out.length) return;
+  rec.busy = true;
+  try {
+    while (rec.out.length) {
+      if (!rec.loaded) { const got = await sceneRead(path, m); if (!got) return; rec.loaded = true; rec.list = mergeKeyframes(got, rec.out); }
+      const sent = rec.out.slice();
+      const r = await fetchT(magicPresetsUrl(path), { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ keyframes: rec.list }), cache: 'no-store' }, 10000);
+      if (!r.ok && !(r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429)) return;   // not reached or a server error: try again on the next tick
+      if (!r.ok) console.debug('magic scenes: the Pi refused the list', r.status);                            // a 4xx will never succeed: keep it for this session only
+      rec.out = rec.out.filter((k) => !sent.includes(k));
+    }
+  } catch (e) { console.debug('magic scenes', e); } finally { rec.busy = false; }
+}
+function scenesRetry() { for (const [path, rec] of SCENES) if (rec.out.length) sceneFlush(path); }   // the profile sync's tick calls this
+
 /** The bundle's panel is a shadow-DOM element made for a mouse (44 px targets, small type). This sheet is added to its root: 64 px targets, bigger type, the side sheet narrower, and on a portrait screen the sheet
  *  sits across the TOP so the child at the bottom stays in view while it is changed. Unlayered rules beat the bundle's layered ones; !important beats the inline placement the bundle writes. */
 const MAGIC_PANEL_CSS = `
 .root { --size-control: 64px; --size-icon: 32px; --size-icon-large: 36px; --size-hint: 64px; --size-switch-track: 76px; --size-switch-knob: 30px; --font-size-body: 20px; --font-size-small: 18px; --font-size-title: 22px; --size-panel-width: min(420px, 40vw); --size-radius: 22px; --size-radius-small: 16px; }
 .button[data-action="savePreset"] { background: var(--color-accent); color: var(--color-accent-contrast); border-color: var(--color-accent); }
+.button[data-action="savePreset"].pop-on svg { animation: km-pop var(--dur-heart, 640ms) var(--ease-spring-big, ease-out); }
+.button[data-action="savePreset"].nope { animation: km-nope var(--dur-shake, 640ms) ease-in-out; }
+@keyframes km-pop { from { transform: scale(calc(1 - .8 * var(--mv, 1))) rotate(calc(var(--mv, 1) * -26deg)); } }
+@keyframes km-nope { 0%, 100% { transform: none; } 20% { transform: translateX(calc(var(--mv, 1) * -10px)); } 40% { transform: translateX(calc(var(--mv, 1) * 9px)); } 60% { transform: translateX(calc(var(--mv, 1) * -6px)); } 80% { transform: translateX(calc(var(--mv, 1) * 3px)); } }
 @media (orientation: portrait) { .panel[data-placement="sheet"] { top: 0 !important; left: 0 !important; inline-size: 100vw !important; height: 52vh !important; max-height: 52vh !important; border-radius: 0 0 22px 22px; } }`;
 const SAVE_GLYPH = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 17.2l-5.3 2.9 1.1-6-4.4-4.2 6-.8z"/></svg>';
 /** One player's magic: the wand's state, the camera layer and the stop paths. Returns { tap, openControls, stop(why) }; the player's close, the video's end, hidden and pagehide call stop. */
-function magicMode({ cam, wand, cutBtn, video }) {
-  let st = 'off', run = 0, live = null, sink = null, slot = null, handle = null, ro = null, rateT = 0, rs = magicRateState(), last = null;
+function magicMode({ cam, wand, cutBtn, video, path }) {
+  let st = 'off', run = 0, live = null, sink = null, slot = null, handle = null, ro = null, rateT = 0, rs = magicRateState(), last = null, applied = null, saveBtn = null, vfc = 0;
   const paint = () => { const lk = magicLook(st); wand.setAttribute('aria-pressed', String(lk.pressed)); wand.dataset.state = st; cutBtn.hidden = !lk.cutVisible; };
   const seed = () => {                                      // the child's frame: bottom centre, 45 percent of the stage's height, in the camera's own aspect (again when the camera answers and when the stage turns)
     if (!live || !sink) return;
     const w = cam.clientWidth, hh = cam.clientHeight; if (!(w > 0 && hh > 0)) return;
     try { live.settings.slot(sink).patch({ frame: cutoutFrame(cutoutBox(w, hh, live.aspect), w, hh) }); } catch { /* the sink is gone: a stop is on its way */ }
   };
+  // the scenes (#89): while magic runs, the latest keyframe at or before the playing time is put on the cutout, when the answer changes (timeupdate, every frame where the browser says so, and seeked, backwards too)
+  const apply = (force) => {
+    if (st !== 'on' || !live || !sink) return;
+    const r = sceneStep(sceneRec(path).list, video.currentTime, force ? undefined : applied);
+    applied = r.applied;
+    if (!r.kf) return;                                      // no keyframe yet (the live settings stay as they are) or the same one as before
+    const p = scenePatches(r.kf.preset);
+    try { if (p.slot) live.settings.slot(sink).patch(p.slot); if (p.global) live.settings.patch(p.global); } catch (e) { console.debug('magic scene', e); }
+  };
+  const watch = () => apply(false);
+  const frame = () => { vfc = video.requestVideoFrameCallback(frame); apply(false); };
+  const onSave = (ev) => {                                  // the panel's Save preset: a keyframe at the playing time (snapped to 0.1 s), the same time replaces, then the whole list goes to the Pi
+    if (st !== 'on' || !live) return;
+    const kf = magicKeyframe(ev.detail), ok = magicMod.SettingsPreset.safeParse(kf.preset), rec = sceneRec(path);
+    const res = ok.success ? saveKeyframe(rec.list, { t: kf.t, preset: ok.data }) : { status: 'bad' };
+    if (res.status === 'added' || res.status === 'replaced') {
+      const mine = { t: kf.t, preset: ok.data };
+      rec.list = res.list; rec.out = saveKeyframe(rec.out, mine).list; applied = kf.t; sceneFlush(path);
+      sfx('favorite-on'); if (saveBtn) burst(saveBtn, 'pop-on', 700);   // the app's own sparkle and a pop, no words
+    } else { sfx('error'); if (saveBtn) burst(saveBtn, 'nope', 700); }   // a full list (64) or a look that does not parse: one shake
+  };
+  const arm = () => {
+    window.addEventListener(MAGIC_SAVE_EVENT, onSave); video.addEventListener('timeupdate', watch); video.addEventListener('seeked', watch);
+    if (video.requestVideoFrameCallback) vfc = video.requestVideoFrameCallback(frame);
+  };
+  function disarm() {
+    window.removeEventListener(MAGIC_SAVE_EVENT, onSave); video.removeEventListener('timeupdate', watch); video.removeEventListener('seeked', watch);
+    if (vfc && video.cancelVideoFrameCallback) video.cancelVideoFrameCallback(vfc);
+    vfc = 0;
+  }
   const release = () => {                                   // the one place the camera is let go: tracks stopped (the bundle's dispose), controls removed, layer hidden
     run++; clearInterval(rateT); rateT = 0; if (ro) { ro.disconnect(); ro = null; }
+    disarm(); applied = null; saveBtn = null;
     const hd = handle, lv = live; handle = null; live = null; sink = null; last = null;
     try { if (hd) hd.detach(); } catch (e) { console.debug('magic detach', e); }
     try { if (lv) lv.dispose(); } catch (e) { console.debug('magic dispose', e); }
@@ -636,33 +705,35 @@ function magicMode({ cam, wand, cutBtn, video }) {
     }
     last = { t: now, frames: stats.frames, sumMs: stats.sumMs };
   };
-  const savePreset = () => {                                // the panel's Save preset: for now only a named event with the current settings (#89 stores it)
+  const savePreset = () => {                                // the panel's Save preset: a named event with the current settings; onSave (below) stores it and gives the feedback
     if (!live || !sink) return;
-    emitMagicSave(window, magicSaveDetail(video.currentTime, live.settings.slot(sink).get(), live.settings.get().segmenter)); sfx('favorite-on');
+    emitMagicSave(window, magicSaveDetail(video.currentTime, live.settings.slot(sink).get(), live.settings.get().segmenter));
   };
   const dress = () => {                                     // the bundle's panel: bigger targets, and our Save preset beside its Reset all
     const host = document.querySelector('cutout-controls'), root = host && host.shadowRoot; if (!root) return;
     try { const sheet = new CSSStyleSheet(); sheet.replaceSync(MAGIC_PANEL_CSS); root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet]; } catch { /* no constructable sheets: the panel keeps its own size */ }
     const into = root.querySelector('.footer') || root.querySelector('.panel'); if (!into) return;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'button action'; b.dataset.action = 'savePreset';
-    b.innerHTML = SAVE_GLYPH + '<span class="text">Save preset</span>'; b.addEventListener('click', savePreset); into.append(b);
+    b.innerHTML = SAVE_GLYPH + '<span class="text">Save preset</span>'; b.addEventListener('click', savePreset); into.append(b); saveBtn = b;
   };
   async function start() {                                  // called inside the wand tap: the runtime, then the camera, then the first cut; a stop or a second tap in between voids it (run)
     const my = ++run;
     try {
       const m = await magicModule(); if (my !== run) return;
+      const scenes = sceneLoad(path, m);                    // the video's saved scenes are read while the camera comes up
       slot = h('div', { class: 'pcamslot', 'data-vs': '', 'data-vs-fit': 'contain' }, h('canvas', { 'data-vs-sink': '' }));
       sink = slot.firstChild; cam.append(slot); cam.hidden = false;
       live = m.createLiveVideo({ source: 'camera', assets: m.magicAssets });
       live.register(sink);
       handle = m.attachControls(live, { slots: [slot], actions: m.persistenceActions(live).filter((a) => a.id === 'resetAll') });
       slot.tabIndex = -1; dress();                          // the layer is aria-hidden and takes no tap: the sliders button is the way in
-      ro = new ResizeObserver(seed); ro.observe(cam);
+      ro = new ResizeObserver(() => { seed(); apply(true); }); ro.observe(cam);   // a turned stage puts the child back at the default place, and then the scene's own place
       const mode = await live.whenReady();                  // the camera is asked for here (video only) and the model loads; never rejects
       if (my !== run) return;
       if (mode !== 'live') { go('fail'); return; }
       seed(); go('ready');
       rs = magicRateState(); last = null; rateT = setInterval(() => { if (live) sample(live.stats, performance.now()); }, MAGIC_RATE_WINDOW_MS);
+      arm(); await scenes; if (my === run) apply(true);     // the scene for this moment goes on as soon as the list is here
     } catch (e) { console.debug('magic', e); if (my === run) go('fail'); }
   }
   window.__kmMagic = { get state() { return st; }, get live() { return live; }, get rate() { return rs.rate; }, sample };
@@ -1478,6 +1549,7 @@ function initPull() {
 const SYNC = { fails: 0, timer: null, deb: null };
 async function runSync() {
   if (!S.ps) return;
+  scenesRetry();                                             // saved scenes the Pi has not confirmed go again on every tick (#89)
   if (S.ps.guest) { identify(); return; }                    // not yet known: ask the Pi again instead of syncing
   clearTimeout(SYNC.timer);
   const r = await S.ps.cycle();

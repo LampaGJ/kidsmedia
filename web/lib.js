@@ -514,17 +514,79 @@ export function magicRateStep(s, { frames, wallMs, cutMs }) {
 }
 /** The event the cutout controls' Save preset button raises on the window (#87); issue #89 listens and stores it. detail = { t, preset } */
 export const MAGIC_SAVE_EVENT = 'km:magic-save';
-/** The detail of that event: the movie's time in whole seconds and the settings now (a plain copy: the slot's groups cutout, filters and frame, and the shared mask edge as segmenter). */
+/** The detail of that event: the movie's time snapped to 0.1 s (snapT) and the settings now (a plain copy: the slot's groups cutout, filters and frame, and the shared mask edge as segmenter). */
 export function magicSaveDetail(t, slot, segmenter) {
   const copy = (x) => (x == null ? x : JSON.parse(JSON.stringify(x)));
   const g = slot || {};
-  return { t: Number.isFinite(t) && t > 0 ? Math.floor(t) : 0, preset: { cutout: copy(g.cutout), filters: copy(g.filters), frame: copy(g.frame), segmenter: copy(segmenter) } };
+  return { t: snapT(t), preset: { cutout: copy(g.cutout), filters: copy(g.filters), frame: copy(g.frame), segmenter: copy(segmenter) } };
 }
 /** Raise the save event on a target (the window); returns the event so a caller can see what went out. */
 export function emitMagicSave(target, detail) {
   const ev = new CustomEvent(MAGIC_SAVE_EVENT, { detail });
   target.dispatchEvent(ev);
   return ev;
+}
+
+// ---- magic mode scenes (#89): the shared per-video list of { t, preset } keyframes (GET and PUT /state/v1/magic/presets?video=<library path>, docs/state-api.md). Pure rules; app.js reads, applies and sends.
+/** At most this many keyframes per video: the service answers 400 beyond it. */
+export const MAGIC_PRESET_CAP = 64;
+/** A time on the page as a keyframe's t: seconds snapped DOWN to 0.1 s (so the keyframe is already at or before the playing time that saved it, and the same snapped time is the same keyframe), never below 0 or above the service's 86400 (a day), 0 for anything that is not a number. */
+export const snapT = (t) => (Number.isFinite(t) && t > 0 ? Math.min(86400, Math.floor(t * 10 + 1e-9) / 10) : 0);
+/** The address of one video's list: the same path string as pos:<path>, percent-encoded. */
+export const magicPresetsUrl = (path) => '/state/v1/magic/presets?video=' + encodeURIComponent(path);
+/** The latest keyframe at or before time t, or null (nothing before the first one, an empty list, no time). The list need not be sorted. */
+export function presetAt(keyframes, t) {
+  if (!Array.isArray(keyframes) || !Number.isFinite(t)) return null;
+  let best = null;
+  for (const k of keyframes) if (k.t <= t && (best === null || k.t > best.t)) best = k;
+  return best;
+}
+/**
+ * One look at the playing time: { kf, applied }. kf is the keyframe to put on the cutout now, or null when the answer has not changed since `applied` (the t of the keyframe on the cutout,
+ * null for none) or there is none. applied is the t to remember. A seek backwards before the first keyframe answers null and forgets, so playing on past the first one applies it again.
+ */
+export function sceneStep(keyframes, t, applied) {
+  const kf = presetAt(keyframes, t), at = kf ? kf.t : null;
+  return { kf: at === applied ? null : kf, applied: at };
+}
+/**
+ * Add or replace one keyframe in a sorted list: the same t replaces the older keyframe ('replaced', allowed at the cap); a new t is 'added' in sorted place; at the cap a new t is refused
+ * ('full', the list unchanged: the 64 earliest-saved times stay, the child's Save shakes). Never changes its input.
+ */
+export function saveKeyframe(list, kf, cap = MAGIC_PRESET_CAP) {
+  const at = list.findIndex((k) => k.t === kf.t);
+  if (at >= 0) { const next = list.slice(); next[at] = kf; return { list: next, status: 'replaced' }; }
+  if (list.length >= cap) return { list, status: 'full' };
+  return { list: [...list, kf].sort((a, b) => a.t - b.t), status: 'added' };
+}
+/** The server's list with keyframes saved here and not yet sent laid over it (each through saveKeyframe: the same t is ours, a full list drops the late ones). */
+export const mergeKeyframes = (base, out, cap = MAGIC_PRESET_CAP) => out.reduce((list, kf) => saveKeyframe(list, kf, cap).list, base);
+/**
+ * The boundary: keyframes read from the service are foreign data. parse(preset) is the bundle's own SettingsPreset parser and returns the parsed preset or null; a keyframe with a bad t, a repeated t
+ * or a preset that does not parse is DROPPED, never repaired. The rest is sorted by t and cut to the cap. Anything that is not a list is an empty list.
+ */
+export function parseKeyframes(raw, parse, cap = MAGIC_PRESET_CAP) {
+  if (!Array.isArray(raw)) return [];
+  const out = [], seen = new Set();
+  for (const k of raw) {
+    if (!k || typeof k !== 'object' || typeof k.t !== 'number' || !Number.isFinite(k.t) || k.t < 0 || k.t > 86400 || seen.has(k.t)) continue;
+    const preset = parse(k.preset);
+    if (preset === null || preset === undefined) continue;
+    seen.add(k.t); out.push({ t: k.t, preset });
+  }
+  return out.sort((a, b) => a.t - b.t).slice(0, cap);
+}
+/** The stored form of one Save: the event's { t, preset: { cutout, filters, frame, segmenter } } as a keyframe { t, preset: { label, values } } (cutout's SettingsPreset; the label is the time, m:ss). A group that is missing is left out. */
+export function magicKeyframe(detail) {
+  const t = snapT(detail && detail.t), p = detail && detail.preset ? detail.preset : {}, values = {};
+  for (const g of ['cutout', 'filters', 'frame', 'segmenter']) if (p[g] != null) values[g] = p[g];
+  return { t, preset: { label: clock(Math.floor(t)), values } };
+}
+/** What putting a preset on the live cutout patches, as cutout's own apply does: { slot } holds the groups cutout, filters and frame (replaced whole), { global } the shared mask edge; null for a part with nothing. */
+export function scenePatches(preset) {
+  const v = preset && preset.values ? preset.values : {}, slot = {};
+  for (const g of ['cutout', 'filters', 'frame']) if (v[g]) slot[g] = v[g];
+  return { slot: Object.keys(slot).length ? slot : null, global: v.segmenter ? { segmenter: v.segmenter } : null };
 }
 
 export function buildMediaIndex(movies, shows) {
