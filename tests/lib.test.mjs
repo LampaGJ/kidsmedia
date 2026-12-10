@@ -1091,13 +1091,29 @@ test('player (#29): one row and the video; nothing of the movie page is in it', 
   assert.ok(!/pinfo|pshot|pcol|pplay|--z-pinfo/.test(CSS));
 });
 test('player (#29): CSS is the same one row in portrait and landscape; the title is one line; the page is locked; the video fits its cell', () => {
-  assert.ok(/\.player \{[^}]*grid-template-columns:\s*auto minmax\(0, 1fr\);\s*grid-template-rows:\s*auto minmax\(0, 1fr\)/.test(CSS));
+  assert.ok(/\.player \{[^}]*grid-template-columns:\s*var\(--sb\) minmax\(0, 1fr\);\s*grid-template-rows:\s*var\(--sb\) minmax\(0, 1fr\)/.test(CSS));   // #72: the close button's column and row
   assert.ok(!/@media \(orientation: portrait\) \{\s*\.player/.test(CSS));              // no second layout for portrait
   assert.ok(/\.ptitle \{[^}]*white-space:\s*nowrap/.test(CSS) && /\.ptitle \.pt\.keep \{ flex: none;/.test(CSS) && /\.ptitle \.pt \{ min-width: 4ch;/.test(CSS));
   assert.ok(/body\.playing \{ position: fixed;[^}]*overflow: hidden; \}/.test(CSS));
   assert.ok(/\.pstage video \{ position: absolute; inset: 0; width: 100%; height: 100%;/.test(CSS));
   assert.ok(/\.pstage \{[^}]*isolation: isolate;[^}]*border-radius: 18px;[^}]*overflow: hidden/.test(CSS));      // radius, clip and isolation on one element
-  assert.ok(/\.player \.round\.close \{[^}]*width: 64px; height: 64px/.test(CSS));                // 64 px tap target
+  assert.ok(/\.player \.round\.close \{[^}]*width: var\(--sb\); height: var\(--sb\)/.test(CSS));  // 80 px tap target (#72: it was 64 px)
+});
+test('player close X (#72): the Back button\'s twin: same size, same top and left from the same variables, same glass and ring, the X keeps its press rotation and pop-in', () => {
+  const rules = rulesOf(CSS);
+  const back = rules.filter((r) => r.sel === '.round.back').map((r) => r.body).join(' '), close = rules.find((r) => r.sel === '.player .round.close').body;
+  const prop = (b, p) => [...b.matchAll(new RegExp('(?:^|[;\\s])' + p + ':\\s*([^;]+);', 'g'))].pop()?.[1].trim();   // the last declaration wins, as in the cascade
+  for (const p of ['width', 'height', 'top', 'left', 'background', 'backdrop-filter', 'box-shadow']) {
+    assert.ok(prop(back, p), 'Back has ' + p);
+    assert.equal(prop(close, p), prop(back, p), p + ' is the same declaration on the X and on Back (no copied numbers where Back has a variable)');
+  }
+  assert.equal(prop(close, 'position'), 'fixed'); assert.equal(prop(back, 'position'), 'fixed');
+  assert.ok(/--z-pclose/.test(close), 'the X keeps the player\'s z order');
+  assert.ok(/\.player \.round\.close:active svg \{ transform: rotate\(calc\(var\(--mv\) \* 90deg\)\); \}/.test(CSS), 'the press rotation stays');
+  assert.ok(/\.player:not\(\[hidden\]\) \.round\.close \{ animation: pop-in /.test(CSS), 'the pop-in stays');
+  assert.ok(/\.player \.round\.close, \.player \.round\.close:active \{ transform: none; transition: none; \}/.test(CSS), 'a backdrop-filter surface is never transformed');
+  const player = rules.find((r) => r.sel === '.player').body;
+  assert.ok(/padding: calc\(var\(--sat\) \+ var\(--ctop\)\) var\(--edgeR\) calc\(var\(--sab\) \+ 10px\) var\(--edgeL\)/.test(player), 'the title and the stage start from the same insets as the button');
 });
 test('player title parts (#29): Show - Episode - S01E37, only the code is kept whole; a movie is its title', () => {
   const ep = { kind: 'show', rec: { title: 'Bluey' }, title: 'The Adventure', code: 'S01E37' };
