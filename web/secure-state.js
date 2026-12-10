@@ -134,6 +134,7 @@ export function parseReturn(search) {
 /** Whether the page was opened by a callback at all (a result or an error came back). */
 export const hasCallback = (search) => { const p = new URLSearchParams(search || ''); return p.has('result') || p.has('errorMessage'); };
 
+// (#64, 5.35.0: the page no longer decides absence by this 1.5 s of silence; it asks the Pi (shortcutRunDecision below). pingDecision still reads the callbacks: a pong and an error.)
 export const PING_VISIBLE_MS = 1500;       // the page has been visible this long after coming back, with no callback: the Shortcut is not there
 export const PING_STALE_MS = 10 * 60 * 1000;
 /** Is the Shortcut there? A wrong or missing shortcut name silently does nothing and sends NO error callback (the spike), so absence is decided by silence:
@@ -171,4 +172,24 @@ export function parseHop(hash, now) {
   if (!m) return null;
   const at = Number(m[1]);
   return shortcutFresh(at, now) ? { at } : null;
+}
+
+// ---- #64 (5.35.0): the Pi confirms the Shortcut ran. A run of the Shortcut phones home first (GET /state/v1/setup/status then has a new at.shortcut), so "ran after the tap" is evidence
+// and "did not run" is evidence of no Shortcut. The page reads the status before the tap (the baseline), fires shortcuts://, polls once a second, and decides here.
+export const SHORTCUT_VISIBLE_MS = 4000;    // visible this long after coming back with no change on the Pi: not installed
+export const SHORTCUT_CAP_MS = 10000;       // ... and never later than this long after the tap
+/** The Shortcut after a tap on Run Shortcut. Returns 'ready' | 'missing' | 'wait' | 'cancelled' | 'none'.
+ *  sinceTap: ms since the tap (null: no tap pending). wasHidden: the page went away after the tap (Shortcuts opened). visibleMs: ms visible since the page came back.
+ *  pong: the callback answered. baseKnown/base: at.shortcut read before the tap (null: the Pi had never seen a run). at/statusOk: at.shortcut from a status read that finished since the page came back.
+ *  statusAbsent: this box has no setup service (404): the Pi cannot tell, so time decides alone.
+ *  A change is !== (the Pi has no battery clock, its time can jump), and only a number counts (a Pi that forgot, null, is not a run). History from before the tap never counts: it is the baseline. */
+export function shortcutRunDecision({ sinceTap = null, wasHidden = false, visibleMs = 0, pong = false, baseKnown = false, base = null, at = null, statusOk = false, statusAbsent = false } = {}) {
+  if (pong) return 'ready';
+  if (sinceTap == null) return 'none';
+  if (sinceTap > PING_STALE_MS) return 'cancelled';
+  if (baseKnown && statusOk && typeof at === 'number' && at !== base) return 'ready';
+  if (!wasHidden) return 'wait';                              // still on the page: the "Open in Shortcuts?" prompt may be up, or was cancelled (the next tap starts a new run)
+  if (!statusOk && !statusAbsent) return 'wait';              // the Pi has not answered since we came back: no verdict from silence we cannot trust
+  if (statusOk && !baseKnown) return 'wait';                  // no baseline: a value on the Pi proves nothing
+  return visibleMs >= SHORTCUT_VISIBLE_MS || sinceTap >= SHORTCUT_CAP_MS ? 'missing' : 'wait';
 }

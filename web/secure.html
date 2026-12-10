@@ -140,7 +140,7 @@
   </div>
 </main>
 <script type="module">
-import { secureState, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_VISIBLE_MS, PING_STALE_MS, shortcutStateOf, hopFragment, parseHop } from './secure-state.js?b=5.34.0';
+import { secureState, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_STALE_MS, shortcutRunDecision, shortcutStateOf, hopFragment, parseHop } from './secure-state.js?b=5.35.0';
 var $ = function (id) { return document.getElementById(id); };
 var KEY = 'km.secure.v2', PENDING = 'pendingPing', HOST = 'kidsmedia.local';
 var KINDS = ['shortcut', 'certificate', 'camera', 'motion'];
@@ -151,12 +151,16 @@ if (/[#&]reset=1(&|$)/.test(location.hash)) { try { localStorage.removeItem('km.
 var saved = { sc: 'unknown', at: 0, added: false, step: 'download', asked: false, trusting: false };   // sc 'ready' is only ever written from a pong this page asked for, with its timestamp `at` (#60)
 try { var raw = localStorage.getItem(KEY); if (raw) saved = Object.assign(saved, JSON.parse(raw)); } catch (e) { /* private mode: in memory only */ }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* in memory only */ } }
-function getPending() { try { var p = JSON.parse(sessionStorage.getItem(PENDING) || 'null'); return p && typeof p.t === 'number' ? p : null; } catch (e) { return null; } }
+function getPending() {
+  try { var p = JSON.parse(sessionStorage.getItem(PENDING) || 'null'); if (p && typeof p.t === 'number') return p; } catch (e) { /* none */ }
+  var r = readPinged(); return r ? { t: r.t, hidden: true, base: r.base, bs: r.bs } : null;   // a new tab (Shortcuts handed back to another Safari tab) has no sessionStorage: the note in localStorage is the pending tap, and we were away
+}
 function setPending(p) { try { if (p) sessionStorage.setItem(PENDING, JSON.stringify(p)); else sessionStorage.removeItem(PENDING); } catch (e) { /* none */ } }
-// the ping this page started is also noted in localStorage: Shortcuts may hand back to a NEW Safari tab, which has no sessionStorage; an answer is only believed when a ping is on record (a stale or foreign ?result=pong is not)
+// the tap this page started is also noted in localStorage (with the baseline): Shortcuts may hand back to a NEW Safari tab, which has no sessionStorage; an answer is only believed when a tap is on record (a stale or foreign ?result=pong is not)
 var PINGED = 'km.secure.pingAt';
-function notePinged(on) { try { if (on) localStorage.setItem(PINGED, String(Date.now())); else localStorage.removeItem(PINGED); } catch (e) { /* none */ } }
-function pingedAge() { try { var t = Number(localStorage.getItem(PINGED)); return t > 0 ? Date.now() - t : null; } catch (e) { return null; } }
+function readPinged() { try { var r = JSON.parse(localStorage.getItem(PINGED) || 'null'); return r && typeof r.t === 'number' ? r : null; } catch (e) { return null; } }
+function notePinged(on, p) { try { if (on) localStorage.setItem(PINGED, JSON.stringify({ t: p.t, base: p.base == null ? null : p.base, bs: p.bs ? 1 : 0 })); else localStorage.removeItem(PINGED); } catch (e) { /* none */ } }
+function pingedAge() { var r = readPinged(); return r ? Date.now() - r.t : null; }
 
 // ---- what the address carries on arrival: a callback from Shortcuts (?result= or ?errorMessage=), and the state handed over from the http page (#sc=)
 var q = location.search, hash = location.hash;
@@ -176,6 +180,7 @@ if (q || hash) { try { history.replaceState(null, '', location.pathname); } catc
 
 // ---- the facts
 var server = null, pollFailed = false, pollAbsent = false, pollTimer = 0, polls = 0;
+var lastAt = null, lastOkAt = 0, frontAt = Date.now(), pendTimer = 0;   // #64: at.shortcut from the last good status read (null: the Pi never saw a run), when that read finished, when the page last came to the front
 var cameraPhase = 'idle', motionPhase = 'idle', setupStarted = false, settling = false;
 var seen = false, motionPermission = null, cameraState = null, camStatus = null, certTrusted = location.protocol === 'https:' ? true : null, shown = {}, hopped = false;
 function onMotion(e) {
@@ -255,6 +260,10 @@ function poll() {
       // #60: the Pi's shortcut fact is history (any Shortcut run phones home): it goes to `server` and only chooses the button word; it is never saved as ready
       if (j.profile && saved.step === 'download') { saved.step = 'install'; save(); }
       if (j.trusted) certTrusted = true;
+      // #64: the Pi's count of Shortcut runs, as a time (at.shortcut, null if never). Before the page goes away after a tap it is the baseline; after, a different number means the Shortcut ran.
+      lastAt = j.at && typeof j.at.shortcut === 'number' ? j.at.shortcut : null; lastOkAt = Date.now();
+      var pp = getPending(); if (pp && !pp.hidden && !document.hidden) { pp.base = lastAt; pp.bs = 1; setPending(pp); notePinged(true, pp); }
+      evalPing();
     }
     render(); if (certTrusted === true) hop();
   }, function () { pollFailed = true; render(); });
@@ -263,18 +272,22 @@ function startPoll() { if (pollTimer || pollAbsent || document.hidden) return; p
 function stopPoll() { clearInterval(pollTimer); pollTimer = 0; }
 function seenTrust() { if (location.protocol === 'https:') fetch('/state/v1/setup/seen?step=trust', { cache: 'no-store' }).then(poll, function () {}); }
 
-// ---- the Shortcut ping: a wrong or missing name does nothing and sends NO callback, so absence is decided by silence (secure-state.js pingDecision)
-var visibleTimer = 0;
-function evalPing(visibleMs) {
+// ---- the Shortcut run (#64): after a tap the Pi says whether the Shortcut ran (status at.shortcut changed), the callback's pong is the fast path, and a Pi with no change after the page was visible 4 s
+// (never later than 10 s after the tap) means the Shortcut is not installed (secure-state.js shortcutRunDecision). The 1.5 s silence rule is gone.
+function clearPing() { setPending(null); notePinged(false); }
+function evalPing() {
   var p = getPending(); if (!p) return;
-  var d = pingDecision({ pendingAge: Date.now() - p.t, callback: null, wasHidden: !!p.hidden, visibleMs: visibleMs });
-  if (d === 'missing') { saved.sc = 'missing'; saved.at = 0; saved.added = false; save(); setPending(null); notePinged(false); render(); }
-  else if (d === 'cancelled') { setPending(null); notePinged(false); }
+  var okFresh = lastOkAt > frontAt;
+  var d = shortcutRunDecision({ sinceTap: Date.now() - p.t, wasHidden: !!p.hidden, visibleMs: document.hidden ? 0 : Date.now() - frontAt, baseKnown: !!p.bs, base: p.base == null ? null : p.base, at: okFresh ? lastAt : null, statusOk: okFresh, statusAbsent: pollAbsent });
+  if (d === 'ready') { saved.sc = 'ready'; saved.at = Date.now(); save(); clearPing(); render(); }                          // the Pi saw the Shortcut run after the tap: the same proof as a pong, fresh for 30 minutes
+  else if (d === 'missing') { saved.sc = 'missing'; saved.at = 0; saved.added = false; save(); clearPing(); render(); }   // nothing ran: not installed
+  else if (d === 'cancelled') { clearPing(); render(); }
 }
+function pendTick() { if (!getPending()) { clearInterval(pendTimer); pendTimer = 0; return; } if (document.hidden) return; if (!pollAbsent) poll(); evalPing(); }
+function startPend() { if (!pendTimer && getPending()) pendTimer = setInterval(pendTick, 1000); }   // once a second while a tap is waiting for its answer
 function cameFront() {
   if (camStatus) cameraState = camStatus.state;
-  evalPing(0); clearTimeout(visibleTimer); startPoll();
-  if (getPending()) visibleTimer = setTimeout(function () { if (!document.hidden) evalPing(PING_VISIBLE_MS + 100); }, PING_VISIBLE_MS + 100);
+  frontAt = Date.now(); evalPing(); startPoll(); startPend();
   render(); testCert();
 }
 document.addEventListener('visibilitychange', function () {
@@ -363,7 +376,7 @@ $('cards').addEventListener('click', function (e) {
 });
 function run(text) {
   var ping = text === 'ping';
-  if (ping) { setPending({ t: Date.now(), hidden: false }); notePinged(true); }
+  if (ping) { var pend = { t: Date.now(), hidden: false, base: lastAt, bs: lastOkAt > 0 ? 1 : 0 }; setPending(pend); notePinged(true, pend); if (!pollAbsent) poll(); startPend(); }   // the baseline is the last status read; one more read from inside the tap refreshes it while the page is still in front
   saved.asked = true; save();
   location.href = runUrl(text, ping);            // from inside this tap: Safari asks "Open in Shortcuts?"
 }

@@ -888,7 +888,7 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
   requests; that file is not part of this change.
 - **Start-up is failure-safe (black-screen fix, 2026-12-09).** The owner's device showed only black after v5.1 was deployed; the simulator
   never reproduced it (details and evidence: `claudedocs/research/2026-12-09-black-screen/README.md`). Four rules now hold, each with a
-  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.34.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
+  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.35.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
   watchdog's `B`), `app.js` (`lib.js?b=`, `sfx.js?b=`) and `sfx.js` (`lib.js?b=`); a browser that holds an old `lib.js` under another url
   can never pair it with a new `app.js`. **Change the id in all six places when a web file changes in a way an older copy of another file
   would break (a new export, a new element id); the test fails if they differ.** (2) Sound is optional: `app.js` loads `sfx.js` with a
@@ -1431,3 +1431,17 @@ Owner: "card bottom-padding should be lessened as well as corner radius on butto
 - **Nested corners.** The button radius is `calc(var(--r) - var(--in))`, so its curve runs parallel to the card's bottom corners with an even gap; it is no longer a 999px pill.
 - **Measured in WebKit (gaps left / right / bottom; button radius against card radius minus inset), before then after:** iPhone portrait 9.42 / 9.42 / 25.55, pill 999, card 28, to 9.42 / 9.42 / 9.42, 18.57 (card 28 - 9.42 = 18.58). iPad portrait 20.02 / 20.02 / 34, to 20.02 all round, 21.68 (41.7 - 20.02). iPad landscape 16.52 / 16.52 / 55.52, to 16.52 all round, 27.48 (44 - 16.52). iPhone landscape 10 / 10 / 12, to 10 all round, 32.2 (42.2 - 10). Icon, label and button heights are unchanged; a portrait card is shorter by the bottom padding it gave up (iPhone 331 to 315, iPad 476 to 462).
 - **Evidence:** `claudedocs/research/2026-12-09-secure-snug-button/` (`snug.mjs`, `results-before.jsonl`, `results.jsonl`, screenshots after and `before/`: nothing done, all done, camera blocked). Test: "secure page (#63, 5.34.0)" (195 tests).
+
+## The Pi confirms the Shortcut ran; no confirmation means it is not installed (5.35.0, #64)
+
+Owner: "if the shortcut doesnt run and confirm to pi it has run after it has been clicked we could surmise that the shortcut is not installed!"
+
+- **Evidence is the Pi.** `GET /state/v1/setup/status` returns `at.shortcut` (Pi-clock ms, `null` if never; `docs/state-api.md`). The Shortcut phones home as its first action, so a run that starts is always recorded.
+- **On a tap of Run Shortcut** the page keeps a baseline (`at.shortcut` from the last good status read; one more read is started inside the tap, and until the page goes away the baseline follows the Pi), fires `shortcuts://`, and polls the status once a second (also when the tab comes back). `at.shortcut !== baseline` and a number: the Shortcut ran, the card is green with the same 30 minutes as a pong (`shortcutRunDecision` in `secure-state.js`). A pong from the callback stays the fast path; either turns it green.
+- **No change** after the page has been visible 4 s since it came back (never later than 10 s after the tap) means not installed: the card drops to Install Shortcut (a tap on it downloads the Shortcut, as before; nothing is downloaded by itself). This replaces the 1.5 s silence rule (`PING_VISIBLE_MS`), which the page no longer uses; `pingDecision` still reads the callbacks.
+- **`!==`, not `>`**: the Pi has no battery clock, its time can jump. A `null` after a number (the Pi forgot) is not a run. History from before the tap is the baseline and never counts.
+- **No verdict from silence we cannot trust:** no "not installed" while the page never went away (the Open-in-Shortcuts prompt may be up), before a status read has finished since the page came back, or without a baseline. A box with no setup service (404) has only the pong and time.
+- **A new Safari tab** (Shortcuts may hand back to another tab) has no `sessionStorage`: the tap and its baseline are also in `localStorage` (`km.secure.pingAt`, `{t, base, bs}`), so a Pi change still turns the card green there.
+- **Ready is written in three places** now: a pong, the timed hop value, and this Pi change; the Pi's `shortcut:true` history is still never saved (#60).
+- **Evidence:** `claudedocs/research/2026-12-09-shortcut-pi-confirm/` (`confirm.mjs`, `results.jsonl`, screenshots): eight cases at four sizes with a stubbed status route. Tests: 198.
+- **Only a real iPad can confirm:** that the real Shortcut's first action registers on the Pi before the page returns, the timing of 4 s against a real Shortcuts launch (a slow launch that outlasts 10 s with the page visible would read as not installed), and the new-tab hand-back.
