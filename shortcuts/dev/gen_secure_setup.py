@@ -20,7 +20,9 @@ Two ways to run it, chosen by the Shortcut Input (text), which is tested before 
        profile ..... opens the profile on the box in Safari, tells the box, then outputs "profile"
        settings .... opens Settings at the profile install page (a link Apple does not document), tells the box, then
                      outputs "settings"
-       trust ....... opens Settings at About (same), tells the box, makes the https trust call, then outputs "trust"
+       trust ....... asks the device what it is (Get Device Details, once). A Mac opens Keychain Access, where the
+                     certificate's trust is set; an iPad or iPhone opens Settings at About (same). Then it tells the box,
+                     makes the https trust call, and outputs "trust" on every device
   2. Run by hand, with no input or any other text: the guided walkthrough (a menu, numbered steps, a check).
 The page, not this Shortcut, shows the instructions in the four modes, and a Shortcut cannot tell whether a prefs: link
 worked, so those modes have no fallback button: they open the link and end.
@@ -33,6 +35,23 @@ Shortcuts accepts a string test on that. So the first actions are Text (holding 
 "Mode", and each mode tests Mode. No input gives an empty Text that matches no mode, so the run goes on to the walkthrough.
 A Text that holds only the Shortcut Input is the form the stopthemadness spike's STM Classify (proven on a phone) and a golden
 export use; Text, Set Variable, then a compare with a literal is the pattern the plugin measured on a device.
+
+The device gate (the owner, 2026-12-09: "tried doing this from macbook neo and after accepting the cert, the pi secure web
+page doesnt detect it", then "use shortcut action to determine device type and from there branch to the appropriate
+methods"). On a Mac, installing the profile is not enough. The CA lands in the login keychain with its SSL trust set to
+Unspecified (measured on macOS 27.2.1: security verify-cert on the box's certificate gives CSSMERR_TP_NOT_TRUSTED). The
+grown-up has to open Keychain Access, find KidsMedia Local CA, expand Trust and set Secure Sockets Layer (SSL) to Always
+Trust. The iPad has its own page for this (Settings > General > About > Certificate Trust Settings). So the trust mode asks
+the device what it is, once: Get Device Details (Device Model) goes into a Text, Set Variable keeps that Text as Device
+Model, and DeviceKind is set from it. DeviceKind starts as iPhone, becomes Mac when the model contains "Mac" and iPad when it
+contains "iPad". Setting the default first means DeviceKind is set on every path, which the test for "no variable is read
+before it is set" needs. One If on DeviceKind (Is, against the literal Mac, on a variable that keeps a Text, like Mode) then
+picks the way in. Mac: Open App on Keychain Access. Anything else: the Open URL on the Settings About link, the one action
+the trust mode always had, moved into the Otherwise branch with its behaviour unchanged. Both branches leave the block and
+go on to the same two calls to the box and the same Stop and Output, so the page gets its answer on every device. Not used,
+on purpose: Run Shell Script and security add-trusted-cert (they need Allow Running Scripts and a password prompt), an alert
+(the page carries the wording), and a System Settings Profiles pane link first (a second app launch and a second
+undocumented link, and trust is not set there). The guided walkthrough is not changed: it is the iPad's by-hand guide.
 
 No Console logging. The owner's devices have no Console app, so the Shortcut needs only Shortcuts and Safari. The build with
 Console logger actions is in git history (commit 20cfc01).
@@ -108,6 +127,9 @@ when no caller takes the output. Input and output are declared as text, like the
 Open App (is.workflow.actions.openapp): the ToolKit v78 summary names WFSelectedApp (an app descriptor with
 BundleIdentifier, Name and TeamIdentifier, "0000000000" for Apple's own apps) and no WFAppIdentifier; the plugin's ACTIONS.md
 documents WFAppIdentifier, an older key that exports still carry. Both are written. Wait to Return has no parameters.
+Keychain Access (com.apple.keychainaccess) is written the same way as Settings, with the same "0000000000" team id. Get Device
+Details (is.workflow.actions.getdevicedetails) has one key, WFDeviceDetail; the ToolKit v78 summary lists "Device Model"
+among its 12 values and names iOS and macOS as its platforms. No export in the plugin holds the action.
 """
 import plistlib
 import subprocess
@@ -135,6 +157,11 @@ OPENS = {"ping": None, "profile": "Profile URL", "settings": "Settings Profile L
 SHORTCUT_INPUT = {"Type": "ExtensionInput"}  # the magic variable Shortcut Input, only ever put inside a Text
 MODE_VAR = "Mode"  # the variable that holds the Text copy of the Shortcut Input
 IS = 4  # WFCondition code for the text test "Is"
+CONTAINS = 99  # WFCondition code for the text test "Contains"
+# The trust mode's device gate (see device_kind). Keychain Access has no URL scheme, so Open App is the only way in.
+KEYCHAIN_APP = "com.apple.keychainaccess"
+MODEL_VAR = "Device Model"  # the variable that holds the Text copy of Get Device Details (Device Model)
+KIND_VAR = "DeviceKind"  # Mac, iPad or iPhone: set from MODEL_VAR, then tested with Is
 
 # ---- words the grown-up reads (plain and short) ----------------------------------------------------
 MENU_PROMPT = ("KidsMediaSetup\n\nThis lets your iPad trust the KidsMedia box. It takes 3 steps. "
@@ -247,6 +274,20 @@ def open_settings():
         newid())
 
 
+def open_keychain_access():
+    act("is.workflow.actions.openapp",
+        {"WFAppIdentifier": KEYCHAIN_APP,
+         "WFSelectedApp": {"BundleIdentifier": KEYCHAIN_APP, "Name": "Keychain Access", "TeamIdentifier": "0000000000"}},
+        newid())
+
+
+def get_device_model():
+    """Get Device Details with the detail Device Model. Its output goes only into a Text (see device_kind)."""
+    u = newid()
+    act("is.workflow.actions.getdevicedetails", {"WFDeviceDetail": "Device Model"}, u)
+    return u
+
+
 def wait_to_return():
     act("is.workflow.actions.waittoreturn", {}, newid())
 
@@ -313,16 +354,53 @@ def mode_copy():
     setvar(MODE_VAR, out(text(SHORTCUT_INPUT), "Text"))
 
 
+def device_kind():
+    """Ask the device what it is, once, and keep the answer as DeviceKind: Mac, iPad or iPhone. Get Device Details (Device
+    Model) goes into a Text, and Set Variable keeps that Text as Device Model: the Text, Set Variable, compare pattern that
+    Mode uses. DeviceKind is set to iPhone first, the answer for a device that is neither, so it is set on every path; the
+    two tests then change it to Mac or iPad when the model contains that word. Every test compares with a literal word."""
+    comment("--- DEVICE ---\n- Get Device Details reads the Device Model, once\n- Text keeps it as text, and Set Variable "
+            "keeps that Text as Device Model\n- DeviceKind starts as iPhone, the answer for any device that is neither a "
+            "Mac nor an iPad\n- The two tests below change DeviceKind to Mac or iPad when the Device Model contains that word")
+    setvar(MODEL_VAR, out(text(out(get_device_model(), "Device Details")), "Text"))
+    setvar(KIND_VAR, out(text("iPhone"), "Text"))
+    for word in ("Mac", "iPad"):
+        g = if_(CONTAINS, var(MODEL_VAR), "- Input uses the Device Model text kept above\n- Condition checks whether it "
+                "contains " + word + "\n- Then DeviceKind becomes " + word, word)
+        setvar(KIND_VAR, out(text(word), "Text"))
+        endif(g)
+
+
+def open_trust_page():
+    """The trust mode's way in to the place where trust is switched on, which depends on the device. One If on DeviceKind
+    (Is, against a literal word, on a variable that keeps a Text). A Mac opens Keychain Access with Open App, which has no
+    URL scheme. An iPad or iPhone opens the Settings About link, the one action the trust mode always had. Both leave this
+    block and go on to the same calls to the box and the same Stop and Output."""
+    device_kind()
+    g = if_(IS, var(KIND_VAR), "- Input uses DeviceKind, a Text\n- A Mac opens Keychain Access, where the KidsMedia Local "
+            "CA is set to Always Trust (Keychain Access has no link, so Open App is the way in)\n- An iPad or iPhone opens "
+            "Settings at About (a link Apple does not document), as before\n- Both go on to the same calls to the box and "
+            "the same Stop and Output", "Mac")
+    open_keychain_access()
+    else_(g)
+    open_url(var(OPENS["trust"]))
+    endif(g)
+
+
 def mode(word, c):
     """One text mode. If Mode is the word: ping tells the box first; the others open their link first and tell the box
     after, so a failed call cannot stop the page opening (the trust mode also makes the https call). Then Stop and Output.
-    No alert, no menu, no Wait to Return, so the run ends in this branch and nothing below it runs. There is no fallback
-    button, because a Shortcut cannot tell whether a prefs: link worked."""
+    The trust mode opens its page through open_trust_page, which asks the device first. No alert, no menu, no Wait to
+    Return, so the run ends in this branch and nothing below it runs. There is no fallback button, because a Shortcut
+    cannot tell whether a prefs: link worked."""
     g = if_(IS, var(MODE_VAR), c, word)
     if word == "ping":
         phone_home("Seen Shortcut URL")
     else:
-        open_url(var(OPENS[word]))
+        if word == "trust":
+            open_trust_page()
+        else:
+            open_url(var(OPENS[word]))
         phone_home("Seen Shortcut URL")
         if word == "trust":
             phone_home("Seen Trust URL")
@@ -393,7 +471,10 @@ PROMPT = ("Build an iPad Shortcut named KidsMediaSetup. iOS cannot install a pro
           "plain Open Settings button for each), then call " + SEEN_TRUST_URL + ", which answers only while the "
           "certificate is trusted. Plain, short, kind wording. No secrets, no private key, no Console app.")
 
-comment("KidsMediaSetup\n\nHelps a grown-up make this iPad trust the KidsMedia box, so its secure (https) "
+comment("KidsMediaSetup - Remixed from the previous KidsMediaSetup. The trust text now asks the device what it is (Get "
+        "Device Details). A Mac opens Keychain Access, where the KidsMedia Local CA is set to Always Trust. An iPad or "
+        "iPhone opens Settings at About, as before.\n\n"
+        "Helps a grown-up make this iPad trust the KidsMedia box, so its secure (https) "
         "address works.\n\niOS does not let a Shortcut install the profile or switch on trust. You do the taps; the "
         "Shortcut opens the right page, tells the box what ran, and then checks the result.\n\nRun it by hand for the "
         "guided steps (a menu, 3 steps and a check). The KidsMedia /secure page runs it with a short text (ping, "
@@ -401,7 +482,8 @@ comment("KidsMediaSetup\n\nHelps a grown-up make this iPad trust the KidsMedia b
         "page.\n\nNeeds: the KidsMedia box on the same Wi-Fi. The first time, iOS asks whether Shortcuts may use the "
         "local network. Say OK.")
 comment("Shortcuts generated by Shortcuts Playground. May contain mistakes. Always check the shortcut's actions "
-        "first.\n\nThis shortcut was created via the following user prompt:\n\n> " + PROMPT)
+        "first.\n\nThis shortcut was created via the following user prompt:\n\n> " + PROMPT +
+        "\n\nRemixed via /shortcuts-playground:remix.")
 
 mode_copy()
 
@@ -423,10 +505,12 @@ mode("profile", "--- TEXT MODE: profile ---\n- If Mode is profile, Open URL send
 mode("settings", "--- TEXT MODE: settings ---\n- If Mode is settings, Open URL opens Settings at the "
      "profile install page (a link Apple does not document)\n- Then the same call as in profile, after the Open URL\n"
      "- Then Stop and Output settings\n- No alert and no fallback: a Shortcut cannot tell whether the link worked")
-mode("trust", "--- TEXT MODE: trust ---\n- If Mode is trust, Open URL opens Settings at About (a link "
-     "Apple does not document)\n- Then the same call as in profile, then Get Contents of URL on the Seen Trust URL "
+mode("trust", "--- TEXT MODE: trust ---\n- If Mode is trust, the Device block asks the device what it is, once\n"
+     "- A Mac opens Keychain Access, where the trust is set. An iPad or iPhone opens Settings at About (a link Apple "
+     "does not document)\n- Then the same call as in profile, then Get Contents of URL on the Seen Trust URL "
      "variable. That https call works only once the certificate is trusted, so it can fail here; it comes last, so it "
-     "cannot stop Settings opening\n- Then Stop and Output trust\n- No alert and no fallback, as for settings")
+     "cannot stop the app opening\n- Then Stop and Output trust, the same on every device\n"
+     "- No alert and no fallback, as for settings")
 
 comment("--- GUIDED WALKTHROUGH ---\nRuns when there is no input, or any other text.\n- Get Contents of URL on the Seen "
         "Shortcut URL variable comes first and tells the box that the Shortcut ran. If the box cannot be reached the "

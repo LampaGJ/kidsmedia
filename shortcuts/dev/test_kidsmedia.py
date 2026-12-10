@@ -30,6 +30,13 @@ copy, no variable read before it is set, only the keys the known-good exports sh
 Return structure, the runs for each input (a strict model of "Please choose a value for each parameter in this action.")
 and for a trusted, an empty, an untrusted and an unreachable box, a match of the XML with what gen_secure_setup.py writes
 (UUIDs aside), and the signed file.
+
+The trust text also asks the device what it is (Get Device Details, once, in the trust mode only): a Mac opens Keychain
+Access with Open App, and anything else takes the Settings path as before. The checks cover the one Get Device Details, the
+Text copy of its answer, DeviceKind and the two Contains tests that set it, the one If on DeviceKind (Is, against the literal
+Mac) with its Mac branch (Open App on Keychain Access, nothing else) and its Otherwise branch (the Settings Open URL the trust
+mode always had), the return path both branches share, and runs on a Mac, an iPad, an iPhone and a device that says nothing
+useful. The runtime answers Get Device Details with "iPad" unless a run says otherwise, so every older run is an iPad run.
 """
 import json
 import os
@@ -107,8 +114,12 @@ def url_encode(s, mode):
 
 class Runtime:
     def __init__(self, actions, base, hotspot, answers, enc="strict", fetch=None, seed=7, shortcut_input=None,
-                 strict_tests=False):
+                 strict_tests=False, device_model="iPad"):
         self.A = actions
+        # What Get Device Details (Device Model) answers. It is "iPad" unless a run says otherwise, so every run written before
+        # the device gate is a run on an iPad. device_reads counts how many times the Shortcut asked.
+        self.device_model = device_model
+        self.device_reads = 0
         # strict_tests models the run-time error "Please choose a value for each parameter in this action.": a string test
         # on a dictionary raises it (measured on macOS, REPLY_CONTRACT.md:23); a string test on no value is modelled the same
         # way, the safe side, because nothing shows that Shortcuts accepts it. Off for KidsMedia, on for KidsMediaSetup.
@@ -246,13 +257,14 @@ class Runtime:
         if code in (100, 101):  # has any value / does not have any value
             has = render(inp).strip() != ""
             return has if code == 100 else not has
-        if code in (4, 5, 8):
+        if code in (4, 5, 8, 99, 999):
             if self.strict_tests and (inp is None or isinstance(inp, (dict, list))):
                 raise Halt("Please choose a value for each parameter in this action. (a string test on %s)"
                            % ("no value" if inp is None else type(inp).__name__))
             a = render(inp)
             b = render(self.val(p["WFConditionalActionString"]))
-            return {4: a == b, 5: a != b, 8: a.startswith(b)}[code]
+            # Contains (99) and Does Not Contain (999) ignore case, as the Shortcuts text tests do
+            return {4: a == b, 5: a != b, 8: a.startswith(b), 99: b.lower() in a.lower(), 999: b.lower() not in a.lower()}[code]
         if code in (0, 2):
             a = num(inp)
             b = float(p["WFNumberValue"])
@@ -439,6 +451,11 @@ class Runtime:
             self.timeline.append(("wait",))
         elif short == "openapp":
             self.timeline.append(("app", p["WFAppIdentifier"]))
+        elif short == "getdevicedetails":
+            if p.get("WFDeviceDetail") != "Device Model":
+                raise Halt("only the detail Device Model is modelled, not %r" % p.get("WFDeviceDetail"))
+            self.device_reads += 1
+            res = self.device_model
         else:
             raise Halt("action not covered by the test runtime: %s" % ident)
         if uid is not None:
@@ -655,9 +672,19 @@ S_VARS = {"Seen Shortcut URL": S_SEEN_SHORTCUT, "Seen Trust URL": S_SEEN_TRUST, 
           "Settings Profile Link": S_PREFS_PROFILE, "Settings About Link": S_PREFS_ABOUT}
 S_MODE_VAR = {"profile": "Profile URL", "settings": "Settings Profile Link", "trust": "Settings About Link"}
 S_MODE_NAME = "Mode"  # the variable that keeps the Text copy of the Shortcut Input; every mode test reads it
+# The trust mode's device gate: Get Device Details (Device Model) goes into a Text kept as Device Model; DeviceKind is set from
+# it (iPhone first, then Mac or iPad when the model contains that word); one If on DeviceKind picks the way in. Keychain
+# Access has no URL scheme, so Open App is the only way in. Contains is WFCondition 99, Is is 4.
+S_MODEL, S_KIND = "Device Model", "DeviceKind"
+S_KEYCHAIN = "com.apple.keychainaccess"
+S_CONTAINS = 99
+# The Shortcuts Playground plugin's remix note, ended by a command name (not a URL) in the second Comment: "Remixed via
+# /shortcuts-playground:remix." The URL scan below reads word:rest as a URL, so it skips this one command name.
+S_REMIX_NOTE = "/shortcuts-playground:remix"
 # The parameter keys each action may carry, besides UUID. Each one is written for that action by the working KidsMedia.xml or
 # a golden export of the Shortcuts Playground plugin, or named by its ToolKit v78 summary (Stop and Output: WFOutput and
-# WFNoOutputSurfaceBehavior; Open App: WFSelectedApp). WFAppIdentifier is the older Open App key that ACTIONS.md documents.
+# WFNoOutputSurfaceBehavior; Open App: WFSelectedApp; Get Device Details: WFDeviceDetail). WFAppIdentifier is the older Open
+# App key that ACTIONS.md documents.
 # A GET Get Contents of URL in KidsMedia.xml carries exactly WFURL, WFHTTPMethod and ShowHeaders. The header, body, JSON and
 # Advanced keys the golden exports show are written when the author adds headers or a body; a plain GET needs none of them.
 S_KEYS = {
@@ -670,6 +697,7 @@ S_KEYS = {
     "alert": {"WFAlertActionTitle", "WFAlertActionMessage", "WFAlertActionCancelButtonShown"},
     "waittoreturn": set(),
     "openapp": {"WFSelectedApp", "WFAppIdentifier"},
+    "getdevicedetails": {"WFDeviceDetail"},
     "output": {"WFOutput", "WFNoOutputSurfaceBehavior"},
     "conditional": {"GroupingIdentifier", "WFControlFlowMode", "WFCondition", "WFConditionalActionString", "WFInput"},
     "choosefrommenu": {"GroupingIdentifier", "WFControlFlowMode", "WFMenuPrompt", "WFMenuItems", "WFMenuItemTitle"},
@@ -792,6 +820,7 @@ def secure_setup_checks():
     CMT, COND, OUTP, OPEN, URLA = P + "comment", P + "conditional", P + "output", P + "openurl", P + "url"
     SETV, TXT, DL, MENU = P + "setvariable", P + "gettext", P + "downloadurl", P + "choosefrommenu"
     SHOW = {P + "alert", MENU, P + "waittoreturn", P + "openapp"}
+    GETDEV, OPENAPP = P + "getdevicedetails", P + "openapp"
 
     # -- the name: one word, the same in the plist, the file names and the page's call
     check(doc.get("WFWorkflowName") == S_NAME, "the Shortcut is named exactly " + S_NAME, repr(doc.get("WFWorkflowName")))
@@ -809,6 +838,9 @@ def secure_setup_checks():
     check(idents[:2] == [CMT, CMT] and (prm[1].get("WFCommentActionText") or "").startswith(
         "Shortcuts generated by Shortcuts Playground. May contain mistakes."),
           "the first two actions are Comments and the second carries the generated-by line")
+    check((prm[1].get("WFCommentActionText") or "").endswith("Remixed via " + S_REMIX_NOTE + ".")
+          and S_REMIX_NOTE not in "".join(s for i, p in enumerate(prm) if i != 1 for s in s_strings(p)),
+          "the second Comment ends with the plugin's remix note, and that command name appears nowhere else")
     other = sorted({i for i in idents if not i.startswith(P)})
     check(other == [] and b"com.alexhay" not in raw and b"AppIntentDescriptor" not in raw,
           "every action is a built-in Shortcuts action: no Console or other app is needed", repr(other))
@@ -825,7 +857,7 @@ def secure_setup_checks():
     # -- URLs: only the three kidsmedia.local state URLs and the two prefs: links; no key; no callbacks
     found = {}
     for s in s_strings(doc):
-        for m in S_URL_RE.finditer(s):
+        for m in S_URL_RE.finditer(s.replace(S_REMIX_NOTE, "")):
             u = m.group(0).rstrip(".,;:)")
             found[u] = found.get(u, 0) + 1
     check(set(found) == S_ALLOWED,
@@ -856,8 +888,9 @@ def secure_setup_checks():
     def shape(mem):
         modes = [m for m, _ in mem]
         return modes[0] == 0 and modes[-1] == 2 and modes.count(0) == 1 and modes.count(2) == 1
-    check(len(groups) == 9 and all(shape(m) for m in groups.values()),
-          "nine groups (3 menus, 6 Ifs), each with one start and one end in order", repr(len(groups)))
+    check(len(groups) == 12 and all(shape(m) for m in groups.values()),
+          "twelve groups (3 menus, 9 Ifs: four mode tests, three device tests, two tests of the reply), each with one start "
+          "and one end in order", repr(len(groups)))
     menus = {}
     for mem in groups.values():
         if idents[mem[0][1]] == MENU:
@@ -896,23 +929,37 @@ def secure_setup_checks():
     def end_of(i):
         return groups[prm[i]["GroupingIdentifier"]][-1][1]
     last_mode_end = max((end_of(i) for i in mode_ifs), default=-1)
-    first_show = min((i for i, x in enumerate(idents) if x in SHOW), default=len(idents))
+    # The one Open App on Keychain Access is the trust mode's Mac branch: it is allowed inside the modes, and checked below.
+    first_show = min((i for i, x in enumerate(idents) if x in SHOW
+                      and s_dig(prm[i], "WFSelectedApp", "BundleIdentifier") != S_KEYCHAIN), default=len(idents))
     check(bool(mode_ifs) and last_mode_end < first_show,
-          "no alert, menu, Open App or Wait to Return comes before the four modes have been tested, or inside them")
+          "no alert, menu, Wait to Return or Open App comes before the four modes have been tested, or inside them, except "
+          "the one Open App on Keychain Access in the trust mode's Mac branch (checked below)")
     bodies = {}
     for m, i in zip(S_MODES, mode_ifs):
         bodies[m] = ([idents[j].replace(P, "") for j in range(i + 1, end_of(i))]
                      if len(groups[prm[i]["GroupingIdentifier"]]) == 2 else None)
+    # The trust mode asks the device first: a block that reads and keeps the model and sets DeviceKind to iPhone, two Ifs on the
+    # model (each a Text of one word kept as DeviceKind), then one If on DeviceKind (Open App, Otherwise Open URL).
+    dev_block = ["comment", "getdevicedetails", "gettext", "setvariable", "gettext", "setvariable"]
+    dev_test = ["comment", "conditional", "gettext", "setvariable", "conditional"]
+    dev_branch = ["comment", "conditional", "openapp", "conditional", "openurl", "conditional"]
     want_bodies = {"ping": ["downloadurl", "output"],
                    "profile": ["openurl", "downloadurl", "output"],
                    "settings": ["openurl", "downloadurl", "output"],
-                   "trust": ["openurl", "downloadurl", "downloadurl", "output"]}
+                   "trust": dev_block + dev_test * 2 + dev_branch + ["downloadurl", "downloadurl", "output"]}
     check(bodies == want_bodies, "each mode does only this: ping a request and Stop and Output; profile and settings Open "
-          "URL, a request and Stop and Output; trust Open URL, two requests and Stop and Output; no alert, menu, wait or "
-          "Otherwise branch", repr(bodies))
-    check((bodies.get("ping") or [None])[0] == "downloadurl" and all((bodies.get(m) or [None])[0] == "openurl" for m in S_MODES[1:]),
-          "ping tells the box first; profile, settings and trust open their page before any request, so a failed "
-          "request cannot stop Safari or Settings from opening")
+          "URL, a request and Stop and Output; trust asks the device what it is (Get Device Details, a Text, DeviceKind, two "
+          "tests of the model), then one If on DeviceKind (Open App, Otherwise Open URL), two requests and Stop and Output; "
+          "no alert, menu or wait, and no Otherwise branch on a mode itself", repr(bodies))
+    tb = bodies.get("trust") or []
+    first_dl = tb.index("downloadurl") if "downloadurl" in tb else -1
+    last_open = max((k for k, x in enumerate(tb) if x in ("openurl", "openapp")), default=-2)
+    check((bodies.get("ping") or [None])[0] == "downloadurl"
+          and all((bodies.get(m) or [None])[0] == "openurl" for m in ("profile", "settings")) and 0 <= last_open < first_dl,
+          "ping tells the box first; profile and settings open their page before any request; trust opens its page, on "
+          "every kind of device, before any request, so a failed request cannot stop Safari, Settings or Keychain Access "
+          "from opening")
     calls = {}
     for m, i in zip(S_MODES, mode_ifs):
         calls[m] = [s_get_var(prm[j]) for j in range(i + 1, end_of(i)) if idents[j] == DL]
@@ -938,8 +985,85 @@ def secure_setup_checks():
               for p in outs), "Stop and Output holds a raw id from ToolKit (Respond, Do Nothing or Copy to Clipboard) and a "
           "non-empty text", repr([(p.get("WFNoOutputSurfaceBehavior"), p.get("WFOutput")) for p in outs]))
     opens = [idents[i + 1] == OPEN and s_dig(prm[i + 1], "WFInput", "Value", "VariableName") == S_MODE_VAR[m]
-             for m, i in zip(S_MODES[1:], mode_ifs[1:])]
-    check(len(opens) == 3 and all(opens), "profile, settings and trust each open their own link variable first", repr(opens))
+             for m, i in zip(S_MODES[1:3], mode_ifs[1:3])]
+    check(len(opens) == 2 and all(opens), "profile and settings each open their own link variable first", repr(opens))
+
+    # -- the device gate in the trust mode: one Get Device Details, a Text copy of it, DeviceKind, one If, one branch per kind
+    devs = [i for i, x in enumerate(idents) if x == GETDEV]
+    t_if = mode_ifs[3] if len(mode_ifs) == 4 else -1
+    d = devs[0] if len(devs) == 1 else -1
+    check(len(devs) == 1 and t_if >= 0 and t_if < d < end_of(t_if) and set(prm[d]) == {"UUID", "WFDeviceDetail"}
+          and prm[d].get("WFDeviceDetail") == "Device Model",
+          "exactly one Get Device Details action, reading the Device Model, and it sits inside the trust mode: the device is "
+          "asked once, and only when the page sends trust", repr(devs))
+    model_text = ({"Value": {"string": "￼", "attachmentsByRange": {"{0, 1}": {
+        "OutputName": "Device Details", "OutputUUID": prm[d].get("UUID"), "Type": "ActionOutput"}}},
+        "WFSerializationType": "WFTextTokenString"} if d >= 0 else None)
+    reads = [i for i, p in enumerate(prm) if d >= 0 and prm[d].get("UUID") in set(s_values(p, "OutputUUID"))]
+    check(d >= 0 and reads == [d + 1] and idents[d + 1] == TXT and prm[d + 1].get("WFTextActionText") == model_text
+          and idents[d + 2] == SETV and prm[d + 2].get("WFVariableName") == S_MODEL
+          and s_dig(prm[d + 2], "WFInput", "Value", "OutputUUID") == prm[d + 1].get("UUID")
+          and s_dig(prm[d + 2], "WFInput", "WFSerializationType") == "WFTextTokenAttachment",
+          "the Get Device Details answer goes only into a Text that holds nothing else, and Set Variable keeps that Text as "
+          "Device Model: every test reads a Text copy, never the device value itself", repr(reads))
+    check(d >= 0 and idents[d + 3] == TXT and prm[d + 3].get("WFTextActionText") == "iPhone" and idents[d + 4] == SETV
+          and prm[d + 4].get("WFVariableName") == S_KIND
+          and s_dig(prm[d + 4], "WFInput", "Value", "OutputUUID") == prm[d + 3].get("UUID"),
+          "DeviceKind is set to iPhone before any test, the answer for a device that is neither a Mac nor an iPad, so it is "
+          "set on every path")
+
+    def reads_var(i, name):  # True when the If at i tests the named variable
+        return s_dig(prm[i], "WFInput", "Variable", "Value", "VariableName") == name
+    model_ifs = [i for i in starts if reads_var(i, S_MODEL)]
+    kind_ifs = [i for i in starts if reads_var(i, S_KIND)]
+    dev_ifs = model_ifs + kind_ifs
+
+    def sets_kind(i):
+        """The word an If on the model gives DeviceKind: its whole body is a Text of one word, kept as DeviceKind."""
+        body = list(range(i + 1, end_of(i)))
+        if (len(groups[prm[i]["GroupingIdentifier"]]) == 2 and len(body) == 2 and idents[body[0]] == TXT
+                and idents[body[1]] == SETV and prm[body[1]].get("WFVariableName") == S_KIND
+                and s_dig(prm[body[1]], "WFInput", "Value", "OutputUUID") == prm[body[0]].get("UUID")):
+            return prm[body[0]].get("WFTextActionText")
+        return None
+    check([(prm[i].get("WFCondition"), prm[i].get("WFConditionalActionString"), sets_kind(i)) for i in model_ifs]
+          == [(S_CONTAINS, "Mac", "Mac"), (S_CONTAINS, "iPad", "iPad")] and d >= 0 and model_ifs[0] > d + 4,
+          "two Ifs test the Device Model text with Contains (code 99) against the literal Mac and then iPad, and each one "
+          "gives DeviceKind exactly that word", repr([(prm[i].get("WFCondition"), prm[i].get("WFConditionalActionString"))
+                                                     for i in model_ifs]))
+    k = kind_ifs[0] if len(kind_ifs) == 1 else -1
+    mem = groups[prm[k]["GroupingIdentifier"]] if k >= 0 else []
+    shape3 = [m for m, _ in mem] == [0, 1, 2]
+    mac_ids = list(range(mem[0][1] + 1, mem[1][1])) if shape3 else []
+    other_ids = list(range(mem[1][1] + 1, mem[2][1])) if shape3 else []
+    check(shape3 and (prm[k].get("WFCondition"), prm[k].get("WFConditionalActionString")) == (4, "Mac")
+          and t_if < k < end_of(t_if) and len(model_ifs) == 2 and k > model_ifs[1],
+          "one If on DeviceKind tests Is (code 4) against the literal Mac, has an Otherwise branch, comes after both tests of "
+          "the model and sits inside the trust mode")
+    check(len(dev_ifs) == 3 and all(isinstance(prm[i].get("WFConditionalActionString"), str)
+                                    and prm[i]["WFConditionalActionString"] != "" for i in dev_ifs),
+          "no device If holds a variable in its compare field: the three compare words are plain strings (Mac, iPad, Mac)")
+    want_kc = {"BundleIdentifier": S_KEYCHAIN, "Name": "Keychain Access", "TeamIdentifier": "0000000000"}
+    check(shape3 and [idents[j] for j in mac_ids] == [OPENAPP] and prm[mac_ids[0]].get("WFAppIdentifier") == S_KEYCHAIN
+          and prm[mac_ids[0]].get("WFSelectedApp") == want_kc and set(prm[mac_ids[0]]) == {"UUID", "WFAppIdentifier", "WFSelectedApp"},
+          "the Mac branch is one Open App on Keychain Access (" + S_KEYCHAIN + "), written like the Settings one, and nothing "
+          "else: no Open URL, no alert, no script, no wait", repr([idents[j] for j in mac_ids]))
+    about_link = {"Value": {"Type": "Variable", "VariableName": "Settings About Link"},
+                  "WFSerializationType": "WFTextTokenAttachment"}
+    check(shape3 and [idents[j] for j in other_ids] == [OPEN] and prm[other_ids[0]].get("WFInput") == about_link
+          and set(prm[other_ids[0]]) == {"UUID", "WFInput"},
+          "the Otherwise branch, for an iPad or iPhone, is the one action the trust mode always had: Open URL on the Settings "
+          "About link variable, with the same parameters as before", repr([idents[j] for j in other_ids]))
+    tail = list(range(mem[2][1] + 1, end_of(t_if))) if shape3 else []
+    check(shape3 and [idents[j] for j in tail] == [DL, DL, OUTP]
+          and [s_get_var(prm[j]) for j in tail[:2]] == ["Seen Shortcut URL", "Seen Trust URL"]
+          and prm[tail[2]].get("WFOutput") == "trust",
+          "both branches leave the If and go on to the same return path, written once after the End If: the two requests "
+          "and Stop and Output trust, so a Mac and an iPad give the page the same answer")
+    check(not any("script" in x for x in idents) and b"add-trusted-cert" not in raw and b"x-apple.systempreferences" not in raw
+          and b"keychain://" not in raw,
+          "no Run Shell Script or other script action, no security add-trusted-cert (it needs Allow Running Scripts and a "
+          "password prompt), no System Settings pane link and no invented Keychain Access link")
 
     def holds(name, url):
         js = [j for j, p in enumerate(prm) if idents[j] == SETV and p.get("WFVariableName") == name]
@@ -964,8 +1088,9 @@ def secure_setup_checks():
     check(said == sorted([S_STEP1, S_HINT_SETUP, S_HINT_CHECK, S_ON_ALREADY, S_ON_DONE, S_OFF_SETUP, S_OFF_CHECK]),
           "the seven alerts say exactly these words", repr(said))
     check(all(t == S_NAME and c is False for t, _, c in al), "every alert is titled with the Shortcut's name and has only an OK button")
-    replies = [prm[i] for i in starts if not s_reads_mode(prm[i].get("WFInput"))]
-    check(len(starts) == 6 and len(replies) == 2, "six Ifs: the four mode tests and the two tests of the reply")
+    replies = [prm[i] for i in starts if not s_reads_mode(prm[i].get("WFInput")) and i not in dev_ifs]
+    check(len(starts) == 9 and len(replies) == 2 and len(dev_ifs) == 3,
+          "nine Ifs: the four mode tests, the three device tests and the two tests of the reply")
     check(all(p.get("WFCondition") == 100 for p in replies), "both Ifs on the reply test 'has any value' (code 100)",
           repr([p.get("WFCondition") for p in replies]))
     check(all(s_dig(p, "WFInput", "Variable", "Value", "VariableName") == "Trust Reply" for p in replies),
@@ -991,12 +1116,15 @@ def secure_setup_checks():
         return idents[k] if k >= 0 else None
     check(len(waits) == 5 and all(prev_real(i) in (OPEN, P + "openapp") for i in waits),
           "five Wait to Return actions, each straight after an Open URL or an Open App", repr(len(waits)))
-    apps = [p for i, p in zip(idents, prm) if i == P + "openapp"]
-    check(len(apps) == 2 and all(set(s_dig(p, "WFSelectedApp") or {}) == {"BundleIdentifier", "Name", "TeamIdentifier"}
-                                 and s_dig(p, "WFSelectedApp", "BundleIdentifier") == p.get("WFAppIdentifier") == S_SETTINGS
-                                 and s_dig(p, "WFSelectedApp", "Name") == "Settings" for p in apps),
-          "both Open App actions open Settings (" + S_SETTINGS + ") and write the app descriptor of ToolKit's WFSelectedApp: "
-          "BundleIdentifier, Name and TeamIdentifier")
+    apps = [p for i, p in zip(idents, prm) if i == OPENAPP]
+    named = {S_SETTINGS: "Settings", S_KEYCHAIN: "Keychain Access"}
+    check(len(apps) == 3 and sorted(str(p.get("WFAppIdentifier")) for p in apps) == sorted([S_SETTINGS, S_SETTINGS, S_KEYCHAIN])
+          and all(set(s_dig(p, "WFSelectedApp") or {}) == {"BundleIdentifier", "Name", "TeamIdentifier"}
+                  and s_dig(p, "WFSelectedApp", "BundleIdentifier") == p.get("WFAppIdentifier")
+                  and s_dig(p, "WFSelectedApp", "Name") == named.get(p.get("WFAppIdentifier")) for p in apps),
+          "three Open App actions: two open Settings (" + S_SETTINGS + ") in the walkthrough, one opens Keychain Access (" +
+          S_KEYCHAIN + ") in the trust mode, and each writes the app descriptor of ToolKit's WFSelectedApp: BundleIdentifier, "
+          "Name and TeamIdentifier")
     check(idents.count(OPEN) == 6, "six Open URL actions: three in the modes and three in the walkthrough")
 
     # -- parameters: what Shortcuts needs on every action. These are the documented causes of the run-time error
@@ -1016,9 +1144,10 @@ def secure_setup_checks():
         w = s_dig(prm[i].get("WFInput"), "Variable", "Value")
         name = w.get("VariableName") if isinstance(w, dict) and w.get("Type") == "Variable" else None
         text_copy.append(name is not None and kept.get(name) == {TXT})
-    check(len(starts) == 6 and all(text_copy),
-          "every one of the six Ifs tests a named variable that keeps a Text action's output, so a string or existence "
-          "test never reads the Shortcut Input, a reply or a dictionary itself (cause 3)", repr(text_copy))
+    check(len(starts) == 9 and all(text_copy),
+          "every one of the nine Ifs (the four mode tests, the three device tests, the two tests of the reply) tests a named "
+          "variable that keeps a Text action's output, so a string or existence test never reads the Shortcut Input, a "
+          "reply, a dictionary or the device value itself (cause 3)", repr(text_copy))
     scope, sets_at, branch_no, unset = [], [], {}, []
     for i, (x, p) in enumerate(zip(idents, prm)):
         flow, gid = p.get("WFControlFlowMode"), p.get("GroupingIdentifier")
@@ -1217,6 +1346,61 @@ def secure_setup_checks():
     check(set(fetched) == {S_SEEN_SHORTCUT, S_SEEN_TRUST} and all(u.startswith("https://") == (u == S_SEEN_TRUST) for u in fetched),
           "Get Contents of URL goes only to the two seen URLs, and only the trust call uses https")
     check(sorted(str(rt.output) for rt in mruns) == sorted(S_OUT.values()), "the four modes give back four different words")
+
+    # the trust text on each kind of device. A Mac goes to Keychain Access; every other device takes the Settings path as
+    # before. The runs above ask an iPad (the runtime's default model), so they are also the regression for the iPad path:
+    # their timelines are the ones written before the device gate existed.
+    dev_runs = []
+
+    def device_run(model, fetch, want, kind, error=None):
+        rt = Runtime(actions, "http://127.0.0.1:9", "http://127.0.0.1:9", [], fetch=fetch, shortcut_input="trust",
+                     strict_tests=True, device_model=model)
+        rt.run()
+        dev_runs.append(rt)
+        tag = "trust on a device that says %r, %s" % (model, "box unreachable" if fetch is box_off
+                                                        else "https call fails" if fetch is untrusted else "box answers")
+        if error:
+            check(isinstance(rt.error, error) and rt.output is None,
+                  tag + ": Shortcuts stops with its own error and gives no output", repr((rt.error, rt.output)))
+        else:
+            check(rt.error is None, tag + ": no runtime error", repr(rt.error))
+            check(rt.output == "trust", tag + ": the output the page reads is trust, the same on every device", repr(rt.output))
+        check(ev(rt) == want, tag + ": it does only this, in this order", repr(ev(rt)))
+        check(rt.device_reads == 1, tag + ": the device is asked exactly once", repr(rt.device_reads))
+        check(rt.vars.get(S_KIND) == kind, tag + ": DeviceKind is %s" % kind, repr(rt.vars.get(S_KIND)))
+        check(rt.ui_log == [] and rt.alerts == [], tag + ": no alert and no menu")
+        return rt
+
+    to_keychain, to_settings = [("app", S_KEYCHAIN)], [("open", S_PREFS_ABOUT)]
+    for model, kind in (("Mac", "Mac"), ("Mac mini", "Mac"), ("MacBook Neo", "Mac"), ("iPad", "iPad"), ("iPad Pro", "iPad"),
+                        ("iPhone", "iPhone"), ("iPod touch", "iPhone"), ("", "iPhone")):
+        device_run(model, box_ok, (to_keychain if kind == "Mac" else to_settings) + [s1, s2, ("output", "trust")], kind)
+    device_run("Mac", box_off, to_keychain + [s1], "Mac", NetError)
+    device_run("Mac", untrusted, to_keychain + [s1, s2], "Mac", NetError)
+    device_run("iPhone", box_off, to_settings + [s1], "iPhone", NetError)
+    device_run("iPhone", untrusted, to_settings + [s1, s2], "iPhone", NetError)
+    mac_runs = [rt for rt in dev_runs if rt.device_model.startswith("Mac")]
+    other_runs = [rt for rt in dev_runs if rt not in mac_runs]
+    check(len(mac_runs) == 5 and all(("app", S_KEYCHAIN) in rt.timeline and not any(e[0] == "open" for e in rt.timeline)
+                                     for rt in mac_runs),
+          "on a Mac the trust text launches Keychain Access and opens no URL: no prefs: link, which means nothing there",
+          repr(len(mac_runs)))
+    check(len(other_runs) == 7 and all(not any(e[0] == "app" for e in rt.timeline)
+                                       and ("open", S_PREFS_ABOUT) in rt.timeline for rt in other_runs),
+          "on an iPad, an iPhone or a device that says nothing useful the trust text launches no app and opens the Settings "
+          "About link, as before", repr(len(other_runs)))
+    ok_mac = next(rt for rt in dev_runs if rt.device_model == "Mac" and rt.error is None)
+    ok_ipad = next(rt for rt in dev_runs if rt.device_model == "iPad" and rt.error is None)
+    check(ev(ok_mac)[1:] == ev(ok_ipad)[1:] == [s1, s2, ("output", "trust")] and ok_mac.output == ok_ipad.output == "trust",
+          "a Mac and an iPad end on the same return path: the same two requests, then the same Stop and Output trust")
+    iad = next(rt for rt in mruns if rt.shortcut_input == "trust")
+    check(ev(iad) == ev(ok_ipad) == [("open", S_PREFS_ABOUT), s1, s2, ("output", "trust")] and iad.device_reads == 1,
+          "the iPad's trust run is exactly the run written before the device gate: Open URL on the Settings About link, the "
+          "two requests, Stop and Output trust", repr(ev(iad)))
+    check(all(rt.device_reads == (1 if rt.shortcut_input == "trust" else 0) for rt in runs + allm + dev_runs),
+          "the device is asked only in the trust mode, once: never in ping, profile, settings or the walkthrough")
+    check({e[1] for rt in dev_runs for e in rt.timeline if e[0] == "app"} == {S_KEYCHAIN},
+          "on every kind of device Open App goes only to Keychain Access, and only on a Mac")
 
     # the strict model can fail: the first build's mode tests read the Shortcut Input itself, and on a run from the app
     # (no input) the model stops that run with the error the owner saw ("Please choose a value for each parameter")

@@ -10,7 +10,7 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>WFCommentActionText</key>
-				<string>KidsMediaSetup
+				<string>KidsMediaSetup - Remixed from the previous KidsMediaSetup. The trust text now asks the device what it is (Get Device Details). A Mac opens Keychain Access, where the KidsMedia Local CA is set to Always Trust. An iPad or iPhone opens Settings at About, as before.
 
 Helps a grown-up make this iPad trust the KidsMedia box, so its secure (https) address works.
 
@@ -31,7 +31,9 @@ Needs: the KidsMedia box on the same Wi-Fi. The first time, iOS asks whether Sho
 
 This shortcut was created via the following user prompt:
 
-&gt; Build an iPad Shortcut named KidsMediaSetup. iOS cannot install a profile or switch on trust from a Shortcut, so it opens the right pages, tells the box what ran, and checks the result. Run with the text ping it calls http://kidsmedia.local/state/v1/setup/seen?step=shortcut with Get Contents of URL and outputs pong, and nothing else. Run with the text profile, settings or trust it opens that page first (the profile on the box, or Settings at its install page or its About page), then makes the same call, and outputs the word; trust also calls https://kidsmedia.local/state/v1/setup/seen?step=trust; no alert in those modes. Run with no input it makes the first call and then guides the grown-up: send Safari to http://kidsmedia.local/state/v1/setup/profile, show the Settings steps (a best-effort Settings link and a plain Open Settings button for each), then call https://kidsmedia.local/state/v1/setup/seen?step=trust, which answers only while the certificate is trusted. Plain, short, kind wording. No secrets, no private key, no Console app.</string>
+&gt; Build an iPad Shortcut named KidsMediaSetup. iOS cannot install a profile or switch on trust from a Shortcut, so it opens the right pages, tells the box what ran, and checks the result. Run with the text ping it calls http://kidsmedia.local/state/v1/setup/seen?step=shortcut with Get Contents of URL and outputs pong, and nothing else. Run with the text profile, settings or trust it opens that page first (the profile on the box, or Settings at its install page or its About page), then makes the same call, and outputs the word; trust also calls https://kidsmedia.local/state/v1/setup/seen?step=trust; no alert in those modes. Run with no input it makes the first call and then guides the grown-up: send Safari to http://kidsmedia.local/state/v1/setup/profile, show the Settings steps (a best-effort Settings link and a plain Open Settings button for each), then call https://kidsmedia.local/state/v1/setup/seen?step=trust, which answers only while the certificate is trusted. Plain, short, kind wording. No secrets, no private key, no Console app.
+
+Remixed via /shortcuts-playground:remix.</string>
 			</dict>
 		</dict>
 		<dict>
@@ -656,9 +658,10 @@ The only addresses this Shortcut uses. The box answers on kidsmedia.local. The t
 			<dict>
 				<key>WFCommentActionText</key>
 				<string>--- TEXT MODE: trust ---
-- If Mode is trust, Open URL opens Settings at About (a link Apple does not document)
-- Then the same call as in profile, then Get Contents of URL on the Seen Trust URL variable. That https call works only once the certificate is trusted, so it can fail here; it comes last, so it cannot stop Settings opening
-- Then Stop and Output trust
+- If Mode is trust, the Device block asks the device what it is, once
+- A Mac opens Keychain Access, where the trust is set. An iPad or iPhone opens Settings at About (a link Apple does not document)
+- Then the same call as in profile, then Get Contents of URL on the Seen Trust URL variable. That https call works only once the certificate is trusted, so it can fail here; it comes last, so it cannot stop the app opening
+- Then Stop and Output trust, the same on every device
 - No alert and no fallback, as for settings</string>
 			</dict>
 		</dict>
@@ -698,6 +701,389 @@ The only addresses this Shortcut uses. The box answers on kidsmedia.local. The t
 		</dict>
 		<dict>
 			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.comment</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFCommentActionText</key>
+				<string>--- DEVICE ---
+- Get Device Details reads the Device Model, once
+- Text keeps it as text, and Set Variable keeps that Text as Device Model
+- DeviceKind starts as iPhone, the answer for any device that is neither a Mac nor an iPad
+- The two tests below change DeviceKind to Mac or iPad when the Device Model contains that word</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.getdevicedetails</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>A84AAACE-31E7-416C-9E36-204828D60F3A</string>
+				<key>WFDeviceDetail</key>
+				<string>Device Model</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.gettext</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>663FEF5A-3A66-4BB9-B720-81807284DF71</string>
+				<key>WFTextActionText</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>OutputName</key>
+								<string>Device Details</string>
+								<key>OutputUUID</key>
+								<string>A84AAACE-31E7-416C-9E36-204828D60F3A</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+							</dict>
+						</dict>
+						<key>string</key>
+						<string>￼</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.setvariable</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>85348779-31AE-4C1D-AC4F-3B84D75B6DBB</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputName</key>
+						<string>Text</string>
+						<key>OutputUUID</key>
+						<string>663FEF5A-3A66-4BB9-B720-81807284DF71</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+				<key>WFVariableName</key>
+				<string>Device Model</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.gettext</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>D9A695A6-E4CC-490A-BB70-E7E0A99B5A68</string>
+				<key>WFTextActionText</key>
+				<string>iPhone</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.setvariable</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>3A983D82-EDFA-4F82-9D9F-5525220C6CA3</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputName</key>
+						<string>Text</string>
+						<key>OutputUUID</key>
+						<string>D9A695A6-E4CC-490A-BB70-E7E0A99B5A68</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+				<key>WFVariableName</key>
+				<string>DeviceKind</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.comment</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFCommentActionText</key>
+				<string>- Input uses the Device Model text kept above
+- Condition checks whether it contains Mac
+- Then DeviceKind becomes Mac</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>1BFE4AD8-6CEB-4CB4-8F4F-60B6741DC771</string>
+				<key>UUID</key>
+				<string>A481F678-A47B-4B52-B9BD-B56882309D5A</string>
+				<key>WFCondition</key>
+				<integer>99</integer>
+				<key>WFConditionalActionString</key>
+				<string>Mac</string>
+				<key>WFControlFlowMode</key>
+				<integer>0</integer>
+				<key>WFInput</key>
+				<dict>
+					<key>Type</key>
+					<string>Variable</string>
+					<key>Variable</key>
+					<dict>
+						<key>Value</key>
+						<dict>
+							<key>Type</key>
+							<string>Variable</string>
+							<key>VariableName</key>
+							<string>Device Model</string>
+						</dict>
+						<key>WFSerializationType</key>
+						<string>WFTextTokenAttachment</string>
+					</dict>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.gettext</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>1751E504-4108-4FE1-ACC2-D8977AA6F81D</string>
+				<key>WFTextActionText</key>
+				<string>Mac</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.setvariable</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>9BA35FAA-FDFD-47EF-BC90-EE2CE69F192E</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputName</key>
+						<string>Text</string>
+						<key>OutputUUID</key>
+						<string>1751E504-4108-4FE1-ACC2-D8977AA6F81D</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+				<key>WFVariableName</key>
+				<string>DeviceKind</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>1BFE4AD8-6CEB-4CB4-8F4F-60B6741DC771</string>
+				<key>UUID</key>
+				<string>1F99CA08-244A-4151-8F67-6FEFF87EDD9B</string>
+				<key>WFControlFlowMode</key>
+				<integer>2</integer>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.comment</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFCommentActionText</key>
+				<string>- Input uses the Device Model text kept above
+- Condition checks whether it contains iPad
+- Then DeviceKind becomes iPad</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>15CA94E4-202D-4B7E-9B65-E8A460BB4210</string>
+				<key>UUID</key>
+				<string>E02B24B5-9A53-4EEF-9790-CF3458938AAF</string>
+				<key>WFCondition</key>
+				<integer>99</integer>
+				<key>WFConditionalActionString</key>
+				<string>iPad</string>
+				<key>WFControlFlowMode</key>
+				<integer>0</integer>
+				<key>WFInput</key>
+				<dict>
+					<key>Type</key>
+					<string>Variable</string>
+					<key>Variable</key>
+					<dict>
+						<key>Value</key>
+						<dict>
+							<key>Type</key>
+							<string>Variable</string>
+							<key>VariableName</key>
+							<string>Device Model</string>
+						</dict>
+						<key>WFSerializationType</key>
+						<string>WFTextTokenAttachment</string>
+					</dict>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.gettext</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>0CED9119-6298-4219-B4D6-7A2A501D8D52</string>
+				<key>WFTextActionText</key>
+				<string>iPad</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.setvariable</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>B54482A7-06F3-4066-94EA-77E9943EF544</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputName</key>
+						<string>Text</string>
+						<key>OutputUUID</key>
+						<string>0CED9119-6298-4219-B4D6-7A2A501D8D52</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+				<key>WFVariableName</key>
+				<string>DeviceKind</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>15CA94E4-202D-4B7E-9B65-E8A460BB4210</string>
+				<key>UUID</key>
+				<string>A1B54491-7FDA-46D8-96F3-85F3E729F208</string>
+				<key>WFControlFlowMode</key>
+				<integer>2</integer>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.comment</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFCommentActionText</key>
+				<string>- Input uses DeviceKind, a Text
+- A Mac opens Keychain Access, where the KidsMedia Local CA is set to Always Trust (Keychain Access has no link, so Open App is the way in)
+- An iPad or iPhone opens Settings at About (a link Apple does not document), as before
+- Both go on to the same calls to the box and the same Stop and Output</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>58227F41-35A5-4E14-B431-11B4463AFACC</string>
+				<key>UUID</key>
+				<string>D3C82986-0F47-4B68-9BAE-C44157BF1CAC</string>
+				<key>WFCondition</key>
+				<integer>4</integer>
+				<key>WFConditionalActionString</key>
+				<string>Mac</string>
+				<key>WFControlFlowMode</key>
+				<integer>0</integer>
+				<key>WFInput</key>
+				<dict>
+					<key>Type</key>
+					<string>Variable</string>
+					<key>Variable</key>
+					<dict>
+						<key>Value</key>
+						<dict>
+							<key>Type</key>
+							<string>Variable</string>
+							<key>VariableName</key>
+							<string>DeviceKind</string>
+						</dict>
+						<key>WFSerializationType</key>
+						<string>WFTextTokenAttachment</string>
+					</dict>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.openapp</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>2C5FC003-502A-4D40-B447-0FA4CE1688DF</string>
+				<key>WFAppIdentifier</key>
+				<string>com.apple.keychainaccess</string>
+				<key>WFSelectedApp</key>
+				<dict>
+					<key>BundleIdentifier</key>
+					<string>com.apple.keychainaccess</string>
+					<key>Name</key>
+					<string>Keychain Access</string>
+					<key>TeamIdentifier</key>
+					<string>0000000000</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>58227F41-35A5-4E14-B431-11B4463AFACC</string>
+				<key>UUID</key>
+				<string>10FEC339-6965-49CF-8801-98CCA16757B6</string>
+				<key>WFControlFlowMode</key>
+				<integer>1</integer>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
 			<string>is.workflow.actions.openurl</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
@@ -715,6 +1101,19 @@ The only addresses this Shortcut uses. The box answers on kidsmedia.local. The t
 					<key>WFSerializationType</key>
 					<string>WFTextTokenAttachment</string>
 				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>58227F41-35A5-4E14-B431-11B4463AFACC</string>
+				<key>UUID</key>
+				<string>80AA3FFC-5F4F-42A3-A051-449988FDC04A</string>
+				<key>WFControlFlowMode</key>
+				<integer>2</integer>
 			</dict>
 		</dict>
 		<dict>
