@@ -818,7 +818,7 @@ export function notchGeometry(sr, br) {
   const padBottom = height - tileTop - tileH;
   return {
     left, width: w, height, tileH, rowTileH: h, arc: a, tileTop, padBottom,
-    playDy: a.cy + tileH / 2 - (height - padBottom),      // the Play triangle stays on the controls' centre line (#44): its box sits this far lower than the tile row
+    playDy: 0,      // #65 (5.38): the Play triangle sits on the poster row's centre. Until 5.37 it stayed on the controls' centre line (#44), which put it a.cy + tileH / 2 - (height - padBottom) (8 px on the iPad) lower than the posters
     gapRoom: Math.max(0, w - fixed),
     rowWidth: br.right - sr.left, rowRoom: Math.max(0, br.right - sr.left - rowFixed),
   };
@@ -1239,7 +1239,13 @@ export function alignResidual(items, shifts, line) {
  * claudedocs/research/2026-12-09-glyph-align (align.mjs renders, align.py measures, alignShifts computes). The CSS carries the same numbers (a test compares them).
  * The magnifier's 3.05 px is the up-shift #34 gave it, taken back on the vertical axis only: the row line is now the one rule; its left shift stays.
  */
-export const GLYPH_SHIFT = { book: -0.59, calendar: -0.37, star: -1.18, arrowAsc: 1.86, arrowDesc: -1.86, search: 3.05, play: 0 };
+export const GLYPH_SHIFT = { book: -0.59, calendar: -0.37, star: -1.18, arrowAsc: 1.86, arrowDesc: -1.86, search: -2.02, play: 0 };   // search: the vertical part of the magnifier's translate since 5.38 (#65), see SEARCH_GLYPH
+/**
+ * The magnifier (v5.38, #65: "reduce size of magnifying glass symbol and move up and to the left"). It is 20% smaller, once (54 to 43 px, the stroke scales with the viewBox), and its RING (the heavy end;
+ * the handle weighs less) sits `ringDx`, `ringDy` px from the middle of its 80 px button: 8 left and 7 up (4.7 and 3.1 in 5.37). The CSS translate is the difference between that and where the viewBox
+ * leaves the ring (measured in WebKit by claudedocs/research/2026-12-10-recents-play-and-search/glyphs.mjs); the button, its tap target and the open bar do not change.
+ */
+export const SEARCH_GLYPH = { size: 43, sizeBefore: 54, ringDx: -8, ringDy: -7, shiftX: -4.24, shiftY: -2.02 };
 
 // ====================================================================== footer toggle 20% smaller, notch fading to 80% (v5.13, #45) --
 /** The TV Shows / Movies toggle is drawn at this fraction of its v5.12 size: CSS `--ts` on .toggle scales its height, label, emoji, padding and width cap together (a test compares them). */

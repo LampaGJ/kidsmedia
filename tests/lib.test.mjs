@@ -1051,7 +1051,7 @@ test('detail pages (#34): the poster starts at the screen edge and the page top;
 test('search glyph (#34): bigger, with the lens shifted up and left by the viewBox, not by a transform', () => {
   const html = readCss(new URL('../web/index.html', import.meta.url), 'utf8');
   assert.ok(/id="searchBtn"[^>]*>\s*<svg viewBox="1\.1 1\.5 24 24"/.test(html));
-  assert.ok(/\.s-go svg \{ width: 54px; height: 54px; stroke-width: 3\.2; \}/.test(CSS) && !/\.s-go svg[^{]*\{[^}]*transform/.test(CSS));
+  assert.ok(/\.s-go svg \{ width: 43px; height: 43px; stroke-width: 3\.2; \}/.test(CSS) && !/\.s-go svg[^{]*\{[^}]*transform/.test(CSS));
 });
 
 test('icons (#34): make-icon.py places the play triangle by its centroid, left of centre, and the manifest and links carry a version', () => {
@@ -1406,7 +1406,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.37.0', 'app.js?b=5.37.0', 'lib.js?b=5.37.0', 'sfx.js?b=5.37.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.38.0', 'app.js?b=5.38.0', 'lib.js?b=5.38.0', 'sfx.js?b=5.38.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -1705,7 +1705,7 @@ test('#43 static: sfx.js makes the context at load, decodes all clips in the bac
 });
 
 // ------------------------------------------------------------------ the notch only with recents (#44) --
-import { notchShouldShow, notchStep, alignShifts, alignResidual, GLYPH_SHIFT } from '../web/lib.js';
+import { notchShouldShow, notchStep, alignShifts, alignResidual, GLYPH_SHIFT, SEARCH_GLYPH } from '../web/lib.js';
 test('#44 notch: shown only with recents; it enters once when it first shows on Home; it exits when the recents vanish on Home; nothing happens away from Home', () => {
   assert.equal(notchShouldShow(0), false); assert.equal(notchShouldShow(1), true); assert.equal(notchShouldShow(NaN), false); assert.equal(notchShouldShow(undefined), false);
   assert.deepEqual(notchStep(false, false, true), { shown: false, event: 'none' });          // no recents on Home: nothing
@@ -1743,7 +1743,7 @@ test('#44 glyph shifts: the CSS carries exactly the measured numbers in GLYPH_SH
   assert.ok(rule('.seg-label svg[data-g="star"]').body.includes(`translate: 0 ${px(GLYPH_SHIFT.star)}`));
   assert.ok(rule('.seg-arrow[data-dir="asc"] svg').body.includes(`translate: 0 ${px(GLYPH_SHIFT.arrowAsc)}`));
   assert.ok(rulesOf(CSS).some((r) => r.sel === '.seg-arrow[data-dir="desc"] svg' && r.body.includes(`translate: 0 ${px(GLYPH_SHIFT.arrowDesc)}`)));
-  assert.ok(rule('#searchBtn svg').body.includes(`translate: 0 ${px(GLYPH_SHIFT.search)}`));
+  assert.ok(rule('#searchBtn svg').body.includes(`translate: ${px(SEARCH_GLYPH.shiftX)} ${px(GLYPH_SHIFT.search)}`) && GLYPH_SHIFT.search === SEARCH_GLYPH.shiftY, '#65: the magnifier translate is the CSS of SEARCH_GLYPH');
   assert.equal(GLYPH_SHIFT.play, 0);
   assert.ok(/data-g="\$\{name\}"/.test(readFileSync(new URL('../web/app.js', import.meta.url), 'utf8')));
   assert.ok(!/\.seg-arrow\[data-dir="desc"\] svg \{[^}]*translate[^}]*transform/.test(CSS), 'translate and the arrow turn stay separate properties');
@@ -2085,7 +2085,7 @@ test('notch geometry (#53): no top padding but the tight glow\'s reach; the notc
   assert.equal(g.height, 106); assert.equal(g.padBottom, NOTCH_BELOW); assert.equal(g.padBottom, 8, 'bottom padding as it was');
   assert.equal(g.height, SR.bottom, 'the notch ends level with the controls (it hung 8 px lower)');
   assert.equal(notchPath(834, SR, BR, g.height).r, 40, 'the bottom corners are still the buttons\' radius (#50)');
-  assert.equal(g.playDy, 8); assert.equal(g.height - g.padBottom + g.playDy, a.cy + g.tileH / 2, 'the Play button\'s bottom is the controls\' centre line plus half a tile: its triangle stays on cy (#44)');
+  assert.equal(g.playDy, 0, '#65: the triangle is on the poster row\'s centre, no longer 8 px lower on the controls\' line'); assert.equal(a.cy + g.tileH / 2 - (g.height - g.padBottom), 8, 'the raise is exactly the 8 px the controls\' line used to put it lower (#44)');
   // an iPad home-screen app: the buttons sit lower, the band is thicker; the notch never gets shorter than the controls, so the corners stay round
   const lo = notchGeometry({ ...SR, top: 50, bottom: 130 }, { ...BR, top: 50, bottom: 130 }), al = notchArc({ ...SR, top: 50, bottom: 130 }, { ...BR, top: 50, bottom: 130 });
   assert.equal(lo.tileTop - al.tb, NOTCH_TOP_INSET); assert.ok(lo.height >= 130 && lo.height - lo.padBottom - lo.tileTop === 80);
@@ -2157,7 +2157,7 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
   assert.ok(/\.cards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(html) && !/max-width: 680px/.test(html), '2x2 at every size, not a narrow column');
   assert.ok(!/class="num"|<details|Do it by hand|id="next"|id="check"/.test(html), 'no numbered steps, no single Next button, no by-hand section');
   for (const k of ['shortcut', 'certificate', 'motion', 'camera']) assert.ok(new RegExp(`<a class="btn" role="button" data-k="${k}">`).test(html), 'a bottom button on the ' + k + ' card');
-  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.37\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
+  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.38\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
   assert.ok(/fetch\('https:\/\/' \+ HOST \+ '\/healthz', \{ mode: 'no-cors'/.test(html) && /HOST = 'kidsmedia\.local'/.test(html) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 8000\)/.test(html) && /setInterval\(function \(\) \{ if \(!document\.hidden && certTrusted !== true\) testCert\(\); \}, 3000\)/.test(html), 'the trust test: no-cors, 8 s, every 3 s while visible and not green');
   assert.ok(/addEventListener\('pageshow'/.test(html) && /addEventListener\('visibilitychange'/.test(html) && /p\.onchange/.test(html), 'it re-reads when the page comes back and when a permission changes');
   assert.ok(/location\.replace\('https:\/\/' \+ HOST \+ '\/secure#' \+ hopFragment\(\{ sc: saved\.sc, at: saved\.at, now: Date\.now\(\) \}\)\)/.test(html) && /window\.isSecureContext === true \|\| location\.protocol !== 'http:'/.test(html), 'trusted on http: it goes to https by itself, carrying the setup flag, the Shortcut state and the certificate in the hash');
@@ -2659,4 +2659,26 @@ test('secure page (#66, 5.37.0): WebKit with touch taps: a camera call that neve
   const a0 = before.find((r) => r.name[0] === 'A').extra; assert.deepEqual([a0.at4s.camera.state, a0.at4s.camera.live, a0.at4s.motion.live], ['working', false, false], 'cause 1 on 5.35.0: the camera pinned at working, both buttons dead');
   const b0 = before.find((r) => r.name[0] === 'B').extra; assert.ok(b0.afterSecondTap.calls.some((c) => c.startsWith('motion:pointerup')), 'cause 2 on 5.35.0: the motion call was made from pointerup');
   const b1 = after.find((r) => r.name[0] === 'B').extra; assert.ok(!b1.afterSecondTap.calls.some((c) => c.startsWith('motion:pointerup')));
+});
+
+test('#65 (5.38.0): the Play triangle sits on the poster row, the magnifier is 20% smaller with its ring 8 px left and 7 px up; nothing else moves', () => {
+  const rd = (t) => JSON.parse(readFileSync(new URL('../claudedocs/research/2026-12-10-recents-play-and-search/glyphs-' + t + '.json', import.meta.url), 'utf8'));
+  const before = rd('before'), after = rd('after');
+  assert.deepEqual(Object.keys(after), ['iphone-portrait', 'ipad-portrait', 'ipad-landscape', 'iphone-landscape']);
+  for (const [k, a] of Object.entries(after)) {
+    const b = before[k];
+    assert.equal(a.errs, 0); assert.equal(a.minis, b.minis);
+    assert.ok(Math.abs(a.playToPosterRow) <= 1, k + ': the triangle\'s centre is within 1 px of the poster row\'s centre: ' + a.playToPosterRow);
+    if (b.mode === 'gap') assert.equal(Math.round((b.playToControlsLine - a.playToControlsLine) * 2) / 2, 8, k + ': the triangle moved up 8 px off the controls\' line');
+    else assert.equal(a.playToPosterRow, b.playToPosterRow, k + ': the row-mode notch already had it on the posters');
+    assert.deepEqual([a.searchBtn.w, a.searchBtn.h], [80, 80]); assert.deepEqual([b.searchBtn.w, b.searchBtn.h], [80, 80]);
+    assert.deepEqual([a.playBox.w, a.playBox.h], [b.playBox.w, b.playBox.h], 'the Play tap target is unchanged');
+    assert.equal(b.searchSvgBox, SEARCH_GLYPH.sizeBefore); assert.equal(a.searchSvgBox, SEARCH_GLYPH.size);
+    assert.ok(Math.abs(a.ringDx - SEARCH_GLYPH.ringDx) <= 0.25 && Math.abs(a.ringDy - SEARCH_GLYPH.ringDy) <= 0.25, k + ': the ring is where SEARCH_GLYPH says: ' + [a.ringDx, a.ringDy]);
+    assert.ok(a.ringDx < b.ringDx && a.ringDy < b.ringDy, 'the ring moved left and up');
+    assert.ok(Math.abs(a.open.ringDx - a.ringDx) <= 0.25 && Math.abs(a.open.ringDy - a.ringDy) <= 0.25 && a.open.open === 'true', 'open state: the same ring place');
+    assert.equal(Math.round(SEARCH_GLYPH.size / SEARCH_GLYPH.sizeBefore * 100), 80, '20% smaller');
+  }
+  const app = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8');
+  assert.ok(/\.stplay \{[^}]*width: 72px; height: var\(--th, 80px\)/.test(app) && /margin-bottom: calc\(-1 \* var\(--play-dy, 0px\)\)/.test(app), 'the Play tap target and its margin rule are unchanged');
 });

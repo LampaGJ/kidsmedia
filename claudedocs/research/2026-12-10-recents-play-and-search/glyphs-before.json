@@ -1,0 +1,154 @@
+{
+ "iphone-portrait": {
+  "vw": 393,
+  "mode": "row",
+  "minis": 4,
+  "playBox": {
+   "w": 72,
+   "h": 80
+  },
+  "searchBtn": {
+   "w": 80,
+   "h": 80
+  },
+  "controlsCy": 66,
+  "searchBtnCy": 66,
+  "posterRowCy": 166,
+  "playCentroid": {
+   "x": 57.12425,
+   "y": 165.5
+  },
+  "playTriangleInkH": 40.5,
+  "ringCentre": {
+   "x": 334.275,
+   "y": 62.92499923706055
+  },
+  "searchBtnCentre": {
+   "x": 339,
+   "y": 66
+  },
+  "ringDiameterOuter": 38.699999999999996,
+  "searchSvgBox": 54,
+  "searchTranslate": "0px 3.05px",
+  "playToControlsLine": 99.5,
+  "playToPosterRow": -0.5,
+  "ringDx": -4.725000000000023,
+  "ringDy": -3.075000762939453,
+  "ringToControlsLine": -3.075000762939453,
+  "errs": 0
+ },
+ "ipad-portrait": {
+  "vw": 834,
+  "mode": "gap",
+  "minis": 4,
+  "playBox": {
+   "w": 72,
+   "h": 80
+  },
+  "searchBtn": {
+   "w": 80,
+   "h": 80
+  },
+  "controlsCy": 66,
+  "searchBtnCy": 66,
+  "posterRowCy": 58,
+  "playCentroid": {
+   "x": 218.12425,
+   "y": 65.5
+  },
+  "playTriangleInkH": 40.5,
+  "ringCentre": {
+   "x": 775.275,
+   "y": 62.92499923706055
+  },
+  "searchBtnCentre": {
+   "x": 780,
+   "y": 66
+  },
+  "ringDiameterOuter": 38.699999999999996,
+  "searchSvgBox": 54,
+  "searchTranslate": "0px 3.05px",
+  "playToControlsLine": -0.5,
+  "playToPosterRow": 7.5,
+  "ringDx": -4.725000000000023,
+  "ringDy": -3.075000762939453,
+  "ringToControlsLine": -3.075000762939453,
+  "errs": 0
+ },
+ "ipad-landscape": {
+  "vw": 1180,
+  "mode": "gap",
+  "minis": 4,
+  "playBox": {
+   "w": 72,
+   "h": 80
+  },
+  "searchBtn": {
+   "w": 80,
+   "h": 80
+  },
+  "controlsCy": 66,
+  "searchBtnCy": 66,
+  "posterRowCy": 58,
+  "playCentroid": {
+   "x": 218.12425,
+   "y": 65.5
+  },
+  "playTriangleInkH": 40.5,
+  "ringCentre": {
+   "x": 1121.275,
+   "y": 62.92499923706055
+  },
+  "searchBtnCentre": {
+   "x": 1126,
+   "y": 66
+  },
+  "ringDiameterOuter": 38.699999999999996,
+  "searchSvgBox": 54,
+  "searchTranslate": "0px 3.05px",
+  "playToControlsLine": -0.5,
+  "playToPosterRow": 7.5,
+  "ringDx": -4.724999999999909,
+  "ringDy": -3.075000762939453,
+  "ringToControlsLine": -3.075000762939453,
+  "errs": 0
+ },
+ "iphone-landscape": {
+  "vw": 844,
+  "mode": "gap",
+  "minis": 4,
+  "playBox": {
+   "w": 72,
+   "h": 80
+  },
+  "searchBtn": {
+   "w": 80,
+   "h": 80
+  },
+  "controlsCy": 66,
+  "searchBtnCy": 66,
+  "posterRowCy": 58,
+  "playCentroid": {
+   "x": 218.12425,
+   "y": 65.5
+  },
+  "playTriangleInkH": 40.5,
+  "ringCentre": {
+   "x": 785.275,
+   "y": 62.92499923706055
+  },
+  "searchBtnCentre": {
+   "x": 790,
+   "y": 66
+  },
+  "ringDiameterOuter": 38.699999999999996,
+  "searchSvgBox": 54,
+  "searchTranslate": "0px 3.05px",
+  "playToControlsLine": -0.5,
+  "playToPosterRow": 7.5,
+  "ringDx": -4.725000000000023,
+  "ringDy": -3.075000762939453,
+  "ringToControlsLine": -3.075000762939453,
+  "errs": 0
+ }
+}

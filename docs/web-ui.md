@@ -888,7 +888,7 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
   requests; that file is not part of this change.
 - **Start-up is failure-safe (black-screen fix, 2026-12-09).** The owner's device showed only black after v5.1 was deployed; the simulator
   never reproduced it (details and evidence: `claudedocs/research/2026-12-09-black-screen/README.md`). Four rules now hold, each with a
-  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.37.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
+  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.38.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
   watchdog's `B`), `app.js` (`lib.js?b=`, `sfx.js?b=`) and `sfx.js` (`lib.js?b=`); a browser that holds an old `lib.js` under another url
   can never pair it with a new `app.js`. **Change the id in all six places when a web file changes in a way an older copy of another file
   would break (a new export, a new element id); the test fails if they differ.** (2) Sound is optional: `app.js` loads `sfx.js` with a
@@ -1456,3 +1456,12 @@ Owner, 2026-12-10, on a real device: "the camera and motion permissions do not s
 - **A conflict with #62, decided in favour of #66.** The strict order dims Motion while Camera is next; #66 says no card is dead. Motion stays dim and not gold (one gold card is unchanged), but its button is live. The disabled-while-dim rule now applies to the top row and to the lower row before it opens.
 - **Evidence:** `claudedocs/research/2026-12-10-secure-permission-taps/` (`taps.mjs`, `results-before.jsonl` from 5.35.0, `results.jsonl`, screenshots): camera never answers, motion refused once, motion never answers, granted, denied; four sizes, touch taps. Tests: 201.
 - **Only a real iPad can confirm:** that the prompts now show, that `touchend` or `click` is accepted for the motion call, and what a camera call without a tap does on that iOS.
+
+## The recents Play triangle is higher; the magnifier is smaller, up and left (5.38.0, #65)
+
+Owner, 2026-12-10: "move the recents play button higher, reduce size of magnifying glass symbol and move up and to the left."
+
+- **Play triangle: the line that moved.** Until 5.37 the triangle sat on the controls' centre line (#44), the line the sort and search glyphs share. In the gap notch (iPad both ways, iPhone landscape) that put it 8 px lower than the posters. Now it sits on the poster row's centre: `notchGeometry().playDy` is 0 (`--play-dy` in `app.js`). Measured in WebKit (triangle centroid): against the controls' line -0.5 px before, -8.5 px after; against the poster row +7.5 px before, -0.5 px after (iPad portrait and landscape, iPhone landscape). The row notch under the controls (iPhone portrait) already had it on the posters (-0.5 px both times) and does not change. The triangle's size, its 72 by 80 px tap target, the notch and the recents did not change.
+- **Magnifier.** It is 20% smaller, once (54 to 43 px, `SEARCH_GLYPH` in `lib.js`; the stroke scales with the viewBox). The ring is the heavy end, so the ring is what is placed: its centre is 8 px left and 7 px up of the middle of the 80 px button (it was 4.73 left and 3.08 up), by one `translate` in `app.css`. Open and closed are the same element and measured the same (-8 and -7 px). The button, the open bar and the tap target did not change.
+- **Evidence:** `claudedocs/research/2026-12-10-recents-play-and-search/` (`glyphs.mjs`, `glyphs-before.json`, `glyphs-after.json`, screenshots before and after at iPad and iPhone, portrait and landscape; the ring crops). Test: "#65 (5.38.0)" in `tests/lib.test.mjs`.
+- **Only a real iPad can confirm:** the look (is 8 left and 7 up enough, is 80% small enough) and the Play triangle's new place against the posters on the device's own status-bar offset.

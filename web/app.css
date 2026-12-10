@@ -134,7 +134,7 @@ body[data-search="open"] .sscrim {
    bar now sits --sring + --sgap in from each edge, so the whole ring is on screen with an even gap. Gold (--sun), open, focused or typing. */
 .sbar[data-open="true"], .sbar[data-open="true"]:focus-within { right: var(--sinR); width: calc(100vw - var(--sinL) - var(--sinR)); box-shadow: 0 8px 22px rgba(0,0,0,.5), 0 0 0 var(--sring) var(--sun); }
 .s-go { flex: none; width: var(--sb); height: var(--sb); display: grid; place-items: center; border-radius: 50%; color: var(--bg); }
-.s-go svg { width: 54px; height: 54px; stroke-width: 3.2; }   /* v5.3 (#34): glyph ink 26 to 44 px; the viewBox is shifted in index.html so the lens (the heavy end) sits up and left of the circle's centre */
+.s-go svg { width: 43px; height: 43px; stroke-width: 3.2; }   /* v5.3 (#34): glyph ink 26 to 44 px; the viewBox is shifted in index.html so the lens (the heavy end) sits up and left of the circle's centre */
 .sbar input {
   flex: 1; min-width: 0; height: 100%; padding: 0 6px 0 0; border: 0; background: transparent; color: var(--bg); outline: none;
   -webkit-appearance: none; appearance: none; font-size: clamp(32px, 6vw, 46px); font-weight: 900; letter-spacing: .01em;
@@ -592,7 +592,7 @@ body:has(.mini.latest.fired) .nglow i { animation: minipop var(--dur-pop) var(--
 .seg-label svg[data-g="star"] { translate: 0 -1.18px; }
 .seg-arrow[data-dir="asc"] svg { translate: 0 1.86px; }
 .seg-arrow[data-dir="desc"] svg { translate: 0 -1.86px; }
-#searchBtn svg { translate: 0 3.05px; }
+#searchBtn svg { translate: -4.24px -2.02px; }   /* v5.38 (#65): the magnifier is 20% smaller (54 to 43 px; the stroke scales with the viewBox) and its ring sits 8 px left and 7 px up of the button's centre (SEARCH_GLYPH in lib.js; it was 4.7 left and 3.1 up). The ring is the heavy end, so the ring is what is placed */
 
 /* ====================================================================== motion kit (v5.1, #32): the text below is claudedocs/research/2026-12-09-ui-sounds-and-motion/motion/motion.css, byte for byte (a test checks it) */
 /* KidsMedia motion kit (#32, Phase A). Paste AFTER the existing rules of web/app.css, then delete the declarations listed in
