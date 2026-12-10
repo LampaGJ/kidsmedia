@@ -1122,8 +1122,8 @@ test('fullscreen routes (#29): iPhone drops playsinline so play() itself goes fu
 
 test('movie page (#26): the poster size comes from the shared tokens, and the score chips end the facts line', () => {
   assert.ok(/--mscale-p:\s*1\.25/.test(CSS) && !/--mscale-l/.test(CSS));
-  assert.ok(/--mpw:\s*min\(44vw, calc\(\(100dvh - var\(--ptop\) - 12px\) \* 2 \/ 3\)\)/.test(CSS));
-  assert.ok(/\.moviehead \.hero \{ height: calc\(min\(40dvh, 112vw\) \* var\(--mscale-p\)\); \}/.test(CSS));
+  assert.ok(/--mpw:\s*min\(44vw, calc\(\(100svh - var\(--ptop\) - 12px\) \* 2 \/ 3\)\)/.test(CSS), '#75: svh');
+  assert.ok(/\.moviehead \.hero \{ height: calc\(min\(40svh, 112vw\) \* var\(--mscale-p\)\); \}/.test(CSS), '#75: svh; the fit block overrides it on the movie page');
   const src = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
   assert.ok(/movieFacts\(\[rec\.year, runtime\(f0\.durationMin\), rec\.rating\], chips\(rec\)\)/.test(src) && !/chips center/.test(src));
 });
@@ -1406,7 +1406,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.40.0', 'app.js?b=5.40.0', 'lib.js?b=5.40.0', 'sfx.js?b=5.40.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.40.1', 'app.js?b=5.40.1', 'lib.js?b=5.40.1', 'sfx.js?b=5.40.1'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -1816,7 +1816,7 @@ test('#45 a refresh is calm: one central switch in the CSS, the intros off, one 
   assert.ok(/takeRefresh\(sessionStorage, Date\.now\(\)\) && calmRoute\(location\.hash\)/.test(app) && /document\.documentElement\.dataset\.calm = '1'/.test(app));
   assert.ok(/if \(calmOn\) return;\s*\/\/ a refresh: the posters simply appear/.test(app) && /if \(calmOn\) return;\s*\/\/ a refresh: the notch is there, drawn, without the drop/.test(app));
   assert.ok(/!quiet && sfxDownPlay/.test(app) && /\['pointerdown', 'touchstart', 'keydown'\]/.test(app), 'sounds stay quiet until the first touch');
-  assert.ok(/scrollTo\(0, 0\); S\.homeY = 0; \}/.test(app) && !/calmfade/.test(app), 'back at the top; no fade of the body (it would hide the top band, #46)');
+  assert.ok(/if \(calmOn\) \{ scrollTo\(0, 0\); \}/.test(app) && !/calmfade/.test(app), 'back at the top; no fade of the body (it would hide the top band, #46)');
   assert.ok(/document\.addEventListener\('click', endCalm, true\); addEventListener\('hashchange', endCalm, true\)/.test(app));
   assert.ok(/for \(const e of document\.querySelectorAll\('\.enter'\)\) e\.classList\.remove\('enter'\)/.test(app), 'lifting the override cannot start an entrance');
   const rs = rulesOf(CSS);
@@ -2157,7 +2157,7 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
   assert.ok(/\.cards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(html) && !/max-width: 680px/.test(html), '2x2 at every size, not a narrow column');
   assert.ok(!/class="num"|<details|Do it by hand|id="next"|id="check"/.test(html), 'no numbered steps, no single Next button, no by-hand section');
   for (const k of ['shortcut', 'certificate', 'motion', 'camera']) assert.ok(new RegExp(`<a class="btn" role="button" data-k="${k}">`).test(html), 'a bottom button on the ' + k + ' card');
-  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.40\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
+  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.40\.1'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
   assert.ok(/fetch\('https:\/\/' \+ HOST \+ '\/healthz', \{ mode: 'no-cors'/.test(html) && /HOST = 'kidsmedia\.local'/.test(html) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 8000\)/.test(html) && /setInterval\(function \(\) \{ if \(!document\.hidden && certTrusted !== true\) testCert\(\); \}, 3000\)/.test(html), 'the trust test: no-cors, 8 s, every 3 s while visible and not green');
   assert.ok(/addEventListener\('pageshow'/.test(html) && /addEventListener\('visibilitychange'/.test(html) && /p\.onchange/.test(html), 'it re-reads when the page comes back and when a permission changes');
   assert.ok(/location\.replace\('https:\/\/' \+ HOST \+ '\/secure#' \+ hopFragment\(\{ sc: saved\.sc, at: saved\.at, now: Date\.now\(\) \}\)\)/.test(html) && /window\.isSecureContext === true \|\| location\.protocol !== 'http:'/.test(html), 'trusted on http: it goes to https by itself, carrying the setup flag, the Shortcut state and the certificate in the hash');
@@ -2794,4 +2794,49 @@ test('#68 WebKit evidence (hearts.mjs): one heart on a favourited show page, non
     assert.deepEqual([v.saved.airFromCardRight, v.saved.airFromCardBottom], [6, 6], k + ': AirPlay stays 6 px from the card corner'); assert.deepEqual([v.saved.air.w, v.saved.air.h], [56, 56]);
     assert.deepEqual(v.errs, [], k);
   }
+});
+
+// ---- #75 (5.40.1): every arrival is at the top; the movie page fits the screen and cannot shift
+const rd75 = (t) => JSON.parse(readFileSync(new URL('../claudedocs/research/2026-12-10-movie-fit-and-top/results-' + t + '.json', import.meta.url), 'utf8'));
+test('#75 Part A (static): no saved Home offset, no lock offset restored, scroll restoration set to manual on every route, every arrival scrolls to 0', () => {
+  const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8'), code = app.replace(/\/\/.*$/gm, '');
+  assert.ok(!/homeY|lockY/.test(code), 'S.homeY and S.lockY are gone');
+  assert.ok(/function route\(\) \{\s*if \('scrollRestoration' in history\) history\.scrollRestoration = 'manual';/.test(app), 'the mode belongs to each history entry: set on every route');
+  assert.ok(/renderRows\(\); scrollTo\(0, 0\);/.test(app) && /\{ scrollTo\(0, 0\); return; \}/.test(app) && /classList\.remove\('playing'\); document\.body\.style\.top = ''; scrollTo\(0, 0\);/.test(app) && /updateTabs\(\); scrollTo\(0, 0\); setColor\(rec\.color\);/.test(app));
+});
+test('#75 Part A (WebKit): before, Back to Home and closing the player landed at the old offset; after, every path lands at 0, at the four sizes', () => {
+  const b = rd75('before'), a = rd75('after');
+  assert.deepEqual(Object.keys(a), ['iphone-portrait', 'ipad-portrait', 'ipad-landscape', 'iphone-landscape']);
+  for (const [k, v] of Object.entries(a)) {
+    const x = v.arrivals;
+    assert.ok(x.homeScrolledTo > 0 && x.showScrolledTo > 0, k + ': the pages were really scrolled first');
+    for (const p of ['forwardToMovie', 'backHomeFromMovie', 'forwardToShow', 'backHomeFromShow', 'closePlayerToShow', 'closePlayerToMovie']) assert.equal(x[p], 0, k + ' ' + p);
+    assert.equal(b[k].arrivals.backHomeFromShow, b[k].arrivals.homeScrolledTo, k + ': the failing numbers: Back landed where Home had been left'); assert.equal(b[k].arrivals.closePlayerToShow, 700, k + ': and closing the player kept the show page at 700');
+    assert.deepEqual(v.errs, [], k);
+  }
+});
+test('#75 Parts B and C (WebKit): the movie page is never taller than the screen, one file or four, at the four sizes; the poster stays 2:3; the list of other files is its own scroller', () => {
+  const b = rd75('before'), a = rd75('after');
+  assert.ok(Object.values(b).filter((v) => v.one.top.scrollHeight > v.one.top.innerHeight).length >= 3, 'before: three of four sizes scrolled');
+  for (const [k, v] of Object.entries(a)) {
+    for (const t of [v.one.top, v.many.top]) {
+      assert.ok(t.scrollHeight <= t.innerHeight, k + ': scrollHeight ' + t.scrollHeight + ' <= innerHeight ' + t.innerHeight);
+      assert.ok(Math.abs(t.hero.w / t.hero.h - 2 / 3) < 0.01 && t.hero.h >= 150, k + ': a 2:3 poster, not cropped or stretched: ' + JSON.stringify(t.hero));
+      assert.ok(t.actions.t + t.actions.h <= t.innerHeight && t.title.t >= 0, k + ': the title and the action row are on the screen');
+    }
+    assert.equal(v.many.files, 4, k); assert.equal(v.many.top.alts.length, 3, k); assert.equal(v.many.top.altListScrolls.ov, 'auto', k);
+    if (k.endsWith('portrait')) assert.ok(v.many.top.hero.h < v.one.top.hero.h, k + ': the poster gave room to the alternates'); else assert.equal(v.many.top.hero.h, v.one.top.hero.h, k + ': landscape: the poster is as tall as the screen allows either way, the info column holds the list');
+    assert.equal(v.many.top.scrollY, 0, k); assert.deepEqual(v.errs, [], k);
+  }
+});
+test('#75 Part B (static): the poster and the movie page are sized from svh, never dvh, and the movie page is exactly one small viewport tall', () => {
+  const css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.ok(/#movie\.page:not\(\[hidden\]\) \{ display: flex; flex-direction: column; height: 100svh; min-height: 0;/.test(css), 'the page: 100svh, and no min-height: 100dvh to follow the toolbar');
+  const rule = (sel) => (css.match(new RegExp(sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' \\{[^}]*\\}')) || [''])[0];
+  for (const sel of ['.hero', '.moviehead .hero', '#movie .moviehead .hero']) assert.ok(!/dvh/.test(rule(sel)), sel + ' has no dvh');
+  assert.ok(/--mpw: min\(44vw, calc\(\(100svh - var\(--ptop\) - 12px\) \* 2 \/ 3\)\)/.test(css), 'the landscape poster width: svh');
+  assert.ok(/#movie \.movieinfo \{ display: flex; flex-direction: column; min-height: 0; height: calc\(100svh - var\(--ptop\) - 12px\); \}/.test(css), 'landscape: the info column is as tall as the poster');
+  assert.ok(/\.alts \{[^}]*overflow-y: auto; overscroll-behavior: contain;/.test(css) && /html:has\(body\[data-view="movie"\]\) \{ overscroll-behavior: none; \}/.test(css), 'only the list scrolls; no rubber band on the movie view');
+  const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
+  assert.ok(/h\('div', \{ class: 'alts' \}, \.\.\.more\.map\(\(f\) => h\('div', \{ class: 'altrow' \}/.test(app), 'the other files are one compact row each');
 });

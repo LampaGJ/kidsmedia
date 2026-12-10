@@ -888,7 +888,7 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
   requests; that file is not part of this change.
 - **Start-up is failure-safe (black-screen fix, 2026-12-09).** The owner's device showed only black after v5.1 was deployed; the simulator
   never reproduced it (details and evidence: `claudedocs/research/2026-12-09-black-screen/README.md`). Four rules now hold, each with a
-  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.40.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
+  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.40.1`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
   watchdog's `B`), `app.js` (`lib.js?b=`, `sfx.js?b=`) and `sfx.js` (`lib.js?b=`); a browser that holds an old `lib.js` under another url
   can never pair it with a new `app.js`. **Change the id in all six places when a web file changes in a way an older copy of another file
   would break (a new export, a new element id); the test fails if they differ.** (2) Sound is optional: `app.js` loads `sfx.js` with a
@@ -1500,3 +1500,25 @@ Owner, 2026-12-10: "conflict: favorites are at show level not episode level. cli
 - **Per-episode favorites are not built.** If wanted later they need a different icon (not the heart) and their own list.
 - **Evidence:** `claudedocs/research/2026-12-10-favorites-show-level/` (`hearts.mjs`, `results.json`: one `.heart` and no `.epheart` on 149 cards at all four sizes; the Favorites row 3, then 2 after the title heart is tapped off, then 3 again; screenshots). Tests: "#68 ..." in `tests/lib.test.mjs`.
 - **Only a real iPad can confirm:** the card's lower-right balance with one button, on a device that offers AirPlay.
+
+
+## Every page opens at the top; the movie page fits the screen (5.40.1, #75)
+
+Owner, 2026-12-10: "movie detail pages seem to shift layout on scroll--this should not happen. make sure that pages load at top of screen. it seems we load lower down in some cases? yes when going BACK to scrolling index e.g. show detail or homepage but not when going forward to a movie detail page or show page", and "(preferably movie detail pages wouldn't scroll at all!)"
+
+- **Part A: every arrival is at scrollY 0.** Measured before: Back to Home landed where Home had been left (500 after 500), and closing the player put the show page back at 700 and the movie page at 4, 115 or 93. Causes: `S.homeY` (saved on leaving Home, restored on Back), `S.lockY` (the offset the page had when playback began, restored on close), and WebKit's own history scroll restoration. All three are gone: `S.homeY` and `S.lockY` are deleted; `history.scrollRestoration = 'manual'` is set in `route()` on every route (the mode belongs to each history entry, and WebKit gives a new entry `auto`: setting it once at boot was not enough, found by measurement); the player's lock still keeps the page still behind the video but is let go at 0. After: forward to a movie, forward to a show, Back to Home from each, close the player from a show and from a movie: 0 at all four sizes. Pull-to-refresh and the in-page season and sort filters are untouched (a filter tap keeps the list where it is). **To give Back its old place again** it is one assignment each way in `route()`: save `S.homeY = scrollY` when leaving Home, and `scrollTo(0, S.homeY)` where the Home branch now calls `scrollTo(0, 0)`.
+- **Part C: the movie page is exactly one small viewport tall.** `#movie.page` is `100svh` (never dvh), a flex column in portrait: the poster takes the height left under the title, facts and action row, 2:3, never cropped (capped to the column width on a narrow screen); in landscape the two columns of #22 and #26, the info column as tall as the poster. A movie with several files lists the other files in `.alts`: one compact row each (the file's name, ellipsized, then its Play button), and only that list scrolls, inside its own box, with `overscroll-behavior: contain`. The movie view turns the page's rubber band off (`overscroll-behavior: none` on the root while `data-view="movie"`), the #37 touch guards are untouched.
+- **Numbers, document `scrollHeight` against `innerHeight`** (before / after, px; WebKit emulation, safe areas 0):
+
+| size | one file | four files | innerHeight | poster height, one file |
+|---|---|---|---|---|
+| iphone-portrait | 856 / 852 | 1317 / 852 | 852 | 426 to 457.8 |
+| ipad-portrait | 1194 / 1194 | 1447 / 1194 | 1194 | 597 to 797.7 |
+| ipad-landscape | 935 / 820 | 1014 / 820 | 820 | 778.8 to 778.8 |
+| iphone-landscape | 483 / 390 | 767 / 390 | 390 | 352 to 352 |
+
+- **No movie in the library has more than one file** (116 of 116 have one), so the four-file case is a synthetic movie (Aladdin with three extra paths, injected into `library.json` by the driver). A very small phone on its side needs no narrower poster than before: it is 234.7 px wide (352 tall), the same as 5.40.0; the info column holds the title, facts and Play, and the list of other files scrolls inside what is left.
+- **Part B: the shift.** The causes read from the code: the movie poster's width in landscape (`--mpw`) and its height in portrait came from `100dvh` / `40dvh`, which change while Safari's toolbar collapses on a scroll, and so did everything that flowed from them; `.page` also had `min-height: 100dvh`. Poster sizes (movie and show) now come from `svh`, the small viewport, which does not change while a toolbar collapses, and the movie page has no `min-height` that follows the toolbar. Images already carry `aspect-ratio` boxes (`.hero` 2 / 3, `.shot` 16 / 9), so a late image moves no text. **What the emulation cannot show:** Playwright's WebKit makes `svh`, `dvh` and `lvh` equal (the driver's probe: 932, 932, 932), so a viewport-height change mid-scroll moves the poster in both builds there; the proof is that the sizing rules contain no `dvh` (tested), that the movie page cannot scroll at all, and the units' definition. Only a real iPad or iPhone in Safari with its toolbar can confirm there is no shift left.
+- **Evidence:** `claudedocs/research/2026-12-10-movie-fit-and-top/` (`movie.mjs`, `results-before.json`, `results-after.json`, screenshots of the movie page, one file and four files, at the four sizes). Tests: "#75 ..." in `tests/lib.test.mjs`.
+- **Only a real iPad can confirm:** that a toolbar collapse no longer moves anything, and the look of the list of other files (its names are cut short on a phone: the files of one movie share a long prefix).
+- **Show page and Home.** The show page's portrait poster used `min(40dvh, 112vw)` too and is now `svh`; Home has no box sized from `dvh` (the `dvh` left in `app.css` is the body's `min-height`, a background fill that moves nothing, the page `min-height` on the other pages, and the grown-ups sheet's max height).

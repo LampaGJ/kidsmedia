@@ -239,7 +239,7 @@ body[data-strip="row"]:not([data-notch="off"]) #home { padding-top: calc(var(--s
 #movie.page, #show.page { padding-top: var(--ptop); }   /* v5.3: the page starts at the top; the Back button sits on the poster instead of pushing it down */
 .hero {
   position: relative; isolation: isolate; margin: 0 auto 20px; aspect-ratio: 2 / 3; overflow: hidden; border-radius: clamp(20px, 4vw, 32px);
-  height: min(40dvh, 112vw);
+  height: min(40svh, 112vw);                                     /* #75: svh, the small viewport: it does not change while a toolbar collapses on scroll, dvh did, and the poster moved with it */
   box-shadow: 0 24px 60px -10px rgba(0,0,0,.6), 0 0 90px -20px var(--c);
 }
 .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
@@ -264,7 +264,7 @@ body[data-strip="row"]:not([data-notch="off"]) #home { padding-top: calc(var(--s
 .showhead h1 { text-align: left; font-size: var(--h1-2c); margin-bottom: 6px; }
 .showinfo { padding-top: calc(var(--sb) + 4px); }   /* portrait: the title column starts under the search button, which sits over the top right (v5.3) */
 .showhead .meta { text-align: left; margin-bottom: 16px; font-size: var(--meta-2c); }
-.moviehead .hero { height: calc(min(40dvh, 112vw) * var(--mscale-p)); }      /* portrait: 15% smaller; the landscape rule below sets height: auto */
+.moviehead .hero { height: calc(min(40svh, 112vw) * var(--mscale-p)); }      /* portrait: the movie page's fit block (#75) replaces this with the height that is left; the landscape rule below sets height: auto */
 .moviehead, .movieinfo { display: contents; }               /* portrait: no box of their own; landscape rules are at the end of the file */
 .pills { display: flex; flex-wrap: wrap; gap: 10px; }
 .pill {
@@ -549,7 +549,7 @@ body:has(.mini.latest.fired) .nglow i { animation: minipop var(--dur-pop) var(--
   --ptop: calc(var(--sat) + var(--ctop));                    /* landscape: the head starts level with the Back button, not under it */
   --clear-back: max(0px, calc(var(--edgeL) + var(--sb) + 14px - ((100vw - min(100vw, 1100px)) / 2 + var(--padx))));   /* ...and to its right */
   --mscale-p: 1.25;                                          /* the movie page's poster, portrait: min(50dvh, 140vw) tall (v5.3; it was 85% of min(40dvh, 112vw)) */
-  --mpw: min(44vw, calc((100dvh - var(--ptop) - 12px) * 2 / 3));   /* landscape (v5.3): as tall as the screen below the page top, under the footer; the Back button sits on it */
+  --mpw: min(44vw, calc((100svh - var(--ptop) - 12px) * 2 / 3));   /* landscape (v5.3): as tall as the screen below the page top, under the footer; the Back button sits on it */
 }
 @media (orientation: landscape) {
   #movie.page, #show.page { padding-top: var(--ptop); }
@@ -593,6 +593,28 @@ body:has(.mini.latest.fired) .nglow i { animation: minipop var(--dur-pop) var(--
   #show .shot { flex: 0 0 44%; align-self: flex-start; border-radius: var(--rep) 0 0 var(--rep); }
   #show .eptext { flex: 1 1 0; min-width: 0; justify-content: center; padding: 8px 14px; }
   #show .eptitle { font-size: clamp(22px, 2.8vw, 26px); -webkit-line-clamp: 2; }
+}
+
+/* ------------------------------------------------------------------ the movie page fits the screen (#75)
+   The page is exactly the small viewport tall (100svh, never dvh: it does not change while Safari's toolbar collapses), so there is nothing to scroll and nothing to shift.
+   Portrait: the poster takes the height that is left under the title, facts and action row (2:3, it shrinks, never cropped); landscape: the two columns of #22 and #26, the info
+   column as tall as the poster. A movie with several files lists the others in .alts: one compact row each, and only that list scrolls, inside its own box. */
+#movie.page:not([hidden]) { display: flex; flex-direction: column; height: 100svh; min-height: 0; padding-bottom: calc(var(--dock) + 12px); }
+html:has(body[data-view="movie"]) { overscroll-behavior: none; }   /* no rubber band: there is no scroll to bounce */
+#movie .moviehead .hero { flex: 1 1 0; min-height: 0; width: auto; height: auto; align-self: center; margin-bottom: 14px;
+  max-height: min(140vw, calc((min(100vw, 1100px) - 2 * var(--padx)) * 1.5)); }   /* the cap keeps the 2:3 poster inside the column on a narrow screen */
+#movie h1, #movie .meta, #movie .actions { flex: none; }
+#movie .meta { margin-bottom: 14px; }
+.alts { flex: 0 1 auto; min-height: 68px; max-height: 30svh; margin-top: 12px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.alts .altrow { display: flex; align-items: center; gap: 14px; min-height: 68px; }
+.alts .altrow + .altrow { margin-top: 8px; }
+.alts .fname { margin: 0; flex: 1 1 0; min-width: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.alts .alt { flex: none; width: auto; margin-top: 0; min-height: 68px; padding: 0 26px; border-radius: 34px; }
+@media (orientation: landscape) {
+  #movie.page:not([hidden]) { display: block; padding-bottom: 0; }          /* the poster runs down under the footer, as before; the page is still only the screen tall */
+  #movie .moviehead .hero { flex: none; width: 100%; height: auto; max-height: none; align-self: auto; margin: 0; }
+  #movie .movieinfo { display: flex; flex-direction: column; min-height: 0; height: calc(100svh - var(--ptop) - 12px); }
+  #movie .alts { flex: 1 1 auto; max-height: none; min-height: 68px; }
 }
 
 /* The thin black top band (#46, replaces the #35 and #44 band): a STATIC element in index.html, first child of body, shown on every size, view and state (notch or none, home, detail pages, search open, player) and black from the very first paint

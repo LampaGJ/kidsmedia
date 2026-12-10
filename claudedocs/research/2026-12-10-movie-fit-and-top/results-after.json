@@ -1,0 +1,578 @@
+{
+ "iphone-portrait": {
+  "arrivals": {
+   "homeScrolledTo": 500,
+   "forwardToMovie": 0,
+   "backHomeFromMovie": 0,
+   "forwardToShow": 0,
+   "showScrolledTo": 700,
+   "backHomeFromShow": 0,
+   "closePlayerToShow": 0,
+   "movieScrolledTo": 0,
+   "closePlayerToMovie": 0
+  },
+  "one": {
+   "top": {
+    "scrollHeight": 852,
+    "innerHeight": 852,
+    "scrollY": 0,
+    "fits": true,
+    "hero": {
+     "l": 43.9,
+     "t": 26,
+     "w": 305.2,
+     "h": 457.8
+    },
+    "title": {
+     "l": 24,
+     "t": 497.8,
+     "w": 345,
+     "h": 64
+    },
+    "facts": {
+     "l": 24,
+     "t": 569.8,
+     "w": 345,
+     "h": 66.5
+    },
+    "actions": {
+     "l": 24,
+     "t": 650.3,
+     "w": 345,
+     "h": 113.8
+    },
+    "alts": [],
+    "altListScrolls": null
+   },
+   "afterToolbar": {
+    "scrollHeight": 932,
+    "innerHeight": 932,
+    "scrollY": 0,
+    "fits": true,
+    "hero": {
+     "l": 24,
+     "t": 26,
+     "w": 345,
+     "h": 517.5
+    },
+    "title": {
+     "l": 24,
+     "t": 557.5,
+     "w": 345,
+     "h": 64
+    },
+    "facts": {
+     "l": 24,
+     "t": 629.5,
+     "w": 345,
+     "h": 66.5
+    },
+    "actions": {
+     "l": 24,
+     "t": 710,
+     "w": 345,
+     "h": 113.8
+    },
+    "alts": [],
+    "altListScrolls": null
+   },
+   "units": {
+    "svh": 932,
+    "dvh": 932,
+    "lvh": 932,
+    "innerHeight": 932
+   }
+  },
+  "many": {
+   "files": 4,
+   "top": {
+    "scrollHeight": 852,
+    "innerHeight": 852,
+    "scrollY": 0,
+    "fits": true,
+    "hero": {
+     "l": 112.7,
+     "t": 26,
+     "w": 167.7,
+     "h": 251.5
+    },
+    "title": {
+     "l": 24,
+     "t": 291.5,
+     "w": 345,
+     "h": 64
+    },
+    "facts": {
+     "l": 24,
+     "t": 363.5,
+     "w": 345,
+     "h": 66.5
+    },
+    "actions": {
+     "l": 24,
+     "t": 444,
+     "w": 345,
+     "h": 88
+    },
+    "alts": [
+     {
+      "l": 119.5,
+      "t": 544,
+      "w": 249.5,
+      "h": 68
+     },
+     {
+      "l": 119.5,
+      "t": 620,
+      "w": 249.5,
+      "h": 68
+     },
+     {
+      "l": 119.5,
+      "t": 696,
+      "w": 249.5,
+      "h": 68
+     }
+    ],
+    "altListScrolls": {
+     "sh": 220,
+     "ch": 220,
+     "ov": "auto"
+    }
+   }
+  },
+  "errs": []
+ },
+ "ipad-portrait": {
+  "arrivals": {
+   "homeScrolledTo": 500,
+   "forwardToMovie": 0,
+   "backHomeFromMovie": 0,
+   "forwardToShow": 0,
+   "showScrolledTo": 700,
+   "backHomeFromShow": 0,
+   "closePlayerToShow": 0,
+   "movieScrolledTo": 0,
+   "closePlayerToMovie": 0
+  },
+  "one": {
+   "top": {
+    "scrollHeight": 1194,
+    "innerHeight": 1194,
+    "scrollY": 0,
+    "fits": true,
+    "hero": {
+     "l": 151.1,
+     "t": 26,
+     "w": 531.8,
+     "h": 797.7
+    },
+    "title": {
+     "l": 40,
+     "t": 837.7,
+     "w": 754,
+     "h": 83
+    },
+    "facts": {
+     "l": 40,
+     "t": 928.7,
+     "w": 754,
+     "h": 54.2
+    },
+    "actions": {
+     "l": 40,
+     "t": 996.9,
+     "w": 754,
+     "h": 100.1
+    },
+    "alts": [],
+    "altListScrolls": null
+   },
+   "afterToolbar": {
+    "scrollHeight": 1274,
+    "innerHeight": 1274,
+    "scrollY": 0,
+    "fits": true,
+    "hero": {
+     "l": 124.4,
+     "t": 26,
+     "w": 585.1,
+     "h": 877.7
+    },
+    "title": {
+     "l": 40,
+     "t": 917.7,
+     "w": 754,
+     "h": 83
+    },
+    "facts": {
+     "l": 40,
+     "t": 1008.7,
+     "w": 754,
+     "h": 54.2
+    },
+    "actions": {
+     "l": 40,
+     "t": 1076.9,
+     "w": 754,
+     "h": 100.1
+    },
+    "alts": [],
+    "altListScrolls": null
+   },
+   "units": {
+    "svh": 1274,
+    "dvh": 1274,
+    "lvh": 1274,
+    "innerHeight": 1274
+   }
+  },
+  "many": {
+   "files": 4,
+   "top": {
+    "scrollHeight": 1194,
+    "innerHeight": 1194,
+    "scrollY": 0,
+    "fits": true,
+    "hero": {
+     "l": 228.4,
+     "t": 26,
+     "w": 377.1,
+     "h": 565.7
+    },
+    "title": {
+     "l": 40,
+     "t": 605.7,
+     "w": 754,
+     "h": 83
+    },
+    "facts": {
+     "l": 40,
+     "t": 696.7,
+     "w": 754,
+     "h": 54.2
+    },
+    "actions": {
+     "l": 40,
+     "t": 764.9,
+     "w": 754,
+     "h": 100.1
+    },
+    "alts": [
+     {
+      "l": 424.2,
+      "t": 877,
+      "w": 369.8,
+      "h": 68
+     },
+     {
+      "l": 424.2,
+      "t": 953,
+      "w": 369.8,
+      "h": 68
+     },
+     {
+      "l": 424.2,
+      "t": 1029,
+      "w": 369.8,
+      "h": 68
+     }
+    ],
+    "altListScrolls": {
+     "sh": 220,
+     "ch": 220,
+     "ov": "auto"
+    }
+   }
+  },
+  "errs": []
+ },
+ "ipad-landscape": {
+  "arrivals": {
+   "homeScrolledTo": 500,
+   "forwardToMovie": 0,
+   "backHomeFromMovie": 0,
+   "forwardToShow": 0,
+   "showScrolledTo": 700,
+   "backHomeFromShow": 0,
+   "closePlayerToShow": 0,
+   "movieScrolledTo": 0,
+   "closePlayerToMovie": 0
+  },
+  "one": {
+   "top": {
+    "scrollHeight": 820,
+    "innerHeight": 820,
+    "scrollY": 0,
+    "fits": true,
+    "hero": {
+     "l": 14,
+     "t": 26,
+     "w": 519.2,
+     "h": 778.8
+    },
+    "title": {
+     "l": 565.2,
+     "t": 26,
+     "w": 534.8,
+     "h": 90.1
+    },
+    "facts": {
+     "l": 565.2,
+     "t": 122.1,
+     "w": 534.8,
+     "h": 95
+    },
+    "actions": {
+     "l": 565.2,
+     "t": 231.1,
+     "w": 534.8,
+     "h": 130
+    },
+    "alts": [],
+    "altListScrolls": null
+   },
+   "afterToolbar": {
+    "scrollHeight": 900,
+    "innerHeight": 900,
+    "scrollY": 0,
+    "fits": true,
+    "hero": {
+     "l": 14,
+     "t": 26,
+     "w": 519.2,
+     "h": 778.8
+    },
+    "title": {
+     "l": 565.2,
+     "t": 26,
+     "w": 534.8,
+     "h": 90.1
+    },
+    "facts": {
+     "l": 565.2,
+     "t": 122.1,
+     "w": 534.8,
+     "h": 95
+    },
+    "actions": {
+     "l": 565.2,
+     "t": 231.1,
+     "w": 534.8,
+     "h": 130
+    },
+    "alts": [],
+    "altListScrolls": null
+   },
+   "units": {
+    "svh": 900,
+    "dvh": 900,
+    "lvh": 900,
+    "innerHeight": 900
+   }
+  },
+  "many": {
+   "files": 4,
+   "top": {
+    "scrollHeight": 820,
+    "innerHeight": 820,
+    "scrollY": 0,
+    "fits": true,
+    "hero": {
+     "l": 14,
+     "t": 26,
+     "w": 519.2,
+     "h": 778.8
+    },
+    "title": {
+     "l": 565.2,
+     "t": 26,
+     "w": 534.8,
+     "h": 90.1
+    },
+    "facts": {
+     "l": 565.2,
+     "t": 122.1,
+     "w": 534.8,
+     "h": 95
+    },
+    "actions": {
+     "l": 565.2,
+     "t": 231.1,
+     "w": 534.8,
+     "h": 120
+    },
+    "alts": [
+     {
+      "l": 725.7,
+      "t": 363.1,
+      "w": 374.3,
+      "h": 68
+     },
+     {
+      "l": 725.7,
+      "t": 439.1,
+      "w": 374.3,
+      "h": 68
+     },
+     {
+      "l": 725.7,
+      "t": 515.1,
+      "w": 374.3,
+      "h": 68
+     }
+    ],
+    "altListScrolls": {
+     "sh": 445,
+     "ch": 445,
+     "ov": "auto"
+    }
+   }
+  },
+  "errs": []
+ },
+ "iphone-landscape": {
+  "arrivals": {
+   "homeScrolledTo": 500,
+   "forwardToMovie": 0,
+   "backHomeFromMovie": 0,
+   "forwardToShow": 0,
+   "showScrolledTo": 700,
+   "backHomeFromShow": 0,
+   "closePlayerToShow": 0,
+   "movieScrolledTo": 0,
+   "closePlayerToMovie": 0
+  },
+  "one": {
+   "top": {
+    "scrollHeight": 390,
+    "innerHeight": 390,
+    "scrollY": 0,
+    "fits": true,
+    "hero": {
+     "l": 14,
+     "t": 26,
+     "w": 234.7,
+     "h": 352
+    },
+    "title": {
+     "l": 274,
+     "t": 26,
+     "w": 530,
+     "h": 64
+    },
+    "facts": {
+     "l": 274,
+     "t": 96,
+     "w": 530,
+     "h": 36.5
+    },
+    "actions": {
+     "l": 274,
+     "t": 146.5,
+     "w": 530,
+     "h": 101.3
+    },
+    "alts": [],
+    "altListScrolls": null
+   },
+   "afterToolbar": {
+    "scrollHeight": 470,
+    "innerHeight": 470,
+    "scrollY": 0,
+    "fits": true,
+    "hero": {
+     "l": 14,
+     "t": 26,
+     "w": 288,
+     "h": 432
+    },
+    "title": {
+     "l": 327.3,
+     "t": 26,
+     "w": 476.7,
+     "h": 64
+    },
+    "facts": {
+     "l": 327.3,
+     "t": 96,
+     "w": 476.7,
+     "h": 36.5
+    },
+    "actions": {
+     "l": 327.3,
+     "t": 146.5,
+     "w": 476.7,
+     "h": 119.6
+    },
+    "alts": [],
+    "altListScrolls": null
+   },
+   "units": {
+    "svh": 470,
+    "dvh": 470,
+    "lvh": 470,
+    "innerHeight": 470
+   }
+  },
+  "many": {
+   "files": 4,
+   "top": {
+    "scrollHeight": 390,
+    "innerHeight": 390,
+    "scrollY": 0,
+    "fits": true,
+    "hero": {
+     "l": 14,
+     "t": 26,
+     "w": 234.7,
+     "h": 352
+    },
+    "title": {
+     "l": 274,
+     "t": 26,
+     "w": 530,
+     "h": 64
+    },
+    "facts": {
+     "l": 274,
+     "t": 96,
+     "w": 530,
+     "h": 36.5
+    },
+    "actions": {
+     "l": 274,
+     "t": 146.5,
+     "w": 530,
+     "h": 101.3
+    },
+    "alts": [
+     {
+      "l": 430.5,
+      "t": 259.8,
+      "w": 373.5,
+      "h": 68
+     },
+     {
+      "l": 430.5,
+      "t": 335.8,
+      "w": 373.5,
+      "h": 68
+     },
+     {
+      "l": 430.5,
+      "t": 411.8,
+      "w": 373.5,
+      "h": 68
+     }
+    ],
+    "altListScrolls": {
+     "sh": 220,
+     "ch": 118,
+     "ov": "auto"
+    }
+   }
+  },
+  "errs": []
+ }
+}

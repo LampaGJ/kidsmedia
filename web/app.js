@@ -10,7 +10,7 @@ import {
   voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPath, notchMode, stripFit, isLatestTile, TOGGLE_POP_DELAY_MS, TOGGLE_POP_FAILSAFE_MS, togglePopNext, WOBBLE_LEVELS, wobbleOf, withWobble, motionCapable, needsMotionPermission, tiltState, tiltStep, tiltAllowed, shakeMagnitude, shakeState, shakeStep, shakeAllowed, shakeTarget, NOTCH_PAD, playLayout, ROW_PAD, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
   posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, shouldCloseMenu, MENU_LABEL,
   motionMs, withSfxPref, sfxOn, sfxVolume, sameSequence, notchShouldShow, notchStep, PRESS_DOWN, pressSoundEvent, VIEWPORT_META, VIEWPORT_NUDGE, isZoomed, mashDue, isPalm, touchState, touchStep, tapAllowed, shouldReturnHome, anchorAction, GROWNUPS_HASH, SFX_LEVELS, sfxLevelOf, withSfxLevel,
-} from './lib.js?b=5.40.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
+} from './lib.js?b=5.40.1';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
 window.__kmBoot = 1;           // the watchdog in index.html reads this: the module graph linked and this file is running
 
 // Sound is optional. sfx.js is loaded on its own, after the page works, so a missing, stale or broken sfx.js (or no Web Audio at all) can only mean
@@ -42,7 +42,7 @@ const sfx = (event) => { try { return !quiet && sfxPlay ? sfxPlay(event) : false
 const sfxDown = (event) => { try { return !quiet && sfxDownPlay ? sfxDownPlay(event) : false; } catch { return false; } };
 function startSfx() {
   try {
-    import('./sfx.js?b=5.40.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; sfxShake = m.playShake; sfxWarm = m.warmShake; }).catch(() => { /* silent */ });
+    import('./sfx.js?b=5.40.1').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; sfxShake = m.playShake; sfxWarm = m.warmShake; }).catch(() => { /* silent */ });
   } catch { /* an engine without dynamic import: silent */ }
 }
 
@@ -88,7 +88,7 @@ const icon = (name) => {
   return s;
 };
 
-const S = { ps: null, media: new Map(), under: null, playing: false, cb: null, lib: null, v: '', movies: [], shows: [], items: [], byKey: new Map(), cards: new Map(), scope: 'all', cur: null, i: null, homeY: 0, backHint: false, lastRand: null, lastTouch: 0 };
+const S = { ps: null, media: new Map(), under: null, playing: false, cb: null, lib: null, v: '', movies: [], shows: [], items: [], byKey: new Map(), cards: new Map(), scope: 'all', cur: null, i: null, backHint: false, lastRand: null, lastTouch: 0 };
 const art = (p) => artUrl(p, S.v);        // library.json urls carry ?v=<file hash>; old ones get the library version
 const setColor = (c) => document.body.style.setProperty('--c', c || DEFAULT_C);
 // Reads are synchronous on the profile's cached state (S.ps); every write is also queued for the Pi.
@@ -365,11 +365,11 @@ function enterFullscreen(v) {
 }
 function lockPage() {                                        // the page under the player cannot scroll: the document is exactly the screen tall
   if (document.body.classList.contains('playing')) return;
-  S.lockY = scrollY; document.body.style.top = `${-S.lockY}px`; document.body.classList.add('playing');
+  document.body.style.top = `${-scrollY}px`; document.body.classList.add('playing');   // #75: the lock only keeps the page still behind the video; it is let go at the top
 }
 function unlockPage() {
   if (!document.body.classList.contains('playing')) return;
-  document.body.classList.remove('playing'); document.body.style.top = ''; scrollTo(0, S.lockY || 0);
+  document.body.classList.remove('playing'); document.body.style.top = ''; scrollTo(0, 0);   // #75: the page underneath comes back at the top, not where it was
 }
 /** The picture settles like a pillow when it enters or leaves fullscreen (the player's own scale, never an ancestor of anything but the video: H10). */
 let settledAt = -1e9;
@@ -572,9 +572,9 @@ function openMovie(rec) {
   page.replaceChildren(backBtn(), h('div', { class: 'moviehead' }, hero(rec), h('div', { class: 'movieinfo' }, ...[titleWithHeart(rec),
     movieFacts([rec.year, runtime(f0.durationMin), rec.rating], chips(rec)),
     actions,
-    ...more.map((f) => h('div', {},
+    more.length ? h('div', { class: 'alts' }, ...more.map((f) => h('div', { class: 'altrow' },      // one compact row each: the file's name, then its button; only this list scrolls, never the page (#75)
       h('p', { class: 'fname' }, f.path.split('/').pop().replace(/\.[^.]+$/, '')),
-      h('a', { class: 'alt', href: playHash(f.path) + '?resume=1' }, icon('play'), 'Play this one')))].filter(Boolean))));
+      h('a', { class: 'alt', href: playHash(f.path) + '?resume=1' }, icon('play'), 'Play this one')))) : null].filter(Boolean))));
   paint(); S.paintDetail = paint;
 }
 
@@ -1098,6 +1098,7 @@ function openGrownups() {
 // entry, so the browser Back button, the iOS edge swipe and the on-screen Back button all agree. history.state
 // carries a depth counter: Back goes back when there is somewhere to go, else home.
 function route() {
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';   // #75: the mode belongs to each history entry, and WebKit gives a new entry 'auto': set it on every route, or Back puts the old offset on after our scrollTo
   if (location.hash === GROWNUPS_HASH) { openGrownups(); return; }   // the hidden grown-ups sheet: not a view, nothing underneath changes
   const st = history.state;
   let back = false;
@@ -1126,16 +1127,15 @@ function route() {
   }
   const [kind, id, n] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
   const rec = (kind === 'movie' || kind === 'show') ? S.byKey.get(kind + ':' + id) : null;
-  if (wasPlaying && rec && S.under === kind + ':' + id) return;   // Back from the player: the page underneath is untouched
+  if (wasPlaying && rec && S.under === kind + ':' + id) { scrollTo(0, 0); return; }   // Back from the player: the page underneath is as it was, shown from its top (#75)
   const prev = document.body.dataset.view;
   if (!rec) {
     document.body.dataset.view = 'home'; S.under = null;
     for (const [k, el] of Object.entries({ home: $('#home'), movie: $('#movie'), show: $('#show') })) el.hidden = k !== 'home';
-    updateTabs(); setColor(); renderRows(); scrollTo(0, prev === 'home' ? 0 : S.homeY);
+    updateTabs(); setColor(); renderRows(); scrollTo(0, 0);   // #75: every arrival is at the top. To give Back its old place again, scrollTo(0, S.homeY) here and save S.homeY = scrollY before leaving Home (one assignment each)
     if (prev !== 'home') renderStrip();                      // back on Home: the notch drops in if this is its first appearance, else it is simply there
     return;
   }
-  if (prev === 'home') S.homeY = scrollY;
   const i = n != null && Number.isFinite(Number(n)) && kind === 'show' ? Math.min(Math.max(Number(n), 0), rec.seasons.length - 1) : null;   // '/next' and '/at/<path>' (old links) open the plain page
   showDetail(kind, rec, i, back);
   if (!back) { sfx('page-forward'); wait(280, () => sfx('item-opened')); }   // the hero's first peak is 280 ms in (x --spd)
@@ -1324,6 +1324,7 @@ function initPressSounds() {
   }, true);
 }
 function initGuard() {
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';   // #75: the browser never puts a page back at an old offset; every arrival is at the top
   const stop = (e) => { e.preventDefault(); };
   for (const t of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(t, stop, { passive: false });   // WebKit's pinch events
   document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });       // two fingers never scroll or zoom
@@ -1385,7 +1386,7 @@ async function boot() {
   $('#tabs').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-tab]'); if (!b) return;
     const onDetail = document.body.dataset.view !== 'home';
-    S.homeY = 0; sfx('footer-toggle');
+    sfx('footer-toggle');
     setScope(nextScope(S.scope, b.dataset.tab, onDetail));
     if (onDetail) location.hash = '#/';
   });
@@ -1429,7 +1430,7 @@ async function boot() {
   scheduleCaptions();
   route();
   requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => revealToggle('go'), TOGGLE_POP_DELAY_MS)));   // the first screen has been drawn: the toggle pops 250 ms later (a first load only: the attribute is 'wait' only then)
-  if (calmOn) { scrollTo(0, 0); S.homeY = 0; }      // a refresh comes back from the top; the page just appears, drawn (no fade: a body fade would hide the top band at first paint, #46)
+  if (calmOn) { scrollTo(0, 0); }      // a refresh comes back from the top; the page just appears, drawn (no fade: a body fade would hide the top band at first paint, #46)
   startSync(); identify();                                   // behind the running app: who is this device, then sync
 }
 // A boot that throws must never leave the page blank: say so with the page's own error panel (Try again reloads).
