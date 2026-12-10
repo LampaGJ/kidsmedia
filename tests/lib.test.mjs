@@ -1406,7 +1406,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.32.0', 'app.js?b=5.32.0', 'lib.js?b=5.32.0', 'sfx.js?b=5.32.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.33.0', 'app.js?b=5.33.0', 'lib.js?b=5.33.0', 'sfx.js?b=5.33.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -2157,7 +2157,7 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
   assert.ok(/\.cards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(html) && !/max-width: 680px/.test(html), '2x2 at every size, not a narrow column');
   assert.ok(!/class="num"|<details|Do it by hand|id="next"|id="check"/.test(html), 'no numbered steps, no single Next button, no by-hand section');
   for (const k of ['shortcut', 'certificate', 'motion', 'camera']) assert.ok(new RegExp(`<a class="btn" role="button" data-k="${k}">`).test(html), 'a bottom button on the ' + k + ' card');
-  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.32\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
+  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.33\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
   assert.ok(/fetch\('https:\/\/' \+ HOST \+ '\/healthz', \{ mode: 'no-cors'/.test(html) && /HOST = 'kidsmedia\.local'/.test(html) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 8000\)/.test(html) && /setInterval\(function \(\) \{ if \(!document\.hidden && certTrusted !== true\) testCert\(\); \}, 3000\)/.test(html), 'the trust test: no-cors, 8 s, every 3 s while visible and not green');
   assert.ok(/addEventListener\('pageshow'/.test(html) && /addEventListener\('visibilitychange'/.test(html) && /p\.onchange/.test(html), 'it re-reads when the page comes back and when a permission changes');
   assert.ok(/location\.replace\('https:\/\/' \+ HOST \+ '\/secure#' \+ hopFragment\(\{ sc: saved\.sc, at: saved\.at, now: Date\.now\(\) \}\)\)/.test(html) && /window\.isSecureContext === true \|\| location\.protocol !== 'http:'/.test(html), 'trusted on http: it goes to https by itself, carrying the setup flag, the Shortcut state and the certificate in the hash');
@@ -2182,7 +2182,7 @@ const TOP = { shortcutState: 'ready', certTrusted: true, isSecureContext: true }
 test('secure state (#54 v2, #59): the cards in every combination that matters: a card is a state and ONE button', () => {
   // nothing done: the two required cards ask, the lower row shows its action dimmed and disabled
   let r = S54({});
-  assert.equal(row54(r.shortcut), 'orange|Install Shortcut|on'); assert.equal(row54(r.certificate), 'orange|Install Certificate|on');
+  assert.equal(row54(r.shortcut), 'orange|Install Shortcut|on'); assert.equal(row54(r.certificate), 'orange|Install Certificate|off', '#62: not next: dimmed and disabled, its action word kept');
   assert.equal(row54(r.camera), 'locked|Allow Camera|off'); assert.equal(row54(r.motion), 'locked|Allow Motion|off');
   // the Shortcut alone, the Certificate alone: the lower row stays locked
   r = S54({ shortcutState: 'ready' }); assert.equal(row54(r.shortcut), 'green|Shortcut Installed|on', 'done and still tappable (#58)'); assert.equal(r.motion.state, 'locked'); assert.equal(r.camera.state, 'locked');
@@ -2200,11 +2200,13 @@ test('secure state (#54 v2, #59): the cards in every combination that matters: a
   assert.equal(row54(c({ shortcutState: 'ready', certStep: 'install' })), 'orange|Trust Certificate|on'); assert.deepEqual(c({ shortcutState: 'ready', certStep: 'install' }).action, { id: 'install', mode: 'run', text: 'settings' });
   assert.equal(row54(c({ shortcutState: 'ready', certStep: 'trust' })), 'orange|Trust Certificate|on'); assert.deepEqual(c({ shortcutState: 'ready', certStep: 'trust' }).action, { id: 'trust', mode: 'run', text: 'trust' });
   assert.deepEqual(c({ shortcutState: 'ready', certStep: 'bogus' }).action.id, 'profile', 'an unknown step is the first');
-  assert.deepEqual(c({}).action, { id: 'profile', mode: 'link', link: 'profile-file' }, 'no Shortcut: a plain link to the profile');
-  assert.equal(row54(c({ certStep: 'install' })), 'orange|Trust Certificate|on'); assert.deepEqual(c({ certStep: 'install' }).action, { id: 'trust', mode: 'check' }, 'no Shortcut to open Settings: the button checks');
-  // the lower row, both top cards green on https, no setup running: a live button on each (the manual path)
+  // #62: without a Shortcut answer the Certificate is not next: the word is kept, the button is dim and does nothing (the strict order; the link and check routes of 5.30.0 are no longer reachable by a tap)
+  assert.equal(row54(c({})), 'orange|Install Certificate|off'); assert.deepEqual(c({}).action, { id: 'none', mode: 'none' }); assert.equal(c({}).dim, true);
+  assert.equal(row54(c({ certStep: 'install' })), 'orange|Trust Certificate|off'); assert.deepEqual(c({ certStep: 'install' }).action, { id: 'none', mode: 'none' });
+  // the lower row, both top cards green on https, no setup running: the camera is next and live; the motion waits dimmed (#62) until the camera is finished
   r = S54({ ...TOP });
-  assert.equal(row54(r.motion), 'orange|Allow Motion|on'); assert.equal(row54(r.camera), 'orange|Allow Camera|on'); assert.deepEqual(r.motion.action, { id: 'allow-motion', mode: 'ask' }); assert.deepEqual(r.camera.action, { id: 'allow-camera', mode: 'ask' });
+  assert.equal(row54(r.motion), 'orange|Allow Motion|off'); assert.equal(row54(r.camera), 'orange|Allow Camera|on'); assert.deepEqual(r.camera.action, { id: 'allow-camera', mode: 'ask' });
+  r = S54({ ...TOP, cameraState: 'granted' }); assert.equal(row54(r.motion), 'orange|Allow Motion|on'); assert.deepEqual(r.motion.action, { id: 'allow-motion', mode: 'ask' });
   // the automatic setup: the camera question is open (spinner on its button), motion waits (disabled), then the first tap on the page (spinner, disabled, no words: #57)
   r = S54({ ...TOP, cameraPhase: 'prompting', motionPhase: 'wait' });
   assert.equal(row54(r.camera), 'working|Allow Camera|off'); assert.equal(row54(r.motion), 'orange|Allow Motion|off'); assert.equal('strip' in r, false, '#57: no strip');
@@ -2225,7 +2227,7 @@ test('secure state (#54 v2, #59): the cards in every combination that matters: a
   assert.equal(S54({}).allSet, false);
   // #59: a card is exactly { state, buttonLabel, buttonEnabled, action, current }: no state word, no instruction, no hint, no small link
   for (const o of [{}, { shortcutState: 'ready' }, { ...TOP }, { ...TOP, motionPermission: 'denied' }, { ...TOP, cameraPhase: 'prompting', motionPhase: 'wait' }]) for (const x of Object.values(S54(o)).filter((v) => v && typeof v === 'object' && v.state)) {
-    assert.deepEqual(Object.keys(x).sort(), ['action', 'buttonEnabled', 'buttonLabel', 'current', 'state'], 'only what is drawn'); assert.ok(['red', 'orange', 'green', 'locked', 'working'].includes(x.state)); assert.ok(x.buttonLabel.length > 0, 'every card always has its button word');
+    assert.deepEqual(Object.keys(x).sort(), ['action', 'buttonEnabled', 'buttonLabel', 'current', 'dim', 'state'], 'only what is drawn'); assert.ok(['red', 'orange', 'green', 'locked', 'working'].includes(x.state)); assert.ok(x.buttonLabel.length > 0, 'every card always has its button word');
   }
   // every button word is one of the nine actions (plus the two blocked and two unavailable words)
   const words = new Set(['Install Shortcut', 'Run Shortcut', 'Shortcut Installed', 'Install Certificate', 'Trust Certificate', 'Certificate Trusted', 'Allow Camera', 'Camera Allowed', 'Camera Blocked', 'No Camera', 'Allow Motion', 'Motion Allowed', 'Motion Blocked', 'No Motion']);
@@ -2250,13 +2252,14 @@ test('secure state (#54 v2, #59): in-flight work is a spinner on the button, one
 });
 test('secure state (#54 v2, #59): the Pi\'s answer (setup status) drives the cards, one fact at a time and out of order', () => {
   const sv = (o) => ({ shortcut: false, profile: false, trusted: false, ...o });
-  let r = S54({ server: sv({}) }); assert.equal(r.shortcut.state, 'orange'); assert.equal(r.certificate.action.id, 'profile');
+  let r = S54({ server: sv({}) }); assert.equal(r.shortcut.state, 'orange'); assert.equal(r.certificate.action.id, 'none', '#62: the Certificate waits for the Shortcut'); assert.equal(S54({ shortcutState: 'ready', server: sv({}) }).certificate.action.id, 'profile');
   r = S54({ server: sv({ shortcut: true }) }); assert.equal(row54(r.shortcut), 'orange|Run Shortcut|on', '#60: the Pi saw a Shortcut run: history, so a button to run it, never green'); assert.equal(r.certificate.state, 'orange'); assert.equal(r.motion.state, 'locked');
   // the profile was downloaded (before the Shortcut, out of order): the Certificate card goes to Trust Certificate by itself
-  r = S54({ server: sv({ profile: true }) }); assert.equal(row54(r.certificate), 'orange|Trust Certificate|on'); assert.equal(r.shortcut.state, 'orange');
-  assert.equal(S54({ server: sv({ profile: true }), certStep: 'trust' }).certificate.action.id, 'trust', 'never moves back');
+  r = S54({ server: sv({ profile: true }) }); assert.equal(row54(r.certificate), 'orange|Trust Certificate|off', 'the word follows the Pi; the button waits for the Shortcut (#62)'); assert.equal(r.shortcut.state, 'orange');
+  assert.equal(S54({ shortcutState: 'ready', server: sv({ profile: true }) }).certificate.buttonLabel, 'Trust Certificate');
+  assert.equal(S54({ shortcutState: 'ready', server: sv({ profile: true }), certStep: 'trust' }).certificate.action.id, 'trust', 'never moves back');
   r = S54({ shortcutState: 'ready', server: sv({ shortcut: true, profile: true }) }); assert.deepEqual(r.certificate.action, { id: 'install', mode: 'run', text: 'settings' }, 'an answered Shortcut runs the install');
-  r = S54({ server: sv({ shortcut: true, profile: true }) }); assert.deepEqual(r.certificate.action, { id: 'trust', mode: 'check' }, '#60: the Pi\'s history alone does not unlock the Shortcut route');
+  r = S54({ server: sv({ shortcut: true, profile: true }) }); assert.deepEqual(r.certificate.action, { id: 'none', mode: 'none' }, '#60, #62: the Pi\'s history alone does not unlock the Certificate button');
   r = S54({ server: sv({ trusted: true }) }); assert.equal(row54(r.certificate), 'green|Certificate Trusted|off'); assert.equal(r.motion.state, 'locked', 'the Shortcut is still required');
   r = S54({ shortcutState: 'ready', server: sv({ shortcut: true, trusted: true }) }); assert.equal(r.motion.state, 'locked', 'both top cards green on http: waits, the page is hopping'); assert.equal(S54({ shortcutState: 'ready', server: sv({ shortcut: true, trusted: true }), isSecureContext: true }).camera.state, 'orange');
   assert.equal(S54({ server: sv({ shortcut: true, trusted: true }), isSecureContext: true }).camera.state, 'locked', '#60: Pi history alone: the lower row stays locked');
@@ -2446,7 +2449,7 @@ test('secure state (#60, 5.31.0): the Shortcut is green only from a pong this pa
   assert.equal(row54(S54({ shortcutState: 'missing', ...sv({ shortcut: true }) }).shortcut), 'orange|Install Shortcut|on', 'a silent ping drops to Install Shortcut even when the Pi remembers a run');
   assert.deepEqual(S54({ ...sv({ shortcut: true }) }).shortcut && ['shortcut', 'certificate', 'camera', 'motion'].map((k) => S54(sv({ shortcut: true, trusted: true, profile: true }))[k].state), ['orange', 'green', 'locked', 'locked'], 'Pi history alone: the lower row stays locked');
   // the card keeps the #59 rule: a button word and nothing more
-  for (const o of [{}, sv({ shortcut: true }), { shortcutState: 'ready' }]) assert.deepEqual(Object.keys(S54(o).shortcut).sort(), ['action', 'buttonEnabled', 'buttonLabel', 'current', 'state']);
+  for (const o of [{}, sv({ shortcut: true }), { shortcutState: 'ready' }]) assert.deepEqual(Object.keys(S54(o).shortcut).sort(), ['action', 'buttonEnabled', 'buttonLabel', 'current', 'dim', 'state']);
   assert.equal(BTN.shortcut.run, 'Run Shortcut');
   // all set after a fresh pong: green, and the banner (the Add-to-Home-Screen line) shows
   const all = S54({ ...TOP, shortcutState: shortcutStateOf({ sc: 'ready', at: NOW - MIN, now: NOW }), cameraState: 'granted', motionPermission: 'granted' }); assert.equal(all.allSet, true);
@@ -2485,4 +2488,54 @@ test('secure page (#61, 5.32.0): the icons are bare: no tile, border, ring, fill
   assert.ok(/\.badge circle \{ fill: currentColor/.test(html) && /g-green/.test(html) && /g-locked/.test(html), 'the check and padlock badges stay');
   assert.ok(/\.card\[data-state="working"\] \.sp \{ display: block; \}/.test(html), 'the working spinner stays');
   assert.ok(/\.card\[data-current="1"\] \{ box-shadow: 0 24px 60px -18px rgba\(0,0,0,\.6\), var\(--latest-shadow\); \}/.test(html), 'the gold ring around the card stays');
+});
+
+test('secure state (#62, 5.33.0): one card is current and the only gold one: the first step not finished; green and red (ended for good) are finished; the rest are dim and disabled', () => {
+  const KS = ['shortcut', 'certificate', 'camera', 'motion'];
+  const gold = (r) => KS.filter((k) => r[k].current);
+  const dims = (r) => KS.filter((k) => r[k].dim);
+  // order and unfinished rules
+  let r = S54({}); assert.deepEqual(gold(r), ['shortcut']); assert.deepEqual(dims(r), ['certificate', 'camera', 'motion']);
+  r = S54({ shortcutState: 'ready' }); assert.deepEqual(gold(r), ['certificate']); assert.deepEqual(dims(r), ['camera', 'motion']);
+  r = S54({ ...TOP }); assert.deepEqual(gold(r), ['camera']); assert.deepEqual(dims(r), ['motion']);
+  r = S54({ ...TOP, cameraState: 'granted' }); assert.deepEqual(gold(r), ['motion']); assert.deepEqual(dims(r), []);
+  // a blocked sensor is finished: it does not hold back the next, and it is not gold
+  for (const [o, cur] of [[{ cameraState: 'denied' }, 'motion'], [{ hasGetUserMedia: false }, 'motion'], [{ cameraState: 'granted', motionPermission: 'denied' }, null], [{ cameraState: 'granted', hasMotionApi: false }, null]]) {
+    const x = S54({ ...TOP, ...o }); assert.equal(x.current, cur, JSON.stringify(o)); assert.deepEqual(dims(x), [], 'nothing is left dim: ' + JSON.stringify(o));
+  }
+  assert.equal(row54(S54({ ...TOP, cameraState: 'denied' }).camera), 'red|Camera Blocked|off'); assert.equal(S54({ ...TOP, cameraState: 'denied' }).camera.current, false);
+  // a dim card keeps its word and its state (the automatic camera and motion flow reads them) but its button does nothing
+  r = S54({ ...TOP, cameraPhase: 'prompting', motionPhase: 'wait' }); assert.equal(r.motion.state, 'orange'); assert.equal(r.motion.dim, true); assert.equal(r.motion.buttonEnabled, false); assert.deepEqual(r.motion.action, { id: 'none', mode: 'none' }); assert.equal(r.motion.buttonLabel, 'Allow Motion');
+  r = S54({ ...TOP, cameraState: 'granted', motionPhase: 'wait' }); assert.equal(r.motion.state, 'orange'); assert.equal(r.motion.current, true, 'the camera is finished: the motion is next and armMotion can read it');
+  // exactly one gold card in every combination with something left; none when everything is finished
+  const combos = [{}, { shortcutState: 'ready' }, { certTrusted: true }, { shortcutState: 'ready', certTrusted: true }, { ...TOP }, { ...TOP, settling: true }, { ...TOP, cameraState: 'granted' }, { ...TOP, cameraState: 'denied' }, { ...TOP, cameraPhase: 'prompting' }, { ...TOP, cameraState: 'granted', motionPhase: 'armed' }, { ...TOP, cameraState: 'granted', motionPermission: 'denied' }, { ...TOP, cameraState: 'granted', motionPermission: 'granted' }, { pollFailed: true }, { shortcutAdded: true }, { server: { shortcut: true, profile: true, trusted: false } }];
+  for (const o of combos) {
+    const x = S54(o), unfinished = KS.filter((k) => !['green', 'red'].includes(x[k].state));
+    assert.equal(gold(x).length, unfinished.length ? 1 : 0, 'one gold card, or none when all are finished: ' + JSON.stringify(o));
+    if (unfinished.length) { assert.equal(gold(x)[0], unfinished[0], 'the first unfinished in the order'); assert.deepEqual(dims(x), unfinished.slice(1), 'every other unfinished one is dim'); }
+    for (const k of KS) assert.ok(!(x[k].dim && x[k].current) && (x[k].state !== 'green' || !x[k].dim), 'dim and current never together, a green card is never dim');
+  }
+  // the Run Shortcut / Install Shortcut rule (#60) and the Certificate with a green Shortcut still work
+  assert.equal(row54(S54({ server: { shortcut: true, profile: false, trusted: false } }).shortcut), 'orange|Run Shortcut|on');
+  assert.deepEqual(S54({ shortcutState: 'ready' }).certificate.action, { id: 'profile', mode: 'run', text: 'profile' });
+  assert.equal(S54({ shortcutState: 'ready', certStep: 'install' }).certificate.buttonEnabled, true);
+});
+test('secure page (#62, 5.33.0): the glyph is its own group, centred without the badge; the badge is an overlay; a dim card is not gold; the measured centre is within 1 px', () => {
+  const html = readFileSync(new URL('../web/secure.html', import.meta.url), 'utf8');
+  assert.equal((html.match(/<g class="gl">/g) || []).length, 4, 'one glyph group per card');
+  for (const m of html.matchAll(/<div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true">([^]*?)<\/svg><\/div>/g)) {
+    assert.ok(/^<g class="gl">/.test(m[1]) && m[1].indexOf('</g><g class="badge">') > 0, 'the glyph first, the badge after it as a separate overlay group');
+  }
+  assert.ok(/data-dim/.test(html) && /if \(c\.dim\) el\.dataset\.dim = '1'/.test(html), 'the page draws dim');
+  const css = html.slice(html.indexOf('<style'), html.indexOf('</style>'));
+  const dim = css.split('\n').filter((l) => /\[data-dim="1"\]/.test(l)).join('\n');
+  assert.ok(/--c: var\(--lock\)/.test(dim) && !/var\(--sun\)|#ffd23f|--latest-shadow/.test(dim), 'a dim card has no gold');
+  assert.ok(/\.card\[data-dim="1"\] \.btn \{ background: rgba\(255,255,255,\.1\)/.test(css), 'a dim button is dimmed');
+  // the WebKit measurement of the committed run: every icon, every state, four sizes
+  const rows = readFileSync(new URL('../claudedocs/research/2026-12-09-secure-centre-gold/results.jsonl', import.meta.url), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  const cells = rows.flatMap((x) => x.extra.map((c) => ({ sz: x.sz, ...c })));
+  assert.equal(new Set(rows.map((x) => x.sz)).size, 4, 'four sizes'); assert.ok(cells.length >= 4 * 4 * 8, 'every icon in every scene');
+  assert.ok(cells.every((c) => Math.abs(c.dx) <= 1 && Math.abs(c.dy) <= 1), 'the glyph centre is within 1 px of the card centre line and the icon box centre: max ' + Math.max(...cells.map((c) => Math.max(Math.abs(c.dx), Math.abs(c.dy)))));
+  const kinds = new Set(cells.map((c) => c.state)); for (const st of ['orange', 'locked', 'green', 'red', 'working']) assert.ok(kinds.has(st), 'measured in the ' + st + ' state');
+  for (const x of rows) assert.equal(x.extra.filter((c) => c.gold).length, x.extra.every((c) => c.state === 'green' || c.state === 'red') ? 0 : 1, 'exactly one gold card in ' + x.name + ' at ' + x.sz);
 });

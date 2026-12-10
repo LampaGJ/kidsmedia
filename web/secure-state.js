@@ -19,7 +19,8 @@
 // Output: { shortcut, certificate, motion, camera, allSet, current }. A card is { state: 'red'|'orange'|'green'|'locked'|'working', buttonLabel, buttonEnabled, action, current }.
 // red = unavailable or denied, orange = needed, green = done, locked = waiting for the top row (Shortcut and Certificate come first),
 // working = something is in flight (a ping, the trust test, a permission question): the same button word with a spinner; there is no state word.
-// current: exactly one card at a time is the one to act on or to wait for, in the order Shortcut, Certificate, Camera, Motion; none when all are green.
+// current: exactly one card at a time is the one to act on or to wait for: the first of Shortcut, Certificate, Camera, Motion that is not finished (green, or red = ended for good); none when all are finished.
+// dim (#62): an unfinished card that is not current: shown dimmed with its action word, its button disabled; no gold anywhere but the current card.
 // action: { id, mode, text?, link? }; mode 'run' (open the Shortcut with the text `text`), 'link' (a plain link, `link` names it), 'ask' (a permission call, inside the tap), 'advance' (the ladder moves on), 'check' (test the certificate now), 'none'.
 // #58 (5.29.0): there are no small links under the buttons and no reset control: the buttons do the checking. A tap on 'Shortcut Installed' runs the ping and re-verifies; the Pi's status and the 3 s https probe do the rest.
 // #59 (5.30.0): a card is an icon, a label and ONE button, nothing else. The state is the button: its text is the action and implies the status (Install Shortcut / Shortcut Installed),
@@ -33,7 +34,7 @@ export const BTN = {
 };
 
 const none = { id: 'none', mode: 'none' };
-const card = (state, buttonLabel, buttonEnabled, action = none) => ({ state, buttonLabel, buttonEnabled, action, current: false });
+const card = (state, buttonLabel, buttonEnabled, action = none) => ({ state, buttonLabel, buttonEnabled, action, current: false, dim: false });
 const busy = (c) => ({ ...c, state: 'working' });       // the same word, a spinner
 
 export function secureState(i) {
@@ -94,8 +95,16 @@ export function secureState(i) {
   }
   const allSet = [shortcut, certificate, motion, camera].every((c) => c.state === 'green');
   const order = { shortcut, certificate, camera, motion };
-  const current = allSet ? null : (['shortcut', 'certificate', 'camera', 'motion'].find((k) => order[k].state === 'orange' || order[k].state === 'working') || null);
-  if (current) order[current].current = true;
+  // #62 (5.33.0): ONE card is gold at a time: the first step, in the order Shortcut, Certificate, Camera, Motion, that is not finished. A step is finished when it is green or ended for good
+  // (red: Camera Blocked, No Camera, Motion Blocked, No Motion), so a blocked sensor does not hold back the next. Every other unfinished step is dim: disabled, its action word kept, no gold.
+  // The card's state (orange, working, locked) is unchanged: the page's automatic camera and motion flow still read it.
+  const finished = (c) => c.state === 'green' || c.state === 'red';
+  const KINDS = ['shortcut', 'certificate', 'camera', 'motion'];
+  const current = KINDS.find((k) => !finished(order[k])) || null;
+  for (const k of KINDS) {
+    if (k === current) order[k].current = true;
+    else if (!finished(order[k])) Object.assign(order[k], { dim: true, buttonEnabled: false, action: none });
+  }
   return { shortcut, certificate, motion, camera, allSet, current };
 }
 

@@ -61,16 +61,17 @@
   .card[data-state="red"] { --c: var(--coral); }
   .card[data-state="working"] { --c: var(--sun); }
   .card[data-state="locked"] { --c: var(--lock); background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.05)); }
+  .card[data-dim="1"] { --c: var(--lock); background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.05)); }   /* #62: an unfinished card that is not next: dimmed and disabled, its action word shown, no gold */
   .card[data-current="1"] { box-shadow: 0 24px 60px -18px rgba(0,0,0,.6), var(--latest-shadow); }   /* the one card to act on or to wait for: the app's gold ring and glow */
   .card.pop { animation: pop var(--dur-pop) var(--ease-spring); }   /* the completion pop, the app's minipop shape on a card */
   @keyframes pop { 0% { transform: scale(calc(1 - .05 * var(--mv))); } 38% { transform: scale(calc(1 + .05 * var(--mv))); } 100% { transform: none; } }
   .ico { --ic: clamp(104px, min(30vw, 19dvh), 210px); position: relative; flex: none; display: grid; place-items: center; width: var(--ic); height: var(--ic); color: var(--c); }   /* #61: the bare icon: no tile, border, ring, fill or shadow around it; the box only keeps the card layout */
   .ico svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }   /* the freed tile padding goes to the icon: 100% of its box, it was 66% */
-  .card[data-state="locked"] .ico svg { opacity: .7; }
+  .card[data-state="locked"] .ico svg, .card[data-dim="1"] .ico svg { opacity: .7; }
   .badge { display: none; } .badge circle { fill: currentColor; stroke: #2b1a4f; stroke-width: 2.6; } .badge path { stroke: #1b1140; stroke-width: 3.6; }
-  .card[data-state="green"] .badge, .card[data-state="red"] .badge, .card[data-state="locked"] .badge { display: inline; }
-  .badge .g { display: none; } .card[data-state="green"] .g-green, .card[data-state="red"] .g-red, .card[data-state="locked"] .g-locked { display: inline; }
-  .card[data-state="locked"] .badge path { stroke-width: 2.4; }
+  .card[data-state="green"] .badge, .card[data-state="red"] .badge, .card[data-state="locked"] .badge, .card[data-dim="1"] .badge { display: inline; }   /* the badge is a pure overlay inside the svg at the glyph's lower right: the glyph (.gl) is centred without it */
+  .badge .g { display: none; } .card[data-state="green"] .g-green, .card[data-state="red"] .g-red, .card[data-state="locked"] .g-locked, .card[data-dim="1"] .g-locked { display: inline; }
+  .card[data-state="locked"] .badge path, .card[data-dim="1"] .badge path { stroke-width: 2.4; }
   .n { margin: 0; max-width: 100%; font-size: clamp(26px, 5.2vw, 44px); line-height: 1.05; font-weight: 900; color: #fff; overflow-wrap: break-word; }
   .btn {
     --sx: 1; --sy: .92; display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: clamp(76px, 11dvh, 104px); padding: 10px 8px; border-radius: 999px; background: var(--sun); color: #2b1a00; box-shadow: 0 10px 28px -6px rgba(255,210,63,.55);
@@ -80,8 +81,10 @@
   .card[data-state="green"] .btn { background: rgba(78,230,192,.16); color: var(--mint); box-shadow: inset 0 0 0 3px var(--mint); }   /* done: calm */
   .card[data-state="red"] .btn { background: rgba(255,107,107,.16); color: var(--coral); box-shadow: inset 0 0 0 3px var(--coral); }
   .card[data-state="locked"] .btn { background: rgba(255,255,255,.1); color: var(--lock); box-shadow: none; opacity: .6; }   /* waits for an earlier step: the action word, dimmed */
+  .card[data-dim="1"] .btn { background: rgba(255,255,255,.1); color: var(--lock); box-shadow: none; opacity: .6; }
+  .card[data-dim="1"] .sp { display: none; }
   .btn[aria-disabled="true"] { cursor: default; }
-  .card[data-state="orange"] .btn[aria-disabled="true"] { opacity: .55; }
+  .card[data-state="orange"]:not([data-dim="1"]) .btn[aria-disabled="true"] { opacity: .55; }
   .sp { display: none; flex: none; width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 4.5; stroke-linecap: round; animation: spin var(--dur-spin) linear infinite; }
   .card[data-state="working"] .sp { display: block; }
   @keyframes spin { to { rotate: calc(360deg * var(--mv)); } }
@@ -115,29 +118,29 @@
 
   <div class="cards" id="cards" role="group" aria-label="What is ready">
     <section class="card" id="c-shortcut" data-k="shortcut" data-state="orange" aria-labelledby="n-shortcut">
-      <div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="15" width="22" height="22" rx="6"/><rect x="16" y="5" width="22" height="22" rx="6"/><g class="badge"><circle cx="38" cy="38" r="9"/><path class="g g-green" d="M33.5 38 L36.5 41 L42.5 34.5"/><path class="g g-red" d="M34.5 34.5 L41.5 41.5 M41.5 34.5 L34.5 41.5"/><path class="g g-locked" d="M34.5 38.5 H41.5 V43 H34.5 Z M35.8 38.5 V36.6 A2.2 2.2 0 0 1 40.2 36.6 V38.5"/></g></svg></div>
+      <div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><g class="gl"><rect x="7.5" y="18" width="22" height="22" rx="6"/><rect x="18.5" y="8" width="22" height="22" rx="6"/></g><g class="badge"><circle cx="38" cy="38" r="9"/><path class="g g-green" d="M33.5 38 L36.5 41 L42.5 34.5"/><path class="g g-red" d="M34.5 34.5 L41.5 41.5 M41.5 34.5 L34.5 41.5"/><path class="g g-locked" d="M34.5 38.5 H41.5 V43 H34.5 Z M35.8 38.5 V36.6 A2.2 2.2 0 0 1 40.2 36.6 V38.5"/></g></svg></div>
       <h2 class="n" id="n-shortcut">Shortcut</h2>
       <a class="btn" role="button" data-k="shortcut"><svg class="sp" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="36 60"/></svg><span class="bt">Install Shortcut</span></a>
     </section>
     <section class="card" id="c-certificate" data-k="certificate" data-state="orange" aria-labelledby="n-certificate">
-      <div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="22" cy="17" r="11"/><path d="M15 27 L11 43 L22 38 L33 43 L29 27"/><g class="badge"><circle cx="38" cy="38" r="9"/><path class="g g-green" d="M33.5 38 L36.5 41 L42.5 34.5"/><path class="g g-red" d="M34.5 34.5 L41.5 41.5 M41.5 34.5 L34.5 41.5"/><path class="g g-locked" d="M34.5 38.5 H41.5 V43 H34.5 Z M35.8 38.5 V36.6 A2.2 2.2 0 0 1 40.2 36.6 V38.5"/></g></svg></div>
+      <div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><g class="gl"><circle cx="24" cy="16.5" r="11"/><path d="M17 26.5 L13 42.5 L24 37.5 L35 42.5 L31 26.5"/></g><g class="badge"><circle cx="38" cy="38" r="9"/><path class="g g-green" d="M33.5 38 L36.5 41 L42.5 34.5"/><path class="g g-red" d="M34.5 34.5 L41.5 41.5 M41.5 34.5 L34.5 41.5"/><path class="g g-locked" d="M34.5 38.5 H41.5 V43 H34.5 Z M35.8 38.5 V36.6 A2.2 2.2 0 0 1 40.2 36.6 V38.5"/></g></svg></div>
       <h2 class="n" id="n-certificate">Certificate</h2>
       <a class="btn" role="button" data-k="certificate"><svg class="sp" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="36 60"/></svg><span class="bt">Install Certificate</span></a>
     </section>
     <section class="card" id="c-camera" data-k="camera" data-state="orange" aria-labelledby="n-camera">
-      <div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 15 H13 L16 10 H30 L33 15 H43 V37 H5 Z"/><circle cx="23" cy="26" r="6.5"/><g class="badge"><circle cx="38" cy="38" r="9"/><path class="g g-green" d="M33.5 38 L36.5 41 L42.5 34.5"/><path class="g g-red" d="M34.5 34.5 L41.5 41.5 M41.5 34.5 L34.5 41.5"/><path class="g g-locked" d="M34.5 38.5 H41.5 V43 H34.5 Z M35.8 38.5 V36.6 A2.2 2.2 0 0 1 40.2 36.6 V38.5"/></g></svg></div>
+      <div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><g class="gl"><path d="M5 15.5 H13 L16 10.5 H30 L33 15.5 H43 V37.5 H5 Z"/><circle cx="24" cy="26.5" r="6.5"/></g><g class="badge"><circle cx="38" cy="38" r="9"/><path class="g g-green" d="M33.5 38 L36.5 41 L42.5 34.5"/><path class="g g-red" d="M34.5 34.5 L41.5 41.5 M41.5 34.5 L34.5 41.5"/><path class="g g-locked" d="M34.5 38.5 H41.5 V43 H34.5 Z M35.8 38.5 V36.6 A2.2 2.2 0 0 1 40.2 36.6 V38.5"/></g></svg></div>
       <h2 class="n" id="n-camera">Camera</h2>
       <a class="btn" role="button" data-k="camera"><svg class="sp" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="36 60"/></svg><span class="bt">Allow Camera</span></a>
     </section>
     <section class="card" id="c-motion" data-k="motion" data-state="orange" aria-labelledby="n-motion">
-      <div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="14" y="5" width="16" height="28" rx="4" transform="rotate(-18 22 19)"/><path d="M6 36 Q10 43 19 44"/><path d="M40 12 Q44 18 41 25"/><g class="badge"><circle cx="38" cy="38" r="9"/><path class="g g-green" d="M33.5 38 L36.5 41 L42.5 34.5"/><path class="g g-red" d="M34.5 34.5 L41.5 41.5 M41.5 34.5 L34.5 41.5"/><path class="g g-locked" d="M34.5 38.5 H41.5 V43 H34.5 Z M35.8 38.5 V36.6 A2.2 2.2 0 0 1 40.2 36.6 V38.5"/></g></svg></div>
+      <div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><g class="gl"><g transform="translate(-.14 .39)"><rect x="14" y="5" width="16" height="28" rx="4" transform="rotate(-18 22 19)"/><path d="M6 36 Q10 43 19 44"/><path d="M40 12 Q44 18 41 25"/></g></g><g class="badge"><circle cx="38" cy="38" r="9"/><path class="g g-green" d="M33.5 38 L36.5 41 L42.5 34.5"/><path class="g g-red" d="M34.5 34.5 L41.5 41.5 M41.5 34.5 L34.5 41.5"/><path class="g g-locked" d="M34.5 38.5 H41.5 V43 H34.5 Z M35.8 38.5 V36.6 A2.2 2.2 0 0 1 40.2 36.6 V38.5"/></g></svg></div>
       <h2 class="n" id="n-motion">Motion</h2>
       <a class="btn" role="button" data-k="motion"><svg class="sp" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="36 60"/></svg><span class="bt">Allow Motion</span></a>
     </section>
   </div>
 </main>
 <script type="module">
-import { secureState, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_VISIBLE_MS, PING_STALE_MS, shortcutStateOf, hopFragment, parseHop } from './secure-state.js?b=5.32.0';
+import { secureState, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_VISIBLE_MS, PING_STALE_MS, shortcutStateOf, hopFragment, parseHop } from './secure-state.js?b=5.33.0';
 var $ = function (id) { return document.getElementById(id); };
 var KEY = 'km.secure.v2', PENDING = 'pendingPing', HOST = 'kidsmedia.local';
 var KINDS = ['shortcut', 'certificate', 'camera', 'motion'];
@@ -206,6 +209,7 @@ function render() {
     shown[k] = c.state;
     el.dataset.state = c.state;
     if (c.current) { el.dataset.current = '1'; el.setAttribute('aria-current', 'step'); } else { el.removeAttribute('data-current'); el.removeAttribute('aria-current'); }
+    if (c.dim) el.dataset.dim = '1'; else el.removeAttribute('data-dim');   // #62: unfinished and not next: dimmed, disabled
     b.querySelector('.bt').textContent = c.buttonLabel; b.dataset.action = c.action.id; b.dataset.mode = c.action.mode;   // the button is the whole state: its word is the action, its colour and spinner are the status
     if (c.state === 'working') b.setAttribute('aria-busy', 'true'); else b.removeAttribute('aria-busy');
     if (c.buttonEnabled) { b.removeAttribute('aria-disabled'); if (c.action.mode === 'link') b.setAttribute('href', LINKS[c.action.link]); else b.setAttribute('href', '#'); }
