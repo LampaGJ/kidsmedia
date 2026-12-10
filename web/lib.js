@@ -122,10 +122,10 @@ export function epCode(season, ep) {
 export const metaLine = (parts) => parts.filter((p) => p !== null && p !== undefined && p !== '' && p !== 0).join(' - ');
 
 // ------------------------------------------------------------- sort + filter --
-// Sort keys: 'order' (season, then episode: 1-2-3), 'title' (A-Z), 'year', 'score'.
-// Default direction per key: order and title ascending, year and score descending (newest / best first).
-export const SORT_KEYS = ['order', 'title', 'year', 'score'];
-export const DEFAULT_DIR = { order: 'asc', title: 'asc', year: 'desc', score: 'desc' };
+// Sort keys: 'order' (season, then episode: 1-2-3), 'title' (A-Z), 'year', 'score', 'duration' (#85: runtime).
+// Default direction per key: order, title and duration ascending (short first), year and score descending (newest / best first).
+export const SORT_KEYS = ['order', 'title', 'year', 'score', 'duration'];
+export const DEFAULT_DIR = { order: 'asc', title: 'asc', year: 'desc', score: 'desc', duration: 'asc' };
 export const defaultSort = (key) => ({ key, dir: DEFAULT_DIR[key] || 'asc' });
 
 /** Tap on a sort pill: a different key starts at its default direction; the same key flips direction. */
@@ -150,7 +150,7 @@ function cmpTuple(a, b) {
 }
 
 /**
- * Stable sort of rows. get = { order(r) -> [season, episode], title(r) -> string, year(r), score(r), tie(r) -> tuple }.
+ * Stable sort of rows. get = { order(r) -> [season, episode], title(r) -> string, year(r), score(r), duration(r) -> minutes, tie(r) -> tuple }.
  * Rows whose value for the chosen key is missing (null, undefined, '') always come last, in either direction.
  * Ties are broken by get.tie (season then episode for episodes, title for titles), then by the original position.
  * Returns a new array.
@@ -189,11 +189,23 @@ export function toggleSeason(active, idx) {
 }
 
 export const foldTitle = (t) => sortKey(String(t || ''));
+/** (#85) A runtime in minutes, or null when it is unknown (not a number, or not above 0): sortRows puts null last in both directions. */
+const minutesOrNull = (m) => (typeof m === 'number' && Number.isFinite(m) && m > 0 ? m : null);
+/** (#85) The typical episode length of a show: the median of its episodes' runtimes (the mean of the two middle ones for an even count); null when no episode has one. */
+export function medianDuration(show) {
+  const v = (show.seasons || []).flatMap((s) => s.episodes.map((e) => minutesOrNull(e.durationMin))).filter((m) => m !== null).sort((a, b) => a - b);
+  if (!v.length) return null;
+  const mid = v.length >> 1;
+  return v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2;
+}
+/** (#85) What the Duration sort and its caption use for a home-list title: a show's median episode length, a movie's own runtime (its first file, the one its page lists first). */
+export const durationOf = (rec) => (rec.seasons ? medianDuration(rec) : minutesOrNull(rec.files && rec.files[0] && rec.files[0].durationMin));
 export const episodeGet = {
   order: (r) => [r.season, r.ep.episode],
   title: (r) => foldTitle(r.ep.title),
   year: (r) => r.ep.year,
   score: (r) => r.ep.score,
+  duration: (r) => minutesOrNull(r.ep.durationMin),
   tie: (r) => [r.season, r.ep.episode, foldTitle(r.ep.title)],
 };
 export const titleGet = {                                  // movies and shows on the home grid
@@ -201,6 +213,7 @@ export const titleGet = {                                  // movies and shows o
   title: (r) => foldTitle(r.title),
   year: (r) => r.year,
   score: (r) => r.score,
+  duration: (r) => durationOf(r),
   tie: (r) => [foldTitle(r.title)],
 };
 
@@ -267,8 +280,8 @@ export function hitMeta(rec) {
 
 // ------------------------------------------------------------ sort control + art urls --
 /** Sort keys each screen offers, with the label the control shows. */
-export const GRID_SORTS = [['title', 'A-Z'], ['year', 'Year'], ['score', 'Score']];
-export const SHOW_SORTS = [['order', 'Season/Episode'], ['title', 'A-Z'], ['year', 'Year'], ['score', 'Score']];
+export const GRID_SORTS = [['title', 'A-Z'], ['year', 'Year'], ['score', 'Score'], ['duration', 'Duration']];
+export const SHOW_SORTS = [['order', 'Season/Episode'], ['title', 'A-Z'], ['year', 'Year'], ['score', 'Score'], ['duration', 'Duration']];
 
 /**
  * Read a stored sort for one view. km.v1.sort is { <view>: { key, dir } }. Anything that is not that shape, a key
@@ -828,7 +841,7 @@ export const STRIP_PAD = 12;           // from the sort control and from the sea
 // The notch (v4.6, #28): the recents sit in a black 80% tab attached to the top edge between the sort and search buttons, wider at the
 // top (the slanted ends), flat bottom with rounded corners, a Play button at its left end, then the tiles.
 export const NOTCH_GAP = 24;           // v5.11.1 (#43): the most air between a corner button's round end and the notch's scoop (it was 6 px in 5.4.0)
-export const NOTCH_BAND_MIN = 8;       // the thinnest black band along the top edge (the arcs run flat into its lower edge): 8 px, because iOS 26's sampler coloured its chrome black 3 of 3 times at 6 px and above and 2 of 3 at 4 px
+export const NOTCH_BAND_MIN = 4;       // the thinnest black band along the top edge (the arcs run flat into its lower edge), ONE number: app.css --tb-min and index.html's inline .topband height carry the same 4 (a test holds the three equal). 8 px until 5.50.1; #85: the owner asked for less (4). iOS 26's sampler coloured its chrome black 3 of 3 times at 6 px and above and 2 of 3 at 4 px, so only a real iPad shows whether Safari's bar keeps its colour at 4: this is the number to change
 // v5.18 (#50): the notch's two bottom corners have the corner buttons' own radius (half their height: --sb / 2 in CSS, notchRadius below), no longer a constant of their own (it was 26 px)
 export const NOTCH_PAD = 16;           // inside the notch body, left and right (v5.4: the slanted ends are gone, the walls are the arcs around the buttons)
 export const ROW_PAD = 8;              // the phone row's left padding
@@ -1327,8 +1340,10 @@ export function alignResidual(items, shifts, line) {
  * claudedocs/research/2026-12-09-glyph-align (align.mjs renders, align.py measures, alignShifts computes). The CSS carries the same numbers (a test compares them).
  * The magnifier's 3.05 px is the up-shift #34 gave it, taken back on the vertical axis only: the row line is now the one rule; its left shift stays.
  */
-/** (#70) arrowAsc and arrowDesc: the up arrow 2.56 px higher (+1.86 to -0.7) and the down arrow 1.06 px lower (-1.86 to -0.8); the arrowhead's centre was 3.97 px off the button's centre line either way, now 6.53 above it (up) and 5.03 below it (down). */
-export const GLYPH_SHIFT = { book: -0.59, calendar: -0.37, star: -1.18, arrowAsc: -0.7, arrowDesc: -0.8, search: -2.02, play: 0 };   // search: the vertical part of the magnifier's BASE translate (5.38, #65); #71's nudge is added on top, see SEARCH_GLYPH
+/** (#85, 5.51.0) The sort control's glyphs are re-measured: az (the A over the Z), calendar, star, hourglass and list are each moved so their ink centroid sits on the centre line (the star's -1.18 is unchanged); triAsc and triDesc: the direction triangle's centroid, which lies 3.37 px below the middle of its box when it points up and as far above it when it points down, is put on the line too, so the up triangle sits higher and the down triangle lower (the direction the owner asked for in #70). The values were measured by claudedocs/research/2026-12-10-sort-polish/shots.mjs (each svg rasterized at 8x). Until 5.50.1 this table held book, arrowAsc (-0.7) and arrowDesc (-0.8). */
+export const GLYPH_SHIFT = { az: -1.42, calendar: 0.63, star: -1.18, hourglass: 0.06, list: 0.06, triAsc: -3.37, triDesc: 3.37, search: -2.02, play: 0 };   // search: the vertical part of the magnifier's BASE translate (5.38, #65); #71's nudge is added on top, see SEARCH_GLYPH
+/** (#85) The horizontal nudge (px, positive = right) that makes the ink of every label glyph sit about 15 px from the divider, as the direction triangle does: A-Z and the hourglass are narrow, so their ink was 19.1 and 18.0 px from the divider (the triangle's 13.1); the star was 12.1. The ink-to-divider gap and the ink-to-round-end space always add up to the same number, so one rule evens both. */
+export const GLYPH_NUDGE_X = { az: 4, calendar: 0, star: -3, hourglass: 3, list: 0, tri: 2 };
 /**
  * The magnifier (v5.38, #65: "reduce size of magnifying glass symbol and move up and to the left"). It is 20% smaller, once (54 to 43 px, the stroke scales with the viewBox), and its RING (the heavy end;
  * the handle weighs less) sits `ringDx`, `ringDy` px from the middle of its 80 px button: 8 left and 7 up (4.7 and 3.1 in 5.37). The CSS translate is the difference between that and where the viewBox

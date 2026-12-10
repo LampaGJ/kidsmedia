@@ -2,7 +2,7 @@
 // A poster grid, a detail page per movie or show, episode tiles. State (favourites, what was played, sorts) belongs to a
 // PROFILE and lives on the Pi (/state/v1/); localStorage is the instant cache and an outbox feeds the sync (lib.js).
 import {
-  h, mediaPath, fold, sortKey, runtime, epCode, metaLine,
+  h, mediaPath, fold, sortKey, runtime, epCode, metaLine, durationOf,
   makeStore, KEYS, favKey, toggleFavorite, pickRandomEpisode, allEpisodes, randomPool, randomLabel,
   defaultSort, nextSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, scoreParts, factGroups, playPath, episodeRows, nextScope, pressedTab, searchHits, hitMeta,
   sortMenuModel, pullOffset, pullReady, pullFrame, PULL_SPIN_MS, markRefresh, takeRefresh, calmRoute, pullAxis, pullMayStart, PULL_FIRE, GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry, stillOf, buildMediaIndex, playerTitleParts, playerTitleText, playsInline, fullscreenRoutes,
@@ -10,8 +10,8 @@ import {
   voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPath, notchMode, stripFit, isLatestTile, TOGGLE_POP_DELAY_MS, TOGGLE_POP_FAILSAFE_MS, togglePopNext, WOBBLE_LEVELS, wobbleOf, withWobble, motionCapable, needsMotionPermission, tiltState, tiltStep, tiltAllowed, shakeMagnitude, shakeState, shakeStep, shakeAllowed, shakeTarget, NOTCH_PAD, playLayout, ROW_PAD, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
   posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, shouldCloseMenu, MENU_LABEL,
   motionMs, withSfxPref, sfxOn, sfxVolume, sameSequence, notchShouldShow, notchStep, PRESS_DOWN, pressSoundEvent, VIEWPORT_META, VIEWPORT_NUDGE, isZoomed, mashDue, isPalm, touchState, touchStep, tapAllowed, shouldReturnHome, anchorAction, GROWNUPS_HASH, SFX_LEVELS, sfxLevelOf, withSfxLevel,
-} from './lib.js?b=5.50.1';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
-import { ctlState, ctlStep, seekFraction, seekTime, keySeek, bufferedFraction } from './lib.js?b=5.50.1';   // the player's controls layer (#73)
+} from './lib.js?b=5.51.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
+import { ctlState, ctlStep, seekFraction, seekTime, keySeek, bufferedFraction } from './lib.js?b=5.51.0';   // the player's controls layer (#73)
 window.__kmBoot = 1;           // the watchdog in index.html reads this: the module graph linked and this file is running
 
 // Sound is optional. sfx.js is loaded on its own, after the page works, so a missing, stale or broken sfx.js (or no Web Audio at all) can only mean
@@ -43,7 +43,7 @@ const sfx = (event) => { try { return !quiet && sfxPlay ? sfxPlay(event) : false
 const sfxDown = (event) => { try { return !quiet && sfxDownPlay ? sfxDownPlay(event) : false; } catch { return false; } };
 function startSfx() {
   try {
-    import('./sfx.js?b=5.50.1').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; sfxShake = m.playShake; sfxWarm = m.warmShake; }).catch(() => { /* silent */ });
+    import('./sfx.js?b=5.51.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; sfxShake = m.playShake; sfxWarm = m.warmShake; }).catch(() => { /* silent */ });
   } catch { /* an engine without dynamic import: silent */ }
 }
 
@@ -70,12 +70,14 @@ const ICONS = {
   back: ['', 'M15 5l-7 7 7 7'],
   close: ['', 'M6 6l12 12M18 6L6 18'],
   screen: ['', 'M3 5h18v11H3zM8 20h8M12 16v4'],
-  arrow: ['', 'M12 19V5M5 12l7-7 7 7'],
+  tri: ['solid', 'M12 5.9l7.4 12.2H4.6z'],   // #85: the sort direction is a solid triangle (up = ascending, down = descending: the CSS turns it 180 degrees); it replaces the arrow, which nothing else used. 'solid' = filled and stroked with round joins: soft corners and the weight of the star beside it
   caret: ['', 'M6 9l6 6 6-6'],
-  book: ['', 'M5 4.5h10.5A2.5 2.5 0 0 1 18 7v12.5H7.5A2.5 2.5 0 0 1 5 17zM5 17a2.5 2.5 0 0 1 2.5-2.5H18'],
-  calendar: ['', 'M4 6.5h16V20H4zM4 11h16M8.5 3.5v4M15.5 3.5v4'],
+  // #85: the sort modes are solid shapes in the 24 px box, filled, no outline ('fill'); holes are sub-paths drawn the other way round, so they are holes under either fill rule
+  az: ['fill', 'M5.8 11.2L10.4 1.8H13.6L18.2 11.2H15.7L14.67 9.1H9.33L8.3 11.2ZM12 4.3L10.26 7.2H13.74Z M5.8 12.8H18.2V14.9L9.6 20.1H18.2V22.2H5.8V20.1L14.4 14.9H5.8Z'],   // A-Z: a bold A over a bold Z (replaces the book)
+  calendar: ['fill', 'M6.2 5H17.8A3.2 3.2 0 0 1 21 8.2V17.8A3.2 3.2 0 0 1 17.8 21H6.2A3.2 3.2 0 0 1 3 17.8V8.2A3.2 3.2 0 0 1 6.2 5ZM6.6 10.2A1.4 1.4 0 0 0 5.2 11.6V17.4A1.4 1.4 0 0 0 6.6 18.8H17.4A1.4 1.4 0 0 0 18.8 17.4V11.6A1.4 1.4 0 0 0 17.4 10.2ZM7 3.3A1.1 1.1 0 0 1 9.2 3.3V6.6H7ZM14.8 3.3A1.1 1.1 0 0 1 17 3.3V6.6H14.8ZM13.3 12.8H15.7A.7 .7 0 0 1 16.4 13.5V15.9A.7 .7 0 0 1 15.7 16.6H13.3A.7 .7 0 0 1 12.6 15.9V13.5A.7 .7 0 0 1 13.3 12.8Z'],   // Year: the page with a filled header band (the top of the frame), two rings, and a solid square for the date
+  hourglass: ['fill', 'M6.2 2.5H17.8A1.1 1.1 0 0 1 17.8 4.7H6.2A1.1 1.1 0 0 1 6.2 2.5ZM6.2 19.3H17.8A1.1 1.1 0 0 1 17.8 21.5H6.2A1.1 1.1 0 0 1 6.2 19.3ZM7 5.9H17C17 9.2 13.1 10.7 13.1 12C13.1 13.3 17 14.8 17 18.1H7C7 14.8 10.9 13.3 10.9 12C10.9 10.7 7 9.2 7 5.9Z'],   // Duration: two caps and the glass between them, pinched at the neck
   star: ['solid', 'M12 3.6l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 17.2l-5.3 2.9 1.1-6-4.4-4.2 6-.8z'],   // #70: a solid star (the Score mode, in the button and in the pop-out row); no outline star in the sort UI
-  list: ['', 'M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01'],
+  list: ['fill', 'M10.4 5.1H19.1A1.4 1.4 0 0 1 19.1 7.9H10.4A1.4 1.4 0 0 1 10.4 5.1ZM10.4 10.6H19.1A1.4 1.4 0 0 1 19.1 13.4H10.4A1.4 1.4 0 0 1 10.4 10.6ZM10.4 16.1H19.1A1.4 1.4 0 0 1 19.1 18.9H10.4A1.4 1.4 0 0 1 10.4 16.1ZM3.5 6.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 1 1-3 0ZM3.5 12a1.5 1.5 0 1 1 3 0 1.5 1.5 0 1 1-3 0ZM3.5 17.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 1 1-3 0Z'],   // #85: the show page's own order (Season/Episode), solid like the other modes: three bars and three dots
   restart: ['', 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5'],
   dice: ['fill', 'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM8.5 6a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3zM15.5 6a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3zM8.5 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3zM15.5 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3zM8.5 15a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3zM15.5 15a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3z'],   // #81: a filled rounded square with six pips cut out as holes (one path; the pips run the other way round and the CSS sets fill-rule: evenodd, so they are holes under either fill rule)
   check: ['', 'M5 12.5l4.5 4.5L19 7'],
@@ -106,17 +108,17 @@ const saveSort = (view, sort) => { S.ps.set(sortEntryKey(view), { key: sort.key,
 const lastPicks = () => store.get(pkey(S.ps.id, 'lastpick'), {});     // the last random pick per show stays on this device
 
 /**
- * Segmented sort control: [ label v | arrow ] in one rounded pill. The label opens a springy menu of the keys; the
- * arrow flips ascending (arrow up) and descending (arrow down). It only holds the view state; onChange(sort) is told.
+ * Segmented sort control: [ label v | triangle ] in one rounded pill. The label opens a springy menu of the keys; the
+ * triangle flips ascending (points up) and descending (points down). It only holds the view state; onChange(sort) is told.
  * defs: [[key, label]]. Returns the element; el.paint(sort) re-draws it.
  */
 const openMenus = new Set();
 function closeMenus(except) { for (const c of openMenus) if (c !== except) c.setOpen(false); }
-const SORT_ICON = { title: 'book', year: 'calendar', score: 'star', order: 'list' };   // Book A-Z, Calendar Year, Star Score; the show page's own order is a list (the closed control shows only this icon)
+const SORT_ICON = { title: 'az', year: 'calendar', score: 'star', duration: 'hourglass', order: 'list' };   // #85: A over Z for A-Z, a calendar for Year, a star for Score, an hourglass for Duration; the show page's own order is a list (the closed control shows only this icon)
 function sortControl(defs, cur, onChange, cls = '') {
   const el = h('div', { class: 'sortseg ' + cls, 'data-open': 'false' });
   const label = h('button', { type: 'button', class: 'seg-label', 'aria-haspopup': 'menu', 'aria-expanded': 'false' });
-  const arrow = h('button', { type: 'button', class: 'seg-arrow' }, icon('arrow'));
+  const arrow = h('button', { type: 'button', class: 'seg-arrow' }, icon('tri'));
   const menu = h('div', { class: 'smenu', role: 'menu', 'aria-label': 'Sort by' });
   const setOpen = (o) => {
     el.dataset.open = String(o); label.setAttribute('aria-expanded', String(o));
@@ -137,7 +139,7 @@ function sortControl(defs, cur, onChange, cls = '') {
   const paintMode = (sort) => {
     shownKey = sort.key;
     const text = defs.find((d) => d[0] === sort.key)[1];
-    // The closed control shows only the current mode's ICON (book, calendar, star, list) and the direction arrow: no label, so it is the same
+    // The closed control shows only the current mode's ICON (A-Z, calendar, star, hourglass, list) and the direction triangle: no label, so it is the same
     // size whichever mode is chosen (#28, #34). The names live in the pop-out, which lists every mode, the current one marked and ticked.
     label.replaceChildren(icon(SORT_ICON[sort.key]));
     label.setAttribute('aria-label', 'Sort by ' + text + '. Tap to choose');
@@ -268,7 +270,7 @@ function enterCards() {
   enterTimer = wait(1400, () => { for (const a of cards) a.classList.remove('enter'); });
 }
 
-/** Sort the main grid (Title, Year or Score), remembered per view. The corner control is built once and re-painted. */
+/** Sort the main grid (Title, Year, Score or Duration), remembered per view. The corner control is built once and re-painted. */
 let gridSort = null;
 function applySort() {
   const view = S.scope, sort = sortOf(view, GRID_SORTS, defaultSort('title'));
@@ -280,7 +282,7 @@ function applySort() {
   const sorted = sortRows(S.items, sort, titleGet);
   setChildren($('#grid'), sorted.map((it) => {
     const a = S.cards.get(kindOf(it) + ':' + it.id), sub = a.querySelector('.sub');
-    const text = sort.key === 'year' ? (it.year ? String(it.year) : '') : sort.key === 'score' ? [scoreText(it.score), rtText(it.rt)].filter(Boolean).join('  ') : '';
+    const text = sort.key === 'year' ? (it.year ? String(it.year) : '') : sort.key === 'score' ? [scoreText(it.score), rtText(it.rt)].filter(Boolean).join('  ') : sort.key === 'duration' ? runtime(Math.round(durationOf(it))) : '';   // #85: under Duration the caption is the runtime (a movie's own, a show's typical episode: the median), nothing when it is unknown
     sub.textContent = text; sub.hidden = !text;
     return a;
   }));

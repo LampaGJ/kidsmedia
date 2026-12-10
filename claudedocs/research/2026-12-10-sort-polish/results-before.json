@@ -1,0 +1,19 @@
+{
+ "ipad-landscape": {
+  "home": {},
+  "show": {},
+  "top": {
+   "band": 8,
+   "tb": "max(8px, calc(0px + 26px - 24px))",
+   "tbMin": "",
+   "ctop": "26px"
+  },
+  "quiet": {
+   "active": true,
+   "blockedConnects": 19,
+   "mutedPlays": 0,
+   "spokenPrompts": 0
+  },
+  "errs": []
+ }
+}

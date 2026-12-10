@@ -7,7 +7,7 @@
 :root {
   color-scheme: dark;
   --bg: #1b1140; --bg2: #2c1a6b; --text: #fff; --muted: #d6cfff;
-  --sun: #ffd23f; --pink: #ff7ab8; --coral: #ff6b6b; --red: #d62828; --mint: #4ee6c0; --violet: #9b6bff; --ring: #fff;
+  --sun: #ffd23f; --pink: #ff7ab8; --coral: #ff6b6b; --red: #d62828; --mint: #4ee6c0; --teal: #0b8a73; --violet: #9b6bff; --ring: #fff;
   --grad: linear-gradient(135deg, #ff6b6b, #ffb23f);
   /* #70: the dark blurred glass of the TV Shows / Movies toggle, written once. The toggle and the sort pop-out both read these three, so they cannot drift: black to dark gray (#000 to #1c1c1e) at 80% opacity over a 14 px blur of what lies beneath, with a soft drop shadow and a thin 2 px ring. */
   --glass-bg: linear-gradient(180deg, rgba(0,0,0,.8), rgba(28,28,30,.8)); --glass-blur: blur(14px); --glass-shadow: 0 8px 28px rgba(0,0,0,.5), 0 0 0 2px rgba(255,255,255,.16);
@@ -25,7 +25,8 @@
   --latest-shadow: 0 0 0 3px rgb(255,210,63), 0 0 6px 4px rgba(255,210,63,0.85), 0 0 22px 8px rgba(255,210,63,0.5), 0 0 30px 6px rgba(255,210,63,0.3);   /* #53: the newest tile's gold ring and three-layer glow = latestShadow() in lib.js (a test holds them equal) */
   --ngap: 16px;                                            /* v5.12 (#44): the even gap between the bottom of the notch (or of the controls when there is none) and the first row of posters */
   --ctop: 26px;                                            /* the top-bar buttons sit this far under the safe area (v5.11.1: 26 px, was 10, so the scoops have room to run flat into the top band) */
-  --tb: max(8px, calc(var(--sat) + var(--ctop) - 24px));   /* the black top band: 8 px thin, thicker only where the buttons sit lower than the scoop gap (24 px) allows: = notchArc's tb */
+  --tb-min: 4px;                                           /* #85: the thinnest the black top band gets: ONE number, = NOTCH_BAND_MIN in lib.js and the inline .topband height in index.html (a test holds the three equal); 8 px until 5.50.1. To change the band, change these three together */
+  --tb: max(var(--tb-min), calc(var(--sat) + var(--ctop) - 24px));   /* the black top band: --tb-min thin, thicker only where the buttons sit lower than the scoop gap (24 px) allows: = notchArc's tb */
   --n: 3; --gap: 18px;                                     /* posters across: 3 in portrait, 5 in landscape */
   --dock: 120px;                                           /* footer height; app.js replaces it with the measured value */
   --top: calc(var(--sat) + var(--ctop) + var(--sb) + 8px); /* clear zone under the corner buttons */
@@ -371,11 +372,11 @@ body.playing { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden
 /* ------------------------------------------------------------------ sort control
    One segmented pill: [label v | arrow]. In the upper-left corner on the home screens it mirrors the search button
    (same height, same distance from the top and from its side edge). On a show page the same component sits inline in
-   the info column. The menu pops with a spring; the arrow turns with a spring. Transform and opacity only. */
+   the info column. The menu pops with a spring; the direction triangle turns with a spring. Transform and opacity only. */
 .sortfix { position: fixed; z-index: var(--z-controls); top: calc(var(--sat) + var(--ctop)); left: var(--edgeL); }
 body:not([data-view="home"]) .sortfix, body[data-search="open"] .sortfix { opacity: 0; visibility: hidden; pointer-events: none; }
 .sortseg {
-  position: relative; display: inline-flex; align-items: stretch; height: var(--sb); border-radius: 999px; background: var(--mint); color: #fff;   /* #70: white glyphs on the teal (contrast in docs/web-ui.md) */
+  position: relative; display: inline-flex; align-items: stretch; height: var(--sb); border-radius: 999px; background: var(--teal); color: #fff;   /* #85: the sort control's own teal, #0b8a73 (white on it 4.29:1; on the old mint 1.57:1); --mint stays for every other use. White glyphs (#70) */
   box-shadow: 0 8px 22px rgba(0,0,0,.5), 0 0 0 3px rgba(255,255,255,.92);
 }
 /* v5.3 (#34): the closed control is two equal cells, [mode icon | direction arrow], and nothing else: no label, so it is the same size for every mode.
@@ -401,7 +402,7 @@ body:not([data-view="home"]) .sortfix, body[data-search="open"] .sortfix { opaci
 .smitem svg { flex: none; width: var(--gl); height: var(--gl); stroke-width: 3.6; }   /* the same box and stroke as the closed button's icon */
 .smitem .smname ~ svg { width: 32px; height: 32px; stroke-width: 3.4; }   /* the tick is smaller */
 .smname { flex: 1; }
-.smitem.sel { background: var(--mint); color: #fff; }   /* the current mode: the same teal as the closed button (the token, not a copy) with white text (#70), and a tick, so it is not colour alone */
+.smitem.sel { background: var(--teal); color: #fff; }   /* the current mode: the same teal as the closed button (the token, not a copy) with white text (#70, #85), and a tick, so it is not colour alone */
 .smitem:active { transform: scale(.96); }
 .sortseg.inline { --cell: 72px; display: inline-flex; margin-top: 16px; height: 72px; }
 .sortseg.inline .smenu { left: auto; right: 0; transform-origin: calc(100% - 36px) 0; min-width: 0; width: max-content; }
@@ -627,6 +628,8 @@ svg[data-g="dice"] path { fill-rule: evenodd; }   /* #81: the pips are holes: th
   .showinfo .resumebox .resume { min-height: 64px; padding-block: 8px; }
   .showinfo .resume .rtext { flex-direction: row; align-items: baseline; gap: 14px; }   /* PLAY and its line side by side */
   .showinfo .sortseg.inline { --cell: 64px; --gl: 36px; height: 64px; }
+  .sortseg.corner { --smr: 28px; }                                          /* #85: the home control is fixed, so its pop-out cannot scroll: with Duration it has four rows, and at 72 px each the last one ends 31 px below a 390 px phone on its side. 56 px rows (their radius half of that, 28) end at 357. */
+  .sortseg.corner .smitem { min-height: 56px; }
   .ctrl { --ch: 64px; }
   .showinfo { gap: 4px; }                                                  /* #81: a two-line title (Star Trek: The Next Generation) made the stack 14 px taller than the 278 px poster at 6 to 10 px gaps: spacing shrinks before type */
   #show .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
@@ -691,18 +694,20 @@ html:has(body[data-view="movie"]) { overscroll-behavior: none; }   /* no rubber 
 
 /* The thin black top band (#46, replaces the #35 and #44 band): a STATIC element in index.html, first child of body, shown on every size, view and state (notch or none, home, detail pages, search open, player) and black from the very first paint
    (index.html also carries the same rule inline, so it is there before this file loads). Safari colours its top bar from what is painted at the top edge when the page loads and does not look again, so nothing may hide, move, fade or create it: no display or
-   visibility rule, no transform or opacity on it or any ancestor, not inside #home or the notch. Height --tb: 8 px, or the safe area plus the gap where the buttons sit lower (the notch's tangent arcs end on its lower edge). Above every other layer (--z-band). */
+   visibility rule, no transform or opacity on it or any ancestor, not inside #home or the notch. Height --tb: --tb-min (4 px), or the safe area plus the gap where the buttons sit lower (the notch's tangent arcs end on its lower edge). Above every other layer (--z-band). */
 .topband { position: fixed; z-index: var(--z-band); left: 0; right: 0; top: 0; height: var(--tb); background: #000; pointer-events: none; }
 .strip[data-empty="true"] { display: none; }
 
 /* Top-row glyph alignment (v5.12, #44): each glyph's INK centroid, measured from rendered pixels, is moved onto the row's centre line (GLYPH_SHIFT in lib.js, claudedocs/research/2026-12-09-glyph-align).
    The individual `translate` property is applied before any rotate or transform, so the arrow's turn and the icon swap are unaffected.
    The two ARROW values are the exception since 5.43.0 (#70): the owner asked for the up arrow higher and the down arrow a touch lower than the centred ink, so they are no longer the ink centroid (-0.7 and -0.8, was +1.86 and -1.86). */
-.seg-label svg[data-g="book"] { translate: 0 -.59px; }
-.seg-label svg[data-g="calendar"] { translate: 0 -.37px; }
-.seg-label svg[data-g="star"] { translate: 0 -1.18px; }
-.seg-arrow[data-dir="asc"] svg { translate: 0 -.7px; }     /* #70: the up arrow 2.56 px higher (+1.86 to -.7) and the down arrow 1.06 px lower (-1.86 to -.8): the arrowhead's optical centre was 3.97 px off the centre line, now 6.53 up and 5.03 down */
-.seg-arrow[data-dir="desc"] svg { translate: 0 -.8px; }
+.seg-label svg[data-g="az"] { translate: 4px -1.42px; }       /* #85: x = GLYPH_NUDGE_X (the ink about 15 px from the divider, like the triangle), y = GLYPH_SHIFT (the ink centroid on the centre line); the numbers and how they were measured are in lib.js */
+.seg-label svg[data-g="calendar"] { translate: 0 .63px; }
+.seg-label svg[data-g="star"] { translate: -3px -1.18px; }
+.seg-label svg[data-g="hourglass"] { translate: 3px .06px; }
+.seg-label svg[data-g="list"] { translate: 0 .06px; }
+.seg-arrow[data-dir="asc"] svg { translate: 2px -3.37px; }       /* #85: the triangle's ink centroid on the centre line: the up triangle sits higher (-3.37) and the down triangle lower (3.37), as the owner asked in #70 */
+.seg-arrow[data-dir="desc"] svg { translate: 2px 3.37px; }
 #searchBtn { --smidge: 2px; --nudge-x: 3; --nudge-y: 2; }   /* v5.39.1 (#71): ONE offset for the closed and the open button: a smidge is 2 px at the 43 px glyph (2/43 of its size), the owner's nudge is 3 right and 2 down (SEARCH_GLYPH.smidge, nudgeX, nudgeY in lib.js) */
 #searchBtn svg { translate: calc(-4.24px + var(--nudge-x) * var(--smidge)) calc(-2.02px + var(--nudge-y) * var(--smidge)); }   /* v5.38 (#65) placed the ring 8 px left and 7 px up of the button's centre (base -4.24, -2.02); #71 moves the glyph from there: the ring lands 2 px left and 3 px up. The ring is the heavy end, so the ring is what is placed */
 

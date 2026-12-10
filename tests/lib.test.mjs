@@ -223,8 +223,10 @@ test('direction defaults: A-Z up, Year and Score down, Season/Episode up', () =>
   assert.deepEqual(chooseSort({ key: 'year', dir: 'asc' }, 'year'), { key: 'year', dir: 'asc' }, 'same key keeps its direction');
   assert.deepEqual(flipSort({ key: 'title', dir: 'asc' }), { key: 'title', dir: 'desc' });
   assert.deepEqual(flipSort(flipSort({ key: 'score', dir: 'desc' })), { key: 'score', dir: 'desc' });
-  assert.deepEqual(GRID_SORTS.map((x) => x[1]), ['A-Z', 'Year', 'Score']);
-  assert.deepEqual(SHOW_SORTS.map((x) => x[1]), ['Season/Episode', 'A-Z', 'Year', 'Score']);
+  assert.deepEqual(GRID_SORTS.map((x) => x[1]), ['A-Z', 'Year', 'Score', 'Duration']);
+  assert.deepEqual(SHOW_SORTS.map((x) => x[1]), ['Season/Episode', 'A-Z', 'Year', 'Score', 'Duration']);
+  assert.equal(DEFAULT_DIR.duration, 'asc', '#85: Duration starts short first');
+  assert.deepEqual(chooseSort({ key: 'title', dir: 'desc' }, 'duration'), { key: 'duration', dir: 'asc' });
 });
 
 test('stored sort: the old shape still reads; junk falls back to the default', () => {
@@ -978,17 +980,17 @@ test('sort control (#34): the closed control is the mode icon and the arrow only
   assert.ok(/label\.replaceChildren\(icon\(SORT_ICON\[sort\.key\]\)\)/.test(body), 'the label holds the icon and nothing else');
   assert.ok(/sortMenuModel\(defs, sort\.key\)\.map/.test(body) && !/key !== sort\.key/.test(body), 'the current mode is in the list');
   assert.ok(/role: 'menuitemradio', 'aria-checked'/.test(body) && /m\.selected \? icon\('check'\)/.test(body), 'marked by a class and a tick, not by colour alone');
-  assert.ok(/SORT_ICON = \{ title: 'book', year: 'calendar', score: 'star'/.test(src));
+  assert.ok(/SORT_ICON = \{ title: 'az', year: 'calendar', score: 'star', duration: 'hourglass', order: 'list' \}/.test(src));
   assert.ok(/\.sortseg \{ --cell: var\(--sb\); --gl: 40px; --go: calc\(\(var\(--cell\) - var\(--gl\)\) \/ 2\); --gg: calc\(var\(--go\) \/ 2\); --atrim: calc\(var\(--go\) \/ 10\); \}/.test(CSS) && /\.seg-label svg, \.seg-arrow svg \{[^}]*width: var\(--gl\); height: var\(--gl\); stroke-width: 3\.6/.test(CSS), 'equal glyph boxes and strokes');
   assert.ok(/\.seg-label \{ padding: 0 calc\(var\(--gg\) - \.5px\) 0 var\(--go\);/.test(CSS) && /\.seg-arrow \{ padding: 0 calc\(var\(--go\) - var\(--atrim\)\) 0 calc\(var\(--gg\) \+ \.5px - var\(--atrim\)\);/.test(CSS) && !/\.seg-label, \.seg-arrow \{[^}]*width: var\(--cell\)/.test(CSS), 'the label side keeps its space; the arrow side is trimmed by --atrim on both sides (#70); nothing sized by the label');
-  assert.ok(/\.smitem\.sel \{ background: var\(--mint\); color: #fff; \}/.test(CSS) && /\.sortseg \{[^}]*background: var\(--mint\)/.test(CSS), 'the selected option and the closed button use the same token (white text since #70)');
+  assert.ok(/\.smitem\.sel \{ background: var\(--teal\); color: #fff; \}/.test(CSS) && /\.sortseg \{[^}]*background: var\(--teal\)/.test(CSS), 'the selected option and the closed button use the same token (white text since #70; the sort control\'s own teal since #85)');
   assert.ok(!/seg-stack|label-in/.test(CSS));
 });
 
 test('sortMenuModel (#34): every mode, in order, exactly one selected', () => {
   const m = sortMenuModel(GRID_SORTS, 'year');
-  assert.deepEqual(m.map((x) => x.key), ['title', 'year', 'score']);
-  assert.deepEqual(m.map((x) => x.selected), [false, true, false]);
+  assert.deepEqual(m.map((x) => x.key), ['title', 'year', 'score', 'duration']);
+  assert.deepEqual(m.map((x) => x.selected), [false, true, false, false]);
   assert.equal(sortMenuModel(SHOW_SORTS, 'order').filter((x) => x.selected).length, 1);
   assert.equal(sortMenuModel(GRID_SORTS, 'nope').filter((x) => x.selected).length, 0);
   assert.deepEqual(m[0], { key: 'title', label: 'A-Z', selected: false });
@@ -1288,9 +1290,9 @@ test('notch geometry (#35, #43, #53): the notch ends level with the controls (it
   assert.equal(g.rowWidth, 820 - 14); assert.equal(g.rowRoom, 806 - playLayout(ROW_PAD).lead - ROW_PAD_R);
   assert.equal(notchGeometry({ left: 0, right: 500, top: 0, bottom: 80 }, { left: 510, right: 600, top: 0, bottom: 80 }).gapRoom, 0);   // never negative
 });
-test('notch arc (#43): the scoop is tangent to the top band, concentric with the button, gap up to 24 px, band at least 3 px thick', () => {
+test('notch arc (#43, #85): the scoop is tangent to the top band, concentric with the button, gap up to 24 px, band at least 4 px thick', () => {
   const a = notchArc(SR, BR);
-  assert.equal(a.cy, 66); assert.equal(a.gap, 18); assert.equal(a.R, 40 + 18); assert.equal(a.tb, NOTCH_BAND_MIN); assert.equal(NOTCH_BAND_MIN, 8);   // the gap fills what is above the buttons, band 8 px
+  assert.equal(a.cy, 66); assert.equal(a.gap, 22); assert.equal(a.R, 40 + 22); assert.equal(a.tb, NOTCH_BAND_MIN); assert.equal(NOTCH_BAND_MIN, 4);   // the gap fills what is above the buttons, band 4 px (#85; 8 px and an 18 px gap until 5.50.1)
   assert.equal(a.cxL, 157 - 40); assert.equal(a.cxR, 740 + 40);
   assert.equal(a.cy - a.R, a.tb);                                                                                  // the top of the circle IS the band's lower edge: tangent, 0 degrees
   assert.ok(a.gap >= 2 * 6, 'at least double the 5.4.0 gap of 6 px');
@@ -1302,7 +1304,7 @@ test('notch arc (#43): the scoop is tangent to the top band, concentric with the
 test('notch path (#35, #43, #46): the notch part only: one closed shape that runs up under the static top strip, arcs that end tangent at the strip, rounded bottom', () => {
   const vw = 834, bottom = 140, n = notchPath(vw, SR, BR, bottom), a = notchArc(SR, BR);
   assert.equal(n.R, a.R); assert.equal(n.gap, a.gap);
-  assert.ok(n.d.startsWith(`M${a.cxL} 0H${a.cxR}V8A`) && n.d.endsWith('Z') && !n.d.includes('H0') && !n.d.includes('H834') && (n.d.match(/M/g) || []).length === 1, 'one subpath: from the viewport top between the two circle centres (under the strip), down to the strip\'s lower edge (8 px), then the arc from the top of the right circle; no band of its own');
+  assert.ok(n.d.startsWith(`M${a.cxL} 0H${a.cxR}V${NOTCH_BAND_MIN}A`) && n.d.endsWith('Z') && !n.d.includes('H0') && !n.d.includes('H834') && (n.d.match(/M/g) || []).length === 1, 'one subpath: from the viewport top between the two circle centres (under the strip), down to the strip\'s lower edge (4 px since #85), then the arc from the top of the right circle; no band of its own');
   const arcs = n.d.match(/A[\d. ]+ 0 [01] [01] [\d.-]+ [\d.-]+/g);
   assert.equal(arcs.length, 4);
   assert.ok(arcs.filter((x) => x.startsWith(`A${a.R} ${a.R} 0 0 0`)).length === 2 && arcs.filter((x) => x.includes(' 0 0 1 ')).length === 2);
@@ -1547,7 +1549,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.50.1', 'app.js?b=5.50.1', 'lib.js?b=5.50.1', 'sfx.js?b=5.50.1'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.51.0', 'app.js?b=5.51.0', 'lib.js?b=5.51.0', 'sfx.js?b=5.51.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -1846,7 +1848,7 @@ test('#43 static: sfx.js makes the context at load, decodes all clips in the bac
 });
 
 // ------------------------------------------------------------------ the notch only with recents (#44) --
-import { notchShouldShow, notchStep, alignShifts, alignResidual, GLYPH_SHIFT, SEARCH_GLYPH } from '../web/lib.js';
+import { notchShouldShow, notchStep, alignShifts, alignResidual, GLYPH_SHIFT, GLYPH_NUDGE_X, SEARCH_GLYPH } from '../web/lib.js';
 test('#44 notch: shown only with recents; it enters once when it first shows on Home; it exits when the recents vanish on Home; nothing happens away from Home', () => {
   assert.equal(notchShouldShow(0), false); assert.equal(notchShouldShow(1), true); assert.equal(notchShouldShow(NaN), false); assert.equal(notchShouldShow(undefined), false);
   assert.deepEqual(notchStep(false, false, true), { shown: false, event: 'none' });          // no recents on Home: nothing
@@ -1879,11 +1881,11 @@ test('#44 glyph alignment: shifts put each ink centroid on the line, residuals a
 test('#44 glyph shifts: the CSS carries exactly the measured numbers in GLYPH_SHIFT, on the individual translate property, and the glyph markup names itself', () => {
   const px = (n) => `${n < 0 ? '-' : ''}${String(Math.abs(n)).replace(/^0\./, '.')}px`;
   const rule = (sel) => rulesOf(CSS).find((r) => r.sel === sel);
-  assert.ok(rule('.seg-label svg[data-g="book"]').body.includes(`translate: 0 ${px(GLYPH_SHIFT.book)}`));
-  assert.ok(rule('.seg-label svg[data-g="calendar"]').body.includes(`translate: 0 ${px(GLYPH_SHIFT.calendar)}`));
-  assert.ok(rule('.seg-label svg[data-g="star"]').body.includes(`translate: 0 ${px(GLYPH_SHIFT.star)}`));
-  assert.ok(rule('.seg-arrow[data-dir="asc"] svg').body.includes(`translate: 0 ${px(GLYPH_SHIFT.arrowAsc)}`));
-  assert.ok(rulesOf(CSS).some((r) => r.sel === '.seg-arrow[data-dir="desc"] svg' && r.body.includes(`translate: 0 ${px(GLYPH_SHIFT.arrowDesc)}`)));
+  const tr = (x, y) => `translate: ${x ? px(x) : 0} ${px(y)}`;   // #85: x is GLYPH_NUDGE_X (0 is written bare), y is GLYPH_SHIFT
+  for (const g of ['az', 'calendar', 'star', 'hourglass', 'list']) assert.ok(rule(`.seg-label svg[data-g="${g}"]`).body.includes(tr(GLYPH_NUDGE_X[g], GLYPH_SHIFT[g])), g + ' carries its measured shift and nudge');
+  assert.ok(rule('.seg-arrow[data-dir="asc"] svg').body.includes(tr(GLYPH_NUDGE_X.tri, GLYPH_SHIFT.triAsc)));
+  assert.ok(rulesOf(CSS).some((r) => r.sel === '.seg-arrow[data-dir="desc"] svg' && r.body.includes(tr(GLYPH_NUDGE_X.tri, GLYPH_SHIFT.triDesc))));
+  assert.ok(!('book' in GLYPH_SHIFT) && !('arrowAsc' in GLYPH_SHIFT) && !('arrowDesc' in GLYPH_SHIFT), '#85: the book and the arrow are gone from the table');
   assert.ok(rule('#searchBtn svg').body.includes(`translate: calc(${px(SEARCH_GLYPH.shiftX)} + var(--nudge-x) * var(--smidge)) calc(${px(GLYPH_SHIFT.search)} + var(--nudge-y) * var(--smidge))`) && GLYPH_SHIFT.search === SEARCH_GLYPH.shiftY, '#65, #71: the magnifier translate is the CSS of SEARCH_GLYPH: its base plus the shared nudge');
   assert.equal(GLYPH_SHIFT.play, 0);
   assert.ok(/data-g="\$\{name\}"/.test(readFileSync(new URL('../web/app.js', import.meta.url), 'utf8')));
@@ -1976,7 +1978,7 @@ test('#46 the thin black top band is static: in index.html as the first child of
   const html = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
   const bodyAt = html.indexOf('<body'), band = html.indexOf('id="topband"');
   assert.ok(band > bodyAt && html.slice(html.indexOf('>', bodyAt) + 1, band).replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, '') === '<divclass="topband"', 'first element in body');
-  assert.ok(/<style>\.topband \{ position: fixed; left: 0; right: 0; top: 0; height: 8px; background: #000; z-index: 200; \}<\/style>\s*<style>body \{ background: #1b1140; color: #fff; \}<\/style>\s*<link rel="stylesheet"/.test(html), 'painted before app.css loads');
+  assert.ok(/<style>\.topband \{ position: fixed; left: 0; right: 0; top: 0; height: 4px; background: #000; z-index: 200; \}<\/style>\s*<style>body \{ background: #1b1140; color: #fff; \}<\/style>\s*<link rel="stylesheet"/.test(html), 'painted before app.css loads');
   const rs = rulesOf(CSS);
   const mine = rs.filter((r) => /topband/.test(r.sel));
   assert.equal(mine.length, 1, 'one rule names it: no state or breakpoint variant');
@@ -1988,7 +1990,7 @@ test('#46 the thin black top band is static: in index.html as the first child of
   // no @media, @supports or state rule re-declares it, and no ancestor of it (html, body) carries a transform, opacity, filter or animation
   { const at = CSS.indexOf('.topband {'); const before = CSS.slice(0, at); assert.equal((before.match(/\{/g) || []).length, (before.match(/\}/g) || []).length, 'the rule is at the top level: in no @media or @supports'); assert.equal(CSS.split('topband').length - 1, 1, 'named once'); }
   for (const r of rs) for (const one of r.sel.split(',').map((x) => x.trim())) if (one === 'body' || one === 'html' || /^body\.[\w-]+$/.test(one)) assert.ok(!/(^|[;\s])(transform|opacity|filter|animation|visibility|display)\s*:/.test(r.body.replace(/backdrop-filter/g, '')), `no ${one} rule may hide or move the band: ${r.body.trim().slice(0, 60)}`);
-  assert.ok(/--tb: max\(8px/.test(CSS), 'a thin band: 8 px');
+  assert.ok(/--tb: max\(var\(--tb-min\), calc\(var\(--sat\) \+ var\(--ctop\) - 24px\)\)/.test(CSS) && /--tb-min: 4px;/.test(CSS), 'a thin band: 4 px at its floor, the one shared number (#85; 8 px until 5.50.1)');
   assert.ok(/\[\?&\]band=/.test(html) && html.includes("setProperty('--tb'"), 'the ?band= tuning knob');
   assert.ok(/<meta name="theme-color" content="#000000">/.test(html) && (html.match(/name="theme-color"/g) || []).length === 1, 'one theme-color, black, no media variant');
 });
@@ -2223,11 +2225,11 @@ test('latest tile (#53): one source for the ring and the glow; the stack is a so
 test('notch geometry (#53): no top padding but the tight glow\'s reach; the notch is shorter, still level with the controls, corners as round as the buttons, the Play triangle on the controls\' centre line', () => {
   assert.equal(NOTCH_TOP_INSET, latestReach(LATEST_GLOW[0])); assert.equal(NOTCH_TOP_INSET, 10);
   const g = notchGeometry(SR, BR), a = notchArc(SR, BR);
-  assert.equal(g.tileTop - a.tb, NOTCH_TOP_INSET, 'band lower edge to the first tile: 10 px (it was 18)'); assert.equal(g.tileTop, 18);
-  assert.equal(g.height, 106); assert.equal(g.padBottom, NOTCH_BELOW); assert.equal(g.padBottom, 8, 'bottom padding as it was');
+  assert.equal(g.tileTop - a.tb, NOTCH_TOP_INSET, 'band lower edge to the first tile: 10 px (it was 18)'); assert.equal(g.tileTop, NOTCH_BAND_MIN + 10); assert.equal(g.tileTop, 14, '#85: the tiles ride up with the thinner band (18 until 5.50.1)');
+  assert.equal(g.height, 106); assert.equal(g.padBottom, 106 - 14 - 80); assert.equal(g.padBottom, 12, 'bottom padding: 8 until 5.50.1 (NOTCH_BELOW is the least it may be); the 4 px the band gave up land here');
   assert.equal(g.height, SR.bottom, 'the notch ends level with the controls (it hung 8 px lower)');
   assert.equal(notchPath(834, SR, BR, g.height).r, 40, 'the bottom corners are still the buttons\' radius (#50)');
-  assert.equal(g.playDy, 0, '#65: the triangle is on the poster row\'s centre, no longer 8 px lower on the controls\' line'); assert.equal(a.cy + g.tileH / 2 - (g.height - g.padBottom), 8, 'the raise is exactly the 8 px the controls\' line used to put it lower (#44)');
+  assert.equal(g.playDy, 0, '#65: the triangle is on the poster row\'s centre, no longer 8 px lower on the controls\' line'); assert.equal(a.cy + g.tileH / 2 - (g.height - g.padBottom), 12, 'the raise is the 8 px the controls\' line used to put it lower (#44) and the 4 px the band gave up (#85)');
   // an iPad home-screen app: the buttons sit lower, the band is thicker; the notch never gets shorter than the controls, so the corners stay round
   const lo = notchGeometry({ ...SR, top: 50, bottom: 130 }, { ...BR, top: 50, bottom: 130 }), al = notchArc({ ...SR, top: 50, bottom: 130 }, { ...BR, top: 50, bottom: 130 });
   assert.equal(lo.tileTop - al.tb, NOTCH_TOP_INSET); assert.ok(lo.height >= 130 && lo.height - lo.padBottom - lo.tileTop === 80);
@@ -2299,7 +2301,7 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
   assert.ok(/\.cards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(html) && !/max-width: 680px/.test(html), '2x2 at every size, not a narrow column');
   assert.ok(!/class="num"|<details|Do it by hand|id="next"|id="check"/.test(html), 'no numbered steps, no single Next button, no by-hand section');
   for (const k of ['shortcut', 'certificate', 'motion', 'camera']) assert.ok(new RegExp(`<a class="btn" role="button" data-k="${k}">`).test(html), 'a bottom button on the ' + k + ' card');
-  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.50\.1'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
+  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.51\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
   assert.ok(/fetch\('https:\/\/' \+ HOST \+ '\/healthz', \{ mode: 'no-cors'/.test(html) && /HOST = 'kidsmedia\.local'/.test(html) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 8000\)/.test(html) && /setInterval\(function \(\) \{ if \(!document\.hidden && certTrusted !== true\) testCert\(\); \}, 3000\)/.test(html), 'the trust test: no-cors, 8 s, every 3 s while visible and not green');
   assert.ok(/addEventListener\('pageshow'/.test(html) && /addEventListener\('visibilitychange'/.test(html) && /p\.onchange/.test(html), 'it re-reads when the page comes back and when a permission changes');
   assert.ok(/location\.replace\('https:\/\/' \+ HOST \+ '\/secure#' \+ hopFragment\(\{ sc: saved\.sc, at: saved\.at, now: Date\.now\(\) \}\)\)/.test(html) && /window\.isSecureContext === true \|\| location\.protocol !== 'http:'/.test(html), 'trusted on http: it goes to https by itself, carrying the setup flag, the Shortcut state and the certificate in the hash');
@@ -3181,13 +3183,13 @@ test('#70 static: one glass token set for the toggle and the pop-out; white glyp
   assert.ok(/--mint: #4ee6c0/.test(root), 'the teal did not change');
   const sortCss = css.slice(css.indexOf('.sortfix {'), css.indexOf('.toggle { position: relative; }'));
   assert.ok(!/#2b1a00|rgba\(43,26,0/.test(sortCss), 'no brown ink left in the sort control or its pop-out');
-  assert.ok(/\.sortseg \{[^}]*background: var\(--mint\); color: #fff;/.test(sortCss) && /\.seg-label, \.seg-arrow \{[^}]*color: #fff;/.test(sortCss) && /\.seg-bar \{[^}]*background: rgba\(255,255,255,\.35\)/.test(sortCss) && /\.smitem \{[^}]*color: #fff;/.test(sortCss) && /\.smitem\.sel \{ background: var\(--mint\); color: #fff; \}/.test(sortCss));
-  assert.deepEqual([GLYPH_SHIFT.arrowAsc, GLYPH_SHIFT.arrowDesc], [-0.7, -0.8], 'the named values the owner can change');
-  assert.ok(/\.seg-arrow\[data-dir="asc"\] svg \{ translate: 0 -\.7px; \}/.test(css) && /\.seg-arrow\[data-dir="desc"\] svg \{ translate: 0 -\.8px; \}/.test(css), 'the CSS carries them (the #44 test ties it to GLYPH_SHIFT)');
-  assert.ok(!/translate: 0 1\.86px|translate: 0 -1\.86px/.test(css), 'the old offsets are gone');
+  assert.ok(/\.sortseg \{[^}]*background: var\(--teal\); color: #fff;/.test(sortCss) && /\.seg-label, \.seg-arrow \{[^}]*color: #fff;/.test(sortCss) && /\.seg-bar \{[^}]*background: rgba\(255,255,255,\.35\)/.test(sortCss) && /\.smitem \{[^}]*color: #fff;/.test(sortCss) && /\.smitem\.sel \{ background: var\(--teal\); color: #fff; \}/.test(sortCss));
+  assert.deepEqual([GLYPH_SHIFT.triAsc, GLYPH_SHIFT.triDesc], [-3.37, 3.37], 'the named values the owner can change (#85: the triangle\'s ink centroid on the centre line; they were -0.7 and -0.8 for the arrow)');
+  assert.ok(/\.seg-arrow\[data-dir="asc"\] svg \{ translate: 2px -3\.37px; \}/.test(css) && /\.seg-arrow\[data-dir="desc"\] svg \{ translate: 2px 3\.37px; \}/.test(css), 'the CSS carries them (the #44 test ties it to GLYPH_SHIFT)');
+  assert.ok(!/translate: 0 1\.86px|translate: 0 -1\.86px|translate: 0 -\.7px|translate: 0 -\.8px/.test(css), 'the old arrow offsets are gone');
   assert.ok(/svg\.solid \{ fill: currentColor; \}/.test(css));
   const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
-  assert.ok(/star: \['solid', 'M12 3\.6l2\.6 5\.5/.test(app), 'the star icon is the solid one'); assert.equal((app.match(/\['solid',/g) || []).length, 1, 'only the star');
+  assert.ok(/star: \['solid', 'M12 3\.6l2\.6 5\.5/.test(app), 'the star icon is the solid one'); assert.equal((app.match(/\['solid',/g) || []).length, 2, 'only the star and (#85) the direction triangle');
   assert.ok((app.match(/icon\('star'\)/g) || []).length === 1 && /x\.star \? icon\('star'\) : null/.test(app) && /score: 'star'/.test(app), 'the stars in the app: the sort UI\'s SORT_ICON, and (#81) the one before a score in the facts line');
 });
 test('#70 contrast: white on the teal is under 3:1 (reported, the teal is not changed); the proposed teals are checkable', () => {
@@ -3394,11 +3396,11 @@ test('/secure (#83, 5.50.0): the icon is 15 to 20 percent smaller and the title 
   for (const x of BAL('results-after.json').filter((y) => y.per)) { assert.ok(new Set(x.per.map((c) => c.cardH)).size === 1, 'the four cards are as tall as each other: ' + x.name + ' ' + x.sz); assert.equal(x.overflowX, 0); assert.ok(x.gold <= 1, 'one gold card at most'); assert.equal(x.errs, 0, 'no page errors'); }
 });
 
-test('/secure (#83, 5.50.1): a WebKit screenshot of each state at iPad landscape and iPhone portrait is committed; the build id is 5.50.1 everywhere', () => {
+test('/secure (#83, 5.50.1): a WebKit screenshot of each state at iPad landscape and iPhone portrait is committed; the build id is 5.51.0 everywhere', () => {
   const names = [...new Set(BAL('results-after.json').map((x) => x.name))];
   assert.equal(names.length, 7, 'nothing done, Shortcut working, Shortcut done, Certificate working, Camera next, Camera blocked, all done');
   for (const n of names) for (const sz of ['iphone', 'ipad-landscape']) assert.ok(existsSync(new URL(`../claudedocs/research/2026-12-10-secure-balance/screenshots/after-${n}-${sz}.jpg`, import.meta.url)), `a screenshot of ${n} at ${sz}`);
-  for (const f of ['app.js', 'index.html', 'sfx.js', 'secure.html']) assert.ok(readFileSync(new URL('../web/' + f, import.meta.url), 'utf8').includes('5.50.1'), f + ' carries the build id');
+  for (const f of ['app.js', 'index.html', 'sfx.js', 'secure.html']) assert.ok(readFileSync(new URL('../web/' + f, import.meta.url), 'utf8').includes('5.51.0'), f + ' carries the build id');
 });
 
 // ---- #83 (5.50.1): the flow walk, and the owner's rule "clicking buttons should not unset other buttons"
@@ -3449,4 +3451,135 @@ test('/secure (#83, 5.50.1): the flow walk: nothing done to all done, the https 
   assert.deepEqual(walk.filter((s) => !s.ok).map((s) => s.flow + ' ' + s.step), [], 'every step got what it expected');
   const flows = new Set(walk.map((s) => s.flow.split(' ')[0])); for (const f of ['A', 'B', 'C', 'F1', 'F2', 'F3', 'F4']) assert.ok(flows.has(f), 'flow ' + f);
   assert.ok(walk.some((s) => /All set/.test(s.expected) && /once/.test(s.step + s.expected)), 'the all-done toast is checked for firing once');
+});
+
+// ---- #85 (5.51.0): sort polish: the sort control's teal, solid icons, a triangle for direction, a Duration sort, a 4 px top band
+import { medianDuration, durationOf, SORT_KEYS } from '../web/lib.js';
+const POLISH = (f) => new URL('../claudedocs/research/2026-12-10-sort-polish/' + f, import.meta.url);
+const APP85 = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
+const ICONS85 = new Function('playPath', 'return ' + APP85.slice(APP85.indexOf('const ICONS = {') + 14, APP85.indexOf('};\nconst icon = ') + 1))(() => '');   // the icon table as the app builds it
+const mv85 = (title, min) => ({ title, files: min === undefined ? [] : [{ path: title, durationMin: min }] });
+const sh85 = (title, mins) => ({ title, seasons: [{ number: 1, episodes: mins.map((m) => ({ durationMin: m })) }] });
+
+test('#85 Duration order: short first, a missing runtime last in both directions, a movie by its own runtime, a show by the median episode, ties by title', () => {
+  assert.equal(medianDuration(sh85('a', [22, 7, 30])), 22, 'odd count: the middle one');
+  assert.equal(medianDuration(sh85('a', [10, 20, 30, 40])), 25, 'even count: the mean of the two middle ones');
+  assert.equal(medianDuration(sh85('a', [7, undefined, null, 0, 'x', 7, 9])), 7, 'unknown runtimes are left out, not counted as 0');
+  assert.equal(medianDuration(sh85('a', [])), null); assert.equal(medianDuration({ title: 'no seasons' }), null);
+  assert.equal(durationOf(mv85('m', 95)), 95); assert.equal(durationOf(mv85('m')), null); assert.equal(durationOf(mv85('m', 0)), null, 'a runtime of 0 is unknown');
+  assert.equal(durationOf({ title: 'two files', files: [{ durationMin: 80 }, { durationMin: 120 }] }), 80, 'the first file, the one its page lists first');
+  const items = [mv85('Long', 95), sh85('Odd', [22, 7, 30]), sh85('Even', [10, 20, 30, 40]), mv85('NoRuntime'), sh85('NoEps', []), mv85('Short', 5), mv85('Zero', 0), mv85('Tie A', 25), mv85('Tie B', 25)];
+  const names = (dir) => sortRows(items, { key: 'duration', dir }, titleGet).map((r) => r.title);
+  assert.deepEqual(defaultSort('duration'), { key: 'duration', dir: 'asc' });
+  assert.deepEqual(names('asc'), ['Short', 'Odd', 'Even', 'Tie A', 'Tie B', 'Long', 'NoEps', 'NoRuntime', 'Zero'], 'short first; 25 min ties by title; the unknown ones last, by title');
+  assert.deepEqual(names('desc'), ['Long', 'Even', 'Tie A', 'Tie B', 'Odd', 'Short', 'NoEps', 'NoRuntime', 'Zero'].map((x) => x), 'long first; ties still by title (A before B); the unknown ones STILL last');
+  // the show page: episodes by their own runtime
+  const show = { seasons: [{ number: 1, episodes: [{ title: 'c', episode: 1, durationMin: 22 }, { title: 'a', episode: 2 }, { title: 'b', episode: 3, durationMin: 7 }] }, { number: 2, episodes: [{ title: 'd', episode: 1, durationMin: 7 }, { title: 'e', episode: 2, durationMin: 41 }] }] };
+  const eps = (dir) => showEpisodes(show, new Set(), { key: 'duration', dir }).map((r) => r.ep.title);
+  assert.deepEqual(eps('asc'), ['b', 'd', 'c', 'e', 'a'], 'the two 7 min episodes keep season then episode order; the one with no runtime is last');
+  assert.deepEqual(eps('desc'), ['e', 'c', 'b', 'd', 'a'], 'and last again going the other way');
+});
+
+test('#85 the sort modes: Duration is on the home lists and on the show page, every mode has a solid icon in the 24 px box, the show page keeps its own order', () => {
+  assert.deepEqual(GRID_SORTS.map((x) => x[0]), ['title', 'year', 'score', 'duration']);
+  assert.deepEqual(SHOW_SORTS.map((x) => x[0]), ['order', 'title', 'year', 'score', 'duration']);
+  assert.deepEqual(SORT_KEYS, ['order', 'title', 'year', 'score', 'duration']);
+  const map = APP85.match(/const SORT_ICON = (\{[^}]*\})/)[1];
+  const SORT_ICON = new Function('return ' + map)();
+  assert.deepEqual(SORT_ICON, { title: 'az', year: 'calendar', score: 'star', duration: 'hourglass', order: 'list' });
+  for (const [, label] of [...GRID_SORTS, ...SHOW_SORTS]) assert.ok(label.length > 0);
+  for (const key of SHOW_SORTS.map((x) => x[0])) assert.ok(ICONS85[SORT_ICON[key]], key + ' has an icon in the table');
+  for (const name of ['az', 'calendar', 'hourglass', 'list']) { assert.equal(ICONS85[name][0], 'fill', name + ' is a filled shape with no outline'); assert.ok(ICONS85[name][1].startsWith('M') && /Z$/i.test(ICONS85[name][1].trim()), name + ' is a closed path'); }
+  assert.equal(ICONS85.star[0], 'solid'); assert.equal(ICONS85.star[1].slice(0, 20), 'M12 3.6l2.6 5.5 6 .8', 'the star is the one #70 drew');
+  assert.ok(!('book' in ICONS85), 'no book left: A over Z replaces it');
+  // one control, one glyph box: the closed button and every pop-out row call the same icon() for a mode, and the pop-out lists every mode of its screen
+  assert.ok(/label\.replaceChildren\(icon\(SORT_ICON\[sort\.key\]\)\)/.test(APP85) && /icon\(SORT_ICON\[m\.key\]\), h\('span', \{ class: 'smname' \}, m\.label\)/.test(APP85), 'the closed control and the pop-out rows draw a mode with the same call');
+  assert.ok(/\.smitem svg \{[^}]*width: var\(--gl\); height: var\(--gl\)/.test(CSS) && /\.seg-label svg, \.seg-arrow svg \{[^}]*width: var\(--gl\); height: var\(--gl\)/.test(CSS), 'the same box (--gl) in the button and in the rows');
+  assert.ok(/sort\.key === 'duration' \? runtime\(Math\.round\(durationOf\(it\)\)\) : ''/.test(APP85), 'under Duration a poster\'s caption is its runtime (a show\'s typical episode)');
+  // the saved sort: the state service checks only the shape of the value, so Duration is saved and sent like the others, and an older build that does not offer it falls back to its default
+  const entry = { key: 'duration', dir: 'asc' };
+  assert.ok(Object.entries(entry).every(([k, v]) => /^[A-Za-z0-9_.-]{1,32}$/.test(k) && typeof v === 'string' && v.length <= 200) && Object.keys(entry).length <= 8, 'a flat object of short strings, what tools/state_service.py validate_value takes');
+  assert.ok(/^[a-z]+:[ -~]{1,200}$/.test(sortEntryKey('all')) && /^[a-z]+:[ -~]{1,200}$/.test(sortEntryKey('show')), 'the entry key is what KEY_RE takes');
+  assert.deepEqual(readSort({ all: { key: 'duration', dir: 'desc' } }, 'all', GRID_SORTS.map((x) => x[0]), { key: 'title', dir: 'asc' }), { key: 'duration', dir: 'desc' });
+  assert.deepEqual(readSort({ all: { key: 'duration' } }, 'all', GRID_SORTS.map((x) => x[0]), { key: 'title', dir: 'asc' }), { key: 'duration', dir: 'asc' }, 'a missing direction is the key\'s default: short first');
+  assert.deepEqual(readSort({ all: { key: 'duration', dir: 'asc' } }, 'all', ['title', 'year', 'score'], { key: 'title', dir: 'asc' }), { key: 'title', dir: 'asc' }, 'an older build that has no Duration shows its default, never an error');
+});
+
+test('#85 the direction glyph is a solid triangle: up for ascending, the same shape turned over for descending; no arrow path is left in the icon table', () => {
+  assert.ok(!('arrow' in ICONS85), 'the arrow is deleted from the table');
+  assert.ok(!/M12 19V5M5 12l7-7 7 7/.test(APP85) && !/icon\('arrow'\)/.test(APP85), 'nothing else draws it');
+  assert.ok(/class: 'seg-arrow' \}, icon\('tri'\)/.test(APP85), 'the control\'s second cell is the triangle');
+  const [cls, d] = ICONS85.tri; assert.equal(cls, 'solid', 'filled, with round joins (the star\'s weight)');
+  const m = /^M(\S+) (\S+)l(\S+) (\S+)H(\S+)z$/.exec(d); assert.ok(m, 'three points: ' + d);
+  const [ax, ay, dx, dy, bx] = m.slice(1).map(Number), pts = [[ax, ay], [ax + dx, ay + dy], [bx, ay + dy]];
+  assert.ok(pts[0][1] < pts[1][1] && pts[1][1] === pts[2][1], 'the apex is above a level base: it points up');
+  assert.ok(Math.abs(ax - (pts[1][0] + pts[2][0]) / 2) < 1e-9, 'and it is symmetrical');
+  const top = Math.min(...pts.map((p) => p[1])), bottom = Math.max(...pts.map((p) => p[1]));
+  assert.ok(Math.abs((top + bottom) / 2 - 12) < 1e-9, 'its box is centred in the 24 px viewBox, so the turn about the box centre keeps it in place');
+  assert.ok(/\.seg-arrow\[data-dir="desc"\] svg \{ transform: rotate\(180deg\); \}/.test(CSS), 'descending turns it over');
+  assert.ok(/\.seg-arrow svg \{ transition: transform var\(--dur-flip\) var\(--ease-spring\); \}/.test(CSS), 'with the spring turn it already had');
+  assert.ok(/aria-label', sort\.dir === 'asc' \? 'Going up\. Tap to go down' : 'Going down\. Tap to go up'/.test(APP85), 'the words did not change');
+});
+
+test('#85 the teal #0b8a73 is on the sort button and its selected row, and nowhere else; --mint is unchanged', () => {
+  const lum = (hex) => { const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((x) => (x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4)); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+  assert.ok(ratio('#ffffff', '#0b8a73') > 4.28 && ratio('#ffffff', '#0b8a73') < 4.31, 'white on it: 4.29:1 (' + ratio('#ffffff', '#0b8a73').toFixed(2) + '), it was 1.57:1 on the mint');
+  const root = rulesOf(CSS).find((r) => r.sel === ':root').body;
+  assert.ok(/--teal: #0b8a73;/.test(root) && /--mint: #4ee6c0;/.test(root));
+  assert.equal(CSS.split('#0b8a73').length - 1, 1, 'the hex is written once: the token');
+  const users = rulesOf(CSS).filter((r) => /var\(--teal\)/.test(r.body)).map((r) => r.sel);
+  assert.deepEqual(users.sort(), ['.smitem.sel', '.sortseg'].sort(), 'only the closed control and its selected row read the token');
+  assert.equal((CSS.match(/--teal/g) || []).length, 3, 'declared once, read twice');
+  assert.ok(!/\.(sortseg|smitem|seg-label|seg-arrow)[^{]*\{[^}]*var\(--mint\)/.test(CSS), 'the sort control no longer reads --mint');
+  assert.deepEqual(rulesOf(CSS).filter((r) => /var\(--mint\)/.test(r.body)).map((r) => r.sel), ['.seen-mark', '.tmitem:active, .tmitem.hot', '.air.casting'], 'the other uses of --mint stay: the seen mark, the toggle menu\'s press, AirPlay casting');
+});
+
+test('#85 the top band: ONE number, 4 px at its floor, in lib.js, in the CSS variable and in the inline rule that paints before the CSS loads; the notch arc meets it flat for any safe-area height', () => {
+  const html = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
+  assert.equal(NOTCH_BAND_MIN, 4);
+  assert.equal(Number(CSS.match(/--tb-min:\s*([\d.]+)px;/)[1]), NOTCH_BAND_MIN, 'app.css --tb-min = NOTCH_BAND_MIN');
+  assert.equal(Number(html.match(/\.topband \{[^}]*height: ([\d.]+)px;/)[1]), NOTCH_BAND_MIN, 'index.html\'s inline .topband height = NOTCH_BAND_MIN');
+  assert.ok(/--tb: max\(var\(--tb-min\), calc\(var\(--sat\) \+ var\(--ctop\) - 24px\)\);/.test(CSS) && !/max\(8px/.test(CSS), 'the floor is the variable, no literal');
+  assert.equal((CSS.match(/--ctop:\s*26px;/g) || []).length, 1); assert.equal(NOTCH_GAP, 24, 'the 24 in --tb is the scoop gap');
+  // --tb is what the CSS paints; notchArc's tb is where the arcs end: equal at every safe-area height (0 on an iPad in Safari, more in a home-screen app)
+  for (const sat of [0, 2, 10, 24, 47]) {
+    const cssTb = Math.max(NOTCH_BAND_MIN, sat + 26 - NOTCH_GAP), top = sat + 26;
+    const a = notchArc({ left: 14, right: 157, top, bottom: top + 80 }, { left: 740, right: 820, top, bottom: top + 80 });
+    assert.equal(a.tb, cssTb, 'sat ' + sat + ': the arcs end on the band\'s lower edge'); assert.equal(a.cy - a.R, a.tb, 'sat ' + sat + ': tangent, so they run flat into it');
+  }
+  assert.equal(notchArc(SR, BR).gap, 22, 'on a 0 px safe area the scoop gap is 22 px (18 at an 8 px band): the buttons stay where they are, the arcs end on the thinner band');
+  assert.ok(/<meta name="theme-color" content="#000000">/.test(html), 'Safari\'s bar colour: still one black theme-color');
+});
+
+test('#85 glyph centres (WebKit, shots.mjs): every label glyph and the triangle have their ink centroid on the control\'s centre line at the four sizes, the control is the size it was, the colours are the teal and white; screenshots are committed', () => {
+  const r = JSON.parse(readFileSync(POLISH('results-after.json'), 'utf8')), before = JSON.parse(readFileSync(new URL('../claudedocs/research/2026-12-10-sort-button-polish/results-after.json', import.meta.url), 'utf8'));
+  assert.deepEqual(Object.keys(r), ['ipad-landscape', 'ipad-portrait', 'iphone-portrait', 'iphone-landscape']);
+  for (const [size, v] of Object.entries(r)) {
+    const homeKeys = Object.keys(v.home).filter((k) => v.home[k] && v.home[k].label);
+    for (const need of ['title-asc', 'title-desc', 'year-desc', 'score-desc', 'duration-asc', 'duration-desc']) assert.ok(homeKeys.includes(need), size + ' has ' + need);
+    for (const st of [...homeKeys.map((k) => v.home[k]), ...Object.values(v.show).filter((x) => x && x.label)]) {
+      assert.ok(Math.abs(st.label.centroid) <= .1 && Math.abs(st.arrow.centroid) <= .5, `${size} ${st.mode} ${st.dir}: ink centroids ${st.label.centroid} and ${st.arrow.centroid} px from the centre line`);
+      assert.equal(st.bg, 'rgb(11, 138, 115)', size + ': the teal'); assert.equal(st.color, 'rgb(255, 255, 255)'); assert.equal(st.glyph, 'tri');
+    }
+    for (const k of ['title-asc', 'title-desc']) { assert.equal(v.home[k].seg.w, before[size].home['title-asc'].seg.w); assert.equal(v.home[k].seg.h, before[size].home['title-asc'].seg.h); }
+    assert.deepEqual([v.home['title-asc'].arrow.centroid, v.home['title-desc'].arrow.centroid], [0, 0], size + ': the up triangle sits higher and the down triangle lower, both centred by their ink');
+    assert.deepEqual(v.home.open.menu.items.map((i) => i.key + ':' + i.g), ['title:az', 'year:calendar', 'score:star', 'duration:hourglass'], size + ': the pop-out lists the four modes with their icons');
+    assert.deepEqual(v.show.open.menu.items.map((i) => i.key + ':' + i.g), ['order:list', 'title:az', 'year:calendar', 'score:star', 'duration:hourglass']);
+    assert.ok(v.home.open.menu.items.every((i) => Math.abs(i.box - 40) < .2) && v.home.open.menu.selBg === 'rgb(11, 138, 115)', size + ': the same 40 px glyph in every row, the selected row is the teal');
+    assert.equal(v.top.band, 4, size + ': the band is 4 px'); assert.equal(v.top.tbMin, '4px');
+    assert.equal(v.errs.length, 0, size + ': no page errors');
+    assert.ok(v.home.cards.length === 8 && v.home.cards[0].sub.endsWith(' min'), size + ': under Duration the posters carry their runtime');
+    assert.ok(v.home.open.menu.box.b <= v.home.open.menu.viewport.h, size + ': the fixed pop-out ends inside the screen: ' + v.home.open.menu.box.b + ' of ' + v.home.open.menu.viewport.h);
+  }
+  for (const f of ['top-edge-ipad-landscape', 'closed-title-asc-ipad-landscape', 'closed-title-desc-ipad-landscape', 'closed-year-desc-ipad-landscape', 'closed-score-desc-ipad-landscape', 'closed-duration-asc-ipad-landscape', 'closed-duration-desc-ipad-landscape', 'open-home-ipad-landscape', 'show-closed-order-ipad-landscape', 'show-closed-duration-ipad-landscape', 'show-open-ipad-landscape', 'open-home-iphone-landscape'])
+    assert.ok(existsSync(POLISH('screenshots/after-' + f + '.jpg')), 'a screenshot: ' + f);
+  assert.ok(existsSync(POLISH('screenshots/before-top-edge-ipad-landscape.jpg')), 'the top edge before, for comparison');
+});
+
+test('#85 on a phone on its side the fixed pop-out has compact rows so the fourth row is reachable; the build id is 5.51.0 everywhere', () => {
+  assert.ok(/@media \(orientation: landscape\) and \(max-height: 500px\) \{[\s\S]*?\.sortseg\.corner \{ --smr: 28px; \}\s*\.sortseg\.corner \.smitem \{ min-height: 56px; \}/.test(CSS), '56 px rows, radius half of that');
+  assert.ok(4 * 56 + 3 * 3 + 2 * 3 + 106 + 12 < 390, 'four rows end inside a 390 px screen');
+  for (const f of ['app.js', 'index.html', 'sfx.js', 'secure.html']) assert.ok(readFileSync(new URL('../web/' + f, import.meta.url), 'utf8').includes('5.51.0'), f + ' carries the build id');
+  assert.ok(!/\?b=5\.50\.1/.test(APP85 + readFileSync(new URL('../web/index.html', import.meta.url), 'utf8')), 'no stale build id in a url');
 });

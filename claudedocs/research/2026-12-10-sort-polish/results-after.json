@@ -1,0 +1,3434 @@
+{
+ "ipad-landscape": {
+  "home": {
+   "title-asc": {
+    "seg": {
+     "w": 139,
+     "h": 80
+    },
+    "dir": "asc",
+    "mode": "az",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": -1.42,
+     "centroid": 0,
+     "bboxCentre": -1.42,
+     "inkH": 34,
+     "inkW": 20.75,
+     "l": 47.63,
+     "r": 68.38,
+     "translate": "4px -1.42px"
+    },
+    "arrow": {
+     "boxCentre": -3.37,
+     "centroid": 0,
+     "bboxCentre": -3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 101.63,
+     "r": 132.38,
+     "translate": "2px -3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 15.12,
+     "barToTriangleInk": 15.13,
+     "outerLeft": 33.63,
+     "outerRight": 20.62,
+     "boxToBar": 5.5,
+     "barToBox": 10.5
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "false",
+     "box": {
+      "l": 36,
+      "r": 140.16,
+      "t": 112.6,
+      "b": 248.95
+     },
+     "viewport": {
+      "w": 1180,
+      "h": 820
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": true,
+       "box": 18
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": false,
+       "box": 18
+      }
+     ]
+    }
+   },
+   "title-desc": {
+    "seg": {
+     "w": 139,
+     "h": 80
+    },
+    "dir": "desc",
+    "mode": "az",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": -1.42,
+     "centroid": 0,
+     "bboxCentre": -1.42,
+     "inkH": 34,
+     "inkW": 20.75,
+     "l": 47.63,
+     "r": 68.38,
+     "translate": "4px -1.42px"
+    },
+    "arrow": {
+     "boxCentre": 3.37,
+     "centroid": 0,
+     "bboxCentre": 3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 101.63,
+     "r": 132.38,
+     "translate": "2px 3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 15.12,
+     "barToTriangleInk": 15.13,
+     "outerLeft": 33.63,
+     "outerRight": 20.62,
+     "boxToBar": 5.5,
+     "barToBox": 10.5
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "false",
+     "box": {
+      "l": 36,
+      "r": 140.16,
+      "t": 112.6,
+      "b": 248.95
+     },
+     "viewport": {
+      "w": 1180,
+      "h": 820
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": true,
+       "box": 18
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": false,
+       "box": 18
+      }
+     ]
+    }
+   },
+   "year-desc": {
+    "seg": {
+     "w": 139,
+     "h": 80
+    },
+    "dir": "desc",
+    "mode": "calendar",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": 0.63,
+     "centroid": 0,
+     "bboxCentre": -0.06,
+     "inkH": 31.38,
+     "inkW": 30,
+     "l": 39,
+     "r": 69,
+     "translate": "0px 0.63px"
+    },
+    "arrow": {
+     "boxCentre": 3.37,
+     "centroid": 0,
+     "bboxCentre": 3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 101.63,
+     "r": 132.38,
+     "translate": "2px 3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 14.5,
+     "barToTriangleInk": 15.13,
+     "outerLeft": 25,
+     "outerRight": 20.62,
+     "boxToBar": 9.5,
+     "barToBox": 10.5
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "false",
+     "box": {
+      "l": 36,
+      "r": 140.16,
+      "t": 112.6,
+      "b": 248.95
+     },
+     "viewport": {
+      "w": 1180,
+      "h": 820
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": true,
+       "box": 18
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": false,
+       "box": 18
+      }
+     ]
+    }
+   },
+   "score-desc": {
+    "seg": {
+     "w": 139,
+     "h": 80
+    },
+    "dir": "desc",
+    "mode": "star",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": -1.18,
+     "centroid": -0.05,
+     "bboxCentre": -1.43,
+     "inkH": 33.5,
+     "inkW": 34.75,
+     "l": 33.63,
+     "r": 68.38,
+     "translate": "-3px -1.18px"
+    },
+    "arrow": {
+     "boxCentre": 3.37,
+     "centroid": 0,
+     "bboxCentre": 3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 101.63,
+     "r": 132.38,
+     "translate": "2px 3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 15.12,
+     "barToTriangleInk": 15.13,
+     "outerLeft": 19.63,
+     "outerRight": 20.62,
+     "boxToBar": 12.5,
+     "barToBox": 10.5
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "rgb(255, 255, 255)",
+    "menu": {
+     "open": "false",
+     "box": {
+      "l": 36,
+      "r": 145.77,
+      "t": 112.6,
+      "b": 248.95
+     },
+     "viewport": {
+      "w": 1180,
+      "h": 820
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": true,
+       "box": 18
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": false,
+       "box": 18
+      }
+     ]
+    }
+   },
+   "duration-asc": {
+    "seg": {
+     "w": 139,
+     "h": 80
+    },
+    "dir": "asc",
+    "mode": "hourglass",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": 0.06,
+     "centroid": 0,
+     "bboxCentre": 0.06,
+     "inkH": 31.75,
+     "inkW": 23,
+     "l": 45.5,
+     "r": 68.5,
+     "translate": "3px 0.06px"
+    },
+    "arrow": {
+     "boxCentre": -3.37,
+     "centroid": 0,
+     "bboxCentre": -3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 101.63,
+     "r": 132.38,
+     "translate": "2px -3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 15,
+     "barToTriangleInk": 15.13,
+     "outerLeft": 31.5,
+     "outerRight": 20.62,
+     "boxToBar": 6.5,
+     "barToBox": 10.5
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "false",
+     "box": {
+      "l": 36,
+      "r": 164.46,
+      "t": 112.6,
+      "b": 248.95
+     },
+     "viewport": {
+      "w": 1180,
+      "h": 820
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": true,
+       "box": 18
+      }
+     ]
+    }
+   },
+   "duration-desc": {
+    "seg": {
+     "w": 139,
+     "h": 80
+    },
+    "dir": "desc",
+    "mode": "hourglass",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": 0.06,
+     "centroid": 0,
+     "bboxCentre": 0.06,
+     "inkH": 31.75,
+     "inkW": 23,
+     "l": 45.5,
+     "r": 68.5,
+     "translate": "3px 0.06px"
+    },
+    "arrow": {
+     "boxCentre": 3.37,
+     "centroid": 0,
+     "bboxCentre": 3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 101.63,
+     "r": 132.38,
+     "translate": "2px 3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 15,
+     "barToTriangleInk": 15.13,
+     "outerLeft": 31.5,
+     "outerRight": 20.62,
+     "boxToBar": 6.5,
+     "barToBox": 10.5
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "false",
+     "box": {
+      "l": 36,
+      "r": 164.46,
+      "t": 112.6,
+      "b": 248.95
+     },
+     "viewport": {
+      "w": 1180,
+      "h": 820
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": true,
+       "box": 18
+      }
+     ]
+    }
+   },
+   "open": {
+    "seg": {
+     "w": 139,
+     "h": 80
+    },
+    "dir": "asc",
+    "mode": "hourglass",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": 0.06,
+     "centroid": 0,
+     "bboxCentre": 0.06,
+     "inkH": 31.75,
+     "inkW": 23,
+     "l": 45.5,
+     "r": 68.5,
+     "translate": "3px 0.06px"
+    },
+    "arrow": {
+     "boxCentre": -3.37,
+     "centroid": 0,
+     "bboxCentre": -3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 101.63,
+     "r": 132.38,
+     "translate": "2px -3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 15,
+     "barToTriangleInk": 15.13,
+     "outerLeft": 31.5,
+     "outerRight": 20.62,
+     "boxToBar": 6.5,
+     "barToBox": 10.5
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "true",
+     "box": {
+      "l": 14,
+      "r": 299.47,
+      "t": 118,
+      "b": 421
+     },
+     "viewport": {
+      "w": 1180,
+      "h": 820
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": false,
+       "box": 40
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 40.06
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 39.92
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": true,
+       "box": 40
+      }
+     ]
+    }
+   },
+   "cards": [
+    {
+     "t": "Wile E. Coyote and Road Runner",
+     "sub": "6 min"
+    },
+    {
+     "t": "Bluey",
+     "sub": "7 min"
+    },
+    {
+     "t": "Legend of the BoneKnapper Dragon",
+     "sub": "17 min"
+    },
+    {
+     "t": "Book of Dragons",
+     "sub": "18 min"
+    },
+    {
+     "t": "Batman: The Animated Series",
+     "sub": "22 min"
+    },
+    {
+     "t": "Dragons: Gift of the Night Fury",
+     "sub": "22 min"
+    },
+    {
+     "t": "Star Wars Rebels",
+     "sub": "22 min"
+    },
+    {
+     "t": "Dinosaurs",
+     "sub": "23 min"
+    }
+   ]
+  },
+  "show": {
+   "asc-hourglass": {
+    "seg": {
+     "w": 127.78,
+     "h": 72
+    },
+    "dir": "asc",
+    "mode": "hourglass",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": 0.06,
+     "centroid": 0,
+     "bboxCentre": 0.06,
+     "inkH": 31.75,
+     "inkW": 23,
+     "l": 1025.72,
+     "r": 1048.72,
+     "translate": "3px 0.06px"
+    },
+    "arrow": {
+     "boxCentre": -3.37,
+     "centroid": 0,
+     "bboxCentre": -3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 1078.23,
+     "r": 1108.98,
+     "translate": "2px -3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 13,
+     "barToTriangleInk": 13.51,
+     "outerLeft": 27.5,
+     "outerRight": 17.02,
+     "boxToBar": 4.5,
+     "barToBox": 8.89
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "false",
+     "box": {
+      "l": 953.09,
+      "r": 1106.14,
+      "t": -309.01,
+      "b": -138.91
+     },
+     "viewport": {
+      "w": 1180,
+      "h": 820
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "order",
+       "g": "list",
+       "name": "Season/Episode",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": true,
+       "box": 18
+      }
+     ]
+    }
+   },
+   "eps": [
+    "Hospital (S01E02)7.8 - 7 min - 2018 - TV-GContinue",
+    "Keepy Uppy (S01E03)8.2 - 7 min - 2018 - TV-GContinue",
+    "Daddy Robot (S01E04)7.9 - 7 min - 2018 - TV-GContinue",
+    "Shadowlands (S01E05)8.3 - 7 min - 2018 - TV-GContinue",
+    "The Weekend (S01E06)8.1 - 7 min - 2018 - TV-GContinue",
+    "BBQ (S01E07)8.2 - 7 min - 2018 - TV-GContinue"
+   ],
+   "open": {
+    "seg": {
+     "w": 127.78,
+     "h": 72
+    },
+    "dir": "asc",
+    "mode": "hourglass",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": 0.06,
+     "centroid": 0,
+     "bboxCentre": 0.06,
+     "inkH": 31.75,
+     "inkW": 23,
+     "l": 1025.72,
+     "r": 1048.72,
+     "translate": "3px 0.06px"
+    },
+    "arrow": {
+     "boxCentre": -3.37,
+     "centroid": 0,
+     "bboxCentre": -3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 1078.23,
+     "r": 1108.98,
+     "translate": "2px -3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 13,
+     "barToTriangleInk": 13.51,
+     "outerLeft": 27.5,
+     "outerRight": 17.02,
+     "boxToBar": 4.5,
+     "barToBox": 8.89
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "true",
+     "box": {
+      "l": 785.89,
+      "r": 1126,
+      "t": 427.39,
+      "b": 805.39
+     },
+     "viewport": {
+      "w": 1180,
+      "h": 820
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "order",
+       "g": "list",
+       "name": "Season/Episode",
+       "sel": false,
+       "box": 40
+      },
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": false,
+       "box": 40.06
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 39.88
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 40
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": true,
+       "box": 40
+      }
+     ]
+    }
+   }
+  },
+  "top": {
+   "band": 4,
+   "tb": "max(4px, calc(0px + 26px - 24px))",
+   "tbMin": "4px",
+   "ctop": "26px"
+  },
+  "quiet": {
+   "active": true,
+   "blockedConnects": 19,
+   "mutedPlays": 0,
+   "spokenPrompts": 0
+  },
+  "errs": []
+ },
+ "ipad-portrait": {
+  "home": {
+   "title-asc": {
+    "seg": {
+     "w": 139,
+     "h": 80
+    },
+    "dir": "asc",
+    "mode": "az",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": -1.42,
+     "centroid": 0,
+     "bboxCentre": -1.42,
+     "inkH": 34,
+     "inkW": 20.75,
+     "l": 47.63,
+     "r": 68.38,
+     "translate": "4px -1.42px"
+    },
+    "arrow": {
+     "boxCentre": -3.37,
+     "centroid": 0,
+     "bboxCentre": -3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 101.63,
+     "r": 132.38,
+     "translate": "2px -3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 15.12,
+     "barToTriangleInk": 15.13,
+     "outerLeft": 33.63,
+     "outerRight": 20.62,
+     "boxToBar": 5.5,
+     "barToBox": 10.5
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "false",
+     "box": {
+      "l": 36,
+      "r": 140.16,
+      "t": 112.6,
+      "b": 248.95
+     },
+     "viewport": {
+      "w": 834,
+      "h": 1194
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": true,
+       "box": 18
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": false,
+       "box": 18
+      }
+     ]
+    }
+   },
+   "title-desc": {
+    "seg": {
+     "w": 139,
+     "h": 80
+    },
+    "dir": "desc",
+    "mode": "az",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": -1.42,
+     "centroid": 0,
+     "bboxCentre": -1.42,
+     "inkH": 34,
+     "inkW": 20.75,
+     "l": 47.63,
+     "r": 68.38,
+     "translate": "4px -1.42px"
+    },
+    "arrow": {
+     "boxCentre": 3.37,
+     "centroid": 0,
+     "bboxCentre": 3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 101.63,
+     "r": 132.38,
+     "translate": "2px 3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 15.12,
+     "barToTriangleInk": 15.13,
+     "outerLeft": 33.63,
+     "outerRight": 20.62,
+     "boxToBar": 5.5,
+     "barToBox": 10.5
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "false",
+     "box": {
+      "l": 36,
+      "r": 140.16,
+      "t": 112.6,
+      "b": 248.95
+     },
+     "viewport": {
+      "w": 834,
+      "h": 1194
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": true,
+       "box": 18
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": false,
+       "box": 18
+      }
+     ]
+    }
+   },
+   "year-desc": {
+    "seg": {
+     "w": 139,
+     "h": 80
+    },
+    "dir": "desc",
+    "mode": "calendar",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": 0.63,
+     "centroid": 0,
+     "bboxCentre": -0.06,
+     "inkH": 31.38,
+     "inkW": 30,
+     "l": 39,
+     "r": 69,
+     "translate": "0px 0.63px"
+    },
+    "arrow": {
+     "boxCentre": 3.37,
+     "centroid": 0,
+     "bboxCentre": 3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 101.63,
+     "r": 132.38,
+     "translate": "2px 3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 14.5,
+     "barToTriangleInk": 15.13,
+     "outerLeft": 25,
+     "outerRight": 20.62,
+     "boxToBar": 9.5,
+     "barToBox": 10.5
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "false",
+     "box": {
+      "l": 36,
+      "r": 140.16,
+      "t": 112.6,
+      "b": 248.95
+     },
+     "viewport": {
+      "w": 834,
+      "h": 1194
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": true,
+       "box": 18
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": false,
+       "box": 18
+      }
+     ]
+    }
+   },
+   "score-desc": {
+    "seg": {
+     "w": 139,
+     "h": 80
+    },
+    "dir": "desc",
+    "mode": "star",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": -1.18,
+     "centroid": -0.05,
+     "bboxCentre": -1.43,
+     "inkH": 33.5,
+     "inkW": 34.75,
+     "l": 33.63,
+     "r": 68.38,
+     "translate": "-3px -1.18px"
+    },
+    "arrow": {
+     "boxCentre": 3.37,
+     "centroid": 0,
+     "bboxCentre": 3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 101.63,
+     "r": 132.38,
+     "translate": "2px 3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 15.12,
+     "barToTriangleInk": 15.13,
+     "outerLeft": 19.63,
+     "outerRight": 20.62,
+     "boxToBar": 12.5,
+     "barToBox": 10.5
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "rgb(255, 255, 255)",
+    "menu": {
+     "open": "false",
+     "box": {
+      "l": 36,
+      "r": 145.77,
+      "t": 112.6,
+      "b": 248.95
+     },
+     "viewport": {
+      "w": 834,
+      "h": 1194
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": true,
+       "box": 18
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": false,
+       "box": 18
+      }
+     ]
+    }
+   },
+   "duration-asc": {
+    "seg": {
+     "w": 139,
+     "h": 80
+    },
+    "dir": "asc",
+    "mode": "hourglass",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": 0.06,
+     "centroid": 0,
+     "bboxCentre": 0.06,
+     "inkH": 31.75,
+     "inkW": 23,
+     "l": 45.5,
+     "r": 68.5,
+     "translate": "3px 0.06px"
+    },
+    "arrow": {
+     "boxCentre": -3.37,
+     "centroid": 0,
+     "bboxCentre": -3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 101.63,
+     "r": 132.38,
+     "translate": "2px -3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 15,
+     "barToTriangleInk": 15.13,
+     "outerLeft": 31.5,
+     "outerRight": 20.62,
+     "boxToBar": 6.5,
+     "barToBox": 10.5
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "false",
+     "box": {
+      "l": 36,
+      "r": 164.46,
+      "t": 112.6,
+      "b": 248.95
+     },
+     "viewport": {
+      "w": 834,
+      "h": 1194
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": true,
+       "box": 18
+      }
+     ]
+    }
+   },
+   "duration-desc": {
+    "seg": {
+     "w": 139,
+     "h": 80
+    },
+    "dir": "desc",
+    "mode": "hourglass",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": 0.06,
+     "centroid": 0,
+     "bboxCentre": 0.06,
+     "inkH": 31.75,
+     "inkW": 23,
+     "l": 45.5,
+     "r": 68.5,
+     "translate": "3px 0.06px"
+    },
+    "arrow": {
+     "boxCentre": 3.37,
+     "centroid": 0,
+     "bboxCentre": 3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 101.63,
+     "r": 132.38,
+     "translate": "2px 3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 15,
+     "barToTriangleInk": 15.13,
+     "outerLeft": 31.5,
+     "outerRight": 20.62,
+     "boxToBar": 6.5,
+     "barToBox": 10.5
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "false",
+     "box": {
+      "l": 36,
+      "r": 164.46,
+      "t": 112.6,
+      "b": 248.95
+     },
+     "viewport": {
+      "w": 834,
+      "h": 1194
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": true,
+       "box": 18
+      }
+     ]
+    }
+   },
+   "open": {
+    "seg": {
+     "w": 139,
+     "h": 80
+    },
+    "dir": "asc",
+    "mode": "hourglass",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": 0.06,
+     "centroid": 0,
+     "bboxCentre": 0.06,
+     "inkH": 31.75,
+     "inkW": 23,
+     "l": 45.5,
+     "r": 68.5,
+     "translate": "3px 0.06px"
+    },
+    "arrow": {
+     "boxCentre": -3.37,
+     "centroid": 0,
+     "bboxCentre": -3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 101.63,
+     "r": 132.38,
+     "translate": "2px -3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 15,
+     "barToTriangleInk": 15.13,
+     "outerLeft": 31.5,
+     "outerRight": 20.62,
+     "boxToBar": 6.5,
+     "barToBox": 10.5
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "true",
+     "box": {
+      "l": 14,
+      "r": 299.47,
+      "t": 118,
+      "b": 421
+     },
+     "viewport": {
+      "w": 834,
+      "h": 1194
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": false,
+       "box": 40
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 40.05
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 39.87
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": true,
+       "box": 40
+      }
+     ]
+    }
+   },
+   "cards": [
+    {
+     "t": "Wile E. Coyote and Road Runner",
+     "sub": "6 min"
+    },
+    {
+     "t": "Bluey",
+     "sub": "7 min"
+    },
+    {
+     "t": "Legend of the BoneKnapper Dragon",
+     "sub": "17 min"
+    },
+    {
+     "t": "Book of Dragons",
+     "sub": "18 min"
+    },
+    {
+     "t": "Batman: The Animated Series",
+     "sub": "22 min"
+    },
+    {
+     "t": "Dragons: Gift of the Night Fury",
+     "sub": "22 min"
+    },
+    {
+     "t": "Star Wars Rebels",
+     "sub": "22 min"
+    },
+    {
+     "t": "Dinosaurs",
+     "sub": "23 min"
+    }
+   ]
+  },
+  "show": {
+   "asc-hourglass": {
+    "seg": {
+     "w": 127.78,
+     "h": 72
+    },
+    "dir": "asc",
+    "mode": "hourglass",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": 0.06,
+     "centroid": 0,
+     "bboxCentre": 0.06,
+     "inkH": 31.75,
+     "inkW": 23,
+     "l": 679.72,
+     "r": 702.72,
+     "translate": "3px 0.06px"
+    },
+    "arrow": {
+     "boxCentre": -3.37,
+     "centroid": 0,
+     "bboxCentre": -3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 732.23,
+     "r": 762.98,
+     "translate": "2px -3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 13,
+     "barToTriangleInk": 13.51,
+     "outerLeft": 27.5,
+     "outerRight": 17.02,
+     "boxToBar": 4.5,
+     "barToBox": 8.89
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "false",
+     "box": {
+      "l": 607.09,
+      "r": 760.14,
+      "t": -309.01,
+      "b": -138.91
+     },
+     "viewport": {
+      "w": 834,
+      "h": 1194
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "order",
+       "g": "list",
+       "name": "Season/Episode",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": true,
+       "box": 18
+      }
+     ]
+    }
+   },
+   "eps": [
+    "Hospital (S01E02)7.8 - 7 min - 2018 - TV-GContinue",
+    "Keepy Uppy (S01E03)8.2 - 7 min - 2018 - TV-GContinue",
+    "Daddy Robot (S01E04)7.9 - 7 min - 2018 - TV-GContinue",
+    "Shadowlands (S01E05)8.3 - 7 min - 2018 - TV-GContinue",
+    "The Weekend (S01E06)8.1 - 7 min - 2018 - TV-GContinue",
+    "BBQ (S01E07)8.2 - 7 min - 2018 - TV-GContinue"
+   ],
+   "open": {
+    "seg": {
+     "w": 127.78,
+     "h": 72
+    },
+    "dir": "asc",
+    "mode": "hourglass",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": 0.06,
+     "centroid": 0,
+     "bboxCentre": 0.06,
+     "inkH": 31.75,
+     "inkW": 23,
+     "l": 679.72,
+     "r": 702.72,
+     "translate": "3px 0.06px"
+    },
+    "arrow": {
+     "boxCentre": -3.37,
+     "centroid": 0,
+     "bboxCentre": -3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 732.23,
+     "r": 762.98,
+     "translate": "2px -3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 13,
+     "barToTriangleInk": 13.51,
+     "outerLeft": 27.5,
+     "outerRight": 17.02,
+     "boxToBar": 4.5,
+     "barToBox": 8.89
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "true",
+     "box": {
+      "l": 439.89,
+      "r": 780,
+      "t": 538.39,
+      "b": 916.39
+     },
+     "viewport": {
+      "w": 834,
+      "h": 1194
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "order",
+       "g": "list",
+       "name": "Season/Episode",
+       "sel": false,
+       "box": 40
+      },
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": false,
+       "box": 40.06
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 39.87
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 40
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": true,
+       "box": 40
+      }
+     ]
+    }
+   }
+  },
+  "top": {
+   "band": 4,
+   "tb": "max(4px, calc(0px + 26px - 24px))",
+   "tbMin": "4px",
+   "ctop": "26px"
+  },
+  "quiet": {
+   "active": true,
+   "blockedConnects": 19,
+   "mutedPlays": 0,
+   "spokenPrompts": 0
+  },
+  "errs": []
+ },
+ "iphone-portrait": {
+  "home": {
+   "title-asc": {
+    "seg": {
+     "w": 139,
+     "h": 80
+    },
+    "dir": "asc",
+    "mode": "az",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": -1.42,
+     "centroid": 0,
+     "bboxCentre": -1.42,
+     "inkH": 34,
+     "inkW": 20.75,
+     "l": 47.63,
+     "r": 68.38,
+     "translate": "4px -1.42px"
+    },
+    "arrow": {
+     "boxCentre": -3.37,
+     "centroid": 0,
+     "bboxCentre": -3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 101.63,
+     "r": 132.38,
+     "translate": "2px -3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 15.12,
+     "barToTriangleInk": 15.13,
+     "outerLeft": 33.63,
+     "outerRight": 20.62,
+     "boxToBar": 5.5,
+     "barToBox": 10.5
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "false",
+     "box": {
+      "l": 36,
+      "r": 140.16,
+      "t": 112.6,
+      "b": 248.95
+     },
+     "viewport": {
+      "w": 393,
+      "h": 852
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": true,
+       "box": 18
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": false,
+       "box": 18
+      }
+     ]
+    }
+   },
+   "title-desc": {
+    "seg": {
+     "w": 139,
+     "h": 80
+    },
+    "dir": "desc",
+    "mode": "az",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": -1.42,
+     "centroid": 0,
+     "bboxCentre": -1.42,
+     "inkH": 34,
+     "inkW": 20.75,
+     "l": 47.63,
+     "r": 68.38,
+     "translate": "4px -1.42px"
+    },
+    "arrow": {
+     "boxCentre": 3.37,
+     "centroid": 0,
+     "bboxCentre": 3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 101.63,
+     "r": 132.38,
+     "translate": "2px 3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 15.12,
+     "barToTriangleInk": 15.13,
+     "outerLeft": 33.63,
+     "outerRight": 20.62,
+     "boxToBar": 5.5,
+     "barToBox": 10.5
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "false",
+     "box": {
+      "l": 36,
+      "r": 140.16,
+      "t": 112.6,
+      "b": 248.95
+     },
+     "viewport": {
+      "w": 393,
+      "h": 852
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": true,
+       "box": 18
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": false,
+       "box": 18
+      }
+     ]
+    }
+   },
+   "year-desc": {
+    "seg": {
+     "w": 139,
+     "h": 80
+    },
+    "dir": "desc",
+    "mode": "calendar",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": 0.63,
+     "centroid": 0,
+     "bboxCentre": -0.06,
+     "inkH": 31.38,
+     "inkW": 30,
+     "l": 39,
+     "r": 69,
+     "translate": "0px 0.63px"
+    },
+    "arrow": {
+     "boxCentre": 3.37,
+     "centroid": 0,
+     "bboxCentre": 3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 101.63,
+     "r": 132.38,
+     "translate": "2px 3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 14.5,
+     "barToTriangleInk": 15.13,
+     "outerLeft": 25,
+     "outerRight": 20.62,
+     "boxToBar": 9.5,
+     "barToBox": 10.5
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "false",
+     "box": {
+      "l": 36,
+      "r": 140.16,
+      "t": 112.6,
+      "b": 248.95
+     },
+     "viewport": {
+      "w": 393,
+      "h": 852
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": true,
+       "box": 18
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": false,
+       "box": 18
+      }
+     ]
+    }
+   },
+   "score-desc": {
+    "seg": {
+     "w": 139,
+     "h": 80
+    },
+    "dir": "desc",
+    "mode": "star",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": -1.18,
+     "centroid": -0.05,
+     "bboxCentre": -1.43,
+     "inkH": 33.5,
+     "inkW": 34.75,
+     "l": 33.63,
+     "r": 68.38,
+     "translate": "-3px -1.18px"
+    },
+    "arrow": {
+     "boxCentre": 3.37,
+     "centroid": 0,
+     "bboxCentre": 3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 101.63,
+     "r": 132.38,
+     "translate": "2px 3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 15.12,
+     "barToTriangleInk": 15.13,
+     "outerLeft": 19.63,
+     "outerRight": 20.62,
+     "boxToBar": 12.5,
+     "barToBox": 10.5
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "rgb(255, 255, 255)",
+    "menu": {
+     "open": "false",
+     "box": {
+      "l": 36,
+      "r": 145.77,
+      "t": 112.6,
+      "b": 248.95
+     },
+     "viewport": {
+      "w": 393,
+      "h": 852
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": true,
+       "box": 18
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": false,
+       "box": 18
+      }
+     ]
+    }
+   },
+   "duration-asc": {
+    "seg": {
+     "w": 139,
+     "h": 80
+    },
+    "dir": "asc",
+    "mode": "hourglass",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": 0.06,
+     "centroid": 0,
+     "bboxCentre": 0.06,
+     "inkH": 31.75,
+     "inkW": 23,
+     "l": 45.5,
+     "r": 68.5,
+     "translate": "3px 0.06px"
+    },
+    "arrow": {
+     "boxCentre": -3.37,
+     "centroid": 0,
+     "bboxCentre": -3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 101.63,
+     "r": 132.38,
+     "translate": "2px -3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 15,
+     "barToTriangleInk": 15.13,
+     "outerLeft": 31.5,
+     "outerRight": 20.62,
+     "boxToBar": 6.5,
+     "barToBox": 10.5
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "false",
+     "box": {
+      "l": 36,
+      "r": 164.46,
+      "t": 112.6,
+      "b": 248.95
+     },
+     "viewport": {
+      "w": 393,
+      "h": 852
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": true,
+       "box": 18
+      }
+     ]
+    }
+   },
+   "duration-desc": {
+    "seg": {
+     "w": 139,
+     "h": 80
+    },
+    "dir": "desc",
+    "mode": "hourglass",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": 0.06,
+     "centroid": 0,
+     "bboxCentre": 0.06,
+     "inkH": 31.75,
+     "inkW": 23,
+     "l": 45.5,
+     "r": 68.5,
+     "translate": "3px 0.06px"
+    },
+    "arrow": {
+     "boxCentre": 3.37,
+     "centroid": 0,
+     "bboxCentre": 3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 101.63,
+     "r": 132.38,
+     "translate": "2px 3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 15,
+     "barToTriangleInk": 15.13,
+     "outerLeft": 31.5,
+     "outerRight": 20.62,
+     "boxToBar": 6.5,
+     "barToBox": 10.5
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "false",
+     "box": {
+      "l": 36,
+      "r": 164.46,
+      "t": 112.6,
+      "b": 248.95
+     },
+     "viewport": {
+      "w": 393,
+      "h": 852
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": true,
+       "box": 18
+      }
+     ]
+    }
+   },
+   "open": {
+    "seg": {
+     "w": 139,
+     "h": 80
+    },
+    "dir": "asc",
+    "mode": "hourglass",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": 0.06,
+     "centroid": 0,
+     "bboxCentre": 0.06,
+     "inkH": 31.75,
+     "inkW": 23,
+     "l": 45.5,
+     "r": 68.5,
+     "translate": "3px 0.06px"
+    },
+    "arrow": {
+     "boxCentre": -3.37,
+     "centroid": 0,
+     "bboxCentre": -3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 101.63,
+     "r": 132.38,
+     "translate": "2px -3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 15,
+     "barToTriangleInk": 15.13,
+     "outerLeft": 31.5,
+     "outerRight": 20.62,
+     "boxToBar": 6.5,
+     "barToBox": 10.5
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "true",
+     "box": {
+      "l": 14,
+      "r": 299.47,
+      "t": 118,
+      "b": 421
+     },
+     "viewport": {
+      "w": 393,
+      "h": 852
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": false,
+       "box": 40.01
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 40.05
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 39.82
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": true,
+       "box": 40.01
+      }
+     ]
+    }
+   },
+   "cards": [
+    {
+     "t": "Wile E. Coyote and Road Runner",
+     "sub": "6 min"
+    },
+    {
+     "t": "Bluey",
+     "sub": "7 min"
+    },
+    {
+     "t": "Legend of the BoneKnapper Dragon",
+     "sub": "17 min"
+    },
+    {
+     "t": "Book of Dragons",
+     "sub": "18 min"
+    },
+    {
+     "t": "Batman: The Animated Series",
+     "sub": "22 min"
+    },
+    {
+     "t": "Dragons: Gift of the Night Fury",
+     "sub": "22 min"
+    },
+    {
+     "t": "Star Wars Rebels",
+     "sub": "22 min"
+    },
+    {
+     "t": "Dinosaurs",
+     "sub": "23 min"
+    }
+   ]
+  },
+  "show": {
+   "asc-hourglass": {
+    "seg": {
+     "w": 127.78,
+     "h": 72
+    },
+    "dir": "asc",
+    "mode": "hourglass",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": 0.06,
+     "centroid": 0,
+     "bboxCentre": 0.06,
+     "inkH": 31.75,
+     "inkW": 23,
+     "l": 238.72,
+     "r": 261.72,
+     "translate": "3px 0.06px"
+    },
+    "arrow": {
+     "boxCentre": -3.37,
+     "centroid": 0,
+     "bboxCentre": -3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 291.23,
+     "r": 321.98,
+     "translate": "2px -3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 13,
+     "barToTriangleInk": 13.51,
+     "outerLeft": 27.5,
+     "outerRight": 17.02,
+     "boxToBar": 4.5,
+     "barToBox": 8.89
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "false",
+     "box": {
+      "l": 218.78,
+      "r": 359.31,
+      "t": -309.15,
+      "b": -139.05
+     },
+     "viewport": {
+      "w": 393,
+      "h": 852
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "order",
+       "g": "list",
+       "name": "Season/Episode",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": true,
+       "box": 18
+      }
+     ]
+    }
+   },
+   "eps": [
+    "Hospital (S01E02)7.8 - 7 min - 2018 - TV-GContinue",
+    "Keepy Uppy (S01E03)8.2 - 7 min - 2018 - TV-GContinue",
+    "Daddy Robot (S01E04)7.9 - 7 min - 2018 - TV-GContinue",
+    "Shadowlands (S01E05)8.3 - 7 min - 2018 - TV-GContinue",
+    "The Weekend (S01E06)8.1 - 7 min - 2018 - TV-GContinue",
+    "BBQ (S01E07)8.2 - 7 min - 2018 - TV-GContinue"
+   ],
+   "open": {
+    "seg": {
+     "w": 127.78,
+     "h": 72
+    },
+    "dir": "asc",
+    "mode": "hourglass",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": 0.06,
+     "centroid": 0,
+     "bboxCentre": 0.06,
+     "inkH": 31.75,
+     "inkW": 23,
+     "l": 238.72,
+     "r": 261.72,
+     "translate": "3px 0.06px"
+    },
+    "arrow": {
+     "boxCentre": -3.37,
+     "centroid": 0,
+     "bboxCentre": -3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 291.23,
+     "r": 321.98,
+     "translate": "2px -3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 13,
+     "barToTriangleInk": 13.51,
+     "outerLeft": 27.5,
+     "outerRight": 17.02,
+     "boxToBar": 4.5,
+     "barToBox": 8.89
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "true",
+     "box": {
+      "l": 66.7,
+      "r": 379,
+      "t": 363.25,
+      "b": 741.25
+     },
+     "viewport": {
+      "w": 393,
+      "h": 852
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "order",
+       "g": "list",
+       "name": "Season/Episode",
+       "sel": false,
+       "box": 40
+      },
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": false,
+       "box": 40.05
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 39.83
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 40
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": true,
+       "box": 40
+      }
+     ]
+    }
+   }
+  },
+  "top": {
+   "band": 4,
+   "tb": "max(4px, calc(0px + 26px - 24px))",
+   "tbMin": "4px",
+   "ctop": "26px"
+  },
+  "quiet": {
+   "active": true,
+   "blockedConnects": 19,
+   "mutedPlays": 0,
+   "spokenPrompts": 0
+  },
+  "errs": []
+ },
+ "iphone-landscape": {
+  "home": {
+   "title-asc": {
+    "seg": {
+     "w": 139,
+     "h": 80
+    },
+    "dir": "asc",
+    "mode": "az",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": -1.42,
+     "centroid": 0,
+     "bboxCentre": -1.42,
+     "inkH": 34,
+     "inkW": 20.75,
+     "l": 47.63,
+     "r": 68.38,
+     "translate": "4px -1.42px"
+    },
+    "arrow": {
+     "boxCentre": -3.37,
+     "centroid": 0,
+     "bboxCentre": -3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 101.63,
+     "r": 132.38,
+     "translate": "2px -3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 15.12,
+     "barToTriangleInk": 15.13,
+     "outerLeft": 33.63,
+     "outerRight": 20.62,
+     "boxToBar": 5.5,
+     "barToBox": 10.5
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "false",
+     "box": {
+      "l": 36,
+      "r": 140.16,
+      "t": 112.6,
+      "b": 220.15
+     },
+     "viewport": {
+      "w": 844,
+      "h": 390
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": true,
+       "box": 18
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": false,
+       "box": 18
+      }
+     ]
+    }
+   },
+   "title-desc": {
+    "seg": {
+     "w": 139,
+     "h": 80
+    },
+    "dir": "desc",
+    "mode": "az",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": -1.42,
+     "centroid": 0,
+     "bboxCentre": -1.42,
+     "inkH": 34,
+     "inkW": 20.75,
+     "l": 47.63,
+     "r": 68.38,
+     "translate": "4px -1.42px"
+    },
+    "arrow": {
+     "boxCentre": 3.37,
+     "centroid": 0,
+     "bboxCentre": 3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 101.63,
+     "r": 132.38,
+     "translate": "2px 3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 15.12,
+     "barToTriangleInk": 15.13,
+     "outerLeft": 33.63,
+     "outerRight": 20.62,
+     "boxToBar": 5.5,
+     "barToBox": 10.5
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "false",
+     "box": {
+      "l": 36,
+      "r": 140.16,
+      "t": 112.6,
+      "b": 220.15
+     },
+     "viewport": {
+      "w": 844,
+      "h": 390
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": true,
+       "box": 18
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": false,
+       "box": 18
+      }
+     ]
+    }
+   },
+   "year-desc": {
+    "seg": {
+     "w": 139,
+     "h": 80
+    },
+    "dir": "desc",
+    "mode": "calendar",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": 0.63,
+     "centroid": 0,
+     "bboxCentre": -0.06,
+     "inkH": 31.38,
+     "inkW": 30,
+     "l": 39,
+     "r": 69,
+     "translate": "0px 0.63px"
+    },
+    "arrow": {
+     "boxCentre": 3.37,
+     "centroid": 0,
+     "bboxCentre": 3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 101.63,
+     "r": 132.38,
+     "translate": "2px 3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 14.5,
+     "barToTriangleInk": 15.13,
+     "outerLeft": 25,
+     "outerRight": 20.62,
+     "boxToBar": 9.5,
+     "barToBox": 10.5
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "false",
+     "box": {
+      "l": 36,
+      "r": 140.16,
+      "t": 112.6,
+      "b": 220.15
+     },
+     "viewport": {
+      "w": 844,
+      "h": 390
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": true,
+       "box": 18
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": false,
+       "box": 18
+      }
+     ]
+    }
+   },
+   "score-desc": {
+    "seg": {
+     "w": 139,
+     "h": 80
+    },
+    "dir": "desc",
+    "mode": "star",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": -1.18,
+     "centroid": -0.05,
+     "bboxCentre": -1.43,
+     "inkH": 33.5,
+     "inkW": 34.75,
+     "l": 33.63,
+     "r": 68.38,
+     "translate": "-3px -1.18px"
+    },
+    "arrow": {
+     "boxCentre": 3.37,
+     "centroid": 0,
+     "bboxCentre": 3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 101.63,
+     "r": 132.38,
+     "translate": "2px 3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 15.12,
+     "barToTriangleInk": 15.13,
+     "outerLeft": 19.63,
+     "outerRight": 20.62,
+     "boxToBar": 12.5,
+     "barToBox": 10.5
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "rgb(255, 255, 255)",
+    "menu": {
+     "open": "false",
+     "box": {
+      "l": 36,
+      "r": 145.77,
+      "t": 112.6,
+      "b": 220.15
+     },
+     "viewport": {
+      "w": 844,
+      "h": 390
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": true,
+       "box": 18
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": false,
+       "box": 18
+      }
+     ]
+    }
+   },
+   "duration-asc": {
+    "seg": {
+     "w": 139,
+     "h": 80
+    },
+    "dir": "asc",
+    "mode": "hourglass",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": 0.06,
+     "centroid": 0,
+     "bboxCentre": 0.06,
+     "inkH": 31.75,
+     "inkW": 23,
+     "l": 45.5,
+     "r": 68.5,
+     "translate": "3px 0.06px"
+    },
+    "arrow": {
+     "boxCentre": -3.37,
+     "centroid": 0,
+     "bboxCentre": -3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 101.63,
+     "r": 132.38,
+     "translate": "2px -3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 15,
+     "barToTriangleInk": 15.13,
+     "outerLeft": 31.5,
+     "outerRight": 20.62,
+     "boxToBar": 6.5,
+     "barToBox": 10.5
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "false",
+     "box": {
+      "l": 36,
+      "r": 164.46,
+      "t": 112.6,
+      "b": 220.15
+     },
+     "viewport": {
+      "w": 844,
+      "h": 390
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": true,
+       "box": 18
+      }
+     ]
+    }
+   },
+   "duration-desc": {
+    "seg": {
+     "w": 139,
+     "h": 80
+    },
+    "dir": "desc",
+    "mode": "hourglass",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": 0.06,
+     "centroid": 0,
+     "bboxCentre": 0.06,
+     "inkH": 31.75,
+     "inkW": 23,
+     "l": 45.5,
+     "r": 68.5,
+     "translate": "3px 0.06px"
+    },
+    "arrow": {
+     "boxCentre": 3.37,
+     "centroid": 0,
+     "bboxCentre": 3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 101.63,
+     "r": 132.38,
+     "translate": "2px 3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 15,
+     "barToTriangleInk": 15.13,
+     "outerLeft": 31.5,
+     "outerRight": 20.62,
+     "boxToBar": 6.5,
+     "barToBox": 10.5
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "false",
+     "box": {
+      "l": 36,
+      "r": 164.46,
+      "t": 112.6,
+      "b": 220.15
+     },
+     "viewport": {
+      "w": 844,
+      "h": 390
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 18
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": true,
+       "box": 18
+      }
+     ]
+    }
+   },
+   "open": {
+    "seg": {
+     "w": 139,
+     "h": 80
+    },
+    "dir": "asc",
+    "mode": "hourglass",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": 0.06,
+     "centroid": 0,
+     "bboxCentre": 0.06,
+     "inkH": 31.75,
+     "inkW": 23,
+     "l": 45.5,
+     "r": 68.5,
+     "translate": "3px 0.06px"
+    },
+    "arrow": {
+     "boxCentre": -3.37,
+     "centroid": 0,
+     "bboxCentre": -3.37,
+     "inkH": 26.5,
+     "inkW": 30.75,
+     "l": 101.63,
+     "r": 132.38,
+     "translate": "2px -3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 15,
+     "barToTriangleInk": 15.13,
+     "outerLeft": 31.5,
+     "outerRight": 20.62,
+     "boxToBar": 6.5,
+     "barToBox": 10.5
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "true",
+     "box": {
+      "l": 14,
+      "r": 299.47,
+      "t": 118,
+      "b": 357
+     },
+     "viewport": {
+      "w": 844,
+      "h": 390
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": false,
+       "box": 40.01
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 40.05
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 39.83
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": true,
+       "box": 40.01
+      }
+     ]
+    }
+   },
+   "cards": [
+    {
+     "t": "Wile E. Coyote and Road Runner",
+     "sub": "6 min"
+    },
+    {
+     "t": "Bluey",
+     "sub": "7 min"
+    },
+    {
+     "t": "Legend of the BoneKnapper Dragon",
+     "sub": "17 min"
+    },
+    {
+     "t": "Book of Dragons",
+     "sub": "18 min"
+    },
+    {
+     "t": "Batman: The Animated Series",
+     "sub": "22 min"
+    },
+    {
+     "t": "Dragons: Gift of the Night Fury",
+     "sub": "22 min"
+    },
+    {
+     "t": "Star Wars Rebels",
+     "sub": "22 min"
+    },
+    {
+     "t": "Dinosaurs",
+     "sub": "23 min"
+    }
+   ]
+  },
+  "show": {
+   "asc-hourglass": {
+    "seg": {
+     "w": 114.19,
+     "h": 64
+    },
+    "dir": "asc",
+    "mode": "hourglass",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": 0.06,
+     "centroid": 0,
+     "bboxCentre": 0.06,
+     "inkH": 28.5,
+     "inkW": 20.75,
+     "l": 700.44,
+     "r": 721.19,
+     "translate": "3px 0.06px"
+    },
+    "arrow": {
+     "boxCentre": -3.37,
+     "centroid": -0.34,
+     "bboxCentre": -3.37,
+     "inkH": 23.75,
+     "inkW": 27.75,
+     "l": 747.53,
+     "r": 775.28,
+     "translate": "2px -3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 11.12,
+     "barToTriangleInk": 12.22,
+     "outerLeft": 24.63,
+     "outerRight": 14.72,
+     "boxToBar": 3.5,
+     "barToBox": 8.09
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "false",
+     "box": {
+      "l": 619.79,
+      "r": 770.14,
+      "t": -309.9,
+      "b": -139.8
+     },
+     "viewport": {
+      "w": 844,
+      "h": 390
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "order",
+       "g": "list",
+       "name": "Season/Episode",
+       "sel": false,
+       "box": 16.2
+      },
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": false,
+       "box": 16.2
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 16.2
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 16.2
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": true,
+       "box": 16.2
+      }
+     ]
+    }
+   },
+   "eps": [
+    "Hospital (S01E02)7.8 - 7 min - 2018 - TV-GContinue",
+    "Keepy Uppy (S01E03)8.2 - 7 min - 2018 - TV-GContinue",
+    "Daddy Robot (S01E04)7.9 - 7 min - 2018 - TV-GContinue",
+    "Shadowlands (S01E05)8.3 - 7 min - 2018 - TV-GContinue",
+    "The Weekend (S01E06)8.1 - 7 min - 2018 - TV-GContinue",
+    "BBQ (S01E07)8.2 - 7 min - 2018 - TV-GContinue"
+   ],
+   "open": {
+    "seg": {
+     "w": 114.19,
+     "h": 64
+    },
+    "dir": "asc",
+    "mode": "hourglass",
+    "glyph": "tri",
+    "label": {
+     "boxCentre": 0.06,
+     "centroid": 0,
+     "bboxCentre": 0.06,
+     "inkH": 28.5,
+     "inkW": 20.75,
+     "l": 700.44,
+     "r": 721.19,
+     "translate": "3px 0.06px"
+    },
+    "arrow": {
+     "boxCentre": -3.37,
+     "centroid": -0.34,
+     "bboxCentre": -3.37,
+     "inkH": 23.75,
+     "inkW": 27.75,
+     "l": 747.53,
+     "r": 775.28,
+     "translate": "2px -3.37px"
+    },
+    "gaps": {
+     "iconInkToBar": 11.12,
+     "barToTriangleInk": 12.22,
+     "outerLeft": 24.63,
+     "outerRight": 14.72,
+     "boxToBar": 3.5,
+     "barToBox": 8.09
+    },
+    "bg": "rgb(11, 138, 115)",
+    "color": "rgb(255, 255, 255)",
+    "fill": "rgb(255, 255, 255)",
+    "arrowFill": "rgb(255, 255, 255)",
+    "arrowStroke": "rgb(255, 255, 255)",
+    "labelStroke": "none",
+    "menu": {
+     "open": "true",
+     "box": {
+      "l": 455.89,
+      "r": 790,
+      "t": 238.5,
+      "b": 616.5
+     },
+     "viewport": {
+      "w": 844,
+      "h": 390
+     },
+     "selBg": "rgb(11, 138, 115)",
+     "items": [
+      {
+       "key": "order",
+       "g": "list",
+       "name": "Season/Episode",
+       "sel": false,
+       "box": 25.49
+      },
+      {
+       "key": "title",
+       "g": "az",
+       "name": "A-Z",
+       "sel": false,
+       "box": 36.05
+      },
+      {
+       "key": "year",
+       "g": "calendar",
+       "name": "Year",
+       "sel": false,
+       "box": 35.86
+      },
+      {
+       "key": "score",
+       "g": "star",
+       "name": "Score",
+       "sel": false,
+       "box": 25.49
+      },
+      {
+       "key": "duration",
+       "g": "hourglass",
+       "name": "Duration",
+       "sel": true,
+       "box": 25.49
+      }
+     ]
+    }
+   }
+  },
+  "top": {
+   "band": 4,
+   "tb": "max(4px, calc(0px + 26px - 24px))",
+   "tbMin": "4px",
+   "ctop": "26px"
+  },
+  "quiet": {
+   "active": true,
+   "blockedConnects": 19,
+   "mutedPlays": 0,
+   "spokenPrompts": 0
+  },
+  "errs": []
+ }
+}
