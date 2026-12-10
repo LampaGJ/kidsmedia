@@ -888,7 +888,7 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
   requests; that file is not part of this change.
 - **Start-up is failure-safe (black-screen fix, 2026-12-09).** The owner's device showed only black after v5.1 was deployed; the simulator
   never reproduced it (details and evidence: `claudedocs/research/2026-12-09-black-screen/README.md`). Four rules now hold, each with a
-  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.33.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
+  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.34.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
   watchdog's `B`), `app.js` (`lib.js?b=`, `sfx.js?b=`) and `sfx.js` (`lib.js?b=`); a browser that holds an old `lib.js` under another url
   can never pair it with a new `app.js`. **Change the id in all six places when a web file changes in a way an older copy of another file
   would break (a new export, a new element id); the test fails if they differ.** (2) Sound is optional: `app.js` loads `sfx.js` with a
@@ -1422,3 +1422,12 @@ Owner on 5.32.0: "secure page icons should be positioned based on their current 
 - **One gold card.** `secureState` marks `current` on the first of Shortcut, Certificate, Camera, Motion that is not finished. Finished = green, or red (Camera Blocked, No Camera, Motion Blocked, No Motion: ended for good, so a blocked sensor does not hold back the next). Every other unfinished card gets `dim: true`: dimmed (`data-dim="1"`), its action word kept, its button disabled (`buttonEnabled: false`, action none), a padlock badge, no gold. Only the current card has the gold ring and the yellow button. The card `state` is unchanged (orange, working, locked), so the automatic camera and motion flow still reads it.
 - **What the strict order changes.** The Certificate button is dead until the Shortcut is green: the 5.30.0 routes "Install Certificate as a plain link" and "Trust Certificate as a check" without a Shortcut answer are no longer reachable by a tap (the Pi still notices a downloaded profile, and the 3 s https probe still turns the Certificate green by itself). While the camera is asking, the Motion card is dim; the one-tap motion capture (#57) is armed as before when the camera finishes, and when the camera needs a tap the capture is still armed behind the dim Motion card.
 - **Evidence:** `claudedocs/research/2026-12-09-secure-centre-gold/` (`centre.mjs`, `results.jsonl`, `results-before.jsonl`, `screenshots/` after and `screenshots/before/`: nothing done, Shortcut done, Shortcut and Certificate done, Camera blocked, all done, and three more). Tests: 194.
+
+## /secure: the button sits snug in the card (5.34.0, #63)
+
+Owner: "card bottom-padding should be lessened as well as corner radius on buttons to make them better fit within bottom of card".
+
+- **Even inset.** The card has three tokens: `--r` (card radius), `--in` (the inset) and `--pt` (top padding). The padding is `var(--pt) var(--in) var(--in)`, so the button has the same gap on the left, right and bottom. The button sits at the bottom of the card (`margin-top: auto`); the icon takes the free space above it. The landscape rules set `--pt` and `--in` instead of their own padding.
+- **Nested corners.** The button radius is `calc(var(--r) - var(--in))`, so its curve runs parallel to the card's bottom corners with an even gap; it is no longer a 999px pill.
+- **Measured in WebKit (gaps left / right / bottom; button radius against card radius minus inset), before then after:** iPhone portrait 9.42 / 9.42 / 25.55, pill 999, card 28, to 9.42 / 9.42 / 9.42, 18.57 (card 28 - 9.42 = 18.58). iPad portrait 20.02 / 20.02 / 34, to 20.02 all round, 21.68 (41.7 - 20.02). iPad landscape 16.52 / 16.52 / 55.52, to 16.52 all round, 27.48 (44 - 16.52). iPhone landscape 10 / 10 / 12, to 10 all round, 32.2 (42.2 - 10). Icon, label and button heights are unchanged; a portrait card is shorter by the bottom padding it gave up (iPhone 331 to 315, iPad 476 to 462).
+- **Evidence:** `claudedocs/research/2026-12-09-secure-snug-button/` (`snug.mjs`, `results-before.jsonl`, `results.jsonl`, screenshots after and `before/`: nothing done, all done, camera blocked). Test: "secure page (#63, 5.34.0)" (195 tests).

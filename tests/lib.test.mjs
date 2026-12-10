@@ -1406,7 +1406,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.33.0', 'app.js?b=5.33.0', 'lib.js?b=5.33.0', 'sfx.js?b=5.33.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.34.0', 'app.js?b=5.34.0', 'lib.js?b=5.34.0', 'sfx.js?b=5.34.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -2157,7 +2157,7 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
   assert.ok(/\.cards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(html) && !/max-width: 680px/.test(html), '2x2 at every size, not a narrow column');
   assert.ok(!/class="num"|<details|Do it by hand|id="next"|id="check"/.test(html), 'no numbered steps, no single Next button, no by-hand section');
   for (const k of ['shortcut', 'certificate', 'motion', 'camera']) assert.ok(new RegExp(`<a class="btn" role="button" data-k="${k}">`).test(html), 'a bottom button on the ' + k + ' card');
-  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.33\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
+  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.34\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
   assert.ok(/fetch\('https:\/\/' \+ HOST \+ '\/healthz', \{ mode: 'no-cors'/.test(html) && /HOST = 'kidsmedia\.local'/.test(html) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 8000\)/.test(html) && /setInterval\(function \(\) \{ if \(!document\.hidden && certTrusted !== true\) testCert\(\); \}, 3000\)/.test(html), 'the trust test: no-cors, 8 s, every 3 s while visible and not green');
   assert.ok(/addEventListener\('pageshow'/.test(html) && /addEventListener\('visibilitychange'/.test(html) && /p\.onchange/.test(html), 'it re-reads when the page comes back and when a permission changes');
   assert.ok(/location\.replace\('https:\/\/' \+ HOST \+ '\/secure#' \+ hopFragment\(\{ sc: saved\.sc, at: saved\.at, now: Date\.now\(\) \}\)\)/.test(html) && /window\.isSecureContext === true \|\| location\.protocol !== 'http:'/.test(html), 'trusted on http: it goes to https by itself, carrying the setup flag, the Shortcut state and the certificate in the hash');
@@ -2538,4 +2538,26 @@ test('secure page (#62, 5.33.0): the glyph is its own group, centred without the
   assert.ok(cells.every((c) => Math.abs(c.dx) <= 1 && Math.abs(c.dy) <= 1), 'the glyph centre is within 1 px of the card centre line and the icon box centre: max ' + Math.max(...cells.map((c) => Math.max(Math.abs(c.dx), Math.abs(c.dy)))));
   const kinds = new Set(cells.map((c) => c.state)); for (const st of ['orange', 'locked', 'green', 'red', 'working']) assert.ok(kinds.has(st), 'measured in the ' + st + ' state');
   for (const x of rows) assert.equal(x.extra.filter((c) => c.gold).length, x.extra.every((c) => c.state === 'green' || c.state === 'red') ? 0 : 1, 'exactly one gold card in ' + x.name + ' at ' + x.sz);
+});
+
+test('secure page (#63, 5.34.0): the button sits snug in the card: an even inset on the left, right and bottom, and its radius is the card radius minus that inset', () => {
+  const html = readFileSync(new URL('../web/secure.html', import.meta.url), 'utf8');
+  const css = html.slice(html.indexOf('<style'), html.indexOf('</style>'));
+  assert.ok(/--r: clamp\(28px, 5vw, 44px\); --in: clamp\(8px, 2\.4vw, 22px\); --pt: clamp\(18px, 3dvh, 34px\);/.test(css), 'the card radius, the inset and the top padding are tokens');
+  assert.ok(/padding: var\(--pt\) var\(--in\) var\(--in\);\s*border-radius: var\(--r\);/.test(css), 'the bottom padding is the side inset');
+  assert.ok(/border-radius: calc\(var\(--r\) - var\(--in\)\); margin-top: auto;/.test(css), 'the button radius is the card radius minus the inset; the button sits at the bottom');
+  assert.ok(!/999px/.test(css.slice(css.indexOf('.btn {'), css.indexOf('.btn:active'))), 'no pill radius on the button');
+  assert.equal((css.match(/\.card \{[^}]*padding:/g) || []).length, 1, 'only the base rule sets the card padding; the media rules set --pt and --in');
+  assert.ok(/--pt: clamp\(14px, 2\.4dvh, 30px\); --in: clamp\(10px, 1\.4vw, 18px\);/.test(css) && /--pt: 12px; --in: 10px;/.test(css), 'the landscape and short-landscape insets');
+  const rd = (f) => readFileSync(new URL('../claudedocs/research/2026-12-09-secure-snug-button/' + f, import.meta.url), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  const after = rd('results.jsonl'), before = rd('results-before.jsonl');
+  assert.equal(new Set(after.map((x) => x.sz)).size, 4, 'four sizes');
+  for (const x of after) for (const c of x.extra) {
+    assert.ok(Math.abs(c.left - c.right) <= 1 && Math.abs(c.left - c.bottom) <= 1, 'left, right and bottom gaps are equal within 1 px: ' + [x.name, x.sz, c.k, c.left, c.right, c.bottom]);
+    assert.ok(Math.abs(c.btnR - (c.cardR - c.left)) <= 1 && !c.btnRIsPill, 'nested corners: ' + [x.name, x.sz, c.k, c.btnR, c.cardR, c.left]);
+  }
+  assert.ok(before.some((x) => x.extra.some((c) => Math.abs(c.bottom - c.left) > 5 && c.btnRIsPill)), 'the 5.33.0 measurement shows the uneven gap and the pill that this fixes');
+  // icon, label and button heights unchanged (the card top follows the centred page when a portrait card gets shorter)
+  for (const x of after) { const b = before.find((y) => y.name === x.name && y.sz === x.sz); x.extra.forEach((c, i) => { const o = b.extra[i]; assert.ok(c.icoH === o.icoH && c.nH === o.nH && c.btnH === o.btnH && c.cardH <= o.cardH && o.cardH - c.cardH <= Math.round(o.bottom - c.bottom) + 1, 'icon, label and button heights unchanged; the card is shorter by at most the bottom padding saved: ' + [x.name, x.sz, c.k]); }); }
+  assert.ok(/\.card\[data-current="1"\] \{ box-shadow: 0 24px 60px -18px rgba\(0,0,0,\.6\), var\(--latest-shadow\); \}/.test(css) && /\.card\[data-dim="1"\] \.btn/.test(css), 'the gold ring and the one-gold rule stay');
 });
