@@ -4,13 +4,13 @@
 import {
   h, mediaPath, fold, sortKey, runtime, epCode, metaLine,
   makeStore, KEYS, favKey, toggleFavorite, pickRandomEpisode, allEpisodes, randomPool, randomLabel,
-  defaultSort, nextSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, episodeRows, nextScope, pressedTab, searchHits, hitMeta,
+  defaultSort, nextSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, scoreParts, factGroups, episodeRows, nextScope, pressedTab, searchHits, hitMeta,
   sortMenuModel, pullOffset, pullReady, pullFrame, PULL_SPIN_MS, markRefresh, takeRefresh, calmRoute, pullAxis, pullMayStart, PULL_FIRE, GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry, stillOf, buildMediaIndex, playerTitleParts, playerTitleText, playsInline, fullscreenRoutes,
   DEVICE_KEY, GUEST, deviceFingerprint, startProfile, readIdentity, identityDecision, pkey, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, favoritesOf, recentOf, sortsOf, playedMap,
   voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPath, notchMode, stripFit, isLatestTile, TOGGLE_POP_DELAY_MS, TOGGLE_POP_FAILSAFE_MS, togglePopNext, WOBBLE_LEVELS, wobbleOf, withWobble, motionCapable, needsMotionPermission, tiltState, tiltStep, tiltAllowed, shakeMagnitude, shakeState, shakeStep, shakeAllowed, shakeTarget, NOTCH_PAD, playLayout, ROW_PAD, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
   posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, shouldCloseMenu, MENU_LABEL,
   motionMs, withSfxPref, sfxOn, sfxVolume, sameSequence, notchShouldShow, notchStep, PRESS_DOWN, pressSoundEvent, VIEWPORT_META, VIEWPORT_NUDGE, isZoomed, mashDue, isPalm, touchState, touchStep, tapAllowed, shouldReturnHome, anchorAction, GROWNUPS_HASH, SFX_LEVELS, sfxLevelOf, withSfxLevel,
-} from './lib.js?b=5.41.1';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
+} from './lib.js?b=5.42.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
 window.__kmBoot = 1;           // the watchdog in index.html reads this: the module graph linked and this file is running
 
 // Sound is optional. sfx.js is loaded on its own, after the page works, so a missing, stale or broken sfx.js (or no Web Audio at all) can only mean
@@ -42,7 +42,7 @@ const sfx = (event) => { try { return !quiet && sfxPlay ? sfxPlay(event) : false
 const sfxDown = (event) => { try { return !quiet && sfxDownPlay ? sfxDownPlay(event) : false; } catch { return false; } };
 function startSfx() {
   try {
-    import('./sfx.js?b=5.41.1').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; sfxShake = m.playShake; sfxWarm = m.warmShake; }).catch(() => { /* silent */ });
+    import('./sfx.js?b=5.42.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; sfxShake = m.playShake; sfxWarm = m.warmShake; }).catch(() => { /* silent */ });
   } catch { /* an engine without dynamic import: silent */ }
 }
 
@@ -325,12 +325,22 @@ function renderRows() {
   renderStrip();
 }
 
-/** The facts line as nowrap pieces, each carrying its trailing ' -', so a narrow tile wraps between pieces and
- *  never starts a line with a dash. Same text as metaLine(). */
-function metaSpans(parts) {
-  const ps = parts.filter((x) => x !== null && x !== undefined && x !== '' && x !== 0);
-  return h('span', { class: 'epmeta' }, ps.flatMap((x, i) => [h('span', { class: 'nw' }, i < ps.length - 1 ? x + ' -' : String(x)), i < ps.length - 1 ? ' ' : null]));
+/** The facts line as nowrap pieces, each carrying its trailing ' -', so a narrow tile wraps between pieces and never starts a line with a dash.
+ *  Same text as metaLine(), plus (#76) the score first: a lead part (score, Rotten Tomatoes) is plain inline text in the line's own colour and weight and
+ *  keeps its aria-label. It shares a group with the part after it (factGroups): the group is one inline-block, so the two stay on a line together; only
+ *  when the group is wider than the whole column does it wrap inside, and then only at its own separator, never inside a piece. */
+function factNodes(parts) {
+  const groups = factGroups(parts);
+  return groups.flatMap((g, i) => {
+    const lastGroup = i === groups.length - 1;
+    const pieces = g.flatMap((x, j) => {
+      const dash = lastGroup && j === g.length - 1 ? null : ' -';
+      return [h('span', { class: 'nw' }, typeof x === 'object' ? h('span', { class: 'score', 'aria-label': x.label }, x.text) : String(x), dash), j < g.length - 1 ? ' ' : null];
+    });
+    return [...(g.length > 1 ? [h('span', { class: 'grp' }, pieces)] : pieces), lastGroup ? null : ' '];
+  });
 }
+const metaSpans = (parts) => h('span', { class: 'epmeta' }, factNodes(parts));
 
 /** The movie page's facts line with the score chips inline at its end: the last fact and the chips share one nowrap piece, so the
  *  chips wrap together with it and never sit alone on a line. Same text as metaLine(). */
@@ -636,8 +646,8 @@ function openShow(rec, firstSeason) {
   page.replaceChildren(backBtn(),
     h('div', { class: 'showhead' }, hero(rec),
       h('div', { class: 'showinfo' }, titleWithHeart(rec), srow,
-        h('p', { class: 'meta' }, `${n} ${n === 1 ? 'season' : 'seasons'} - ${eps} ${eps === 1 ? 'episode' : 'episodes'}`),
-        h('div', { class: 'chips' }, chips(rec)), pills, sorts)),
+        h('p', { class: 'meta' }, factNodes([...scoreParts(rec.score, rec.rt), `${n} ${n === 1 ? 'season' : 'seasons'}`, `${eps} ${eps === 1 ? 'episode' : 'episodes'}`])),   // #76: score and Rotten Tomatoes lead the line as plain text, no pills
+        pills, sorts)),
     list);
   const paintResume = () => {                                // the big PLAY only while some episode is unfinished; 'Continue' on those tiles
     const r = resumeNodes('show', rec);
@@ -661,8 +671,7 @@ function buildTile(rec, { ep, season }) {
       h('span', { class: 'playicon', 'aria-hidden': 'true' }, icon('play')),
       p[ep.path] ? h('span', { class: 'seen-mark', 'aria-label': 'Watched' }, '✓') : null),
     h('div', { class: 'eptext' }, h('b', { class: 'eptitle' }, title),
-      scoreText(ep.score) ? h('span', { class: 'chip', 'aria-label': 'Score ' + ep.score.toFixed(1) + ' out of 10' }, scoreText(ep.score)) : null,
-      metaSpans([runtime(ep.durationMin), ep.year || rec.year, rec.rating]),
+      metaSpans([...scoreParts(ep.score), runtime(ep.durationMin), ep.year || rec.year, rec.rating]),   // #76: the score is plain text at the start of the facts line, no pill
       h('span', { class: 'contlabel' }, 'Continue'))),
     h('div', { class: 'epacts' }, airplayBtn(ep.path, 'epair')));   // beside the link, not inside it: a tap here never plays. No heart here: favourites are the show's (and the movie's), so the only heart is the one at the end of the title (#68)
   return li;

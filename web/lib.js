@@ -212,6 +212,33 @@ export const scoreText = (s) => (typeof s === 'number' && s >= 0 && s <= 10 ? '�
 /** '🍅 92%', or '' when unknown. */
 export const rtText = (p) => (typeof p === 'number' && p >= 0 && p <= 100 ? '🍅 ' + Math.round(p) + '%' : '');
 
+/** (#76) Whether the lead values carry their glyphs ('★ 9.2', '🍅 94%') or are bare numbers ('9.2', '94%'). Bare is chosen: the owner's own example lines are bare, and the
+ *  star costs about 22 px, enough that on a 393 px iPhone in portrait '★ 7.8 -' stood alone on a line in an episode tile (measured, claudedocs/research/2026-12-10-show-score-inline).
+ *  Flip it here to bring the glyphs back; nothing else changes. */
+export const LEAD_GLYPHS = false;
+/** (#76) The values that LEAD a show's facts line or an episode's, as plain text with no pill: [{ text: '9.2', label: 'Score 9.2 out of 10', lead: true }, ...].
+ *  The score first, then Rotten Tomatoes. A value that is unknown is left out, so nothing stands in its place. The label is what a screen reader says. */
+export const scoreParts = (score, rt, glyphs = LEAD_GLYPHS) => [
+  scoreText(score) && { text: glyphs ? scoreText(score) : score.toFixed(1), label: 'Score ' + score.toFixed(1) + ' out of 10', lead: true },
+  rtText(rt) && { text: glyphs ? rtText(rt) : Math.round(rt) + '%', label: 'Rotten Tomatoes ' + Math.round(rt) + ' percent', lead: true },
+].filter(Boolean);
+
+/** (#76) A facts line as groups of parts that never break apart. A part is a string, a number or { text, label, lead }. Empty parts drop out, so a missing
+ *  score leaves no stray separator. A lead part (the score, Rotten Tomatoes) is grouped with the part after it, so a score never stands alone at the end of a
+ *  line; every other part is a group of its own. The line wraps only BETWEEN groups, at the separator that ends each group. */
+export function factGroups(parts) {
+  const ps = parts.filter((x) => x !== null && x !== undefined && x !== '' && x !== 0 && x !== false && !(typeof x === 'object' && !x.text));
+  const groups = [];
+  for (let i = 0; i < ps.length; i++) {
+    const g = [ps[i]];
+    if (typeof ps[i] === 'object' && ps[i].lead && i + 1 < ps.length) g.push(ps[++i]);
+    groups.push(g);
+  }
+  return groups;
+}
+/** The plain text of factGroups(): '8.4 - 22 min - 1991 - TV-G'. */
+export const factsText = (parts) => factGroups(parts).flat().map((x) => (typeof x === 'object' ? x.text : String(x))).join(' - ');
+
 // ------------------------------------------------------------ footer tabs --
 /**
  * Footer tab state. scope is 'all' (Home: neither tab selected), 'shows' or 'movies'.

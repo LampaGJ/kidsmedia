@@ -224,6 +224,7 @@ body[data-strip="row"]:not([data-notch="off"]) #home { padding-top: calc(var(--s
    a bare outline (no circle, no background) in the pale secondary-text lavender. Active: filled pink with a soft glow.
    The box is at least 64 x 64 px so a finger finds it; the glyph is .9em of the title, the rest is invisible padding. */
 .nw { white-space: nowrap; }
+.grp { display: inline-block; max-width: 100%; }   /* #76: a lead value (score) and the part after it stay on one line together; wider than the column, the group wraps inside at its own separators (each piece is .nw) */
 .heart {
   --hbox: max(64px, 1.1em);
   display: inline-grid; place-items: center; width: var(--hbox); height: var(--hbox); vertical-align: middle; position: relative; top: -.07em;
@@ -249,14 +250,12 @@ body[data-strip="row"]:not([data-notch="off"]) #home { padding-top: calc(var(--s
 .meta { text-align: center; color: var(--muted); font-size: var(--fs-big); margin-bottom: 24px; }
 .fname { margin: 24px 0 -4px; color: var(--muted); font-size: var(--fs-small); text-align: center; overflow-wrap: anywhere; }
 
-/* sort pills, season filters, score chips */
+/* sort pills, season filters, score chips (the chip is now only on the movie page and in search results: on a show page and in an episode row the score is plain text in the facts line, #76) */
 .pill[aria-pressed="true"] { box-shadow: 0 0 0 4px rgba(255,255,255,.95) inset; }
 .pill[hidden] { display: none; }
 .pill.clear { background: transparent; border: 3px dashed var(--muted); color: var(--muted); font-size: var(--fs-small); }
-.chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; }
 .chip { display: inline-flex; align-items: center; padding: 4px 16px; border-radius: 999px; background: var(--sun); color: #2b1a00; font-size: var(--fs-small); font-weight: 900; line-height: 1.3; }
 .chip.rt { background: #ff8a65; }
-.eptext .chip { align-self: flex-start; margin: 4px 0 2px; }   /* under the title, clear of the play icon and the tick */
 
 /* show page: poster left; title, "n seasons - n episodes" and the season buttons to its right */
 .showhead { display: grid; grid-template-columns: var(--pw) minmax(0, 1fr); gap: var(--pgap); align-items: start; margin-left: var(--hdr-l); margin-right: var(--hdr-r); }   /* #69: the header's edges lie on the centres of the Back and Search buttons */
@@ -568,8 +567,7 @@ body:has(.mini.latest.fired) .nglow i { animation: minipop var(--dur-pop) var(--
   .showinfo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-width: 0; padding-top: 0; }
   .moviehead h1, .showinfo h1 { padding-right: calc(var(--sb) + 8px); }   /* landscape: the title stops short of the search button instead */
   .showinfo h1 { order: 1; flex: 1 1 100%; margin: 0; }                  /* full size (--h1-2c) wherever the screen is tall; the compact size is in the phone-on-its-side block below */
-  .showinfo .meta { order: 2; margin: 0; font-size: clamp(22px, 2.6vw, 30px); }
-  .showinfo .chips { order: 2; margin: 0; }
+  .showinfo .meta { order: 2; flex: 1 1 100%; margin: 0; font-size: clamp(22px, 2.6vw, 30px); }   /* its own row, as the score chips beside it used to make it (#76): the action row starts below it */
   .showinfo .srow { order: 3; flex: 1 1 300px; min-width: 0; margin: 0; }   /* min-width 0: the long PLAY line ellipsizes instead of pushing Random off the screen */
   .showinfo .srow .resume .rtext { min-width: 0; }
   .showinfo .resumebox .resume { min-height: 76px; border-radius: 32px; }

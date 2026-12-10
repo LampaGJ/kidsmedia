@@ -1,0 +1,1970 @@
+{
+ "iphone-portrait": {
+  "errs": [],
+  "real": {
+   "vw": 393,
+   "head": {
+    "text": "3 seasons - 149 episodes",
+    "box": {
+     "l": 178.3,
+     "r": 339,
+     "t": 406.7,
+     "b": 461.7,
+     "w": 160.7,
+     "h": 55
+    },
+    "lines": 2,
+    "style": {
+     "color": "rgb(214, 207, 255)",
+     "weight": "800",
+     "size": "22px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pad": "0px"
+    },
+    "chipsInHead": 1,
+    "chipsDiv": true,
+    "pieces": [],
+    "labels": [],
+    "scoreStyle": null,
+    "hero": {
+     "l": 54,
+     "r": 162.3,
+     "t": 26,
+     "b": 188.4,
+     "w": 108.3,
+     "h": 162.4
+    },
+    "info": {
+     "l": 178.3,
+     "r": 339,
+     "t": 26,
+     "b": 749.7,
+     "w": 160.7,
+     "h": 723.7
+    },
+    "srow": {
+     "l": 178.3,
+     "r": 339,
+     "t": 114,
+     "b": 388.7,
+     "w": 160.7,
+     "h": 274.7
+    },
+    "h1": {
+     "l": 178.3,
+     "r": 339,
+     "t": 19.2,
+     "b": 108,
+     "w": 160.7,
+     "h": 88.8
+    }
+   },
+   "eps": [
+    {
+     "text": "7 min - 2018 - TV-G",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 2,
+     "box": {
+      "l": 40,
+      "r": 170,
+      "t": 977.4,
+      "b": 1027.4,
+      "w": 130,
+      "h": 50
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "20px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 1,
+     "title": "Hospital (S01E02)",
+     "overshoot": 0
+    },
+    {
+     "text": "7 min - 2018 - TV-G",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 2,
+     "box": {
+      "l": 223,
+      "r": 353,
+      "t": 1003.8,
+      "b": 1053.8,
+      "w": 130,
+      "h": 50
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "20px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 1,
+     "title": "Keepy Uppy (S01E03)",
+     "overshoot": 0
+    },
+    {
+     "text": "7 min - 2018 - TV-G",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 2,
+     "box": {
+      "l": 40,
+      "r": 170,
+      "t": 1327.4,
+      "b": 1377.4,
+      "w": 130,
+      "h": 50
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "20px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 1,
+     "title": "Daddy Robot (S01E04)",
+     "overshoot": 0
+    }
+   ],
+   "epChips": 149,
+   "eps0": {
+    "text": "7 min - 2018 - TV-G",
+    "first": "7 min -",
+    "firstLabel": null,
+    "lines": 2,
+    "box": {
+     "l": 40,
+     "r": 170,
+     "t": 977.4,
+     "b": 1027.4,
+     "w": 130,
+     "h": 50
+    },
+    "style": {
+     "color": "rgb(214, 207, 255)",
+     "weight": "800",
+     "size": "20px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pad": "0px"
+    },
+    "chips": 1,
+    "title": "Hospital (S01E02)",
+    "overshoot": 0
+   },
+   "epOvershootMax": 0,
+   "headOvershoot": 0,
+   "overflowX": 0
+  },
+  "quiet": {
+   "active": true,
+   "blockedConnects": 19,
+   "mutedPlays": 0,
+   "spokenPrompts": 0
+  },
+  "rt": {
+   "vw": 393,
+   "head": {
+    "text": "3 seasons - 149 episodes",
+    "box": {
+     "l": 178.3,
+     "r": 339,
+     "t": 406.7,
+     "b": 461.7,
+     "w": 160.7,
+     "h": 55
+    },
+    "lines": 2,
+    "style": {
+     "color": "rgb(214, 207, 255)",
+     "weight": "800",
+     "size": "22px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pad": "0px"
+    },
+    "chipsInHead": 2,
+    "chipsDiv": true,
+    "pieces": [],
+    "labels": [],
+    "scoreStyle": null,
+    "hero": {
+     "l": 54,
+     "r": 162.3,
+     "t": 26,
+     "b": 188.4,
+     "w": 108.3,
+     "h": 162.4
+    },
+    "info": {
+     "l": 178.3,
+     "r": 339,
+     "t": 26,
+     "b": 793.7,
+     "w": 160.7,
+     "h": 767.7
+    },
+    "srow": {
+     "l": 178.3,
+     "r": 339,
+     "t": 114,
+     "b": 388.7,
+     "w": 160.7,
+     "h": 274.7
+    },
+    "h1": {
+     "l": 178.3,
+     "r": 339,
+     "t": 19.2,
+     "b": 108,
+     "w": 160.7,
+     "h": 88.8
+    }
+   },
+   "eps": [
+    {
+     "text": "7 min - 2018 - TV-G",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 2,
+     "box": {
+      "l": 40,
+      "r": 170,
+      "t": 977.4,
+      "b": 1027.4,
+      "w": 130,
+      "h": 50
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "20px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 0,
+     "title": "Hospital (S01E02)",
+     "overshoot": 0
+    },
+    {
+     "text": "7 min - 2018 - TV-G",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 2,
+     "box": {
+      "l": 223,
+      "r": 353,
+      "t": 1047.8,
+      "b": 1097.8,
+      "w": 130,
+      "h": 50
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "20px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 1,
+     "title": "Keepy Uppy (S01E03)",
+     "overshoot": 0
+    },
+    {
+     "text": "7 min - 2018 - TV-G",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 2,
+     "box": {
+      "l": 40,
+      "r": 170,
+      "t": 1368.8,
+      "b": 1418.8,
+      "w": 130,
+      "h": 50
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "20px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 1,
+     "title": "Daddy Robot (S01E04)",
+     "overshoot": 0
+    }
+   ],
+   "epChips": 148,
+   "eps0": {
+    "text": "7 min - 2018 - TV-G",
+    "first": "7 min -",
+    "firstLabel": null,
+    "lines": 2,
+    "box": {
+     "l": 40,
+     "r": 170,
+     "t": 977.4,
+     "b": 1027.4,
+     "w": 130,
+     "h": 50
+    },
+    "style": {
+     "color": "rgb(214, 207, 255)",
+     "weight": "800",
+     "size": "20px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pad": "0px"
+    },
+    "chips": 0,
+    "title": "Hospital (S01E02)",
+    "overshoot": 0
+   },
+   "epOvershootMax": 0,
+   "headOvershoot": 0,
+   "overflowX": 0
+  },
+  "noscore": {
+   "vw": 393,
+   "head": {
+    "text": "1 season - 50 episodes",
+    "box": {
+     "l": 178.3,
+     "r": 339,
+     "t": 312.6,
+     "b": 367.6,
+     "w": 160.7,
+     "h": 55
+    },
+    "lines": 2,
+    "style": {
+     "color": "rgb(214, 207, 255)",
+     "weight": "800",
+     "size": "22px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pad": "0px"
+    },
+    "chipsInHead": 0,
+    "chipsDiv": true,
+    "pieces": [],
+    "labels": [],
+    "scoreStyle": null,
+    "hero": {
+     "l": 54,
+     "r": 162.3,
+     "t": 26,
+     "b": 188.4,
+     "w": 108.3,
+     "h": 162.4
+    },
+    "info": {
+     "l": 178.3,
+     "r": 339,
+     "t": 26,
+     "b": 549.6,
+     "w": 160.7,
+     "h": 523.6
+    },
+    "srow": {
+     "l": 178.3,
+     "r": 339,
+     "t": 206.6,
+     "b": 294.6,
+     "w": 160.7,
+     "h": 88
+    },
+    "h1": {
+     "l": 178.3,
+     "r": 339,
+     "t": 19.2,
+     "b": 200.6,
+     "w": 160.7,
+     "h": 181.4
+    }
+   },
+   "eps": [
+    {
+     "text": "7 min - TV-Y7",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 2,
+     "box": {
+      "l": 40,
+      "r": 170,
+      "t": 759.7,
+      "b": 809.7,
+      "w": 130,
+      "h": 50
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "20px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 0,
+     "title": "Wile E. Coyote And Road Runner - (Ep. 01) - Fast And Furry-ous",
+     "overshoot": 0
+    },
+    {
+     "text": "7 min - TV-Y7",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 2,
+     "box": {
+      "l": 223,
+      "r": 353,
+      "t": 759.7,
+      "b": 809.7,
+      "w": 130,
+      "h": 50
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "20px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 0,
+     "title": "Wile E. Coyote And Road Runner - (Ep. 02) - Beep, Beep",
+     "overshoot": 0
+    },
+    {
+     "text": "6 min - TV-Y7",
+     "first": "6 min -",
+     "firstLabel": null,
+     "lines": 2,
+     "box": {
+      "l": 40,
+      "r": 170,
+      "t": 1080.7,
+      "b": 1130.7,
+      "w": 130,
+      "h": 50
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "20px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 0,
+     "title": "Wile E. Coyote And Road Runner - (Ep. 03) - Going! Going! Gosh!",
+     "overshoot": 0
+    }
+   ],
+   "epChips": 0,
+   "eps0": {
+    "text": "7 min - TV-Y7",
+    "first": "7 min -",
+    "firstLabel": null,
+    "lines": 2,
+    "box": {
+     "l": 40,
+     "r": 170,
+     "t": 759.7,
+     "b": 809.7,
+     "w": 130,
+     "h": 50
+    },
+    "style": {
+     "color": "rgb(214, 207, 255)",
+     "weight": "800",
+     "size": "20px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pad": "0px"
+    },
+    "chips": 0,
+    "title": "Wile E. Coyote And Road Runner - (Ep. 01) - Fast And Furry-ous",
+    "overshoot": 0
+   },
+   "epOvershootMax": 0,
+   "headOvershoot": 0,
+   "overflowX": 0
+  }
+ },
+ "ipad-portrait": {
+  "errs": [],
+  "real": {
+   "vw": 834,
+   "head": {
+    "text": "3 seasons - 149 episodes",
+    "box": {
+     "l": 412.6,
+     "r": 780,
+     "t": 363.5,
+     "b": 446.9,
+     "w": 367.4,
+     "h": 83.4
+    },
+    "lines": 2,
+    "style": {
+     "color": "rgb(214, 207, 255)",
+     "weight": "800",
+     "size": "33.360001px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pad": "0px"
+    },
+    "chipsInHead": 1,
+    "chipsDiv": true,
+    "pieces": [],
+    "labels": [],
+    "scoreStyle": null,
+    "hero": {
+     "l": 54,
+     "r": 387.6,
+     "t": 26,
+     "b": 526.4,
+     "w": 333.6,
+     "h": 500.4
+    },
+    "info": {
+     "l": 412.6,
+     "r": 780,
+     "t": 26,
+     "b": 677.1,
+     "w": 367.4,
+     "h": 651.1
+    },
+    "srow": {
+     "l": 412.6,
+     "r": 780,
+     "t": 114,
+     "b": 345.5,
+     "w": 367.4,
+     "h": 231.5
+    },
+    "h1": {
+     "l": 412.6,
+     "r": 780,
+     "t": 13.7,
+     "b": 108,
+     "w": 367.4,
+     "h": 94.3
+    }
+   },
+   "eps": [
+    {
+     "text": "7 min - 2018 - TV-G",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 1,
+     "box": {
+      "l": 56,
+      "r": 386,
+      "t": 1014,
+      "b": 1041.1,
+      "w": 330,
+      "h": 27.1
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "21.684px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 1,
+     "title": "Hospital (S01E02)",
+     "overshoot": 0
+    },
+    {
+     "text": "7 min - 2018 - TV-G",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 1,
+     "box": {
+      "l": 448,
+      "r": 778,
+      "t": 1014.1,
+      "b": 1041.1,
+      "w": 330,
+      "h": 27.1
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "21.684px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 1,
+     "title": "Keepy Uppy (S01E03)",
+     "overshoot": 0
+    },
+    {
+     "text": "7 min - 2018 - TV-G",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 1,
+     "box": {
+      "l": 56,
+      "r": 386,
+      "t": 1502.8,
+      "b": 1529.9,
+      "w": 330,
+      "h": 27.1
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "21.684px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 1,
+     "title": "Daddy Robot (S01E04)",
+     "overshoot": 0
+    }
+   ],
+   "epChips": 149,
+   "eps0": {
+    "text": "7 min - 2018 - TV-G",
+    "first": "7 min -",
+    "firstLabel": null,
+    "lines": 1,
+    "box": {
+     "l": 56,
+     "r": 386,
+     "t": 1014,
+     "b": 1041.1,
+     "w": 330,
+     "h": 27.1
+    },
+    "style": {
+     "color": "rgb(214, 207, 255)",
+     "weight": "800",
+     "size": "21.684px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pad": "0px"
+    },
+    "chips": 1,
+    "title": "Hospital (S01E02)",
+    "overshoot": 0
+   },
+   "epOvershootMax": 0,
+   "headOvershoot": 0,
+   "overflowX": 0
+  },
+  "quiet": {
+   "active": true,
+   "blockedConnects": 19,
+   "mutedPlays": 0,
+   "spokenPrompts": 0
+  },
+  "rt": {
+   "vw": 834,
+   "head": {
+    "text": "3 seasons - 149 episodes",
+    "box": {
+     "l": 412.6,
+     "r": 780,
+     "t": 363.5,
+     "b": 446.9,
+     "w": 367.4,
+     "h": 83.4
+    },
+    "lines": 2,
+    "style": {
+     "color": "rgb(214, 207, 255)",
+     "weight": "800",
+     "size": "33.360001px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pad": "0px"
+    },
+    "chipsInHead": 2,
+    "chipsDiv": true,
+    "pieces": [],
+    "labels": [],
+    "scoreStyle": null,
+    "hero": {
+     "l": 54,
+     "r": 387.6,
+     "t": 26,
+     "b": 526.4,
+     "w": 333.6,
+     "h": 500.4
+    },
+    "info": {
+     "l": 412.6,
+     "r": 780,
+     "t": 26,
+     "b": 677.1,
+     "w": 367.4,
+     "h": 651.1
+    },
+    "srow": {
+     "l": 412.6,
+     "r": 780,
+     "t": 114,
+     "b": 345.5,
+     "w": 367.4,
+     "h": 231.5
+    },
+    "h1": {
+     "l": 412.6,
+     "r": 780,
+     "t": 13.7,
+     "b": 108,
+     "w": 367.4,
+     "h": 94.3
+    }
+   },
+   "eps": [
+    {
+     "text": "7 min - 2018 - TV-G",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 1,
+     "box": {
+      "l": 56,
+      "r": 386,
+      "t": 967.9,
+      "b": 995,
+      "w": 330,
+      "h": 27.1
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "21.684px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 0,
+     "title": "Hospital (S01E02)",
+     "overshoot": 0
+    },
+    {
+     "text": "7 min - 2018 - TV-G",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 1,
+     "box": {
+      "l": 448,
+      "r": 778,
+      "t": 1014.1,
+      "b": 1041.1,
+      "w": 330,
+      "h": 27.1
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "21.684px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 1,
+     "title": "Keepy Uppy (S01E03)",
+     "overshoot": 0
+    },
+    {
+     "text": "7 min - 2018 - TV-G",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 1,
+     "box": {
+      "l": 56,
+      "r": 386,
+      "t": 1471.8,
+      "b": 1498.8,
+      "w": 330,
+      "h": 27.1
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "21.684px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 1,
+     "title": "Daddy Robot (S01E04)",
+     "overshoot": 0
+    }
+   ],
+   "epChips": 148,
+   "eps0": {
+    "text": "7 min - 2018 - TV-G",
+    "first": "7 min -",
+    "firstLabel": null,
+    "lines": 1,
+    "box": {
+     "l": 56,
+     "r": 386,
+     "t": 967.9,
+     "b": 995,
+     "w": 330,
+     "h": 27.1
+    },
+    "style": {
+     "color": "rgb(214, 207, 255)",
+     "weight": "800",
+     "size": "21.684px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pad": "0px"
+    },
+    "chips": 0,
+    "title": "Hospital (S01E02)",
+    "overshoot": 0
+   },
+   "epOvershootMax": 0,
+   "headOvershoot": 0,
+   "overflowX": 0
+  },
+  "noscore": {
+   "vw": 834,
+   "head": {
+    "text": "1 season - 50 episodes",
+    "box": {
+     "l": 412.6,
+     "r": 780,
+     "t": 402.2,
+     "b": 443.9,
+     "w": 367.4,
+     "h": 41.7
+    },
+    "lines": 1,
+    "style": {
+     "color": "rgb(214, 207, 255)",
+     "weight": "800",
+     "size": "33.360001px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pad": "0px"
+    },
+    "chipsInHead": 0,
+    "chipsDiv": true,
+    "pieces": [],
+    "labels": [],
+    "scoreStyle": null,
+    "hero": {
+     "l": 54,
+     "r": 387.6,
+     "t": 26,
+     "b": 526.4,
+     "w": 333.6,
+     "h": 500.4
+    },
+    "info": {
+     "l": 412.6,
+     "r": 780,
+     "t": 26,
+     "b": 637.9,
+     "w": 367.4,
+     "h": 611.9
+    },
+    "srow": {
+     "l": 412.6,
+     "r": 780,
+     "t": 284.1,
+     "b": 384.2,
+     "w": 367.4,
+     "h": 100.1
+    },
+    "h1": {
+     "l": 412.6,
+     "r": 780,
+     "t": 13.7,
+     "b": 278.1,
+     "w": 367.4,
+     "h": 264.4
+    }
+   },
+   "eps": [
+    {
+     "text": "7 min - TV-Y7",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 1,
+     "box": {
+      "l": 56,
+      "r": 386,
+      "t": 994.7,
+      "b": 1021.8,
+      "w": 330,
+      "h": 27.1
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "21.684px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 0,
+     "title": "Wile E. Coyote And Road Runner - (Ep. 01) - Fast And Furry-ous",
+     "overshoot": 0
+    },
+    {
+     "text": "7 min - TV-Y7",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 1,
+     "box": {
+      "l": 448,
+      "r": 778,
+      "t": 994.7,
+      "b": 1021.8,
+      "w": 330,
+      "h": 27.1
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "21.684px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 0,
+     "title": "Wile E. Coyote And Road Runner - (Ep. 02) - Beep, Beep",
+     "overshoot": 0
+    },
+    {
+     "text": "6 min - TV-Y7",
+     "first": "6 min -",
+     "firstLabel": null,
+     "lines": 1,
+     "box": {
+      "l": 56,
+      "r": 386,
+      "t": 1439.2,
+      "b": 1466.3,
+      "w": 330,
+      "h": 27.1
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "21.684px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 0,
+     "title": "Wile E. Coyote And Road Runner - (Ep. 03) - Going! Going! Gosh!",
+     "overshoot": 0
+    }
+   ],
+   "epChips": 0,
+   "eps0": {
+    "text": "7 min - TV-Y7",
+    "first": "7 min -",
+    "firstLabel": null,
+    "lines": 1,
+    "box": {
+     "l": 56,
+     "r": 386,
+     "t": 994.7,
+     "b": 1021.8,
+     "w": 330,
+     "h": 27.1
+    },
+    "style": {
+     "color": "rgb(214, 207, 255)",
+     "weight": "800",
+     "size": "21.684px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pad": "0px"
+    },
+    "chips": 0,
+    "title": "Wile E. Coyote And Road Runner - (Ep. 01) - Fast And Furry-ous",
+    "overshoot": 0
+   },
+   "epOvershootMax": 0,
+   "headOvershoot": 0,
+   "overflowX": 0
+  }
+ },
+ "ipad-landscape": {
+  "errs": [],
+  "real": {
+   "vw": 1180,
+   "head": {
+    "text": "3 seasons - 149 episodes",
+    "box": {
+     "l": 345.6,
+     "r": 713.3,
+     "t": 126.3,
+     "b": 163.8,
+     "w": 367.8,
+     "h": 37.5
+    },
+    "lines": 1,
+    "style": {
+     "color": "rgb(214, 207, 255)",
+     "weight": "800",
+     "size": "30px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pad": "0px"
+    },
+    "chipsInHead": 1,
+    "chipsDiv": true,
+    "pieces": [],
+    "labels": [],
+    "scoreStyle": null,
+    "hero": {
+     "l": 54,
+     "r": 313.6,
+     "t": 26,
+     "b": 415.4,
+     "w": 259.6,
+     "h": 389.4
+    },
+    "info": {
+     "l": 345.6,
+     "r": 1126,
+     "t": 26,
+     "b": 263.5,
+     "w": 780.4,
+     "h": 237.5
+    },
+    "srow": {
+     "l": 345.6,
+     "r": 719,
+     "t": 173.9,
+     "b": 263.5,
+     "w": 373.4,
+     "h": 89.6
+    },
+    "h1": {
+     "l": 345.6,
+     "r": 1126,
+     "t": 26,
+     "b": 116.1,
+     "w": 780.4,
+     "h": 90.1
+    }
+   },
+   "eps": [
+    {
+     "text": "7 min - 2018 - TV-G",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 1,
+     "box": {
+      "l": 96,
+      "r": 382,
+      "t": 760.3,
+      "b": 792.8,
+      "w": 286,
+      "h": 32.5
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "26px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 1,
+     "title": "Hospital (S01E02)",
+     "overshoot": 0
+    },
+    {
+     "text": "7 min - 2018 - TV-G",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 1,
+     "box": {
+      "l": 447,
+      "r": 733,
+      "t": 760.3,
+      "b": 792.8,
+      "w": 286,
+      "h": 32.5
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "26px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 1,
+     "title": "Keepy Uppy (S01E03)",
+     "overshoot": 0
+    },
+    {
+     "text": "7 min - 2018 - TV-G",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 1,
+     "box": {
+      "l": 798,
+      "r": 1084,
+      "t": 760.3,
+      "b": 792.8,
+      "w": 286,
+      "h": 32.5
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "26px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 1,
+     "title": "Daddy Robot (S01E04)",
+     "overshoot": 0
+    }
+   ],
+   "epChips": 149,
+   "eps0": {
+    "text": "7 min - 2018 - TV-G",
+    "first": "7 min -",
+    "firstLabel": null,
+    "lines": 1,
+    "box": {
+     "l": 96,
+     "r": 382,
+     "t": 760.3,
+     "b": 792.8,
+     "w": 286,
+     "h": 32.5
+    },
+    "style": {
+     "color": "rgb(214, 207, 255)",
+     "weight": "800",
+     "size": "26px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pad": "0px"
+    },
+    "chips": 1,
+    "title": "Hospital (S01E02)",
+    "overshoot": 0
+   },
+   "epOvershootMax": 0,
+   "headOvershoot": 0,
+   "overflowX": 0
+  },
+  "quiet": {
+   "active": true,
+   "blockedConnects": 19,
+   "mutedPlays": 0,
+   "spokenPrompts": 0
+  },
+  "rt": {
+   "vw": 1180,
+   "head": {
+    "text": "3 seasons - 149 episodes",
+    "box": {
+     "l": 345.6,
+     "r": 713.3,
+     "t": 126.3,
+     "b": 163.8,
+     "w": 367.8,
+     "h": 37.5
+    },
+    "lines": 1,
+    "style": {
+     "color": "rgb(214, 207, 255)",
+     "weight": "800",
+     "size": "30px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pad": "0px"
+    },
+    "chipsInHead": 2,
+    "chipsDiv": true,
+    "pieces": [],
+    "labels": [],
+    "scoreStyle": null,
+    "hero": {
+     "l": 54,
+     "r": 313.6,
+     "t": 26,
+     "b": 415.4,
+     "w": 259.6,
+     "h": 389.4
+    },
+    "info": {
+     "l": 345.6,
+     "r": 1126,
+     "t": 26,
+     "b": 263.5,
+     "w": 780.4,
+     "h": 237.5
+    },
+    "srow": {
+     "l": 345.6,
+     "r": 719,
+     "t": 173.9,
+     "b": 263.5,
+     "w": 373.4,
+     "h": 89.6
+    },
+    "h1": {
+     "l": 345.6,
+     "r": 1126,
+     "t": 26,
+     "b": 116.1,
+     "w": 780.4,
+     "h": 90.1
+    }
+   },
+   "eps": [
+    {
+     "text": "7 min - 2018 - TV-G",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 1,
+     "box": {
+      "l": 96,
+      "r": 382,
+      "t": 708.5,
+      "b": 741,
+      "w": 286,
+      "h": 32.5
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "26px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 0,
+     "title": "Hospital (S01E02)",
+     "overshoot": 0
+    },
+    {
+     "text": "7 min - 2018 - TV-G",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 1,
+     "box": {
+      "l": 447,
+      "r": 733,
+      "t": 760.3,
+      "b": 792.8,
+      "w": 286,
+      "h": 32.5
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "26px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 1,
+     "title": "Keepy Uppy (S01E03)",
+     "overshoot": 0
+    },
+    {
+     "text": "7 min - 2018 - TV-G",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 1,
+     "box": {
+      "l": 798,
+      "r": 1084,
+      "t": 760.3,
+      "b": 792.8,
+      "w": 286,
+      "h": 32.5
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "26px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 1,
+     "title": "Daddy Robot (S01E04)",
+     "overshoot": 0
+    }
+   ],
+   "epChips": 148,
+   "eps0": {
+    "text": "7 min - 2018 - TV-G",
+    "first": "7 min -",
+    "firstLabel": null,
+    "lines": 1,
+    "box": {
+     "l": 96,
+     "r": 382,
+     "t": 708.5,
+     "b": 741,
+     "w": 286,
+     "h": 32.5
+    },
+    "style": {
+     "color": "rgb(214, 207, 255)",
+     "weight": "800",
+     "size": "26px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pad": "0px"
+    },
+    "chips": 0,
+    "title": "Hospital (S01E02)",
+    "overshoot": 0
+   },
+   "epOvershootMax": 0,
+   "headOvershoot": 0,
+   "overflowX": 0
+  },
+  "noscore": {
+   "vw": 1180,
+   "head": {
+    "text": "1 season - 50 episodes",
+    "box": {
+     "l": 345.6,
+     "r": 676.8,
+     "t": 223.2,
+     "b": 260.7,
+     "w": 331.2,
+     "h": 37.5
+    },
+    "lines": 1,
+    "style": {
+     "color": "rgb(214, 207, 255)",
+     "weight": "800",
+     "size": "30px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pad": "0px"
+    },
+    "chipsInHead": 0,
+    "chipsDiv": true,
+    "pieces": [],
+    "labels": [],
+    "scoreStyle": null,
+    "hero": {
+     "l": 54,
+     "r": 313.6,
+     "t": 26,
+     "b": 415.4,
+     "w": 259.6,
+     "h": 389.4
+    },
+    "info": {
+     "l": 345.6,
+     "r": 1126,
+     "t": 26,
+     "b": 359.9,
+     "w": 780.4,
+     "h": 333.9
+    },
+    "srow": {
+     "l": 708.8,
+     "r": 1034,
+     "t": 203.9,
+     "b": 279.9,
+     "w": 325.3,
+     "h": 76
+    },
+    "h1": {
+     "l": 345.6,
+     "r": 1126,
+     "t": 26,
+     "b": 195.9,
+     "w": 780.4,
+     "h": 169.9
+    }
+   },
+   "eps": [
+    {
+     "text": "7 min - TV-Y7",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 1,
+     "box": {
+      "l": 96,
+      "r": 382,
+      "t": 745.9,
+      "b": 778.4,
+      "w": 286,
+      "h": 32.5
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "26px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 0,
+     "title": "Wile E. Coyote And Road Runner - (Ep. 01) - Fast And Furry-ous",
+     "overshoot": 0
+    },
+    {
+     "text": "7 min - TV-Y7",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 1,
+     "box": {
+      "l": 447,
+      "r": 733,
+      "t": 745.9,
+      "b": 778.4,
+      "w": 286,
+      "h": 32.5
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "26px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 0,
+     "title": "Wile E. Coyote And Road Runner - (Ep. 02) - Beep, Beep",
+     "overshoot": 0
+    },
+    {
+     "text": "6 min - TV-Y7",
+     "first": "6 min -",
+     "firstLabel": null,
+     "lines": 1,
+     "box": {
+      "l": 798,
+      "r": 1084,
+      "t": 745.9,
+      "b": 778.4,
+      "w": 286,
+      "h": 32.5
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "26px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 0,
+     "title": "Wile E. Coyote And Road Runner - (Ep. 03) - Going! Going! Gosh!",
+     "overshoot": 0
+    }
+   ],
+   "epChips": 0,
+   "eps0": {
+    "text": "7 min - TV-Y7",
+    "first": "7 min -",
+    "firstLabel": null,
+    "lines": 1,
+    "box": {
+     "l": 96,
+     "r": 382,
+     "t": 745.9,
+     "b": 778.4,
+     "w": 286,
+     "h": 32.5
+    },
+    "style": {
+     "color": "rgb(214, 207, 255)",
+     "weight": "800",
+     "size": "26px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pad": "0px"
+    },
+    "chips": 0,
+    "title": "Wile E. Coyote And Road Runner - (Ep. 01) - Fast And Furry-ous",
+    "overshoot": 0
+   },
+   "epOvershootMax": 0,
+   "headOvershoot": 0,
+   "overflowX": 0
+  }
+ },
+ "iphone-landscape": {
+  "errs": [],
+  "real": {
+   "vw": 844,
+   "head": {
+    "text": "3 seasons - 149 episodes",
+    "box": {
+     "l": 265,
+     "r": 537.3,
+     "t": 102.5,
+     "b": 130,
+     "w": 272.3,
+     "h": 27.5
+    },
+    "lines": 1,
+    "style": {
+     "color": "rgb(214, 207, 255)",
+     "weight": "800",
+     "size": "22px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pad": "0px"
+    },
+    "chipsInHead": 1,
+    "chipsDiv": true,
+    "pieces": [],
+    "labels": [],
+    "scoreStyle": null,
+    "hero": {
+     "l": 54,
+     "r": 239.7,
+     "t": 26,
+     "b": 304.5,
+     "w": 185.7,
+     "h": 278.5
+    },
+    "info": {
+     "l": 265,
+     "r": 790,
+     "t": 26,
+     "b": 278.5,
+     "w": 525,
+     "h": 252.5
+    },
+    "srow": {
+     "l": 265,
+     "r": 566,
+     "t": 142.5,
+     "b": 206.5,
+     "w": 301,
+     "h": 64
+    },
+    "h1": {
+     "l": 265,
+     "r": 790,
+     "t": 26,
+     "b": 90,
+     "w": 525,
+     "h": 64
+    }
+   },
+   "eps": [
+    {
+     "text": "7 min - 2018 - TV-G",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 2,
+     "box": {
+      "l": 219,
+      "r": 401,
+      "t": 436.8,
+      "b": 491.6,
+      "w": 182,
+      "h": 54.8
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "21.944px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 1,
+     "title": "Hospital (S01E02)",
+     "overshoot": 0
+    },
+    {
+     "text": "7 min - 2018 - TV-G",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 2,
+     "box": {
+      "l": 608,
+      "r": 790,
+      "t": 452.5,
+      "b": 507.3,
+      "w": 182,
+      "h": 54.8
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "21.944px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 1,
+     "title": "Keepy Uppy (S01E03)",
+     "overshoot": 0
+    },
+    {
+     "text": "7 min - 2018 - TV-G",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 2,
+     "box": {
+      "l": 219,
+      "r": 401,
+      "t": 720.7,
+      "b": 775.6,
+      "w": 182,
+      "h": 54.8
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "21.944px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 1,
+     "title": "Daddy Robot (S01E04)",
+     "overshoot": 0
+    }
+   ],
+   "epChips": 149,
+   "eps0": {
+    "text": "7 min - 2018 - TV-G",
+    "first": "7 min -",
+    "firstLabel": null,
+    "lines": 2,
+    "box": {
+     "l": 219,
+     "r": 401,
+     "t": 436.8,
+     "b": 491.6,
+     "w": 182,
+     "h": 54.8
+    },
+    "style": {
+     "color": "rgb(214, 207, 255)",
+     "weight": "800",
+     "size": "21.944px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pad": "0px"
+    },
+    "chips": 1,
+    "title": "Hospital (S01E02)",
+    "overshoot": 0
+   },
+   "epOvershootMax": 0,
+   "headOvershoot": 0,
+   "overflowX": 0
+  },
+  "quiet": {
+   "active": true,
+   "blockedConnects": 19,
+   "mutedPlays": 0,
+   "spokenPrompts": 0
+  },
+  "rt": {
+   "vw": 844,
+   "head": {
+    "text": "3 seasons - 149 episodes",
+    "box": {
+     "l": 265,
+     "r": 537.3,
+     "t": 102.5,
+     "b": 130,
+     "w": 272.3,
+     "h": 27.5
+    },
+    "lines": 1,
+    "style": {
+     "color": "rgb(214, 207, 255)",
+     "weight": "800",
+     "size": "22px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pad": "0px"
+    },
+    "chipsInHead": 2,
+    "chipsDiv": true,
+    "pieces": [],
+    "labels": [],
+    "scoreStyle": null,
+    "hero": {
+     "l": 54,
+     "r": 239.7,
+     "t": 26,
+     "b": 304.5,
+     "w": 185.7,
+     "h": 278.5
+    },
+    "info": {
+     "l": 265,
+     "r": 790,
+     "t": 26,
+     "b": 278.5,
+     "w": 525,
+     "h": 252.5
+    },
+    "srow": {
+     "l": 265,
+     "r": 566,
+     "t": 142.5,
+     "b": 206.5,
+     "w": 301,
+     "h": 64
+    },
+    "h1": {
+     "l": 265,
+     "r": 790,
+     "t": 26,
+     "b": 90,
+     "w": 525,
+     "h": 64
+    }
+   },
+   "eps": [
+    {
+     "text": "7 min - 2018 - TV-G",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 2,
+     "box": {
+      "l": 219,
+      "r": 401,
+      "t": 397.8,
+      "b": 452.6,
+      "w": 182,
+      "h": 54.8
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "21.944px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 0,
+     "title": "Hospital (S01E02)",
+     "overshoot": 0
+    },
+    {
+     "text": "7 min - 2018 - TV-G",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 2,
+     "box": {
+      "l": 608,
+      "r": 790,
+      "t": 436.8,
+      "b": 491.6,
+      "w": 182,
+      "h": 54.8
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "21.944px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 1,
+     "title": "Keepy Uppy (S01E03)",
+     "overshoot": 0
+    },
+    {
+     "text": "7 min - 2018 - TV-G",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 2,
+     "box": {
+      "l": 219,
+      "r": 401,
+      "t": 689.3,
+      "b": 744.1,
+      "w": 182,
+      "h": 54.8
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "21.944px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 1,
+     "title": "Daddy Robot (S01E04)",
+     "overshoot": 0
+    }
+   ],
+   "epChips": 148,
+   "eps0": {
+    "text": "7 min - 2018 - TV-G",
+    "first": "7 min -",
+    "firstLabel": null,
+    "lines": 2,
+    "box": {
+     "l": 219,
+     "r": 401,
+     "t": 397.8,
+     "b": 452.6,
+     "w": 182,
+     "h": 54.8
+    },
+    "style": {
+     "color": "rgb(214, 207, 255)",
+     "weight": "800",
+     "size": "21.944px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pad": "0px"
+    },
+    "chips": 0,
+    "title": "Hospital (S01E02)",
+    "overshoot": 0
+   },
+   "epOvershootMax": 0,
+   "headOvershoot": 0,
+   "overflowX": 0
+  },
+  "noscore": {
+   "vw": 844,
+   "head": {
+    "text": "1 season - 50 episodes",
+    "box": {
+     "l": 265,
+     "r": 510.2,
+     "t": 144.2,
+     "b": 171.7,
+     "w": 245.2,
+     "h": 27.5
+    },
+    "lines": 1,
+    "style": {
+     "color": "rgb(214, 207, 255)",
+     "weight": "800",
+     "size": "22px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pad": "0px"
+    },
+    "chipsInHead": 0,
+    "chipsDiv": true,
+    "pieces": [],
+    "labels": [],
+    "scoreStyle": null,
+    "hero": {
+     "l": 54,
+     "r": 239.7,
+     "t": 26,
+     "b": 304.5,
+     "w": 185.7,
+     "h": 278.5
+    },
+    "info": {
+     "l": 265,
+     "r": 790,
+     "t": 26,
+     "b": 243.7,
+     "w": 525,
+     "h": 217.7
+    },
+    "srow": {
+     "l": 265,
+     "r": 577,
+     "t": 179.7,
+     "b": 243.7,
+     "w": 312,
+     "h": 64
+    },
+    "h1": {
+     "l": 265,
+     "r": 790,
+     "t": 26,
+     "b": 136.2,
+     "w": 525,
+     "h": 110.2
+    }
+   },
+   "eps": [
+    {
+     "text": "7 min - TV-Y7",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 1,
+     "box": {
+      "l": 219,
+      "r": 401,
+      "t": 390.2,
+      "b": 417.7,
+      "w": 182,
+      "h": 27.4
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "21.944px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 0,
+     "title": "Wile E. Coyote And Road Runner - (Ep. 01) - Fast And Furry-ous",
+     "overshoot": 0
+    },
+    {
+     "text": "7 min - TV-Y7",
+     "first": "7 min -",
+     "firstLabel": null,
+     "lines": 1,
+     "box": {
+      "l": 608,
+      "r": 790,
+      "t": 390.2,
+      "b": 417.7,
+      "w": 182,
+      "h": 27.4
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "21.944px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 0,
+     "title": "Wile E. Coyote And Road Runner - (Ep. 02) - Beep, Beep",
+     "overshoot": 0
+    },
+    {
+     "text": "6 min - TV-Y7",
+     "first": "6 min -",
+     "firstLabel": null,
+     "lines": 1,
+     "box": {
+      "l": 219,
+      "r": 401,
+      "t": 605.8,
+      "b": 633.2,
+      "w": 182,
+      "h": 27.4
+     },
+     "style": {
+      "color": "rgb(214, 207, 255)",
+      "weight": "800",
+      "size": "21.944px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "pad": "0px"
+     },
+     "chips": 0,
+     "title": "Wile E. Coyote And Road Runner - (Ep. 03) - Going! Going! Gosh!",
+     "overshoot": 0
+    }
+   ],
+   "epChips": 0,
+   "eps0": {
+    "text": "7 min - TV-Y7",
+    "first": "7 min -",
+    "firstLabel": null,
+    "lines": 1,
+    "box": {
+     "l": 219,
+     "r": 401,
+     "t": 390.2,
+     "b": 417.7,
+     "w": 182,
+     "h": 27.4
+    },
+    "style": {
+     "color": "rgb(214, 207, 255)",
+     "weight": "800",
+     "size": "21.944px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pad": "0px"
+    },
+    "chips": 0,
+    "title": "Wile E. Coyote And Road Runner - (Ep. 01) - Fast And Furry-ous",
+    "overshoot": 0
+   },
+   "epOvershootMax": 0,
+   "headOvershoot": 0,
+   "overflowX": 0
+  }
+ }
+}

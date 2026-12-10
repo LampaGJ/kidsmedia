@@ -1406,7 +1406,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.41.1', 'app.js?b=5.41.1', 'lib.js?b=5.41.1', 'sfx.js?b=5.41.1'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.42.0', 'app.js?b=5.42.0', 'lib.js?b=5.42.0', 'sfx.js?b=5.42.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -2157,7 +2157,7 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
   assert.ok(/\.cards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(html) && !/max-width: 680px/.test(html), '2x2 at every size, not a narrow column');
   assert.ok(!/class="num"|<details|Do it by hand|id="next"|id="check"/.test(html), 'no numbered steps, no single Next button, no by-hand section');
   for (const k of ['shortcut', 'certificate', 'motion', 'camera']) assert.ok(new RegExp(`<a class="btn" role="button" data-k="${k}">`).test(html), 'a bottom button on the ' + k + ' card');
-  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.41\.1'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
+  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.42\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
   assert.ok(/fetch\('https:\/\/' \+ HOST \+ '\/healthz', \{ mode: 'no-cors'/.test(html) && /HOST = 'kidsmedia\.local'/.test(html) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 8000\)/.test(html) && /setInterval\(function \(\) \{ if \(!document\.hidden && certTrusted !== true\) testCert\(\); \}, 3000\)/.test(html), 'the trust test: no-cors, 8 s, every 3 s while visible and not green');
   assert.ok(/addEventListener\('pageshow'/.test(html) && /addEventListener\('visibilitychange'/.test(html) && /p\.onchange/.test(html), 'it re-reads when the page comes back and when a permission changes');
   assert.ok(/location\.replace\('https:\/\/' \+ HOST \+ '\/secure#' \+ hopFragment\(\{ sc: saved\.sc, at: saved\.at, now: Date\.now\(\) \}\)\)/.test(html) && /window\.isSecureContext === true \|\| location\.protocol !== 'http:'/.test(html), 'trusted on http: it goes to https by itself, carrying the setup flag, the Shortcut state and the certificate in the hash');
@@ -2876,4 +2876,67 @@ test('#77 WebKit (top.mjs): in portrait the title\'s cap-height top is level wit
   }
   for (const k of ['ipad-landscape', 'iphone-landscape']) assert.deepEqual([a[k].m.capTop, a[k].m.blockBottom, a[k].m.srowTop], [b[k].m.capTop, b[k].m.blockBottom, b[k].m.srowTop], k + ': landscape unchanged');
   for (const [k, v] of Object.entries(a)) { assert.deepEqual(v.errs, [], k); assert.equal(v.quiet.active, true, k + ': the run was quiet'); }
+});
+
+// ---- #76 (5.42.0): on a show page the score is plain inline text at the start of the facts line, not a pill
+import { scoreParts, factGroups, factsText, LEAD_GLYPHS } from '../web/lib.js';
+test('#76 scoreParts / factGroups / factsText: the score leads the line as plain text; an unknown value leaves no separator; a lead value shares a group with the part after it', () => {
+  assert.equal(LEAD_GLYPHS, false, 'bare numbers by default (the glyphs are one flag away)');
+  assert.deepEqual(scoreParts(9.2, 94).map((p) => p.text), ['9.2', '94%']);
+  assert.deepEqual(scoreParts(9.2, 94).map((p) => p.label), ['Score 9.2 out of 10', 'Rotten Tomatoes 94 percent']);
+  assert.deepEqual(scoreParts(8.4, 92, true).map((p) => p.text), ['★ 8.4', '🍅 92%'], 'the glyph form is the movie page\'s own scoreText/rtText');
+  assert.deepEqual(scoreParts(undefined, undefined), []); assert.deepEqual(scoreParts(11, 120), []);
+  assert.equal(factsText([...scoreParts(8.4), runtime(22), 1991, 'TV-G']), '8.4 - 22 min - 1991 - TV-G');
+  assert.equal(factGroups([...scoreParts(8.4), runtime(22), 1991, 'TV-G'])[0][0].text, '8.4', 'the score is the first piece of the line');
+  assert.equal(factsText([...scoreParts(9.2, 94), '3 seasons', '149 episodes']), '9.2 - 94% - 3 seasons - 149 episodes');
+  // a missing score: the line is the old line, with no stray separator at either end
+  const none = factsText([...scoreParts(undefined, undefined), runtime(22), undefined, 'TV-G']);
+  assert.equal(none, '22 min - TV-G'); assert.ok(!/^ ?-|- ?$|-  -/.test(none));
+  assert.equal(factsText([...scoreParts(undefined), '1 season', '50 episodes']), metaLine(['1 season', '50 episodes']), 'same text as metaLine when nothing leads');
+  assert.equal(factsText([...scoreParts(8.4), runtime(22), 1991, 'TV-G']), '8.4 - ' + metaLine([runtime(22), 1991, 'TV-G']));
+  // grouping: the score and what follows it never come apart; every other part is its own group
+  assert.deepEqual(factGroups([...scoreParts(9.2), '3 seasons', '149 episodes']).map((g) => g.length), [2, 1]);
+  assert.deepEqual(factGroups([...scoreParts(9.2, 94), '3 seasons', '149 episodes']).map((g) => g.length), [2, 1, 1]);
+  assert.deepEqual(factGroups(['3 seasons', '149 episodes']).map((g) => g.length), [1, 1]);
+  assert.deepEqual(factGroups(scoreParts(9.2)).map((g) => g.length), [1], 'a score with nothing after it stands alone');
+});
+test('#76 static: no .chip in a show header or an episode row; the score is the first piece of the facts line; the movie page, search and the sort-by-score line are untouched', () => {
+  const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8'), css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const tile = app.slice(app.indexOf('function buildTile('), app.indexOf('// ------------------------------------------------------------------ recents strip'));
+  assert.ok(tile.length > 500 && !/chip/.test(tile.replace(/\/\/.*$/gm, '')), 'the episode row builds no chip');
+  assert.ok(/metaSpans\(\[\.\.\.scoreParts\(ep\.score\), runtime\(ep\.durationMin\), ep\.year \|\| rec\.year, rec\.rating\]\)/.test(tile), 'the row\'s score is the first part of its meta line');
+  const head = app.slice(app.indexOf("h('div', { class: 'showhead' }"), app.indexOf('const paintResume'));
+  assert.ok(!/class: 'chips'/.test(head) && !/chips\(rec\)/.test(head), 'the show header builds no chips row');
+  assert.ok(/h\('p', \{ class: 'meta' \}, factNodes\(\[\.\.\.scoreParts\(rec\.score, rec\.rt\), /.test(head), 'the header\'s facts line starts with the score and Rotten Tomatoes');
+  assert.ok(/'aria-label': x\.label/.test(app), 'the inline piece keeps its aria-label');
+  assert.ok(/movieFacts\(\[rec\.year, runtime\(f0\.durationMin\), rec\.rating\], chips\(rec\)\)/.test(app), 'the movie page still ends its facts line with the chips');
+  assert.ok(/\.\.\.chips\(rec\)\.slice\(0, 1\)/.test(app), 'search results keep their chip');
+  assert.ok(/sort\.key === 'score' \? \[scoreText\(it\.score\), rtText\(it\.rt\)\]\.filter\(Boolean\)\.join\('  '\)/.test(app), 'the grid sort-by-score line is the same');
+  assert.ok(!/(^|\n)\.chips \{/.test(css) && !/\.eptext \.chip/.test(css) && !/\.showinfo \.chips/.test(css), 'the rules for the removed row and pill are gone');
+  assert.ok(/\.chip \{ display: inline-flex;/.test(css) && /\.mfacts \.chip \{/.test(css), 'the chip itself stays for the movie page and search');
+  assert.ok(/\.grp \{ display: inline-block; max-width: 100%; \}/.test(css) && /\.nw \{ white-space: nowrap; \}/.test(css), 'a score and the part after it are one inline-block of nowrap pieces');
+  assert.ok(/\.showinfo \.meta \{ order: 2; flex: 1 1 100%;/.test(css), 'landscape: the facts line keeps its own row, so the action row stays below it');
+  assert.ok(!/\.score \{/.test(css), 'the score has no style of its own: it is the line\'s colour, weight and size');
+});
+test('#76 WebKit (score.mjs): no pill in a show header or an episode row, the score is the first piece of the line in the line\'s own colour, weight and size, a missing score leaves the line as it was, nothing reaches past its column, at the four sizes', () => {
+  const dir = '../claudedocs/research/2026-12-10-show-score-inline/';
+  const b = JSON.parse(readFileSync(new URL(dir + 'results-before.json', import.meta.url), 'utf8')), a = JSON.parse(readFileSync(new URL(dir + 'results-after.json', import.meta.url), 'utf8'));
+  assert.deepEqual(Object.keys(a), ['iphone-portrait', 'ipad-portrait', 'ipad-landscape', 'iphone-landscape']);
+  for (const [k, v] of Object.entries(a)) {
+    assert.equal(b[k].real.head.chipsInHead, 1, k + ': before, the header had a score pill'); assert.ok(b[k].real.epChips >= 100, k + ': before, every episode row had one: ' + b[k].real.epChips);
+    for (const key of ['real', 'rt', 'noscore']) { assert.equal(v[key].head.chipsInHead, 0, k + ' ' + key); assert.equal(v[key].head.chipsDiv, false, k + ' ' + key); assert.equal(v[key].epChips, 0, k + ' ' + key + ': no pill in any episode row'); }
+    assert.equal(v.real.head.text, '9.2 - 3 seasons - 149 episodes', k); assert.equal(v.rt.head.text, '9.2 - 94% - 3 seasons - 149 episodes', k);
+    assert.equal(v.noscore.head.text, b[k].noscore.head.text, k + ': a show without a score keeps its line, no stray separator');
+    assert.equal(v.real.eps0.text, '7.8 - 7 min - 2018 - TV-G', k); assert.equal(v.rt.eps0.text, b[k].rt.eps0.text, k + ': an episode without a score keeps its meta line');
+    assert.deepEqual(v.real.head.labels, ['Score 9.2 out of 10'], k); assert.deepEqual(v.rt.head.labels, ['Score 9.2 out of 10', 'Rotten Tomatoes 94 percent'], k); assert.equal(v.real.eps0.firstLabel, 'Score 7.8 out of 10', k);
+    for (const key of ['real', 'rt']) {
+      const hd = v[key].head; assert.deepEqual([hd.scoreStyle.color, hd.scoreStyle.weight, hd.scoreStyle.size], [hd.style.color, hd.style.weight, hd.style.size], k + ': the score is the line\'s own colour, weight and size');
+      assert.deepEqual([hd.scoreStyle.bg, hd.scoreStyle.pad], ['rgba(0, 0, 0, 0)', '0px'], k + ': no fill, no padding');
+    }
+    assert.ok(v.real.headOvershoot <= 0 && v.rt.headOvershoot <= 0, k + ': the header line stays in its column: ' + [v.real.headOvershoot, v.rt.headOvershoot]);
+    assert.ok(v.real.epOvershootMax <= 0, k + ': no episode meta piece reaches past its tile\'s padding: ' + v.real.epOvershootMax);
+    for (const key of ['real', 'rt', 'noscore']) assert.equal(v[key].overflowX, 0, k + ' ' + key + ': the page does not widen');
+    if (k.endsWith('landscape')) assert.ok(v.real.head.srow.t >= v.real.head.box.b - 1, k + ': the action row starts below the facts line, as before');
+    assert.deepEqual(v.errs, [], k); assert.equal(v.quiet.active, true, k + ': the run was quiet');
+  }
 });
