@@ -73,8 +73,9 @@ address layers: [one-address.md](one-address.md).
 
 **Where the state lives.** `/srv/state/kidsmedia` on the ext4 state partition
 (the T7's third partition), owned by `kidsmediastate`, mode 0750:
-`profiles.json`, `profiles/<id>.json`, and `snapshots/<yyyy-mm-dd>/` (one copy
-a day, the last 14 kept). The program is `tools/state_service.py`, run by
+`profiles.json`, `profiles/<id>.json`, `magic-presets.json` (the shared scene
+presets for magic mode, one list per video, #88) and `snapshots/<yyyy-mm-dd>/`
+(one copy a day, the last 14 kept). The program is `tools/state_service.py`, run by
 `kidsmedia-state.service` on `127.0.0.1:8081`; nginx serves it at `/state/`.
 
 ```bash
