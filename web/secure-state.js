@@ -83,14 +83,13 @@ export function secureState(i) {
     else if (!i.hasMotionApi) motion = card('red', BTN.motion.none, false);
     else if (i.motionSeen || i.motionPermission === 'granted') motion = card('green', BTN.motion.done, false);
     else if (!i.hasRequestPermission) motion = card('red', BTN.motion.none, false);   // an api, nothing to ask and no data: no sensor here (a computer)
-    else if (mphase === 'wait') motion = card('orange', BTN.motion.todo, false);      // the camera question comes first: needed, but not yet (disabled; armMotion reads this state)
-    else if (mphase === 'armed') motion = card('working', BTN.motion.todo, false);    // waiting for the next tap on the page (the listener is armed); the button itself does nothing
-    else motion = card('orange', BTN.motion.todo, true, { id: 'allow-motion', mode: 'ask' });
+    else if (mphase === 'armed') motion = card('working', BTN.motion.todo, true, { id: 'allow-motion', mode: 'ask' });   // the next tap on the page asks (the listener is armed): a spinner, and the button is live too
+    else motion = card('orange', BTN.motion.todo, true, { id: 'allow-motion', mode: 'ask' });   // #66: never dead while its step is open, whatever the camera is doing (the two asks are independent)
     if (i.cameraState === 'denied') camera = card('red', BTN.camera.red, false);
     else if (!secure) camera = card('locked', BTN.camera.todo, false);
     else if (!i.hasGetUserMedia) camera = card('red', BTN.camera.none, false);
     else if (i.cameraState === 'granted') camera = card('green', BTN.camera.done, false);
-    else if (cphase === 'prompting') camera = card('working', BTN.camera.todo, false);
+    else if (cphase === 'prompting') camera = card('working', BTN.camera.todo, true, { id: 'allow-camera', mode: 'ask' });   // the question is open: a spinner; the page turns this into a plain live button after 3 s of no answer
     else camera = card('orange', BTN.camera.todo, true, { id: 'allow-camera', mode: 'ask' });   // a plain visit, or the call needed a tap
   }
   const allSet = [shortcut, certificate, motion, camera].every((c) => c.state === 'green');
@@ -103,7 +102,11 @@ export function secureState(i) {
   const current = KINDS.find((k) => !finished(order[k])) || null;
   for (const k of KINDS) {
     if (k === current) order[k].current = true;
-    else if (!finished(order[k])) Object.assign(order[k], { dim: true, buttonEnabled: false, action: none });
+    else if (!finished(order[k])) {
+      // #66 (5.37.0): Camera and Motion are never dead while their step is open (Shortcut and Certificate green, page secure): dim, but the button asks. Only the top row, and the lower row before it opens, are disabled.
+      const live = (k === 'camera' || k === 'motion') && open && order[k].buttonEnabled;
+      Object.assign(order[k], live ? { dim: true } : { dim: true, buttonEnabled: false, action: none });
+    }
   }
   return { shortcut, certificate, motion, camera, allSet, current };
 }

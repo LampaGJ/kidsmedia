@@ -140,7 +140,7 @@
   </div>
 </main>
 <script type="module">
-import { secureState, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_STALE_MS, shortcutRunDecision, shortcutStateOf, hopFragment, parseHop } from './secure-state.js?b=5.35.0';
+import { secureState, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_STALE_MS, shortcutRunDecision, shortcutStateOf, hopFragment, parseHop } from './secure-state.js?b=5.37.0';
 var $ = function (id) { return document.getElementById(id); };
 var KEY = 'km.secure.v2', PENDING = 'pendingPing', HOST = 'kidsmedia.local';
 var KINDS = ['shortcut', 'certificate', 'camera', 'motion'];
@@ -308,24 +308,31 @@ function queryCamera() {
 }
 var recheck = 0;
 function recheckSoon() { clearInterval(recheck); var n = 0; recheck = setInterval(function () { n++; if (camStatus) cameraState = camStatus.state; render(); if (n >= 5) clearInterval(recheck); }, 2000); }
+var ASK_OPEN_MS = 3000, CAMERA_WAIT_MS = 3000, motionOpenAt = 0, camOpenAt = 0, camTimer = 0;   // #66: a call open longer than this may be asked again; a camera call unanswered this long means the button needs a tap
 function askMotion() {         // the permission calls are made synchronously, inside a tap (the iOS gesture rule); a refusal is a missed tap, not a denial: iOS answers 'denied' when the child said no
+  if (motionOpenAt && Date.now() - motionOpenAt < ASK_OPEN_MS) return Promise.resolve();   // a call is already open: no second one stacks; after 3 s a tap asks again
+  motionOpenAt = Date.now();
   var calls = [];
   if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') calls.push(DeviceMotionEvent.requestPermission());
   if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') calls.push(DeviceOrientationEvent.requestPermission());
   return Promise.all(calls).then(function (r) {
+    motionOpenAt = 0;
     motionPermission = r.indexOf('denied') >= 0 ? 'denied' : (r.indexOf('granted') >= 0 ? 'granted' : null);
     motionPhase = motionPermission ? 'done' : 'missed';
     if (motionPermission === 'granted') { seen = false; listenMotion(1200); }
     render();
-  }, function () { motionPhase = 'missed'; render(); });
+  }, function () { motionOpenAt = 0; motionPhase = 'missed'; render(); });
 }
 function askCamera() {         // This page only asks permission: the stream is stopped at once, nothing is recorded, shown or sent.
+  if (camOpenAt && Date.now() - camOpenAt < ASK_OPEN_MS) return Promise.resolve();   // a call is already open: no second one stacks; after 3 s a tap asks again
   var t0 = Date.now(), before = camStatus ? camStatus.state : cameraState;
-  cameraPhase = 'prompting'; render();
+  camOpenAt = t0; cameraPhase = 'prompting'; render();
+  clearTimeout(camTimer); camTimer = setTimeout(function () { if (cameraPhase === 'prompting') { cameraPhase = 'gesture'; document.body.dataset.camera = 'needs-tap'; render(); } }, CAMERA_WAIT_MS);   // iOS may leave a call without a tap pending for ever: no answer in 3 s is a button to tap; a late answer still updates the card
   return navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false }).then(function (stream) {
     stream.getTracks().forEach(function (t) { t.stop(); });
-    cameraState = 'granted'; cameraPhase = 'done'; render();
+    camOpenAt = 0; clearTimeout(camTimer); cameraState = 'granted'; cameraPhase = 'done'; render();
   }, function (err) {
+    camOpenAt = 0; clearTimeout(camTimer);
     var name = err && err.name, quick = Date.now() - t0 < 150, now = camStatus ? camStatus.state : cameraState;
     // refused at once with nothing shown and no change in the permission: this iOS wants a tap for it, so the card shows its button
     if (name === 'NotAllowedError' && quick && now === before && now !== 'denied') { cameraPhase = 'gesture'; document.body.dataset.camera = 'needs-tap'; }
@@ -341,20 +348,21 @@ function armMotion() {
   if (!st.motion || st.motion.state !== 'orange') { motionPhase = 'done'; render(); return; }
   armed = true; motionPhase = 'armed'; render();
   var fire = function () {
-    document.removeEventListener('pointerup', fire, true); document.removeEventListener('touchend', fire, true);   // one shot: it removes itself first
+    document.removeEventListener('touchend', fire, true); document.removeEventListener('click', fire, true);   // one shot: it removes itself first
     armed = false; document.body.dataset.motionTaps = String((+document.body.dataset.motionTaps || 0) + 1);
     askMotion();                                  // inside this very handler
   };
-  document.addEventListener('pointerup', fire, { capture: true, passive: true }); document.addEventListener('touchend', fire, { capture: true, passive: true });
+  // #66: touchend or click, the events iOS counts as a tap for the permission call (pointerup is not known to be accepted)
+  document.addEventListener('touchend', fire, { capture: true, passive: true }); document.addEventListener('click', fire, true);
 }
 function startSetup() {
   if (!autoSetup || setupStarted || settling) return;
   if (!(window.isSecureContext === true && st.shortcut.state === 'green' && st.certificate.state === 'green')) return;
   setupStarted = true;
   var cam = st.camera;
-  if (cam.state === 'orange' && st.motion.state === 'orange') { motionPhase = 'wait'; render(); }
-  if (cam.state === 'orange') askCamera().then(armMotion, armMotion);
-  else armMotion();                               // camera already answered: motion right away
+  // #66: the two asks are independent: the camera question by itself (it may never answer: 3 s, then a button), the motion one on the first tap
+  if (cam.state === 'orange') askCamera();
+  armMotion();
 }
 
 // ---- the buttons: each card's bottom button does that card's one action

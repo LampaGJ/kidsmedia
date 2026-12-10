@@ -888,7 +888,7 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
   requests; that file is not part of this change.
 - **Start-up is failure-safe (black-screen fix, 2026-12-09).** The owner's device showed only black after v5.1 was deployed; the simulator
   never reproduced it (details and evidence: `claudedocs/research/2026-12-09-black-screen/README.md`). Four rules now hold, each with a
-  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.35.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
+  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.37.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
   watchdog's `B`), `app.js` (`lib.js?b=`, `sfx.js?b=`) and `sfx.js` (`lib.js?b=`); a browser that holds an old `lib.js` under another url
   can never pair it with a new `app.js`. **Change the id in all six places when a web file changes in a way an older copy of another file
   would break (a new export, a new element id); the test fails if they differ.** (2) Sound is optional: `app.js` loads `sfx.js` with a
@@ -1445,3 +1445,14 @@ Owner: "if the shortcut doesnt run and confirm to pi it has run after it has bee
 - **Ready is written in three places** now: a pong, the timed hop value, and this Pi change; the Pi's `shortcut:true` history is still never saved (#60).
 - **Evidence:** `claudedocs/research/2026-12-09-shortcut-pi-confirm/` (`confirm.mjs`, `results.jsonl`, screenshots): eight cases at four sizes with a stubbed status route. Tests: 198.
 - **Only a real iPad can confirm:** that the real Shortcut's first action registers on the Pi before the page returns, the timing of 4 s against a real Shortcuts launch (a slow launch that outlasts 10 s with the page visible would read as not installed), and the new-tab hand-back.
+
+## The Camera and Motion buttons always answer a tap (5.37.0, #66)
+
+Owner, 2026-12-10, on a real device: "the camera and motion permissions do not seem to fire when clicked? the back-and-forth with the shortcut and settings more or less works".
+
+- **Cause 1, proven (the state machine pinned both cards).** After the hop the page asked the camera by itself, outside a tap, and chained `askCamera().then(armMotion, armMotion)`. A `getUserMedia` call that never settles (what iOS can do without a tap) left `cameraPhase` at `'prompting'` (card `working`, button disabled) and `motionPhase` at `'wait'` (button disabled, the tap listener never armed). WebKit with a never-settling stub on 5.35.0: at 4 s the Camera card was `working`, not live; Motion not live; a touch tap on either made no call (`results-before.jsonl`).
+- **Cause 2, code path proven, device effect not provable here.** The one-shot motion capture called `DeviceMotionEvent.requestPermission` from `pointerup`; a stub that records the event type saw `motion:pointerup` on 5.35.0. That iOS refuses it there is the issue's lead, not something WebKit on a Mac can show; it now uses `touchend` and `click`.
+- **Fixes.** (1) Camera and Motion are live in every phase except granted, denied and no hardware, once Shortcut and Certificate are green on https: `secureState` keeps their buttons enabled (an `ask` action) even when the card is dim. (2) The automatic camera call has a 3 s timer (`CAMERA_WAIT_MS`): no answer means `cameraPhase = 'gesture'`, a plain live button with the ring; a late answer still updates the card. (3) Motion no longer waits on the camera promise: `startSetup` calls `askCamera()` and `armMotion()` independently, and the `wait` motion phase is gone. (4) The one-shot capture is on `touchend` and `click`, never `pointerup`. (5) A tap while a call is open does not stack a second call, and re-asks if the open one is over 3 s old (`ASK_OPEN_MS`, `camOpenAt`, `motionOpenAt`).
+- **A conflict with #62, decided in favour of #66.** The strict order dims Motion while Camera is next; #66 says no card is dead. Motion stays dim and not gold (one gold card is unchanged), but its button is live. The disabled-while-dim rule now applies to the top row and to the lower row before it opens.
+- **Evidence:** `claudedocs/research/2026-12-10-secure-permission-taps/` (`taps.mjs`, `results-before.jsonl` from 5.35.0, `results.jsonl`, screenshots): camera never answers, motion refused once, motion never answers, granted, denied; four sizes, touch taps. Tests: 201.
+- **Only a real iPad can confirm:** that the prompts now show, that `touchend` or `click` is accepted for the motion call, and what a camera call without a tap does on that iOS.

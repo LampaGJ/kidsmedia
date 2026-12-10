@@ -1406,7 +1406,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.35.0', 'app.js?b=5.35.0', 'lib.js?b=5.35.0', 'sfx.js?b=5.35.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.37.0', 'app.js?b=5.37.0', 'lib.js?b=5.37.0', 'sfx.js?b=5.37.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -2157,7 +2157,7 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
   assert.ok(/\.cards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(html) && !/max-width: 680px/.test(html), '2x2 at every size, not a narrow column');
   assert.ok(!/class="num"|<details|Do it by hand|id="next"|id="check"/.test(html), 'no numbered steps, no single Next button, no by-hand section');
   for (const k of ['shortcut', 'certificate', 'motion', 'camera']) assert.ok(new RegExp(`<a class="btn" role="button" data-k="${k}">`).test(html), 'a bottom button on the ' + k + ' card');
-  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.35\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
+  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.37\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
   assert.ok(/fetch\('https:\/\/' \+ HOST \+ '\/healthz', \{ mode: 'no-cors'/.test(html) && /HOST = 'kidsmedia\.local'/.test(html) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 8000\)/.test(html) && /setInterval\(function \(\) \{ if \(!document\.hidden && certTrusted !== true\) testCert\(\); \}, 3000\)/.test(html), 'the trust test: no-cors, 8 s, every 3 s while visible and not green');
   assert.ok(/addEventListener\('pageshow'/.test(html) && /addEventListener\('visibilitychange'/.test(html) && /p\.onchange/.test(html), 'it re-reads when the page comes back and when a permission changes');
   assert.ok(/location\.replace\('https:\/\/' \+ HOST \+ '\/secure#' \+ hopFragment\(\{ sc: saved\.sc, at: saved\.at, now: Date\.now\(\) \}\)\)/.test(html) && /window\.isSecureContext === true \|\| location\.protocol !== 'http:'/.test(html), 'trusted on http: it goes to https by itself, carrying the setup flag, the Shortcut state and the certificate in the hash');
@@ -2205,13 +2205,13 @@ test('secure state (#54 v2, #59): the cards in every combination that matters: a
   assert.equal(row54(c({ certStep: 'install' })), 'orange|Trust Certificate|off'); assert.deepEqual(c({ certStep: 'install' }).action, { id: 'none', mode: 'none' });
   // the lower row, both top cards green on https, no setup running: the camera is next and live; the motion waits dimmed (#62) until the camera is finished
   r = S54({ ...TOP });
-  assert.equal(row54(r.motion), 'orange|Allow Motion|off'); assert.equal(row54(r.camera), 'orange|Allow Camera|on'); assert.deepEqual(r.camera.action, { id: 'allow-camera', mode: 'ask' });
+  assert.equal(row54(r.motion), 'orange|Allow Motion|on', '#66: dim, but never dead'); assert.equal(row54(r.camera), 'orange|Allow Camera|on'); assert.deepEqual(r.camera.action, { id: 'allow-camera', mode: 'ask' });
   r = S54({ ...TOP, cameraState: 'granted' }); assert.equal(row54(r.motion), 'orange|Allow Motion|on'); assert.deepEqual(r.motion.action, { id: 'allow-motion', mode: 'ask' });
   // the automatic setup: the camera question is open (spinner on its button), motion waits (disabled), then the first tap on the page (spinner, disabled, no words: #57)
   r = S54({ ...TOP, cameraPhase: 'prompting', motionPhase: 'wait' });
-  assert.equal(row54(r.camera), 'working|Allow Camera|off'); assert.equal(row54(r.motion), 'orange|Allow Motion|off'); assert.equal('strip' in r, false, '#57: no strip');
+  assert.equal(row54(r.camera), 'working|Allow Camera|on'); assert.equal(row54(r.motion), 'orange|Allow Motion|on', '#66: not held by the camera'); assert.equal('strip' in r, false, '#57: no strip');
   r = S54({ ...TOP, cameraState: 'granted', cameraPhase: 'done', motionPhase: 'armed' });
-  assert.equal(row54(r.camera), 'green|Camera Allowed|off'); assert.equal(row54(r.motion), 'working|Allow Motion|off', '#57: armed: a spinner on the button is the cue'); assert.equal(r.current, 'motion'); assert.equal(r.motion.current, true); assert.equal(JSON.stringify(r).match(/[Tt]ap anywhere/), null, 'no text says tap anywhere');
+  assert.equal(row54(r.camera), 'green|Camera Allowed|off'); assert.equal(row54(r.motion), 'working|Allow Motion|on', '#57: armed: a spinner on the button is the cue (#66: and the button is live too)'); assert.equal(r.current, 'motion'); assert.equal(r.motion.current, true); assert.equal(JSON.stringify(r).match(/[Tt]ap anywhere/), null, 'no text says tap anywhere');
   // fallbacks: the camera call needed a tap (button back); the motion tap was missed (button back)
   r = S54({ ...TOP, cameraPhase: 'gesture', motionPhase: 'armed' }); assert.equal(row54(r.camera), 'orange|Allow Camera|on');
   r = S54({ ...TOP, cameraState: 'granted', motionPhase: 'missed' }); assert.equal(row54(r.motion), 'orange|Allow Motion|on');
@@ -2310,18 +2310,18 @@ test('secure page (#54 v2): the automatic questions run only after the hop; the 
   assert.ok(/window\.isSecureContext === true && st\.shortcut\.state === 'green' && st\.certificate\.state === 'green'/.test(html), 'and only with both top cards green on https');
   const asks = html.slice(html.indexOf('function askMotion()'), html.indexOf('// ---- the buttons'));
   assert.ok(/DeviceMotionEvent\.requestPermission\(\)/.test(asks) && /DeviceOrientationEvent\.requestPermission\(\)/.test(asks) && asks.indexOf('requestPermission()') < asks.indexOf('Promise.all'), 'both permission calls are made synchronously');
-  assert.ok(/addEventListener\('pointerup', fire, \{ capture: true, passive: true \}\)/.test(asks) && /addEventListener\('touchend', fire, \{ capture: true, passive: true \}\)/.test(asks), 'a capture-phase passive listener on the document');
+  assert.ok(/addEventListener\('click', fire, true\)/.test(asks) && /addEventListener\('touchend', fire, \{ capture: true, passive: true \}\)/.test(asks), 'a capture-phase listener on the document (#66: touchend and click, no pointerup)');
   assert.ok(asks.indexOf("removeEventListener('pointerup', fire, true)") < asks.indexOf('askMotion();'), 'one shot: it removes itself before it asks, and asks inside the handler');
   assert.ok(/getUserMedia\(\{ video: \{ facingMode: 'user' \}, audio: false \}\)/.test(asks) && /getTracks\(\)\.forEach\(function \(t\) \{ t\.stop\(\); \}\)/.test(asks), 'the stream is stopped at once');
   assert.ok(/name === 'NotAllowedError' && quick && now === before && now !== 'denied'/.test(asks) && /Date\.now\(\) - t0 < 150/.test(asks), 'refused within 150 ms with no change in the permission: it needs a tap, so the button shows; not a denial');
-  assert.ok(/, function \(\) \{ motionPhase = 'missed'; render\(\); \}/.test(asks), 'a motion call refused for want of a gesture is a missed tap, not a denial');
+  assert.ok(/, function \(\) \{ motionOpenAt = 0; motionPhase = 'missed'; render\(\); \}/.test(asks), 'a motion call refused for want of a gesture is a missed tap, not a denial');
   assert.ok(!/srcObject|createObjectURL|MediaRecorder|\.play\(\)/.test(html), 'nothing recorded or shown');
   assert.ok(/permissions\.query\(\{ name: 'camera' \}\)/.test(html) && /n >= 5/.test(html) && /2000\)/.test(html) && /removeEventListener\('devicemotion', onMotion\)/.test(html), 'permission change, 2 s for 10 s, brief motion listener');
   assert.ok(/<svg viewBox="0 0 48 48"/.test(html) && !/<img|url\(|href="http/.test(html), 'inline icons, nothing fetched');
   for (const w of ['green', 'red', 'locked']) assert.ok(new RegExp('g-' + w).test(html), 'a badge glyph for ' + w + ': never colour alone (an action state shows its action word, a working state a spinner on the button)');
   assert.ok(/--coral: #ff6b6b/.test(html) && /--mint: #4ee6c0/.test(html) && /--sun: #ffd23f/.test(html), 'the app\'s colours');
   assert.ok(!/id="strip"|\.strip\b|@keyframes pulse/.test(html) && !/tap anywhere/i.test(html), '#57: no strip element, no strip CSS, no words about tapping anywhere anywhere in the page');
-  assert.ok(/addEventListener\('pointerup', fire, \{ capture: true, passive: true \}\)/.test(html) && /addEventListener\('touchend', fire, \{ capture: true, passive: true \}\)/.test(html), 'the one-shot listener is still armed');
+  assert.ok(/addEventListener\('click', fire, true\)/.test(html) && /addEventListener\('touchend', fire, \{ capture: true, passive: true \}\)/.test(html), 'the one-shot listener is still armed (#66: touchend and click)');
 });
 test('secure page (#54 v2): live progress: a working spinner, one current ring, a pop once when a card turns green, only transform and opacity animate', () => {
   const html = readFileSync(new URL('../web/secure.html', import.meta.url), 'utf8');
@@ -2362,7 +2362,7 @@ test('secure page (#56, #58, #59): 2x2 in portrait, four across in landscape; ca
   assert.ok(!/id="over"|class="small"|class="sec"|class="foot"|\.sec\b|\.small\b|\.foot\b|data-sec|SECONDARY/.test(html), 'no small-link markup, CSS or script');
   assert.ok(/\[#&\]reset=1/.test(html) && /removeItem\('km\.secure\.v2'\)/.test(html), 'a #reset address flag stays, with no button');
   assert.ok(!/saved\.sc = 'ready'[^\n]*j\.shortcut|j\.shortcut[^\n]*saved\.sc = 'ready'/.test(html) && !/saved\.sc === 'unknown'\) \{ saved\.sc = 'ready'/.test(html), '#60: the Pi history is never saved as ready');
-  assert.ok(!/tap anywhere/i.test(html) && /addEventListener\('pointerup', fire, \{ capture: true, passive: true \}\)/.test(html), '#57 still holds');
+  assert.ok(!/tap anywhere/i.test(html) && /addEventListener\('touchend', fire, \{ capture: true, passive: true \}\)/.test(html), '#57 still holds (#66: on touchend and click)');
 });
 
 test('secure page (#59, 5.30.0): each card is exactly an icon, a label and one button; the look is the main app\'s', () => {
@@ -2427,7 +2427,7 @@ test('secure page (#59): the script draws only each card\'s button word, its sta
   assert.ok(/\.bt'\)\.textContent = c\.buttonLabel/.test(render) && /el\.dataset\.state = c\.state/.test(render) && /aria-busy/.test(render), 'the button word, the card state, busy for the spinner');
   assert.ok(!/\.w'\)|\.ins'\)|c\.word|c\.instruction/.test(render), 'no state word and no instruction is drawn');
   assert.ok(/KINDS = \['shortcut', 'certificate', 'camera', 'motion'\]/.test(html), 'the order they are done in');
-  assert.ok(/function startSetup\(\)/.test(html) && /askCamera\(\)\.then\(armMotion, armMotion\)/.test(html) && /if \(!autoSetup \|\| setupStarted \|\| settling\) return;/.test(html), 'the automatic camera question and the one-tap motion capture are as before');
+  assert.ok(/function startSetup\(\)/.test(html) && /if \(cam\.state === 'orange'\) askCamera\(\);\s*armMotion\(\);/.test(html) && /if \(!autoSetup \|\| setupStarted \|\| settling\) return;/.test(html), 'the automatic camera question and the one-tap motion capture are as before');
   assert.ok(/st\.motion\.state !== 'orange'/.test(html), 'armMotion reads the Motion card\'s orange state, which the camera wait keeps');
 });
 
@@ -2505,7 +2505,7 @@ test('secure state (#62, 5.33.0): one card is current and the only gold one: the
   }
   assert.equal(row54(S54({ ...TOP, cameraState: 'denied' }).camera), 'red|Camera Blocked|off'); assert.equal(S54({ ...TOP, cameraState: 'denied' }).camera.current, false);
   // a dim card keeps its word and its state (the automatic camera and motion flow reads them) but its button does nothing
-  r = S54({ ...TOP, cameraPhase: 'prompting', motionPhase: 'wait' }); assert.equal(r.motion.state, 'orange'); assert.equal(r.motion.dim, true); assert.equal(r.motion.buttonEnabled, false); assert.deepEqual(r.motion.action, { id: 'none', mode: 'none' }); assert.equal(r.motion.buttonLabel, 'Allow Motion');
+  r = S54({ ...TOP, cameraPhase: 'prompting', motionPhase: 'wait' }); assert.equal(r.motion.state, 'orange'); assert.equal(r.motion.dim, true); assert.equal(r.motion.buttonEnabled, true, '#66: dim, but never dead'); assert.deepEqual(r.motion.action, { id: 'allow-motion', mode: 'ask' }); assert.equal(r.motion.buttonLabel, 'Allow Motion');
   r = S54({ ...TOP, cameraState: 'granted', motionPhase: 'wait' }); assert.equal(r.motion.state, 'orange'); assert.equal(r.motion.current, true, 'the camera is finished: the motion is next and armMotion can read it');
   // exactly one gold card in every combination with something left; none when everything is finished
   const combos = [{}, { shortcutState: 'ready' }, { certTrusted: true }, { shortcutState: 'ready', certTrusted: true }, { ...TOP }, { ...TOP, settling: true }, { ...TOP, cameraState: 'granted' }, { ...TOP, cameraState: 'denied' }, { ...TOP, cameraPhase: 'prompting' }, { ...TOP, cameraState: 'granted', motionPhase: 'armed' }, { ...TOP, cameraState: 'granted', motionPermission: 'denied' }, { ...TOP, cameraState: 'granted', motionPermission: 'granted' }, { pollFailed: true }, { shortcutAdded: true }, { server: { shortcut: true, profile: true, trusted: false } }];
@@ -2618,4 +2618,45 @@ test('secure page (#64, 5.35.0): the WebKit runs with a stubbed status route gav
   assert.deepEqual(word('8-'), ['orange|Install Shortcut'], 'a real tap, nothing ran: Install Shortcut');
   for (const r of by('7-')) assert.equal(r.extra.away.state, 'working', 'while the page is away the card waits (a spinner)');
   for (const r of by('8-')) assert.equal(r.extra.back2s.state, 'working', 'not before the page has been visible 4 s');
+});
+
+test('secure state (#66, 5.37.0): no card is dead while its step is open: Camera and Motion are live in every phase except granted, denied and no hardware', () => {
+  const live = (c) => c.buttonEnabled === true && (c.action.mode === 'ask');
+  for (const cameraPhase of ['idle', 'prompting', 'gesture', 'done']) for (const motionPhase of ['idle', 'wait', 'armed', 'missed', 'done']) {
+    const r = S54({ ...TOP, cameraPhase, motionPhase });
+    assert.ok(live(r.camera), 'Camera is live in camera phase ' + cameraPhase + ' / motion phase ' + motionPhase + ': ' + row54(r.camera));
+    assert.ok(live(r.motion), 'Motion is live in camera phase ' + cameraPhase + ' / motion phase ' + motionPhase + ': ' + row54(r.motion));
+    assert.deepEqual(r.camera.action, { id: 'allow-camera', mode: 'ask' }); assert.deepEqual(r.motion.action, { id: 'allow-motion', mode: 'ask' });
+  }
+  // the camera question that never answers: the first 3 s it is a spinner (live), then it is a plain live button and the ring points at it
+  assert.equal(S54({ ...TOP, cameraPhase: 'prompting' }).camera.state, 'working'); assert.equal(S54({ ...TOP, cameraPhase: 'gesture' }).camera.state, 'orange'); assert.equal(S54({ ...TOP, cameraPhase: 'gesture' }).current, 'camera');
+  // the two asks are independent: the motion card does not wait for the camera
+  assert.equal(S54({ ...TOP, cameraPhase: 'prompting' }).motion.state, 'orange', 'motion is not held in a wait state by the camera');
+  // granted, denied and no hardware keep their own cards
+  assert.equal(row54(S54({ ...TOP, cameraState: 'granted' }).camera), 'green|Camera Allowed|off'); assert.equal(row54(S54({ ...TOP, cameraState: 'denied' }).camera), 'red|Camera Blocked|off'); assert.equal(row54(S54({ ...TOP, hasGetUserMedia: false }).camera), 'red|No Camera|off');
+  assert.equal(row54(S54({ ...TOP, motionPermission: 'granted' }).motion), 'green|Motion Allowed|off'); assert.equal(row54(S54({ ...TOP, motionPermission: 'denied' }).motion), 'red|Motion Blocked|off'); assert.equal(row54(S54({ ...TOP, hasRequestPermission: false }).motion), 'red|No Motion|off'); assert.equal(row54(S54({ ...TOP, hasMotionApi: false }).motion), 'red|No Motion|off');
+  // not open yet (Shortcut or Certificate unfinished) or not secure: still waiting, as before
+  assert.equal(S54({ shortcutState: 'ready' }).camera.buttonEnabled, false); assert.equal(S54({ certTrusted: true, shortcutState: 'ready' }).camera.buttonEnabled, false, 'on http the page is hopping');
+});
+test('secure page (#66, 5.37.0): the asks are independent, timed, guarded and made from touchend or click, never pointerup', () => {
+  const html = readFileSync(new URL('../web/secure.html', import.meta.url), 'utf8');
+  const script = html.slice(html.indexOf('<script type="module">'));
+  assert.ok(!/pointerup/.test(script.replace(/\/\/[^\n]*/g, '')), 'no pointerup anywhere in the page script: iOS accepts a tap, touchend or click for the permission calls');
+  assert.ok(/addEventListener\('touchend', fire, \{ capture: true, passive: true \}\)/.test(script) && /addEventListener\('click', fire, true\)/.test(script), 'the one-shot motion capture is on touchend and click');
+  assert.ok(/askCamera\(\);\s*armMotion\(\);/.test(script) && !/askCamera\(\)\.then\(armMotion/.test(script), 'motion does not wait on the camera promise');
+  assert.ok(/CAMERA_WAIT_MS = 3000/.test(script) && /cameraPhase = 'gesture'/.test(script), 'no camera answer in 3 s counts as needs a tap');
+  assert.ok(/ASK_OPEN_MS = 3000/.test(script) && /camOpenAt/.test(script) && /motionOpenAt/.test(script), 'a tap while a call is open does not stack a second call, and re-asks after 3 s');
+});
+
+test('secure page (#66, 5.37.0): WebKit with touch taps: a camera call that never answers, a motion call refused once, a motion call that never answers; the 5.35.0 run failed, the fix passes', () => {
+  const rd = (f) => readFileSync(new URL('../claudedocs/research/2026-12-10-secure-permission-taps/' + f, import.meta.url), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  const after = rd('results.jsonl'), before = rd('results-before.jsonl');
+  const checks = (rows) => rows.flatMap((r) => Object.entries((r.extra && r.extra.checks) || {}).map(([k, v]) => ({ name: r.name, sz: r.sz, k, v })));
+  assert.equal(new Set(after.map((r) => r.sz)).size, 4, 'four sizes'); assert.ok(after.every((r) => r.errs === 0), 'no console errors');
+  assert.ok(checks(after).length >= 4 * 16 && checks(after).every((c) => c.v), 'every check passes on the fix: ' + JSON.stringify(checks(after).filter((c) => !c.v)));
+  const bad = new Set(checks(before).filter((c) => !c.v).map((c) => c.name[0] + ':' + c.k));
+  for (const k of ['A:cameraLiveAfter3s', 'A:motionLiveAfter3s', 'A:cameraAskedAgainInsideTheTap', 'A:motionAskedByATap', 'B:neverPointerup', 'C:reAsksAfter3s']) assert.ok(bad.has(k), '5.35.0 failed ' + k);
+  const a0 = before.find((r) => r.name[0] === 'A').extra; assert.deepEqual([a0.at4s.camera.state, a0.at4s.camera.live, a0.at4s.motion.live], ['working', false, false], 'cause 1 on 5.35.0: the camera pinned at working, both buttons dead');
+  const b0 = before.find((r) => r.name[0] === 'B').extra; assert.ok(b0.afterSecondTap.calls.some((c) => c.startsWith('motion:pointerup')), 'cause 2 on 5.35.0: the motion call was made from pointerup');
+  const b1 = after.find((r) => r.name[0] === 'B').extra; assert.ok(!b1.afterSecondTap.calls.some((c) => c.startsWith('motion:pointerup')));
 });
