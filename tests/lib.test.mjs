@@ -1152,11 +1152,11 @@ test('player layers (#73): the stage holds the media layer, the camera slot and 
   const at = p.indexOf("const stage = h('div', { class: 'pstage in' }");
   assert.ok(at > 0);
   const built = p.slice(at, p.indexOf('box.replaceChildren(stage)'));
-  const media = built.indexOf("class: 'pmedia'"), cam = built.indexOf("class: 'pcam'"), ctl = built.lastIndexOf('ctl)');
-  assert.ok(media > 0 && cam > media && ctl > cam, 'media, then the camera slot, then the controls');
-  assert.ok(/h\('div', \{ class: 'pmedia' \}, video, pic\)/.test(built), 'the media layer holds the video');
-  assert.ok(/class: 'pcam', hidden: true, 'aria-hidden': 'true', 'data-slot': 'camera' \}\)/.test(built), 'the camera slot is present, hidden and empty');
-  assert.ok(!/getUserMedia|mediaDevices|MediaRecorder|<canvas|createElement\('canvas'\)|h\('canvas'/.test(raw), 'nothing runs in the slot: no camera access, no permission asked, no canvas yet');
+  assert.ok(/h\('div', \{ class: 'pstage in' \}, h\('div', \{ class: 'pmedia' \}, video, pic\), cam, ctl\)/.test(built), 'media (the video), then the camera layer, then the controls, bottom to top');
+  assert.ok(/const cam = h\('div', \{ class: 'pcam', hidden: true, 'aria-hidden': 'true', 'data-slot': 'camera' \}\)/.test(p), 'the camera layer is present, hidden and empty until a wand tap (#87)');
+  assert.ok(!/getUserMedia|mediaDevices|MediaRecorder/.test(raw), 'app.js never asks for the camera itself: the bundle does, from inside a wand tap (#87)');
+  assert.equal((raw.match(/h\('canvas'/g) || []).length, 1, 'one canvas is made, for the child, and only inside the wand tap\'s start');
+  assert.ok(raw.indexOf("h('canvas'") > raw.indexOf('async function start()'), 'the canvas is made by start(), which only the wand tap calls');
   const z = Object.fromEntries([...CSS.matchAll(/--z-(pmedia|pcam|pctl|pclose):\s*(\d+)/g)].map((m) => [m[1], +m[2]]));
   assert.ok(z.pmedia < z.pcam && z.pcam < z.pctl, JSON.stringify(z));
   assert.ok(z.pclose > 0, 'the X keeps its z order inside the controls');
@@ -1549,7 +1549,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.51.0', 'app.js?b=5.51.0', 'lib.js?b=5.51.0', 'sfx.js?b=5.51.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.52.0', 'app.js?b=5.52.0', 'lib.js?b=5.52.0', 'sfx.js?b=5.52.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -2301,7 +2301,7 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
   assert.ok(/\.cards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(html) && !/max-width: 680px/.test(html), '2x2 at every size, not a narrow column');
   assert.ok(!/class="num"|<details|Do it by hand|id="next"|id="check"/.test(html), 'no numbered steps, no single Next button, no by-hand section');
   for (const k of ['shortcut', 'certificate', 'motion', 'camera']) assert.ok(new RegExp(`<a class="btn" role="button" data-k="${k}">`).test(html), 'a bottom button on the ' + k + ' card');
-  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.51\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
+  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.52\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
   assert.ok(/fetch\('https:\/\/' \+ HOST \+ '\/healthz', \{ mode: 'no-cors'/.test(html) && /HOST = 'kidsmedia\.local'/.test(html) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 8000\)/.test(html) && /setInterval\(function \(\) \{ if \(!document\.hidden && certTrusted !== true\) testCert\(\); \}, 3000\)/.test(html), 'the trust test: no-cors, 8 s, every 3 s while visible and not green');
   assert.ok(/addEventListener\('pageshow'/.test(html) && /addEventListener\('visibilitychange'/.test(html) && /p\.onchange/.test(html), 'it re-reads when the page comes back and when a permission changes');
   assert.ok(/location\.replace\('https:\/\/' \+ HOST \+ '\/secure#' \+ hopFragment\(\{ sc: saved\.sc, at: saved\.at, now: Date\.now\(\) \}\)\)/.test(html) && /window\.isSecureContext === true \|\| location\.protocol !== 'http:'/.test(html), 'trusted on http: it goes to https by itself, carrying the setup flag, the Shortcut state and the certificate in the hash');
@@ -3396,11 +3396,11 @@ test('/secure (#83, 5.50.0): the icon is 15 to 20 percent smaller and the title 
   for (const x of BAL('results-after.json').filter((y) => y.per)) { assert.ok(new Set(x.per.map((c) => c.cardH)).size === 1, 'the four cards are as tall as each other: ' + x.name + ' ' + x.sz); assert.equal(x.overflowX, 0); assert.ok(x.gold <= 1, 'one gold card at most'); assert.equal(x.errs, 0, 'no page errors'); }
 });
 
-test('/secure (#83, 5.50.1): a WebKit screenshot of each state at iPad landscape and iPhone portrait is committed; the build id is 5.51.0 everywhere', () => {
+test('/secure (#83, 5.50.1): a WebKit screenshot of each state at iPad landscape and iPhone portrait is committed; the build id is 5.52.0 everywhere', () => {
   const names = [...new Set(BAL('results-after.json').map((x) => x.name))];
   assert.equal(names.length, 7, 'nothing done, Shortcut working, Shortcut done, Certificate working, Camera next, Camera blocked, all done');
   for (const n of names) for (const sz of ['iphone', 'ipad-landscape']) assert.ok(existsSync(new URL(`../claudedocs/research/2026-12-10-secure-balance/screenshots/after-${n}-${sz}.jpg`, import.meta.url)), `a screenshot of ${n} at ${sz}`);
-  for (const f of ['app.js', 'index.html', 'sfx.js', 'secure.html']) assert.ok(readFileSync(new URL('../web/' + f, import.meta.url), 'utf8').includes('5.51.0'), f + ' carries the build id');
+  for (const f of ['app.js', 'index.html', 'sfx.js', 'secure.html']) assert.ok(readFileSync(new URL('../web/' + f, import.meta.url), 'utf8').includes('5.52.0'), f + ' carries the build id');
 });
 
 // ---- #83 (5.50.1): the flow walk, and the owner's rule "clicking buttons should not unset other buttons"
@@ -3577,10 +3577,10 @@ test('#85 glyph centres (WebKit, shots.mjs): every label glyph and the triangle 
   assert.ok(existsSync(POLISH('screenshots/before-top-edge-ipad-landscape.jpg')), 'the top edge before, for comparison');
 });
 
-test('#85 on a phone on its side the fixed pop-out has compact rows so the fourth row is reachable; the build id is 5.51.0 everywhere', () => {
+test('#85 on a phone on its side the fixed pop-out has compact rows so the fourth row is reachable; the build id is 5.52.0 everywhere', () => {
   assert.ok(/@media \(orientation: landscape\) and \(max-height: 500px\) \{[\s\S]*?\.sortseg\.corner \{ --smr: 28px; \}\s*\.sortseg\.corner \.smitem \{ min-height: 56px; \}/.test(CSS), '56 px rows, radius half of that');
   assert.ok(4 * 56 + 3 * 3 + 2 * 3 + 106 + 12 < 390, 'four rows end inside a 390 px screen');
-  for (const f of ['app.js', 'index.html', 'sfx.js', 'secure.html']) assert.ok(readFileSync(new URL('../web/' + f, import.meta.url), 'utf8').includes('5.51.0'), f + ' carries the build id');
+  for (const f of ['app.js', 'index.html', 'sfx.js', 'secure.html']) assert.ok(readFileSync(new URL('../web/' + f, import.meta.url), 'utf8').includes('5.52.0'), f + ' carries the build id');
   assert.ok(!/\?b=5\.50\.1/.test(APP85 + readFileSync(new URL('../web/index.html', import.meta.url), 'utf8')), 'no stale build id in a url');
 });
 
@@ -3632,4 +3632,197 @@ test('magic runtime (#86): both nginx site files gzip wasm and cache /vendor/mag
     assert.match(s, /location ~ \^\/vendor\/magic\/\.\+\\\.wasm\$ \{\s*default_type application\/wasm;/);
     assert.match(s, /location = \/vendor\/magic\/MANIFEST\.json \{\s*add_header Cache-Control "no-cache";/);
   }
+});
+
+// ---- #87 (5.52.0): magic mode: the wand, the camera layer and the cutout controls in the player
+import { MAGIC_HEIGHT, cutoutBox, cutoutFrame, magicEntryUrl, MAGIC_STOPS, magicStep, magicLook, magicReleases, MAGIC_RATES, MAGIC_LATE_LOOKS, magicRateState, magicRateStep, MAGIC_SAVE_EVENT, magicSaveDetail, emitMagicSave } from '../web/lib.js';
+const MAGIC = (f) => JSON.parse(readFileSync(new URL('../claudedocs/research/2026-12-10-magic-player/' + f, import.meta.url), 'utf8'));
+const APPJS = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
+
+test('magic (#87): cutoutBox is bottom centre, 45 percent of the stage height, at the four sizes', () => {
+  assert.equal(MAGIC_HEIGHT, 0.45);
+  // iPhone portrait, iPad portrait, iPad landscape, iPhone landscape: the camera follows how the device is held (3:4 upright, 4:3 on its side)
+  assert.deepEqual(cutoutBox(393, 852), { left: 53, top: 469, width: 288, height: 383 });
+  assert.deepEqual(cutoutBox(834, 1194), { left: 216, top: 657, width: 403, height: 537 });
+  assert.deepEqual(cutoutBox(1180, 820), { left: 344, top: 451, width: 492, height: 369 });
+  assert.deepEqual(cutoutBox(844, 390), { left: 305, top: 214, width: 234, height: 176 });
+  for (const [w, h] of [[393, 852], [834, 1194], [1180, 820], [844, 390]]) {
+    const b = cutoutBox(w, h);
+    assert.ok(Math.abs(b.height / h - 0.45) < 0.002, `45 percent of the height at ${w}x${h}: ${b.height / h}`);
+    assert.equal(b.top + b.height, h, 'the bottom edge is the stage bottom');
+    assert.ok(Math.abs((b.left + b.width / 2) - w / 2) <= 0.5, 'centred across');
+    assert.ok(b.left >= 0 && b.left + b.width <= w, 'inside the stage');
+  }
+  // a camera wider than the stage allows: the width is full and the height follows (never wider than the stage)
+  assert.deepEqual(cutoutBox(393, 852, 4 / 3), { left: 0, top: 557, width: 393, height: 295 });
+  assert.deepEqual(cutoutBox(1180, 820, 16 / 9), { left: 262, top: 451, width: 656, height: 369 });
+  // no size, no box; a bad aspect is the default
+  for (const bad of [[0, 800], [800, 0], [NaN, 800], [-1, 5]]) assert.deepEqual(cutoutBox(...bad), { left: 0, top: 0, width: 0, height: 0 });
+  assert.deepEqual(cutoutBox(1180, 820, NaN), cutoutBox(1180, 820)); assert.deepEqual(cutoutBox(1180, 820, -2), cutoutBox(1180, 820));
+});
+test('magic (#87): cutoutFrame gives the bundle its frame: fractions of the stage that stay inside it, in the camera\'s own aspect', () => {
+  for (const [w, h, a] of [[393, 852], [834, 1194], [1180, 820], [844, 390], [393, 852, 4 / 3], [1180, 820, 16 / 9]]) {
+    const f = cutoutFrame(cutoutBox(w, h, a), w, h);
+    assert.equal(f.shape, 'source'); assert.equal(f.fit, 'contain');
+    for (const k of ['x', 'y', 'width', 'height']) assert.ok(f[k] >= 0 && f[k] <= 1, k);
+    assert.ok(f.x + f.width <= 1 + 1e-9 && f.y + f.height <= 1 + 1e-9, 'the bundle rejects a frame that leaves the slot');
+    assert.ok(f.width >= 0.01 && f.height >= 0.01, 'the bundle\'s smallest side');
+  }
+  assert.deepEqual(cutoutFrame({ left: 0, top: 0, width: 0, height: 0 }, 0, 0), { shape: 'source', fit: 'contain', x: 0, y: 0, width: 1, height: 1 });
+});
+test('magic (#87): the runtime is loaded from the hashed entry MANIFEST.json names, and from nothing else', () => {
+  assert.equal(magicEntryUrl({ entryFile: 'magic-6735a9ef.js' }), '/vendor/magic/magic-6735a9ef.js');
+  const real = JSON.parse(readFileSync(new URL('../web/vendor/magic/MANIFEST.json', import.meta.url), 'utf8'));
+  assert.equal(magicEntryUrl(real), '/vendor/magic/' + real.entryFile, 'the committed manifest\'s own entry');
+  for (const bad of [null, undefined, 5, {}, { entryFile: 3 }, { entryFile: '../app.js' }, { entryFile: 'magic-6735a9ef.js/../../x.js' }, { entryFile: 'magic-6735A9EF.js' }, { entryFile: 'magic-6735a9e.js' }, { entryFile: 'https://x/magic-6735a9ef.js' }, { entryFile: 'magic-6735a9ef.mjs' }]) assert.equal(magicEntryUrl(bad), null, JSON.stringify(bad));
+});
+test('magic (#87): the wand\'s state: only a tap on an off wand starts it; every stop ends it; a failed start shakes once', () => {
+  assert.deepEqual(MAGIC_STOPS, ['ended', 'close', 'hidden', 'pagehide']);
+  assert.deepEqual(magicStep('off', 'tap'), { state: 'starting', shake: false });
+  assert.deepEqual(magicStep('starting', 'ready'), { state: 'on', shake: false });
+  assert.deepEqual(magicStep('on', 'tap'), { state: 'off', shake: false }, 'wand off');
+  assert.deepEqual(magicStep('starting', 'tap'), { state: 'off', shake: false }, 'a second tap while it loads cancels');
+  assert.deepEqual(magicStep('starting', 'fail'), { state: 'off', shake: true }, 'refused or missing camera: back to off, one shake');
+  assert.deepEqual(magicStep('on', 'fail'), { state: 'on', shake: false }, 'a late failure never shakes a running wand');
+  assert.deepEqual(magicStep('off', 'ready'), { state: 'off', shake: false }, 'a late ready cannot switch an off wand on');
+  assert.deepEqual(magicStep('off', 'fail'), { state: 'off', shake: false });
+  assert.deepEqual(magicStep('on', 'nonsense'), { state: 'on', shake: false });
+  // every stop, from every state
+  for (const s of ['off', 'starting', 'on']) for (const ev of MAGIC_STOPS) assert.deepEqual(magicStep(s, ev), { state: 'off', shake: false }, s + ' + ' + ev);
+  // exhaustive walks of up to five events: the state is only ever off, starting or on; 'on' is reached only through 'starting', and starting only from an off wand by a tap
+  const EV = ['tap', 'ready', 'fail', ...MAGIC_STOPS];
+  let walks = 0;
+  const walk = (s, depth, trail) => {
+    walks++;
+    for (const ev of EV) {
+      const r = magicStep(s, ev);
+      assert.ok(['off', 'starting', 'on'].includes(r.state));
+      if (r.state === 'on') assert.ok(s === 'starting' || s === 'on', 'on only through starting: ' + trail + ev);
+      if (r.state === 'starting' && s !== 'starting') assert.ok(s === 'off' && ev === 'tap', 'starts only from a tap on an off wand: ' + trail + ev);
+      assert.equal(magicReleases(s, r.state), s !== 'off' && r.state === 'off', 'the camera is released exactly when a running or starting wand goes off');
+      if (depth < 4) walk(r.state, depth + 1, trail + ev + ',');
+    }
+  };
+  walk('off', 0, ''); assert.ok(walks > 1000);
+});
+test('magic (#87): the wand looks pressed from the tap, and the cutout controls button shows only while magic runs', () => {
+  assert.deepEqual(magicLook('off'), { pressed: false, cutVisible: false });
+  assert.deepEqual(magicLook('starting'), { pressed: true, cutVisible: false });
+  assert.deepEqual(magicLook('on'), { pressed: true, cutVisible: true });
+});
+test('magic (#87): the performance fallback lowers the camera\'s rate after late looks, one step at a time, and never raises it', () => {
+  assert.deepEqual([...MAGIC_RATES], [30, 24, 15, 10]); assert.equal(MAGIC_LATE_LOOKS, 2);
+  const onTime = { frames: 60, wallMs: 2000, cutMs: 60 * 6 };                // 30 fps, 6 ms a cut: fine
+  const slowCut = { frames: 60, wallMs: 2000, cutMs: 60 * 30 };              // 30 ms a cut at 30 fps (a 33 ms frame): late
+  const fewFrames = { frames: 30, wallMs: 2000, cutMs: 30 * 8 };             // 15 fps delivered against 30 asked for: late
+  let s = magicRateState(); assert.deepEqual(s, { rate: 30, late: 0 });
+  let r = magicRateStep(s, onTime); assert.deepEqual(r, { rate: 30, late: 0, change: false });
+  r = magicRateStep(s, slowCut); assert.deepEqual(r, { rate: 30, late: 1, change: false }, 'one late look is not enough');
+  r = magicRateStep({ rate: r.rate, late: r.late }, slowCut); assert.deepEqual(r, { rate: 24, late: 0, change: true }, 'two in a row: one step down');
+  r = magicRateStep({ rate: 30, late: 1 }, onTime); assert.deepEqual(r, { rate: 30, late: 0, change: false }, 'an on-time look in between starts the count again');
+  assert.equal(magicRateStep({ rate: 30, late: 1 }, fewFrames).rate, 24, 'too few frames cut counts as late');
+  // the walk down the ladder: 30, 24, 15, 10, then it stays
+  s = magicRateState(); const seen = [30];
+  for (let i = 0; i < 20; i++) { const x = magicRateStep(s, { frames: 20, wallMs: 2000, cutMs: 20 * 80 }); s = { rate: x.rate, late: x.late }; if (x.change) seen.push(x.rate); }
+  assert.deepEqual(seen, [30, 24, 15, 10]); assert.equal(s.rate, 10);
+  assert.equal(magicRateStep({ rate: 10, late: 1 }, { frames: 5, wallMs: 2000, cutMs: 5 * 90 }).change, false, 'no step below the last');
+  // a good look never raises it again in this session
+  assert.equal(magicRateStep({ rate: 15, late: 0 }, onTime).rate, 15);
+  // looks with nothing in them count for nothing: the late count is kept, nothing changes
+  assert.deepEqual(magicRateStep({ rate: 24, late: 1 }, { frames: 0, wallMs: 2000, cutMs: 0 }), { rate: 24, late: 1, change: false });
+  assert.deepEqual(magicRateStep({ rate: 24, late: 1 }, { frames: 10, wallMs: 0, cutMs: 50 }), { rate: 24, late: 1, change: false });
+  // the movie's own frame rate is not part of it: the sampler and the patch name the camera only
+  const m = APPJS.slice(APPJS.indexOf('function magicMode('), APPJS.indexOf("document.addEventListener('visibilitychange'"));
+  assert.ok(/settings\.patch\(\{ camera: \{ frameRate: r\.rate \} \}\)/.test(m), 'the camera\'s frame rate is what is lowered');
+  assert.ok(!/playbackRate|video\.(currentTime|pause|play)\s*=/.test(m.replace(/video\.currentTime, /g, '')) && !/playbackRate/.test(m), 'nothing here touches the movie\'s speed or frames');
+});
+test('magic (#87): Save preset raises a named event with the current settings, and does nothing else yet (#89 stores it)', () => {
+  assert.equal(MAGIC_SAVE_EVENT, 'km:magic-save');
+  const slot = { cutout: { enabled: true, mirror: false }, filters: { sepia: 0.2 }, frame: { shape: 'source', fit: 'contain', x: 0.3, y: 0.55, width: 0.4, height: 0.45, focusX: 0.5, focusY: 0.5, zoom: 1 } };
+  const seg = { edgeLo: 0.35, edgeHi: 0.75, feather: 0 };
+  const d = magicSaveDetail(83.9, slot, seg);
+  assert.equal(d.t, 83, 'whole seconds of the movie');
+  assert.deepEqual(Object.keys(d.preset), ['cutout', 'filters', 'frame', 'segmenter']);
+  assert.deepEqual(d.preset.frame, slot.frame); assert.deepEqual(d.preset.segmenter, seg);
+  slot.frame.x = 0.9; assert.equal(d.preset.frame.x, 0.3, 'a copy: a later change does not reach the event');
+  assert.equal(magicSaveDetail(NaN, slot, seg).t, 0); assert.equal(magicSaveDetail(-4, slot, seg).t, 0);
+  const target = new EventTarget(), got = [];
+  target.addEventListener(MAGIC_SAVE_EVENT, (e) => got.push(e));
+  const ev = emitMagicSave(target, d);
+  assert.equal(got.length, 1); assert.equal(got[0], ev); assert.equal(ev.type, 'km:magic-save'); assert.deepEqual(ev.detail, d);
+  // the page raises it on the window, from the panel's own button, and wires nothing to it yet
+  const m = APPJS.slice(APPJS.indexOf('function magicMode('), APPJS.indexOf("document.addEventListener('visibilitychange'"));
+  assert.ok(/emitMagicSave\(window, magicSaveDetail\(video\.currentTime, live\.settings\.slot\(sink\)\.get\(\), live\.settings\.get\(\)\.segmenter\)\)/.test(m), 'the button raises the event with the movie time and the settings now');
+  assert.ok(/dataset\.action = 'savePreset'/.test(m) && /addEventListener\('click', savePreset\)/.test(m) && /Save preset/.test(m), 'the button is in the panel and is called Save preset');
+  assert.equal((APPJS.match(/MAGIC_SAVE_EVENT|km:magic-save/g) || []).length, 0, 'app.js listens for nothing: #89 does');
+});
+test('magic (#87): the wand and the cutout button are glyphs of 64 px in the controls group; sounds are the app\'s own; z order is the tokens', () => {
+  const R = rulesOf(CSS), body = (sel) => (R.find((r) => r.sel === sel) || { body: '' }).body;
+  assert.ok(/width: 64px; height: 64px/.test(body('.pbtn')), 'both are .pbtn: 64 px');
+  assert.ok(/class: 'pbtn pwand', type: 'button', 'aria-label': 'Magic', 'aria-pressed': 'false', 'data-state': 'off' \}, icon\('wand'\)\)/.test(APPJS), 'the wand: an off look, aria-pressed, a glyph and no words');
+  assert.ok(/class: 'pbtn pcutbtn', type: 'button', 'aria-label': 'Magic controls', hidden: true \}, icon\('sliders'\)\)/.test(APPJS), 'the cutout button: hidden until magic runs, a glyph and no words');
+  assert.ok(/h\('div', \{ class: 'pbtns' \}, cutBtn, wand, air, mute, fsBtn\)/.test(APPJS), 'the sliders button sits next to the wand, in the buttons group');
+  assert.ok(/wand: \['fill', /.test(APPJS) && /sliders: \['fill', /.test(APPJS), 'both glyphs are in the icon table, solid');
+  assert.ok(/\.pwand\[aria-pressed="true"\] \{ background: var\(--sun\)/.test(readCss(new URL('../web/app.css', import.meta.url), 'utf8')), 'on is the sun, an on and an off look');
+  const m = APPJS.slice(APPJS.indexOf('function magicMode('), APPJS.indexOf("document.addEventListener('visibilitychange'"));
+  for (const name of [...m.matchAll(/sfx\('([a-z-]+)'\)/g)].map((x) => x[1])) assert.ok(name in SFX_FILES, 'an existing sound: ' + name);
+  assert.ok(/sfx\('error'\)/.test(m) && /burst\(wand, 'nope', 700\)/.test(m), 'a refused camera: the error sound and the short shake');
+  const cssAll = readCss(new URL('../web/app.css', import.meta.url), 'utf8'), mine = cssAll.slice(cssAll.indexOf('/* magic mode (#87)'), cssAll.indexOf('.pcamslot canvas'));
+  assert.ok(mine.length > 300 && !/z-index/.test(mine), 'no z-index in the magic rules: the camera layer keeps --z-pcam');
+  assert.ok(/\.pcam \{ z-index: var\(--z-pcam\); pointer-events: none; \}/.test(cssAll), 'the camera layer takes no tap');
+});
+test('magic (#87): nothing under /vendor/magic/ is asked for before the first wand tap; the camera is the bundle\'s own request, video only, from inside that tap', () => {
+  const at = APPJS.indexOf('function magicModule()'), end = APPJS.indexOf('/** The bundle\'s panel is a shadow-DOM');
+  const mod = APPJS.slice(at, end);
+  assert.ok(/vendor\/magic\/MANIFEST\.json/.test(mod) && !/vendor\/magic/.test(APPJS.slice(0, at).replace(/\/\/[^\n]*/g, '')), 'the folder is named only inside magicModule (and in comments)');
+  assert.ok(!/vendor\/magic/.test(APPJS.slice(end).replace(/\/\/[^\n]*/g, '')), 'no other code names the runtime');
+  assert.equal((APPJS.match(/magicModule\(/g) || []).length, 2, 'defined once, called once (in start)');
+  assert.ok(/const m = await magicModule\(\)/.test(APPJS), 'start() is the one caller');
+  assert.equal((APPJS.match(/\bstart\(\);/g) || []).length, 1, 'start() is called once...');
+  assert.ok(/if \(was === 'off'\) \{ sfx\('favorite-on'\); burst\(wand, 'pop-on', 700\); start\(\); \}/.test(APPJS), '...from the wand tap on an off wand');
+  assert.ok(/wand\.addEventListener\('click', \(\) => magic\.tap\(\)\)/.test(APPJS), 'and the tap is the wand\'s click');
+  assert.ok(/m\.createLiveVideo\(\{ source: 'camera', assets: m\.magicAssets \}\)/.test(APPJS) && /m\.attachControls\(live, \{ slots: \[slot\]/.test(APPJS), 'the bundle\'s own createLiveVideo, magicAssets and attachControls: no segmentation or panel of ours');
+  assert.ok(!/getContext\(|MediaPipe|tasks-vision|new Worker|audio: true|\baudio:/.test(APPJS.slice(APPJS.indexOf('function magicMode('), APPJS.indexOf("document.addEventListener('visibilitychange'"))), 'nothing here draws, segments or asks for sound');
+  assert.ok(!/magic|wand/i.test(APPJS.slice(APPJS.indexOf('function openPlayer('), APPJS.indexOf('const wand = h(')).replace(/\/\/[^\n]*/g, '')), 'nothing of magic runs while the player is built, before the wand exists');
+});
+test('magic (#87): every stop path lets go of the camera: wand off, player closed (also a second player opening), video ended, hidden, pagehide', () => {
+  assert.ok(/stop: \(\) => \{ clearTimeout\(hideT\); magic\.stop\('close'\); \}, magic \}/.test(APPJS), 'the player\'s stop stops magic as "close"');
+  const close = APPJS.slice(APPJS.indexOf('function closePlayer('), APPJS.indexOf('const backBtn'));
+  assert.ok(/if \(S\.player\) \{ S\.player\.stop\(\); S\.player = null; \}/.test(close), 'closePlayer calls it');
+  assert.ok(/if \(S\.player\) \{ S\.player\.stop\(\); S\.player\.video\.pause\(\); \}/.test(APPJS), 'so does a second player opening over the first');
+  assert.ok(/video\.addEventListener\('ended', \(\) => magic\.stop\('ended'\)\)/.test(APPJS));
+  assert.ok(/document\.addEventListener\('visibilitychange', \(\) => \{ if \(document\.hidden && S\.player\) S\.player\.magic\.stop\('hidden'\); \}\)/.test(APPJS));
+  assert.ok(/window\.addEventListener\('pagehide', \(\) => \{ if \(S\.player\) S\.player\.magic\.stop\('pagehide'\); \}\)/.test(APPJS));
+  const m = APPJS.slice(APPJS.indexOf('function magicMode('), APPJS.indexOf("document.addEventListener('visibilitychange'"));
+  assert.ok(/if \(magicReleases\(prev, st\)\) release\(\)/.test(m) && /lv\.dispose\(\)/.test(m) && /hd\.detach\(\)/.test(m) && /cam\.hidden = true/.test(m), 'release: the bundle\'s dispose (stops the tracks), the controls detached, the layer hidden');
+  assert.ok(/if \(my !== run\) return;/.test(m) && /run\+\+; clearInterval\(rateT\)/.test(m), 'a stop while the runtime or the camera is still coming voids the start');
+});
+test('magic (#87): WebKit evidence, iPad landscape and iPhone portrait: nothing before the tap, a video-only camera request, every stop path stops the tracks, a refused camera shakes and holds nothing', () => {
+  const R = MAGIC('results-final.json');
+  for (const sz of ['ipad-landscape', 'iphone-portrait']) {
+    const r = R[sz];
+    assert.deepEqual(r.requests.beforeTap, [], 'no /vendor/magic/ request before the first tap at ' + sz);
+    assert.equal(r.gumBeforeTap, 0, 'no camera request before the first tap');
+    assert.ok(r.requests.afterTap.includes('/vendor/magic/MANIFEST.json') && r.requests.afterTap.some((u) => /\/magic-[0-9a-f]{8}\.js$/.test(u)) && r.requests.afterTap.some((u) => /\.wasm$/.test(u)) && r.requests.afterTap.some((u) => /\.tflite$/.test(u)), 'the tap loads the manifest, the module, the wasm and the model');
+    assert.equal(r.gum.calls.length, 1); assert.equal(r.gum.calls[0].constraints.audio, false, 'video only'); assert.ok(r.gum.calls[0].constraints.video);
+    assert.equal(r.gum.calls[0].activation, true, 'a user activation was live when the camera was asked for');
+    assert.deepEqual(r.gum.tracks.map((t) => t.split(':')[0]), ['video']);
+    for (const w of [r.wandOn.wand, r.wandOn.cutBtn, r.panel && { w: r.panel.saveH, h: r.panel.saveH }]) assert.ok(w.w >= 64 && w.h >= 64, 'targets of at least 64 px: ' + JSON.stringify(w));
+    assert.equal(r.wandOff.pressed, 'false'); assert.equal(r.wandOff.cutHidden, true); assert.equal(r.wandOff.pcamHidden, true);
+    assert.equal(r.wandOn.pressed, 'true'); assert.equal(r.wandOn.cutHidden, false); assert.equal(r.wandOn.cutLeftOfWand, true); assert.ok(r.wandOn.gap >= 0 && r.wandOn.gap <= 12, 'next to the wand');
+    assert.equal(r.wandOn.pcamPointer, 'none'); assert.deepEqual(r.wandOn.z, ['1', '2', '3'], 'media, camera, controls');
+    assert.ok(Math.abs(r.live.framePx.h / r.live.cam.h - 0.45) < 0.01, 'the child\'s frame is 45 percent of the stage height at ' + sz);
+    assert.ok(Math.abs((r.live.framePx.x + r.live.framePx.w / 2) - r.live.cam.w / 2) < 1.5 && Math.abs(r.live.framePx.y + r.live.framePx.h - r.live.cam.h) < 1.5, 'bottom centre');
+    assert.equal(r.panel.open, true); assert.deepEqual(r.panel.belowTarget, [], 'every target in the cutout controls is at least 64 px'); assert.equal(r.panel.save, true); assert.ok(r.panel.share < 0.6, 'the panel leaves much of the picture');
+    assert.equal(r.save.events, 1); assert.deepEqual(r.save.keys, ['t', 'preset']); assert.deepEqual(r.save.presetGroups, ['cutout', 'filters', 'frame', 'segmenter']);
+    assert.equal(r.panelAfterOutsideTap, true, 'a press outside closes the panel');
+    assert.deepEqual(r.rate.patches, ['{"camera":{"frameRate":24}}'], 'late stats lower the camera\'s frame rate one step, once'); assert.equal(r.rate.afterOneLate, 30); assert.equal(r.rate.afterTwoLate, 24);
+    assert.deepEqual(Object.keys(r.stopPaths), ['wand-off', 'hidden', 'pagehide', 'ended', 'close']);
+    for (const [k, v] of Object.entries(r.stopPaths)) { assert.deepEqual(v.tracks, ['ended'], k + ': the stream\'s track is stopped'); assert.equal(v.state, 'off', k); assert.equal(v.live, true, k + ': the cutout is disposed'); assert.equal(v.panelGone, true, k + ': the controls are removed'); assert.equal(v.slotGone, true, k); }
+    assert.equal(r.endedBy, 'real end', 'the ended path was a real end of the video'); assert.equal(r.playerGone, true);
+    assert.equal(r.refused.shook, true); assert.equal(r.refused.state, 'off'); assert.deepEqual(r.refused.tracks, []); assert.equal(r.refused.pressed, 'false'); assert.equal(r.refused.cutHidden, true); assert.equal(r.refused.gumCalls, 1);
+    assert.equal(r.quiet.active, true, 'the harness was silent'); assert.equal(r.quiet.spokenPrompts, 0);
+    for (const n of ['1-wand-off', '2-wand-on', '2b-placement-uncut', '3-controls-open']) assert.ok(existsSync(new URL(`../claudedocs/research/2026-12-10-magic-player/screenshots/final-${n}-${sz}.jpg`, import.meta.url)), `a screenshot of ${n} at ${sz}`);
+  }
+  assert.deepEqual(R.errors, [], 'no console errors');
 });

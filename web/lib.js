@@ -449,6 +449,84 @@ export function bufferedFraction(ranges, t, duration) {
   return 0;
 }
 
+// ---- magic mode (#87): the wand in the player's controls. Pure rules; app.js only listens and calls them.
+/** The child's picture is this share of the stage's height (#51 decided about 45 percent), at the bottom centre; the cutout controls move and size it from there. */
+export const MAGIC_HEIGHT = 0.45;
+/**
+ * The picture's box on the stage in whole stage pixels: bottom centre, MAGIC_HEIGHT of the stage's height tall, as wide as the camera picture's aspect (width / height)
+ * makes it. A picture wider than the stage is the width that is full and the height follows. With no aspect yet (the camera has not answered) the aspect is the way the
+ * device is held, because a phone or an iPad camera hands over a picture turned like the screen. A stage with no size gives an empty box.
+ */
+export function cutoutBox(stageW, stageH, aspect) {
+  if (!(stageW > 0 && stageH > 0 && Number.isFinite(stageW) && Number.isFinite(stageH))) return { left: 0, top: 0, width: 0, height: 0 };
+  const a = Number.isFinite(aspect) && aspect > 0 ? aspect : stageW >= stageH ? 4 / 3 : 3 / 4;
+  let height = stageH * MAGIC_HEIGHT, width = height * a;
+  if (width > stageW) { width = stageW; height = width / a; }
+  width = Math.round(width); height = Math.round(height);
+  return { left: Math.round((stageW - width) / 2), top: stageH - height, width, height };
+}
+/** A box in stage pixels as the cutout slot's frame: fractions of the stage, in the bundle's own names, in the camera's own aspect (shape 'source'), the whole picture shown (fit 'contain'). */
+export function cutoutFrame(box, stageW, stageH) {
+  if (!(stageW > 0 && stageH > 0)) return { shape: 'source', fit: 'contain', x: 0, y: 0, width: 1, height: 1 };
+  return { shape: 'source', fit: 'contain', x: box.left / stageW, y: box.top / stageH, width: Math.min(1, box.width / stageW), height: Math.min(1, box.height / stageH) };
+}
+/** The runtime's entry file from MANIFEST.json (foreign data, parsed here): its hashed name, else null. Anything else (a path, another folder, a missing name) is not loaded. */
+export function magicEntryUrl(manifest, dir = '/vendor/magic/') {
+  const f = manifest && typeof manifest === 'object' ? manifest.entryFile : null;
+  return typeof f === 'string' && /^magic-[0-9a-f]{8}\.js$/.test(f) ? dir + f : null;
+}
+/** The stops, every one of them lets go of the camera: the wand tapped off is the 'tap' event; the others are the video ended, the player closed, the page hidden, the page leaving. */
+export const MAGIC_STOPS = Object.freeze(['ended', 'close', 'hidden', 'pagehide']);
+/**
+ * The wand's state: 'off', 'starting' (the runtime and the camera are coming) or 'on'. Events: 'tap' (off starts it, on or starting stops it), 'ready' (the first picture is cut),
+ * 'fail' (the camera was refused or is missing, or the runtime did not load: back to off, and the wand shakes once, no words), and MAGIC_STOPS (always off). Returns { state, shake }.
+ * The camera never starts except from 'tap' on an off wand.
+ */
+export function magicStep(state, ev) {
+  if (MAGIC_STOPS.includes(ev)) return { state: 'off', shake: false };
+  if (ev === 'tap') return { state: state === 'off' ? 'starting' : 'off', shake: false };
+  if (ev === 'ready') return { state: state === 'starting' ? 'on' : state, shake: false };
+  if (ev === 'fail') return state === 'starting' ? { state: 'off', shake: true } : { state, shake: false };
+  return { state, shake: false };
+}
+/** What the buttons show for a state: the wand looks pressed from the tap (the runtime is loading), the cutout controls button only once it runs. */
+export const magicLook = (state) => ({ pressed: state === 'starting' || state === 'on', cutVisible: state === 'on' });
+/** True when a step turned the camera off or never on: the state went from running or starting to off, so the stream must be stopped and the cutout disposed. */
+export const magicReleases = (prev, next) => prev !== 'off' && next === 'off';
+/** The segmentation rates, in the camera's frames per second, tried from the top; the movie's own frame rate is never part of this. */
+export const MAGIC_RATES = Object.freeze([30, 24, 15, 10]);
+/** How often the live stats are looked at, and how many late looks in a row lower the rate one step. */
+export const MAGIC_RATE_WINDOW_MS = 2000, MAGIC_LATE_LOOKS = 2;
+export const magicRateState = () => ({ rate: MAGIC_RATES[0], late: 0 });
+/**
+ * The performance fallback (plan task 8). One look at the live stats gives { frames cut since the last look, wallMs since the last look, cutMs spent cutting them }. A look is late when one cut
+ * takes more than 80 percent of the frame time at the current rate, or fewer than 70 percent of the frames the rate asks for were cut. Two late looks in a row lower the camera's frame rate one step
+ * (the segmenter runs once per camera frame, so this is the segmentation rate); it never goes up again in the same session and never below the last step. A look with no frames or no time counts for nothing.
+ * Returns { rate, late, change } where change is true when the camera's frame rate must be patched to `rate`.
+ */
+export function magicRateStep(s, { frames, wallMs, cutMs }) {
+  if (!(frames > 0 && wallMs > 0)) return { rate: s.rate, late: s.late, change: false };
+  const late = cutMs / frames > 0.8 * (1000 / s.rate) || (frames * 1000) / wallMs < 0.7 * s.rate;
+  if (!late) return { rate: s.rate, late: 0, change: false };
+  if (s.late + 1 < MAGIC_LATE_LOOKS) return { rate: s.rate, late: s.late + 1, change: false };
+  const i = MAGIC_RATES.indexOf(s.rate), next = i >= 0 && i < MAGIC_RATES.length - 1 ? MAGIC_RATES[i + 1] : s.rate;
+  return { rate: next, late: 0, change: next !== s.rate };
+}
+/** The event the cutout controls' Save preset button raises on the window (#87); issue #89 listens and stores it. detail = { t, preset } */
+export const MAGIC_SAVE_EVENT = 'km:magic-save';
+/** The detail of that event: the movie's time in whole seconds and the settings now (a plain copy: the slot's groups cutout, filters and frame, and the shared mask edge as segmenter). */
+export function magicSaveDetail(t, slot, segmenter) {
+  const copy = (x) => (x == null ? x : JSON.parse(JSON.stringify(x)));
+  const g = slot || {};
+  return { t: Number.isFinite(t) && t > 0 ? Math.floor(t) : 0, preset: { cutout: copy(g.cutout), filters: copy(g.filters), frame: copy(g.frame), segmenter: copy(segmenter) } };
+}
+/** Raise the save event on a target (the window); returns the event so a caller can see what went out. */
+export function emitMagicSave(target, detail) {
+  const ev = new CustomEvent(MAGIC_SAVE_EVENT, { detail });
+  target.dispatchEvent(ev);
+  return ev;
+}
+
 export function buildMediaIndex(movies, shows) {
   const m = new Map();
   for (const rec of movies) for (const [i, f] of rec.files.entries()) {

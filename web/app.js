@@ -10,8 +10,9 @@ import {
   voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPath, notchMode, stripFit, isLatestTile, TOGGLE_POP_DELAY_MS, TOGGLE_POP_FAILSAFE_MS, togglePopNext, WOBBLE_LEVELS, wobbleOf, withWobble, motionCapable, needsMotionPermission, tiltState, tiltStep, tiltAllowed, shakeMagnitude, shakeState, shakeStep, shakeAllowed, shakeTarget, NOTCH_PAD, playLayout, ROW_PAD, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
   posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, shouldCloseMenu, MENU_LABEL,
   motionMs, withSfxPref, sfxOn, sfxVolume, sameSequence, notchShouldShow, notchStep, PRESS_DOWN, pressSoundEvent, VIEWPORT_META, VIEWPORT_NUDGE, isZoomed, mashDue, isPalm, touchState, touchStep, tapAllowed, shouldReturnHome, anchorAction, GROWNUPS_HASH, SFX_LEVELS, sfxLevelOf, withSfxLevel,
-} from './lib.js?b=5.51.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
-import { ctlState, ctlStep, seekFraction, seekTime, keySeek, bufferedFraction } from './lib.js?b=5.51.0';   // the player's controls layer (#73)
+} from './lib.js?b=5.52.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
+import { ctlState, ctlStep, seekFraction, seekTime, keySeek, bufferedFraction } from './lib.js?b=5.52.0';   // the player's controls layer (#73)
+import { cutoutBox, cutoutFrame, magicEntryUrl, magicStep, magicLook, magicReleases, magicRateState, magicRateStep, MAGIC_RATE_WINDOW_MS, magicSaveDetail, emitMagicSave } from './lib.js?b=5.52.0';   // magic mode: the wand (#87)
 window.__kmBoot = 1;           // the watchdog in index.html reads this: the module graph linked and this file is running
 
 // Sound is optional. sfx.js is loaded on its own, after the page works, so a missing, stale or broken sfx.js (or no Web Audio at all) can only mean
@@ -43,7 +44,7 @@ const sfx = (event) => { try { return !quiet && sfxPlay ? sfxPlay(event) : false
 const sfxDown = (event) => { try { return !quiet && sfxDownPlay ? sfxDownPlay(event) : false; } catch { return false; } };
 function startSfx() {
   try {
-    import('./sfx.js?b=5.51.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; sfxShake = m.playShake; sfxWarm = m.warmShake; }).catch(() => { /* silent */ });
+    import('./sfx.js?b=5.52.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; sfxShake = m.playShake; sfxWarm = m.warmShake; }).catch(() => { /* silent */ });
   } catch { /* an engine without dynamic import: silent */ }
 }
 
@@ -406,6 +407,9 @@ Object.assign(ICONS, {
   muted: ['', 'M4 9.5h3.5L12 5.5v13l-4.5-4H4zM16 9.5l5 5M21 9.5l-5 5'],
   expand: ['', 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'],
   shrink: ['', 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5'],
+  // magic mode (#87): a solid wand (a rounded stick, its tip at the upper right) with three sparkles (four-point stars with curved sides); and the cutout controls' sliders (three thin lines with a round knob on each)
+  wand: ['fill', 'M2.975 18.975L12.575 9.375A1.45 1.45 0 0 1 14.625 11.425L5.025 21.025A1.45 1.45 0 0 1 2.975 18.975ZM18 1.8Q18.6 5.4 22.2 6 18.6 6.6 18 10.2 17.4 6.6 13.8 6 17.4 5.4 18 1.8ZM7.2 2.4Q7.5 4.7 9.8 5 7.5 5.3 7.2 7.6 6.9 5.3 4.6 5 6.9 4.7 7.2 2.4ZM20.4 13.4Q20.65 15.35 22.6 15.6 20.65 15.85 20.4 17.8 20.15 15.85 18.2 15.6 20.15 15.35 20.4 13.4Z'],
+  sliders: ['fill', 'M4.2 4.4h15.6a1.1 1.1 0 0 1 0 2.2H4.2a1.1 1.1 0 0 1 0-2.2ZM12.1 5.5a2.9 2.9 0 1 1 5.8 0 2.9 2.9 0 1 1-5.8 0ZM4.2 10.9h15.6a1.1 1.1 0 0 1 0 2.2H4.2a1.1 1.1 0 0 1 0-2.2ZM5.1 12a2.9 2.9 0 1 1 5.8 0 2.9 2.9 0 1 1-5.8 0ZM4.2 17.4h15.6a1.1 1.1 0 0 1 0 2.2H4.2a1.1 1.1 0 0 1 0-2.2ZM11.1 18.5a2.9 2.9 0 1 1 5.8 0 2.9 2.9 0 1 1-5.8 0Z'],
 });
 function openPlayer(m, path, link) {
   stopPrompt();
@@ -469,12 +473,18 @@ function openPlayer(m, path, link) {
   const mute = h('button', { class: 'pbtn pmute', type: 'button', 'aria-label': 'Sound off', 'aria-pressed': 'false', onclick: () => { sfx('footer-toggle'); video.muted = !video.muted; step('tap'); } }, icon('volume'), icon('muted'));
   const fsBtn = h('button', { class: 'pbtn pfs', type: 'button', 'aria-label': 'Full screen', 'aria-pressed': 'false', hidden: !fullscreenRoutes(document.documentElement).length,   // iPhone has no element fullscreen: the stage already fills the screen, so no button
     onclick: () => { if (fsActive()) leaveFullscreen(); else enterFullscreen(stage); step('tap'); } }, icon('expand'), icon('shrink'));   // the settle sound comes from fullscreenchange, once
+  // magic mode (#87): the wand (always there while a video is in the player) and, only while magic runs, the button that opens the cutout controls, side by side at the start of the buttons group
+  const wand = h('button', { class: 'pbtn pwand', type: 'button', 'aria-label': 'Magic', 'aria-pressed': 'false', 'data-state': 'off' }, icon('wand'));
+  const cutBtn = h('button', { class: 'pbtn pcutbtn', type: 'button', 'aria-label': 'Magic controls', hidden: true }, icon('sliders'));
   const ctl = h('div', { class: 'pctl', 'data-show': '1' }, close, title, cut, big, err,
-    h('div', { class: 'pbar' }, h('div', { class: 'pseek' }, clockL, scrub, clockR), h('div', { class: 'pbtns' }, air, mute, fsBtn)));
-  const stage = h('div', { class: 'pstage in' }, h('div', { class: 'pmedia' }, video, pic),
-    h('div', { class: 'pcam', hidden: true, 'aria-hidden': 'true', 'data-slot': 'camera' }),   // the camera layer: empty, hidden, pointer-events none; nothing runs here and no camera is asked for
-    ctl);
+    h('div', { class: 'pbar' }, h('div', { class: 'pseek' }, clockL, scrub, clockR), h('div', { class: 'pbtns' }, cutBtn, wand, air, mute, fsBtn)));
+  const cam = h('div', { class: 'pcam', hidden: true, 'aria-hidden': 'true', 'data-slot': 'camera' });   // the camera layer: hidden and empty until the first wand tap, pointer-events none; the cut-out child is drawn here
+  const stage = h('div', { class: 'pstage in' }, h('div', { class: 'pmedia' }, video, pic), cam, ctl);
   box.replaceChildren(stage);
+  const magic = magicMode({ cam, wand, cutBtn, video });
+  wand.addEventListener('click', () => magic.tap());
+  cutBtn.addEventListener('click', () => { sfx('menu-choose'); magic.openControls(); });
+  video.addEventListener('ended', () => magic.stop('ended'));
   stage.addEventListener('animationend', (e) => { if (e.target === stage && e.animationName === 'stage-in') stage.classList.remove('in'); });   // the entrance is over: dropped, so the settle can never fall back into it
   const toggle = () => {
     if (video.paused || video.ended) { err.hidden = true; const pr = video.play(); if (pr && pr.catch) pr.catch(playFail); } else video.pause();
@@ -538,7 +548,7 @@ function openPlayer(m, path, link) {
     if (video.paused) { if (video.readyState >= 1) toggle(); else video.addEventListener('loadedmetadata', () => { if (video.paused) toggle(); }, { once: true }); }
   });
   for (const t of ['loadedmetadata', 'playing']) video.addEventListener(t, () => { if (video.webkitCurrentPlaybackTargetIsWireless) airReport(video, t); });
-  S.player = { video, path, toggle, seekBy: (dir) => { video.currentTime = keySeek(video.currentTime, dir, video.duration); }, poke: () => step('tap'), stop: () => clearTimeout(hideT) };
+  S.player = { video, path, toggle, seekBy: (dir) => { video.currentTime = keySeek(video.currentTime, dir, video.duration); }, poke: () => step('tap'), stop: () => { clearTimeout(hideT); magic.stop('close'); }, magic };
   if (m.rec) S.lastRand = { key: m.kind + ':' + m.rec.id, path };            // the surprise never repeats what was just played (#38)
   box.hidden = false; S.playing = true; S.cb = { link, done: false }; lockPage();
   video.src = mediaPath(path);
@@ -571,6 +581,102 @@ function closePlayer() {
   box.hidden = true; box.replaceChildren(); S.playing = false; unlockPage();
   renderStrip(); if (S.paintDetail) S.paintDetail();       // bars and the big PLAY follow what was just watched
 }
+
+// ------------------------------------------------------------------ magic mode (#87) --
+// The wand in the player's controls switches the child's cut-out on over the movie: media at the bottom, the camera layer (.pcam, pointer-events none) above it, our controls on top.
+// Nothing under /vendor/magic/ is asked for before the first wand tap. That tap loads the committed runtime (web/vendor/magic/, #86: the module MANIFEST.json names), mounts the bundle's
+// own createLiveVideo({ source: 'camera' }) (video only: the bundle's own request for the camera says audio false, so there is no microphone and no echo) and its own controls panel (attachControls).
+// The camera is released on every way out (lib.js MAGIC_STOPS and the wand tapped off): the stream's tracks stop and the cutout is disposed. The child's frame is placed by cutoutBox
+// (lib.js, bottom centre, 45 percent of the stage height); the panel gets bigger targets through one style sheet added to its open shadow root. No words are on the page: the wand and the
+// sliders are glyphs (the aria-labels are for a screen reader), and a refused or missing camera is one short shake of the wand. Debug state, not on screen: window.__kmMagic.
+let magicMod = null, magicLoading = null;
+function magicModule() {                                    // the runtime, once per page, from the entry MANIFEST.json names; first called by the first wand tap
+  if (magicMod) return Promise.resolve(magicMod);
+  if (!magicLoading) magicLoading = fetch('/vendor/magic/MANIFEST.json').then((r) => r.json()).then((mf) => {
+    const url = magicEntryUrl(mf); if (!url) throw new Error('magic: no entry file in MANIFEST.json');
+    return import(url);
+  }).then((m) => (magicMod = m)).catch((e) => { magicLoading = null; throw e; });
+  return magicLoading;
+}
+/** The bundle's panel is a shadow-DOM element made for a mouse (44 px targets, small type). This sheet is added to its root: 64 px targets, bigger type, the side sheet narrower, and on a portrait screen the sheet
+ *  sits across the TOP so the child at the bottom stays in view while it is changed. Unlayered rules beat the bundle's layered ones; !important beats the inline placement the bundle writes. */
+const MAGIC_PANEL_CSS = `
+.root { --size-control: 64px; --size-icon: 32px; --size-icon-large: 36px; --size-hint: 64px; --size-switch-track: 76px; --size-switch-knob: 30px; --font-size-body: 20px; --font-size-small: 18px; --font-size-title: 22px; --size-panel-width: min(420px, 40vw); --size-radius: 22px; --size-radius-small: 16px; }
+.button[data-action="savePreset"] { background: var(--color-accent); color: var(--color-accent-contrast); border-color: var(--color-accent); }
+@media (orientation: portrait) { .panel[data-placement="sheet"] { top: 0 !important; left: 0 !important; inline-size: 100vw !important; height: 52vh !important; max-height: 52vh !important; border-radius: 0 0 22px 22px; } }`;
+const SAVE_GLYPH = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 17.2l-5.3 2.9 1.1-6-4.4-4.2 6-.8z"/></svg>';
+/** One player's magic: the wand's state, the camera layer and the stop paths. Returns { tap, openControls, stop(why) }; the player's close, the video's end, hidden and pagehide call stop. */
+function magicMode({ cam, wand, cutBtn, video }) {
+  let st = 'off', run = 0, live = null, sink = null, slot = null, handle = null, ro = null, rateT = 0, rs = magicRateState(), last = null;
+  const paint = () => { const lk = magicLook(st); wand.setAttribute('aria-pressed', String(lk.pressed)); wand.dataset.state = st; cutBtn.hidden = !lk.cutVisible; };
+  const seed = () => {                                      // the child's frame: bottom centre, 45 percent of the stage's height, in the camera's own aspect (again when the camera answers and when the stage turns)
+    if (!live || !sink) return;
+    const w = cam.clientWidth, hh = cam.clientHeight; if (!(w > 0 && hh > 0)) return;
+    try { live.settings.slot(sink).patch({ frame: cutoutFrame(cutoutBox(w, hh, live.aspect), w, hh) }); } catch { /* the sink is gone: a stop is on its way */ }
+  };
+  const release = () => {                                   // the one place the camera is let go: tracks stopped (the bundle's dispose), controls removed, layer hidden
+    run++; clearInterval(rateT); rateT = 0; if (ro) { ro.disconnect(); ro = null; }
+    const hd = handle, lv = live; handle = null; live = null; sink = null; last = null;
+    try { if (hd) hd.detach(); } catch (e) { console.debug('magic detach', e); }
+    try { if (lv) lv.dispose(); } catch (e) { console.debug('magic dispose', e); }
+    if (slot) { slot.remove(); slot = null; }
+    cam.hidden = true;
+  };
+  const go = (ev) => {
+    const prev = st, r = magicStep(st, ev); st = r.state; paint();
+    if (magicReleases(prev, st)) release();
+    if (r.shake) { burst(wand, 'nope', 700); sfx('error'); }   // a refused or missing camera: the app's short shake, no words
+  };
+  // the performance fallback: from the live stats, the camera is asked for fewer frames when cuts run late (the segmenter cuts once per camera frame); the movie's own frame rate is never touched
+  const sample = (stats, now) => {
+    if (last) {
+      const r = magicRateStep(rs, { frames: stats.frames - last.frames, wallMs: now - last.t, cutMs: stats.sumMs - last.sumMs });
+      rs = { rate: r.rate, late: r.late };
+      if (r.change && live) { const res = live.settings.patch({ camera: { frameRate: r.rate } }); console.debug('magic: cuts are late, the camera now asks for', r.rate, 'fps', res.success); }
+    }
+    last = { t: now, frames: stats.frames, sumMs: stats.sumMs };
+  };
+  const savePreset = () => {                                // the panel's Save preset: for now only a named event with the current settings (#89 stores it)
+    if (!live || !sink) return;
+    emitMagicSave(window, magicSaveDetail(video.currentTime, live.settings.slot(sink).get(), live.settings.get().segmenter)); sfx('favorite-on');
+  };
+  const dress = () => {                                     // the bundle's panel: bigger targets, and our Save preset beside its Reset all
+    const host = document.querySelector('cutout-controls'), root = host && host.shadowRoot; if (!root) return;
+    try { const sheet = new CSSStyleSheet(); sheet.replaceSync(MAGIC_PANEL_CSS); root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet]; } catch { /* no constructable sheets: the panel keeps its own size */ }
+    const into = root.querySelector('.footer') || root.querySelector('.panel'); if (!into) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'button action'; b.dataset.action = 'savePreset';
+    b.innerHTML = SAVE_GLYPH + '<span class="text">Save preset</span>'; b.addEventListener('click', savePreset); into.append(b);
+  };
+  async function start() {                                  // called inside the wand tap: the runtime, then the camera, then the first cut; a stop or a second tap in between voids it (run)
+    const my = ++run;
+    try {
+      const m = await magicModule(); if (my !== run) return;
+      slot = h('div', { class: 'pcamslot', 'data-vs': '', 'data-vs-fit': 'contain' }, h('canvas', { 'data-vs-sink': '' }));
+      sink = slot.firstChild; cam.append(slot); cam.hidden = false;
+      live = m.createLiveVideo({ source: 'camera', assets: m.magicAssets });
+      live.register(sink);
+      handle = m.attachControls(live, { slots: [slot], actions: m.persistenceActions(live).filter((a) => a.id === 'resetAll') });
+      slot.tabIndex = -1; dress();                          // the layer is aria-hidden and takes no tap: the sliders button is the way in
+      ro = new ResizeObserver(seed); ro.observe(cam);
+      const mode = await live.whenReady();                  // the camera is asked for here (video only) and the model loads; never rejects
+      if (my !== run) return;
+      if (mode !== 'live') { go('fail'); return; }
+      seed(); go('ready');
+      rs = magicRateState(); last = null; rateT = setInterval(() => { if (live) sample(live.stats, performance.now()); }, MAGIC_RATE_WINDOW_MS);
+    } catch (e) { console.debug('magic', e); if (my === run) go('fail'); }
+  }
+  window.__kmMagic = { get state() { return st; }, get live() { return live; }, get rate() { return rs.rate; }, sample };
+  return {
+    tap() {
+      const was = st; go('tap');
+      if (was === 'off') { sfx('favorite-on'); burst(wand, 'pop-on', 700); start(); } else { sfx('favorite-off'); burst(wand, 'pop-off', 700); }
+    },
+    openControls() { if (st === 'on' && handle && slot) handle.open(slot); },
+    stop(why) { go(why); },
+  };
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && S.player) S.player.magic.stop('hidden'); });
+window.addEventListener('pagehide', () => { if (S.player) S.player.magic.stop('pagehide'); });
 
 const backBtn = () => h('button', { class: 'round back', 'aria-label': 'Go back', onclick: goBack }, icon('back'));
 function goBack() {

@@ -1,0 +1,491 @@
+{
+ "ipad-landscape": {
+  "requests": {
+   "beforeTap": [],
+   "afterTap": [
+    "/vendor/magic/MANIFEST.json",
+    "/vendor/magic/magic-6735a9ef.js",
+    "/vendor/magic/wasm-214783d4/vision_wasm_internal.js",
+    "/vendor/magic/wasm-214783d4/vision_wasm_internal.wasm",
+    "/vendor/magic/selfie_segmenter-191ac952.tflite"
+   ]
+  },
+  "checks": {},
+  "wandOff": {
+   "wand": {
+    "x": 946,
+    "y": 738,
+    "w": 64,
+    "h": 64
+   },
+   "cutBtn": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0
+   },
+   "cutHidden": true,
+   "pcamHidden": true,
+   "pressed": "false"
+  },
+  "gumBeforeTap": 0,
+  "wandOnMs": 316,
+  "gum": {
+   "calls": [
+    {
+     "at": 5738,
+     "constraints": {
+      "audio": false,
+      "video": {
+       "width": {
+        "ideal": 1280
+       },
+       "height": {
+        "ideal": 720
+       },
+       "frameRate": {
+        "ideal": 30
+       }
+      }
+     },
+     "activation": true
+    }
+   ],
+   "tracks": [
+    "video:live"
+   ]
+  },
+  "live": {
+   "mode": "live",
+   "stats": {
+    "frames": 42,
+    "path": "gpu",
+    "w": 640,
+    "h": 480,
+    "avgMs": 8
+   },
+   "aspect": 1.333,
+   "cam": {
+    "x": 0,
+    "y": 0,
+    "w": 1180,
+    "h": 820
+   },
+   "canvas": {
+    "x": 0,
+    "y": 0,
+    "w": 1180,
+    "h": 820
+   },
+   "frame": {
+    "x": 0.29152542372881357,
+    "y": 0.55,
+    "width": 0.41694915254237286,
+    "height": 0.45,
+    "shape": "source",
+    "fit": "contain",
+    "focusX": 0.5,
+    "focusY": 0.5,
+    "zoom": 1
+   },
+   "framePx": {
+    "x": 344,
+    "y": 451,
+    "w": 492,
+    "h": 369
+   }
+  },
+  "wandOn": {
+   "wand": {
+    "x": 946,
+    "y": 738,
+    "w": 64,
+    "h": 64
+   },
+   "cutBtn": {
+    "x": 876,
+    "y": 738,
+    "w": 64,
+    "h": 64
+   },
+   "pressed": "true",
+   "cutHidden": false,
+   "pcamPointer": "none",
+   "z": [
+    "1",
+    "2",
+    "3"
+   ],
+   "cutLeftOfWand": true,
+   "gap": 6
+  },
+  "panel": {
+   "open": true,
+   "placement": "sheet",
+   "rect": {
+    "x": 760,
+    "y": 0,
+    "w": 420,
+    "h": 820
+   },
+   "belowTarget": [],
+   "save": true,
+   "saveH": 64,
+   "saveText": "Save preset",
+   "share": 0.356
+  },
+  "save": {
+   "events": 1,
+   "keys": [
+    "t",
+    "preset"
+   ],
+   "presetGroups": [
+    "cutout",
+    "filters",
+    "frame",
+    "segmenter"
+   ],
+   "t": 6,
+   "shape": "source"
+  },
+  "rate": {
+   "start": 30,
+   "afterOneLate": 30,
+   "afterTwoLate": 24,
+   "patches": [
+    "{\"camera\":{\"frameRate\":24}}"
+   ]
+  },
+  "panelAfterOutsideTap": true,
+  "endedBy": "real end",
+  "playerGone": true,
+  "stopPaths": {
+   "wand-off": {
+    "tracks": [
+     "ended"
+    ],
+    "state": "off",
+    "live": true,
+    "camHidden": true,
+    "panelGone": true,
+    "slotGone": true,
+    "pressed": "false",
+    "cutHidden": true
+   },
+   "hidden": {
+    "tracks": [
+     "ended"
+    ],
+    "state": "off",
+    "live": true,
+    "camHidden": true,
+    "panelGone": true,
+    "slotGone": true,
+    "pressed": "false",
+    "cutHidden": true
+   },
+   "pagehide": {
+    "tracks": [
+     "ended"
+    ],
+    "state": "off",
+    "live": true,
+    "camHidden": true,
+    "panelGone": true,
+    "slotGone": true,
+    "pressed": "false",
+    "cutHidden": true
+   },
+   "ended": {
+    "tracks": [
+     "ended"
+    ],
+    "state": "off",
+    "live": true,
+    "camHidden": true,
+    "panelGone": true,
+    "slotGone": true,
+    "pressed": "false",
+    "cutHidden": true
+   },
+   "close": {
+    "tracks": [
+     "ended"
+    ],
+    "state": "off",
+    "live": true,
+    "camHidden": null,
+    "panelGone": true,
+    "slotGone": true,
+    "pressed": null,
+    "cutHidden": null
+   }
+  },
+  "refused": {
+   "startedAs": "off",
+   "shook": true,
+   "tracks": [],
+   "state": "off",
+   "live": true,
+   "camHidden": true,
+   "panelGone": true,
+   "slotGone": true,
+   "pressed": "false",
+   "cutHidden": true,
+   "gumCalls": 1,
+   "shakeCss": "none"
+  },
+  "quiet": {
+   "active": true,
+   "blockedConnects": 19,
+   "mutedPlays": 7,
+   "spokenPrompts": 0
+  }
+ },
+ "iphone-portrait": {
+  "requests": {
+   "beforeTap": [],
+   "afterTap": [
+    "/vendor/magic/MANIFEST.json",
+    "/vendor/magic/magic-6735a9ef.js",
+    "/vendor/magic/wasm-214783d4/vision_wasm_internal.js",
+    "/vendor/magic/wasm-214783d4/vision_wasm_internal.wasm",
+    "/vendor/magic/selfie_segmenter-191ac952.tflite"
+   ]
+  },
+  "checks": {},
+  "wandOff": {
+   "wand": {
+    "x": 159,
+    "y": 770,
+    "w": 64,
+    "h": 64
+   },
+   "cutBtn": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0
+   },
+   "cutHidden": true,
+   "pcamHidden": true,
+   "pressed": "false"
+  },
+  "gumBeforeTap": 0,
+  "wandOnMs": 389,
+  "gum": {
+   "calls": [
+    {
+     "at": 5741,
+     "constraints": {
+      "audio": false,
+      "video": {
+       "width": {
+        "ideal": 1280
+       },
+       "height": {
+        "ideal": 720
+       },
+       "frameRate": {
+        "ideal": 30
+       }
+      }
+     },
+     "activation": true
+    }
+   ],
+   "tracks": [
+    "video:live"
+   ]
+  },
+  "live": {
+   "mode": "live",
+   "stats": {
+    "frames": 42,
+    "path": "gpu",
+    "w": 480,
+    "h": 640,
+    "avgMs": 6.83
+   },
+   "aspect": 0.75,
+   "cam": {
+    "x": 0,
+    "y": 0,
+    "w": 393,
+    "h": 852
+   },
+   "canvas": {
+    "x": 0,
+    "y": 0,
+    "w": 393,
+    "h": 852
+   },
+   "frame": {
+    "x": 0.13486005089058525,
+    "y": 0.5504694835680751,
+    "width": 0.732824427480916,
+    "height": 0.4495305164319249,
+    "shape": "source",
+    "fit": "contain",
+    "focusX": 0.5,
+    "focusY": 0.5,
+    "zoom": 1
+   },
+   "framePx": {
+    "x": 53,
+    "y": 469,
+    "w": 288,
+    "h": 383
+   }
+  },
+  "wandOn": {
+   "wand": {
+    "x": 159,
+    "y": 770,
+    "w": 64,
+    "h": 64
+   },
+   "cutBtn": {
+    "x": 89,
+    "y": 770,
+    "w": 64,
+    "h": 64
+   },
+   "pressed": "true",
+   "cutHidden": false,
+   "pcamPointer": "none",
+   "z": [
+    "1",
+    "2",
+    "3"
+   ],
+   "cutLeftOfWand": true,
+   "gap": 6
+  },
+  "panel": {
+   "open": true,
+   "placement": "sheet",
+   "rect": {
+    "x": 0,
+    "y": 0,
+    "w": 393,
+    "h": 443
+   },
+   "belowTarget": [],
+   "save": true,
+   "saveH": 64,
+   "saveText": "Save preset",
+   "share": 0.52
+  },
+  "save": {
+   "events": 1,
+   "keys": [
+    "t",
+    "preset"
+   ],
+   "presetGroups": [
+    "cutout",
+    "filters",
+    "frame",
+    "segmenter"
+   ],
+   "t": 6,
+   "shape": "source"
+  },
+  "rate": {
+   "start": 30,
+   "afterOneLate": 30,
+   "afterTwoLate": 24,
+   "patches": [
+    "{\"camera\":{\"frameRate\":24}}"
+   ]
+  },
+  "panelAfterOutsideTap": true,
+  "endedBy": "real end",
+  "playerGone": true,
+  "stopPaths": {
+   "wand-off": {
+    "tracks": [
+     "ended"
+    ],
+    "state": "off",
+    "live": true,
+    "camHidden": true,
+    "panelGone": true,
+    "slotGone": true,
+    "pressed": "false",
+    "cutHidden": true
+   },
+   "hidden": {
+    "tracks": [
+     "ended"
+    ],
+    "state": "off",
+    "live": true,
+    "camHidden": true,
+    "panelGone": true,
+    "slotGone": true,
+    "pressed": "false",
+    "cutHidden": true
+   },
+   "pagehide": {
+    "tracks": [
+     "ended"
+    ],
+    "state": "off",
+    "live": true,
+    "camHidden": true,
+    "panelGone": true,
+    "slotGone": true,
+    "pressed": "false",
+    "cutHidden": true
+   },
+   "ended": {
+    "tracks": [
+     "ended"
+    ],
+    "state": "off",
+    "live": true,
+    "camHidden": true,
+    "panelGone": true,
+    "slotGone": true,
+    "pressed": "false",
+    "cutHidden": true
+   },
+   "close": {
+    "tracks": [
+     "ended"
+    ],
+    "state": "off",
+    "live": true,
+    "camHidden": null,
+    "panelGone": true,
+    "slotGone": true,
+    "pressed": null,
+    "cutHidden": null
+   }
+  },
+  "refused": {
+   "startedAs": "off",
+   "shook": true,
+   "tracks": [],
+   "state": "off",
+   "live": true,
+   "camHidden": true,
+   "panelGone": true,
+   "slotGone": true,
+   "pressed": "false",
+   "cutHidden": true,
+   "gumCalls": 1,
+   "shakeCss": "none"
+  },
+  "quiet": {
+   "active": true,
+   "blockedConnects": 19,
+   "mutedPlays": 7,
+   "spokenPrompts": 0
+  }
+ },
+ "errors": []
+}
