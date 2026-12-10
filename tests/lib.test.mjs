@@ -1406,7 +1406,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.39.0', 'app.js?b=5.39.0', 'lib.js?b=5.39.0', 'sfx.js?b=5.39.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.39.1', 'app.js?b=5.39.1', 'lib.js?b=5.39.1', 'sfx.js?b=5.39.1'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -1743,7 +1743,7 @@ test('#44 glyph shifts: the CSS carries exactly the measured numbers in GLYPH_SH
   assert.ok(rule('.seg-label svg[data-g="star"]').body.includes(`translate: 0 ${px(GLYPH_SHIFT.star)}`));
   assert.ok(rule('.seg-arrow[data-dir="asc"] svg').body.includes(`translate: 0 ${px(GLYPH_SHIFT.arrowAsc)}`));
   assert.ok(rulesOf(CSS).some((r) => r.sel === '.seg-arrow[data-dir="desc"] svg' && r.body.includes(`translate: 0 ${px(GLYPH_SHIFT.arrowDesc)}`)));
-  assert.ok(rule('#searchBtn svg').body.includes(`translate: ${px(SEARCH_GLYPH.shiftX)} ${px(GLYPH_SHIFT.search)}`) && GLYPH_SHIFT.search === SEARCH_GLYPH.shiftY, '#65: the magnifier translate is the CSS of SEARCH_GLYPH');
+  assert.ok(rule('#searchBtn svg').body.includes(`translate: calc(${px(SEARCH_GLYPH.shiftX)} + var(--nudge-x) * var(--smidge)) calc(${px(GLYPH_SHIFT.search)} + var(--nudge-y) * var(--smidge))`) && GLYPH_SHIFT.search === SEARCH_GLYPH.shiftY, '#65, #71: the magnifier translate is the CSS of SEARCH_GLYPH: its base plus the shared nudge');
   assert.equal(GLYPH_SHIFT.play, 0);
   assert.ok(/data-g="\$\{name\}"/.test(readFileSync(new URL('../web/app.js', import.meta.url), 'utf8')));
   assert.ok(!/\.seg-arrow\[data-dir="desc"\] svg \{[^}]*translate[^}]*transform/.test(CSS), 'translate and the arrow turn stay separate properties');
@@ -2157,7 +2157,7 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
   assert.ok(/\.cards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(html) && !/max-width: 680px/.test(html), '2x2 at every size, not a narrow column');
   assert.ok(!/class="num"|<details|Do it by hand|id="next"|id="check"/.test(html), 'no numbered steps, no single Next button, no by-hand section');
   for (const k of ['shortcut', 'certificate', 'motion', 'camera']) assert.ok(new RegExp(`<a class="btn" role="button" data-k="${k}">`).test(html), 'a bottom button on the ' + k + ' card');
-  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.39\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
+  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.39\.1'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
   assert.ok(/fetch\('https:\/\/' \+ HOST \+ '\/healthz', \{ mode: 'no-cors'/.test(html) && /HOST = 'kidsmedia\.local'/.test(html) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 8000\)/.test(html) && /setInterval\(function \(\) \{ if \(!document\.hidden && certTrusted !== true\) testCert\(\); \}, 3000\)/.test(html), 'the trust test: no-cors, 8 s, every 3 s while visible and not green');
   assert.ok(/addEventListener\('pageshow'/.test(html) && /addEventListener\('visibilitychange'/.test(html) && /p\.onchange/.test(html), 'it re-reads when the page comes back and when a permission changes');
   assert.ok(/location\.replace\('https:\/\/' \+ HOST \+ '\/secure#' \+ hopFragment\(\{ sc: saved\.sc, at: saved\.at, now: Date\.now\(\) \}\)\)/.test(html) && /window\.isSecureContext === true \|\| location\.protocol !== 'http:'/.test(html), 'trusted on http: it goes to https by itself, carrying the setup flag, the Shortcut state and the certificate in the hash');
@@ -2674,7 +2674,7 @@ test('#65 (5.38.0): the Play triangle sits on the poster row, the magnifier is 2
     assert.deepEqual([a.searchBtn.w, a.searchBtn.h], [80, 80]); assert.deepEqual([b.searchBtn.w, b.searchBtn.h], [80, 80]);
     assert.deepEqual([a.playBox.w, a.playBox.h], [b.playBox.w, b.playBox.h], 'the Play tap target is unchanged');
     assert.equal(b.searchSvgBox, SEARCH_GLYPH.sizeBefore); assert.equal(a.searchSvgBox, SEARCH_GLYPH.size);
-    assert.ok(Math.abs(a.ringDx - SEARCH_GLYPH.ringDx) <= 0.25 && Math.abs(a.ringDy - SEARCH_GLYPH.ringDy) <= 0.25, k + ': the ring is where SEARCH_GLYPH says: ' + [a.ringDx, a.ringDy]);
+    assert.ok(Math.abs(a.ringDx - SEARCH_GLYPH.ringDx65) <= 0.25 && Math.abs(a.ringDy - SEARCH_GLYPH.ringDy65) <= 0.25, k + ': the 5.38.0 ring place (SEARCH_GLYPH.ringDx65, ringDy65): ' + [a.ringDx, a.ringDy]);
     assert.ok(a.ringDx < b.ringDx && a.ringDy < b.ringDy, 'the ring moved left and up');
     assert.ok(Math.abs(a.open.ringDx - a.ringDx) <= 0.25 && Math.abs(a.open.ringDy - a.ringDy) <= 0.25 && a.open.open === 'true', 'open state: the same ring place');
     assert.equal(Math.round(SEARCH_GLYPH.size / SEARCH_GLYPH.sizeBefore * 100), 80, '20% smaller');
@@ -2742,5 +2742,31 @@ test('#67 WebKit evidence (random.mjs): at four viewports the label names the po
     assert.ok(v.allSeason1 && v.noRepeat && v.picks.length >= 6 && v.distinct >= 3, name + ': rolls stay in the pool, never twice in a row, and vary');
     for (const k of ['none', 'season1', 'noPlay']) { assert.ok(v[k].rowFits && v[k].rndInView && v[k].pageOverflow <= 0, name + ' ' + k + ' fits'); assert.ok(v[k].rnd.h >= 64 && v[k].rnd.w >= 64, name + ' ' + k + ' touch target'); }
     assert.equal(v.noPlay.playShown, false, name + ': Random alone when no episode is unfinished'); assert.deepEqual(v.errs, [], name + ': no console errors');
+  }
+});
+
+// ---- #71 (5.39.1): the magnifier nudged back, two smidges down and three right
+test('#71 smidge: 2 px at the 43 px glyph (2/43 of its size); the nudge adds to the 5.38 place and lands the ring 2 px left and 3 px up of the button centre', () => {
+  const g = SEARCH_GLYPH;
+  assert.equal(g.smidge / g.size, 2 / 43); assert.equal(g.nudgeX, 3); assert.equal(g.nudgeY, 2);
+  assert.equal(g.ringDx, g.ringDx65 + g.nudgeX * g.smidge); assert.equal(g.ringDy, g.ringDy65 + g.nudgeY * g.smidge);
+  assert.deepEqual([g.ringDx, g.ringDy], [-2, -3]);
+  const css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8');
+  assert.ok(new RegExp(`#searchBtn \\{ --smidge: ${g.smidge}px; --nudge-x: ${g.nudgeX}; --nudge-y: ${g.nudgeY};`).test(css), 'one offset: the same variables for the closed and the open button (the glyph is one element in both)');
+  assert.equal((css.match(/--nudge-x/g) || []).length >= 2, true);
+  assert.ok(!/#searchBtn\.open svg|\.sbar svg \{[^}]*translate/.test(css), 'no second translate for the open state');
+});
+test('#71 WebKit evidence (glyphs.mjs): ring centre against the button centre, closed and open, four sizes, before and after; only the glyph moved', () => {
+  const rd = (t) => JSON.parse(readFileSync(new URL('../claudedocs/research/2026-12-10-magnifier-nudge/glyphs-' + t + '.json', import.meta.url), 'utf8'));
+  const before = rd('before'), after = rd('after');
+  assert.deepEqual(Object.keys(after), ['iphone-portrait', 'ipad-portrait', 'ipad-landscape', 'iphone-landscape']);
+  for (const [k, a] of Object.entries(after)) {
+    const b = before[k];
+    assert.equal(a.errs, 0, k); assert.equal(b.errs, 0, k);
+    for (const q of [b, b.open]) assert.ok(Math.abs(q.ringDx - SEARCH_GLYPH.ringDx65) <= 0.25 && Math.abs(q.ringDy - SEARCH_GLYPH.ringDy65) <= 0.25, k + ': before = the 5.38 place, closed and open: ' + [q.ringDx, q.ringDy]);
+    assert.ok(Math.abs(a.ringDx - SEARCH_GLYPH.ringDx) <= 0.25 && Math.abs(a.ringDy - SEARCH_GLYPH.ringDy) <= 0.25, k + ': after, closed: ' + [a.ringDx, a.ringDy]);
+    assert.ok(Math.abs(a.open.ringDx - SEARCH_GLYPH.ringDx) <= 0.25 && Math.abs(a.open.ringDy - SEARCH_GLYPH.ringDy) <= 0.25 && a.open.open === 'true', k + ': after, open: the same place');
+    assert.deepEqual([a.searchBtn.w, a.searchBtn.h], [b.searchBtn.w, b.searchBtn.h], k + ': the button is the same size'); assert.deepEqual([a.open.btnW, a.open.btnH], [b.open.btnW, b.open.btnH], k + ': and open');
+    assert.equal(a.searchSvgBox, b.searchSvgBox, k + ': the glyph is the same size'); assert.equal(a.searchBtnCy, b.searchBtnCy, k + ': the button did not move'); assert.equal(a.playToPosterRow, b.playToPosterRow, k + ': nor the Play triangle');
   }
 });

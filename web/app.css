@@ -608,7 +608,8 @@ body:has(.mini.latest.fired) .nglow i { animation: minipop var(--dur-pop) var(--
 .seg-label svg[data-g="star"] { translate: 0 -1.18px; }
 .seg-arrow[data-dir="asc"] svg { translate: 0 1.86px; }
 .seg-arrow[data-dir="desc"] svg { translate: 0 -1.86px; }
-#searchBtn svg { translate: -4.24px -2.02px; }   /* v5.38 (#65): the magnifier is 20% smaller (54 to 43 px; the stroke scales with the viewBox) and its ring sits 8 px left and 7 px up of the button's centre (SEARCH_GLYPH in lib.js; it was 4.7 left and 3.1 up). The ring is the heavy end, so the ring is what is placed */
+#searchBtn { --smidge: 2px; --nudge-x: 3; --nudge-y: 2; }   /* v5.39.1 (#71): ONE offset for the closed and the open button: a smidge is 2 px at the 43 px glyph (2/43 of its size), the owner's nudge is 3 right and 2 down (SEARCH_GLYPH.smidge, nudgeX, nudgeY in lib.js) */
+#searchBtn svg { translate: calc(-4.24px + var(--nudge-x) * var(--smidge)) calc(-2.02px + var(--nudge-y) * var(--smidge)); }   /* v5.38 (#65) placed the ring 8 px left and 7 px up of the button's centre (base -4.24, -2.02); #71 moves the glyph from there: the ring lands 2 px left and 3 px up. The ring is the heavy end, so the ring is what is placed */
 
 /* ====================================================================== motion kit (v5.1, #32): the text below is claudedocs/research/2026-12-09-ui-sounds-and-motion/motion/motion.css, byte for byte (a test checks it) */
 /* KidsMedia motion kit (#32, Phase A). Paste AFTER the existing rules of web/app.css, then delete the declarations listed in

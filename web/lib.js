@@ -1247,13 +1247,15 @@ export function alignResidual(items, shifts, line) {
  * claudedocs/research/2026-12-09-glyph-align (align.mjs renders, align.py measures, alignShifts computes). The CSS carries the same numbers (a test compares them).
  * The magnifier's 3.05 px is the up-shift #34 gave it, taken back on the vertical axis only: the row line is now the one rule; its left shift stays.
  */
-export const GLYPH_SHIFT = { book: -0.59, calendar: -0.37, star: -1.18, arrowAsc: 1.86, arrowDesc: -1.86, search: -2.02, play: 0 };   // search: the vertical part of the magnifier's translate since 5.38 (#65), see SEARCH_GLYPH
+export const GLYPH_SHIFT = { book: -0.59, calendar: -0.37, star: -1.18, arrowAsc: 1.86, arrowDesc: -1.86, search: -2.02, play: 0 };   // search: the vertical part of the magnifier's BASE translate (5.38, #65); #71's nudge is added on top, see SEARCH_GLYPH
 /**
  * The magnifier (v5.38, #65: "reduce size of magnifying glass symbol and move up and to the left"). It is 20% smaller, once (54 to 43 px, the stroke scales with the viewBox), and its RING (the heavy end;
  * the handle weighs less) sits `ringDx`, `ringDy` px from the middle of its 80 px button: 8 left and 7 up (4.7 and 3.1 in 5.37). The CSS translate is the difference between that and where the viewBox
  * leaves the ring (measured in WebKit by claudedocs/research/2026-12-10-recents-play-and-search/glyphs.mjs); the button, its tap target and the open bar do not change.
  */
-export const SEARCH_GLYPH = { size: 43, sizeBefore: 54, ringDx: -8, ringDy: -7, shiftX: -4.24, shiftY: -2.02 };
+export const SEARCH_GLYPH = { size: 43, sizeBefore: 54, ringDx: -2, ringDy: -3, ringDx65: -8, ringDy65: -7, shiftX: -4.24, shiftY: -2.02, smidge: 2, nudgeX: 3, nudgeY: 2 };
+// #71 (5.39.1): "now the magnifying glass is too far up and to the left. two smidges down and three to the right for it". A smidge is 2 px at the 43 px glyph (2/43 of its size); the nudge is added to the
+// base translate (shiftX, shiftY) by one CSS offset shared by the closed and the open button. Ring from the button's centre now: ringDx65 + 3 smidges = -2, ringDy65 + 2 smidges = -3. To nudge again, change one number.
 
 // ====================================================================== footer toggle 20% smaller, notch fading to 80% (v5.13, #45) --
 /** The TV Shows / Movies toggle is drawn at this fraction of its v5.12 size: CSS `--ts` on .toggle scales its height, label, emoji, padding and width cap together (a test compares them). */

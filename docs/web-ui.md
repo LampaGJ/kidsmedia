@@ -888,7 +888,7 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
   requests; that file is not part of this change.
 - **Start-up is failure-safe (black-screen fix, 2026-12-09).** The owner's device showed only black after v5.1 was deployed; the simulator
   never reproduced it (details and evidence: `claudedocs/research/2026-12-09-black-screen/README.md`). Four rules now hold, each with a
-  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.39.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
+  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.39.1`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
   watchdog's `B`), `app.js` (`lib.js?b=`, `sfx.js?b=`) and `sfx.js` (`lib.js?b=`); a browser that holds an old `lib.js` under another url
   can never pair it with a new `app.js`. **Change the id in all six places when a web file changes in a way an older copy of another file
   would break (a new export, a new element id); the test fails if they differ.** (2) Sound is optional: `app.js` loads `sfx.js` with a
@@ -1477,3 +1477,14 @@ Owner, 2026-12-10: "for show detail pages, add a Random button with a dice icon 
 - **Layout.** Portrait (phone or iPad): PLAY over Random, each the full width of the info column, because the column is only the room beside the poster and the PLAY line is long. Landscape: one row; `min-width: 0` lets the PLAY line ellipsize instead of pushing Random off the screen (the first run showed it clipped at the right edge on iPhone landscape; the driver now checks `rndInView`).
 - **Evidence:** `claudedocs/research/2026-12-10-show-random/` (`random.mjs`, `results.json`, screenshots at iPhone and iPad, portrait and landscape, with all seasons, Season 1 on, and a show with no unfinished episode). Tests: "#67 ..." in `tests/lib.test.mjs`.
 - **Only a real iPad can confirm:** the look of the stacked buttons, and that the roll feels instant on the Pi's player route.
+
+## The magnifier nudged: two smidges down, three right (5.39.1, #71)
+
+Owner, 2026-12-10: "now the magnifying glass is too far up and to the left. two smidges down and three to the right for it".
+
+- **The smidge.** One smidge is 2 px at the 43 px glyph, and scales with it (2/43 of the glyph's size). It is a number now: `SEARCH_GLYPH.smidge` in `lib.js` and `--smidge` in `app.css`. The next nudge is one number: say how many smidges.
+- **The move.** 3 smidges right (6 px) and 2 down (4 px), added to 5.38's place by `--nudge-x: 3; --nudge-y: 2` on `#searchBtn`. The closed button and the open bar share that one offset, because the glyph is one element in both. The ring (the heavy end) was 8 px left and 7 px up of the button's centre; it is now 2 px left and 3 px up.
+- **Only the glyph moved.** The 80 px button, its ring and gold outline, the open bar and the Play triangle are where they were; the evidence test compares their boxes before and after.
+- **Ring centre against the button centre, measured in WebKit** (dx, dy in px, left and up negative), at iPhone portrait, iPad portrait, iPad landscape and iPhone landscape: before -8, -7 in all four, closed and open; after -2, -3 in all four, closed and open.
+- **Evidence:** `claudedocs/research/2026-12-10-magnifier-nudge/` (`glyphs.mjs`, `glyphs-before.json`, `glyphs-after.json`, screenshots). Tests: "#71 ..." in `tests/lib.test.mjs`.
+- **Only a real iPad can confirm:** whether 2 left and 3 up is the middle the owner means.
