@@ -1028,14 +1028,14 @@ test('movie row (#36): Play, Restart and AirPlay are one non-wrapping row, Play 
   assert.ok(!/\.actions\.resuming/.test(CSS));
 });
 
-test('AirPlay and the episode card buttons (#34): hidden without the WebKit API, a stopPropagation tap, 56 px targets, the heart is the show favourite', () => {
+test('AirPlay and the episode card buttons (#34): hidden without the WebKit API, a stopPropagation tap, a 56 px target (the heart left in #68)', () => {
   const src = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
   assert.ok(/AIR = \{ ok: typeof HTMLVideoElement !== 'undefined' && typeof HTMLVideoElement\.prototype\.webkitShowPlaybackTargetPicker === 'function'/.test(src));
   assert.ok(/hidden: !AIR\.ok/.test(src) && /b\.disabled = AIR\.avail === false/.test(src) && /webkitplaybacktargetavailabilitychanged/.test(src));
   assert.ok(/e\.preventDefault\(\); e\.stopPropagation\(\); airplay\(b\.dataset\.path\)/.test(src));
   assert.ok(/v\.webkitShowPlaybackTargetPicker\(\)/.test(src) && !/await[^;\n]*webkitShowPlaybackTargetPicker/.test(src));
-  assert.ok(/h\('div', \{ class: 'epacts' \}, heartBtn\(rec, 'epheart'\), airplayBtn\(ep\.path, 'epair'\)\)/.test(src), 'the card heart is heartBtn(rec): the show');
-  assert.ok(/\.epacts \.heart, \.epair \{ width: 56px; height: 56px;/.test(CSS) && /\.ep \.eptext \{ padding-bottom: 64px; \}/.test(CSS));
+  assert.ok(/h\('div', \{ class: 'epacts' \}, airplayBtn\(ep\.path, 'epair'\)\)/.test(src), '#68: the card keeps AirPlay and no heart (favourites are the show\'s)');
+  assert.ok(/\.epair \{ width: 56px; height: 56px;/.test(CSS) && /\.ep \.eptext \{ padding-bottom: 64px; \}/.test(CSS));
   assert.ok(/'\.heart\[data-key="' \+ key \+ '"\]'/.test(src), 'one favourite, every heart of it follows');
   assert.ok(!/<script/.test(src));
 });
@@ -1406,7 +1406,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.39.1', 'app.js?b=5.39.1', 'lib.js?b=5.39.1', 'sfx.js?b=5.39.1'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.40.0', 'app.js?b=5.40.0', 'lib.js?b=5.40.0', 'sfx.js?b=5.40.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -2157,7 +2157,7 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
   assert.ok(/\.cards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(html) && !/max-width: 680px/.test(html), '2x2 at every size, not a narrow column');
   assert.ok(!/class="num"|<details|Do it by hand|id="next"|id="check"/.test(html), 'no numbered steps, no single Next button, no by-hand section');
   for (const k of ['shortcut', 'certificate', 'motion', 'camera']) assert.ok(new RegExp(`<a class="btn" role="button" data-k="${k}">`).test(html), 'a bottom button on the ' + k + ' card');
-  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.39\.1'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
+  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.40\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
   assert.ok(/fetch\('https:\/\/' \+ HOST \+ '\/healthz', \{ mode: 'no-cors'/.test(html) && /HOST = 'kidsmedia\.local'/.test(html) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 8000\)/.test(html) && /setInterval\(function \(\) \{ if \(!document\.hidden && certTrusted !== true\) testCert\(\); \}, 3000\)/.test(html), 'the trust test: no-cors, 8 s, every 3 s while visible and not green');
   assert.ok(/addEventListener\('pageshow'/.test(html) && /addEventListener\('visibilitychange'/.test(html) && /p\.onchange/.test(html), 'it re-reads when the page comes back and when a permission changes');
   assert.ok(/location\.replace\('https:\/\/' \+ HOST \+ '\/secure#' \+ hopFragment\(\{ sc: saved\.sc, at: saved\.at, now: Date\.now\(\) \}\)\)/.test(html) && /window\.isSecureContext === true \|\| location\.protocol !== 'http:'/.test(html), 'trusted on http: it goes to https by itself, carrying the setup flag, the Shortcut state and the certificate in the hash');
@@ -2768,5 +2768,30 @@ test('#71 WebKit evidence (glyphs.mjs): ring centre against the button centre, c
     assert.ok(Math.abs(a.open.ringDx - SEARCH_GLYPH.ringDx) <= 0.25 && Math.abs(a.open.ringDy - SEARCH_GLYPH.ringDy) <= 0.25 && a.open.open === 'true', k + ': after, open: the same place');
     assert.deepEqual([a.searchBtn.w, a.searchBtn.h], [b.searchBtn.w, b.searchBtn.h], k + ': the button is the same size'); assert.deepEqual([a.open.btnW, a.open.btnH], [b.open.btnW, b.open.btnH], k + ': and open');
     assert.equal(a.searchSvgBox, b.searchSvgBox, k + ': the glyph is the same size'); assert.equal(a.searchBtnCy, b.searchBtnCy, k + ': the button did not move'); assert.equal(a.playToPosterRow, b.playToPosterRow, k + ': nor the Play triangle');
+  }
+});
+
+// ---- #68 (5.40.0): favourites are the show's and the movie's: no heart on an episode card
+test('#68 static: an episode card has no heart; the only heartBtn calls are the title\'s; no .epheart rule; the favourite key format is unchanged', () => {
+  const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8'), css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8');
+  const card = app.slice(app.indexOf('function buildTile('), app.indexOf('function buildTile(') + 3500);
+  assert.ok(!/heartBtn/.test(card.slice(0, card.indexOf('\n}\n'))), 'buildTile never builds a heart');
+  assert.deepEqual((app.match(/heartBtn\(/g) || []).length, 2, 'the definition and the one call, in titleWithHeart');
+  assert.ok(/h\('span', \{ class: 'nw' \}, last, heartBtn\(rec\)\)/.test(app), 'the one heart is at the end of the title, for a show and a movie page alike');
+  assert.ok(!/epheart/.test(css.replace(/\/\*[\s\S]*?\*\//g, '')) && !/\.epacts \.heart/.test(css), 'no episode heart rule is left');
+  assert.equal(favKey('show', 's-bluey'), 'show:s-bluey'); assert.equal(favEntryKey('show:s-bluey'), 'fav:show:s-bluey');
+  assert.ok(/\.ep:not\(:has\(\.epair:not\(\[hidden\]\)\)\) \.eptext \{ padding-bottom: 16px; \}/.test(css), 'no room is kept for a corner button where AirPlay is not offered');
+});
+test('#68 WebKit evidence (hearts.mjs): one heart on a favourited show page, none on 149 cards, the saved favourite filled, AirPlay in the same corner, the title heart changes the Favorites row only', () => {
+  const r = JSON.parse(readFileSync(new URL('../claudedocs/research/2026-12-10-favorites-show-level/results.json', import.meta.url), 'utf8'));
+  assert.deepEqual(Object.keys(r).sort(), ['ipad-landscape', 'ipad-portrait', 'iphone-landscape', 'iphone-portrait']);
+  for (const [k, v] of Object.entries(r)) {
+    for (const st of [v.saved, v.afterOff, v.afterOn]) { assert.equal(st.hearts, 1, k); assert.equal(st.epheart, 0, k); assert.equal(st.epHearts, 0, k); assert.ok(st.eps >= 100, k); assert.ok(st.overflow <= 0, k); }
+    assert.ok(v.saved.titleHeart.filled && v.saved.titleHeart.pressed === 'true', k + ': a favourite saved before shows filled');
+    assert.equal(v.afterOff.titleHeart.pressed, 'false', k); assert.equal(v.afterOn.titleHeart.pressed, 'true', k);
+    assert.deepEqual([v.homeSaved.length, v.homeOff.length, v.homeOn.length], [3, 2, 3], k + ': the Favorites row follows the title heart');
+    assert.ok(v.homeOff.every((x) => !/Bluey/.test(x)) && v.homeOn.some((x) => /Bluey/.test(x)), k);
+    assert.deepEqual([v.saved.airFromCardRight, v.saved.airFromCardBottom], [6, 6], k + ': AirPlay stays 6 px from the card corner'); assert.deepEqual([v.saved.air.w, v.saved.air.h], [56, 56]);
+    assert.deepEqual(v.errs, [], k);
   }
 });

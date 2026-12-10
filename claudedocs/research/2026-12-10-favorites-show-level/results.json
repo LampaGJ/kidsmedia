@@ -1,0 +1,606 @@
+{
+ "iphone-portrait": {
+  "saved": {
+   "hearts": 1,
+   "epheart": 0,
+   "epHearts": 0,
+   "eps": 149,
+   "titleHeart": {
+    "pressed": "true",
+    "label": "Remove from favorites",
+    "filled": true,
+    "box": {
+     "w": 64,
+     "h": 64,
+     "l": 269.6,
+     "t": 107.6,
+     "r": 333.6,
+     "b": 171.6
+    }
+   },
+   "airHidden": false,
+   "air": {
+    "w": 56,
+    "h": 56,
+    "l": 134,
+    "t": 1157.4,
+    "r": 190,
+    "b": 1213.4
+   },
+   "card": {
+    "w": 182,
+    "h": 370.7,
+    "l": 14,
+    "t": 848.7,
+    "r": 196,
+    "b": 1219.4
+   },
+   "airFromCardRight": 6,
+   "airFromCardBottom": 6,
+   "eptextPadBottom": "64px",
+   "favRow": [
+    "Bluey, play a surprise episode",
+    "Aladdin",
+    "Up"
+   ],
+   "overflow": 0
+  },
+  "homeSaved": [
+   "Bluey, play a surprise episode",
+   "Aladdin",
+   "Up"
+  ],
+  "afterOff": {
+   "hearts": 1,
+   "epheart": 0,
+   "epHearts": 0,
+   "eps": 149,
+   "titleHeart": {
+    "pressed": "false",
+    "label": "Add to favorites",
+    "filled": false,
+    "box": {
+     "w": 64,
+     "h": 64,
+     "l": 269.6,
+     "t": 107.6,
+     "r": 333.6,
+     "b": 171.6
+    }
+   },
+   "airHidden": false,
+   "air": {
+    "w": 56,
+    "h": 56,
+    "l": 134,
+    "t": 1157.4,
+    "r": 190,
+    "b": 1213.4
+   },
+   "card": {
+    "w": 182,
+    "h": 370.7,
+    "l": 14,
+    "t": 848.7,
+    "r": 196,
+    "b": 1219.4
+   },
+   "airFromCardRight": 6,
+   "airFromCardBottom": 6,
+   "eptextPadBottom": "64px",
+   "favRow": [
+    "Bluey, play a surprise episode",
+    "Aladdin",
+    "Up"
+   ],
+   "overflow": 0
+  },
+  "homeOff": [
+   "Aladdin",
+   "Up"
+  ],
+  "afterOn": {
+   "hearts": 1,
+   "epheart": 0,
+   "epHearts": 0,
+   "eps": 149,
+   "titleHeart": {
+    "pressed": "true",
+    "label": "Remove from favorites",
+    "filled": true,
+    "box": {
+     "w": 64,
+     "h": 64,
+     "l": 269.6,
+     "t": 107.6,
+     "r": 333.6,
+     "b": 171.6
+    }
+   },
+   "airHidden": false,
+   "air": {
+    "w": 56,
+    "h": 56,
+    "l": 134,
+    "t": 1157.4,
+    "r": 190,
+    "b": 1213.4
+   },
+   "card": {
+    "w": 182,
+    "h": 370.7,
+    "l": 14,
+    "t": 848.7,
+    "r": 196,
+    "b": 1219.4
+   },
+   "airFromCardRight": 6,
+   "airFromCardBottom": 6,
+   "eptextPadBottom": "64px",
+   "favRow": [
+    "Aladdin",
+    "Up"
+   ],
+   "overflow": 0
+  },
+  "homeOn": [
+   "Bluey, play a surprise episode",
+   "Aladdin",
+   "Up"
+  ],
+  "errs": []
+ },
+ "ipad-portrait": {
+  "saved": {
+   "hearts": 1,
+   "epheart": 0,
+   "epHearts": 0,
+   "eps": 149,
+   "titleHeart": {
+    "pressed": "true",
+    "label": "Remove from favorites",
+    "filled": true,
+    "box": {
+     "w": 67.9,
+     "h": 67.9,
+     "l": 535.5,
+     "t": 111,
+     "r": 603.3,
+     "b": 178.8
+    }
+   },
+   "airHidden": false,
+   "air": {
+    "w": 56,
+    "h": 56,
+    "l": 350,
+    "t": 1117.7,
+    "r": 406,
+    "b": 1173.7
+   },
+   "card": {
+    "w": 382,
+    "h": 445.8,
+    "l": 30,
+    "t": 733.9,
+    "r": 412,
+    "b": 1179.7
+   },
+   "airFromCardRight": 6,
+   "airFromCardBottom": 6,
+   "eptextPadBottom": "64px",
+   "favRow": [
+    "Bluey, play a surprise episode",
+    "Aladdin",
+    "Up"
+   ],
+   "overflow": 0
+  },
+  "homeSaved": [
+   "Bluey, play a surprise episode",
+   "Aladdin",
+   "Up"
+  ],
+  "afterOff": {
+   "hearts": 1,
+   "epheart": 0,
+   "epHearts": 0,
+   "eps": 149,
+   "titleHeart": {
+    "pressed": "false",
+    "label": "Add to favorites",
+    "filled": false,
+    "box": {
+     "w": 67.9,
+     "h": 67.9,
+     "l": 535.5,
+     "t": 111,
+     "r": 603.3,
+     "b": 178.8
+    }
+   },
+   "airHidden": false,
+   "air": {
+    "w": 56,
+    "h": 56,
+    "l": 350,
+    "t": 1117.7,
+    "r": 406,
+    "b": 1173.7
+   },
+   "card": {
+    "w": 382,
+    "h": 445.8,
+    "l": 30,
+    "t": 733.9,
+    "r": 412,
+    "b": 1179.7
+   },
+   "airFromCardRight": 6,
+   "airFromCardBottom": 6,
+   "eptextPadBottom": "64px",
+   "favRow": [
+    "Bluey, play a surprise episode",
+    "Aladdin",
+    "Up"
+   ],
+   "overflow": 0
+  },
+  "homeOff": [
+   "Aladdin",
+   "Up"
+  ],
+  "afterOn": {
+   "hearts": 1,
+   "epheart": 0,
+   "epHearts": 0,
+   "eps": 149,
+   "titleHeart": {
+    "pressed": "true",
+    "label": "Remove from favorites",
+    "filled": true,
+    "box": {
+     "w": 67.9,
+     "h": 67.9,
+     "l": 535.5,
+     "t": 111,
+     "r": 603.3,
+     "b": 178.8
+    }
+   },
+   "airHidden": false,
+   "air": {
+    "w": 56,
+    "h": 56,
+    "l": 350,
+    "t": 1117.7,
+    "r": 406,
+    "b": 1173.7
+   },
+   "card": {
+    "w": 382,
+    "h": 445.8,
+    "l": 30,
+    "t": 733.9,
+    "r": 412,
+    "b": 1179.7
+   },
+   "airFromCardRight": 6,
+   "airFromCardBottom": 6,
+   "eptextPadBottom": "64px",
+   "favRow": [
+    "Aladdin",
+    "Up"
+   ],
+   "overflow": 0
+  },
+  "homeOn": [
+   "Bluey, play a surprise episode",
+   "Aladdin",
+   "Up"
+  ],
+  "errs": []
+ },
+ "ipad-landscape": {
+  "saved": {
+   "hearts": 1,
+   "epheart": 0,
+   "epHearts": 0,
+   "eps": 149,
+   "titleHeart": {
+    "pressed": "true",
+    "label": "Remove from favorites",
+    "filled": true,
+    "box": {
+     "w": 83.6,
+     "h": 83.6,
+     "l": 502.6,
+     "t": 27.2,
+     "r": 586.2,
+     "b": 110.8
+    }
+   },
+   "airHidden": false,
+   "air": {
+    "w": 56,
+    "h": 56,
+    "l": 346,
+    "t": 841.3,
+    "r": 402,
+    "b": 897.3
+   },
+   "card": {
+    "w": 338,
+    "h": 479.9,
+    "l": 70,
+    "t": 423.4,
+    "r": 408,
+    "b": 903.3
+   },
+   "airFromCardRight": 6,
+   "airFromCardBottom": 6,
+   "eptextPadBottom": "64px",
+   "favRow": [
+    "Bluey, play a surprise episode",
+    "Aladdin",
+    "Up"
+   ],
+   "overflow": 0
+  },
+  "homeSaved": [
+   "Bluey, play a surprise episode",
+   "Aladdin",
+   "Up"
+  ],
+  "afterOff": {
+   "hearts": 1,
+   "epheart": 0,
+   "epHearts": 0,
+   "eps": 149,
+   "titleHeart": {
+    "pressed": "false",
+    "label": "Add to favorites",
+    "filled": false,
+    "box": {
+     "w": 83.6,
+     "h": 83.6,
+     "l": 502.6,
+     "t": 27.2,
+     "r": 586.2,
+     "b": 110.8
+    }
+   },
+   "airHidden": false,
+   "air": {
+    "w": 56,
+    "h": 56,
+    "l": 346,
+    "t": 841.3,
+    "r": 402,
+    "b": 897.3
+   },
+   "card": {
+    "w": 338,
+    "h": 479.9,
+    "l": 70,
+    "t": 423.4,
+    "r": 408,
+    "b": 903.3
+   },
+   "airFromCardRight": 6,
+   "airFromCardBottom": 6,
+   "eptextPadBottom": "64px",
+   "favRow": [
+    "Bluey, play a surprise episode",
+    "Aladdin",
+    "Up"
+   ],
+   "overflow": 0
+  },
+  "homeOff": [
+   "Aladdin",
+   "Up"
+  ],
+  "afterOn": {
+   "hearts": 1,
+   "epheart": 0,
+   "epHearts": 0,
+   "eps": 149,
+   "titleHeart": {
+    "pressed": "true",
+    "label": "Remove from favorites",
+    "filled": true,
+    "box": {
+     "w": 83.6,
+     "h": 83.6,
+     "l": 502.6,
+     "t": 27.2,
+     "r": 586.2,
+     "b": 110.8
+    }
+   },
+   "airHidden": false,
+   "air": {
+    "w": 56,
+    "h": 56,
+    "l": 346,
+    "t": 841.3,
+    "r": 402,
+    "b": 897.3
+   },
+   "card": {
+    "w": 338,
+    "h": 479.9,
+    "l": 70,
+    "t": 423.4,
+    "r": 408,
+    "b": 903.3
+   },
+   "airFromCardRight": 6,
+   "airFromCardBottom": 6,
+   "eptextPadBottom": "64px",
+   "favRow": [
+    "Aladdin",
+    "Up"
+   ],
+   "overflow": 0
+  },
+  "homeOn": [
+   "Bluey, play a surprise episode",
+   "Aladdin",
+   "Up"
+  ],
+  "errs": []
+ },
+ "iphone-landscape": {
+  "saved": {
+   "hearts": 1,
+   "epheart": 0,
+   "epHearts": 0,
+   "eps": 149,
+   "titleHeart": {
+    "pressed": "true",
+    "label": "Remove from favorites",
+    "filled": true,
+    "box": {
+     "w": 64,
+     "h": 64,
+     "l": 337.5,
+     "t": 22.9,
+     "r": 401.5,
+     "b": 86.9
+    }
+   },
+   "airHidden": false,
+   "air": {
+    "w": 56,
+    "h": 56,
+    "l": 363,
+    "t": 479,
+    "r": 419,
+    "b": 535
+   },
+   "card": {
+    "w": 395,
+    "h": 228.5,
+    "l": 30,
+    "t": 312.5,
+    "r": 425,
+    "b": 541
+   },
+   "airFromCardRight": 6,
+   "airFromCardBottom": 6,
+   "eptextPadBottom": "8px",
+   "favRow": [
+    "Bluey, play a surprise episode",
+    "Aladdin",
+    "Up"
+   ],
+   "overflow": 0
+  },
+  "homeSaved": [
+   "Bluey, play a surprise episode",
+   "Aladdin",
+   "Up"
+  ],
+  "afterOff": {
+   "hearts": 1,
+   "epheart": 0,
+   "epHearts": 0,
+   "eps": 149,
+   "titleHeart": {
+    "pressed": "false",
+    "label": "Add to favorites",
+    "filled": false,
+    "box": {
+     "w": 64,
+     "h": 64,
+     "l": 337.5,
+     "t": 22.9,
+     "r": 401.5,
+     "b": 86.9
+    }
+   },
+   "airHidden": false,
+   "air": {
+    "w": 56,
+    "h": 56,
+    "l": 363,
+    "t": 479,
+    "r": 419,
+    "b": 535
+   },
+   "card": {
+    "w": 395,
+    "h": 228.5,
+    "l": 30,
+    "t": 312.5,
+    "r": 425,
+    "b": 541
+   },
+   "airFromCardRight": 6,
+   "airFromCardBottom": 6,
+   "eptextPadBottom": "8px",
+   "favRow": [
+    "Bluey, play a surprise episode",
+    "Aladdin",
+    "Up"
+   ],
+   "overflow": 0
+  },
+  "homeOff": [
+   "Aladdin",
+   "Up"
+  ],
+  "afterOn": {
+   "hearts": 1,
+   "epheart": 0,
+   "epHearts": 0,
+   "eps": 149,
+   "titleHeart": {
+    "pressed": "true",
+    "label": "Remove from favorites",
+    "filled": true,
+    "box": {
+     "w": 64,
+     "h": 64,
+     "l": 337.5,
+     "t": 22.9,
+     "r": 401.5,
+     "b": 86.9
+    }
+   },
+   "airHidden": false,
+   "air": {
+    "w": 56,
+    "h": 56,
+    "l": 363,
+    "t": 479,
+    "r": 419,
+    "b": 535
+   },
+   "card": {
+    "w": 395,
+    "h": 228.5,
+    "l": 30,
+    "t": 312.5,
+    "r": 425,
+    "b": 541
+   },
+   "airFromCardRight": 6,
+   "airFromCardBottom": 6,
+   "eptextPadBottom": "8px",
+   "favRow": [
+    "Aladdin",
+    "Up"
+   ],
+   "overflow": 0
+  },
+  "homeOn": [
+   "Bluey, play a surprise episode",
+   "Aladdin",
+   "Up"
+  ],
+  "errs": []
+ }
+}

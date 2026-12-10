@@ -888,7 +888,7 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
   requests; that file is not part of this change.
 - **Start-up is failure-safe (black-screen fix, 2026-12-09).** The owner's device showed only black after v5.1 was deployed; the simulator
   never reproduced it (details and evidence: `claudedocs/research/2026-12-09-black-screen/README.md`). Four rules now hold, each with a
-  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.39.1`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
+  test in `tests/lib.test.mjs` ("black screen: ..."): (1) one build id, `5.40.0`, is written in `index.html` (`app.css?b=`, `app.js?b=`, the
   watchdog's `B`), `app.js` (`lib.js?b=`, `sfx.js?b=`) and `sfx.js` (`lib.js?b=`); a browser that holds an old `lib.js` under another url
   can never pair it with a new `app.js`. **Change the id in all six places when a web file changes in a way an older copy of another file
   would break (a new export, a new element id); the test fails if they differ.** (2) Sound is optional: `app.js` loads `sfx.js` with a
@@ -1488,3 +1488,15 @@ Owner, 2026-12-10: "now the magnifying glass is too far up and to the left. two 
 - **Ring centre against the button centre, measured in WebKit** (dx, dy in px, left and up negative), at iPhone portrait, iPad portrait, iPad landscape and iPhone landscape: before -8, -7 in all four, closed and open; after -2, -3 in all four, closed and open.
 - **Evidence:** `claudedocs/research/2026-12-10-magnifier-nudge/` (`glyphs.mjs`, `glyphs-before.json`, `glyphs-after.json`, screenshots). Tests: "#71 ..." in `tests/lib.test.mjs`.
 - **Only a real iPad can confirm:** whether 2 left and 3 up is the middle the owner means.
+
+## Favorites stay at show level: no heart on an episode card (5.40.0, #68)
+
+Owner, 2026-12-10: "conflict: favorites are at show level not episode level. clicking heart on one episode hearts all episodes. this is incongruous. how can we fix?"
+
+- **Cause.** The episode card built its heart from the show record (`heartBtn(rec, 'epheart')`), and `heartBtn` syncs every `.heart` with that key. One tap on any episode toggled the show and filled every episode's heart. The model (the Favorites row, the shake pool, the favorite-tap Random: all show and movie level) was right; the episode heart was the mistake.
+- **Fix.** The episode card has no heart. Its lower right keeps AirPlay, 56 px, in the same corner (6 px from the card's right and bottom edges, measured). The one heart on a show page, and on a movie page, is the one at the end of the title (`titleWithHeart`). Nothing else toggles a favorite.
+- **Data.** No migration and no change to `favKey`, `/state` or the Favorites row: a favorite saved before this change shows filled (tested on a saved `fav:show:s-bluey`).
+- **A small side effect.** Where AirPlay is not offered (not Safari) a card has no corner button, so it no longer keeps 48 px of room for one (`.ep:not(:has(.epair:not([hidden])))`; older engines keep the room).
+- **Per-episode favorites are not built.** If wanted later they need a different icon (not the heart) and their own list.
+- **Evidence:** `claudedocs/research/2026-12-10-favorites-show-level/` (`hearts.mjs`, `results.json`: one `.heart` and no `.epheart` on 149 cards at all four sizes; the Favorites row 3, then 2 after the title heart is tapped off, then 3 again; screenshots). Tests: "#68 ..." in `tests/lib.test.mjs`.
+- **Only a real iPad can confirm:** the card's lower-right balance with one button, on a device that offers AirPlay.

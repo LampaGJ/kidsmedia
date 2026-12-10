@@ -10,7 +10,7 @@ import {
   voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPath, notchMode, stripFit, isLatestTile, TOGGLE_POP_DELAY_MS, TOGGLE_POP_FAILSAFE_MS, togglePopNext, WOBBLE_LEVELS, wobbleOf, withWobble, motionCapable, needsMotionPermission, tiltState, tiltStep, tiltAllowed, shakeMagnitude, shakeState, shakeStep, shakeAllowed, shakeTarget, NOTCH_PAD, playLayout, ROW_PAD, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
   posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, shouldCloseMenu, MENU_LABEL,
   motionMs, withSfxPref, sfxOn, sfxVolume, sameSequence, notchShouldShow, notchStep, PRESS_DOWN, pressSoundEvent, VIEWPORT_META, VIEWPORT_NUDGE, isZoomed, mashDue, isPalm, touchState, touchStep, tapAllowed, shouldReturnHome, anchorAction, GROWNUPS_HASH, SFX_LEVELS, sfxLevelOf, withSfxLevel,
-} from './lib.js?b=5.39.1';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
+} from './lib.js?b=5.40.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
 window.__kmBoot = 1;           // the watchdog in index.html reads this: the module graph linked and this file is running
 
 // Sound is optional. sfx.js is loaded on its own, after the page works, so a missing, stale or broken sfx.js (or no Web Audio at all) can only mean
@@ -42,7 +42,7 @@ const sfx = (event) => { try { return !quiet && sfxPlay ? sfxPlay(event) : false
 const sfxDown = (event) => { try { return !quiet && sfxDownPlay ? sfxDownPlay(event) : false; } catch { return false; } };
 function startSfx() {
   try {
-    import('./sfx.js?b=5.39.1').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; sfxShake = m.playShake; sfxWarm = m.warmShake; }).catch(() => { /* silent */ });
+    import('./sfx.js?b=5.40.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; sfxShake = m.playShake; sfxWarm = m.warmShake; }).catch(() => { /* silent */ });
   } catch { /* an engine without dynamic import: silent */ }
 }
 
@@ -470,7 +470,7 @@ function heartBtn(rec, extra = '') {
   b.addEventListener('click', () => {
     const next = toggleFavorite(favorites(), key), on = next.includes(key);
     S.ps.set(favEntryKey(key), on ? true : null);
-    for (const o of document.querySelectorAll('.heart[data-key="' + key + '"]')) { o.setAttribute('aria-pressed', String(on)); o.setAttribute('aria-label', label(on)); }   // the title's heart and every episode card's heart are one favourite
+    for (const o of document.querySelectorAll('.heart[data-key="' + key + '"]')) { o.setAttribute('aria-pressed', String(on)); o.setAttribute('aria-label', label(on)); }   // the title's heart is the one heart of this favourite (#68)e
     b.classList.remove('pop-on', 'pop-off'); burst(b, on ? 'pop-on' : 'pop-off', 700);   // the spring pop (motion.css); the sound starts with it
     sfx(on ? 'favorite-on' : 'favorite-off');
   });
@@ -664,7 +664,7 @@ function buildTile(rec, { ep, season }) {
       scoreText(ep.score) ? h('span', { class: 'chip', 'aria-label': 'Score ' + ep.score.toFixed(1) + ' out of 10' }, scoreText(ep.score)) : null,
       metaSpans([runtime(ep.durationMin), ep.year || rec.year, rec.rating]),
       h('span', { class: 'contlabel' }, 'Continue'))),
-    h('div', { class: 'epacts' }, heartBtn(rec, 'epheart'), airplayBtn(ep.path, 'epair')));   // beside the link, not inside it: a tap here never plays
+    h('div', { class: 'epacts' }, airplayBtn(ep.path, 'epair')));   // beside the link, not inside it: a tap here never plays. No heart here: favourites are the show's (and the movie's), so the only heart is the one at the end of the title (#68)
   return li;
 }
 

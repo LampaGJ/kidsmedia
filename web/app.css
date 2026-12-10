@@ -516,13 +516,13 @@ body:has(.mini.latest.fired) .nglow i { animation: minipop var(--dur-pop) var(--
 @media (min-width: 700px) and (orientation: portrait) { .mrow .restart, .mrow .air { width: auto; padding: 0 26px; } .mrow .bl { display: inline; } }   /* landscape: the info column is narrow, so Play keeps the room */
 .restart[aria-disabled="true"], .air:disabled { opacity: .38; pointer-events: none; }
 .air.casting { color: var(--mint); }
-/* an episode card's two corner buttons (#34): the heart (the SHOW's favourite) and AirPlay, 56 px each, beside the play link, not inside it */
+/* an episode card's corner button: AirPlay, 56 px, beside the play link, not inside it, in the same corner it had (#34). The heart that sat beside it is gone (#68): favourites are the show's, not the episode's. */
 .epacts { position: absolute; right: 6px; bottom: 6px; display: flex; }
-.epacts .heart, .epair { width: 56px; height: 56px; display: grid; place-items: center; margin: 0; top: 0; }
-.epacts .heart { --hbox: 56px; font-size: 32px; }
+.epair { width: 56px; height: 56px; display: grid; place-items: center; margin: 0; top: 0; }
 .epair { border-radius: 50%; color: var(--muted); }
 .epair svg { width: 30px; height: 30px; stroke-width: 2.6; }
 .ep .eptext { padding-bottom: 64px; }
+.ep:not(:has(.epair:not([hidden]))) .eptext { padding-bottom: 16px; }   /* #68: where AirPlay is not offered (not Safari) the card has no corner button, so no room is kept for one */
 .airv { position: fixed; left: 0; bottom: 0; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
 /* pull to refresh (#46, v5.14): ONE element, the conventional 12-spoke activity indicator: thin, grey-white, no disc, no colour, no text, 28 px. It does not move or scale; its opacity follows the pull (inline, from pullFrame);
    released past the threshold it spins steadily (the individual `rotate`, linear, until the reload), released short it fades out (a transition). It sits centred between the two corner buttons, on the controls' centre line, under the top strip and over nothing else (v5.14: it first sat over the notch tiles); a soft shadow keeps it readable on a light poster. */
