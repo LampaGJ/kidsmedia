@@ -33,6 +33,8 @@ the box. A `fetch()` from the app itself always passes. Send a
 | `GET /state/v1/profiles/<id>/state` | none | `{"rev":int,"entries":{key:{"v":..., "at":ms}}}` |
 | `POST /state/v1/profiles/<id>/merge` | `{"entries":{key:{"v":...,"at":ms}}}` | the merged state, same shape as `GET`, plus `"clamped":N` |
 | `POST /state/v1/profiles/<to>/adopt` | `{"from":"<id>"}` | the merged state of `<to>`; an adult tool, see "Adopt" |
+| `GET /state/v1/magic/presets?video=<path>` | none | `{"video":"<path>","keyframes":[{"t":seconds,"preset":{...}}]}`, `[]` when none: the **shared** magic-mode scene presets of one video (see "Magic presets") |
+| `PUT /state/v1/magic/presets?video=<path>` | `{"keyframes":[{"t":seconds,"preset":{...}}]}` | the stored list, same shape as `GET`; replaces the whole list |
 
 There is **no delete endpoint**: a profile cannot be removed by a stray tap.
 Nothing is ever deleted: a profile that has to go is moved to
@@ -133,7 +135,7 @@ writes. There is no undo; the archive keeps the old files, see operations.md.
 
 Status codes: 200 ok; 400 bad payload (the `error` says what); 403 cross-origin
 write or cross-site `whoami`; 404 unknown path or unknown profile; 405 wrong method; 409 a cap was hit
-(200 profiles with no device profile left to archive, 5000 entries per profile); 411 no `Content-Length`; 413 body over
+(200 profiles with no device profile left to archive, 5000 entries per profile, the preset store's 2000 videos or 4 MiB); 411 no `Content-Length`; 413 body over
 64 KB; 500 storage error; 503 service restarting.
 
 ### Profiles
@@ -245,6 +247,83 @@ from ARP for a directly attached client, else the client IP nginx passes in
   first). A service restart forgets everything, which is fine: the page just
   asks the owner to redo a step. The log line for a record is `setup: <step> recorded`.
 
+## Magic presets (`/v1/magic/presets`, issue [#88](https://github.com/LampaGJ/kidsmedia/issues/88))
+
+Magic mode (the wand in the player, [#51](https://github.com/LampaGJ/kidsmedia/issues/51))
+lets a child save a cutout look for a point in a video. The owner's ruling, 2026-12-10:
+**shared, anyone can save**. So this is the one piece of state that is **not per
+profile**: one list of keyframes per video file, read by every profile and every
+device, and any caller may replace it. Playback applies the latest keyframe at or
+before the current time and re-applies after a seek; that is the client's job
+(#89), the service only stores the list.
+
+```bash
+H=http://kidsmedia.local
+V=$(python3 -c 'import urllib.parse as u; print(u.quote("TV Shows/Bluey/Season 1/Bluey - S01E04 - Daddy Robot.mp4", safe=""))')
+
+curl -s "$H/state/v1/magic/presets?video=$V"
+# {"video":"TV Shows/Bluey/Season 1/Bluey - S01E04 - Daddy Robot.mp4","keyframes":[]}
+
+curl -s -X PUT "$H/state/v1/magic/presets?video=$V" -H 'Content-Type: application/json' \
+  -d '{"keyframes":[{"t":20,"preset":{"label":"Dots","values":{"cutout":{"enabled":true}}}},
+                    {"t":0,"preset":{"label":"Space helmet","values":{"frame":{"x":0.35,"y":0.4,"width":0.3,"height":0.6}}}}]}'
+# {"video":"...","keyframes":[{"t":0,"preset":{...}},{"t":20,"preset":{...}}]}      sorted by t
+```
+
+**`video`** (query parameter, required, exactly once, percent-encoded with
+`encodeURIComponent`): the library path the player holds, the same string as in
+`pos:<path>` and `played:<path>` (`Movies/Up.mp4`), not the `/media/...` URL.
+1 to 512 characters; no control characters, no backslash; every `/`-separated segment
+non-empty and not `.` or `..` (so no leading `/`, no `/media/` prefix, no trailing `/`).
+`..` inside a name (`Wait... what.mp4`) is fine. Non-ASCII is fine (UTF-8 in the URL);
+a percent-escape that is not valid UTF-8 is a 400. The path is only a key, never opened
+as a file. Anything else: 400.
+
+**Body** (`PUT`): exactly `{"keyframes":[...]}`, a full replacement. Last write wins and
+there is no merge, the same as the profile entries: two devices saving at once leave
+one device's whole list, never a mix. An empty list removes the video from the store
+(the previous copy stays in `.prev` and the daily snapshot; see Storage).
+
+**Keyframe**: exactly `{"t":<number>,"preset":<object>}`.
+
+- `t`: seconds into the video, a number (integer or decimal) from 0 to 86400
+  inclusive. Not a string, not a boolean, not negative (`-0.0` included), not `NaN` or
+  `Infinity` (those are not JSON; `1e999` is out of range).
+- **Order and duplicates.** The client may send keyframes in any order; the service
+  **sorts them by `t`** and returns and stores them sorted (the sort loses nothing).
+  Two keyframes with the same `t` (`5` and `5.0` count as the same) are a **400**, not
+  de-duplicated: a silent last-one-wins would drop a look the child thought was saved.
+- At most **64 keyframes** per video.
+- `preset`: a non-empty JSON object, at most **2048 bytes** serialised (compact, sorted
+  keys, ASCII). Shallow: member names `[A-Za-z0-9_.-]{1,32}`, at most 16 members per
+  object, at most 4 levels of nested objects, leaves are `null`, booleans, numbers
+  (integers up to 2^53, finite) and strings up to 200 characters. **No arrays.** The
+  service checks the shape and size, not the cutout schema: the client parses a preset
+  with cutout's own `SettingsPreset` schema when it reads one, and drops one that fails.
+  Sizing: cutout's `SettingsPreset` is `{label, values:{cutout, filters, frame,
+  segmenter}}` (3 object levels, 27 settings that are numbers, booleans or short strings,
+  plus a label); with all four groups it is 477 bytes measured, 825 with 17-digit floats
+  everywhere, so 2048 is four times the real thing. 64 real presets are about 32 KB,
+  inside the 64 KB body limit.
+- Members of a preset come back sorted by name, the same before and after a restart.
+
+**Store caps**, enforced on write: **2000 videos** with at least one keyframe, and
+**4 MiB** for the whole file. A `PUT` that would cross either gets **409** and changes
+nothing. (409, not 507: the service uses 409 for every cap, see "When a cap is hit".)
+Replacing or emptying a video that is already stored is always allowed at the cap, and
+so is shrinking one, so a full store can always make room. Real use is a few KB per
+video; 2000 videos with one small keyframe each came to 187 KB in the run for #88.
+
+**Status codes**: 200 (`GET`, `PUT`, including a `PUT` that changes nothing, which
+writes nothing and keeps the file as it is); 400 any validation failure above, with
+`{"error":"..."}` naming the rule and the keyframe (`keyframes[2].preset ...`), or an
+invalid or missing `video`, or a body that is not valid JSON (duplicate keys count as
+not valid); 403 a cross-origin `PUT` (same `Origin` rule as every write); 405 any other
+method (`Allow: GET, PUT`); 409 a store cap; 411 no `Content-Length`; 413 body over
+64 KB; 500 storage error. A `GET` for a video with no keyframes is 200 with `[]`, not 404.
+A request is all or nothing, and the reply to a `GET` comes from a store that was
+validated when each list was written and again when the file was loaded.
+
 ## Examples
 
 Replace `kidsmedia.local` with the Pi's IP if you like; the answers are
@@ -289,6 +368,9 @@ Under `/srv/state/kidsmedia` (the ext4 state partition, owned by
 - `profiles.json`: the profile list, with each device profile's fingerprints and MACs, and the adopt aliases.
 - `archived/`: profiles moved out by the cap, the 400-day rule or adopt: `<id>.profile.json` (the record) and `<id>.json` (the state).
 - `profiles/<id>.json`: one file per profile, `{"version":1,"rev":N,"wall":<ms>,"entries":{...}}`.
+- `magic-presets.json`: the shared magic-mode presets, `{"version":1,"rev":N,"videos":{"<video path>":[{"t":..,"preset":{..}}]}}`.
+  One file for all videos, not one per video: the cap keeps it small (a few KB per video, 4 MiB at most), and a
+  single file means one snapshot and one rsync entry. `rev` goes up by one per change.
 - `*.prev`: the version before the latest write of that file.
 - `snapshots/<yyyy-mm-dd>/`: a copy of everything, taken on the first write of
   each UTC day (the state as it stood before that write); the last 14 days are
@@ -300,11 +382,17 @@ cut leaves the old file or the new file, never half of one. If a file is still
 found corrupt at start, it is renamed `<name>.corrupt-<unix time>` and the
 service restores the `.prev` copy, then the newest daily snapshot that has a
 valid copy, then starts that profile empty. It never exits over a bad file.
-Limits: body 64 KB, 5000 entries per profile, 200 profiles.
+`magic-presets.json` follows the same ladder, and a file that breaks the rules
+(an unsorted list, an empty list, an array in a preset, a bad path) counts as
+corrupt, so a bad file is never served. The snapshot copies it too (it is in the
+state directory, so the rsync backup in operations.md covers it).
+Limits: body 64 KB, 5000 entries per profile, 200 profiles, 2000 videos with
+64 keyframes each and 4 MiB in the presets file.
 
 ## Tests
 
 ```bash
 python3 -I tools/test_state_service.py
 python3 -I tools/test_state_setup.py   # the /v1/setup/* routes
+python3 -I tools/test_state_magic.py   # the /v1/magic/presets routes
 ```

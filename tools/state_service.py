@@ -15,6 +15,11 @@ the canonical JSON of the value, deletions are tombstones with "v": null kept
 90 days). Every change is written atomically (tmp file, fsync, rename, fsync
 dir) before the reply. A corrupt file is moved aside and the previous good copy
 is restored, so a power cut never produces a crash loop.
+
+Magic-mode scene presets (issue #88) are the one piece of state that is shared, not per
+profile: one list of { t, preset } keyframes per video path in one file,
+magic-presets.json, behind GET and PUT /v1/magic/presets?video=<media path>. It uses the
+same atomic write, .prev copy, daily snapshot and corrupt-file recovery as the profile files.
 """
 from __future__ import annotations
 
@@ -56,6 +61,15 @@ SETUP_TTL_MS = 24 * 3600 * 1000   # setup facts are forgotten 24 h after a devic
 SETUP_MAX_DEVICES = 64
 SETUP_MAX_FILE = 256 * 1024       # the CA files are a few KB; refuse anything absurd
 DEFAULT_WEB_ROOT = "/opt/kidsmedia/web"
+MAGIC_FILE = "magic-presets.json"
+MAX_MAGIC_VIDEOS = 2000            # videos with at least one keyframe
+MAX_MAGIC_KEYFRAMES = 64           # per video
+MAX_MAGIC_BYTES = 4 * 1024 * 1024  # the whole file; 2000 videos of a few keyframes is about 13 MB, so this is the tighter cap
+MAX_VIDEO_CHARS = 512
+MAX_T = 86400                      # seconds: a keyframe time, one day
+MAX_PRESET_BYTES = 2048            # compact JSON; a cutout preset with all four groups is about 500 (measured), 17-digit floats about 900
+MAX_PRESET_MEMBERS = 16            # per object; the largest cutout group, filters, has 10
+MAX_PRESET_DEPTH = 4               # object levels; cutout's { label, values: { group: { field } } } is 3
 SETUP_STEPS = ("shortcut", "profile", "trusted")
 SETUP_SEEN_STEPS = {"shortcut": "shortcut", "trust": "trusted"}   # ?step= value -> fact
 SETUP_FILES = {"profile": ("KidsMedia-Local-CA.mobileconfig", "application/x-apple-aspen-config"),
@@ -272,6 +286,88 @@ def validate_profiles_doc(doc) -> dict:
     for k, v in aliases.items():
         validate_profile_id(k)
         validate_profile_id(v)
+    return doc
+
+
+def validate_video(v) -> str:
+    """A library path as the player holds it (`Movies/Up.mp4`, the same string as in `pos:<path>`).
+
+    The path is only ever a key here and is never opened as a file, so the segment rule is
+    about tidy keys, not traversal. `..` inside a file name ("Wait... what.mp4") is fine.
+    """
+    if (not isinstance(v, str) or not 1 <= len(v) <= MAX_VIDEO_CHARS or not _str_ok(v)
+            or "\\" in v or any(unicodedata.category(c)[0] == "C" for c in v)):
+        raise ValidationError("video must be 1 to %d printable characters, no backslash" % MAX_VIDEO_CHARS)
+    if any(seg in ("", ".", "..") for seg in v.split("/")):
+        raise ValidationError("video must be a path under /media without the /media/ prefix: "
+                              "no leading or trailing /, no empty, . or .. segment")
+    return v
+
+
+def _preset_node(node, depth: int) -> None:
+    if _scalar_ok(node):
+        return
+    if isinstance(node, dict) and 1 <= len(node) <= MAX_PRESET_MEMBERS and depth <= MAX_PRESET_DEPTH:
+        for k, m in node.items():
+            if not isinstance(k, str) or not MEMBER_RE.fullmatch(k):
+                raise ValidationError("member names must match [A-Za-z0-9_.-]{1,32}")
+            _preset_node(m, depth + 1)
+        return
+    raise ValidationError("values must be scalars or non-empty objects of at most %d members and %d levels, no arrays"
+                          % (MAX_PRESET_MEMBERS, MAX_PRESET_DEPTH))
+
+
+def validate_preset(p) -> dict:
+    """A shallow JSON object. The service checks its shape and size, not the cutout schema: the client parses that."""
+    if not isinstance(p, dict) or not p:
+        raise ValidationError("must be a non-empty object")
+    _preset_node(p, 1)
+    if len(json.dumps(p, sort_keys=True, separators=(",", ":"))) > MAX_PRESET_BYTES:
+        raise ValidationError("is over %d bytes" % MAX_PRESET_BYTES)
+    return p
+
+
+def validate_keyframes(kfs) -> list:
+    """The list, sorted by t. Two keyframes with the same t are a 400, never merged."""
+    if not isinstance(kfs, list) or len(kfs) > MAX_MAGIC_KEYFRAMES:
+        raise ValidationError("keyframes must be a list of at most %d" % MAX_MAGIC_KEYFRAMES)
+    out = []
+    for i, kf in enumerate(kfs):
+        if not isinstance(kf, dict) or set(kf) != {"t", "preset"}:
+            raise ValidationError("keyframes[%d] must be an object with exactly t and preset" % i)
+        t = kf["t"]
+        # NaN and inf never get here (the JSON parser refuses the tokens), and 1e999 fails the range test.
+        if (isinstance(t, bool) or not isinstance(t, (int, float)) or not 0 <= t <= MAX_T
+                or (t == 0 and math.copysign(1, t) < 0)):
+            raise ValidationError("keyframes[%d].t must be a number of seconds from 0 to %d" % (i, MAX_T))
+        try:
+            validate_preset(kf["preset"])
+        except ValidationError as e:
+            raise ValidationError("keyframes[%d].preset %s" % (i, e)) from None
+        out.append({"t": t, "preset": kf["preset"]})
+    out.sort(key=lambda k: k["t"])
+    for a, b in zip(out, out[1:]):
+        if a["t"] == b["t"]:
+            raise ValidationError("two keyframes share t=%s" % a["t"])
+    return out
+
+
+def validate_magic_body(body) -> list:
+    if not isinstance(body, dict) or set(body) != {"keyframes"}:
+        raise ValidationError("body must be an object with exactly keyframes")
+    return validate_keyframes(body["keyframes"])
+
+
+def validate_magic_doc(doc) -> dict:
+    """The stored file: shape only. The caps are enforced on write, so a lowered cap never discards data."""
+    if (not isinstance(doc, dict) or set(doc) != {"version", "rev", "videos"} or doc["version"] != VERSION
+            or isinstance(doc["rev"], bool) or not isinstance(doc["rev"], int) or doc["rev"] < 0
+            or not isinstance(doc["videos"], dict)):
+        raise ValidationError("not a magic presets document")
+    for video, kfs in doc["videos"].items():
+        validate_video(video)
+        if not kfs or validate_keyframes(kfs) != kfs:   # never stored empty; always sorted
+            raise ValidationError("bad keyframe list")
     return doc
 
 
@@ -497,6 +593,9 @@ class Store:
                          {"version": VERSION, "profiles": [], "aliases": {}})
         self._profiles = doc["profiles"]
         self._aliases = doc.get("aliases", {})
+        self.magic_path = os.path.join(root, MAGIC_FILE)
+        self._magic = self._load(self.magic_path, MAGIC_FILE, validate_magic_doc,
+                                 {"version": VERSION, "rev": 0, "videos": {}})
         self._states = {}
         self._floor = 0       # newest time this service has seen, from its own files
         self._behind = None   # (monotonic, floor) while the wall clock is behind the floor
@@ -593,7 +692,7 @@ class Store:
             os.makedirs(os.path.join(tmp, "profiles"))
             names = sorted(n for n in os.listdir(self.pdir)
                            if n.endswith(".json") and not n.startswith("."))
-            for rel in ["profiles.json"] + ["profiles/" + n for n in names]:
+            for rel in ["profiles.json", MAGIC_FILE] + ["profiles/" + n for n in names]:
                 src = os.path.join(self.root, rel)
                 if os.path.isfile(src):
                     with open(src, "rb") as f:
@@ -741,6 +840,36 @@ class Store:
             self._save_profiles(profiles, dict(self._aliases), archived)
             self._states.setdefault(pid, {"rev": 0, "wall": 0, "entries": {}})
             return public_profile(record)
+
+    # -- shared magic-mode presets: one list of { t, preset } per video, any profile may replace it --
+    def get_presets(self, video) -> dict:
+        validate_video(video)
+        with self.lock:
+            return {"video": video, "keyframes": list(self._magic["videos"].get(video, []))}
+
+    def put_presets(self, video, body) -> dict:
+        """Replace the whole list for `video` (last write wins, no merge). An empty list removes the video."""
+        validate_video(video)
+        # Round-trip through the stored form (members sorted by name), so a reply before a restart
+        # is byte-identical to a reply after it.
+        keyframes = json.loads(self._dump(validate_magic_body(body)))
+        with self.lock:
+            videos = self._magic["videos"]
+            if canon(keyframes) != canon(videos.get(video, [])):   # canon, not ==: 1 == true in Python
+                if keyframes and video not in videos and len(videos) >= MAX_MAGIC_VIDEOS:
+                    raise ApiError(409, "preset store is full (%d videos)" % MAX_MAGIC_VIDEOS)
+                new = dict(videos)
+                if keyframes:
+                    new[video] = keyframes
+                else:
+                    del new[video]
+                doc = {"version": VERSION, "rev": self._magic["rev"] + 1, "videos": new}
+                data = self._dump(doc)
+                if len(data) > MAX_MAGIC_BYTES:
+                    raise ApiError(409, "preset store is full (%d bytes)" % MAX_MAGIC_BYTES)
+                self._commit(self.magic_path, data)
+                self._magic = doc
+            return {"video": video, "keyframes": list(keyframes)}
 
     # -- setup progress (memory only, see SetupTracker) --
     def _setup_key(self, ip) -> str:
@@ -911,6 +1040,7 @@ ROUTES = (
     (re.compile(r"/v1/setup/profile"), {"GET": "setup_profile", "HEAD": "setup_profile"}),
     (re.compile(r"/v1/setup/profile\.crt"), {"GET": "setup_crt", "HEAD": "setup_crt"}),
     (re.compile(r"/v1/setup/seen"), {"GET": "setup_seen", "POST": "setup_seen"}),
+    (re.compile(r"/v1/magic/presets"), {"GET": "magic_get", "PUT": "magic_put"}),
     (re.compile(r"/v1/profiles/([^/]*)"), {"PUT": "put_profile"}),
     (re.compile(r"/v1/profiles/([^/]*)/state"), {"GET": "state"}),
     (re.compile(r"/v1/profiles/([^/]*)/merge"), {"POST": "merge"}),
@@ -1041,6 +1171,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._reply(200, store.list_profiles())
             if action == "state":
                 return self._reply(200, store.get_state(pid))
+            if action == "magic_get":
+                return self._reply(200, store.get_presets(self._query_param("video")))
             if action == "whoami":
                 ip = trusted_client_ip(self.client_address[0], self.headers.get("X-Real-IP"))
                 return self._reply(200, store.whoami(self._fp_param(), ip))
@@ -1056,6 +1188,8 @@ class Handler(BaseHTTPRequestHandler):
                 kind = "profile" if action == "setup_profile" else "crt"
                 return self._reply_bytes(*store.setup_file(ip, kind, record=method == "GET"))
             body = self._read_body()
+            if action == "magic_put":
+                return self._reply(200, store.put_presets(self._query_param("video"), body))
             if action == "put_profile":
                 return self._reply(200, store.put_profile(pid, body))
             if action == "adopt":
@@ -1065,8 +1199,11 @@ class Handler(BaseHTTPRequestHandler):
 
     def _query_param(self, name: str) -> str:
         """?<name>=<value>, exactly once."""
-        values = parse_qs(urlsplit(self.path).query, keep_blank_values=True,
-                          max_num_fields=10).get(name, [])
+        try:   # strict: a percent-escape that is not valid UTF-8 is a 400, never a U+FFFD inside a key
+            values = parse_qs(urlsplit(self.path).query, keep_blank_values=True,
+                              max_num_fields=10, errors="strict").get(name, [])
+        except ValueError:
+            raise ValidationError("bad query string") from None
         if len(values) != 1:
             raise ValidationError("%s is required, exactly once" % name)
         return values[0]
