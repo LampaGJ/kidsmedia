@@ -16,15 +16,20 @@ usage: python3 -I test_kidsmedia.py <KidsMedia.xml> <site-dir> [--no-return]
 The site dir holds data/library.json. Dummy media files are written under <site-dir>/media/.
 --no-return expects a Shortcut built with RETURN_TO_SHORTCUT = False (no ?x-success=...&x-cancel=... on the link).
 
-The same run also checks the KidsMedia Secure Setup Shortcut (issue #54), whatever XML was passed above:
-../KidsMedia-Secure-Setup.xml and its signed .shortcut. That Shortcut has two ways to run. The /secure page runs it with a
-text input (ping, profile, settings or trust): each of those four modes does one thing and ends in Stop and Output, with
-no alert. Run by hand with no input, or with any other text, it guides a grown-up through installing the CA profile and
-then asks https://kidsmedia.local/healthz. It needs no server here: every request is answered by a function in this file,
-and nothing ever contacts kidsmedia.local. The checks cover the URLs the plist may hold, that no other app (the Console
-app) is needed, the four modes (each tested first, each ending in an output, none showing anything), the alert words, the
-menu and Wait to Return structure, the runs for each input and for a trusted, an empty and a failing request, a match of
-the XML with what gen_secure_setup.py writes (UUIDs aside), and the signed file.
+The same run also checks the KidsMediaSetup Shortcut (issue #54), whatever XML was passed above:
+../KidsMediaSetup.xml and its signed .shortcut. The name is one word, so the file name, the name inside the plist and the
+name in the page's call cannot differ. That Shortcut has two ways to run. The /secure page runs it with a text input
+(ping, profile, settings or trust): the Shortcut copies the input into a Text (the variable Mode), and each of those four
+modes tests Mode, does one thing and ends in Stop and Output, with no alert. Run by hand with no input, or with any other
+text, it guides a grown-up through installing the CA profile and then asks the box's https trust address. It needs no
+server here: every request is answered by a function in this file, and nothing ever contacts kidsmedia.local. The checks
+cover the name and files, the URLs the plist may hold, that no other app (the Console app) is needed, that the Shortcut
+Input is read in one place only, the four modes (each tested first, each ending in an output, none showing anything), the
+parameters Shortcuts needs on every action (no empty parameter, no variable in a compare field, string tests only on a Text
+copy, no variable read before it is set, only the keys the known-good exports show), the alert words, the menu and Wait to
+Return structure, the runs for each input (a strict model of "Please choose a value for each parameter in this action.")
+and for a trusted, an empty, an untrusted and an unreachable box, a match of the XML with what gen_secure_setup.py writes
+(UUIDs aside), and the signed file.
 """
 import json
 import os
@@ -101,8 +106,13 @@ def url_encode(s, mode):
 
 
 class Runtime:
-    def __init__(self, actions, base, hotspot, answers, enc="strict", fetch=None, seed=7, shortcut_input=None):
+    def __init__(self, actions, base, hotspot, answers, enc="strict", fetch=None, seed=7, shortcut_input=None,
+                 strict_tests=False):
         self.A = actions
+        # strict_tests models the run-time error "Please choose a value for each parameter in this action.": a string test
+        # on a dictionary raises it (measured on macOS, REPLY_CONTRACT.md:23); a string test on no value is modelled the same
+        # way, the safe side, because nothing shows that Shortcuts accepts it. Off for KidsMedia, on for KidsMediaSetup.
+        self.strict_tests = strict_tests
         self.base = base
         self.hotspot = hotspot
         self.answers = list(answers)
@@ -237,6 +247,9 @@ class Runtime:
             has = render(inp).strip() != ""
             return has if code == 100 else not has
         if code in (4, 5, 8):
+            if self.strict_tests and (inp is None or isinstance(inp, (dict, list))):
+                raise Halt("Please choose a value for each parameter in this action. (a string test on %s)"
+                           % ("no value" if inp is None else type(inp).__name__))
             a = render(inp)
             b = render(self.val(p["WFConditionalActionString"]))
             return {4: a == b, 5: a != b, 8: a.startswith(b)}[code]
@@ -615,12 +628,13 @@ def find(seq, frag, key="title"):
     return hits[0]
 
 
-# ---- KidsMedia Secure Setup (issue #54) -------------------------------------------------------------------------
+# ---- KidsMediaSetup (issue #54) ---------------------------------------------------------------------------------
 HERE = os.path.dirname(os.path.abspath(__file__))
-SECURE_XML = os.path.normpath(os.path.join(HERE, os.pardir, "KidsMedia-Secure-Setup.xml"))
+SECURE_XML = os.path.normpath(os.path.join(HERE, os.pardir, "KidsMediaSetup.xml"))
 SECURE_SIGNED = SECURE_XML[:-len(".xml")] + ".shortcut"
 SECURE_GEN = os.path.join(HERE, "gen_secure_setup.py")
-S_NAME = "KidsMedia Secure Setup"
+S_NAME = "KidsMediaSetup"
+S_OLD_FILES = ("KidsMedia-Secure-Setup.xml", "KidsMedia-Secure-Setup.shortcut")  # the first build's file names
 S_SEEN_SHORTCUT = "http://kidsmedia.local/state/v1/setup/seen?step=shortcut"
 S_SEEN_TRUST = "https://kidsmedia.local/state/v1/setup/seen?step=trust"
 S_PROFILE = "http://kidsmedia.local/state/v1/setup/profile"
@@ -640,10 +654,35 @@ S_OPEN = {"ping": None, "profile": S_PROFILE, "settings": S_PREFS_PROFILE, "trus
 S_VARS = {"Seen Shortcut URL": S_SEEN_SHORTCUT, "Seen Trust URL": S_SEEN_TRUST, "Profile URL": S_PROFILE,
           "Settings Profile Link": S_PREFS_PROFILE, "Settings About Link": S_PREFS_ABOUT}
 S_MODE_VAR = {"profile": "Profile URL", "settings": "Settings Profile Link", "trust": "Settings About Link"}
+S_MODE_NAME = "Mode"  # the variable that keeps the Text copy of the Shortcut Input; every mode test reads it
+# The parameter keys each action may carry, besides UUID. Each one is written for that action by the working KidsMedia.xml or
+# a golden export of the Shortcuts Playground plugin, or named by its ToolKit v78 summary (Stop and Output: WFOutput and
+# WFNoOutputSurfaceBehavior; Open App: WFSelectedApp). WFAppIdentifier is the older Open App key that ACTIONS.md documents.
+# A GET Get Contents of URL in KidsMedia.xml carries exactly WFURL, WFHTTPMethod and ShowHeaders. The header, body, JSON and
+# Advanced keys the golden exports show are written when the author adds headers or a body; a plain GET needs none of them.
+S_KEYS = {
+    "comment": {"WFCommentActionText"},
+    "url": {"WFURLActionURL"},
+    "setvariable": {"WFVariableName", "WFInput"},
+    "gettext": {"WFTextActionText"},
+    "downloadurl": {"WFURL", "WFHTTPMethod", "ShowHeaders"},
+    "openurl": {"WFInput"},
+    "alert": {"WFAlertActionTitle", "WFAlertActionMessage", "WFAlertActionCancelButtonShown"},
+    "waittoreturn": set(),
+    "openapp": {"WFSelectedApp", "WFAppIdentifier"},
+    "output": {"WFOutput", "WFNoOutputSurfaceBehavior"},
+    "conditional": {"GroupingIdentifier", "WFControlFlowMode", "WFCondition", "WFConditionalActionString", "WFInput"},
+    "choosefrommenu": {"GroupingIdentifier", "WFControlFlowMode", "WFMenuPrompt", "WFMenuItems", "WFMenuItemTitle"},
+}
+S_NO_OUTPUT = ("Respond", "Do Nothing", "Copy to Clipboard")  # the raw ids of WFNoOutputSurfaceBehavior (ToolKit v78)
+# The top-level keys of the stopthemadness spike's STM Classify, which ran from a URL with text input on a phone and a Mac.
+S_TOP = {"WFWorkflowActions", "WFWorkflowClientVersion", "WFWorkflowHasOutputFallback", "WFWorkflowHasShortcutInputVariables",
+         "WFWorkflowIcon", "WFWorkflowImportQuestions", "WFWorkflowInputContentItemClasses", "WFWorkflowMinimumClientVersion",
+         "WFWorkflowMinimumClientVersionString", "WFWorkflowName", "WFWorkflowOutputContentItemClasses", "WFWorkflowTypes"}
 # The words the grown-up reads, written out here by hand. The steps and the two "secure mode is on" lines are the
 # owner's wording from issue #54; the menu, the hints and the Check path's "not on yet" line are the builder's.
 S_MENU = ["Set up secure mode", "Check secure mode"]
-S_MENU_PROMPT = ("KidsMedia Secure Setup\n\nThis lets your iPad trust the KidsMedia box. It takes 3 steps. "
+S_MENU_PROMPT = ("KidsMediaSetup\n\nThis lets your iPad trust the KidsMedia box. It takes 3 steps. "
                  "What would you like to do?")
 S_STEP1 = ("Step 1 of 3: Download the profile. Safari will say a website is trying to download a configuration "
            "profile. Tap Allow, then Close.")
@@ -687,6 +726,33 @@ def s_values(x, key):
             yield from s_values(v, key)
 
 
+def s_var_reads(x):
+    """The name of every named variable a parameter reads."""
+    if isinstance(x, dict):
+        if x.get("Type") == "Variable" and "VariableName" in x:
+            yield x["VariableName"]
+        for v in x.values():
+            yield from s_var_reads(v)
+    elif isinstance(x, list):
+        for v in x:
+            yield from s_var_reads(v)
+
+
+def s_empties(x, path=""):
+    """The place of every empty value: an empty string, list or dictionary, a missing value, or a token string with no text.
+    Shortcuts stops with "Please choose a value for each parameter in this action." for an empty parameter."""
+    if x is None or (isinstance(x, (str, list, dict)) and len(x) == 0):
+        yield path or "/"
+    elif isinstance(x, dict):
+        if "attachmentsByRange" in x and x.get("string") == "":
+            yield path + "/string"
+        for k, v in x.items():
+            yield from s_empties(v, path + "/" + str(k))
+    elif isinstance(x, list):
+        for i, v in enumerate(x):
+            yield from s_empties(v, path + "[%d]" % i)
+
+
 def s_uuid_normalized(doc):
     """The plist as JSON with each UUID replaced by the order it first appears in, so two builds can be compared."""
     seen = {}
@@ -701,10 +767,10 @@ def s_dig(x, *path):
     return x
 
 
-def s_is_input(inp):
-    """True when an If's input is the Shortcut Input magic variable inside the Type=Variable wrapper the validator wants."""
+def s_reads_mode(inp):
+    """True when an If's input is the variable Mode, inside the Type=Variable wrapper the validator wants."""
     return (s_dig(inp, "Type") == "Variable" and s_dig(inp, "Variable", "WFSerializationType") == "WFTextTokenAttachment"
-            and s_dig(inp, "Variable", "Value") == {"Type": "ExtensionInput"})
+            and s_dig(inp, "Variable", "Value") == {"Type": "Variable", "VariableName": S_MODE_NAME})
 
 
 def s_get_var(p):
@@ -713,7 +779,8 @@ def s_get_var(p):
 
 
 def secure_setup_checks():
-    print("12 KidsMedia Secure Setup: file, URLs, no other app, text modes, phone-home calls, structure, signed file")
+    print("12 KidsMediaSetup: name, files, URLs, no other app, the Text copy of the input, text modes, parameters, "
+          "structure, signed file")
     if not check(os.path.isfile(SECURE_XML), "the unsigned XML exists", SECURE_XML):
         return
     raw = open(SECURE_XML, "rb").read()
@@ -726,13 +793,20 @@ def secure_setup_checks():
     SETV, TXT, DL, MENU = P + "setvariable", P + "gettext", P + "downloadurl", P + "choosefrommenu"
     SHOW = {P + "alert", MENU, P + "waittoreturn", P + "openapp"}
 
+    # -- the name: one word, the same in the plist, the file names and the page's call
     check(doc.get("WFWorkflowName") == S_NAME, "the Shortcut is named exactly " + S_NAME, repr(doc.get("WFWorkflowName")))
-    check(urllib.parse.quote(S_NAME, safe="") == "KidsMedia%20Secure%20Setup" and "+" not in S_NAME,
-          "the name the page sends is KidsMedia%20Secure%20Setup: spaces, never a plus")
+    check(re.fullmatch(r"[A-Za-z0-9]+", S_NAME) is not None and urllib.parse.quote(S_NAME, safe="") == S_NAME,
+          "the name is one word of letters and digits: no space, hyphen or plus, so no file-name rule and no URL "
+          "encoding can make the page's name differ from the Shortcut's name")
+    check(os.path.basename(SECURE_XML) == S_NAME + ".xml" and os.path.basename(SECURE_SIGNED) == S_NAME + ".shortcut",
+          "the files are named after the Shortcut: iOS names an imported Shortcut after its file name")
+    stale = [f for f in S_OLD_FILES if os.path.exists(os.path.join(os.path.dirname(SECURE_XML), f))]
+    check(stale == [], "the first build's hyphenated files are gone", repr(stale))
+    check(b"Secure Setup" not in raw and b"Secure-Setup" not in raw, "the old name appears nowhere in the plist")
     icon = doc.get("WFWorkflowIcon", {})
     check(isinstance(icon.get("WFWorkflowIconGlyphNumber"), int) and isinstance(icon.get("WFWorkflowIconStartColor"), int),
           "the icon glyph and colour are set", repr(icon))
-    check(idents[:2] == [CMT, CMT] and prm[1]["WFCommentActionText"].startswith(
+    check(idents[:2] == [CMT, CMT] and (prm[1].get("WFCommentActionText") or "").startswith(
         "Shortcuts generated by Shortcuts Playground. May contain mistakes."),
           "the first two actions are Comments and the second carries the generated-by line")
     other = sorted({i for i in idents if not i.startswith(P)})
@@ -745,6 +819,8 @@ def secure_setup_checks():
           and doc.get("WFWorkflowOutputContentItemClasses") == ["WFStringContentItem"]
           and doc.get("WFWorkflowHasShortcutInputVariables") is True and doc.get("WFWorkflowTypes") == [],
           "it takes text, gives text back, says it reads the Shortcut Input, and is not offered in the Share Sheet")
+    check(set(doc) == S_TOP, "the top-level keys are exactly those of the spike's STM Classify, which ran from a URL with "
+          "text input on a phone: no no-input behaviour and no other extra", repr(sorted(set(doc) ^ S_TOP)))
 
     # -- URLs: only the three kidsmedia.local state URLs and the two prefs: links; no key; no callbacks
     found = {}
@@ -775,7 +851,7 @@ def secure_setup_checks():
     groups = {}
     for i, p in enumerate(prm):
         if "GroupingIdentifier" in p:
-            groups.setdefault(p["GroupingIdentifier"], []).append((p["WFControlFlowMode"], i))
+            groups.setdefault(p["GroupingIdentifier"], []).append((p.get("WFControlFlowMode"), i))
 
     def shape(mem):
         modes = [m for m, _ in mem]
@@ -786,25 +862,36 @@ def secure_setup_checks():
     for mem in groups.values():
         if idents[mem[0][1]] == MENU:
             st = prm[mem[0][1]]
-            pr = st["WFMenuPrompt"] if isinstance(st["WFMenuPrompt"], str) else repr(st["WFMenuPrompt"])
-            menus[pr] = (st["WFMenuItems"], [prm[i]["WFMenuItemTitle"] for m, i in mem if m == 1])
+            pr = st.get("WFMenuPrompt") if isinstance(st.get("WFMenuPrompt"), str) else repr(st.get("WFMenuPrompt"))
+            menus[pr] = (st.get("WFMenuItems"), [prm[i].get("WFMenuItemTitle") for m, i in mem if m == 1])
     check(len(menus) == 3 and all(items == cases for items, cases in menus.values()),
           "three menus, and each one's cases match its items", repr(menus))
     check(menus.get(S_MENU_PROMPT, ([], []))[0] == S_MENU, "the main menu offers Set up secure mode and Check secure mode")
     check(menus.get(S_STEP2, ([], []))[0] == [S_DEEP2, S_PLAIN], "step 2 is a menu: the profile page link, or Open Settings")
     check(menus.get(S_STEP3, ([], []))[0] == [S_DEEP3, S_PLAIN], "step 3 is a menu: the About page link, or Open Settings")
 
+    # -- the Text copy of the Shortcut Input: the only place it is read
+    starts = [i for i, (x, p) in enumerate(zip(idents, prm)) if x == COND and p.get("WFControlFlowMode") == 0]
+    mode_ifs = [i for i in starts if s_reads_mode(prm[i].get("WFInput"))]
+    readers = [i for i, p in enumerate(prm) if "ExtensionInput" in list(s_values(p, "Type"))]
+    ti = readers[0] if len(readers) == 1 else -1
+    want_copy = {"Value": {"string": "￼", "attachmentsByRange": {"{0, 1}": {"Type": "ExtensionInput"}}},
+                 "WFSerializationType": "WFTextTokenString"}
+    check(len(readers) == 1 and idents[ti] == TXT and prm[ti].get("WFTextActionText") == want_copy,
+          "the Shortcut Input is read in one place only: a Text that holds nothing else", repr(readers))
+    check(ti >= 2 and bool(mode_ifs) and ti < mode_ifs[0] and idents[ti + 1] == SETV
+          and prm[ti + 1].get("WFVariableName") == S_MODE_NAME
+          and s_dig(prm[ti + 1], "WFInput", "Value", "OutputUUID") == prm[ti].get("UUID")
+          and s_dig(prm[ti + 1], "WFInput", "WFSerializationType") == "WFTextTokenAttachment",
+          "Set Variable keeps that Text as Mode, straight after it and before every test")
+
     # -- the four text modes: tested first, each ends in Stop and Output, none shows anything
-    starts = [i for i, (x, p) in enumerate(zip(idents, prm)) if x == COND and p["WFControlFlowMode"] == 0]
-    mode_ifs = [i for i in starts if s_is_input(prm[i].get("WFInput"))]
     check([(prm[i].get("WFCondition"), prm[i].get("WFConditionalActionString")) for i in mode_ifs] == [(4, m) for m in S_MODES],
-          "four Ifs test the Shortcut Input with Is (code 4) against ping, profile, settings and trust, in that order",
+          "four Ifs test the variable Mode with Is (code 4) against ping, profile, settings and trust, in that order",
           repr([(prm[i].get("WFCondition"), prm[i].get("WFConditionalActionString")) for i in mode_ifs]))
-    check(sum(1 for s in s_strings(doc) if s == "ExtensionInput") == len(mode_ifs),
-          "the Shortcut Input is read only by those Ifs")
-    check(bool(mode_ifs) and set(idents[:mode_ifs[0]]) <= {CMT, URLA, SETV},
-          "only Comments, address URLs and Set Variable come before the ping test: nothing is shown, opened or "
-          "requested first")
+    check(bool(mode_ifs) and set(idents[:mode_ifs[0]]) <= {CMT, URLA, SETV, TXT},
+          "only Comments, the Mode Text, address URLs and Set Variable come before the ping test: nothing is shown, "
+          "opened or requested first")
 
     def end_of(i):
         return groups[prm[i]["GroupingIdentifier"]][-1][1]
@@ -816,13 +903,13 @@ def secure_setup_checks():
     for m, i in zip(S_MODES, mode_ifs):
         bodies[m] = ([idents[j].replace(P, "") for j in range(i + 1, end_of(i))]
                      if len(groups[prm[i]["GroupingIdentifier"]]) == 2 else None)
-    want_bodies = {"ping": ["downloadurl", "gettext", "output"],
-                   "profile": ["openurl", "downloadurl", "gettext", "output"],
-                   "settings": ["openurl", "downloadurl", "gettext", "output"],
-                   "trust": ["openurl", "downloadurl", "downloadurl", "gettext", "output"]}
-    check(bodies == want_bodies, "each mode does only this: ping a request, a Text and Stop and Output; profile and "
-          "settings Open URL, a request, a Text and Stop and Output; trust Open URL, two requests, a Text and Stop and "
-          "Output; no alert, menu, wait or Otherwise branch", repr(bodies))
+    want_bodies = {"ping": ["downloadurl", "output"],
+                   "profile": ["openurl", "downloadurl", "output"],
+                   "settings": ["openurl", "downloadurl", "output"],
+                   "trust": ["openurl", "downloadurl", "downloadurl", "output"]}
+    check(bodies == want_bodies, "each mode does only this: ping a request and Stop and Output; profile and settings Open "
+          "URL, a request and Stop and Output; trust Open URL, two requests and Stop and Output; no alert, menu, wait or "
+          "Otherwise branch", repr(bodies))
     check((bodies.get("ping") or [None])[0] == "downloadurl" and all((bodies.get(m) or [None])[0] == "openurl" for m in S_MODES[1:]),
           "ping tells the box first; profile, settings and trust open their page before any request, so a failed "
           "request cannot stop Safari or Settings from opening")
@@ -835,20 +922,21 @@ def secure_setup_checks():
           "makes the https call (the Seen Trust URL variable)", repr(calls))
     used = set(s_values(doc, "OutputUUID"))
     mode_dls = [j for i in mode_ifs for j in range(i + 1, end_of(i)) if idents[j] == DL]
-    check(len(mode_dls) == 5 and all(prm[j].get("WFHTTPMethod") == "GET" and prm[j]["UUID"] not in used for j in mode_dls),
+    check(len(mode_dls) == 5 and all(prm[j].get("WFHTTPMethod") == "GET" and prm[j].get("UUID") not in used for j in mode_dls),
           "the five requests in the modes are GET, and nothing reads their replies", repr(len(mode_dls)))
     wired = []
     for m, i in zip(S_MODES, mode_ifs):
-        o, t = end_of(i) - 1, end_of(i) - 2
-        wired.append(idents[o] == OUTP and idents[t] == TXT and prm[t].get("WFTextActionText") == S_OUT[m]
-                     and s_dig(prm[o], "WFOutput", "WFSerializationType") == "WFTextTokenAttachment"
-                     and s_dig(prm[o], "WFOutput", "Value", "Type") == "ActionOutput"
-                     and s_dig(prm[o], "WFOutput", "Value", "OutputUUID") == prm[t].get("UUID")
-                     and prm[o].get("WFNoOutputSurfaceBehavior") == "Do Nothing")
+        o = end_of(i) - 1
+        wired.append(idents[o] == OUTP and set(prm[o]) == {"UUID", "WFOutput", "WFNoOutputSurfaceBehavior"}
+                     and prm[o]["WFOutput"] == S_OUT[m] and prm[o]["WFNoOutputSurfaceBehavior"] == "Do Nothing")
     check(len(wired) == 4 and all(wired),
-          "the last action of each mode is Stop and Output of a Text that holds pong, profile, settings or trust, "
-          "with Do Nothing when nothing takes the output", repr(wired))
+          "the last action of each mode is Stop and Output with the word pong, profile, settings or trust as plain text "
+          "(WFOutput is a text parameter) and Do Nothing when nothing takes the output", repr(wired))
     check(idents.count(OUTP) == 4, "Stop and Output appears four times, once for each mode and nowhere else")
+    outs = [p for x, p in zip(idents, prm) if x == OUTP]
+    check(all(p.get("WFNoOutputSurfaceBehavior") in S_NO_OUTPUT and isinstance(p.get("WFOutput"), str) and p.get("WFOutput") != ""
+              for p in outs), "Stop and Output holds a raw id from ToolKit (Respond, Do Nothing or Copy to Clipboard) and a "
+          "non-empty text", repr([(p.get("WFNoOutputSurfaceBehavior"), p.get("WFOutput")) for p in outs]))
     opens = [idents[i + 1] == OPEN and s_dig(prm[i + 1], "WFInput", "Value", "VariableName") == S_MODE_VAR[m]
              for m, i in zip(S_MODES[1:], mode_ifs[1:])]
     check(len(opens) == 3 and all(opens), "profile, settings and trust each open their own link variable first", repr(opens))
@@ -863,29 +951,28 @@ def secure_setup_checks():
           "before the modes that use them", repr({n: holds(n, u) for n, u in S_VARS.items()}))
 
     # -- the walkthrough: the same first call, alerts, Ifs on the reply, requests, waits, Open URL, Open App
-    m_starts = [i for i, (x, p) in enumerate(zip(idents, prm)) if x == MENU and p["WFControlFlowMode"] == 0]
+    m_starts = [i for i, (x, p) in enumerate(zip(idents, prm)) if x == MENU and p.get("WFControlFlowMode") == 0]
     j = (m_starts[0] - 1) if m_starts else -1
     while j >= 0 and idents[j] == CMT:
         j -= 1
     check(bool(m_starts) and j > last_mode_end and idents[j] == DL and s_get_var(prm[j]) == "Seen Shortcut URL"
           and prm[j].get("UUID") not in used and all(idents[k] == CMT for k in range(last_mode_end + 1, j)),
           "the walkthrough starts with the same call to the box, straight after the four modes and before the main menu")
-    al = [(p["WFAlertActionTitle"], p["WFAlertActionMessage"], p["WFAlertActionCancelButtonShown"])
+    al = [(p.get("WFAlertActionTitle"), p.get("WFAlertActionMessage"), p.get("WFAlertActionCancelButtonShown"))
           for i, p in zip(idents, prm) if i == P + "alert"]
     said = sorted(m if isinstance(m, str) else repr(m) for _, m, _ in al)  # a token dict would be a reading of something
     check(said == sorted([S_STEP1, S_HINT_SETUP, S_HINT_CHECK, S_ON_ALREADY, S_ON_DONE, S_OFF_SETUP, S_OFF_CHECK]),
           "the seven alerts say exactly these words", repr(said))
     check(all(t == S_NAME and c is False for t, _, c in al), "every alert is titled with the Shortcut's name and has only an OK button")
-    conds = [p for i, p in zip(idents, prm) if i == COND and p["WFControlFlowMode"] == 0]
-    replies = [p for p in conds if not s_is_input(p.get("WFInput"))]
-    check(len(conds) == 6 and len(replies) == 2, "six Ifs: the four mode tests and the two tests of the reply")
-    check(all(p["WFCondition"] == 100 for p in replies), "both Ifs on the reply test 'has any value' (code 100)",
-          repr([p["WFCondition"] for p in replies]))
+    replies = [prm[i] for i in starts if not s_reads_mode(prm[i].get("WFInput"))]
+    check(len(starts) == 6 and len(replies) == 2, "six Ifs: the four mode tests and the two tests of the reply")
+    check(all(p.get("WFCondition") == 100 for p in replies), "both Ifs on the reply test 'has any value' (code 100)",
+          repr([p.get("WFCondition") for p in replies]))
     check(all(s_dig(p, "WFInput", "Variable", "Value", "VariableName") == "Trust Reply" for p in replies),
           "both Ifs on the reply test the Trust Reply text copy")
     check(not any("WFConditionalActionString" in p or "WFNumberValue" in p for p in replies),
           "no If on the reply compares it with a literal, so the reply is never text-tested (REPLY_CONTRACT rule 2); "
-          "only the four mode Ifs compare, and they compare the Shortcut Input, which the caller types")
+          "only the four mode Ifs compare, and they compare the Mode text, which the caller typed")
     dl = [i for i, x in enumerate(idents) if x == DL]
     check(len(dl) == 8 and all(prm[i].get("WFHTTPMethod") == "GET" for i in dl),
           "eight Get Contents of URL actions, all GET: five in the modes, one starting the walkthrough, two in its checks",
@@ -905,9 +992,65 @@ def secure_setup_checks():
     check(len(waits) == 5 and all(prev_real(i) in (OPEN, P + "openapp") for i in waits),
           "five Wait to Return actions, each straight after an Open URL or an Open App", repr(len(waits)))
     apps = [p for i, p in zip(idents, prm) if i == P + "openapp"]
-    check(len(apps) == 2 and all(p["WFAppIdentifier"] == S_SETTINGS and p["WFSelectedApp"]["BundleIdentifier"] == S_SETTINGS
-                                 for p in apps), "both Open App actions open Settings (" + S_SETTINGS + ")")
+    check(len(apps) == 2 and all(set(s_dig(p, "WFSelectedApp") or {}) == {"BundleIdentifier", "Name", "TeamIdentifier"}
+                                 and s_dig(p, "WFSelectedApp", "BundleIdentifier") == p.get("WFAppIdentifier") == S_SETTINGS
+                                 and s_dig(p, "WFSelectedApp", "Name") == "Settings" for p in apps),
+          "both Open App actions open Settings (" + S_SETTINGS + ") and write the app descriptor of ToolKit's WFSelectedApp: "
+          "BundleIdentifier, Name and TeamIdentifier")
     check(idents.count(OPEN) == 6, "six Open URL actions: three in the modes and three in the walkthrough")
+
+    # -- parameters: what Shortcuts needs on every action. These are the documented causes of the run-time error
+    #    "Please choose a value for each parameter in this action." (REPLY_CONTRACT.md:23-25, BEST_PRACTICES.md:362)
+    empty = [(i, idents[i].replace(P, ""), e) for i, p in enumerate(prm) for e in s_empties(p)]
+    check(not empty, "no action has an empty parameter: no empty text, list or dictionary, and no token string with no "
+          "text (cause 1)", repr(empty[:4]))
+    check(all(isinstance(prm[i].get("WFConditionalActionString", ""), str) for i in starts),
+          "no If holds a variable in its compare field: every compare text is a plain string (cause 2)")
+    by_uuid = {p["UUID"]: x for x, p in zip(idents, prm) if "UUID" in p}
+    kept = {}
+    for x, p in zip(idents, prm):
+        if x == SETV:
+            kept.setdefault(p["WFVariableName"], set()).add(by_uuid.get(s_dig(p, "WFInput", "Value", "OutputUUID")))
+    text_copy = []
+    for i in starts:
+        w = s_dig(prm[i].get("WFInput"), "Variable", "Value")
+        name = w.get("VariableName") if isinstance(w, dict) and w.get("Type") == "Variable" else None
+        text_copy.append(name is not None and kept.get(name) == {TXT})
+    check(len(starts) == 6 and all(text_copy),
+          "every one of the six Ifs tests a named variable that keeps a Text action's output, so a string or existence "
+          "test never reads the Shortcut Input, a reply or a dictionary itself (cause 3)", repr(text_copy))
+    scope, sets_at, branch_no, unset = [], [], {}, []
+    for i, (x, p) in enumerate(zip(idents, prm)):
+        flow, gid = p.get("WFControlFlowMode"), p.get("GroupingIdentifier")
+        if x in (COND, MENU) and flow is not None:
+            if flow == 0:
+                branch_no[gid] = 0
+                scope.append((gid, 0))
+            elif flow == 1:
+                branch_no[gid] += 1
+                scope[-1] = (gid, branch_no[gid])
+            else:
+                scope.pop()
+        here = tuple(scope)
+        for name in set(s_var_reads(p)):
+            if not any(n == name and here[:len(sp)] == sp for n, sp in sets_at):
+                unset.append((i, x.replace(P, ""), name))
+        if x == SETV:
+            sets_at.append((p["WFVariableName"], here))
+    check(not unset, "every named variable is set before it is read, in a block that encloses the read (no variable is "
+          "unset on any path)", repr(unset[:4]))
+    bad_keys = [(i, x.replace(P, ""), sorted(set(p) - S_KEYS.get(x.replace(P, ""), set()) - {"UUID"}))
+                for i, (x, p) in enumerate(zip(idents, prm))
+                if x.replace(P, "") not in S_KEYS or set(p) - S_KEYS[x.replace(P, "")] - {"UUID"}]
+    check(not bad_keys, "every action carries only parameter keys that the working KidsMedia.xml, the golden exports or "
+          "the ToolKit v78 summary show for that action", repr(bad_keys[:4]))
+    check(all(set(prm[i]) == {"UUID", "WFURL", "WFHTTPMethod", "ShowHeaders"} and prm[i]["ShowHeaders"] is False
+              and isinstance(prm[i].get("WFURL"), dict) for i in dl),
+          "each Get Contents of URL carries exactly the keys a GET carries in the working KidsMedia.xml: WFURL, "
+          "WFHTTPMethod, ShowHeaders (no body, header or JSON keys)")
+    check(all(isinstance(prm[i].get("WFInput"), dict) and prm[i]["WFInput"].get("WFSerializationType") == "WFTextTokenAttachment"
+              for i in range(len(idents)) if idents[i] == OPEN),
+          "each Open URL takes its URL as a variable attachment, the form the working KidsMedia.xml uses")
 
     # -- the XML is what the generator writes (UUIDs aside)
     tmpd = tempfile.mkdtemp(prefix="km-secure-")
@@ -927,8 +1070,9 @@ def secure_setup_checks():
         check(sraw[:4] == b"AEA1", "the signed file is an Apple Encrypted Archive, the container shortcuts sign writes", repr(sraw[:4]))
         check(sraw != raw, "the signed file is not the unsigned XML")
 
-    # -- runs: every request is answered here, nothing contacts kidsmedia.local
-    print("13 KidsMedia Secure Setup: runs for each input, and for a trusted, an empty, an untrusted and an unreachable box")
+    # -- runs: every request is answered here, nothing contacts kidsmedia.local. The runs use the strict model of
+    #    "Please choose a value for each parameter": a string test on no value, or on a list or dictionary, stops the run.
+    print("13 KidsMediaSetup: runs for each input, and for a trusted, an empty, an untrusted and an unreachable box")
 
     def box_ok(url):  # the box answers both seen calls with its JSON
         return S_REPLY
@@ -961,7 +1105,8 @@ def secure_setup_checks():
     runs = []
 
     def scenario(label, answers, fetch, want, error=None, shortcut_input=None):
-        rt = Runtime(actions, "http://127.0.0.1:9", "http://127.0.0.1:9", answers, fetch=fetch, shortcut_input=shortcut_input)
+        rt = Runtime(actions, "http://127.0.0.1:9", "http://127.0.0.1:9", answers, fetch=fetch,
+                     shortcut_input=shortcut_input, strict_tests=True)
         rt.run()
         runs.append(rt)
         if error:
@@ -998,6 +1143,8 @@ def secure_setup_checks():
                  start + deep2 + deep3 + finish(S_HINT_SETUP, S_ON_DONE), shortcut_input=text_in)
     scenario("check, the text 'pong' is not a mode, trusted", [S_MENU[1]], box_ok,
              call1 + [("menu", S_MENU[1])] + finish(S_HINT_CHECK, S_ON_ALREADY), shortcut_input="pong")
+    check(r1.vars.get(S_MODE_NAME) == "" and r1.shortcut_input is None,
+          "a run with no input keeps an empty Text in Mode, and goes on to the walkthrough", repr(r1.vars.get(S_MODE_NAME)))
 
     mp = prompts(r1, "menu")
     check([p for p, _ in mp] == [S_MENU_PROMPT, S_STEP2, S_STEP3],
@@ -1029,7 +1176,8 @@ def secure_setup_checks():
     mruns, bad_runs = [], []
 
     def mode_run(word, fetch, want, error=None):
-        rt = Runtime(actions, "http://127.0.0.1:9", "http://127.0.0.1:9", [], fetch=fetch, shortcut_input=word)
+        rt = Runtime(actions, "http://127.0.0.1:9", "http://127.0.0.1:9", [], fetch=fetch, shortcut_input=word,
+                     strict_tests=True)
         rt.run()
         (bad_runs if error else mruns).append(rt)
         tag = "text %s, %s" % (word, "box unreachable" if fetch is box_off else "https call fails" if fetch is untrusted
@@ -1040,6 +1188,7 @@ def secure_setup_checks():
         else:
             check(rt.error is None, tag + ": no runtime error", repr(rt.error))
             check(rt.output == S_OUT[word], tag + ": the output the page reads is %r" % S_OUT[word], repr(rt.output))
+            check(rt.vars.get(S_MODE_NAME) == word, tag + ": Mode holds the text the page sent", repr(rt.vars.get(S_MODE_NAME)))
         check(ev(rt) == want, tag + ": it does only this, in this order", repr(ev(rt)))
         return rt
 
@@ -1068,6 +1217,24 @@ def secure_setup_checks():
     check(set(fetched) == {S_SEEN_SHORTCUT, S_SEEN_TRUST} and all(u.startswith("https://") == (u == S_SEEN_TRUST) for u in fetched),
           "Get Contents of URL goes only to the two seen URLs, and only the trust call uses https")
     check(sorted(str(rt.output) for rt in mruns) == sorted(S_OUT.values()), "the four modes give back four different words")
+
+    # the strict model can fail: the first build's mode tests read the Shortcut Input itself, and on a run from the app
+    # (no input) the model stops that run with the error the owner saw ("Please choose a value for each parameter")
+    import copy
+    old = copy.deepcopy(actions)
+    first_if = next(i for i, a in enumerate(old) if a["WFWorkflowActionIdentifier"] == COND
+                    and a["WFWorkflowActionParameters"]["WFControlFlowMode"] == 0)
+    old[first_if]["WFWorkflowActionParameters"]["WFInput"] = {
+        "Type": "Variable", "Variable": {"Value": {"Type": "ExtensionInput"}, "WFSerializationType": "WFTextTokenAttachment"}}
+    ro = Runtime(old, "http://127.0.0.1:9", "http://127.0.0.1:9", [S_MENU[1]], fetch=box_ok, shortcut_input=None, strict_tests=True)
+    ro.run()
+    check(isinstance(ro.error, Halt) and "Please choose a value for each parameter" in str(ro.error),
+          "the strict model stops a run with no input when a mode test reads the Shortcut Input itself (the first build)",
+          repr(ro.error))
+    ro2 = Runtime(old, "http://127.0.0.1:9", "http://127.0.0.1:9", [], fetch=box_ok, shortcut_input="ping", strict_tests=True)
+    ro2.run()
+    check(ro2.error is None and ro2.output == "pong",
+          "the same first-build test is fine when the page sends text: the failure is the run with no input only", repr(ro2.error))
 
 
 def main():

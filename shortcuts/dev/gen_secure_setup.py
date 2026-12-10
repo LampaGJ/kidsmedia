@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the KidsMedia Secure Setup Shortcut as an XML plist.
+"""Generate the KidsMediaSetup Shortcut as an XML plist.
 
 usage: python3 -I gen_secure_setup.py <out.xml>
 Every UUID comes from the system uuidgen. Plain stdlib (plistlib, subprocess).
@@ -7,6 +7,12 @@ Every UUID comes from the system uuidgen. Plain stdlib (plistlib, subprocess).
 What it is for (issue #54). iOS cannot install a configuration profile, and cannot switch on full trust for a root
 certificate, from a Shortcut: only an MDM can. So the Shortcut does the parts it can (open the profile download, open
 Settings at the right page, tell the box what ran, check the result) and the grown-up does the taps.
+
+The name. One word, KidsMediaSetup, with no space and no hyphen: in the plist, in the file names (KidsMediaSetup.xml and
+KidsMediaSetup.shortcut) and in the page's call (name=KidsMediaSetup). iOS names an imported Shortcut after its FILE name,
+not after the name inside the plist. The first build was "KidsMedia Secure Setup" inside and KidsMedia-Secure-Setup.shortcut
+as a file; it imported under the hyphenated name, and the page's call with the spaced name matched nothing (owner's iPad
+test, 2026-12-09). A word of letters only reads the same in a file name, a plist and a URL, with no encoding rule to break it.
 
 Two ways to run it, chosen by the Shortcut Input (text), which is tested before anything is shown:
   1. Run by the /secure page with a short text. Four modes, no alert, no menu, each ends in Stop and Output:
@@ -19,8 +25,17 @@ Two ways to run it, chosen by the Shortcut Input (text), which is tested before 
 The page, not this Shortcut, shows the instructions in the four modes, and a Shortcut cannot tell whether a prefs: link
 worked, so those modes have no fallback button: they open the link and end.
 
-No Console logging. The owner's devices have no Console app, so the Shortcut needs only Shortcuts and Safari. The build
-with Console logger actions is in git history (commit 20cfc01).
+The modes read a Text copy of the Shortcut Input, never the Shortcut Input itself. Shortcuts stops a run with "Please choose
+a value for each parameter in this action." for a string test on anything but a Text value (the plugin's REPLY_CONTRACT.md,
+measured on a Detect Dictionary result; the same words come from an empty parameter and from a variable in an If compare
+field). The four mode tests are string tests, and on a run from the Shortcuts app there is no input at all: nothing shows that
+Shortcuts accepts a string test on that. So the first actions are Text (holding only the Shortcut Input), then Set Variable
+"Mode", and each mode tests Mode. No input gives an empty Text that matches no mode, so the run goes on to the walkthrough.
+A Text that holds only the Shortcut Input is the form the stopthemadness spike's STM Classify (proven on a phone) and a golden
+export use; Text, Set Variable, then a compare with a literal is the pattern the plugin measured on a device.
+
+No Console logging. The owner's devices have no Console app, so the Shortcut needs only Shortcuts and Safari. The build with
+Console logger actions is in git history (commit 20cfc01).
 
 Phoning home (the owner's addition to #54, 2026-12-09: "use any combination of js, shortcut, on-device shortcut via ssh
 to pi etc"). The Shortcut tells the box what ran with plain Get Contents of URL calls, not SSH (that would put a Pi login
@@ -41,24 +56,23 @@ failure counts (box off, no Wi-Fi, Local Network access refused, certificate not
   from opening. A call after Open URL runs while Shortcuts is in the background: it may run late, or only when you come
   back to Shortcuts (not verified on a device).
 - trust also makes the https call, after the other. While trust is still off, which is the usual case when this mode
-  runs, that call fails and the run ends in Shortcuts' error, always after Settings has opened. Pass no x-success and no
+  runs, that call fails and the run ends in Shortcuts' own error, always after Settings has opened. Pass no x-success and no
   x-error for profile, settings or trust: either one opens the page again at once and pulls Safari back over Settings.
 
 Calling it from a web page. Lessons from the stopthemadness spike (its claudedocs/research/2026-12-06-shortcuts-roundtrip/
 findings.md), which ran a text-in, text-out Shortcut from page JS on macOS and on an iPhone:
-- The page navigates to  shortcuts://x-callback-url/run-shortcut?name=<name>&input=text&text=<mode>&x-success=<url>&x-error=<url>
+- The page navigates to  shortcuts://x-callback-url/run-shortcut?name=KidsMediaSetup&input=text&text=<mode>&x-success=<url>&x-error=<url>
   Shortcuts runs and opens x-success with the output appended as ?result= (URL-encoded). x-error adds ?errorMessage= and
   ?errorCode=.
-- Write the spaces of the name as %20. URLSearchParams writes "+", which the scheme does not decode: the name then matches
-  nothing and NOTHING happens, with no error callback. So a missing Shortcut cannot be told from x-error alone; a page that
-  left for a ping and came back with no ?result= and no ?errorMessage= should treat the Shortcut as missing.
+- A name with a space must be written %20; URLSearchParams writes "+", which the scheme does not decode, so the name then
+  matches nothing and NOTHING happens, with no error callback. KidsMediaSetup has no space, so neither can bite. A missing
+  Shortcut still cannot be told from x-error alone: a page that left for a ping and came back with no ?result= and no
+  ?errorMessage= should treat the Shortcut as missing.
 - Safari is the reliable host: it asks "Open in Shortcuts?". Another default browser may swallow shortcuts:// with no prompt.
 - It is a navigation round trip: the page reloads at x-success, so carry state across it (sessionStorage or the return URL).
   The x-success address must be reachable from the iPad (the box: kidsmedia.local), not 127.0.0.1.
 - Sign with mode anyone so the file imports without a trust prompt.
 - Every mode ends in Stop and Output, so x-success fires the moment the run ends (not verified on a device).
-- The imported name may follow the FILE name (not verified). Serve the file as "KidsMedia Secure Setup.shortcut" (spaces;
-  Content-Disposition does it), not as the hyphenated name in the repo, or the page's name will not match.
 - The profile address no longer ends in .mobileconfig. Safari decides from the reply's Content-Type
   (application/x-apple-aspen-config), so the box has to send it.
 
@@ -70,9 +84,9 @@ Research notes (read before changing the flow):
 - The documented way to turn an error into a branch is the x-error callback of the run-shortcut URL scheme, which the page
   uses (above); the walkthrough has no page to call back, so it does not.
 - The check calls the box's trust address over https. A completed https request is the proof that the certificate is
-  trusted, so the Shortcut does not compare the reply: the If only tests that the box sent some text back (REPLY_CONTRACT.md
-  rule 2 forbids a text test on a reply). The four mode Ifs compare the Shortcut Input, a typed value the caller sends, not a
-  reply, so the rule does not apply to them.
+  trusted, so the Shortcut does not compare the reply: the If only tests that the box sent some text back, on a Text copy of
+  the reply (REPLY_CONTRACT.md rule 2 forbids a text test on a reply itself). The four mode Ifs compare the Mode variable, a
+  Text copy of a typed value the caller sends, not a reply, so the rule does not touch them.
 
 State table for the check (one branch per state):
   1. The request completes with some text ........ certificate trusted  -> "Secure mode is on" alert
@@ -85,10 +99,15 @@ The two prefs: links are undocumented Settings deep links. Apple documents no li
 may open Settings on another page, or only on its first page, so every walkthrough step names the taps in words and has
 a plain Open Settings button.
 
-Stop and Output (is.workflow.actions.output) has keys WFOutput, WFNoOutputSurfaceBehavior ("Respond", "Do Nothing" or
-"Copy to Clipboard") and WFResponse in the bundled ToolKit v78 summary, and no golden example. WFOutput is the Text
-action's output attached as a variable, the usual shape. "Do Nothing" keeps a result sheet from appearing when no caller
-takes the output. Input and output are declared as text, like the spike's Shortcut (WFStringContentItem).
+Stop and Output (is.workflow.actions.output) has keys WFOutput, WFNoOutputSurfaceBehavior and WFResponse in the bundled
+ToolKit v78 summary, and no golden example. WFOutput is a text parameter there (type str), so the mode's word is written
+as plain text, the way a typed value is written in every known-good text parameter. WFNoOutputSurfaceBehavior takes the raw
+ids "Respond", "Do Nothing" or "Copy to Clipboard" (also from ToolKit); "Do Nothing" keeps a result sheet from appearing
+when no caller takes the output. Input and output are declared as text, like the spike's Shortcut (WFStringContentItem).
+
+Open App (is.workflow.actions.openapp): the ToolKit v78 summary names WFSelectedApp (an app descriptor with
+BundleIdentifier, Name and TeamIdentifier, "0000000000" for Apple's own apps) and no WFAppIdentifier; the plugin's ACTIONS.md
+documents WFAppIdentifier, an older key that exports still carry. Both are written. Wait to Return has no parameters.
 """
 import plistlib
 import subprocess
@@ -99,7 +118,7 @@ OBJ = "￼"
 A = []
 
 # ---- settings: change here, run this script, validate, sign ---------------------------------------
-SHORTCUT_NAME = "KidsMedia Secure Setup"
+SHORTCUT_NAME = "KidsMediaSetup"
 # The addresses the Shortcut uses. Safari is sent only to PROFILE_URL; Get Contents of URL goes only to the two seen URLs.
 SEEN_SHORTCUT_URL = "http://kidsmedia.local/state/v1/setup/seen?step=shortcut"
 SEEN_TRUST_URL = "https://kidsmedia.local/state/v1/setup/seen?step=trust"
@@ -113,11 +132,12 @@ MODES = ("ping", "profile", "settings", "trust")
 OUTPUT_OF = {"ping": "pong", "profile": "profile", "settings": "settings", "trust": "trust"}
 # What each mode opens first (the name of the variable that holds the link); ping opens nothing.
 OPENS = {"ping": None, "profile": "Profile URL", "settings": "Settings Profile Link", "trust": "Settings About Link"}
-SHORTCUT_INPUT = {"Type": "ExtensionInput"}  # the magic variable Shortcut Input
+SHORTCUT_INPUT = {"Type": "ExtensionInput"}  # the magic variable Shortcut Input, only ever put inside a Text
+MODE_VAR = "Mode"  # the variable that holds the Text copy of the Shortcut Input
 IS = 4  # WFCondition code for the text test "Is"
 
 # ---- words the grown-up reads (plain and short) ----------------------------------------------------
-MENU_PROMPT = ("KidsMedia Secure Setup\n\nThis lets your iPad trust the KidsMedia box. It takes 3 steps. "
+MENU_PROMPT = ("KidsMediaSetup\n\nThis lets your iPad trust the KidsMedia box. It takes 3 steps. "
                "What would you like to do?")
 MENU_SETUP, MENU_CHECK = "Set up secure mode", "Check secure mode"
 STEP1 = ("Step 1 of 3: Download the profile. Safari will say a website is trying to download a configuration "
@@ -244,11 +264,10 @@ def phone_home(url_var):
 
 
 def stop_and_output(word):
-    """A Text action holding the word, then Stop and Output that Text. The run ends here. "Do Nothing" for nowhere to
-    output: when no caller takes the output (the page may leave out x-success) no result sheet appears."""
-    t = text(word)
-    act("is.workflow.actions.output", {"WFOutput": att(out(t, "Text")), "WFNoOutputSurfaceBehavior": "Do Nothing"},
-        newid())
+    """Stop and Output with the word as plain text (WFOutput is a text parameter), no Text action before it. The run ends
+    here. "Do Nothing" for nowhere to output: when no caller takes the output (the page may leave out x-success) no result
+    sheet appears."""
+    act("is.workflow.actions.output", {"WFOutput": word, "WFNoOutputSurfaceBehavior": "Do Nothing"}, newid())
 
 
 # ---- control flow ---------------------------------------------------------
@@ -283,12 +302,23 @@ def menu(prompt, items, bodies, c):
 
 
 # ---- blocks ---------------------------------------------------------------
+def mode_copy():
+    """Text holding only the Shortcut Input, then Set Variable Mode. The only place the Shortcut Input is read. No input
+    gives an empty Text, which matches no mode."""
+    comment("--- MODE ---\n- Text holds the Shortcut Input, the text the /secure page sends (ping, profile, settings or "
+            "trust), or nothing when you run the Shortcut by hand\n- Set Variable keeps that Text as Mode\n"
+            "- Every test below is a test of Mode, a Text. Shortcuts stops with an error for a string test on anything "
+            "that is not a Text, and nothing shows that it accepts one on a missing input\n"
+            "- No input gives an empty Mode that matches no mode, so the guided walkthrough runs")
+    setvar(MODE_VAR, out(text(SHORTCUT_INPUT), "Text"))
+
+
 def mode(word, c):
-    """One text mode. If the Shortcut Input is the word: ping tells the box first; the others open their link first and
-    tell the box after, so a failed call cannot stop the page opening (the trust mode also makes the https call). Then
-    Stop and Output. No alert, no menu, no Wait to Return, so the run ends in this branch and nothing below it runs. There
-    is no fallback button, because a Shortcut cannot tell whether a prefs: link worked."""
-    g = if_(IS, SHORTCUT_INPUT, c, word)
+    """One text mode. If Mode is the word: ping tells the box first; the others open their link first and tell the box
+    after, so a failed call cannot stop the page opening (the trust mode also makes the https call). Then Stop and Output.
+    No alert, no menu, no Wait to Return, so the run ends in this branch and nothing below it runs. There is no fallback
+    button, because a Shortcut cannot tell whether a prefs: link worked."""
+    g = if_(IS, var(MODE_VAR), c, word)
     if word == "ping":
         phone_home("Seen Shortcut URL")
     else:
@@ -353,7 +383,7 @@ def check_path():
 
 
 # =========================== BUILD =========================================
-PROMPT = ("Build an iPad Shortcut named KidsMedia Secure Setup. iOS cannot install a profile or switch on trust from a "
+PROMPT = ("Build an iPad Shortcut named KidsMediaSetup. iOS cannot install a profile or switch on trust from a "
           "Shortcut, so it opens the right pages, tells the box what ran, and checks the result. Run with the text ping "
           "it calls " + SEEN_SHORTCUT_URL + " with Get Contents of URL and outputs pong, and nothing else. Run with "
           "the text profile, settings or trust it opens that page first (the profile on the box, or Settings at its "
@@ -363,7 +393,7 @@ PROMPT = ("Build an iPad Shortcut named KidsMedia Secure Setup. iOS cannot insta
           "plain Open Settings button for each), then call " + SEEN_TRUST_URL + ", which answers only while the "
           "certificate is trusted. Plain, short, kind wording. No secrets, no private key, no Console app.")
 
-comment("KidsMedia Secure Setup\n\nHelps a grown-up make this iPad trust the KidsMedia box, so its secure (https) "
+comment("KidsMediaSetup\n\nHelps a grown-up make this iPad trust the KidsMedia box, so its secure (https) "
         "address works.\n\niOS does not let a Shortcut install the profile or switch on trust. You do the taps; the "
         "Shortcut opens the right page, tells the box what ran, and then checks the result.\n\nRun it by hand for the "
         "guided steps (a menu, 3 steps and a check). The KidsMedia /secure page runs it with a short text (ping, "
@@ -373,6 +403,8 @@ comment("KidsMedia Secure Setup\n\nHelps a grown-up make this iPad trust the Kid
 comment("Shortcuts generated by Shortcuts Playground. May contain mistakes. Always check the shortcut's actions "
         "first.\n\nThis shortcut was created via the following user prompt:\n\n> " + PROMPT)
 
+mode_copy()
+
 comment("--- ADDRESSES ---\nThe only addresses this Shortcut uses. The box answers on kidsmedia.local. The two "
         "Settings links are not documented by Apple: Settings may open on another page.")
 for name, value in (("Seen Shortcut URL", SEEN_SHORTCUT_URL), ("Seen Trust URL", SEEN_TRUST_URL),
@@ -380,18 +412,18 @@ for name, value in (("Seen Shortcut URL", SEEN_SHORTCUT_URL), ("Seen Trust URL",
                     ("Settings About Link", PREFS_ABOUT_URL)):
     setvar(name, out(url_action(value), "URL"))
 
-mode("ping", "--- TEXT MODE: ping ---\n- If the Shortcut Input is ping, Get Contents of URL on the Seen Shortcut URL "
+mode("ping", "--- TEXT MODE: ping ---\n- If Mode is ping, Get Contents of URL on the Seen Shortcut URL "
      "variable tells the box that the Shortcut ran\n- Then Stop and Output pong\n"
      "- No alert and no app opens. Shortcuts cannot skip a failed call, so a failure ends the run; that failure is the "
      "answer: this Shortcut cannot reach the box\n- Stop and Output ends the run, so nothing below runs")
-mode("profile", "--- TEXT MODE: profile ---\n- If the Shortcut Input is profile, Open URL sends Safari to the profile on "
+mode("profile", "--- TEXT MODE: profile ---\n- If Mode is profile, Open URL sends Safari to the profile on "
      "the box, which records the download\n- Get Contents of URL on the Seen Shortcut URL variable comes after the Open "
      "URL, so a failed call cannot stop the page opening\n- Then Stop and Output profile\n"
      "- No alert: the page shows the instructions")
-mode("settings", "--- TEXT MODE: settings ---\n- If the Shortcut Input is settings, Open URL opens Settings at the "
+mode("settings", "--- TEXT MODE: settings ---\n- If Mode is settings, Open URL opens Settings at the "
      "profile install page (a link Apple does not document)\n- Then the same call as in profile, after the Open URL\n"
      "- Then Stop and Output settings\n- No alert and no fallback: a Shortcut cannot tell whether the link worked")
-mode("trust", "--- TEXT MODE: trust ---\n- If the Shortcut Input is trust, Open URL opens Settings at About (a link "
+mode("trust", "--- TEXT MODE: trust ---\n- If Mode is trust, Open URL opens Settings at About (a link "
      "Apple does not document)\n- Then the same call as in profile, then Get Contents of URL on the Seen Trust URL "
      "variable. That https call works only once the certificate is trusted, so it can fail here; it comes last, so it "
      "cannot stop Settings opening\n- Then Stop and Output trust\n- No alert and no fallback, as for settings")
