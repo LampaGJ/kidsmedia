@@ -1406,7 +1406,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.28.0', 'app.js?b=5.28.0', 'lib.js?b=5.28.0', 'sfx.js?b=5.28.0'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.29.0', 'app.js?b=5.29.0', 'lib.js?b=5.29.0', 'sfx.js?b=5.29.0'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -2157,14 +2157,14 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
   assert.ok(/\.cards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(html) && !/max-width: 680px/.test(html), '2x2 at every size, not a narrow column');
   assert.ok(!/class="num"|<details|Do it by hand|id="next"|id="check"/.test(html), 'no numbered steps, no single Next button, no by-hand section');
   for (const k of ['shortcut', 'certificate', 'motion', 'camera']) assert.ok(new RegExp(`<a class="btn" role="button" data-k="${k}">`).test(html), 'a bottom button on the ' + k + ' card');
-  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.28\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
+  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.29\.0'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
   assert.ok(/fetch\('https:\/\/' \+ HOST \+ '\/healthz', \{ mode: 'no-cors'/.test(html) && /HOST = 'kidsmedia\.local'/.test(html) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 8000\)/.test(html) && /setInterval\(function \(\) \{ if \(!document\.hidden && certTrusted !== true\) testCert\(\); \}, 3000\)/.test(html), 'the trust test: no-cors, 8 s, every 3 s while visible and not green');
   assert.ok(/addEventListener\('pageshow'/.test(html) && /addEventListener\('visibilitychange'/.test(html) && /p\.onchange/.test(html), 'it re-reads when the page comes back and when a permission changes');
   assert.ok(/location\.replace\('https:\/\/' \+ HOST \+ '\/secure#setup=1&sc=' \+ saved\.sc \+ '&cert=1'\)/.test(html) && /window\.isSecureContext === true \|\| location\.protocol !== 'http:'/.test(html), 'trusted on http: it goes to https by itself, carrying the setup flag, the Shortcut state and the certificate in the hash');
   assert.ok(/location\.origin \+ '\/secure'/.test(html) && /location\.href = runUrl\(text, ping\)/.test(html), 'absolute return URL, navigation from inside the tap');
   assert.ok(/sessionStorage\.setItem\(PENDING/.test(html) && /PENDING = 'pendingPing'/.test(html) && /history\.replaceState\(null, '', location\.pathname\)/.test(html), 'the ping is remembered across the round trip and the callback is stripped from the address');
   assert.ok(/font: 800 26px\/1\.3 ui-rounded/.test(html) && /\.btn \{[^}]*min-height: 72px/.test(html) && !/<link[^>]+(stylesheet|font)/.test(html) && !/@import|url\(http/.test(html), 'big rounded text, big buttons, nothing fetched');
-  assert.ok(/\.small \{[^}]*min-height: 64px/.test(html) && /\.back \{[^}]*min-height: 64px/.test(html), 'every link is 64 px or more');
+  assert.ok(/\.back \{[^}]*min-height: 64px/.test(html), 'every link is 64 px or more');
   assert.ok(/padding: calc\(env\(safe-area-inset-top\) \+ 16px\) calc\(env\(safe-area-inset-right\) \+ 20px\)/.test(html), 'the whole screen, inside the safe areas');
   const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
   assert.ok(/h\('a', \{ class: 'gu-link', href: '\/secure' \}, 'Set up secure mode'\)/.test(app), 'a row in the grown-ups sheet, opening in the same tab');
@@ -2182,29 +2182,28 @@ const TOP = { shortcutState: 'ready', certTrusted: true, isSecureContext: true }
 test('secure state (#54 v2): the cards in every combination that matters', () => {
   // nothing done: the two required cards are orange, the lower row is locked (a caption, no button)
   let r = S54({});
-  assert.equal(row54(r.shortcut), 'orange|Missing|Install Shortcut|on'); assert.equal(row54(r.certificate), 'orange|Not trusted|Download Profile|on');
+  assert.equal(row54(r.shortcut), 'orange|Missing|Install Shortcut|on'); assert.equal(row54(r.certificate), 'orange|Not trusted|Install Certificate|on');
   assert.equal(row54(r.motion), 'locked|Locked||off'); assert.equal(row54(r.camera), 'locked|Locked||off'); assert.equal(r.motion.instruction, LABEL_LOCKED); assert.equal(LABEL_LOCKED, 'Finish the top row first');
   // the Shortcut alone, the Certificate alone: the lower row stays locked
-  r = S54({ shortcutState: 'ready' }); assert.equal(row54(r.shortcut), 'green|Ready|Shortcut Installed|off'); assert.equal(r.motion.state, 'locked'); assert.equal(r.camera.state, 'locked');
+  r = S54({ shortcutState: 'ready' }); assert.equal(row54(r.shortcut), 'green|Ready|Shortcut Installed|on', '#58: detected, still tappable'); assert.equal(r.motion.state, 'locked'); assert.equal(r.camera.state, 'locked');
   r = S54({ certTrusted: true }); assert.equal(row54(r.certificate), 'green|Trusted|Certificate Trusted|off'); assert.equal(r.motion.state, 'locked');
   r = S54({ certTrusted: true, shortcutState: 'ready' });          // both top cards green on http: the lower row opens, needs https (the page is hopping)
   assert.equal(row54(r.motion), 'red|Needs https||off'); assert.equal(row54(r.camera), 'red|Needs https||off'); assert.equal(r.motion.instruction, HINT_HTTPS);
   // the Shortcut card
   assert.equal(row54(S54({ shortcutState: 'missing' }).shortcut), 'orange|Missing|Install Shortcut|on'); assert.ok(/Not found/.test(S54({ shortcutState: 'missing' }).shortcut.instruction));
-  assert.deepEqual(S54({}).shortcut.action, { id: 'add-shortcut', mode: 'link', link: 'shortcut-file' }); assert.deepEqual(S54({}).shortcut.secondary, ['check-shortcut']); assert.deepEqual(S54({ shortcutState: 'missing' }).shortcut.secondary, []);
+  assert.deepEqual(S54({}).shortcut.action, { id: 'add-shortcut', mode: 'link', link: 'shortcut-file' });
   assert.equal(row54(S54({ shortcutAdded: true }).shortcut), 'orange|Missing|Run Shortcut|on'); assert.deepEqual(S54({ shortcutAdded: true }).shortcut.action, { id: 'ping', mode: 'run', text: 'ping' });
-  assert.deepEqual(S54({ shortcutState: 'ready' }).shortcut.secondary, ['recheck']); assert.equal(S54({ shortcutState: 'ready' }).shortcut.action.mode, 'none');
+  assert.deepEqual(S54({ shortcutState: 'ready' }).shortcut.action, { id: 'ping', mode: 'run', text: 'ping' }, '#58: a tap on Shortcut Installed runs the ping and re-verifies');
   // the Certificate card: the sub-steps with the Shortcut ready (run) and without it (link, then written steps)
   const c = (o) => S54(o).certificate;
-  assert.equal(row54(c({ shortcutState: 'ready' })), 'orange|Not trusted|Download Profile|on'); assert.deepEqual(c({ shortcutState: 'ready' }).action, { id: 'profile', mode: 'run', text: 'profile' }); assert.equal(c({ shortcutState: 'ready' }).instruction, 'Tap Allow, then Close.');
-  assert.equal(row54(c({ shortcutState: 'ready', certStep: 'install' })), 'orange|Not trusted|Install Profile|on'); assert.deepEqual(c({ shortcutState: 'ready', certStep: 'install' }).action, { id: 'install', mode: 'run', text: 'settings' });
-  assert.equal(c({ shortcutState: 'ready', certStep: 'install' }).instruction, 'Tap Install (top right), enter your passcode, tap Install twice, then Done.');
-  assert.equal(row54(c({ shortcutState: 'ready', certStep: 'trust' })), 'orange|Not trusted|Trust Profile|on'); assert.deepEqual(c({ shortcutState: 'ready', certStep: 'trust' }).action, { id: 'trust', mode: 'run', text: 'trust' });
-  assert.equal(c({ shortcutState: 'ready', certStep: 'trust' }).instruction, 'Certificate Trust Settings > KidsMedia Local CA > on > Continue.');
+  assert.equal(row54(c({ shortcutState: 'ready' })), 'orange|Not trusted|Install Certificate|on'); assert.deepEqual(c({ shortcutState: 'ready' }).action, { id: 'profile', mode: 'run', text: 'profile' }); assert.equal(c({ shortcutState: 'ready' }).instruction, 'Tap Allow, then Close.');
+  assert.equal(row54(c({ shortcutState: 'ready', certStep: 'install' })), 'orange|Not trusted|Open Settings to Trust|on'); assert.deepEqual(c({ shortcutState: 'ready', certStep: 'install' }).action, { id: 'install', mode: 'run', text: 'settings' });
+  assert.equal(c({ shortcutState: 'ready', certStep: 'install' }).instruction, 'Tap Install, enter your passcode, Install, Done.');
+  assert.equal(row54(c({ shortcutState: 'ready', certStep: 'trust' })), 'orange|Not trusted|Open Settings to Trust|on'); assert.deepEqual(c({ shortcutState: 'ready', certStep: 'trust' }).action, { id: 'trust', mode: 'run', text: 'trust' });
+  assert.equal(c({ shortcutState: 'ready', certStep: 'trust' }).instruction, 'Trust Settings > KidsMedia Local CA > on.');
   assert.deepEqual(c({ shortcutState: 'ready', certStep: 'bogus' }).action.id, 'profile', 'an unknown step is the first');
-  assert.deepEqual(c({}).action, { id: 'profile', mode: 'link', link: 'profile-file' }, 'no Shortcut: a plain link to the profile'); assert.deepEqual(c({ certStep: 'install' }).action, { id: 'install', mode: 'advance' }); assert.deepEqual(c({ certStep: 'trust' }).action, { id: 'trust', mode: 'check' });
-  assert.ok(/Settings > Profile Downloaded > Install/.test(c({ certStep: 'install' }).instruction) && /Settings > General > About > Certificate Trust Settings/.test(c({ certStep: 'trust' }).instruction), 'the written steps when the Shortcut is not there');
-  assert.deepEqual(c({ shortcutState: 'ready' }).secondary, ['again']); assert.deepEqual(c({ shortcutState: 'ready', certStep: 'trust' }).secondary, ['back', 'again']);
+  assert.deepEqual(c({}).action, { id: 'profile', mode: 'link', link: 'profile-file' }, 'no Shortcut: a plain link to the profile'); assert.deepEqual(c({ certStep: 'install' }).action, { id: 'trust', mode: 'check' }); assert.deepEqual(c({ certStep: 'trust' }).action, { id: 'trust', mode: 'check' });
+  assert.ok(/Settings > Profile Downloaded > Install/.test(c({ certStep: 'install' }).instruction) && /Trust Settings/.test(c({ certStep: 'trust' }).instruction), 'the written steps when the Shortcut is not there'); assert.equal(row54(c({ certStep: 'trust' })), 'orange|Not trusted|Check Certificate|on', 'no Shortcut to open Settings: the button checks');
   // the lower row, both top cards green on https, no setup running: a button on each (the manual path)
   r = S54({ ...TOP });
   assert.equal(row54(r.motion), 'orange|Off|Allow Motion|on'); assert.equal(row54(r.camera), 'orange|Off|Allow Camera|on'); assert.deepEqual(r.motion.action, { id: 'allow-motion', mode: 'ask' }); assert.deepEqual(r.camera.action, { id: 'allow-camera', mode: 'ask' });
@@ -2232,7 +2231,7 @@ test('secure state (#54 v2): the cards in every combination that matters', () =>
 });
 test('secure state (#54 v2): in-flight work shows as working, one card is current, in the order Shortcut, Certificate, Camera, Motion', () => {
   let r = S54({ shortcutAdded: true, pingOut: true }); assert.equal(row54(r.shortcut), 'working|Checking…|Run Shortcut|on', 'the valid button stays valid'); assert.equal(r.current, 'shortcut');
-  r = S54({ shortcutState: 'ready', certStep: 'trust', certWaiting: true }); assert.equal(row54(r.certificate), 'working|Checking…|Trust Profile|on'); assert.equal(r.current, 'certificate'); assert.equal(r.certificate.current, true); assert.equal(r.shortcut.current, false);
+  r = S54({ shortcutState: 'ready', certStep: 'trust', certWaiting: true }); assert.equal(row54(r.certificate), 'working|Checking…|Open Settings to Trust|on'); assert.equal(r.current, 'certificate'); assert.equal(r.certificate.current, true); assert.equal(r.shortcut.current, false);
   assert.equal(S54({ shortcutState: 'ready', certStep: 'install', certWaiting: true }).certificate.state, 'orange', 'only the trust step polls');
   assert.equal(S54({ ...BASE54 }).current, 'shortcut'); assert.equal(S54({ shortcutState: 'ready' }).current, 'certificate'); assert.equal(S54({ certTrusted: true }).current, 'shortcut', 'the first card that is not done');
   r = S54({ ...TOP }); assert.equal(r.current, 'camera', 'Camera before Motion'); r = S54({ ...TOP, cameraState: 'granted' }); assert.equal(r.current, 'motion');
@@ -2250,9 +2249,9 @@ test('secure state (#54 v2): the Pi\'s answer (setup status) drives the cards, o
   // nothing seen yet
   let r = S54({ server: sv({}) }); assert.equal(r.shortcut.state, 'orange'); assert.equal(r.certificate.action.id, 'profile');
   // the Shortcut phoned home: green with no tap on Run Shortcut
-  r = S54({ server: sv({ shortcut: true }) }); assert.equal(row54(r.shortcut), 'green|Ready|Shortcut Installed|off'); assert.equal(r.certificate.state, 'orange'); assert.equal(r.motion.state, 'locked');
+  r = S54({ server: sv({ shortcut: true }) }); assert.equal(row54(r.shortcut), 'green|Ready|Shortcut Installed|on'); assert.equal(r.certificate.state, 'orange'); assert.equal(r.motion.state, 'locked');
   // the profile was downloaded (before the Shortcut, out of order): the Certificate card goes to Install Profile by itself
-  r = S54({ server: sv({ profile: true }) }); assert.equal(row54(r.certificate), 'orange|Not trusted|Install Profile|on'); assert.equal(r.shortcut.state, 'orange');
+  r = S54({ server: sv({ profile: true }) }); assert.equal(row54(r.certificate), 'orange|Not trusted|Check Certificate|on'); assert.equal(r.shortcut.state, 'orange');
   assert.equal(S54({ server: sv({ profile: true }), certStep: 'trust' }).certificate.action.id, 'trust', 'never moves back');
   r = S54({ server: sv({ shortcut: true, profile: true }) }); assert.equal(r.certificate.action.id, 'install'); assert.deepEqual(r.certificate.action, { id: 'install', mode: 'run', text: 'settings' });
   // trusted (the Pi saw an https load): Certificate Trusted, even before the Shortcut
@@ -2264,7 +2263,7 @@ test('secure state (#54 v2): the Pi\'s answer (setup status) drives the cards, o
   assert.equal(S54({ shortcutAdded: true, server: sv({}) }).shortcut.buttonLabel, 'Run Shortcut'); assert.equal(S54({ shortcutAdded: false }).shortcut.buttonLabel, 'Install Shortcut');
   // waiting and unreachable: the card to act on reads Waiting for you… while the poll answers; Checking… (never red) when it cannot be reached
   r = S54({ server: sv({}), polling: true }); assert.equal(row54(r.shortcut), 'working|Waiting for you…|Install Shortcut|on'); assert.equal(r.certificate.state, 'orange', 'only the card to act on'); assert.equal(r.current, 'shortcut');
-  r = S54({ server: sv({ shortcut: true }), polling: true }); assert.equal(row54(r.certificate), 'working|Waiting for you…|Download Profile|on'); assert.equal(r.shortcut.state, 'green'); assert.equal(r.current, 'certificate');
+  r = S54({ server: sv({ shortcut: true }), polling: true }); assert.equal(row54(r.certificate), 'working|Waiting for you…|Install Certificate|on'); assert.equal(r.shortcut.state, 'green'); assert.equal(r.current, 'certificate');
   r = S54({ pollFailed: true }); assert.equal(row54(r.shortcut), 'working|Checking…|Install Shortcut|on'); assert.ok(![r.shortcut, r.certificate, r.motion, r.camera].some((c) => c.state === 'red'), 'never red because the poll failed');
   assert.equal(S54({ pollFailed: true, polling: true }).shortcut.word, 'Checking…', 'unreachable beats waiting');
   assert.equal(S54({ polling: true, pingOut: true }).shortcut.word, 'Checking…', 'a ping in flight keeps its own word');
@@ -2348,15 +2347,54 @@ test('Play triangle size (#55, 5.25.0): 20% smaller from one token; the left edg
   assert.equal(stripFit(Array(30).fill('movie'), 80, Math.max(0, 547 - playLayout().lead - NOTCH_PAD), GAP47), 6, 'the tile counts do not change (iPad portrait notch: 6)');
 });
 
-test('secure page (#56, 5.26.0): landscape is one row of four equal cards with the buttons on one line; portrait stays 2x2; nothing is clipped and there is no strip to cover a button', () => {
+test('secure page (#56, 5.26.0): landscape is one row of four equal-width cards (#58 dropped the shared button line); portrait stays 2x2; nothing is clipped and there is no strip to cover a button', () => {
   const html = readFileSync(new URL('../web/secure.html', import.meta.url), 'utf8');
   const css = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
   assert.ok(/\.cards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(css), 'portrait: the 2x2 grid, as before');
   const land = css.slice(css.indexOf('@media (orientation: landscape) {'));
   assert.ok(/@media \(orientation: landscape\) \{\s*\.cards \{[^}]*grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/.test(css), 'landscape: four equal columns');
-  assert.ok(/@supports \(grid-template-rows: subgrid\) \{\s*(\/\*[\s\S]*?\*\/\s*)?@media \(orientation: landscape\) \{[^@]*grid-row: span 6; grid-template-rows: subgrid/.test(css) && /\.card > \.btn \{ grid-row: 5; align-self: end; \}/.test(css), 'the cards share six rows (with an unconditional flex fallback above), so the buttons line up');
+  assert.ok(!/subgrid/.test(css) && /\.cards \{[^}]*align-items: start/.test(css) && /\.cards \{[^}]*grid-auto-rows: auto/.test(css), '#58: no shared rows: each card is its own content plus padding and its button follows its text'); assert.ok(!/grid-template-rows:[^;}]*1fr/.test(css), 'no row is 1fr');
   assert.ok(/\.card svg \{ width: 56px; height: 56px; \}/.test(land) && 56 >= 48, 'a smaller icon in landscape, never under 48 px');
   assert.ok(!/overflow:\s*(hidden|clip)/.test(css), 'nothing clips the ring or the glow');
   assert.ok(!/\.strip\b/.test(css), '#57: there is no strip any more');
   assert.ok(/\.w \{[^}]*font-size: 30px/.test(css) && /\.ins \{[^}]*font-size: 22px/.test(css) && /\.btn \{[^}]*min-height: 72px/.test(css) && /\.n \{ font-size: 24px; \}\s*\.w \{ font-size: 28px; \}/.test(land), 'text stays at 22 px or more, buttons at 72');
+});
+
+test('secure page (#58, 5.29.0): compact cards, no secondary links, no Start over; the buttons do the checking', () => {
+  const html = readFileSync(new URL('../web/secure.html', import.meta.url), 'utf8');
+  const state = readFileSync(new URL('../web/secure-state.js', import.meta.url), 'utf8');
+  const css = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
+  for (const w of ['Recheck', 'Already installed', 'Back a step', 'Check again', 'Start over']) assert.ok(!html.includes(w) && !state.includes(w), `no "${w}" in the served page or its state module`);
+  assert.ok(!/id="over"|class="small"|class="sec"|class="foot"|\.sec\b|\.small\b|\.foot\b|data-sec|SECONDARY/.test(html), 'no small-link markup, CSS or script');
+  assert.ok(!/secondary/.test(state.replace(/\/\/.*$/gm, '')), 'a card has no secondary field');
+  assert.ok(/\.cards \{[^}]*align-content: start/.test(css) && !/\.cards \{[^}]*flex: 1/.test(css) && !/\.ins \{[^}]*flex: 1/.test(css), 'the grid is not stretched to the screen and the instruction does not grow');
+  assert.ok(!/minmax\(min-content,\s*1fr\)/.test(css) && !/grid-template-rows:[^;}]*1fr/.test(css), 'rows are auto, never 1fr');
+  assert.ok(/\.ins:empty \{ display: none; \}/.test(css), 'an empty instruction takes no room');
+  assert.ok(/\[#&\]reset=1/.test(html) && /removeItem\('km\.secure\.v2'\)/.test(html), 'a #reset address flag stays, with no button');
+  assert.ok(/saved\.sc === 'unknown'\) \{ saved\.sc = 'ready'/.test(html), 'the Pi history never overrules a ping that found nothing');
+  assert.ok(/\.card \{ display: flex; flex-direction: column; align-items: center; gap: 8px;/.test(css) || /\.card \{[^}]*display: flex; flex-direction: column; align-items: center; gap: 8px/.test(css), 'icon, name, state, text and button are one tight column of 8 px gaps');
+  assert.ok(!/tap anywhere/i.test(html) && /addEventListener\('pointerup', fire, \{ capture: true, passive: true \}\)/.test(html), '#57 still holds');
+});
+
+test('secure state (#58): the Shortcut button is conditional and a tap on Shortcut Installed re-verifies; the Certificate label follows the live state', () => {
+  const ping = { id: 'ping', mode: 'run', text: 'ping' };
+  // not detected: Install Shortcut, a download
+  let r = S54({}); assert.equal(row54(r.shortcut), 'orange|Missing|Install Shortcut|on'); assert.deepEqual(r.shortcut.action, { id: 'add-shortcut', mode: 'link', link: 'shortcut-file' });
+  // detected (the page's ping or the Pi): Shortcut Installed, still tappable, the tap runs the ping
+  for (const o of [{ shortcutState: 'ready' }, { server: { shortcut: true, profile: false, trusted: false } }]) { r = S54(o); assert.equal(row54(r.shortcut), 'green|Ready|Shortcut Installed|on'); assert.deepEqual(r.shortcut.action, ping); assert.equal(r.shortcut.action.mode, 'run'); }
+  // the tap is out: Checking, the button stays valid (never disabled) and the card never turns red
+  r = S54({ shortcutState: 'ready', pingOut: true }); assert.equal(row54(r.shortcut), 'working|Checking…|Shortcut Installed|on');
+  // no answer within the timeout: the page records 'missing', and the Pi's history no longer keeps the card green: back to Install Shortcut
+  r = S54({ shortcutState: 'missing', server: { shortcut: true, profile: false, trusted: false } }); assert.equal(row54(r.shortcut), 'orange|Missing|Install Shortcut|on'); assert.ok(/Not found/.test(r.shortcut.instruction));
+  // a first run says Safari will ask; later runs do not
+  assert.ok(S54({ shortcutAdded: true, asked: false }).shortcut.instruction.includes(NOTE_SAFARI_OPEN)); assert.ok(!S54({ shortcutAdded: true, asked: true }).shortcut.instruction.includes(NOTE_SAFARI_OPEN)); assert.equal(S54({ shortcutState: 'ready' }).shortcut.instruction, '', 'detected: the button says it all');
+  // the Certificate card: one button, the label follows the live state, no back step
+  const c = (o) => S54(o).certificate;
+  assert.equal(c({ shortcutState: 'ready' }).buttonLabel, 'Install Certificate', 'not downloaded');
+  assert.equal(c({ shortcutState: 'ready', certStep: 'install' }).buttonLabel, 'Open Settings to Trust', 'downloaded, not trusted');
+  assert.equal(c({ shortcutState: 'ready', certStep: 'trust' }).buttonLabel, 'Open Settings to Trust');
+  assert.equal(c({ shortcutState: 'ready', server: { shortcut: true, profile: true, trusted: false } }).buttonLabel, 'Open Settings to Trust', 'the Pi saw the download: the label moves by itself');
+  assert.equal(c({ certTrusted: true }).buttonLabel, 'Certificate Trusted'); assert.equal(c({ certTrusted: true }).buttonEnabled, false);
+  assert.equal(c({}).buttonLabel, 'Install Certificate'); assert.equal(c({ certStep: 'install' }).buttonLabel, 'Check Certificate', 'no Shortcut to open Settings');
+  for (const o of [{}, { certStep: 'trust' }, { shortcutState: 'ready', certStep: 'install' }, { shortcutState: 'ready', certWaiting: true, certStep: 'trust' }]) for (const k of ['shortcut', 'certificate']) assert.ok(!('secondary' in S54(o)[k]), 'no card carries a small link');
 });

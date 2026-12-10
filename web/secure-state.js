@@ -4,9 +4,9 @@
 //
 // Inputs (plain values):
 //   shortcutState     'ready' | 'missing' | 'unknown'   what the ping through the Shortcuts app said (unknown: not asked yet)
-//   shortcutAdded     "Install Shortcut" was tapped, so the next button asks the Shortcuts app (Check Shortcut) instead of adding it again
+//   shortcutAdded     "Install Shortcut" was tapped, so the next button asks the Shortcuts app (Run Shortcut) instead of adding it again
 //   certTrusted       true | false | null               the https request to the box completed (true) or failed (false); null: not tried yet
-//   certStep          'download' | 'install' | 'trust'  where the profile ladder is
+//   certStep          'download' | 'install' | 'trust'  'download': the profile has not been downloaded yet; the other two mean it was (one label, 'Open Settings to Trust', covers both; the step only picks which Shortcut mode opens Settings)
 //   asked             the Shortcuts app was opened from this page before (so the "Safari will ask" line is only said the first time)
 //   isSecureContext, hasMotionApi, hasRequestPermission, motionSeen, motionPermission ('granted'|'denied'|'prompt'|null), hasGetUserMedia, cameraState ('granted'|'denied'|'prompt'|null)
 //   server       the Pi's answer from GET /state/v1/setup/status: { shortcut, profile, trusted } (booleans) or null when not known; the Pi's answer wins over the page's own guesses
@@ -16,12 +16,12 @@
 //   settling     just arrived on https from the hop: the lower cards read 'Checking…' for a moment while the permissions are re-read
 //   cameraPhase  'idle' (nothing asked) | 'prompting' (the page asked and the iPad's question is open) | 'gesture' (the call was refused at once: it needs a tap) | 'done'
 //   motionPhase  'idle' | 'wait' (the camera question comes first) | 'armed' (the next tap on the page asks, with no words about it: the Motion card is the current card and reads 'Waiting for a tap…') | 'missed' (a tap did not get an answer) | 'done'
-// Output: { shortcut, certificate, motion, camera, allSet, current }. A card is { state: 'red'|'orange'|'green'|'locked'|'working', word, buttonLabel, buttonEnabled, instruction, action, secondary, current }.
+// Output: { shortcut, certificate, motion, camera, allSet, current }. A card is { state: 'red'|'orange'|'green'|'locked'|'working', word, buttonLabel, buttonEnabled, instruction, action, current }.
 // red = unavailable or denied, orange = needed, green = done, locked = waiting for the top row (Shortcut and Certificate come first),
 // working = something is in flight (a ping, the trust test, a permission question): a spinner and a present-tense word; a valid button stays valid.
 // current: exactly one card at a time is the one to act on or to wait for, in the order Shortcut, Certificate, Camera, Motion; none when all are green.
 // action: { id, mode, text?, link? }; mode 'run' (open the Shortcut with the text `text`), 'link' (a plain link, `link` names it), 'ask' (a permission call, inside the tap), 'advance' (the ladder moves on), 'check' (test the certificate now), 'none'.
-// secondary: the small text links under the button: 'recheck' (Shortcut, when installed), 'check-shortcut' (Shortcut, when not yet checked), 'back' (Certificate, a step back), 'again' (Certificate, test again).
+// #58 (5.29.0): there are no small links under the buttons and no reset control: the buttons do the checking. A tap on 'Shortcut Installed' runs the ping and re-verifies; the Pi's status and the 3 s https probe do the rest.
 export const HINT_HTTPS = 'Opens by itself at https://kidsmedia.local once the certificate is trusted.';
 export const HINT_CAMERA_DENIED = 'Settings > Safari > Camera, or the AA menu > Website Settings.';
 export const HINT_MOTION_DENIED = 'Settings > Safari > Motion & Orientation Access, or close Safari and open this page again.';
@@ -31,41 +31,40 @@ export const NOTE_CAMERA_ASK = 'Only asks permission. Nothing is recorded.';
 export const LINE_ALL_SET = 'Add this page to the Home Screen from https://kidsmedia.local so the app opens in secure mode.';
 export const NOTE_SAFARI_OPEN = 'Safari will ask to open Shortcuts. Tap Open.';
 export const LABEL_LOCKED = 'Finish the top row first';
+export const LABEL_CERT_INSTALL = 'Install Certificate', LABEL_CERT_TRUST = 'Open Settings to Trust', LABEL_CERT_CHECK = 'Check Certificate';
 
 const none = { id: 'none', mode: 'none' };
-const card = (state, word, buttonLabel, buttonEnabled, instruction, action = none, secondary = []) => ({ state, word, buttonLabel, buttonEnabled, instruction, action, secondary, current: false });
+const card = (state, word, buttonLabel, buttonEnabled, instruction, action = none) => ({ state, word, buttonLabel, buttonEnabled, instruction, action, current: false });
 const busy = (c, word, line) => ({ ...c, state: 'working', word, instruction: line === undefined ? c.instruction : line });
 const first = (asked, line, action) => (action.mode === 'run' && !asked ? NOTE_SAFARI_OPEN + ' ' + line : line);
 
 export function secureState(i) {
   const secure = !!i.isSecureContext, asked = !!i.asked;
   const sv = i.server || {};
-  const trusted = i.certTrusted === true || sv.trusted === true, ready = i.shortcutState === 'ready' || sv.shortcut === true;   // the Pi saw it: that wins
+  const trusted = i.certTrusted === true || sv.trusted === true, ready = i.shortcutState === 'ready' || (sv.shortcut === true && i.shortcutState !== 'missing');   // the Pi saw it: that wins, unless a ping just found nothing (the Pi's answer is history, the ping is live)
 
   let shortcut;
-  if (ready) shortcut = card('green', 'Ready', 'Shortcut Installed', false, '', none, ['recheck']);
+  const ping = { id: 'ping', mode: 'run', text: 'ping' };
+  if (ready) shortcut = card('green', 'Ready', 'Shortcut Installed', true, '', ping);   // #58: detected, still tappable: a tap runs the ping and re-verifies; no answer and the card drops to not installed
   else if (!i.shortcutAdded) shortcut = card('orange', 'Missing', 'Install Shortcut', true,
-    i.shortcutState === 'missing' ? 'Not found on this iPad. Tap Install Shortcut, then Add Shortcut.' : 'Tap Install Shortcut, then Add Shortcut. Then come back here.',
-    { id: 'add-shortcut', mode: 'link', link: 'shortcut-file' }, i.shortcutState === 'missing' ? [] : ['check-shortcut']);
-  else { const a = { id: 'ping', mode: 'run', text: 'ping' }; shortcut = card('orange', 'Missing', 'Run Shortcut', true, first(asked, 'Tap Run Shortcut. It tells this page it is there.', a), a); }
+    i.shortcutState === 'missing' ? 'Not found here. Tap Install, then Add Shortcut.' : 'Tap Install, then Add Shortcut.',
+    { id: 'add-shortcut', mode: 'link', link: 'shortcut-file' });
+  else shortcut = card('orange', 'Missing', 'Run Shortcut', true, first(asked, 'Tap Run Shortcut. It tells this page it is there.', ping), ping);
 
-  if (!ready && i.pingOut) shortcut = busy(shortcut, 'Checking…', 'Waiting for the Shortcuts app...');
+  if (i.pingOut) shortcut = busy(shortcut, 'Checking…', 'Waiting for the Shortcuts app...');
 
   let certificate;
-  if (trusted) certificate = card('green', 'Trusted', 'Certificate Trusted', false, '', none, []);
+  if (trusted) certificate = card('green', 'Trusted', 'Certificate Trusted', false, '', none);
   else {
     let step = i.certStep === 'install' || i.certStep === 'trust' ? i.certStep : 'download';
-    if (sv.profile === true && step === 'download') step = 'install';      // the Pi saw the profile download: on to Install Profile by itself
+    if (sv.profile === true && step === 'download') step = 'install';      // the Pi saw the profile download: on to the Settings step by itself
     let a, label, line;
-    if (step === 'download') { label = 'Download Profile'; line = 'Tap Allow, then Close.'; a = ready ? { id: 'profile', mode: 'run', text: 'profile' } : { id: 'profile', mode: 'link', link: 'profile-file' }; }
-    else if (step === 'install') { label = 'Install Profile';
-      line = ready ? 'Tap Install (top right), enter your passcode, tap Install twice, then Done.' : 'Settings > Profile Downloaded > Install (top right). Enter your passcode, tap Install twice, then Done. Then come back and tap Install Profile.';
-      a = ready ? { id: 'install', mode: 'run', text: 'settings' } : { id: 'install', mode: 'advance' }; }
-    else { label = 'Trust Profile';
-      line = ready ? 'Certificate Trust Settings > KidsMedia Local CA > on > Continue.' : 'Settings > General > About > Certificate Trust Settings > KidsMedia Local CA > on > Continue. Then come back and tap Trust Profile.';
-      a = ready ? { id: 'trust', mode: 'run', text: 'trust' } : { id: 'trust', mode: 'check' }; }
-    certificate = card('orange', 'Not trusted', label, true, first(asked, line, a), a, step === 'download' ? ['again'] : ['back', 'again']);
-    if (i.certWaiting && step === 'trust') certificate = busy(certificate, 'Checking…');
+    if (step === 'download') { label = LABEL_CERT_INSTALL; line = 'Tap Allow, then Close.'; a = ready ? { id: 'profile', mode: 'run', text: 'profile' } : { id: 'profile', mode: 'link', link: 'profile-file' }; }
+    else if (!ready) { label = LABEL_CERT_CHECK; line = 'Settings > Profile Downloaded > Install. Then Trust Settings > KidsMedia Local CA > on.'; a = { id: 'trust', mode: 'check' }; }
+    else if (step === 'install') { label = LABEL_CERT_TRUST; line = 'Tap Install, enter your passcode, Install, Done.'; a = { id: 'install', mode: 'run', text: 'settings' }; }
+    else { label = LABEL_CERT_TRUST; line = 'Trust Settings > KidsMedia Local CA > on.'; a = { id: 'trust', mode: 'run', text: 'trust' }; }
+    certificate = card('orange', 'Not trusted', label, true, first(asked, line, a), a);
+    if (i.certWaiting && (step === 'trust' || (step !== 'download' && !ready))) certificate = busy(certificate, 'Checking…');   // only the trust step polls (without the Shortcut the one button is the check)
   }
 
   // while the setup polls, the card to act on reads 'Waiting for you…'; a poll that cannot be reached reads 'Checking…' (never red)
