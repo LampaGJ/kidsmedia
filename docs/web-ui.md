@@ -363,7 +363,7 @@ Opening the search bar plays a spoken hint, "What do you want to watch?" (`web/a
 Siri voice Nora. The clip is an authored capture: `tools/make-prompt-audio-siri.sh <siri-tts binary>` renders it once with
 siri-tts-cli (hash-pinned in `web/audio/MANIFEST-siri.json`; the Pi only serves the finished file). One-off render of a
 different wording or voice: `PROMPT_TEXT="..." ONLY=siri-nora OUT=/some/dir tools/make-prompt-audio-siri.sh <binary>`;
-a new voice or wording is a new hash. `web/voices.html` is the old listening page for the retired macOS `say` candidates.
+a new voice or wording is a new hash.
 The page keeps one `<audio id="promptAudio">`, created inside the first search tap (iOS starts sound only inside a user gesture) and
 reused, so a second tap restarts the clip and two never overlap; the file is not fetched at page load. The clip stops when a
 character is typed, when the bar closes, when a result is tapped and when the player opens. A failed play (blocked,

@@ -2,18 +2,21 @@
 // A poster grid, a detail page per movie or show, episode tiles. State (favourites, what was played, sorts) belongs to a
 // PROFILE and lives on the Pi (/state/v1/); localStorage is the instant cache and an outbox feeds the sync (lib.js).
 import {
-  h, mediaPath, fold, sortKey, runtime, epCode, metaLine, durationOf,
+  h, mediaPath, sortKey, runtime, epCode, durationOf,
   makeStore, KEYS, favKey, toggleFavorite, pickRandomEpisode, allEpisodes, randomPool, randomLabel,
-  defaultSort, nextSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, scoreParts, factGroups, playPath, episodeRows, nextScope, pressedTab, searchHits, hitMeta,
-  sortMenuModel, pullOffset, pullReady, pullFrame, PULL_SPIN_MS, markRefresh, takeRefresh, calmRoute, pullAxis, pullMayStart, PULL_FIRE, GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry, stillOf, buildMediaIndex, playerTitleParts, playerTitleText, playsInline, fullscreenRoutes,
+  defaultSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, scoreParts, factGroups, playPath, episodeRows, nextScope, pressedTab, searchHits, hitMeta,
+  sortMenuModel, pullReady, pullFrame, PULL_SPIN_MS, markRefresh, takeRefresh, calmRoute, pullAxis, pullMayStart, GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry, stillOf, buildMediaIndex, playerTitleParts, playerTitleText, playsInline, fullscreenRoutes,
   DEVICE_KEY, GUEST, deviceFingerprint, startProfile, readIdentity, identityDecision, pkey, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, favoritesOf, recentOf, sortsOf, playedMap,
-  voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, stripRows, stripPlacement, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPath, notchMode, stripFit, isLatestTile, TOGGLE_POP_DELAY_MS, TOGGLE_POP_FAILSAFE_MS, togglePopNext, WOBBLE_LEVELS, wobbleOf, withWobble, motionCapable, needsMotionPermission, tiltState, tiltStep, tiltAllowed, shakeMagnitude, shakeState, shakeStep, shakeAllowed, shakeTarget, NOTCH_PAD, playLayout, ROW_PAD, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
+  voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, stripRows, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPath, notchMode, stripFit, isLatestTile, TOGGLE_POP_DELAY_MS, TOGGLE_POP_FAILSAFE_MS, togglePopNext, WOBBLE_LEVELS, wobbleOf, withWobble, motionCapable, needsMotionPermission, tiltState, tiltStep, tiltAllowed, shakeMagnitude, shakeState, shakeStep, shakeAllowed, shakeTarget, NOTCH_PAD, playLayout, ROW_PAD, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
   posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, shouldCloseMenu, MENU_LABEL,
-  motionMs, withSfxPref, sfxOn, sfxVolume, sameSequence, notchShouldShow, notchStep, PRESS_DOWN, pressSoundEvent, VIEWPORT_META, VIEWPORT_NUDGE, isZoomed, mashDue, isPalm, touchState, touchStep, tapAllowed, shouldReturnHome, anchorAction, GROWNUPS_HASH, SFX_LEVELS, sfxLevelOf, withSfxLevel,
+  motionMs, sameSequence, notchShouldShow, notchStep, PRESS_DOWN, pressSoundEvent, VIEWPORT_META, VIEWPORT_NUDGE, isZoomed, mashDue, isPalm, touchState, touchStep, tapAllowed, shouldReturnHome, anchorAction, GROWNUPS_HASH, SFX_LEVELS, sfxLevelOf, withSfxLevel,
+  // the player's controls layer
+  ctlState, ctlStep, seekFraction, seekTime, keySeek, bufferedFraction,
+  // magic mode: the wand
+  cutoutBox, cutoutFrame, magicEntryUrl, magicStep, magicLook, magicReleases, magicRateState, magicRateStep, MAGIC_RATE_WINDOW_MS, magicSaveDetail, emitMagicSave,
+  // magic mode: the scenes
+  MAGIC_SAVE_EVENT, magicPresetsUrl, parseKeyframes, mergeKeyframes, saveKeyframe, sceneStep, scenePatches, magicKeyframe,
 } from './lib.js?b=5.55.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
-import { ctlState, ctlStep, seekFraction, seekTime, keySeek, bufferedFraction } from './lib.js?b=5.55.0';   // the player's controls layer (#73)
-import { cutoutBox, cutoutFrame, magicEntryUrl, magicStep, magicLook, magicReleases, magicRateState, magicRateStep, MAGIC_RATE_WINDOW_MS, magicSaveDetail, emitMagicSave } from './lib.js?b=5.55.0';   // magic mode: the wand (#87)
-import { MAGIC_SAVE_EVENT, magicPresetsUrl, parseKeyframes, mergeKeyframes, saveKeyframe, sceneStep, scenePatches, magicKeyframe } from './lib.js?b=5.55.0';   // magic mode: the scenes (#89)
 window.__kmBoot = 1;           // the watchdog in index.html reads this: the module graph linked and this file is running
 
 // Sound is optional. sfx.js is loaded on its own, after the page works, so a missing, stale or broken sfx.js (or no Web Audio at all) can only mean
@@ -44,9 +47,7 @@ function endCalm() {
 const sfx = (event) => { try { return !quiet && sfxPlay ? sfxPlay(event) : false; } catch { return false; } };
 const sfxDown = (event) => { try { return !quiet && sfxDownPlay ? sfxDownPlay(event) : false; } catch { return false; } };
 function startSfx() {
-  try {
-    import('./sfx.js?b=5.55.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; sfxShake = m.playShake; sfxWarm = m.warmShake; if (W.mode === 2) { try { m.warmShake(); } catch { /* silent */ } } }).catch(() => { /* silent */ });
-  } catch { /* an engine without dynamic import: silent */ }
+  import('./sfx.js?b=5.55.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; sfxShake = m.playShake; sfxWarm = m.warmShake; if (W.mode === 2) { try { m.warmShake(); } catch { /* silent */ } } }).catch(() => { /* silent */ });
 }
 
 const $ = (s) => document.querySelector(s);
@@ -71,9 +72,7 @@ const ICONS = {
   play: ['fill', playPath()],   // #78: the one Play path (lib.js: PLAY_SHIFT moves it left inside its box); every icon('play') uses it
   back: ['', 'M15 5l-7 7 7 7'],
   close: ['', 'M6 6l12 12M18 6L6 18'],
-  screen: ['', 'M3 5h18v11H3zM8 20h8M12 16v4'],
   tri: ['solid', 'M12 5.9l7.4 12.2H4.6z'],   // #85: the sort direction is a solid triangle (up = ascending, down = descending: the CSS turns it 180 degrees); it replaces the arrow, which nothing else used. 'solid' = filled and stroked with round joins: soft corners and the weight of the star beside it
-  caret: ['', 'M6 9l6 6 6-6'],
   // #85: the sort modes are solid shapes in the 24 px box, filled, no outline ('fill'); holes are sub-paths drawn the other way round, so they are holes under either fill rule
   az: ['fill', 'M5.8 11.2L10.4 1.8H13.6L18.2 11.2H15.7L14.67 9.1H9.33L8.3 11.2ZM12 4.3L10.26 7.2H13.74Z M5.8 12.8H18.2V14.9L9.6 20.1H18.2V22.2H5.8V20.1L14.4 14.9H5.8Z'],   // A-Z: a bold A over a bold Z (replaces the book)
   calendar: ['fill', 'M6.2 5H17.8A3.2 3.2 0 0 1 21 8.2V17.8A3.2 3.2 0 0 1 17.8 21H6.2A3.2 3.2 0 0 1 3 17.8V8.2A3.2 3.2 0 0 1 6.2 5ZM6.6 10.2A1.4 1.4 0 0 0 5.2 11.6V17.4A1.4 1.4 0 0 0 6.6 18.8H17.4A1.4 1.4 0 0 0 18.8 17.4V11.6A1.4 1.4 0 0 0 17.4 10.2ZM7 3.3A1.1 1.1 0 0 1 9.2 3.3V6.6H7ZM14.8 3.3A1.1 1.1 0 0 1 17 3.3V6.6H14.8ZM13.3 12.8H15.7A.7 .7 0 0 1 16.4 13.5V15.9A.7 .7 0 0 1 15.7 16.6H13.3A.7 .7 0 0 1 12.6 15.9V13.5A.7 .7 0 0 1 13.3 12.8Z'],   // Year: the page with a filled header band (the top of the frame), two rings, and a solid square for the date
@@ -85,6 +84,15 @@ const ICONS = {
   check: ['', 'M5 12.5l4.5 4.5L19 7'],
   airplay: ['', 'M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1M12 15l5 6H7z'],
   heart: ['', 'M12 20.5s-8-4.9-8-11a4.5 4.5 0 018-2.8 4.5 4.5 0 018 2.8c0 6.1-8 11-8 11z'],
+  // the player's controls layer
+  pause: ['fill', 'M6 4.5h4v15H6zM14 4.5h4v15h-4z'],
+  volume: ['', 'M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4.5 4.5 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11'],
+  muted: ['', 'M4 9.5h3.5L12 5.5v13l-4.5-4H4zM16 9.5l5 5M21 9.5l-5 5'],
+  expand: ['', 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'],
+  shrink: ['', 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5'],
+  // magic mode: a solid wand (a rounded stick, its tip at the upper right) with three sparkles (four-point stars with curved sides); and the cutout controls' sliders (three thin lines with a round knob on each)
+  wand: ['fill', 'M2.975 18.975L12.575 9.375A1.45 1.45 0 0 1 14.625 11.425L5.025 21.025A1.45 1.45 0 0 1 2.975 18.975ZM18 1.8Q18.6 5.4 22.2 6 18.6 6.6 18 10.2 17.4 6.6 13.8 6 17.4 5.4 18 1.8ZM7.2 2.4Q7.5 4.7 9.8 5 7.5 5.3 7.2 7.6 6.9 5.3 4.6 5 6.9 4.7 7.2 2.4ZM20.4 13.4Q20.65 15.35 22.6 15.6 20.65 15.85 20.4 17.8 20.15 15.85 18.2 15.6 20.15 15.35 20.4 13.4Z'],
+  sliders: ['fill', 'M4.2 4.4h15.6a1.1 1.1 0 0 1 0 2.2H4.2a1.1 1.1 0 0 1 0-2.2ZM12.1 5.5a2.9 2.9 0 1 1 5.8 0 2.9 2.9 0 1 1-5.8 0ZM4.2 10.9h15.6a1.1 1.1 0 0 1 0 2.2H4.2a1.1 1.1 0 0 1 0-2.2ZM5.1 12a2.9 2.9 0 1 1 5.8 0 2.9 2.9 0 1 1-5.8 0ZM4.2 17.4h15.6a1.1 1.1 0 0 1 0 2.2H4.2a1.1 1.1 0 0 1 0-2.2ZM11.1 18.5a2.9 2.9 0 1 1 5.8 0 2.9 2.9 0 1 1-5.8 0Z'],
 };
 const icon = (name) => {
   const [cls, d] = ICONS[name];
@@ -400,17 +408,6 @@ function settleStage() {
   st.classList.remove('in');                                 // never leave the entrance behind to restart when the settle ends
   burst(st, 'settle', 480); sfx('fullscreen-enter');
 }
-// The controls layer's glyphs (#73), added here so the shared ICONS table above stays as it was.
-Object.assign(ICONS, {
-  pause: ['fill', 'M6 4.5h4v15H6zM14 4.5h4v15h-4z'],
-  volume: ['', 'M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4.5 4.5 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11'],
-  muted: ['', 'M4 9.5h3.5L12 5.5v13l-4.5-4H4zM16 9.5l5 5M21 9.5l-5 5'],
-  expand: ['', 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'],
-  shrink: ['', 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5'],
-  // magic mode (#87): a solid wand (a rounded stick, its tip at the upper right) with three sparkles (four-point stars with curved sides); and the cutout controls' sliders (three thin lines with a round knob on each)
-  wand: ['fill', 'M2.975 18.975L12.575 9.375A1.45 1.45 0 0 1 14.625 11.425L5.025 21.025A1.45 1.45 0 0 1 2.975 18.975ZM18 1.8Q18.6 5.4 22.2 6 18.6 6.6 18 10.2 17.4 6.6 13.8 6 17.4 5.4 18 1.8ZM7.2 2.4Q7.5 4.7 9.8 5 7.5 5.3 7.2 7.6 6.9 5.3 4.6 5 6.9 4.7 7.2 2.4ZM20.4 13.4Q20.65 15.35 22.6 15.6 20.65 15.85 20.4 17.8 20.15 15.85 18.2 15.6 20.15 15.35 20.4 13.4Z'],
-  sliders: ['fill', 'M4.2 4.4h15.6a1.1 1.1 0 0 1 0 2.2H4.2a1.1 1.1 0 0 1 0-2.2ZM12.1 5.5a2.9 2.9 0 1 1 5.8 0 2.9 2.9 0 1 1-5.8 0ZM4.2 10.9h15.6a1.1 1.1 0 0 1 0 2.2H4.2a1.1 1.1 0 0 1 0-2.2ZM5.1 12a2.9 2.9 0 1 1 5.8 0 2.9 2.9 0 1 1-5.8 0ZM4.2 17.4h15.6a1.1 1.1 0 0 1 0 2.2H4.2a1.1 1.1 0 0 1 0-2.2ZM11.1 18.5a2.9 2.9 0 1 1 5.8 0 2.9 2.9 0 1 1-5.8 0Z'],
-});
 function openPlayer(m, path, link) {
   stopPrompt();
   const box = $('#player');
@@ -764,7 +761,7 @@ function heartBtn(rec, extra = '') {
   b.addEventListener('click', () => {
     const next = toggleFavorite(favorites(), key), on = next.includes(key);
     S.ps.set(favEntryKey(key), on ? true : null);
-    for (const o of document.querySelectorAll('.heart[data-key="' + key + '"]')) { o.setAttribute('aria-pressed', String(on)); o.setAttribute('aria-label', label(on)); }   // the title's heart is the one heart of this favourite (#68)e
+    for (const o of document.querySelectorAll('.heart[data-key="' + key + '"]')) { o.setAttribute('aria-pressed', String(on)); o.setAttribute('aria-label', label(on)); }   // the title's heart is the one heart of this favourite (#68)
     b.classList.remove('pop-on', 'pop-off'); burst(b, on ? 'pop-on' : 'pop-off', 700);   // the spring pop (motion.css); the sound starts with it
     sfx(on ? 'favorite-on' : 'favorite-off');
   });
@@ -821,17 +818,15 @@ const epLabel = (rec, path) => {                           // 'S01E04 - On Leath
   for (const se of rec.seasons) for (const ep of se.episodes) if (ep.path === path) return [epCode(se.number, ep), ep.title].filter(Boolean).join(' - ');
   return '';
 };
-/** The big PLAY (and, on a movie, Restart) for a title with an unfinished file. Returns { nodes, shown }. */
-function resumeNodes(kind, rec) {
+/** The big PLAY for a show with an unfinished file. Returns { nodes, shown }. */
+function resumeNodes(rec) {
   const state = S.ps.state();
   if (!unfinishedPaths(rec, state).length) return { nodes: [], shown: false };
-  const tg = resumeTarget(kind, rec, state);
-  const sub = kind === 'movie' ? `Continue at ${clock(tg.t)}` : `${epLabel(rec, tg.path)} - ${clock(tg.t)} in`;
+  const tg = resumeTarget('show', rec, state);
+  const sub = `${epLabel(rec, tg.path)} - ${clock(tg.t)} in`;
   const big = h('a', { class: 'resume', href: playHash(tg.path) + '?resume=1', draggable: 'false', 'aria-label': `Play, ${sub}` },
     icon('play'), h('span', { class: 'rtext' }, h('b', {}, 'PLAY'), h('span', { class: 'rsub' }, sub)));
-  const nodes = [big];
-  if (kind === 'movie') nodes.push(h('a', { class: 'restart', href: playHash(tg.path), draggable: 'false' }, icon('restart'), 'Restart'));
-  return { nodes, shown: true };
+  return { nodes: [big], shown: true };
 }
 
 // ------------------------------------------------------------------ movie --
@@ -931,7 +926,7 @@ function openShow(rec, firstSeason) {
         srow, h('div', { class: 'ctrl' }, pills, sorts))),
     list);
   const paintResume = () => {                                // the big PLAY only while some episode is unfinished; 'Continue' on those tiles
-    const r = resumeNodes('show', rec);
+    const r = resumeNodes(rec);
     resumeBox.replaceChildren(...r.nodes); resumeBox.hidden = !r.shown;
     const st = S.ps.state();
     for (const [path, li] of tiles) li.classList.toggle('unfinished', fileProgress(st, path).status === 'unfinished');
@@ -1020,7 +1015,6 @@ function renderStrip() {
   if (sig === stripSig) { if (step.event === 'enter') arriveStrip(); return; }   // nothing changed: no DOM work, so a resize that changes nothing cannot flash
   stripSig = sig;
   document.body.dataset.strip = mode;
-  try { localStorage.setItem(stripKey(), mode); } catch { /* private mode: the width guess next time */ }
   box.dataset.mode = mode; box.dataset.count = String(n);
   let gapCss = '';
   if (mode === 'gap') {                                      // the notch: one black shape, band along the top plus the body between the buttons (notchPath), full width so the band reaches both screen edges
@@ -1568,7 +1562,7 @@ function startSync() {
   const kick = () => { clearTimeout(SYNC.deb); SYNC.deb = setTimeout(runSync, 800); };
   SYNC.kick = kick;
   document.addEventListener('visibilitychange', () => { if (!document.hidden) runSync(); });
-  addEventListener('storage', (e) => { if (e.key && e.key.startsWith('km.v1.p.' + S.ps.id + '.') && S.ps.adopt()) { /* onChange redraws */ } else if (e.key && e.key.startsWith('km.v1.p.' + S.ps.id + '.outbox')) kick(); });
+  addEventListener('storage', (e) => { if (e.key && e.key.startsWith('km.v1.p.' + S.ps.id + '.') && S.ps.adopt()) return; /* adopt() ran onChange, which redraws */ if (e.key && e.key.startsWith('km.v1.p.' + S.ps.id + '.outbox')) kick(); });
   addEventListener('online', runSync);
   setInterval(() => { if (!document.hidden && SYNC.fails === 0) runSync(); }, 30000);
   runSync();

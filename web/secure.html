@@ -11,10 +11,10 @@
 <style>
   :root {
     color-scheme: dark;
-    --bg: #1b1140; --bg2: #2c1a6b; --text: #fff; --muted: #d6cfff; --sun: #ffd23f; --coral: #ff6b6b; --mint: #4ee6c0; --violet: #9b6bff; --lock: #b7a6ee;
+    --bg: #1b1140; --bg2: #2c1a6b; --text: #fff; --sun: #ffd23f; --coral: #ff6b6b; --mint: #4ee6c0; --lock: #b7a6ee;
     --font: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --padx: calc(max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)) + clamp(24px, 5vw, 40px));   /* the app's page side margin */
-    --fs-h1: clamp(40px, 8.4vw, 80px); --fs-big: clamp(26px, 5.2vw, 44px); --fs-body: clamp(22px, 3.4vw, 30px);
+    --fs-body: clamp(22px, 3.4vw, 30px);
     --latest-shadow: 0 0 0 3px rgb(255,210,63), 0 0 6px 4px rgba(255,210,63,0.85), 0 0 22px 8px rgba(255,210,63,0.5), 0 0 30px 6px rgba(255,210,63,0.3);   /* the app's newest-tile gold ring and glow (--latest-shadow there), here the ring of the card to act on */
     /* motion tokens, the app's: --spd 2 is half speed, --mv scales every distance (0 = reduced motion) */
     --spd: 2; --mv: 1;
@@ -23,7 +23,7 @@
     --dur-press: calc(180ms * var(--spd)); --dur-release: calc(380ms * var(--spd)); --dur-fast: calc(220ms * var(--spd)); --dur-pop: calc(480ms * var(--spd)); --dur-spin: calc(800ms * var(--spd)); --dur-card: calc(420ms * var(--spd));
     --stagger-card: calc(25ms * var(--spd));
     /* v5.47 (#80): the Back button's geometry is the app's, copied here because this page loads no stylesheet. Each value is the app stylesheet's; tests/lib.test.mjs fails if one drifts:
-       --sat and --sal the app's main stylesheet line 15-16, --sb line 19 (80 px), --edgeL line 20 (the notch plus 14 px), --ctop line 27 (26 px under the safe area), --z-back line 33 */
+       --sat, --sal, --sb (80 px), --edgeL (the notch plus 14 px), --ctop (26 px under the safe area) and --z-back, in the app's main stylesheet */
     --sat: env(safe-area-inset-top, 0px); --sal: env(safe-area-inset-left, 0px); --sb: 80px; --edgeL: calc(var(--sal) + 14px); --ctop: 26px; --z-back: 15;
   }
   @supports (transition-timing-function: linear(0, 1)) {
@@ -65,8 +65,7 @@
   .card[data-state="green"] { --c: var(--mint); }
   .card[data-state="red"] { --c: var(--coral); }
   .card[data-state="working"] { --c: var(--sun); }
-  .card[data-state="locked"] { --c: var(--lock); background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.05)); }
-  .card[data-dim="1"] { --c: var(--lock); background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.05)); }   /* #62: an unfinished card that is not next: dimmed and disabled, its action word shown, no gold */
+  .card[data-state="locked"], .card[data-dim="1"] { --c: var(--lock); background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.05)); }   /* locked waits for an earlier step; dim is an unfinished card that is not next: dimmed and disabled, its action word shown, no gold */
   .card[data-current="1"] { box-shadow: 0 24px 60px -18px rgba(0,0,0,.6), var(--latest-shadow); }   /* the one card to act on or to wait for: the app's gold ring and glow */
   .card.pop { animation: pop var(--dur-pop) var(--ease-spring); }   /* the completion pop, the app's minipop shape on a card */
   @keyframes pop { 0% { transform: scale(calc(1 - .05 * var(--mv))); } 38% { transform: scale(calc(1 + .05 * var(--mv))); } 100% { transform: none; } }
@@ -81,8 +80,7 @@
   .btn:active:not([aria-disabled="true"]) { transform: scale(calc(1 + (var(--sx) - 1) * var(--mv)), calc(1 + (var(--sy) - 1) * var(--mv))); transition: transform var(--dur-press) var(--ease-press); }   /* the app's press: fast squash down, slow spring back */
   .card[data-state="green"] .btn { background: rgba(78,230,192,.16); color: var(--mint); box-shadow: inset 0 0 0 3px var(--mint); }   /* done: calm */
   .card[data-state="red"] .btn { background: rgba(255,107,107,.16); color: var(--coral); box-shadow: inset 0 0 0 3px var(--coral); }
-  .card[data-state="locked"] .btn { background: rgba(255,255,255,.1); color: var(--lock); box-shadow: none; opacity: .6; }   /* waits for an earlier step: the action word, dimmed */
-  .card[data-dim="1"] .btn { background: rgba(255,255,255,.1); color: var(--lock); box-shadow: none; opacity: .6; }
+  .card[data-state="locked"] .btn, .card[data-dim="1"] .btn { background: rgba(255,255,255,.1); color: var(--lock); box-shadow: none; opacity: .6; }   /* the action word, dimmed */
   .btn[aria-disabled="true"] { cursor: default; }
   .card[data-state="orange"]:not([data-dim="1"]) .btn[aria-disabled="true"] { opacity: .55; }
   /* v5.50 (#83): the status mark is IN the button, left of the label: the spinner (working), the check (done), the padlock (locked, or unfinished and not next) and the cross (blocked or missing). One at a time; the pair is centred.
@@ -146,9 +144,9 @@ var KEY = 'km.secure.v2', PENDING = 'pendingPing', HOST = 'kidsmedia.local';
 var KINDS = ['shortcut', 'certificate', 'camera', 'motion'];
 
 // #reset in the address clears what this page saved (a debugging flag, no button)
-if (/[#&]reset=1(&|$)/.test(location.hash)) { try { localStorage.removeItem('km.secure.v2'); sessionStorage.removeItem('pendingPing'); } catch (e) { /* none */ } }
+if (/[#&]reset=1(&|$)/.test(location.hash)) { try { localStorage.removeItem(KEY); sessionStorage.removeItem(PENDING); } catch (e) { /* none */ } }
 // ---- saved progress: the round trip through Shortcuts and Settings RESTARTS this script (a navigation, not a function return), so everything lives in storage
-var saved = { sc: 'unknown', at: 0, added: false, step: 'download', asked: false, trusting: false };   // sc 'ready' is only ever written from a pong this page asked for, with its timestamp `at` (#60)
+var saved = { sc: 'unknown', at: 0, added: false, step: 'download', trusting: false };   // sc 'ready' is only ever written from a pong this page asked for, with its timestamp `at` (#60)
 try { var raw = localStorage.getItem(KEY); if (raw) saved = Object.assign(saved, JSON.parse(raw)); } catch (e) { /* private mode: in memory only */ }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* in memory only */ } }
 function getPending() {
@@ -190,8 +188,8 @@ function onMotion(e) {
 function listenMotion(ms) { window.addEventListener('devicemotion', onMotion); setTimeout(function () { window.removeEventListener('devicemotion', onMotion); render(); }, ms); }
 function facts() {
   return {
-    server: server, polling: !!pollTimer && !pollAbsent && !pollFailed, pollFailed: pollFailed && !pollAbsent, pingOut: !!getPending(), certWaiting: !!saved.trusting, settling: settling,
-    shortcutState: shortcutStateOf({ sc: saved.sc, at: saved.at, now: Date.now() }), shortcutAdded: saved.added, certTrusted: certTrusted, certStep: saved.step, asked: saved.asked,
+    server: server, pollFailed: pollFailed && !pollAbsent, pingOut: !!getPending(), certWaiting: !!saved.trusting, settling: settling,
+    shortcutState: shortcutStateOf({ sc: saved.sc, at: saved.at, now: Date.now() }), shortcutAdded: saved.added, certTrusted: certTrusted, certStep: saved.step,
     isSecureContext: window.isSecureContext === true,
     hasMotionApi: typeof DeviceMotionEvent !== 'undefined' || typeof DeviceOrientationEvent !== 'undefined',
     hasRequestPermission: typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function',
@@ -373,8 +371,7 @@ function askCamera() {         // This page only asks permission: the stream is 
   });
 }
 // v5.50.1 (#83): there are no automatic questions. The camera call and the motion call are made only from the click handler below, inside the tap on that card's own button (the iOS gesture rule), and nothing listens for a tap on
-// the whole page. Removed: startSetup, which asked the camera by itself after the hop and could hang on iOS (with its 3 s fallback), and armMotion, whose capture listener on the document turned the first tap on any part
-// of the page (the Camera button, Back, an empty area) into the motion question and flipped the Motion card.
+// the whole page.
 
 // ---- the buttons: each card's bottom button does that card's one action
 $('cards').addEventListener('click', function (e) {
@@ -395,13 +392,12 @@ $('cards').addEventListener('click', function (e) {
   e.preventDefault();
   if (a.mode === 'run') { if (a.id === 'profile') saved.step = 'install'; else if (a.id === 'install') saved.step = 'trust'; else if (a.id === 'trust') saved.trusting = true; run(a.text); }
   else if (a.mode === 'ask') { if (a.id === 'allow-motion') askMotion().then(recheckSoon); else askCamera().then(function () { recheckSoon(); }); }
-  else if (a.mode === 'advance') { saved.step = 'trust'; save(); render(); }
   else if (a.mode === 'check') { saved.trusting = true; save(); render(); testCert(); }
 });
 function run(text) {
   var ping = text === 'ping';
   if (ping) { var pend = { t: Date.now(), hidden: false, base: lastAt, bs: lastOkAt > 0 ? 1 : 0 }; setPending(pend); notePinged(true, pend); if (!pollAbsent) poll(); startPend(); }   // the baseline is the last status read; one more read from inside the tap refreshes it while the page is still in front
-  saved.asked = true; save(); render();          // the spinner or the next word shows at once, not at the next poll
+  save(); render();                              // the spinner or the next word shows at once, not at the next poll
   location.href = runUrl(text, ping);            // from inside this tap: Safari asks "Open in Shortcuts?"
 }
 

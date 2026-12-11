@@ -2562,7 +2562,7 @@ test('secure page (#56, #58, #59): 2x2 in portrait, four across in landscape; ca
   assert.ok(!/\.strip\b/.test(css), '#57: there is no strip');
   for (const w of ['Recheck', 'Already installed', 'Back a step', 'Check again', 'Start over']) assert.ok(!html.includes(w) && !state.includes(w), `no "${w}" in the served page or its state module`);
   assert.ok(!/id="over"|class="small"|class="sec"|class="foot"|\.sec\b|\.small\b|\.foot\b|data-sec|SECONDARY/.test(html), 'no small-link markup, CSS or script');
-  assert.ok(/\[#&\]reset=1/.test(html) && /removeItem\('km\.secure\.v2'\)/.test(html), 'a #reset address flag stays, with no button');
+  assert.ok(/\[#&\]reset=1/.test(html) && /removeItem\(KEY\)/.test(html) && /KEY = 'km\.secure\.v2'/.test(html), 'a #reset address flag stays, with no button');
   assert.ok(!/saved\.sc = 'ready'[^\n]*j\.shortcut|j\.shortcut[^\n]*saved\.sc = 'ready'/.test(html) && !/saved\.sc === 'unknown'\) \{ saved\.sc = 'ready'/.test(html), '#60: the Pi history is never saved as ready');
   assert.ok(!/tap anywhere/i.test(html) && !/\bfire\b/.test(html.slice(html.indexOf('<script'))), '#57 and #83: no listener fires on a tap anywhere');
 });
@@ -2597,7 +2597,7 @@ test('secure page (#59, 5.30.0): each card is exactly an icon, a label and one b
   assert.ok(/\.card\.pop \{ animation: pop var\(--dur-pop\) var\(--ease-spring\)/.test(css), 'the completion pop');
   assert.ok(/font: 800 var\(--fs-body\)\/1\.25 var\(--font\)/.test(css) && /--font: ui-rounded, "SF Pro Rounded"/.test(css) && /\.n \{[^}]*font-weight: 900/.test(css), 'bold rounded type');
   assert.ok(/\.btn \{[^}]*min-height: clamp\(64px,/.test(css) && /\.back \{[^}]*width: var\(--sb\); height: var\(--sb\)/.test(css), 'buttons 64 px or more (#83: tighter), the Back button the app\'s 80');
-  assert.ok(/\.card\[data-state="locked"\] \.btn \{[^}]*opacity: \.6/.test(css) && /\.card\[data-state="green"\] \.btn \{[^}]*var\(--mint\)/.test(css), 'locked: dimmed; done: green and calm');
+  assert.ok(/\.card\[data-state="locked"\] \.btn(, [^{]+)? \{[^}]*opacity: \.6/.test(css) && /\.card\[data-state="green"\] \.btn \{[^}]*var\(--mint\)/.test(css), 'locked: dimmed; done: green and calm');
 });
 test('secure state (#58, #59): the button word per state; the Shortcut button is conditional and a tap on Shortcut Installed re-verifies; the Certificate word follows the live state', () => {
   const sv = (o) => ({ server: { shortcut: false, profile: false, trusted: false, ...o } });
@@ -3390,7 +3390,7 @@ test('/secure (#83, 5.50.0): no badge on any card icon; the mark (spinner, check
   assert.ok(/\.card\[data-state="green"\] \.mk-green, \.card\[data-state="red"\] \.mk-red, \.card\[data-state="locked"\] \.mk-locked, \.card\[data-dim="1"\]:not\(\[data-state="working"\]\) \.mk-locked \{ display: block; \}/.test(css), 'done, blocked, locked and dim: check, cross, padlock, padlock');
   assert.ok(/\.sp, \.mk \{ display: none;/.test(css), 'hidden unless its state shows it');
   assert.ok(/\.btn \{[^}]*container-type: inline-size;/.test(css) && /@container \(max-width: 11em\) \{ \.bt \{ flex: none; width: min-content; \} \}/.test(css), 'the label hugs its mark: stacked words when it would wrap');
-  assert.ok(/\.card\[data-state="green"\] \.btn \{[^}]*color: var\(--mint\)/.test(css) && /\.card\[data-state="red"\] \.btn \{[^}]*color: var\(--coral\)/.test(css) && /\.card\[data-state="locked"\] \.btn \{[^}]*color: var\(--lock\)/.test(css), 'each state keeps its colour; the mark takes it (currentColor)');
+  assert.ok(/\.card\[data-state="green"\] \.btn \{[^}]*color: var\(--mint\)/.test(css) && /\.card\[data-state="red"\] \.btn \{[^}]*color: var\(--coral\)/.test(css) && /\.card\[data-state="locked"\] \.btn(, [^{]+)? \{[^}]*color: var\(--lock\)/.test(css), 'each state keeps its colour; the mark takes it (currentColor)');
   assert.ok(/\.card\[data-current="1"\] \{ box-shadow: 0 24px 60px -18px rgba\(0,0,0,\.6\), var\(--latest-shadow\); \}/.test(css), 'the single gold card rule (#62) stays');
   // the script still writes only the label's text, so the marks are never wiped
   assert.ok(/b\.querySelector\('\.bt'\)\.textContent = c\.buttonLabel/.test(html), 'only .bt gets text');
@@ -3479,7 +3479,7 @@ test('/secure (#83, 5.50.1): a tap changes its own card only: the camera grant i
   assert.ok(/if \(!b\) \{ tapped\(cardEl\.dataset\.k\); return; \}\s*\/\/[^\n]*\n(\s*\/\/[^\n]*\n)*\s*if \(b\.dataset\.k !== 'shortcut' && getPending\(\)\) \{ clearPing\(\); render\(\); \}/.test(click), 'the first thing a tap on another card\'s button does: drop the old ping');
   assert.ok(click.indexOf("b.dataset.k !== 'shortcut' && getPending()") < click.indexOf("aria-disabled') === 'true'"), 'before the disabled-button branch too: a tap on a locked button counts');
   // run() shows its working state or its next word at once
-  assert.ok(/saved\.asked = true; save\(\); render\(\);[^\n]*\n\s*location\.href = runUrl\(text, ping\);/.test(html), 'render before the navigation');
+  assert.ok(/ save\(\); render\(\);[^\n]*\n\s*location\.href = runUrl\(text, ping\);/.test(html), 'render before the navigation');
   // the WebKit matrix: four buttons x the other three cards in each state (green, orange, locked, blocked, and a ping still waiting), each followed by the trip (hidden, visible, pageshow)
   const rd = (f) => JSON.parse(readFileSync(new URL('../claudedocs/research/2026-12-10-secure-balance/' + f, import.meta.url), 'utf8'));
   const after = rd('invariant-results.json'), before = rd('invariant-results-before.json');

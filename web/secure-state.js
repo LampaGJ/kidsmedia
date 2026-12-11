@@ -7,10 +7,9 @@
 //   shortcutAdded     "Install Shortcut" was tapped, so the next button asks the Shortcuts app (Run Shortcut) instead of adding it again
 //   certTrusted       true | false | null               the https request to the box completed (true) or failed (false); null: not tried yet
 //   certStep          'download' | 'install' | 'trust'  'download': the profile has not been downloaded yet (Install Certificate); the other two mean it was (Trust Certificate; the step only picks which Shortcut mode opens Settings)
-//   asked             the Shortcuts app was opened from this page before (kept as an input; the page no longer says anything about it)
 //   isSecureContext, hasMotionApi, hasRequestPermission, motionSeen, motionPermission ('granted'|'denied'|'prompt'|null), hasGetUserMedia, cameraState ('granted'|'denied'|'prompt'|null)
 //   server       the Pi's answer from GET /state/v1/setup/status: { shortcut, profile, trusted } (booleans) or null when not known; profile and trusted win over the page's guesses; shortcut only picks the Shortcut button (Run Shortcut), never green (#60)
-//   polling           the status poll is running and answering (silent now: the ring says which card is next); pollFailed: it could not be reached (never red: the card to act on shows a spinner)
+//   pollFailed        the status poll could not be reached (never red: the card to act on shows a spinner)
 //   pingOut      the Shortcut ping is out (the Shortcuts app was opened and has not answered yet)
 //   certWaiting  Trust Certificate was tapped: the page is polling the trust test until it passes
 //   settling     just arrived on https from the hop: the lower cards spin for a moment while the permissions are re-read
@@ -20,7 +19,7 @@
 // working = something is in flight (a ping, the trust test, a permission question): the same button word with a spinner; there is no state word.
 // current: exactly one card at a time is the one to act on or to wait for: the first of Shortcut, Certificate, Camera, Motion that is not finished (green, or red = ended for good); none when all are finished.
 // dim (#62): an unfinished card that is not current: shown dimmed with its action word, its button disabled; no gold anywhere but the current card.
-// action: { id, mode, text?, link? }; mode 'run' (open the Shortcut with the text `text`), 'link' (a plain link, `link` names it), 'ask' (a permission call, inside the tap), 'advance' (the ladder moves on), 'check' (test the certificate now), 'none'.
+// action: { id, mode, text?, link? }; mode 'run' (open the Shortcut with the text `text`), 'link' (a plain link, `link` names it), 'ask' (a permission call, inside the tap), 'check' (test the certificate now), 'none'.
 // #58 (5.29.0): there are no small links under the buttons and no reset control: the buttons do the checking. A tap on 'Shortcut Installed' runs the ping and re-verifies; the Pi's status and the 3 s https probe do the rest.
 // #59 (5.30.0): a card is an icon, a label and ONE button, nothing else. The state is the button: its text is the action and implies the status (Install Shortcut / Shortcut Installed),
 // a done step is green, a step that must wait shows its action on a dimmed disabled button, a working step is the same word with a spinner. There is no state word, instruction or hint in the model.
