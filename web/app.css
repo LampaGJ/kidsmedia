@@ -309,7 +309,8 @@ body[data-strip="row"]:not([data-notch="off"]) #home { padding-top: calc(var(--s
    goes fullscreen (never the video); on iPhone, which has no element fullscreen, this fill is the fullscreen. The body is locked while the player is open
    (body.playing), so the document is the screen tall. */
 .player { position: fixed; inset: 0; z-index: var(--z-player); background: #000; color: #fff; overscroll-behavior: contain; overflow: hidden; }
-body.playing { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden; }      /* top is set to minus the scroll position when the player opens */
+body.playing { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden; background: #000; }
+html:has(body.playing) { background: #000; }   /* #92: the page canvas is black while a video plays, so no purple shows in the strips behind the browser's bars or under the status bar */      /* top is set to minus the scroll position when the player opens */
 /* #72: the X is the Back button's twin: the same size, top and left from the same variables, the same dark glass and white ring; only the glyph differs (a chevron on the pages, an X here). */
 .player .round.close { position: fixed; z-index: var(--z-pclose); top: calc(var(--sat) + var(--ctop)); left: var(--edgeL); width: var(--sb); height: var(--sb); background: rgba(27,17,64,.86); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 6px 18px rgba(0,0,0,.5), 0 0 0 3px rgba(255,255,255,.92); }
 .player .round.close, .player .round.close:active { transform: none; transition: none; }   /* #72: like Back, a backdrop-filter surface is never transformed (this beats the motion tail's .round:active squash by specificity) */

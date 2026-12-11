@@ -1095,7 +1095,7 @@ test('player (#29): one row and the video; nothing of the movie page is in it', 
 test('player (#29, #73): the same stage in portrait and landscape; the title is one line; the page is locked; the stage fills the viewport and clips nothing but the picture', () => {
   assert.ok(!/@media \(orientation: portrait\) \{\s*\.player/.test(CSS));              // no second layout for portrait
   assert.ok(/\.ptitle \{[^}]*white-space:\s*nowrap/.test(CSS) && /\.ptitle \.pt\.keep \{ flex: none;/.test(CSS) && /\.ptitle \.pt \{ min-width: 4ch;/.test(CSS));
-  assert.ok(/body\.playing \{ position: fixed;[^}]*overflow: hidden; \}/.test(CSS));
+  assert.ok(/body\.playing \{ position: fixed;[^}]*overflow: hidden;[^}]*\}/.test(CSS));
   assert.ok(/\.pstage video \{ position: absolute; inset: 0; width: 100%; height: 100%;/.test(CSS));
   assert.ok(/\.pstage \{ position: fixed; inset: 0; isolation: isolate; overflow: hidden; background: #000;/.test(CSS), '#73: the stage is fixed to all edges, black behind, one stacking context (and it is the fullscreen element)');
   assert.ok(/\.pmedia, \.pcam \{ position: absolute; inset: var\(--sat\) var\(--sar\) var\(--sab\) var\(--sal\); \}/.test(CSS), 'the safe areas are respected, by the video and the camera slot alike');
@@ -1549,7 +1549,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.54.1', 'app.js?b=5.54.1', 'lib.js?b=5.54.1', 'sfx.js?b=5.54.1'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.54.2', 'app.js?b=5.54.2', 'lib.js?b=5.54.2', 'sfx.js?b=5.54.2'].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -2301,7 +2301,7 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
   assert.ok(/\.cards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(html) && !/max-width: 680px/.test(html), '2x2 at every size, not a narrow column');
   assert.ok(!/class="num"|<details|Do it by hand|id="next"|id="check"/.test(html), 'no numbered steps, no single Next button, no by-hand section');
   for (const k of ['shortcut', 'certificate', 'motion', 'camera']) assert.ok(new RegExp(`<a class="btn" role="button" data-k="${k}">`).test(html), 'a bottom button on the ' + k + ' card');
-  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.54\.1'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
+  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.54\.2'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
   assert.ok(/fetch\('https:\/\/' \+ HOST \+ '\/healthz', \{ mode: 'no-cors'/.test(html) && /HOST = 'kidsmedia\.local'/.test(html) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 8000\)/.test(html) && /setInterval\(function \(\) \{ if \(!document\.hidden && certTrusted !== true\) testCert\(\); \}, 3000\)/.test(html), 'the trust test: no-cors, 8 s, every 3 s while visible and not green');
   assert.ok(/addEventListener\('pageshow'/.test(html) && /addEventListener\('visibilitychange'/.test(html) && /p\.onchange/.test(html), 'it re-reads when the page comes back and when a permission changes');
   assert.ok(/location\.replace\('https:\/\/' \+ HOST \+ '\/secure#' \+ hopFragment\(\{ sc: saved\.sc, at: saved\.at, now: Date\.now\(\) \}\)\)/.test(html) && /window\.isSecureContext === true \|\| location\.protocol !== 'http:'/.test(html), 'trusted on http: it goes to https by itself, carrying the setup flag, the Shortcut state and the certificate in the hash');
@@ -3396,11 +3396,11 @@ test('/secure (#83, 5.50.0): the icon is 15 to 20 percent smaller and the title 
   for (const x of BAL('results-after.json').filter((y) => y.per)) { assert.ok(new Set(x.per.map((c) => c.cardH)).size === 1, 'the four cards are as tall as each other: ' + x.name + ' ' + x.sz); assert.equal(x.overflowX, 0); assert.ok(x.gold <= 1, 'one gold card at most'); assert.equal(x.errs, 0, 'no page errors'); }
 });
 
-test('/secure (#83, 5.50.1): a WebKit screenshot of each state at iPad landscape and iPhone portrait is committed; the build id is 5.54.1 everywhere', () => {
+test('/secure (#83, 5.50.1): a WebKit screenshot of each state at iPad landscape and iPhone portrait is committed; the build id is 5.54.2 everywhere', () => {
   const names = [...new Set(BAL('results-after.json').map((x) => x.name))];
   assert.equal(names.length, 7, 'nothing done, Shortcut working, Shortcut done, Certificate working, Camera next, Camera blocked, all done');
   for (const n of names) for (const sz of ['iphone', 'ipad-landscape']) assert.ok(existsSync(new URL(`../claudedocs/research/2026-12-10-secure-balance/screenshots/after-${n}-${sz}.jpg`, import.meta.url)), `a screenshot of ${n} at ${sz}`);
-  for (const f of ['app.js', 'index.html', 'sfx.js', 'secure.html']) assert.ok(readFileSync(new URL('../web/' + f, import.meta.url), 'utf8').includes('5.54.1'), f + ' carries the build id');
+  for (const f of ['app.js', 'index.html', 'sfx.js', 'secure.html']) assert.ok(readFileSync(new URL('../web/' + f, import.meta.url), 'utf8').includes('5.54.2'), f + ' carries the build id');
 });
 
 // ---- #83 (5.50.1): the flow walk, and the owner's rule "clicking buttons should not unset other buttons"
@@ -3577,10 +3577,10 @@ test('#85 glyph centres (WebKit, shots.mjs): every label glyph and the triangle 
   assert.ok(existsSync(POLISH('screenshots/before-top-edge-ipad-landscape.jpg')), 'the top edge before, for comparison');
 });
 
-test('#85 on a phone on its side the fixed pop-out has compact rows so the fourth row is reachable; the build id is 5.54.1 everywhere', () => {
+test('#85 on a phone on its side the fixed pop-out has compact rows so the fourth row is reachable; the build id is 5.54.2 everywhere', () => {
   assert.ok(/@media \(orientation: landscape\) and \(max-height: 500px\) \{[\s\S]*?\.sortseg\.corner \{ --smr: 28px; \}\s*\.sortseg\.corner \.smitem \{ min-height: 56px; \}/.test(CSS), '56 px rows, radius half of that');
   assert.ok(4 * 56 + 3 * 3 + 2 * 3 + 106 + 12 < 390, 'four rows end inside a 390 px screen');
-  for (const f of ['app.js', 'index.html', 'sfx.js', 'secure.html']) assert.ok(readFileSync(new URL('../web/' + f, import.meta.url), 'utf8').includes('5.54.1'), f + ' carries the build id');
+  for (const f of ['app.js', 'index.html', 'sfx.js', 'secure.html']) assert.ok(readFileSync(new URL('../web/' + f, import.meta.url), 'utf8').includes('5.54.2'), f + ' carries the build id');
   assert.ok(!/\?b=5\.50\.1/.test(APP85 + readFileSync(new URL('../web/index.html', import.meta.url), 'utf8')), 'no stale build id in a url');
 });
 
@@ -3944,7 +3944,7 @@ test('scenes (#89): WebKit evidence: save at 10 s and 40 s, seeks to 30 s, 50 s 
   assert.ok(existsSync(new URL('../claudedocs/research/2026-12-10-magic-presets/screenshots/final-controls-with-scene-ipad-landscape.jpg', import.meta.url)), 'the screenshot of the controls with a saved scene');
 });
 
-// ---- #90 (5.54.1): the MediaPipe usage logger is cut out of the committed runtime; nothing in the page talks to a third party
+// ---- #90 (5.54.0): the MediaPipe usage logger is cut out of the committed runtime; nothing in the page talks to a third party
 import { USAGE_LOGGER, neutraliseUsageLogger } from '../tools/build-magic.mjs';
 
 // The logger class exactly as tasks-vision 1.3.0 ships it in vision_bundle.mjs (names are the package's own minified ones): a 60 s timer, and a flush() that POSTs a protobuf to Google with an API key header.
@@ -4047,4 +4047,11 @@ test('no third party (#90): WebKit evidence: through home, a video, the wand, 70
   assert.equal(a.oldRuntime.entryFile, 'magic-6735a9ef.js'); assert.equal(a.checks.cspMetaPresent, null);
   assert.deepEqual(a.requests.thirdParty.map((r) => r.method + ' ' + r.url), ['POST https://odml.pa.googleapis.com/v1/log']); assert.ok(a.requests.thirdParty[0].at > 60000, 'at the 60 s tick');
   assert.deepEqual(b2.requests.thirdParty, []); assert.deepEqual(b2.csp.violations.map((v) => v.blocked), ['https://odml.pa.googleapis.com/v1/log']); assert.equal(b2.csp.violations[0].directive, 'connect-src');
+});
+
+test('#92 while the player is open the page behind it is black: html and body both, so no purple canvas shows behind the browser bars or the status bar; the home page keeps its purple', () => {
+  assert.ok(/body\.playing \{[^}]*background: #000;/.test(CSS), 'body is black while playing');
+  assert.ok(/html:has\(body\.playing\) \{ background: #000; \}/.test(CSS), 'the canvas (html) is black while playing');
+  assert.ok(/--bg:\s*#1b1140/.test(CSS) && /<style>body \{ background: #1b1140;/.test(readFileSync(new URL('../web/index.html', import.meta.url), 'utf8')), 'the page itself is still purple');
+  assert.ok(!/(^|\n)html \{[^}]*background/.test(CSS), 'no always-on html background: only the playing rule sets one');
 });
