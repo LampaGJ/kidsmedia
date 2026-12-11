@@ -139,7 +139,7 @@
   </div>
 </main>
 <script type="module">
-import { secureState, SHORTCUT_NAME, SHORTCUT_ICLOUD, installRoute, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_STALE_MS, autoRunDecision, certificateReturn, autoTrustDecision, shortcutRunDecision, shortcutStateOf, hopFragment, parseHop } from './secure-state.js?b=5.58.0';
+import { secureState, SHORTCUT_NAME, SHORTCUT_ICLOUD, installRoute, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_STALE_MS, addedFresh, autoRunDecision, certificateReturn, autoTrustDecision, shortcutRunDecision, shortcutStateOf, hopFragment, parseHop } from './secure-state.js?b=5.58.0';
 var $ = function (id) { return document.getElementById(id); };
 var KEY = 'km.secure.v2', PENDING = 'pendingPing', HOST = 'kidsmedia.local';
 var KINDS = ['shortcut', 'certificate', 'camera', 'motion'];
@@ -147,7 +147,8 @@ var KINDS = ['shortcut', 'certificate', 'camera', 'motion'];
 // #reset in the address clears what this page saved (a debugging flag, no button)
 if (/[#&]reset=1(&|$)/.test(location.hash)) { try { localStorage.removeItem(KEY); sessionStorage.removeItem(PENDING); } catch (e) { /* none */ } }
 // ---- saved progress: the round trip through Shortcuts and Settings RESTARTS this script (a navigation, not a function return), so everything lives in storage
-var saved = { sc: 'unknown', at: 0, added: false, step: 'download', trusting: false, autoAt: 0, trustAt: 0, certBack: false };   // sc 'ready' is only ever written from a pong this page asked for, with its timestamp `at` (#60); autoAt is the time of the Install Shortcut tap while its one automatic run is unused (0: none); trustAt is the time of the Install Certificate tap while the one automatic trust run is unused, and certBack says that run came back
+// addedAt is the time of the Install Shortcut tap: the card reads Run Shortcut for ADDED_MS after it and not for ever (an older saved flag has no time and counts as expired, so the download is offered again).
+var saved = { sc: 'unknown', at: 0, added: false, addedAt: 0, step: 'download', trusting: false, autoAt: 0, trustAt: 0, certBack: false };   // sc 'ready' is only ever written from a pong this page asked for, with its timestamp `at` (#60); autoAt is the time of the Install Shortcut tap while its one automatic run is unused (0: none); trustAt is the time of the Install Certificate tap while the one automatic trust run is unused, and certBack says that run came back
 try { var raw = localStorage.getItem(KEY); if (raw) saved = Object.assign(saved, JSON.parse(raw)); } catch (e) { /* private mode: in memory only */ }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* in memory only */ } }
 function getPending() {
@@ -194,7 +195,7 @@ function listenMotion(ms) { window.addEventListener('devicemotion', onMotion); s
 function facts() {
   return {
     server: server, pollFailed: pollFailed && !pollAbsent, pingOut: !!getPending(), certWaiting: !!saved.trusting, settling: settling,
-    shortcutState: shortcutStateOf({ sc: saved.sc, at: saved.at, now: Date.now() }), shortcutAdded: saved.added, certTrusted: certTrusted, certStep: saved.step,
+    shortcutState: shortcutStateOf({ sc: saved.sc, at: saved.at, now: Date.now() }), shortcutAdded: addedFresh({ added: saved.added, addedAt: saved.addedAt, now: Date.now() }), certTrusted: certTrusted, certStep: saved.step,
     isSecureContext: window.isSecureContext === true,
     hasMotionApi: typeof DeviceMotionEvent !== 'undefined' || typeof DeviceOrientationEvent !== 'undefined',
     hasRequestPermission: typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function',
@@ -408,7 +409,7 @@ $('cards').addEventListener('click', function (e) {
   var a = st[b.dataset.k].action;
   if (a.mode === 'link') {
     if (a.link === 'shortcut-file') {
-      saved.added = true; saved.autoAt = Date.now(); wentAway = false; save();   // the download or the iCloud link: the page runs the Shortcut once when it comes back (autoRun)
+      saved.added = true; saved.addedAt = Date.now(); saved.autoAt = Date.now(); wentAway = false; save();   // the download or the iCloud link: the page runs the Shortcut once when it comes back (autoRun)
       if (installRoute({ url: SHORTCUT_ICLOUD.url, online: icloudUp }) === 'icloud') { e.preventDefault(); location.assign(SHORTCUT_ICLOUD.url); }   // inside this tap, from the stored probe answer: the Add Shortcut sheet instead of a file
     }
     else if (a.link === 'profile-file') { saved.step = 'install'; save(); }

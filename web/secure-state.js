@@ -185,6 +185,11 @@ export function parseHop(hash, now) {
 
 // ---- the Shortcut runs itself once when the page comes back after the download.
 export const AUTO_RUN_MS = 10 * 60 * 1000;   // the window after the Install Shortcut tap in which a return may run the Shortcut by itself
+export const ADDED_MS = 30 * 60 * 1000;   // how long an Install Shortcut tap keeps the card on Run Shortcut when neither the Pi nor a fresh answer backs it
+/** Does the Install Shortcut tap still count (the card reads Run Shortcut)? Only when it was made (addedAt, a time) no more than ADDED_MS ago. An older tap, or a saved flag with no time, proves nothing about a Shortcut that may since have been deleted, so the card goes back to Install Shortcut and offers the download. */
+export function addedFresh({ added = false, addedAt = 0, now = 0 } = {}) {
+  return added === true && typeof addedAt === 'number' && Number.isFinite(addedAt) && addedAt > 0 && typeof now === 'number' && now >= addedAt && now - addedAt <= ADDED_MS;
+}
 /** Should the page run the Shortcut by itself now (the same run as the Run Shortcut button)? Only when ALL hold:
  *  armedAt: the time of the Install Shortcut tap, still unused (0 or missing: the Shortcut was never downloaded, or this install attempt already ran once, whatever came of it), no older than AUTO_RUN_MS;
  *  away: the page left the front after that tap (or was loaded fresh after it) and is back now; shortcutState is not 'ready' (a fresh answer needs no run); no ping is already out. */

@@ -2381,7 +2381,7 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
 });
 
 // ============================================ the four cards on /secure (#54 v2, 5.24.0)
-import { secureState, BTN, LABELS, SHORTCUT_NAME, SHORTCUT_ICLOUD, installRoute, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_VISIBLE_MS, SHORTCUT_FRESH_MS, shortcutRunDecision, SHORTCUT_VISIBLE_MS, SHORTCUT_CAP_MS, PING_STALE_MS, shortcutFresh, shortcutStateOf, hopFragment, parseHop, autoRunDecision, AUTO_RUN_MS, certificateReturn, autoTrustDecision } from '../web/secure-state.js';
+import { secureState, BTN, LABELS, SHORTCUT_NAME, SHORTCUT_ICLOUD, installRoute, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_VISIBLE_MS, SHORTCUT_FRESH_MS, shortcutRunDecision, SHORTCUT_VISIBLE_MS, SHORTCUT_CAP_MS, PING_STALE_MS, shortcutFresh, shortcutStateOf, hopFragment, parseHop, autoRunDecision, AUTO_RUN_MS, addedFresh, ADDED_MS, certificateReturn, autoTrustDecision } from '../web/secure-state.js';
 const BASE54 = { shortcutState: 'unknown', shortcutAdded: false, certTrusted: null, certStep: 'download', asked: true, pingOut: false, certWaiting: false, settling: false, isSecureContext: false, hasMotionApi: true, hasRequestPermission: true, motionSeen: false, motionPermission: null, hasGetUserMedia: true, cameraState: 'prompt', cameraPhase: 'idle', motionPhase: 'idle' };
 const S54 = (o) => secureState({ ...BASE54, ...o });
 const row54 = (c) => [c.state, c.buttonLabel, c.buttonEnabled ? 'on' : 'off'].join('|');
@@ -3520,6 +3520,20 @@ test('/secure (#83, 5.50.1): the flow walk: nothing done to all done, the https 
   assert.ok(walk.some((s) => /All set/.test(s.expected) && /once/.test(s.step + s.expected)), 'the all-done toast is checked for firing once');
 });
 
+test('secure state: an Install Shortcut tap keeps the card on Run Shortcut for 30 minutes only; a saved flag with no time is expired, so the download is offered again', () => {
+  const now = 1_800_000_000_000;
+  assert.equal(addedFresh({ added: true, addedAt: now - 60_000, now }), true, 'a tap a minute ago');
+  assert.equal(addedFresh({ added: true, addedAt: now - ADDED_MS, now }), true, 'exactly at the window is still inside');
+  for (const [why, o] of [['older than the window', { addedAt: now - ADDED_MS - 1 }], ['no time saved (an older build wrote only the flag)', { addedAt: 0 }], ['the flag is off', { added: false }], ['a tap in the future', { addedAt: now + 1 }], ['a time that is not a number', { addedAt: '1' }], ['a flag that is not exactly true', { added: 'yes' }]]) assert.equal(addedFresh({ added: true, addedAt: now - 1000, now, ...o }), false, why);
+  assert.equal(addedFresh(), false);
+  assert.equal(S54({ shortcutAdded: addedFresh({ added: true, addedAt: 0, now }) }).shortcut.buttonLabel, BTN.shortcut.todo, 'a stale saved flag: Install Shortcut, the download');
+  assert.equal(S54({ shortcutAdded: addedFresh({ added: true, addedAt: now - 1000, now }) }).shortcut.buttonLabel, BTN.shortcut.run, 'a fresh tap: Run Shortcut');
+  const code = readFileSync(new URL('../web/secure.html', import.meta.url), 'utf8').replace(/\/\/[^\n]*/g, '');
+  assert.match(code, /shortcutAdded: addedFresh\(\{ added: saved\.added, addedAt: saved\.addedAt, now: Date\.now\(\) \}\)/, 'the page passes the fresh flag');
+  assert.match(code, /saved\.added = true; saved\.addedAt = Date\.now\(\);/, 'the Install tap records its time');
+  assert.ok(!/shortcutAdded: saved\.added\b/.test(code), 'the raw saved flag is passed nowhere');
+});
+
 // ---- #84 option B (items 1 and 2): one tap asks camera and motion together; the Shortcut runs itself once on return
 test('secure state (#84): the one automatic run of the Shortcut: only after the Install Shortcut tap, once, within ten minutes, after the page left and came back, with no fresh answer and no ping out', () => {
   const now = 1_800_000_000_000, ok = { armedAt: now - 30_000, now, away: true, shortcutState: 'unknown', pingOut: false };
@@ -3541,12 +3555,12 @@ test('secure page (#84): one tap on Camera or Motion asks both (motion first, in
   assert.equal((code.match(/location\.href = /g) || []).length, 1, 'one navigation: run()');
   const callsRun = code.split('\n').filter((l) => /\brun\(/.test(l) && !/^function run\(/.test(l));
   assert.equal(callsRun.length, 3, 'run() is called by the click handler, by autoRun and by autoTrust, nowhere else: ' + callsRun.join(' | ')); assert.ok(callsRun.some((l) => /run\(a\.text\)/.test(l)) && callsRun.some((l) => /run\('ping'\)/.test(l) && /autoRunDecision\(/.test(l)) && callsRun.some((l) => /run\('trust'\)/.test(l) && /autoTrustDecision\(/.test(l)));
-  assert.ok(/saved\.added = true; saved\.autoAt = Date\.now\(\); wentAway = false; save\(\);/.test(code) && (code.match(/saved\.autoAt = Date\.now\(\)/g) || []).length === 1, 'only the download tap arms it');
+  assert.ok(/saved\.added = true; saved\.addedAt = Date\.now\(\); saved\.autoAt = Date\.now\(\); wentAway = false; save\(\);/.test(code) && (code.match(/saved\.autoAt = Date\.now\(\)/g) || []).length === 1, 'only the download tap arms it');
   assert.ok(/if \(ping\) \{ saved\.autoAt = 0; var pend/.test(code), 'any ping, the button\'s or the automatic one, uses the attempt up before it navigates, so a failure never repeats it');
   assert.ok(/function autoRun\(\) \{\s*if \(document\.hidden \|\| !st \|\| document\.readyState !== 'complete'\) return;/.test(code), 'not while hidden and not while the page is still loading');
   assert.ok(/function cameFront\(\) \{[^}]*autoRun\(\); autoTrust\(\);\s*\}/.test(code) && /addEventListener\('pageshow', function \(\) \{ cameFront\(\); \}\)/.test(code) && /else \{ cameFront\(\); recheckSoon\(\); \}/.test(code), 'it is tried when the page comes to the front: load, pageshow, visibilitychange to visible');
   assert.ok(/if \(document\.hidden\) \{ wentAway = true;/.test(code) && /var wentAway = saved\.autoAt > 0;/.test(code), 'it needs the page to have left (or to be a load after the tap)');
-  assert.ok(/saved = \{ sc: 'unknown', at: 0, added: false, step: 'download', trusting: false, autoAt: 0, trustAt: 0, certBack: false \}/.test(code), 'a fresh page has nothing armed');
+  assert.ok(/saved = \{ sc: 'unknown', at: 0, added: false, addedAt: 0, step: 'download', trusting: false, autoAt: 0, trustAt: 0, certBack: false \}/.test(code), 'a fresh page has nothing armed');
   // #96: the iCloud route. The tap goes to the iCloud link only with a link set AND the one probe at load online; the arming above is shared by both routes
   for (const [url, online, want] of [['', true, 'download'], ['', false, 'download'], ['https://www.icloud.com/shortcuts/' + 'a'.repeat(32), false, 'download'], ['https://www.icloud.com/shortcuts/' + 'a'.repeat(32), true, 'icloud'],
     ['https://www.icloud.com/shortcuts/' + 'a'.repeat(32), undefined, 'download'], ['https://www.icloud.com/shortcuts/' + 'a'.repeat(32), 'true', 'download'], [undefined, true, 'download'], [null, true, 'download'], [42, true, 'download']]) assert.equal(installRoute({ url, online }), want, JSON.stringify([url, online]));
