@@ -662,11 +662,14 @@ S_SETTINGS = "com.apple.Preferences"
 S_REPLY = b'{"v":1,"recorded":true}'  # what the box's state service answers to both seen calls
 S_URL_RE = re.compile(r"[A-Za-z][A-Za-z0-9+.\-]*:[^\s\"'<>￼]+")
 S_UUID_RE = re.compile(r"[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}")
-# The contract with the /secure page, written out here by hand as an oracle: the four texts the page sends as the Shortcut
+# The contract with the /secure page, written out here by hand as an oracle: the five texts the page sends as the Shortcut
 # Input (in the order they are tested), what each gives back (the page reads it as ?result=), and what each opens first.
-S_MODES = ["ping", "profile", "settings", "trust"]
-S_OUT = {"ping": "pong", "profile": "profile", "settings": "settings", "trust": "trust"}
-S_OPEN = {"ping": None, "profile": S_PROFILE, "settings": S_PREFS_PROFILE, "trust": S_PREFS_ABOUT}
+# The certificate text (issue #84) is the odd one: it calls the box first, as ping does, then opens the profile, waits, and
+# opens Keychain Access (a Mac) or the Settings profile link (any other device), waits again. The other four are unchanged.
+S_MODES = ["ping", "profile", "settings", "trust", "certificate"]
+S_OUT = {"ping": "pong", "profile": "profile", "settings": "settings", "trust": "trust", "certificate": "certificate"}
+S_OPEN = {"ping": None, "profile": S_PROFILE, "settings": S_PREFS_PROFILE, "trust": S_PREFS_ABOUT}  # certificate: see below
+S_PROMPTS = ("alert", "choosefrommenu", "ask", "showresult", "notification", "showalert")  # actions that ask or show something
 # The variable each address is kept in (the ADDRESSES block), and the variable each mode opens.
 S_VARS = {"Seen Shortcut URL": S_SEEN_SHORTCUT, "Seen Trust URL": S_SEEN_TRUST, "Profile URL": S_PROFILE,
           "Settings Profile Link": S_PREFS_PROFILE, "Settings About Link": S_PREFS_ABOUT}
@@ -888,8 +891,8 @@ def secure_setup_checks():
     def shape(mem):
         modes = [m for m, _ in mem]
         return modes[0] == 0 and modes[-1] == 2 and modes.count(0) == 1 and modes.count(2) == 1
-    check(len(groups) == 12 and all(shape(m) for m in groups.values()),
-          "twelve groups (3 menus, 9 Ifs: four mode tests, three device tests, two tests of the reply), each with one start "
+    check(len(groups) == 16 and all(shape(m) for m in groups.values()),
+          "sixteen groups (3 menus, 13 Ifs: five mode tests, six device tests, two tests of the reply), each with one start "
           "and one end in order", repr(len(groups)))
     menus = {}
     for mem in groups.values():
@@ -918,10 +921,10 @@ def secure_setup_checks():
           and s_dig(prm[ti + 1], "WFInput", "WFSerializationType") == "WFTextTokenAttachment",
           "Set Variable keeps that Text as Mode, straight after it and before every test")
 
-    # -- the four text modes: tested first, each ends in Stop and Output, none shows anything
+    # -- the five text modes: tested first, each ends in Stop and Output, none shows anything
     check([(prm[i].get("WFCondition"), prm[i].get("WFConditionalActionString")) for i in mode_ifs] == [(4, m) for m in S_MODES],
-          "four Ifs test the variable Mode with Is (code 4) against ping, profile, settings and trust, in that order",
-          repr([(prm[i].get("WFCondition"), prm[i].get("WFConditionalActionString")) for i in mode_ifs]))
+          "five Ifs test the variable Mode with Is (code 4) against ping, profile, settings, trust and certificate, in that "
+          "order", repr([(prm[i].get("WFCondition"), prm[i].get("WFConditionalActionString")) for i in mode_ifs]))
     check(bool(mode_ifs) and set(idents[:mode_ifs[0]]) <= {CMT, URLA, SETV, TXT},
           "only Comments, the Mode Text, address URLs and Set Variable come before the ping test: nothing is shown, "
           "opened or requested first")
@@ -929,12 +932,17 @@ def secure_setup_checks():
     def end_of(i):
         return groups[prm[i]["GroupingIdentifier"]][-1][1]
     last_mode_end = max((end_of(i) for i in mode_ifs), default=-1)
-    # The one Open App on Keychain Access is the trust mode's Mac branch: it is allowed inside the modes, and checked below.
-    first_show = min((i for i, x in enumerate(idents) if x in SHOW
+    # The Open App on Keychain Access is the Mac branch of trust and of certificate: allowed inside the modes, checked below.
+    # The certificate mode (the last) is the one mode that waits, so its range is left out of this check and held to its own
+    # exact body below.
+    cert_if = mode_ifs[4] if len(mode_ifs) == 5 else -1
+    cert_range = range(cert_if, end_of(cert_if) + 1) if cert_if >= 0 else range(0)
+    first_show = min((i for i, x in enumerate(idents) if x in SHOW and i not in cert_range
                       and s_dig(prm[i], "WFSelectedApp", "BundleIdentifier") != S_KEYCHAIN), default=len(idents))
     check(bool(mode_ifs) and last_mode_end < first_show,
-          "no alert, menu, Wait to Return or Open App comes before the four modes have been tested, or inside them, except "
-          "the one Open App on Keychain Access in the trust mode's Mac branch (checked below)")
+          "no alert, menu, Wait to Return or Open App comes before the five modes have been tested, or inside the first four, "
+          "except the one Open App on Keychain Access in the trust mode's Mac branch; the certificate mode waits by design "
+          "(its body is checked below)")
     bodies = {}
     for m, i in zip(S_MODES, mode_ifs):
         bodies[m] = ([idents[j].replace(P, "") for j in range(i + 1, end_of(i))]
@@ -944,14 +952,31 @@ def secure_setup_checks():
     dev_block = ["comment", "getdevicedetails", "gettext", "setvariable", "gettext", "setvariable"]
     dev_test = ["comment", "conditional", "gettext", "setvariable", "conditional"]
     dev_branch = ["comment", "conditional", "openapp", "conditional", "openurl", "conditional"]
+    # The certificate mode: the request first (as ping), Open URL on the profile, Wait to Return, the same device block, then
+    # one If on DeviceKind whose two branches each end in a Wait to Return (Open App on Keychain Access, Otherwise Open URL on
+    # the Settings profile link), then Stop and Output. Two of its three Waits run on any one device.
+    cert_branch = ["comment", "conditional", "openapp", "waittoreturn", "conditional", "openurl", "waittoreturn", "conditional"]
     want_bodies = {"ping": ["downloadurl", "output"],
                    "profile": ["openurl", "downloadurl", "output"],
                    "settings": ["openurl", "downloadurl", "output"],
-                   "trust": dev_block + dev_test * 2 + dev_branch + ["downloadurl", "downloadurl", "output"]}
+                   "trust": dev_block + dev_test * 2 + dev_branch + ["downloadurl", "downloadurl", "output"],
+                   "certificate": ["downloadurl", "openurl", "waittoreturn"] + dev_block + dev_test * 2 + cert_branch + ["output"]}
     check(bodies == want_bodies, "each mode does only this: ping a request and Stop and Output; profile and settings Open "
           "URL, a request and Stop and Output; trust asks the device what it is (Get Device Details, a Text, DeviceKind, two "
           "tests of the model), then one If on DeviceKind (Open App, Otherwise Open URL), two requests and Stop and Output; "
-          "no alert, menu or wait, and no Otherwise branch on a mode itself", repr(bodies))
+          "certificate makes the request, opens the profile, waits, asks the device the same way, then one If on DeviceKind "
+          "(Open App then a wait, Otherwise Open URL then a wait) and Stop and Output; no alert or menu, and no Otherwise "
+          "branch on a mode itself", repr(bodies))
+    ci = [(x, j) for j, x in enumerate(idents[cert_if + 1:end_of(cert_if)], cert_if + 1)] if cert_if >= 0 else []
+    c_opens = [s_dig(prm[j], "WFInput", "Value", "VariableName") for x, j in ci if x == OPEN]
+    check(c_opens == ["Profile URL", "Settings Profile Link"] and [s_get_var(prm[j]) for x, j in ci if x == DL] == ["Seen Shortcut URL"]
+          and not any(idents[j] in (P + n for n in S_PROMPTS) for x, j in ci)
+          and [prm[j].get("WFAppIdentifier") for x, j in ci if x == OPENAPP] == [S_KEYCHAIN],
+          "the certificate mode opens the Profile URL variable, then (on any device but a Mac) the Settings Profile Link "
+          "variable, never the About link, makes only the Seen Shortcut URL request (no https trust call), opens only "
+          "Keychain Access as an app, and shows nothing", repr(c_opens))
+    bare = [p for x, p in zip(idents, prm) if x == P + "waittoreturn"]
+    check(all(set(p) == {"UUID"} for p in bare), "every Wait to Return carries no parameter but its UUID")
     tb = bodies.get("trust") or []
     first_dl = tb.index("downloadurl") if "downloadurl" in tb else -1
     last_open = max((k for k, x in enumerate(tb) if x in ("openurl", "openapp")), default=-2)
@@ -964,22 +989,26 @@ def secure_setup_checks():
     for m, i in zip(S_MODES, mode_ifs):
         calls[m] = [s_get_var(prm[j]) for j in range(i + 1, end_of(i)) if idents[j] == DL]
     want_calls = {"ping": ["Seen Shortcut URL"], "profile": ["Seen Shortcut URL"], "settings": ["Seen Shortcut URL"],
-                  "trust": ["Seen Shortcut URL", "Seen Trust URL"]}
+                  "trust": ["Seen Shortcut URL", "Seen Trust URL"], "certificate": ["Seen Shortcut URL"]}
     check(calls == want_calls, "every mode tells the box the Shortcut ran (the Seen Shortcut URL variable), and trust then "
-          "makes the https call (the Seen Trust URL variable)", repr(calls))
+          "makes the https call (the Seen Trust URL variable); certificate makes the first call only", repr(calls))
     used = set(s_values(doc, "OutputUUID"))
     mode_dls = [j for i in mode_ifs for j in range(i + 1, end_of(i)) if idents[j] == DL]
-    check(len(mode_dls) == 5 and all(prm[j].get("WFHTTPMethod") == "GET" and prm[j].get("UUID") not in used for j in mode_dls),
-          "the five requests in the modes are GET, and nothing reads their replies", repr(len(mode_dls)))
+    check(len(mode_dls) == 6 and all(prm[j].get("WFHTTPMethod") == "GET" and prm[j].get("UUID") not in used for j in mode_dls),
+          "the six requests in the modes are GET, and nothing reads their replies", repr(len(mode_dls)))
     wired = []
     for m, i in zip(S_MODES, mode_ifs):
         o = end_of(i) - 1
         wired.append(idents[o] == OUTP and set(prm[o]) == {"UUID", "WFOutput", "WFNoOutputSurfaceBehavior"}
                      and prm[o]["WFOutput"] == S_OUT[m] and prm[o]["WFNoOutputSurfaceBehavior"] == "Do Nothing")
-    check(len(wired) == 4 and all(wired),
-          "the last action of each mode is Stop and Output with the word pong, profile, settings or trust as plain text "
-          "(WFOutput is a text parameter) and Do Nothing when nothing takes the output", repr(wired))
-    check(idents.count(OUTP) == 4, "Stop and Output appears four times, once for each mode and nowhere else")
+    check(len(wired) == 5 and all(wired),
+          "the last action of each mode is Stop and Output with the word pong, profile, settings, trust or certificate as "
+          "plain text (WFOutput is a text parameter) and Do Nothing when nothing takes the output", repr(wired))
+    check(idents.count(OUTP) == 5, "Stop and Output appears five times, once for each mode and nowhere else")
+    in_modes = [j for i in mode_ifs for j in range(i + 1, end_of(i))]
+    check(not any(idents[j].replace(P, "") in S_PROMPTS for j in in_modes),
+          "item 4 of #84: no action in any text mode can ask the grown-up anything: no alert, menu, Ask for Input, Show "
+          "Result or notification, so every confirmation a run still has comes from iOS or Safari, not from the Shortcut")
     outs = [p for x, p in zip(idents, prm) if x == OUTP]
     check(all(p.get("WFNoOutputSurfaceBehavior") in S_NO_OUTPUT and isinstance(p.get("WFOutput"), str) and p.get("WFOutput") != ""
               for p in outs), "Stop and Output holds a raw id from ToolKit (Respond, Do Nothing or Copy to Clipboard) and a "
@@ -988,35 +1017,10 @@ def secure_setup_checks():
              for m, i in zip(S_MODES[1:3], mode_ifs[1:3])]
     check(len(opens) == 2 and all(opens), "profile and settings each open their own link variable first", repr(opens))
 
-    # -- the device gate in the trust mode: one Get Device Details, a Text copy of it, DeviceKind, one If, one branch per kind
-    devs = [i for i, x in enumerate(idents) if x == GETDEV]
-    t_if = mode_ifs[3] if len(mode_ifs) == 4 else -1
-    d = devs[0] if len(devs) == 1 else -1
-    check(len(devs) == 1 and t_if >= 0 and t_if < d < end_of(t_if) and set(prm[d]) == {"UUID", "WFDeviceDetail"}
-          and prm[d].get("WFDeviceDetail") == "Device Model",
-          "exactly one Get Device Details action, reading the Device Model, and it sits inside the trust mode: the device is "
-          "asked once, and only when the page sends trust", repr(devs))
-    model_text = ({"Value": {"string": "￼", "attachmentsByRange": {"{0, 1}": {
-        "OutputName": "Device Details", "OutputUUID": prm[d].get("UUID"), "Type": "ActionOutput"}}},
-        "WFSerializationType": "WFTextTokenString"} if d >= 0 else None)
-    reads = [i for i, p in enumerate(prm) if d >= 0 and prm[d].get("UUID") in set(s_values(p, "OutputUUID"))]
-    check(d >= 0 and reads == [d + 1] and idents[d + 1] == TXT and prm[d + 1].get("WFTextActionText") == model_text
-          and idents[d + 2] == SETV and prm[d + 2].get("WFVariableName") == S_MODEL
-          and s_dig(prm[d + 2], "WFInput", "Value", "OutputUUID") == prm[d + 1].get("UUID")
-          and s_dig(prm[d + 2], "WFInput", "WFSerializationType") == "WFTextTokenAttachment",
-          "the Get Device Details answer goes only into a Text that holds nothing else, and Set Variable keeps that Text as "
-          "Device Model: every test reads a Text copy, never the device value itself", repr(reads))
-    check(d >= 0 and idents[d + 3] == TXT and prm[d + 3].get("WFTextActionText") == "iPhone" and idents[d + 4] == SETV
-          and prm[d + 4].get("WFVariableName") == S_KIND
-          and s_dig(prm[d + 4], "WFInput", "Value", "OutputUUID") == prm[d + 3].get("UUID"),
-          "DeviceKind is set to iPhone before any test, the answer for a device that is neither a Mac nor an iPad, so it is "
-          "set on every path")
-
+    # -- the device gate, in the trust mode and in the certificate mode: one Get Device Details each, a Text copy of it,
+    #    DeviceKind, one If, one branch per kind. The certificate mode's two branches each end in a Wait to Return.
     def reads_var(i, name):  # True when the If at i tests the named variable
         return s_dig(prm[i], "WFInput", "Variable", "Value", "VariableName") == name
-    model_ifs = [i for i in starts if reads_var(i, S_MODEL)]
-    kind_ifs = [i for i in starts if reads_var(i, S_KIND)]
-    dev_ifs = model_ifs + kind_ifs
 
     def sets_kind(i):
         """The word an If on the model gives DeviceKind: its whole body is a Text of one word, kept as DeviceKind."""
@@ -1026,40 +1030,85 @@ def secure_setup_checks():
                 and s_dig(prm[body[1]], "WFInput", "Value", "OutputUUID") == prm[body[0]].get("UUID")):
             return prm[body[0]].get("WFTextActionText")
         return None
-    check([(prm[i].get("WFCondition"), prm[i].get("WFConditionalActionString"), sets_kind(i)) for i in model_ifs]
-          == [(S_CONTAINS, "Mac", "Mac"), (S_CONTAINS, "iPad", "iPad")] and d >= 0 and model_ifs[0] > d + 4,
-          "two Ifs test the Device Model text with Contains (code 99) against the literal Mac and then iPad, and each one "
-          "gives DeviceKind exactly that word", repr([(prm[i].get("WFCondition"), prm[i].get("WFConditionalActionString"))
-                                                     for i in model_ifs]))
-    k = kind_ifs[0] if len(kind_ifs) == 1 else -1
-    mem = groups[prm[k]["GroupingIdentifier"]] if k >= 0 else []
-    shape3 = [m for m, _ in mem] == [0, 1, 2]
-    mac_ids = list(range(mem[0][1] + 1, mem[1][1])) if shape3 else []
-    other_ids = list(range(mem[1][1] + 1, mem[2][1])) if shape3 else []
-    check(shape3 and (prm[k].get("WFCondition"), prm[k].get("WFConditionalActionString")) == (4, "Mac")
-          and t_if < k < end_of(t_if) and len(model_ifs) == 2 and k > model_ifs[1],
-          "one If on DeviceKind tests Is (code 4) against the literal Mac, has an Otherwise branch, comes after both tests of "
-          "the model and sits inside the trust mode")
-    check(len(dev_ifs) == 3 and all(isinstance(prm[i].get("WFConditionalActionString"), str)
-                                    and prm[i]["WFConditionalActionString"] != "" for i in dev_ifs),
-          "no device If holds a variable in its compare field: the three compare words are plain strings (Mac, iPad, Mac)")
+    WAIT = P + "waittoreturn"
     want_kc = {"BundleIdentifier": S_KEYCHAIN, "Name": "Keychain Access", "TeamIdentifier": "0000000000"}
-    check(shape3 and [idents[j] for j in mac_ids] == [OPENAPP] and prm[mac_ids[0]].get("WFAppIdentifier") == S_KEYCHAIN
-          and prm[mac_ids[0]].get("WFSelectedApp") == want_kc and set(prm[mac_ids[0]]) == {"UUID", "WFAppIdentifier", "WFSelectedApp"},
-          "the Mac branch is one Open App on Keychain Access (" + S_KEYCHAIN + "), written like the Settings one, and nothing "
-          "else: no Open URL, no alert, no script, no wait", repr([idents[j] for j in mac_ids]))
-    about_link = {"Value": {"Type": "Variable", "VariableName": "Settings About Link"},
-                  "WFSerializationType": "WFTextTokenAttachment"}
-    check(shape3 and [idents[j] for j in other_ids] == [OPEN] and prm[other_ids[0]].get("WFInput") == about_link
-          and set(prm[other_ids[0]]) == {"UUID", "WFInput"},
-          "the Otherwise branch, for an iPad or iPhone, is the one action the trust mode always had: Open URL on the Settings "
-          "About link variable, with the same parameters as before", repr([idents[j] for j in other_ids]))
-    tail = list(range(mem[2][1] + 1, end_of(t_if))) if shape3 else []
-    check(shape3 and [idents[j] for j in tail] == [DL, DL, OUTP]
-          and [s_get_var(prm[j]) for j in tail[:2]] == ["Seen Shortcut URL", "Seen Trust URL"]
-          and prm[tail[2]].get("WFOutput") == "trust",
-          "both branches leave the If and go on to the same return path, written once after the End If: the two requests "
-          "and Stop and Output trust, so a Mac and an iPad give the page the same answer")
+    link_of = {n: {"Value": {"Type": "Variable", "VariableName": n}, "WFSerializationType": "WFTextTokenAttachment"}
+               for n in ("Settings About Link", "Settings Profile Link")}
+    dev_ifs = []
+
+    def gate(word, t_if, mac_kinds, other_kinds, link, tail_kinds, tail_calls):
+        """Check one device gate: the block that reads the model, the two tests of it, the one If on DeviceKind and what
+        follows it. Returns the index of the mode's Get Device Details, or -1."""
+        if t_if < 0:
+            check(False, word + ": the mode exists")
+            return -1
+        inside = range(t_if, end_of(t_if) + 1)
+        devs = [i for i in inside if idents[i] == GETDEV]
+        d = devs[0] if len(devs) == 1 else -1
+        check(len(devs) == 1 and t_if < d < end_of(t_if) and set(prm[d]) == {"UUID", "WFDeviceDetail"}
+              and prm[d].get("WFDeviceDetail") == "Device Model",
+              word + ": exactly one Get Device Details action, reading the Device Model, and it sits inside the " + word +
+              " mode: the device is asked once, and only when the page sends " + word, repr(devs))
+        model_text = ({"Value": {"string": "￼", "attachmentsByRange": {"{0, 1}": {
+            "OutputName": "Device Details", "OutputUUID": prm[d].get("UUID"), "Type": "ActionOutput"}}},
+            "WFSerializationType": "WFTextTokenString"} if d >= 0 else None)
+        reads = [i for i, p in enumerate(prm) if d >= 0 and prm[d].get("UUID") in set(s_values(p, "OutputUUID"))]
+        check(d >= 0 and reads == [d + 1] and idents[d + 1] == TXT and prm[d + 1].get("WFTextActionText") == model_text
+              and idents[d + 2] == SETV and prm[d + 2].get("WFVariableName") == S_MODEL
+              and s_dig(prm[d + 2], "WFInput", "Value", "OutputUUID") == prm[d + 1].get("UUID")
+              and s_dig(prm[d + 2], "WFInput", "WFSerializationType") == "WFTextTokenAttachment",
+              word + ": the Get Device Details answer goes only into a Text that holds nothing else, and Set Variable keeps "
+              "that Text as Device Model: every test reads a Text copy, never the device value itself", repr(reads))
+        check(d >= 0 and idents[d + 3] == TXT and prm[d + 3].get("WFTextActionText") == "iPhone" and idents[d + 4] == SETV
+              and prm[d + 4].get("WFVariableName") == S_KIND
+              and s_dig(prm[d + 4], "WFInput", "Value", "OutputUUID") == prm[d + 3].get("UUID"),
+              word + ": DeviceKind is set to iPhone before any test, the answer for a device that is neither a Mac nor an "
+              "iPad, so it is set on every path")
+        model_ifs = [i for i in starts if i in inside and reads_var(i, S_MODEL)]
+        kind_ifs = [i for i in starts if i in inside and reads_var(i, S_KIND)]
+        dev_ifs.extend(model_ifs + kind_ifs)
+        check([(prm[i].get("WFCondition"), prm[i].get("WFConditionalActionString"), sets_kind(i)) for i in model_ifs]
+              == [(S_CONTAINS, "Mac", "Mac"), (S_CONTAINS, "iPad", "iPad")] and d >= 0 and model_ifs[0] > d + 4,
+              word + ": two Ifs test the Device Model text with Contains (code 99) against the literal Mac and then iPad, "
+              "and each one gives DeviceKind exactly that word",
+              repr([(prm[i].get("WFCondition"), prm[i].get("WFConditionalActionString")) for i in model_ifs]))
+        k = kind_ifs[0] if len(kind_ifs) == 1 else -1
+        mem = groups[prm[k]["GroupingIdentifier"]] if k >= 0 else []
+        shape3 = [m for m, _ in mem] == [0, 1, 2]
+        mac_ids = list(range(mem[0][1] + 1, mem[1][1])) if shape3 else []
+        other_ids = list(range(mem[1][1] + 1, mem[2][1])) if shape3 else []
+        check(shape3 and (prm[k].get("WFCondition"), prm[k].get("WFConditionalActionString")) == (4, "Mac")
+              and t_if < k < end_of(t_if) and len(model_ifs) == 2 and k > model_ifs[1],
+              word + ": one If on DeviceKind tests Is (code 4) against the literal Mac, has an Otherwise branch, comes after "
+              "both tests of the model and sits inside the " + word + " mode")
+        check(len(model_ifs + kind_ifs) == 3 and all(isinstance(prm[i].get("WFConditionalActionString"), str)
+                                                     and prm[i]["WFConditionalActionString"] != "" for i in model_ifs + kind_ifs),
+              word + ": no device If holds a variable in its compare field: the three compare words are plain strings "
+              "(Mac, iPad, Mac)")
+        check(shape3 and [idents[j] for j in mac_ids] == mac_kinds and prm[mac_ids[0]].get("WFAppIdentifier") == S_KEYCHAIN
+              and prm[mac_ids[0]].get("WFSelectedApp") == want_kc
+              and set(prm[mac_ids[0]]) == {"UUID", "WFAppIdentifier", "WFSelectedApp"},
+              word + ": the Mac branch is one Open App on Keychain Access (" + S_KEYCHAIN + "), written like the Settings "
+              "one, " + ("then a Wait to Return, " if WAIT in mac_kinds else "") + "and nothing else: no Open URL, no alert, "
+              "no script", repr([idents[j] for j in mac_ids]))
+        check(shape3 and [idents[j] for j in other_ids] == other_kinds and prm[other_ids[0]].get("WFInput") == link_of[link]
+              and set(prm[other_ids[0]]) == {"UUID", "WFInput"},
+              word + ": the Otherwise branch, for an iPad or iPhone, is Open URL on the " + link + " variable" +
+              (", then a Wait to Return" if WAIT in other_kinds else ", the one action the trust mode always had, with the "
+               "same parameters as before"), repr([idents[j] for j in other_ids]))
+        tail = list(range(mem[2][1] + 1, end_of(t_if))) if shape3 else []
+        check(shape3 and [idents[j] for j in tail] == tail_kinds
+              and [s_get_var(prm[j]) for j in tail if idents[j] == DL] == tail_calls and prm[tail[-1]].get("WFOutput") == word,
+              word + ": both branches leave the If and go on to the same return path, written once after the End If: "
+              + ("the two requests and " if tail_calls else "") + "Stop and Output " + word + ", so a Mac and an iPad give "
+              "the page the same answer", repr([idents[j] for j in tail]))
+        return d
+    d_trust = gate("trust", mode_ifs[3] if len(mode_ifs) == 5 else -1, [OPENAPP], [OPEN], "Settings About Link",
+                   [DL, DL, OUTP], ["Seen Shortcut URL", "Seen Trust URL"])
+    d_cert = gate("certificate", cert_if, [OPENAPP, WAIT], [OPEN, WAIT], "Settings Profile Link", [OUTP], [])
+    check([i for i, x in enumerate(idents) if x == GETDEV] == [d_trust, d_cert] and -1 not in (d_trust, d_cert),
+          "two Get Device Details actions in the whole Shortcut, one inside trust and one inside certificate: the device is "
+          "never asked in ping, profile, settings or the walkthrough")
     check(not any("script" in x for x in idents) and b"add-trusted-cert" not in raw and b"x-apple.systempreferences" not in raw
           and b"keychain://" not in raw,
           "no Run Shell Script or other script action, no security add-trusted-cert (it needs Allow Running Scripts and a "
@@ -1069,7 +1118,7 @@ def secure_setup_checks():
         js = [j for j, p in enumerate(prm) if idents[j] == SETV and p.get("WFVariableName") == name]
         return (len(js) == 1 and js[0] > 0 and idents[js[0] - 1] == URLA and prm[js[0] - 1].get("WFURLActionURL") == url
                 and s_dig(prm[js[0]], "WFInput", "Value", "OutputUUID") == prm[js[0] - 1].get("UUID")
-                and len(mode_ifs) == 4 and js[0] < mode_ifs[0])
+                and len(mode_ifs) == 5 and js[0] < mode_ifs[0])
     check(all(holds(n, u) for n, u in S_VARS.items()),
           "the five address variables hold exactly the two seen URLs, the profile URL and the two prefs: links, set "
           "before the modes that use them", repr({n: holds(n, u) for n, u in S_VARS.items()}))
@@ -1081,7 +1130,7 @@ def secure_setup_checks():
         j -= 1
     check(bool(m_starts) and j > last_mode_end and idents[j] == DL and s_get_var(prm[j]) == "Seen Shortcut URL"
           and prm[j].get("UUID") not in used and all(idents[k] == CMT for k in range(last_mode_end + 1, j)),
-          "the walkthrough starts with the same call to the box, straight after the four modes and before the main menu")
+          "the walkthrough starts with the same call to the box, straight after the five modes and before the main menu")
     al = [(p.get("WFAlertActionTitle"), p.get("WFAlertActionMessage"), p.get("WFAlertActionCancelButtonShown"))
           for i, p in zip(idents, prm) if i == P + "alert"]
     said = sorted(m if isinstance(m, str) else repr(m) for _, m, _ in al)  # a token dict would be a reading of something
@@ -1089,8 +1138,8 @@ def secure_setup_checks():
           "the seven alerts say exactly these words", repr(said))
     check(all(t == S_NAME and c is False for t, _, c in al), "every alert is titled with the Shortcut's name and has only an OK button")
     replies = [prm[i] for i in starts if not s_reads_mode(prm[i].get("WFInput")) and i not in dev_ifs]
-    check(len(starts) == 9 and len(replies) == 2 and len(dev_ifs) == 3,
-          "nine Ifs: the four mode tests, the three device tests and the two tests of the reply")
+    check(len(starts) == 13 and len(replies) == 2 and len(dev_ifs) == 6,
+          "thirteen Ifs: the five mode tests, the six device tests (three in trust, three in certificate) and the two tests of the reply")
     check(all(p.get("WFCondition") == 100 for p in replies), "both Ifs on the reply test 'has any value' (code 100)",
           repr([p.get("WFCondition") for p in replies]))
     check(all(s_dig(p, "WFInput", "Variable", "Value", "VariableName") == "Trust Reply" for p in replies),
@@ -1099,8 +1148,8 @@ def secure_setup_checks():
           "no If on the reply compares it with a literal, so the reply is never text-tested (REPLY_CONTRACT rule 2); "
           "only the four mode Ifs compare, and they compare the Mode text, which the caller typed")
     dl = [i for i, x in enumerate(idents) if x == DL]
-    check(len(dl) == 8 and all(prm[i].get("WFHTTPMethod") == "GET" for i in dl),
-          "eight Get Contents of URL actions, all GET: five in the modes, one starting the walkthrough, two in its checks",
+    check(len(dl) == 9 and all(prm[i].get("WFHTTPMethod") == "GET" for i in dl),
+          "nine Get Contents of URL actions, all GET: six in the modes, one starting the walkthrough, two in its checks",
           repr(len(dl)))
     reply_dl = [i for i in dl if i + 1 < len(idents) and idents[i + 1] == TXT
                 and s_dig(prm[i + 1], "WFTextActionText", "Value", "attachmentsByRange", "{0, 1}", "OutputUUID") == prm[i].get("UUID")]
@@ -1114,18 +1163,20 @@ def secure_setup_checks():
         while k >= 0 and idents[k] == CMT:
             k -= 1
         return idents[k] if k >= 0 else None
-    check(len(waits) == 5 and all(prev_real(i) in (OPEN, P + "openapp") for i in waits),
-          "five Wait to Return actions, each straight after an Open URL or an Open App", repr(len(waits)))
+    check(len(waits) == 8 and all(prev_real(i) in (OPEN, P + "openapp") for i in waits),
+          "eight Wait to Return actions, each straight after an Open URL or an Open App: five in the walkthrough and three in "
+          "the certificate mode (after the profile, and one in each branch of its device If)", repr(len(waits)))
     apps = [p for i, p in zip(idents, prm) if i == OPENAPP]
     named = {S_SETTINGS: "Settings", S_KEYCHAIN: "Keychain Access"}
-    check(len(apps) == 3 and sorted(str(p.get("WFAppIdentifier")) for p in apps) == sorted([S_SETTINGS, S_SETTINGS, S_KEYCHAIN])
+    check(len(apps) == 4 and sorted(str(p.get("WFAppIdentifier")) for p in apps) == sorted([S_SETTINGS, S_SETTINGS, S_KEYCHAIN, S_KEYCHAIN])
           and all(set(s_dig(p, "WFSelectedApp") or {}) == {"BundleIdentifier", "Name", "TeamIdentifier"}
                   and s_dig(p, "WFSelectedApp", "BundleIdentifier") == p.get("WFAppIdentifier")
                   and s_dig(p, "WFSelectedApp", "Name") == named.get(p.get("WFAppIdentifier")) for p in apps),
-          "three Open App actions: two open Settings (" + S_SETTINGS + ") in the walkthrough, one opens Keychain Access (" +
-          S_KEYCHAIN + ") in the trust mode, and each writes the app descriptor of ToolKit's WFSelectedApp: BundleIdentifier, "
-          "Name and TeamIdentifier")
-    check(idents.count(OPEN) == 6, "six Open URL actions: three in the modes and three in the walkthrough")
+          "four Open App actions: two open Settings (" + S_SETTINGS + ") in the walkthrough, two open Keychain Access (" +
+          S_KEYCHAIN + "), one in the trust mode and one in the certificate mode, and each writes the app descriptor of "
+          "ToolKit's WFSelectedApp: BundleIdentifier, Name and TeamIdentifier")
+    check(idents.count(OPEN) == 8, "eight Open URL actions: three in the first four modes, two in the certificate mode and "
+          "three in the walkthrough")
 
     # -- parameters: what Shortcuts needs on every action. These are the documented causes of the run-time error
     #    "Please choose a value for each parameter in this action." (REPLY_CONTRACT.md:23-25, BEST_PRACTICES.md:362)
@@ -1144,8 +1195,8 @@ def secure_setup_checks():
         w = s_dig(prm[i].get("WFInput"), "Variable", "Value")
         name = w.get("VariableName") if isinstance(w, dict) and w.get("Type") == "Variable" else None
         text_copy.append(name is not None and kept.get(name) == {TXT})
-    check(len(starts) == 9 and all(text_copy),
-          "every one of the nine Ifs (the four mode tests, the three device tests, the two tests of the reply) tests a named "
+    check(len(starts) == 13 and all(text_copy),
+          "every one of the thirteen Ifs (the five mode tests, the six device tests, the two tests of the reply) tests a named "
           "variable that keeps a Text action's output, so a string or existence test never reads the Shortcut Input, a "
           "reply, a dictionary or the device value itself (cause 3)", repr(text_copy))
     scope, sets_at, branch_no, unset = [], [], {}, []
@@ -1181,14 +1232,22 @@ def secure_setup_checks():
               for i in range(len(idents)) if idents[i] == OPEN),
           "each Open URL takes its URL as a variable attachment, the form the working KidsMedia.xml uses")
 
-    # -- the XML is what the generator writes (UUIDs aside)
+    # -- the XML is what the generator writes, and the generator is reproducible (issue #84: one source, one hash)
     tmpd = tempfile.mkdtemp(prefix="km-secure-")
     try:
         regen = os.path.join(tmpd, "regen.xml")
+        regen2 = os.path.join(tmpd, "regen2.xml")
         r = subprocess.run([sys.executable, "-I", SECURE_GEN, regen], capture_output=True, text=True, timeout=120)
-        if check(r.returncode == 0 and os.path.isfile(regen), "gen_secure_setup.py runs", (r.stderr or "")[-300:]):
+        r2 = subprocess.run([sys.executable, "-I", SECURE_GEN, regen2], capture_output=True, text=True, timeout=120)
+        if check(r.returncode == 0 and r2.returncode == 0 and os.path.isfile(regen) and os.path.isfile(regen2),
+                 "gen_secure_setup.py runs", ((r.stderr or "") + (r2.stderr or ""))[-300:]):
             check(s_uuid_normalized(plistlib.load(open(regen, "rb"))) == s_uuid_normalized(doc),
                   "the XML is exactly what gen_secure_setup.py writes (UUIDs aside)")
+            check(open(regen, "rb").read() == open(regen2, "rb").read(),
+                  "two runs of gen_secure_setup.py write byte-identical XML: its UUIDs come from the build order, not from "
+                  "uuidgen")
+            check(open(regen, "rb").read() == raw,
+                  "the committed KidsMediaSetup.xml is byte for byte what gen_secure_setup.py writes now")
     finally:
         shutil.rmtree(tmpd, ignore_errors=True)
 
@@ -1326,47 +1385,66 @@ def secure_setup_checks():
     mode_run("profile", box_ok, [("open", S_PROFILE), s1, ("output", "profile")])
     mode_run("settings", box_ok, [("open", S_PREFS_PROFILE), s1, ("output", "settings")])
     mode_run("trust", box_ok, [("open", S_PREFS_ABOUT), s1, s2, ("output", "trust")])
+    # certificate on the runtime's default device (an iPad): the request first, the profile, a wait, the Settings profile
+    # link, a wait, then the output. Nothing else, and never the https call.
+    rc = mode_run("certificate", box_ok, [s1, ("open", S_PROFILE), ("wait",), ("open", S_PREFS_PROFILE), ("wait",),
+                                          ("output", "certificate")])
     # a failed request can never stop the page opening: in the three open modes the Open URL is already done
     mode_run("ping", box_off, [s1], NetError)
     mode_run("profile", box_off, [("open", S_PROFILE), s1], NetError)
     mode_run("settings", box_off, [("open", S_PREFS_PROFILE), s1], NetError)
     mode_run("trust", box_off, [("open", S_PREFS_ABOUT), s1], NetError)
     mode_run("trust", untrusted, [("open", S_PREFS_ABOUT), s1, s2], NetError)
+    # certificate calls the box first, so a box that cannot be reached stops it before anything opens
+    mode_run("certificate", box_off, [s1], NetError)
     allm = mruns + bad_runs
     check(rp.timeline == [s1, ("output", "pong")] and rp.ui_log == [] and rp.alerts == [] and rp.opened == [],
           "ping tells the box and outputs pong: no alert, no menu, no Open URL, no app switch", repr(rp.timeline))
     check(all(rt.ui_log == [] and rt.alerts == [] for rt in allm), "no mode shows an alert or asks a question, even when a request fails")
-    check(not any(e[0] in ("wait", "app", "menu", "alert") for rt in allm for e in rt.timeline),
-          "no mode opens an app or waits for a return")
-    check(all(ev(rt)[:1] == [("open", S_OPEN[rt.shortcut_input])] for rt in allm if rt.shortcut_input != "ping"),
+    check(not any(e[0] in ("wait", "app", "menu", "alert") for rt in allm if rt.shortcut_input != "certificate"
+                  for e in rt.timeline), "ping, profile, settings and trust open no app and wait for no return")
+    check(all(ev(rt)[:1] == [("open", S_OPEN[rt.shortcut_input])] for rt in allm
+              if rt.shortcut_input in ("profile", "settings", "trust")),
           "in profile, settings and trust the page is always opened first, whether or not the requests then work")
+    check(rc.timeline[0] == s1 and rc.timeline.index(("open", S_PROFILE)) < rc.timeline.index(("open", S_PREFS_PROFILE))
+          and rc.timeline[rc.timeline.index(("open", S_PROFILE)) + 1] == ("wait",)
+          and s2 not in rc.timeline and ("open", S_PREFS_ABOUT) not in rc.timeline,
+          "certificate tells the box first, opens the profile, waits for the grown-up before Settings opens, makes no https "
+          "trust call and never opens the About page", repr(rc.timeline))
+    check(sum(1 for e in rc.timeline if e[0] == "wait") == 2 and rc.opened == [S_PROFILE, S_PREFS_PROFILE]
+          and rc.ui_log == [] and rc.alerts == [],
+          "a certificate run waits twice, opens exactly the profile and then the Settings profile link, and shows nothing",
+          repr(rc.timeline))
     check({e[1] for rt in runs + allm for e in rt.timeline if e[0] == "open"} == {S_PROFILE, S_PREFS_PROFILE, S_PREFS_ABOUT},
           "Open URL goes only to the profile link and the two prefs: links, in the walkthrough and in the modes")
     fetched = [e[1] for rt in runs + allm for e in rt.timeline if e[0] == "fetch"]
     check(set(fetched) == {S_SEEN_SHORTCUT, S_SEEN_TRUST} and all(u.startswith("https://") == (u == S_SEEN_TRUST) for u in fetched),
           "Get Contents of URL goes only to the two seen URLs, and only the trust call uses https")
-    check(sorted(str(rt.output) for rt in mruns) == sorted(S_OUT.values()), "the four modes give back four different words")
+    check(sorted(str(rt.output) for rt in mruns) == sorted(S_OUT.values()), "the five modes give back five different words")
 
     # the trust text on each kind of device. A Mac goes to Keychain Access; every other device takes the Settings path as
     # before. The runs above ask an iPad (the runtime's default model), so they are also the regression for the iPad path:
     # their timelines are the ones written before the device gate existed.
-    dev_runs = []
+    dev_runs, cdev_runs = [], []
 
-    def device_run(model, fetch, want, kind, error=None):
-        rt = Runtime(actions, "http://127.0.0.1:9", "http://127.0.0.1:9", [], fetch=fetch, shortcut_input="trust",
+    def device_run(model, fetch, want, kind, error=None, word="trust"):
+        rt = Runtime(actions, "http://127.0.0.1:9", "http://127.0.0.1:9", [], fetch=fetch, shortcut_input=word,
                      strict_tests=True, device_model=model)
         rt.run()
-        dev_runs.append(rt)
-        tag = "trust on a device that says %r, %s" % (model, "box unreachable" if fetch is box_off
-                                                        else "https call fails" if fetch is untrusted else "box answers")
+        (cdev_runs if word == "certificate" else dev_runs).append(rt)
+        tag = "%s on a device that says %r, %s" % (word, model, "box unreachable" if fetch is box_off
+                                                    else "https call fails" if fetch is untrusted else "box answers")
         if error:
             check(isinstance(rt.error, error) and rt.output is None,
                   tag + ": Shortcuts stops with its own error and gives no output", repr((rt.error, rt.output)))
         else:
             check(rt.error is None, tag + ": no runtime error", repr(rt.error))
-            check(rt.output == "trust", tag + ": the output the page reads is trust, the same on every device", repr(rt.output))
+            check(rt.output == word, tag + ": the output the page reads is %s, the same on every device" % word, repr(rt.output))
         check(ev(rt) == want, tag + ": it does only this, in this order", repr(ev(rt)))
-        check(rt.device_reads == 1, tag + ": the device is asked exactly once", repr(rt.device_reads))
+        # certificate calls the box before it asks the device, so a box that cannot be reached means the device is never asked
+        reads = 0 if (word == "certificate" and error) else 1
+        check(rt.device_reads == reads, tag + ": the device is asked %s" % ("exactly once" if reads else "never"),
+              repr(rt.device_reads))
         check(rt.vars.get(S_KIND) == kind, tag + ": DeviceKind is %s" % kind, repr(rt.vars.get(S_KIND)))
         check(rt.ui_log == [] and rt.alerts == [], tag + ": no alert and no menu")
         return rt
@@ -1397,10 +1475,46 @@ def secure_setup_checks():
     check(ev(iad) == ev(ok_ipad) == [("open", S_PREFS_ABOUT), s1, s2, ("output", "trust")] and iad.device_reads == 1,
           "the iPad's trust run is exactly the run written before the device gate: Open URL on the Settings About link, the "
           "two requests, Stop and Output trust", repr(ev(iad)))
-    check(all(rt.device_reads == (1 if rt.shortcut_input == "trust" else 0) for rt in runs + allm + dev_runs),
-          "the device is asked only in the trust mode, once: never in ping, profile, settings or the walkthrough")
-    check({e[1] for rt in dev_runs for e in rt.timeline if e[0] == "app"} == {S_KEYCHAIN},
+
+    # the certificate text on each kind of device (issue #84): the request and the profile come first on every device, then
+    # a Mac goes to Keychain Access and every other device to the Settings profile link, each followed by a wait. The https
+    # trust call is not part of it, so a box whose https call fails changes nothing.
+    c_head = [s1, ("open", S_PROFILE), ("wait",)]
+
+    def c_want(kind):
+        return c_head + ([("app", S_KEYCHAIN)] if kind == "Mac" else [("open", S_PREFS_PROFILE)]) + [("wait",), ("output", "certificate")]
+    for model, kind in (("Mac", "Mac"), ("Mac mini", "Mac"), ("MacBook Neo", "Mac"), ("iPad", "iPad"), ("iPad Pro", "iPad"),
+                        ("iPhone", "iPhone"), ("iPod touch", "iPhone"), ("", "iPhone")):
+        device_run(model, box_ok, c_want(kind), kind, word="certificate")
+    device_run("iPad", untrusted, c_want("iPad"), "iPad", word="certificate")
+    device_run("Mac", untrusted, c_want("Mac"), "Mac", word="certificate")
+    device_run("Mac", box_off, [s1], None, NetError, word="certificate")
+    device_run("iPhone", box_off, [s1], None, NetError, word="certificate")
+    c_ok = [rt for rt in cdev_runs if rt.error is None]
+    c_mac = [rt for rt in c_ok if rt.device_model.startswith("Mac")]
+    c_other = [rt for rt in c_ok if not rt.device_model.startswith("Mac")]
+    check(len(c_mac) == 4 and all(("app", S_KEYCHAIN) in rt.timeline and rt.opened == [S_PROFILE] for rt in c_mac),
+          "on a Mac the certificate text opens the profile, waits, then launches Keychain Access, and opens no prefs: link",
+          repr(len(c_mac)))
+    check(len(c_other) == 6 and all(not any(e[0] == "app" for e in rt.timeline) and rt.opened == [S_PROFILE, S_PREFS_PROFILE]
+                                    for rt in c_other),
+          "on an iPad, an iPhone or a device that says nothing useful the certificate text launches no app and opens the "
+          "profile and then the Settings profile link", repr(len(c_other)))
+    check(all(ev(rt)[:3] == c_head and ev(rt)[-1] == ("output", "certificate") and sum(e[0] == "wait" for e in ev(rt)) == 2
+              for rt in c_ok), "on every kind of device a certificate run starts with the request, the profile and a wait, "
+          "and ends after a second wait with Stop and Output certificate")
+    check(all(s2 not in ev(rt) and ("open", S_PREFS_ABOUT) not in ev(rt) for rt in cdev_runs + [rc]),
+          "no certificate run makes the https trust call or opens the About page: that is the trust text's job")
+    check(all(ev(rt) == [s1] and rt.opened == [] for rt in cdev_runs if rt.error is not None),
+          "a certificate run whose first request fails stops there: nothing was opened and the device was never asked")
+    check(all(rt.device_reads == (1 if rt.shortcut_input == "trust" or (rt.shortcut_input == "certificate" and rt.error is None)
+                                  else 0) for rt in runs + allm + dev_runs + cdev_runs),
+          "the device is asked only in the trust and certificate modes, once: never in ping, profile, settings or the "
+          "walkthrough")
+    check({e[1] for rt in dev_runs + cdev_runs for e in rt.timeline if e[0] == "app"} == {S_KEYCHAIN},
           "on every kind of device Open App goes only to Keychain Access, and only on a Mac")
+    check(all(waits_follow(rt) for rt in allm + dev_runs + cdev_runs),
+          "in every mode run each Wait to Return comes straight after an Open URL or an Open App")
 
     # the strict model can fail: the first build's mode tests read the Shortcut Input itself, and on a run from the app
     # (no input) the model stops that run with the error the owner saw ("Please choose a value for each parameter")

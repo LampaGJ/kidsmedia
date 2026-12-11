@@ -2,7 +2,10 @@
 """Generate the KidsMediaSetup Shortcut as an XML plist.
 
 usage: python3 -I gen_secure_setup.py <out.xml>
-Every UUID comes from the system uuidgen. Plain stdlib (plistlib, subprocess).
+Plain stdlib (plistlib, uuid). Reproducible, one source (issue #84): the same generator always writes the same bytes. Every
+UUID is a version 5 UUID of the Shortcut name and the action's place in the build order, not a uuidgen draw, so two runs give
+one hash (a test and shasum hold that). An edit that adds or removes an action moves the UUIDs after it: they name places in
+the build, not lasting identities. They are real UUIDs, never one repeated character, which the validator rejects.
 
 What it is for (issue #54). iOS cannot install a configuration profile, and cannot switch on full trust for a root
 certificate, from a Shortcut: only an MDM can. So the Shortcut does the parts it can (open the profile download, open
@@ -15,7 +18,7 @@ as a file; it imported under the hyphenated name, and the page's call with the s
 test, 2026-12-09). A word of letters only reads the same in a file name, a plist and a URL, with no encoding rule to break it.
 
 Two ways to run it, chosen by the Shortcut Input (text), which is tested before anything is shown:
-  1. Run by the /secure page with a short text. Four modes, no alert, no menu, each ends in Stop and Output:
+  1. Run by the /secure page with a short text. Five modes, no alert, no menu, each ends in Stop and Output:
        ping ........ tells the box the Shortcut ran, then outputs "pong": the page learns that it is installed
        profile ..... opens the profile on the box in Safari, tells the box, then outputs "profile"
        settings .... opens Settings at the profile install page (a link Apple does not document), tells the box, then
@@ -23,6 +26,11 @@ Two ways to run it, chosen by the Shortcut Input (text), which is tested before 
        trust ....... asks the device what it is (Get Device Details, once). A Mac opens Keychain Access, where the
                      certificate's trust is set; an iPad or iPhone opens Settings at About (same). Then it tells the box,
                      makes the https trust call, and outputs "trust" on every device
+       certificate . the whole install trip in ONE run (issue #84, items 3 and 4; the only mode that waits): tells the box
+                     the Shortcut ran (first, as ping does), opens the profile on the box in Safari, waits for the grown-up
+                     to come back, asks the device what it is, then a Mac opens Keychain Access and an iPad or iPhone opens
+                     Settings at the Profile Downloaded page, waits again, and outputs "certificate". See "The certificate
+                     mode" below.
   2. Run by hand, with no input or any other text: the guided walkthrough (a menu, numbered steps, a check).
 The page, not this Shortcut, shows the instructions in the four modes, and a Shortcut cannot tell whether a prefs: link
 worked, so those modes have no fallback button: they open the link and end.
@@ -78,6 +86,40 @@ failure counts (box off, no Wi-Fi, Local Network access refused, certificate not
   runs, that call fails and the run ends in Shortcuts' own error, always after Settings has opened. Pass no x-success and no
   x-error for profile, settings or trust: either one opens the page again at once and pulls Safari back over Settings.
 
+The certificate mode (issue #84, option B, items 3 and 4; the owner's pace ruling, 2026-12-10: "lets take swags rather than
+being totally by the book"). Before, the Certificate card took two page taps: a plain link for the profile download, then a
+Shortcut run for Settings. One run of the text certificate does both, in this order:
+  1. Get Contents of URL on the Seen Shortcut URL variable. FIRST, exactly as in ping: a run that starts is always
+     recorded (#64), and a box that cannot be reached stops the run here, before anything opens (the page gets x-error, and
+     the box could not serve the profile anyway).
+  2. Open URL on the Profile URL variable: Safari fetches the profile with the right Content-Type and asks the grown-up to
+     allow the download (an iOS prompt: it cannot be removed). The box records the download itself when Safari fetches it
+     (tools/state_service.py setup_file records "profile" on a GET), so there is no new ping and no new step name.
+  3. Wait to Return. Without it the next Open URL would run at once and Settings would open before the grown-up has tapped
+     Allow, when there is no Profile Downloaded page yet. Wait to Return is the action Shortcuts has for pausing a run while
+     another app is open. The grown-up taps Allow, then Close, then the Shortcuts link at the top left of the status bar.
+  4. The device block (the same one trust uses: Get Device Details, a Text, DeviceKind), then one If on DeviceKind. A Mac
+     opens Keychain Access (the existing Mac branch). An iPad or iPhone opens Settings at the Profile Downloaded page (the
+     link the settings mode uses). Each branch ends in its own Wait to Return, so the next action, and with it the page's
+     x-success, waits until the grown-up has installed the profile and is back in Shortcuts.
+  5. Stop and Output certificate. When the page passed x-success, Shortcuts opens it now with ?result=certificate: the way
+     back to the page. When it passed none, the run ends and the grown-up stays in Shortcuts ("Do Nothing": no result sheet).
+The Mac. The profile download is kept on a Mac: Safari on macOS takes the same address, and macOS then shows the profile for
+installing in System Settings (not verified here). The Mac keeps its Keychain Access branch, now after the profile and the
+first Wait to Return, which is the right order: Keychain Access shows the KidsMedia Local CA only once the profile is
+installed, the Shortcut cannot know when that is, and the Wait is where the grown-up installs it. A Mac has no prefs: links,
+so it never opens one.
+What it leaves out. The trust switch on an iPad or iPhone (Settings > General > About > Certificate Trust Settings) is still
+the trust mode's: the page runs it once the profile is in. This mode makes no https trust call: that call fails while trust
+is off, and trust is always off at this point.
+Confirmations (item 4). No action in any text mode asks the grown-up anything: no alert, menu, Ask for Input, Show Result or
+notification (a test holds that), and Stop and Output says "Do Nothing" so no result sheet appears. What a certificate run
+can still show is iOS's own, and the Shortcut cannot remove it: Safari's "Open in Shortcuts?" when the page starts the run,
+the local network question on the first request, Safari's profile Allow and Close, and Settings' own Install steps. The two
+Wait to Return pauses are not prompts, but each needs the grown-up to come back to Shortcuts. None of this is verified on a
+device: whether iOS accepts the Open URL chain, whether the profile prompt shows before Settings opens, and the real tap
+count are all device-only.
+
 Calling it from a web page. Lessons from the stopthemadness spike (its claudedocs/research/2026-12-06-shortcuts-roundtrip/
 findings.md), which ran a text-in, text-out Shortcut from page JS on macOS and on an iPhone:
 - The page navigates to  shortcuts://x-callback-url/run-shortcut?name=KidsMediaSetup&input=text&text=<mode>&x-success=<url>&x-error=<url>
@@ -92,6 +134,9 @@ findings.md), which ran a text-in, text-out Shortcut from page JS on macOS and o
   The x-success address must be reachable from the iPad (the box: kidsmedia.local), not 127.0.0.1.
 - Sign with mode anyone so the file imports without a trust prompt.
 - Every mode ends in Stop and Output, so x-success fires the moment the run ends (not verified on a device).
+- certificate is the one mode to call WITH x-success and x-error. x-error fires if the first request fails (nothing has
+  opened yet). x-success fires only after the second Wait to Return, so it brings the grown-up back to the page instead of
+  pulling Safari over Settings. profile, settings and trust still take neither.
 - The profile address no longer ends in .mobileconfig. Safari decides from the reply's Content-Type
   (application/x-apple-aspen-config), so the box has to send it.
 
@@ -132,12 +177,13 @@ Details (is.workflow.actions.getdevicedetails) has one key, WFDeviceDetail; the 
 among its 12 values and names iOS and macOS as its platforms. No export in the plugin holds the action.
 """
 import plistlib
-import subprocess
 import sys
+import uuid
 
 OUT = sys.argv[1]
 OBJ = "￼"
 A = []
+UUID_COUNT = [0]  # how many UUIDs newid() has given out: the action's place in the build order
 
 # ---- settings: change here, run this script, validate, sign ---------------------------------------
 SHORTCUT_NAME = "KidsMediaSetup"
@@ -149,11 +195,15 @@ PROFILE_URL = "http://kidsmedia.local/state/v1/setup/profile"
 PREFS_PROFILE_URL = "prefs:root=General&path=ManagedConfigurationList/PurgatoryInstallRequested"
 PREFS_ABOUT_URL = "prefs:root=General&path=About"
 SETTINGS_APP = "com.apple.Preferences"
-# The four text modes, in the order they are tested, and what each outputs. The page sends the left word as the text.
-MODES = ("ping", "profile", "settings", "trust")
-OUTPUT_OF = {"ping": "pong", "profile": "profile", "settings": "settings", "trust": "trust"}
-# What each mode opens first (the name of the variable that holds the link); ping opens nothing.
-OPENS = {"ping": None, "profile": "Profile URL", "settings": "Settings Profile Link", "trust": "Settings About Link"}
+# The five text modes, in the order they are tested, and what each outputs. The page sends the left word as the text.
+MODES = ("ping", "profile", "settings", "trust", "certificate")
+OUTPUT_OF = {"ping": "pong", "profile": "profile", "settings": "settings", "trust": "trust", "certificate": "certificate"}
+# What each mode opens first (the name of the variable that holds the link); ping opens nothing, and certificate calls the box
+# first (see certificate_run).
+OPENS = {"ping": None, "profile": "Profile URL", "settings": "Settings Profile Link", "trust": "Settings About Link",
+         "certificate": None}
+# UUIDs are version 5, named by the Shortcut and the action's place in the build, so the generator is reproducible.
+UUID_NAMESPACE = uuid.uuid5(uuid.NAMESPACE_DNS, "kidsmedia.local/shortcuts/gen_secure_setup")
 SHORTCUT_INPUT = {"Type": "ExtensionInput"}  # the magic variable Shortcut Input, only ever put inside a Text
 MODE_VAR = "Mode"  # the variable that holds the Text copy of the Shortcut Input
 IS = 4  # WFCondition code for the text test "Is"
@@ -192,7 +242,9 @@ CHECK_NOTE = ("--- CHECK ---\n- Get Contents of URL uses the Seen Trust URL vari
 
 
 def newid():
-    return subprocess.check_output(["uuidgen"], text=True).strip().upper()
+    """The next UUID: version 5 of the Shortcut name and the count so far, so the same build writes the same UUIDs."""
+    UUID_COUNT[0] += 1
+    return str(uuid.uuid5(UUID_NAMESPACE, "%s/%d" % (SHORTCUT_NAME, UUID_COUNT[0]))).upper()
 
 
 def u16(s):
@@ -387,15 +439,47 @@ def open_trust_page():
     endif(g)
 
 
+def open_install_page():
+    """The certificate mode's second step, after the profile download and its Wait to Return. It asks the device (device_kind),
+    then one If on DeviceKind (Is, against the literal Mac, on a variable that keeps a Text). A Mac opens Keychain Access with
+    Open App, the existing Mac branch. An iPad, an iPhone or any other device opens the Settings link to the Profile Downloaded
+    page. Each branch is followed by its own Wait to Return, so the run, and with it the page's x-success, waits until the
+    grown-up has finished there and is back in Shortcuts."""
+    device_kind()
+    g = if_(IS, var(KIND_VAR), "- Input uses DeviceKind, a Text\n- A Mac opens Keychain Access, where the KidsMedia Local CA "
+            "is set to Always Trust once the profile is installed (Keychain Access has no link, so Open App is the way in)\n"
+            "- An iPad or iPhone opens Settings at the Profile Downloaded page, where Install is tapped (a link Apple does "
+            "not document)\n- Each one is followed by Wait to Return, so the run waits until you are back in Shortcuts", "Mac")
+    open_keychain_access()
+    wait_to_return()
+    else_(g)
+    open_url(var("Settings Profile Link"))
+    wait_to_return()
+    endif(g)
+
+
+def certificate_run():
+    """The certificate mode's body, see "The certificate mode" in the module notes. The call to the box comes first, as in
+    ping (a run that starts is always recorded, and an unreachable box stops it before anything opens). Then Open URL on the
+    profile, then Wait to Return so the next open does not run before the grown-up has answered Safari, then
+    open_install_page. Stop and Output comes from mode(), after this, so x-success waits for the last Wait to Return."""
+    phone_home("Seen Shortcut URL")
+    open_url(var("Profile URL"))
+    wait_to_return()
+    open_install_page()
+
+
 def mode(word, c):
     """One text mode. If Mode is the word: ping tells the box first; the others open their link first and tell the box
     after, so a failed call cannot stop the page opening (the trust mode also makes the https call). Then Stop and Output.
     The trust mode opens its page through open_trust_page, which asks the device first. No alert, no menu, no Wait to
     Return, so the run ends in this branch and nothing below it runs. There is no fallback button, because a Shortcut
-    cannot tell whether a prefs: link worked."""
+    cannot tell whether a prefs: link worked. The certificate mode is the exception that waits: see certificate_run."""
     g = if_(IS, var(MODE_VAR), c, word)
     if word == "ping":
         phone_home("Seen Shortcut URL")
+    elif word == "certificate":
+        certificate_run()
     else:
         if word == "trust":
             open_trust_page()
@@ -466,20 +550,24 @@ PROMPT = ("Build an iPad Shortcut named KidsMediaSetup. iOS cannot install a pro
           "it calls " + SEEN_SHORTCUT_URL + " with Get Contents of URL and outputs pong, and nothing else. Run with "
           "the text profile, settings or trust it opens that page first (the profile on the box, or Settings at its "
           "install page or its About page), then makes the same call, and outputs the word; trust also calls "
-          + SEEN_TRUST_URL + "; no alert in those modes. Run with no input it makes the first call and then guides the "
+          + SEEN_TRUST_URL + "; no alert in those modes. Run with the text certificate it makes the first call, opens "
+          "the profile on the box in Safari, waits for the grown-up to come back, then opens Keychain Access on a Mac or "
+          "Settings at its Profile Downloaded page on an iPad or iPhone, waits again, and outputs certificate; no alert. "
+          "Run with no input it makes the first call and then guides the "
           "grown-up: send Safari to " + PROFILE_URL + ", show the Settings steps (a best-effort Settings link and a "
           "plain Open Settings button for each), then call " + SEEN_TRUST_URL + ", which answers only while the "
           "certificate is trusted. Plain, short, kind wording. No secrets, no private key, no Console app.")
 
-comment("KidsMediaSetup - Remixed from the previous KidsMediaSetup. The trust text now asks the device what it is (Get "
-        "Device Details). A Mac opens Keychain Access, where the KidsMedia Local CA is set to Always Trust. An iPad or "
-        "iPhone opens Settings at About, as before.\n\n"
+comment("KidsMediaSetup - Remixed from the previous KidsMediaSetup. A new text, certificate, does the install trip in one "
+        "run: it tells the box, opens the profile in Safari, waits for you to come back, then opens Settings at Profile "
+        "Downloaded (a Mac opens Keychain Access), waits again, and gives its answer back to the page. The other four "
+        "texts are unchanged.\n\n"
         "Helps a grown-up make this iPad trust the KidsMedia box, so its secure (https) "
         "address works.\n\niOS does not let a Shortcut install the profile or switch on trust. You do the taps; the "
         "Shortcut opens the right page, tells the box what ran, and then checks the result.\n\nRun it by hand for the "
         "guided steps (a menu, 3 steps and a check). The KidsMedia /secure page runs it with a short text (ping, "
-        "profile, settings or trust); then it does that one thing, asks nothing and gives its answer back to the "
-        "page.\n\nNeeds: the KidsMedia box on the same Wi-Fi. The first time, iOS asks whether Shortcuts may use the "
+        "profile, settings, trust or certificate); then it does that one thing, asks nothing and gives its answer back to "
+        "the page. The text certificate waits for you to come back to Shortcuts twice.\n\nNeeds: the KidsMedia box on the same Wi-Fi. The first time, iOS asks whether Shortcuts may use the "
         "local network. Say OK.")
 comment("Shortcuts generated by Shortcuts Playground. May contain mistakes. Always check the shortcut's actions "
         "first.\n\nThis shortcut was created via the following user prompt:\n\n> " + PROMPT +
@@ -511,6 +599,15 @@ mode("trust", "--- TEXT MODE: trust ---\n- If Mode is trust, the Device block as
      "variable. That https call works only once the certificate is trusted, so it can fail here; it comes last, so it "
      "cannot stop the app opening\n- Then Stop and Output trust, the same on every device\n"
      "- No alert and no fallback, as for settings")
+mode("certificate", "--- TEXT MODE: certificate ---\n- If Mode is certificate, Get Contents of URL on the Seen Shortcut URL "
+     "variable comes first and tells the box that the Shortcut ran, as in ping. If the box cannot be reached the run stops "
+     "here, before anything opens\n- Open URL sends Safari to the profile on the box, which records the download. Safari "
+     "asks you to allow it: tap Allow, then Close\n- Wait to Return pauses the Shortcut until you come back to it, so "
+     "Settings does not open before the profile is downloaded\n- The Device block asks the device what it is, once\n"
+     "- A Mac opens Keychain Access. An iPad or iPhone opens Settings at the Profile Downloaded page (a link Apple does not "
+     "document). Each one is followed by Wait to Return, so the run waits until you have finished there and are back in "
+     "Shortcuts\n- Then Stop and Output certificate: the page's own link back opens now\n"
+     "- No alert and no menu: the page shows the instructions")
 
 comment("--- GUIDED WALKTHROUGH ---\nRuns when there is no input, or any other text.\n- Get Contents of URL on the Seen "
         "Shortcut URL variable comes first and tells the box that the Shortcut ran. If the box cannot be reached the "
