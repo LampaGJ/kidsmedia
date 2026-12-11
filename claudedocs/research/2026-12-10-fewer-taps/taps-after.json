@@ -1,6 +1,6 @@
 {
  "mode": "after (working page)",
- "pageTaps": 5,
+ "pageTaps": 3,
  "steps": [
   {
    "card": "shortcut",
@@ -17,22 +17,8 @@
    "tap": true
   },
   {
-   "note": "the Shortcuts app opened by a scripted run, text=profile",
+   "note": "the Shortcuts app opened by the tap, text=certificate",
    "tap": false
-  },
-  {
-   "card": "certificate",
-   "word": "Trust Certificate",
-   "tap": true
-  },
-  {
-   "note": "the Shortcuts app opened by a scripted run, text=settings",
-   "tap": false
-  },
-  {
-   "card": "certificate",
-   "word": "Trust Certificate",
-   "tap": true
   },
   {
    "note": "the Shortcuts app opened by a scripted run, text=trust",
@@ -51,9 +37,9 @@
   "motion:green:Motion Allowed"
  ],
  "errors": 0,
+ "probeAborts": 1,
  "calls": [
   "motion:click",
-  "camera:click",
-  "stop"
+  "camera:click"
  ]
 }

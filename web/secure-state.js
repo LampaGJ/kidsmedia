@@ -6,7 +6,8 @@
 //   shortcutState     'ready' | 'missing' | 'unknown'   'ready' only from a pong this page asked for, no older than SHORTCUT_FRESH_MS (shortcutStateOf decides); 'missing': a ping stayed silent; 'unknown': no fresh answer
 //   shortcutAdded     "Install Shortcut" was tapped, so the next button asks the Shortcuts app (Run Shortcut) instead of adding it again
 //   certTrusted       true | false | null               the https request to the box completed (true) or failed (false); null: not tried yet
-//   certStep          'download' | 'install' | 'trust'  'download': the profile has not been downloaded yet (Install Certificate); the other two mean it was (Trust Certificate; the step only picks which Shortcut mode opens Settings)
+//   certStep          'download' | 'install' | 'trust'  'download': the certificate run has not happened (Install Certificate: with the Shortcut ready one run of its `certificate` text downloads the profile and opens Settings at Profile Downloaded; without it, a plain link to the profile);
+//                     'install': the Pi saw the profile download but no run came back (Trust Certificate opens Settings, text `settings`); 'trust': the run came back, so the profile is installed (Trust Certificate opens the trust page, text `trust`)
 //   isSecureContext, hasMotionApi, hasRequestPermission, motionSeen, motionPermission ('granted'|'denied'|'prompt'|null), hasGetUserMedia, cameraState ('granted'|'denied'|'prompt'|null)
 //   server       the Pi's answer from GET /state/v1/setup/status: { shortcut, profile, trusted } (booleans) or null when not known; profile and trusted win over the page's guesses; shortcut only picks the Shortcut button (Run Shortcut), never green (#60)
 //   pollFailed        the status poll could not be reached (never red: the card to act on shows a spinner)
@@ -56,7 +57,7 @@ export function secureState(i) {
     let step = i.certStep === 'install' || i.certStep === 'trust' ? i.certStep : 'download';
     if (sv.profile === true && step === 'download') step = 'install';      // the Pi saw the profile download: on to the Settings step by itself
     let a, label;
-    if (step === 'download') { label = BTN.certificate.todo; a = ready ? { id: 'profile', mode: 'run', text: 'profile' } : { id: 'profile', mode: 'link', link: 'profile-file' }; }
+    if (step === 'download') { label = BTN.certificate.todo; a = ready ? { id: 'certificate', mode: 'run', text: 'certificate' } : { id: 'profile', mode: 'link', link: 'profile-file' }; }   // one run of the Shortcut's `certificate` text; the plain profile link is for a grown-up without a fresh Shortcut answer
     else if (!ready) { label = BTN.certificate.trust; a = { id: 'trust', mode: 'check' }; }
     else if (step === 'install') { label = BTN.certificate.trust; a = { id: 'install', mode: 'run', text: 'settings' }; }
     else { label = BTN.certificate.trust; a = { id: 'trust', mode: 'run', text: 'trust' }; }
@@ -183,6 +184,24 @@ export function autoRunDecision({ armedAt = 0, now = 0, away = false, shortcutSt
   const age = now - armedAt;
   if (age < -60000 || age > AUTO_RUN_MS) return false;
   return away === true && shortcutState !== 'ready' && !pingOut;
+}
+
+// ---- the certificate run: one run of the Shortcut's `certificate` text downloads the profile and opens Settings, and its x-success brings the page back with ?result=certificate.
+/** What a callback means for the certificate run. certArmedAt: the time of the Install Certificate tap, still unused (0 or missing: no run on record, or it was used up).
+ *  'done': result=certificate and a tap on record no older than AUTO_RUN_MS. 'failed': Shortcuts answered with an error and a tap is on record. 'none': anything else (a pong, no tap on record, a stale or foreign callback). */
+export function certificateReturn({ callback = null, armedAt = 0, now = 0 } = {}) {
+  if (!callback || typeof armedAt !== 'number' || !Number.isFinite(armedAt) || armedAt <= 0 || typeof now !== 'number') return 'none';
+  const age = now - armedAt;
+  if (age < -60000 || age > AUTO_RUN_MS) return 'none';
+  if (callback.ok && callback.result === 'certificate') return 'done';
+  if (callback.ok === false && callback.errorMessage && callback.errorMessage !== 'no result or errorMessage in callback') return 'failed';
+  return 'none';
+}
+/** Should the page run the `trust` text by itself now? The same guards as autoRunDecision (the tap on record and unused, no older than AUTO_RUN_MS, the page back, no ping out), and also: the certificate run came back (`returned`,
+ *  from certificateReturn 'done'), the certificate is not already trusted, and the page is not hidden. Any run of another text, any ping and any failure uses the arm up before this is asked. */
+export function autoTrustDecision({ armedAt = 0, now = 0, returned = false, trusted = false, hidden = false, pingOut = false } = {}) {
+  if (returned !== true || trusted === true || hidden === true) return false;
+  return autoRunDecision({ armedAt, now, away: true, shortcutState: 'unknown', pingOut });
 }
 
 // ---- #64 (5.35.0): the Pi confirms the Shortcut ran. A run of the Shortcut phones home first (GET /state/v1/setup/status then has a new at.shortcut), so "ran after the tap" is evidence

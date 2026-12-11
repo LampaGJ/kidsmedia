@@ -1,4 +1,4 @@
-// @pocTriage: shared WebKit rig for the fewer-taps harnesses (walk.mjs, invariant.mjs, taps.mjs): stubbed browser facts (a stub is NOT a device), a stubbed Pi, the https hop proxied to the dev server, every context quiet. BEFORE=1 serves the page as committed at HEAD.
+// @pocTriage: shared WebKit rig for the fewer-taps harnesses (walk.mjs, invariant.mjs, taps.mjs): stubbed browser facts (a stub is NOT a device), a stubbed Pi, the https hop proxied to the dev server, every context quiet. BEFORE=<rev> serves the page as committed at that revision (BEFORE=1: HEAD).
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -7,9 +7,10 @@ const require = createRequire(import.meta.url);
 const { webkit } = require('/Volumes/Local Files/Projects/cutout/node_modules/playwright-core');
 export const DEV = process.env.DEV || 'http://127.0.0.1:8199';
 export const KS = ['shortcut', 'certificate', 'camera', 'motion'];
-export const BEFORE_HTML = process.env.BEFORE ? execFileSync('git', ['-C', fileURLToPath(new URL('../../../', import.meta.url)), 'show', 'HEAD:web/secure.html'], { encoding: 'utf8' }) : null;
+const gitShow = (f) => process.env.BEFORE ? execFileSync('git', ['-C', fileURLToPath(new URL('../../../', import.meta.url)), 'show', (process.env.BEFORE === '1' ? 'HEAD' : process.env.BEFORE) + ':web/' + f], { encoding: 'utf8' }) : null;
+export const BEFORE_HTML = gitShow('secure.html'), BEFORE_STATE = gitShow('secure-state.js');   // the page AND its state machine of that revision, so an old page is never run on a newer state machine
 export const launch = () => webkit.launch({ executablePath: process.env.HOME + '/Library/Caches/ms-playwright/webkit-2388/pw_run.sh' });
-// o.motion: 'granted' | 'denied' | 'norequest'; o.cam: 'ok' | 'denied' | 'none' | 'gesture-once' (the first call is refused at once with nothing shown, as an iOS that wants a tap of its own does); o.cam0 and o.camAfter as in the earlier invariant; o.storage: localStorage items set before the page runs
+// o.motion: 'granted' | 'denied' | 'norequest'; o.cam: 'ok' | 'denied' | 'none' | 'gesture-once' (the first call is refused at once with nothing shown, as an iOS that wants a tap of its own does); o.cam0 and o.camAfter as in the earlier invariant; o.storage: localStorage items set before the page runs, on the first load of an origin only
 export const stubs = (o) => `(function(){
   const o = ${JSON.stringify(o)};
   try { Object.defineProperty(window, 'isSecureContext', { value: location.protocol === 'https:', configurable: true }); } catch (e) {}
@@ -27,7 +28,7 @@ export const stubs = (o) => `(function(){
     return new Promise((res) => setTimeout(() => { if (o.camAfter !== 'stays-prompt') cam.state = 'granted'; res({ getTracks: () => [{ stop: () => __calls.push('stop') }] }); }, 250)); };
   try { Object.defineProperty(Object.getPrototypeOf(navigator.mediaDevices), 'getUserMedia', { value: gum, configurable: true, writable: true }); } catch (e) {}
   if (o.motionEvents) addEventListener('DOMContentLoaded', () => setTimeout(() => window.dispatchEvent(Object.assign(new Event('devicemotion'), { acceleration: { x: 1, y: 0, z: 0 } })), 250));
-  if (o.storage) for (const [k, v] of Object.entries(o.storage)) { try { localStorage.setItem(k, v); } catch (e) {} }
+  if (o.storage) for (const [k, v] of Object.entries(o.storage)) { try { if (localStorage.getItem(k) === null) localStorage.setItem(k, v); } catch (e) {} }   // only the first load of an origin starts from it: a later load (the callback page) keeps what the page saved
   if (o.pending) { try { sessionStorage.setItem('pendingPing', JSON.stringify({ t: Date.now() - 3000, hidden: false, base: null, bs: 1 })); } catch (e) {} }
   window.__toasts = [];
   document.addEventListener('DOMContentLoaded', () => { const t = document.getElementById('title'); new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.textContent !== 'Secure mode') window.__toasts.push(n.textContent); }))).observe(t, { childList: true }); });
@@ -36,6 +37,7 @@ export const stubs = (o) => `(function(){
 export async function open(b, o, startUrl) {
   const ctx = await b.newContext({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true }); await quiet(ctx);
   const pi = { shortcut: false, profile: false, trusted: false, at: null }, st = { trusted: false, reqs: [], errs: [] };
+  if (BEFORE_STATE) await ctx.route(/\/secure-state\.js(\?|$)/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: BEFORE_STATE }));
   if (BEFORE_HTML) await ctx.route(/\/secure(\?|#|$)/, (r) => r.fulfill({ status: 200, contentType: 'text/html', body: BEFORE_HTML }));
   await ctx.route('https://kidsmedia.local/**', async (r) => { const u = new URL(r.request().url()); if (BEFORE_HTML && u.pathname === '/secure') return r.fallback(); const res = await fetch(DEV + u.pathname + u.search); r.fulfill({ status: res.status, contentType: res.headers.get('content-type') || 'text/plain', body: Buffer.from(await res.arrayBuffer()) }); });
   await ctx.route('https://kidsmedia.local/healthz', (r) => st.trusted ? r.fulfill({ status: 200, body: 'ok', headers: { 'access-control-allow-origin': '*' } }) : r.abort());

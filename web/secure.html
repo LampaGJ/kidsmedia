@@ -139,7 +139,7 @@
   </div>
 </main>
 <script type="module">
-import { secureState, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_STALE_MS, autoRunDecision, shortcutRunDecision, shortcutStateOf, hopFragment, parseHop } from './secure-state.js?b=5.57.0';
+import { secureState, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_STALE_MS, autoRunDecision, certificateReturn, autoTrustDecision, shortcutRunDecision, shortcutStateOf, hopFragment, parseHop } from './secure-state.js?b=5.57.0';
 var $ = function (id) { return document.getElementById(id); };
 var KEY = 'km.secure.v2', PENDING = 'pendingPing', HOST = 'kidsmedia.local';
 var KINDS = ['shortcut', 'certificate', 'camera', 'motion'];
@@ -147,7 +147,7 @@ var KINDS = ['shortcut', 'certificate', 'camera', 'motion'];
 // #reset in the address clears what this page saved (a debugging flag, no button)
 if (/[#&]reset=1(&|$)/.test(location.hash)) { try { localStorage.removeItem(KEY); sessionStorage.removeItem(PENDING); } catch (e) { /* none */ } }
 // ---- saved progress: the round trip through Shortcuts and Settings RESTARTS this script (a navigation, not a function return), so everything lives in storage
-var saved = { sc: 'unknown', at: 0, added: false, step: 'download', trusting: false, autoAt: 0 };   // sc 'ready' is only ever written from a pong this page asked for, with its timestamp `at` (#60); autoAt is the time of the Install Shortcut tap while its one automatic run is unused (0: none)
+var saved = { sc: 'unknown', at: 0, added: false, step: 'download', trusting: false, autoAt: 0, trustAt: 0, certBack: false };   // sc 'ready' is only ever written from a pong this page asked for, with its timestamp `at` (#60); autoAt is the time of the Install Shortcut tap while its one automatic run is unused (0: none); trustAt is the time of the Install Certificate tap while the one automatic trust run is unused, and certBack says that run came back
 try { var raw = localStorage.getItem(KEY); if (raw) saved = Object.assign(saved, JSON.parse(raw)); } catch (e) { /* private mode: in memory only */ }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* in memory only */ } }
 function getPending() {
@@ -170,6 +170,9 @@ if (hasCallback(q)) {
     if (verdict === 'ready') { saved.sc = 'ready'; saved.at = Date.now(); }   // the only place a Shortcut answer is believed, stamped with the time of the answer
     else if (verdict === 'missing') { saved.sc = 'missing'; saved.at = 0; saved.added = false; }
   }
+  var cret = certificateReturn({ callback: parseReturn(q), armedAt: saved.trustAt, now: Date.now() });   // the end of a certificate run this page started: the profile is installed and Settings was visited, so the next step is the trust page, which the page then opens once by itself (autoTrust)
+  if (cret === 'done') { saved.step = 'trust'; saved.certBack = true; }
+  else if (cret === 'failed') { saved.trustAt = 0; saved.certBack = false; }   // a failure uses the one automatic trust run up
   setPending(null); notePinged(false); save();
 }
 var arrivedByHop = /[#&]setup=1(&|$)/.test(hash);       // v5.50.1 (#83): only the hop to https after the certificate turned green carries this flag, and it only holds the cards for a moment while the permissions are re-read (below). Nothing is asked by itself: a permission is asked by a tap on its own card's button, inside that tap
@@ -317,7 +320,7 @@ function startPend() { if (!pendTimer && getPending()) pendTimer = setInterval(p
 function cameFront() {
   readCamStatus();
   frontAt = Date.now(); evalPing(); startPoll(); startPend();
-  render(); testCert(); autoRun();
+  render(); testCert(); autoRun(); autoTrust();
 }
 document.addEventListener('visibilitychange', function () {
   if (document.hidden) { wentAway = true; var p = getPending(); if (p) { p.hidden = true; setPending(p); } }
@@ -397,21 +400,32 @@ $('cards').addEventListener('click', function (e) {
     return;                                      // a plain link: the browser follows it
   }
   e.preventDefault();
-  if (a.mode === 'run') { if (a.id === 'profile') saved.step = 'install'; else if (a.id === 'install') saved.step = 'trust'; else if (a.id === 'trust') saved.trusting = true; run(a.text); }
+  if (a.mode === 'run') { if (a.id === 'install') saved.step = 'trust'; else if (a.id === 'trust') saved.trusting = true; run(a.text); }   // the certificate run keeps the card as it is: the return, or the Pi's word that the profile was fetched, moves it on
   else if (a.mode === 'ask') askBoth(a.id).forEach(function (call) { call.then(function () { recheckSoon(); }); });
   else if (a.mode === 'check') { saved.trusting = true; save(); render(); testCert(); }
 });
 function run(text) {
-  var ping = text === 'ping';
+  var ping = text === 'ping', returns = ping || text === 'certificate';   // both come back to this page (x-success and x-error)
+  saved.trustAt = text === 'certificate' ? Date.now() : 0; saved.certBack = false;   // the certificate run arms the one automatic trust run; any other run, the trust run itself and any ping, uses it up
   if (ping) { saved.autoAt = 0; var pend = { t: Date.now(), hidden: false, base: lastAt, bs: lastOkAt > 0 ? 1 : 0 }; setPending(pend); notePinged(true, pend); if (!pollAbsent) poll(); startPend(); }   // the baseline is the last status read; one more read from inside the tap refreshes it while the page is still in front
   save(); render();                              // the spinner or the next word shows at once, not at the next poll
-  location.href = runUrl(text, ping);            // from inside this tap: Safari asks "Open in Shortcuts?"
+  location.href = runUrl(text, returns);         // from inside this tap: Safari asks "Open in Shortcuts?"
 }
 // The Shortcut runs itself once when the page is back in front after the Install Shortcut download: the same run() the Run Shortcut button calls (it uses up the attempt, so a failure never repeats it). If Safari blocks
 // an open that no tap made, nothing else happens: the card still reads Run Shortcut and its button works as it always does.
 function autoRun() {
   if (document.hidden || !st || document.readyState !== 'complete') return;   // a page still loading waits: the pageshow that follows its load asks again, and a navigation started mid-load would cancel the load
   if (autoRunDecision({ armedAt: saved.autoAt, now: Date.now(), away: wentAway, shortcutState: facts().shortcutState, pingOut: !!getPending() })) run('ping');
+}
+
+// The trust page opens by itself once, when the page is back from the certificate run (?result=certificate) and the Install Certificate tap that armed it is no more than 10 minutes old: the same run() the Trust Certificate button calls.
+// The same guards as autoRun, and not when the certificate is already trusted or the card does not offer the trust run. If Safari blocks an open that no tap made, the Trust Certificate button works as it always does.
+function autoTrust() {
+  if (document.hidden || !st || document.readyState !== 'complete') return;
+  var a = st.certificate.action, trusted = st.certificate.state === 'green' || certTrusted === true || !!(server && server.trusted);
+  if (trusted) { saved.trustAt = 0; saved.certBack = false; save(); return; }
+  if (a.id !== 'trust' || a.mode !== 'run') return;
+  if (autoTrustDecision({ armedAt: saved.trustAt, now: Date.now(), returned: saved.certBack === true, trusted: trusted, hidden: document.hidden, pingOut: !!getPending() })) { saved.trusting = true; run('trust'); }
 }
 
 if (arrivedByHop && window.isSecureContext === true) { settling = true; setTimeout(function () { settling = false; render(); }, 700); }   // arrived by the hop: the finished cards show at once, the permissions are re-read for a moment

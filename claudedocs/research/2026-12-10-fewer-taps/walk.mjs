@@ -1,11 +1,11 @@
-// @pocTriage: (#84, option B items 1 and 2) the flow walk of /secure after "one tap asks camera and motion together" and "the Shortcut runs itself once on return", in WebKit with STUBS (a stub is NOT a device). One line per step: expected, got, ok. Quiet. Writes walk-results.json here.
+// @pocTriage: (#84, option B items 1 and 2) the flow walk of /secure after "one tap asks camera and motion together", "the Shortcut runs itself once on return" and "the Certificate card runs the Shortcut's certificate text, and trust follows by itself", in WebKit with STUBS (a stub is NOT a device). One line per step: expected, got, ok. Quiet. Writes walk-results.json here.
 // Usage: node walk.mjs
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { progress } from '/Users/graham/.claude/lib/progress.mjs';   // pollable heartbeat, kept out of the repo
 import { launch, open, snap, tapBtn, away, back, fmt, card, ty, golds, runUrlOf, DEV } from './common.mjs';
 const b = await launch();
-const out = [], prog = progress('secure-fewer-taps-walk', { dir: '/tmp/km84/progress', total: 28, everyN: 1 });
+const out = [], prog = progress('secure-fewer-taps-walk', { dir: '/tmp/km84/progress', total: 38, everyN: 1 });
 const line = (flow, step, expected, got, ok) => { out.push({ flow, step, expected, got, ok: !!ok }); prog.tick(out.length, { failed: out.filter((x) => !x.ok).length }); console.log((ok ? 'ok   ' : 'FAIL ') + flow + ' | ' + step + ' | expected: ' + expected + ' | got: ' + got); };
 const trip = async (page, ms = 2800) => { await away(page, true); await page.waitForTimeout(300); await back(page); await page.waitForTimeout(ms); };
 const hop = () => 'https://kidsmedia.local/secure#setup=1&sc=ready&sct=' + Date.now();
@@ -24,15 +24,15 @@ const runs = (s) => s.nav.length;
   line(F, '2 the page leaves for Shortcuts (Add Shortcut) and comes back: the Shortcut runs by itself, ONCE (no page tap)', 'one open of shortcuts://x-callback-url/run-shortcut with name KidsMediaSetup, text ping and the page as x-success; the card still reads "Run Shortcut" (spinner); the attempt is used up', 'opens ' + s.nav.length + ' ' + JSON.stringify(u) + '; ' + fmt(s, ['shortcut']) + '; armed=' + (s.saved.autoAt > 0), s.nav.length === 1 && u.host === 'x-callback-url' && u.name === 'KidsMediaSetup' && u.text === 'ping' && /\/secure$/.test(u.xs || '') && card(s, 'shortcut').word === 'Run Shortcut' && card(s, 'shortcut').mark === 'sp' && !s.saved.autoAt && !!s.pend);
   pi.at = 111; await away(page, true); await page.waitForTimeout(300); await back(page); await page.waitForTimeout(2800); s = await snap(page);
   line(F, '3 Shortcuts ran it and phoned home; Safari is back', 'green "Shortcut Installed", Certificate gold; still exactly one scripted open (the return did not run it again)', fmt(s, ['shortcut', 'certificate']) + ' opens ' + s.nav.length, card(s, 'shortcut').state === 'green' && card(s, 'certificate').gold && s.nav.length === 1);
-  await tapBtn(page, 'certificate'); await page.waitForTimeout(2800); s = await snap(page);
-  line(F, '4 tap Install Certificate (page tap 2)', 'runs the Shortcut with "profile" (a scripted open from the tap); the button becomes "Trust Certificate"', 'opens ' + s.nav.length + ' text=' + (s.nav[1] ? runUrlOf(s.nav[1]).text : '-') + '; ' + fmt(s, ['certificate']), s.nav.length === 2 && runUrlOf(s.nav[1]).text === 'profile' && card(s, 'certificate').word === 'Trust Certificate');
-  await tapBtn(page, 'certificate'); await page.waitForTimeout(900); await tapBtn(page, 'certificate'); await page.waitForTimeout(800); s = await snap(page);
-  const spinning = card(s, 'certificate').mark === 'sp';
-  line(F, '5 tap Trust Certificate twice (page taps 3 and 4: Settings, then the trust page)', 'Settings opens by the Shortcut (text settings, then trust); the card waits with a spinner', 'texts ' + s.nav.slice(2).map((x) => runUrlOf(x).text).join(',') + '; ' + (spinning ? 'spinner' : fmt(s, ['certificate'])), s.nav.slice(2).map((x) => runUrlOf(x).text).join(',') === 'settings,trust' && spinning);
+  await tapBtn(page, 'certificate'); await page.waitForTimeout(900); s = await snap(page); const uc = s.nav[1] ? runUrlOf(s.nav[1]) : {};
+  line(F, '4 tap Install Certificate (page tap 2)', 'one scripted open from the tap: text certificate, the page as x-success and x-error; the card still reads "Install Certificate" and is gold; the one automatic trust run is armed', 'opens ' + s.nav.length + ' ' + JSON.stringify(uc) + '; ' + fmt(s, ['certificate']) + '; armed=' + (s.saved.trustAt > 0), s.nav.length === 2 && uc.text === 'certificate' && /\/secure$/.test(uc.xs || '') && /\/secure$/.test(uc.xe || '') && card(s, 'certificate').word === 'Install Certificate' && card(s, 'certificate').gold && s.saved.trustAt > 0);
+  pi.at = 222; pi.profile = true;   // outside the page: the Shortcut pings the Pi, Safari fetches the profile, the grown-up taps Allow, Install and Done, and Shortcuts hands back to the page
+  await page.goto(DEV + '/secure?result=certificate', { waitUntil: 'load' }); await page.waitForTimeout(2200); s = await snap(page); const ut = s.nav[0] ? runUrlOf(s.nav[0]) : {};
+  line(F, '5 Shortcuts hands back with ?result=certificate: Trust Certificate runs by itself, ONCE (no page tap)', 'one scripted open on this page: text trust, no callbacks; the card reads "Trust Certificate" with a spinner; the arm is used up', 'opens ' + s.nav.length + ' ' + JSON.stringify(ut) + '; ' + fmt(s, ['certificate']) + '; armed=' + (s.saved.trustAt > 0), s.nav.length === 1 && ut.text === 'trust' && !ut.xs && !ut.xe && card(s, 'certificate').word === 'Trust Certificate' && card(s, 'certificate').mark === 'sp' && !s.saved.trustAt && !s.saved.certBack);
   st.trusted = true; await page.waitForURL(/kidsmedia\.local\/secure/, { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(4800); s = await snap(page);
   line(F, '6 the https probe passes, the page hops to https', 'https page, Shortcut and Certificate green; nothing asked by itself; Camera gold and live, Motion dim but live', s.url.replace(/sct=\d+/, 'sct=N') + ' ' + fmt(s) + ' calls ' + s.calls.length, /^https:/.test(s.url) && card(s, 'shortcut').state === 'green' && card(s, 'certificate').state === 'green' && s.calls.length === 0 && card(s, 'camera').gold && card(s, 'camera').live && card(s, 'motion').live);
   await tapBtn(page, 'camera'); await page.waitForTimeout(1800); s = await snap(page);
-  line(F, '7 tap Allow Camera (page tap 5): ONE tap asks both', 'motion asked first, camera second, both inside the same click; Camera and Motion both green; "All set" once; no Motion tap needed', fmt(s, ['camera', 'motion']) + ' calls ' + s.calls.join(',') + ' toasts ' + JSON.stringify(s.toasts), s.calls.length === 2 && /^motion:/.test(s.calls[0]) && /^camera:/.test(s.calls[1]) && ty(s.calls, 'motion').every((e) => ASK.includes(e)) && ty(s.calls, 'camera').every((e) => ASK.includes(e)) && card(s, 'camera').mark === 'mk-green' && card(s, 'motion').mark === 'mk-green' && s.toasts.length === 1 && /^All set/.test(s.toasts[0]) && golds(s) === 0);
+  line(F, '7 tap Allow Camera (page tap 3): ONE tap asks both', 'motion asked first, camera second, both inside the same click; Camera and Motion both green; "All set" once; no Motion tap needed', fmt(s, ['camera', 'motion']) + ' calls ' + s.calls.join(',') + ' toasts ' + JSON.stringify(s.toasts), s.calls.length === 2 && /^motion:/.test(s.calls[0]) && /^camera:/.test(s.calls[1]) && ty(s.calls, 'motion').every((e) => ASK.includes(e)) && ty(s.calls, 'camera').every((e) => ASK.includes(e)) && card(s, 'camera').mark === 'mk-green' && card(s, 'motion').mark === 'mk-green' && s.toasts.length === 1 && /^All set/.test(s.toasts[0]) && golds(s) === 0);
   await ctx.close();
 }
 // ---- B: the Motion card's button is the same combined ask
@@ -118,6 +118,49 @@ const runs = (s) => s.nav.length;
   await r.page.waitForTimeout(1200); await tapBtn(r.page, 'shortcut'); await r.page.waitForTimeout(500); await trip(r.page, 800);
   await r.page.goto(DEV + '/secure?result=pong', { waitUntil: 'load' }); await r.page.waitForTimeout(1800); s = await snap(r.page);
   line(F, 'the auto run went out; Shortcuts answers "pong" and Safari loads /secure?result=pong', 'green "Shortcut Installed"; the answer does not run it again (no open on the new page)', fmt(s, ['shortcut']) + ' opens on this page ' + runs(s), card(s, 'shortcut').state === 'green' && runs(s) === 0);
+  await r.ctx.close();
+}
+// ---- I: the certificate run and the one automatic trust run
+{
+  const FRESHSC = (extra) => SAVED(Object.assign({ sc: 'ready', at: Date.now() - 60000 }, extra));
+  const texts = (s) => s.nav.map((u) => runUrlOf(u).text).join(',');
+  let r = await open(b, { cam: 'ok', motion: 'granted', storage: FRESHSC({}) }, DEV + '/secure'); let F = 'I1 an error comes back'; let s;
+  await r.page.waitForTimeout(1500); await tapBtn(r.page, 'certificate'); await r.page.waitForTimeout(700);
+  await r.page.goto(DEV + '/secure?errorMessage=The%20Pi%20is%20not%20reachable&errorCode=1', { waitUntil: 'load' }); await r.page.waitForTimeout(2200); s = await snap(r.page);
+  line(F, 'Shortcuts answers with an error (the Pi was unreachable) and Safari loads /secure?errorMessage=...', 'no open on the new page; the card still reads "Install Certificate" and is gold; the Shortcut card is still green; the arm is used up', 'opens ' + s.nav.length + ' ' + fmt(s, ['shortcut', 'certificate']) + ' armed=' + (s.saved.trustAt > 0), s.nav.length === 0 && card(s, 'certificate').word === 'Install Certificate' && card(s, 'certificate').gold && card(s, 'shortcut').state === 'green' && !s.saved.trustAt);
+  await r.ctx.close();
+  r = await open(b, { cam: 'ok', motion: 'granted', storage: FRESHSC({}) }, DEV + '/secure'); F = 'I2 back by hand';
+  await r.page.waitForTimeout(1500); await tapBtn(r.page, 'certificate'); await r.page.waitForTimeout(700); r.pi.profile = true; await trip(r.page, 3200); s = await snap(r.page);
+  line(F, 'the grown-up goes back to Safari by hand: the run stays paused and no callback comes, but the Pi saw the profile fetch', 'no automatic open (still only the tap\'s); the card reads "Trust Certificate" and is live', 'opens ' + texts(s) + '; ' + fmt(s, ['certificate']), s.nav.length === 1 && texts(s) === 'certificate' && card(s, 'certificate').word === 'Trust Certificate' && card(s, 'certificate').live);
+  await tapBtn(r.page, 'certificate'); await r.page.waitForTimeout(700); s = await snap(r.page);
+  line(F, 'the fallback: tap Trust Certificate', 'the Settings step as always (text settings, from the tap)', 'opens ' + texts(s), texts(s) === 'certificate,settings');
+  await r.ctx.close();
+  r = await open(b, { cam: 'ok', motion: 'granted', storage: FRESHSC({ trustAt: Date.now() - 11 * 60 * 1000 }) }, DEV + '/secure?result=certificate'); F = 'I3 too late';
+  await r.page.waitForTimeout(2200); s = await snap(r.page);
+  line(F, 'the Install Certificate tap was 11 minutes ago and the callback comes now', 'the callback is not believed: no open; the card reads "Install Certificate"', 'opens ' + s.nav.length + ' ' + fmt(s, ['certificate']), s.nav.length === 0 && card(s, 'certificate').word === 'Install Certificate');
+  await r.ctx.close();
+  r = await open(b, { cam: 'ok', motion: 'granted', storage: FRESHSC({}) }, DEV + '/secure?result=certificate'); F = 'I4 no tap on record';
+  await r.page.waitForTimeout(2200); s = await snap(r.page);
+  line(F, 'a /secure?result=certificate link that no Install Certificate tap started', 'no open; the card reads "Install Certificate"', 'opens ' + s.nav.length + ' ' + fmt(s, ['certificate']), s.nav.length === 0 && card(s, 'certificate').word === 'Install Certificate');
+  await r.ctx.close();
+  r = await open(b, { cam: 'ok', motion: 'granted', storage: FRESHSC({ trustAt: Date.now() - 5000 }) }, 'https://kidsmedia.local/secure?result=certificate'); F = 'I5 already trusted';
+  await r.page.waitForTimeout(2500); s = await snap(r.page);
+  line(F, 'the callback arrives on https (the certificate is trusted already)', 'no open; the Certificate card is green; the arm is used up', 'opens ' + s.nav.length + ' ' + fmt(s, ['certificate']) + ' armed=' + (s.saved.trustAt > 0), s.nav.length === 0 && card(s, 'certificate').state === 'green' && !s.saved.trustAt);
+  await r.ctx.close();
+  r = await open(b, { cam: 'ok', motion: 'granted', storage: FRESHSC({}) }, DEV + '/secure'); F = 'I6 once, then the button';
+  await r.page.waitForTimeout(1500); await tapBtn(r.page, 'certificate'); await r.page.waitForTimeout(700);
+  await r.page.goto(DEV + '/secure?result=certificate', { waitUntil: 'load' }); await r.page.waitForTimeout(2200); s = await snap(r.page);
+  const l1 = 'opens ' + texts(s); const ok1 = texts(s) === 'trust';
+  await trip(r.page, 800); await trip(r.page, 800); s = await snap(r.page);
+  line(F, '1 the return runs trust; two more trips away and back', 'exactly one automatic open (text trust), never a second', l1 + ' then ' + texts(s), ok1 && texts(s) === 'trust');
+  await tapBtn(r.page, 'certificate'); await r.page.waitForTimeout(700); s = await snap(r.page);
+  line(F, '2 the Trust Certificate button as the fallback (Safari blocked the scripted open, or it was cancelled)', 'the button works as it always did: a second open from the tap, text trust', 'opens ' + texts(s), texts(s) === 'trust,trust');
+  await r.ctx.close();
+  r = await open(b, { cam: 'ok', motion: 'granted', storage: FRESHSC({}) }, DEV + '/secure'); F = 'I7 a ping uses it up';
+  await r.page.waitForTimeout(1500); await tapBtn(r.page, 'certificate'); await r.page.waitForTimeout(700); await tapBtn(r.page, 'shortcut'); await r.page.waitForTimeout(700);
+  const armed = (await snap(r.page)).saved.trustAt > 0;
+  await r.page.goto(DEV + '/secure?result=certificate', { waitUntil: 'load' }); await r.page.waitForTimeout(2200); s = await snap(r.page);
+  line(F, 'Install Certificate, then a tap on the Shortcut button (a ping), then a callback result=certificate', 'the ping used the arm up: no open on the new page', 'armed after the ping=' + armed + ' opens ' + s.nav.length, !armed && s.nav.length === 0);
   await r.ctx.close();
 }
 await b.close();

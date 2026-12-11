@@ -2362,7 +2362,7 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
   assert.ok(/fetch\('https:\/\/' \+ HOST \+ '\/healthz', \{ mode: 'no-cors'/.test(html) && /HOST = 'kidsmedia\.local'/.test(html) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 8000\)/.test(html) && /setInterval\(function \(\) \{ if \(!document\.hidden && certTrusted !== true\) testCert\(\); \}, 3000\)/.test(html), 'the trust test: no-cors, 8 s, every 3 s while visible and not green');
   assert.ok(/addEventListener\('pageshow'/.test(html) && /addEventListener\('visibilitychange'/.test(html) && /p\.onchange/.test(html), 'it re-reads when the page comes back and when a permission changes');
   assert.ok(/location\.replace\('https:\/\/' \+ HOST \+ '\/secure#' \+ hopFragment\(\{ sc: saved\.sc, at: saved\.at, now: Date\.now\(\) \}\)\)/.test(html) && /window\.isSecureContext === true \|\| location\.protocol !== 'http:'/.test(html), 'trusted on http: it goes to https by itself, carrying the setup flag, the Shortcut state and the certificate in the hash');
-  assert.ok(/location\.origin \+ '\/secure'/.test(html) && /location\.href = runUrl\(text, ping\)/.test(html), 'absolute return URL, navigation from inside the tap');
+  assert.ok(/location\.origin \+ '\/secure'/.test(html) && /location\.href = runUrl\(text, returns\)/.test(html), 'absolute return URL, navigation from inside the tap');
   assert.ok(/sessionStorage\.setItem\(PENDING/.test(html) && /PENDING = 'pendingPing'/.test(html) && /history\.replaceState\(null, '', location\.pathname\)/.test(html), 'the ping is remembered across the round trip and the callback is stripped from the address');
   assert.ok(/font: 800 var\(--fs-body\)\/1\.25 var\(--font\)/.test(html) && /--font: ui-rounded/.test(html) && /\.btn \{[^}]*min-height: clamp\(64px,/.test(html) && !/<link[^>]+(stylesheet|font)/.test(html) && !/@import|url\(http/.test(html), 'big rounded text, big buttons, nothing fetched');
   assert.ok(/\.back \{[^}]*width: var\(--sb\); height: var\(--sb\)/.test(html) && /aria-label="Back to the shows"/.test(html), 'the Back button is round, the app\'s size (#80), and named for VoiceOver');
@@ -2375,7 +2375,7 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
 });
 
 // ============================================ the four cards on /secure (#54 v2, 5.24.0)
-import { secureState, BTN, LABELS, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_VISIBLE_MS, SHORTCUT_FRESH_MS, shortcutRunDecision, SHORTCUT_VISIBLE_MS, SHORTCUT_CAP_MS, PING_STALE_MS, shortcutFresh, shortcutStateOf, hopFragment, parseHop, autoRunDecision, AUTO_RUN_MS } from '../web/secure-state.js';
+import { secureState, BTN, LABELS, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_VISIBLE_MS, SHORTCUT_FRESH_MS, shortcutRunDecision, SHORTCUT_VISIBLE_MS, SHORTCUT_CAP_MS, PING_STALE_MS, shortcutFresh, shortcutStateOf, hopFragment, parseHop, autoRunDecision, AUTO_RUN_MS, certificateReturn, autoTrustDecision } from '../web/secure-state.js';
 const BASE54 = { shortcutState: 'unknown', shortcutAdded: false, certTrusted: null, certStep: 'download', asked: true, pingOut: false, certWaiting: false, settling: false, isSecureContext: false, hasMotionApi: true, hasRequestPermission: true, motionSeen: false, motionPermission: null, hasGetUserMedia: true, cameraState: 'prompt', cameraPhase: 'idle', motionPhase: 'idle' };
 const S54 = (o) => secureState({ ...BASE54, ...o });
 const row54 = (c) => [c.state, c.buttonLabel, c.buttonEnabled ? 'on' : 'off'].join('|');
@@ -2397,10 +2397,11 @@ test('secure state (#54 v2, #59): the cards in every combination that matters: a
   assert.deepEqual(S54({ shortcutState: 'ready' }).shortcut.action, { id: 'ping', mode: 'run', text: 'ping' });
   // the Certificate card: Install Certificate until the profile is downloaded, then Trust Certificate; with the Shortcut ready (run) and without it (link, then the check)
   const c = (o) => S54(o).certificate;
-  assert.equal(row54(c({ shortcutState: 'ready' })), 'orange|Install Certificate|on'); assert.deepEqual(c({ shortcutState: 'ready' }).action, { id: 'profile', mode: 'run', text: 'profile' });
+  assert.equal(row54(c({ shortcutState: 'ready' })), 'orange|Install Certificate|on'); assert.deepEqual(c({ shortcutState: 'ready' }).action, { id: 'certificate', mode: 'run', text: 'certificate' }, 'one run of the Shortcut\'s certificate text');
   assert.equal(row54(c({ shortcutState: 'ready', certStep: 'install' })), 'orange|Trust Certificate|on'); assert.deepEqual(c({ shortcutState: 'ready', certStep: 'install' }).action, { id: 'install', mode: 'run', text: 'settings' });
   assert.equal(row54(c({ shortcutState: 'ready', certStep: 'trust' })), 'orange|Trust Certificate|on'); assert.deepEqual(c({ shortcutState: 'ready', certStep: 'trust' }).action, { id: 'trust', mode: 'run', text: 'trust' });
-  assert.deepEqual(c({ shortcutState: 'ready', certStep: 'bogus' }).action.id, 'profile', 'an unknown step is the first');
+  assert.deepEqual(c({ shortcutState: 'ready', certStep: 'bogus' }).action.id, 'certificate', 'an unknown step is the first');
+  assert.deepEqual(c({ certStep: 'download' }).action, { id: 'none', mode: 'none' }, 'without a fresh Shortcut answer the card is dim and does nothing; the plain profile link is only reachable when the Certificate is the current card');
   // #62: without a Shortcut answer the Certificate is not next: the word is kept, the button is dim and does nothing (the strict order; the link and check routes of 5.30.0 are no longer reachable by a tap)
   assert.equal(row54(c({})), 'orange|Install Certificate|off'); assert.deepEqual(c({}).action, { id: 'none', mode: 'none' }); assert.equal(c({}).dim, true);
   assert.equal(row54(c({ certStep: 'install' })), 'orange|Trust Certificate|off'); assert.deepEqual(c({ certStep: 'install' }).action, { id: 'none', mode: 'none' });
@@ -2451,7 +2452,7 @@ test('secure state (#54 v2, #59): in-flight work is a spinner on the button, one
 });
 test('secure state (#54 v2, #59): the Pi\'s answer (setup status) drives the cards, one fact at a time and out of order', () => {
   const sv = (o) => ({ shortcut: false, profile: false, trusted: false, ...o });
-  let r = S54({ server: sv({}) }); assert.equal(r.shortcut.state, 'orange'); assert.equal(r.certificate.action.id, 'none', '#62: the Certificate waits for the Shortcut'); assert.equal(S54({ shortcutState: 'ready', server: sv({}) }).certificate.action.id, 'profile');
+  let r = S54({ server: sv({}) }); assert.equal(r.shortcut.state, 'orange'); assert.equal(r.certificate.action.id, 'none', '#62: the Certificate waits for the Shortcut'); assert.equal(S54({ shortcutState: 'ready', server: sv({}) }).certificate.action.id, 'certificate');
   r = S54({ server: sv({ shortcut: true }) }); assert.equal(row54(r.shortcut), 'orange|Run Shortcut|on', '#60: the Pi saw a Shortcut run: history, so a button to run it, never green'); assert.equal(r.certificate.state, 'orange'); assert.equal(r.motion.state, 'locked');
   // the profile was downloaded (before the Shortcut, out of order): the Certificate card goes to Trust Certificate by itself
   r = S54({ server: sv({ profile: true }) }); assert.equal(row54(r.certificate), 'orange|Trust Certificate|off', 'the word follows the Pi; the button waits for the Shortcut (#62)'); assert.equal(r.shortcut.state, 'orange');
@@ -2721,7 +2722,7 @@ test('secure state (#62, 5.33.0): one card is current and the only gold one: the
   }
   // the Run Shortcut / Install Shortcut rule (#60) and the Certificate with a green Shortcut still work
   assert.equal(row54(S54({ server: { shortcut: true, profile: false, trusted: false } }).shortcut), 'orange|Run Shortcut|on');
-  assert.deepEqual(S54({ shortcutState: 'ready' }).certificate.action, { id: 'profile', mode: 'run', text: 'profile' });
+  assert.deepEqual(S54({ shortcutState: 'ready' }).certificate.action, { id: 'certificate', mode: 'run', text: 'certificate' });
   assert.equal(S54({ shortcutState: 'ready', certStep: 'install' }).certificate.buttonEnabled, true);
 });
 test('secure page (#62, 5.33.0; #83): the glyph is its own group; there is no badge overlay any more; a dim card is not gold; the measured centre is within 1 px', () => {
@@ -3482,7 +3483,7 @@ test('/secure (#83, 5.50.1): a tap changes its own card only: the camera grant i
   assert.ok(/if \(!b\) \{ tapped\(cardEl\.dataset\.k\); return; \}\s*\/\/[^\n]*\n(\s*\/\/[^\n]*\n)*\s*if \(b\.dataset\.k !== 'shortcut' && getPending\(\)\) \{ clearPing\(\); render\(\); \}/.test(click), 'the first thing a tap on another card\'s button does: drop the old ping');
   assert.ok(click.indexOf("b.dataset.k !== 'shortcut' && getPending()") < click.indexOf("aria-disabled') === 'true'"), 'before the disabled-button branch too: a tap on a locked button counts');
   // run() shows its working state or its next word at once
-  assert.ok(/ save\(\); render\(\);[^\n]*\n\s*location\.href = runUrl\(text, ping\);/.test(html), 'render before the navigation');
+  assert.ok(/ save\(\); render\(\);[^\n]*\n\s*location\.href = runUrl\(text, returns\);/.test(html), 'render before the navigation');
   // the WebKit matrix: four buttons x the other three cards in each state (green, orange, locked, blocked, and a ping still waiting), each followed by the trip (hidden, visible, pageshow)
   const rd = (f) => JSON.parse(readFileSync(new URL('../claudedocs/research/2026-12-10-secure-balance/' + f, import.meta.url), 'utf8'));
   const after = rd('invariant-results.json'), before = rd('invariant-results-before.json');
@@ -3533,18 +3534,49 @@ test('secure page (#84): one tap on Camera or Motion asks both (motion first, in
   assert.equal((code.match(/runUrl\(/g) || []).length, 2, 'the shortcuts:// address is built by runUrl in one place (its definition and the one navigation in run)');
   assert.equal((code.match(/location\.href = /g) || []).length, 1, 'one navigation: run()');
   const callsRun = code.split('\n').filter((l) => /\brun\(/.test(l) && !/^function run\(/.test(l));
-  assert.equal(callsRun.length, 2, 'run() is called by the click handler and by autoRun, nowhere else: ' + callsRun.join(' | ')); assert.ok(callsRun.some((l) => /run\(a\.text\)/.test(l)) && callsRun.some((l) => /run\('ping'\)/.test(l) && /autoRunDecision\(/.test(l)));
+  assert.equal(callsRun.length, 3, 'run() is called by the click handler, by autoRun and by autoTrust, nowhere else: ' + callsRun.join(' | ')); assert.ok(callsRun.some((l) => /run\(a\.text\)/.test(l)) && callsRun.some((l) => /run\('ping'\)/.test(l) && /autoRunDecision\(/.test(l)) && callsRun.some((l) => /run\('trust'\)/.test(l) && /autoTrustDecision\(/.test(l)));
   assert.ok(/saved\.added = true; saved\.autoAt = Date\.now\(\); wentAway = false; save\(\);/.test(code) && (code.match(/saved\.autoAt = Date\.now\(\)/g) || []).length === 1, 'only the download tap arms it');
   assert.ok(/if \(ping\) \{ saved\.autoAt = 0; var pend/.test(code), 'any ping, the button\'s or the automatic one, uses the attempt up before it navigates, so a failure never repeats it');
   assert.ok(/function autoRun\(\) \{\s*if \(document\.hidden \|\| !st \|\| document\.readyState !== 'complete'\) return;/.test(code), 'not while hidden and not while the page is still loading');
-  assert.ok(/function cameFront\(\) \{[^}]*autoRun\(\);\s*\}/.test(code) && /addEventListener\('pageshow', function \(\) \{ cameFront\(\); \}\)/.test(code) && /else \{ cameFront\(\); recheckSoon\(\); \}/.test(code), 'it is tried when the page comes to the front: load, pageshow, visibilitychange to visible');
+  assert.ok(/function cameFront\(\) \{[^}]*autoRun\(\); autoTrust\(\);\s*\}/.test(code) && /addEventListener\('pageshow', function \(\) \{ cameFront\(\); \}\)/.test(code) && /else \{ cameFront\(\); recheckSoon\(\); \}/.test(code), 'it is tried when the page comes to the front: load, pageshow, visibilitychange to visible');
   assert.ok(/if \(document\.hidden\) \{ wentAway = true;/.test(code) && /var wentAway = saved\.autoAt > 0;/.test(code), 'it needs the page to have left (or to be a load after the tap)');
-  assert.ok(/saved = \{ sc: 'unknown', at: 0, added: false, step: 'download', trusting: false, autoAt: 0 \}/.test(code), 'a fresh page has nothing armed');
+  assert.ok(/saved = \{ sc: 'unknown', at: 0, added: false, step: 'download', trusting: false, autoAt: 0, trustAt: 0, certBack: false \}/.test(code), 'a fresh page has nothing armed');
+});
+test('secure page (#84): the Install Certificate button runs the Shortcut\'s certificate text; its return moves the card on and the trust text runs once by itself, with autoRun\'s guards', () => {
+  const OK = { armedAt: 1_000_000, now: 1_000_000 + 60_000, returned: true };
+  // the return: only result=certificate with a tap on record and no older than the window is 'done'; an error with a tap on record is 'failed'; anything else is nothing
+  const cb = (o) => ({ callback: o, armedAt: OK.armedAt, now: OK.now });
+  assert.equal(certificateReturn(cb(parseReturn('?result=certificate'))), 'done');
+  assert.equal(certificateReturn(cb(parseReturn('?errorMessage=x&errorCode=1'))), 'failed');
+  assert.equal(certificateReturn(cb(parseReturn('?result=pong'))), 'none', 'a pong is the ping\'s answer');
+  assert.equal(certificateReturn({ ...cb(parseReturn('?result=certificate')), armedAt: 0 }), 'none', 'no tap on record (a foreign or old link)');
+  assert.equal(certificateReturn({ ...cb(parseReturn('?result=certificate')), now: OK.armedAt + AUTO_RUN_MS + 1 }), 'none', 'later than the window');
+  assert.equal(certificateReturn({ ...cb(parseReturn('?result=certificate')), now: OK.armedAt + AUTO_RUN_MS }), 'done', 'exactly at the window is inside');
+  assert.equal(certificateReturn({ ...cb(parseReturn('?result=certificate')), armedAt: OK.now + 120_000 }), 'none', 'a tap in the future');
+  assert.equal(certificateReturn({ ...cb(parseReturn('')), armedAt: OK.armedAt }), 'none', 'no callback'); assert.equal(certificateReturn(), 'none');
+  // the guards of the one automatic trust run: autoRunDecision's, and the return, not trusted, not hidden
+  assert.equal(autoTrustDecision(OK), true);
+  assert.equal(autoTrustDecision({ ...OK, returned: false }), false, 'only after the certificate run came back');
+  assert.equal(autoTrustDecision({ ...OK, armedAt: 0 }), false, 'used up, or never armed by a tap');
+  assert.equal(autoTrustDecision({ ...OK, now: OK.armedAt + AUTO_RUN_MS + 1 }), false, 'within ten minutes of the tap');
+  assert.equal(autoTrustDecision({ ...OK, trusted: true }), false, 'never when already trusted');
+  assert.equal(autoTrustDecision({ ...OK, hidden: true }), false, 'never while hidden');
+  assert.equal(autoTrustDecision({ ...OK, pingOut: true }), false, 'never on top of a ping');
+  assert.equal(autoTrustDecision(), false);
+  // the page: the certificate text comes back to the page (x-success and x-error), arms the one trust run; any other run uses it up; the return is read at load; the trust run goes through run()
+  const html = readFileSync(new URL('../web/secure.html', import.meta.url), 'utf8'), code = html.slice(html.indexOf('<script type="module">')).replace(/\/\/[^\n]*/g, '');
+  assert.ok(/var ping = text === 'ping', returns = ping \|\| text === 'certificate';/.test(code) && /saved\.trustAt = text === 'certificate' \? Date\.now\(\) : 0; saved\.certBack = false;/.test(code), 'the certificate run returns to the page and arms the trust run; every other run, the trust run itself and every ping, uses it up');
+  assert.equal((code.match(/saved\.trustAt = Date\.now\(\)/g) || []).length, 0, 'only run() arms it, from the certificate text');
+  assert.ok(/certificateReturn\(\{ callback: parseReturn\(q\), armedAt: saved\.trustAt/.test(code) && /cret === 'done'\) \{ saved\.step = 'trust'; saved\.certBack = true; \}/.test(code) && /cret === 'failed'\) \{ saved\.trustAt = 0; saved\.certBack = false; \}/.test(code), 'the return moves the card to the trust step and says the run came back; a failure uses the arm up');
+  assert.ok(/function autoTrust\(\) \{\s*if \(document\.hidden \|\| !st \|\| document\.readyState !== 'complete'\) return;/.test(code) && /a\.id !== 'trust' \|\| a\.mode !== 'run'/.test(code), 'not while hidden or loading, and only when the card itself offers the trust run');
+  assert.ok(!/id === 'profile'\) saved\.step/.test(code) && /link === 'profile-file'\) \{ saved\.step = 'install'; save\(\); \}/.test(code), 'the plain profile link is still there for a grown-up without a fresh Shortcut answer, and it moves the card on');
+  // the Pi's word that the profile was fetched still moves the card to the Settings step (by hand, or a run that did not come back); it never runs anything
+  assert.equal(S54({ shortcutState: 'ready', server: { shortcut: false, profile: true, trusted: false } }).certificate.action.text, 'settings');
 });
 test('secure page (#84): WebKit with stubs (not a device): the walk, the invariant matrix and the page-tap count, before and after', () => {
   const D = (f) => JSON.parse(readFileSync(new URL('../claudedocs/research/2026-12-10-fewer-taps/' + f, import.meta.url), 'utf8'));
-  const walk = D('walk-results.json'); assert.ok(walk.length >= 28, 'the steps of the walk'); assert.deepEqual(walk.filter((x) => !x.ok).map((x) => x.flow + ' ' + x.step), [], 'every step got what it expected');
-  const flows = new Set(walk.map((x) => x.flow.split(' ')[0])); for (const f of ['A', 'B', 'C', 'G1', 'G2', 'G3', 'G4', 'G5', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7']) assert.ok(flows.has(f), 'flow ' + f);
+  const walk = D('walk-results.json'); assert.ok(walk.length >= 37, 'the steps of the walk'); assert.deepEqual(walk.filter((x) => !x.ok).map((x) => x.flow + ' ' + x.step), [], 'every step got what it expected');
+  const flows = new Set(walk.map((x) => x.flow.split(' ')[0])); for (const f of ['A', 'B', 'C', 'G1', 'G2', 'G3', 'G4', 'G5', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'I1', 'I2', 'I3', 'I4', 'I5', 'I6', 'I7']) assert.ok(flows.has(f), 'flow ' + f);
   const inv = D('invariant-results.json'); const taps = inv.filter((r) => / tap (shortcut|certificate|camera|motion)$/.test(r.name));
   assert.equal(taps.length, 11 * 4, 'eleven starting combinations, four buttons each'); assert.deepEqual(inv.filter((r) => !r.ok).map((r) => r.name), [], 'the all-cards-untouched rule holds for every button, and the cards of the pair follow their own answers');
   for (const r of taps) { assert.equal(r.start, r.want, r.name); assert.deepEqual(r.askedAlone, [], 'nothing asked by itself: ' + r.name); assert.deepEqual(r.changed, [], 'no card outside the tapped group changed: ' + r.name); assert.equal(r.errs, 0); }
@@ -3553,12 +3585,13 @@ test('secure page (#84): WebKit with stubs (not a device): the walk, the invaria
   assert.deepEqual(one('T8 g,g,r,o tap motion').asked.map((c) => c.split(':')[0]), ['motion'], 'a blocked camera is not asked again'); assert.ok(/camera: red -> red/.test(one('T8 g,g,r,o tap motion').own));
   assert.ok(taps.filter((r) => / tap (camera|motion)$/.test(r.name) && /^T[123] /.test(r.name)).every((r) => r.asked.length === 0), 'a locked Camera or Motion asks nothing');
   assert.ok(inv.some((r) => /^seq /.test(r.name) && r.ok), 'a camera status that keeps saying prompt does not un-set the card');
-  const before = D('taps-before.json'), after = D('taps-after.json');
-  assert.deepEqual(before.steps.filter((t) => t.tap).map((t) => t.word), ['Install Shortcut', 'Run Shortcut', 'Install Certificate', 'Trust Certificate', 'Trust Certificate', 'Allow Camera', 'Allow Motion'], 'HEAD (5.56.0) page: seven page taps');
-  assert.deepEqual(after.steps.filter((t) => t.tap).map((t) => t.word), ['Install Shortcut', 'Install Certificate', 'Trust Certificate', 'Trust Certificate', 'Allow Camera'], 'this page: Run Shortcut and Allow Motion are not taps any more');
-  assert.equal(before.pageTaps - after.pageTaps, 2); for (const d of [before, after]) { assert.equal(d.errors, 0); assert.deepEqual(d.end.map((x) => x.split(':')[1]), ['green', 'green', 'green', 'green']); }
-  assert.ok(after.steps.some((t) => !t.tap && /text=ping/.test(t.note)), 'the Shortcut was run by the page, not by a tap');
-  const table = readFileSync(new URL('../claudedocs/research/2026-12-10-fewer-taps/flow-table.md', import.meta.url), 'utf8'); assert.ok(/\b7\b/.test(table) && /\b5\b/.test(table) && /not a device/i.test(table), 'the flow table carries the counts and the stub caveat');
+  const before = D('taps-before.json'), mid = D('taps-5.57.0.json'), after = D('taps-after.json');
+  assert.deepEqual(before.steps.filter((t) => t.tap).map((t) => t.word), ['Install Shortcut', 'Run Shortcut', 'Install Certificate', 'Trust Certificate', 'Trust Certificate', 'Allow Camera', 'Allow Motion'], 'the 5.56.0 page: seven page taps');
+  assert.deepEqual(mid.steps.filter((t) => t.tap).map((t) => t.word), ['Install Shortcut', 'Install Certificate', 'Trust Certificate', 'Trust Certificate', 'Allow Camera'], 'the 5.57.0 page: Run Shortcut and Allow Motion are not taps any more');
+  assert.deepEqual(after.steps.filter((t) => t.tap).map((t) => t.word), ['Install Shortcut', 'Install Certificate', 'Allow Camera'], 'this page: the two Trust Certificate taps are not taps any more: the certificate text runs once and the page runs trust by itself');
+  assert.equal(before.pageTaps - mid.pageTaps, 2); assert.equal(mid.pageTaps - after.pageTaps, 2); for (const d of [before, mid, after]) { assert.equal(d.errors, 0); assert.deepEqual(d.end.map((x) => x.split(':')[1]), ['green', 'green', 'green', 'green']); }
+  assert.ok(after.steps.some((t) => !t.tap && /scripted run, text=ping/.test(t.note)), 'the Shortcut was run by the page, not by a tap'); assert.ok(after.steps.some((t) => !t.tap && /scripted run, text=trust/.test(t.note)) && after.steps.some((t) => /the tap, text=certificate/.test(t.note)), 'the certificate text came from the tap and the trust text from the page');
+  const table = readFileSync(new URL('../claudedocs/research/2026-12-10-fewer-taps/flow-table.md', import.meta.url), 'utf8'); assert.ok(/\*\*7\*\* \| \*\*5\*\* \| \*\*3\*\*/.test(table) && /not a device/i.test(table), 'the flow table carries the counts (7, 5, 3) and the stub caveat');
 });
 
 // ---- #85 (5.51.0): sort polish: the sort control's teal, solid icons, a triangle for direction, a Duration sort, a 4 px top band

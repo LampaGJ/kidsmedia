@@ -1,29 +1,32 @@
-// @pocTriage: builds flow-table.md from the three result files of this folder (walk-results.json, taps-before.json, taps-after.json): the page-tap count before and after, and the flow table (one row per walk step). No clock, no model: the same inputs give the same bytes.
+// @pocTriage: builds flow-table.md from the result files of this folder (walk-results.json, taps-before.json, taps-5.57.0.json, taps-after.json): the page-tap count at 5.56.0, at 5.57.0 and now, and the flow table (one row per walk step). No clock, no model: the same inputs give the same bytes.
 // Usage: node make-table.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const here = (f) => fileURLToPath(new URL('./' + f, import.meta.url));
 const J = (f) => JSON.parse(readFileSync(here(f), 'utf8'));
-const walk = J('walk-results.json'), before = J('taps-before.json'), after = J('taps-after.json');
+const walk = J('walk-results.json'), before = J('taps-before.json'), mid = J('taps-5.57.0.json'), after = J('taps-after.json');
 const cell = (t) => String(t).replace(/\|/g, '/').replace(/\s+/g, ' ');
 const words = (d) => d.steps.filter((t) => t.tap).map((t) => t.word);
-const bw = words(before), aw = words(after);
+const bw = words(before), mw = words(mid), aw = words(after);
 const L = [];
-L.push('# /secure flow table and page-tap count (#84, option B items 1 and 2)', '');
+L.push('# /secure flow table and page-tap count (#84, option B: the page lane and the Certificate follow-up)', '');
 L.push('Every number here comes from WebKit (Playwright) with STUBBED browser facts and a stubbed Pi: a stub is NOT a device. What only a real iPad can show is listed at the end.', '');
 L.push('## Page taps from "nothing done" to all four cards green', '');
-L.push('Driver: `taps.mjs` taps the gold card\'s button, plays what the outside world does (the Shortcuts app, Settings, the Pi), and repeats. Before = the page committed at 5.56.0 (`BEFORE=1`); after = this change.', '');
-L.push('| # | before (5.56.0) | after (this change) |', '|---|---|---|');
-for (let i = 0; i < Math.max(bw.length, aw.length); i++) L.push(`| ${i + 1} | ${bw[i] || ''} | ${aw[i] || ''} |`);
-L.push(`| **page taps** | **${before.pageTaps}** | **${after.pageTaps}** |`, '');
-L.push(`Taps this lane removed: **Run Shortcut** (the page runs the Shortcut itself once when it comes back after Install Shortcut: the scripted open is the ${after.steps.filter((t) => !t.tap).map((t) => t.note).join('; ')}) and **Allow Motion** (one tap on Camera or Motion asks both). The issue counts the two Trust Certificate taps (Settings, then the trust page) as one, so its "6 page taps" are 5 here and 4 after this lane; the Shortcut lane and the Certificate follow-up are expected to take it to 3.`, '');
+L.push('Driver: `taps.mjs` taps the gold card\'s button, plays what the outside world does (the Shortcuts app, Settings, the Pi), and repeats. 5.56.0 = the page before #84 (`BEFORE=153dfb7^`); 5.57.0 = the page after the page lane (`BEFORE=0e5da65`); now = the Certificate card runs the Shortcut\'s `certificate` text and the trust run follows by itself. Each column runs its own page AND its own state machine.', '');
+L.push('| # | 5.56.0 | 5.57.0 | now |', '|---|---|---|---|');
+for (let i = 0; i < Math.max(bw.length, mw.length, aw.length); i++) L.push(`| ${i + 1} | ${bw[i] || ''} | ${mw[i] || ''} | ${aw[i] || ''} |`);
+L.push(`| **page taps** | **${before.pageTaps}** | **${mid.pageTaps}** | **${after.pageTaps}** |`, '');
+L.push(`Taps removed by the page lane (5.57.0): **Run Shortcut** (the page runs the Shortcut itself once when it comes back after Install Shortcut) and **Allow Motion** (one tap on Camera or Motion asks both). Taps removed now: **both Trust Certificate taps** (one tap on Install Certificate runs the Shortcut's \`certificate\` text, which fetches the profile and opens Settings; when it hands back with \`?result=certificate\` the page runs the \`trust\` text by itself, once). The issue's "6 page taps to 3" counts the two Trust Certificate taps as one, so on its count 5.56.0 was 6 and now it is ${after.pageTaps}: ${aw.join(', ')}. The page taps that remain are the ones that must be a tap: the download of the Shortcut file, the one that starts the profile run, and the one that asks for the camera and motion permission (a permission call must be made inside a tap).`);
 L.push('## The flow table (`walk.mjs`)', '', '| flow | step | expected | got | ok |', '|---|---|---|---|---|');
 for (const r of walk) L.push(`| ${cell(r.flow)} | ${cell(r.step)} | ${cell(r.expected)} | ${cell(r.got)} | ${r.ok ? 'ok' : 'FAIL'} |`);
 L.push('', `${walk.filter((r) => r.ok).length} of ${walk.length} steps ok.`, '');
 L.push('## What only a real iPad can show', '');
 L.push('- Whether Safari allows the scripted `shortcuts://` open that no tap made (it may block it, ask "Open in Shortcuts?", or open at once). The harness cannot tell: a stub page stays put whichever it is. If it is blocked, the card still reads "Run Shortcut" (with its spinner) and the button works as before (flow H1).');
+L.push('- Whether Safari allows the scripted `shortcuts://` open of the `trust` text on the page that Shortcuts hands back to (flow A step 5, I6). If it blocks it, the card reads "Trust Certificate" with its spinner and the button works as it always did: one more tap, so 4 page taps instead of 3.');
+L.push('- Whether the run of the `certificate` text really ends with `x-success` opening the page (the Shortcut waits twice for the grown-up to come back to Shortcuts, after the profile and after Settings). If it does not, the Pi\'s word that the profile was fetched moves the card to "Trust Certificate", which then runs the `settings` text and, by a second tap, the `trust` text, exactly as before (flow I2).');
+L.push('- What the owner sees tap by tap: Install Shortcut (download), Add Shortcut and its system prompts, the page runs the Shortcut by itself, Install Certificate (the page tap), Allow and Close on the profile, Settings at Profile Downloaded with its Install steps, the return to the page, the Trust page of Settings opens by itself, the trust switch and its confirmation, the return, the page hops to https, Allow Camera (the page tap), the two system Allow prompts. Counted on a device: not yet.');
 L.push('- Whether one tap really shows both system prompts in turn (motion, then camera), or iOS refuses the second call made in the same gesture (flow G5 shows the fallback: the camera card stays live and a second tap asks only the camera).');
 L.push('- Whether a granted motion survives a blocked camera on a real device (flows G1 and G2 show the page keeps each card\'s own answer).');
 L.push('');
 writeFileSync(here('flow-table.md'), L.join('\n'));
-console.log('flow-table.md: ' + before.pageTaps + ' -> ' + after.pageTaps + ' page taps, ' + walk.length + ' steps');
+console.log('flow-table.md: ' + before.pageTaps + ' -> ' + mid.pageTaps + ' -> ' + after.pageTaps + ' page taps, ' + walk.length + ' steps');

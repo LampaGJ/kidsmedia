@@ -30,15 +30,15 @@
  {
   "flow": "A happy",
   "step": "4 tap Install Certificate (page tap 2)",
-  "expected": "runs the Shortcut with \"profile\" (a scripted open from the tap); the button becomes \"Trust Certificate\"",
-  "got": "opens 2 text=profile; certificate:Trust Certificate[-,gold]",
+  "expected": "one scripted open from the tap: text certificate, the page as x-success and x-error; the card still reads \"Install Certificate\" and is gold; the one automatic trust run is armed",
+  "got": "opens 2 {\"host\":\"x-callback-url\",\"name\":\"KidsMediaSetup\",\"input\":\"text\",\"text\":\"certificate\",\"xs\":\"http://127.0.0.1:8199/secure\",\"xe\":\"http://127.0.0.1:8199/secure\"}; certificate:Install Certificate[-,gold]; armed=true",
   "ok": true
  },
  {
   "flow": "A happy",
-  "step": "5 tap Trust Certificate twice (page taps 3 and 4: Settings, then the trust page)",
-  "expected": "Settings opens by the Shortcut (text settings, then trust); the card waits with a spinner",
-  "got": "texts settings,trust; spinner",
+  "step": "5 Shortcuts hands back with ?result=certificate: Trust Certificate runs by itself, ONCE (no page tap)",
+  "expected": "one scripted open on this page: text trust, no callbacks; the card reads \"Trust Certificate\" with a spinner; the arm is used up",
+  "got": "opens 1 {\"host\":\"x-callback-url\",\"name\":\"KidsMediaSetup\",\"input\":\"text\",\"text\":\"trust\",\"xs\":null,\"xe\":null}; certificate:Trust Certificate[sp,gold]; armed=false",
   "ok": true
  },
  {
@@ -50,7 +50,7 @@
  },
  {
   "flow": "A happy",
-  "step": "7 tap Allow Camera (page tap 5): ONE tap asks both",
+  "step": "7 tap Allow Camera (page tap 3): ONE tap asks both",
   "expected": "motion asked first, camera second, both inside the same click; Camera and Motion both green; \"All set\" once; no Motion tap needed",
   "got": "camera:Camera Allowed[mk-green] motion:Motion Allowed[mk-green] calls motion:click,camera:click toasts [\"All set. Add the app to the Home Screen\"]",
   "ok": true
@@ -193,6 +193,69 @@
   "step": "the auto run went out; Shortcuts answers \"pong\" and Safari loads /secure?result=pong",
   "expected": "green \"Shortcut Installed\"; the answer does not run it again (no open on the new page)",
   "got": "shortcut:Shortcut Installed[mk-green] opens on this page 0",
+  "ok": true
+ },
+ {
+  "flow": "I1 an error comes back",
+  "step": "Shortcuts answers with an error (the Pi was unreachable) and Safari loads /secure?errorMessage=...",
+  "expected": "no open on the new page; the card still reads \"Install Certificate\" and is gold; the Shortcut card is still green; the arm is used up",
+  "got": "opens 0 shortcut:Shortcut Installed[mk-green] certificate:Install Certificate[-,gold] armed=false",
+  "ok": true
+ },
+ {
+  "flow": "I2 back by hand",
+  "step": "the grown-up goes back to Safari by hand: the run stays paused and no callback comes, but the Pi saw the profile fetch",
+  "expected": "no automatic open (still only the tap's); the card reads \"Trust Certificate\" and is live",
+  "got": "opens certificate; certificate:Trust Certificate[-,gold]",
+  "ok": true
+ },
+ {
+  "flow": "I2 back by hand",
+  "step": "the fallback: tap Trust Certificate",
+  "expected": "the Settings step as always (text settings, from the tap)",
+  "got": "opens certificate,settings",
+  "ok": true
+ },
+ {
+  "flow": "I3 too late",
+  "step": "the Install Certificate tap was 11 minutes ago and the callback comes now",
+  "expected": "the callback is not believed: no open; the card reads \"Install Certificate\"",
+  "got": "opens 0 certificate:Install Certificate[-,gold]",
+  "ok": true
+ },
+ {
+  "flow": "I4 no tap on record",
+  "step": "a /secure?result=certificate link that no Install Certificate tap started",
+  "expected": "no open; the card reads \"Install Certificate\"",
+  "got": "opens 0 certificate:Install Certificate[-,gold]",
+  "ok": true
+ },
+ {
+  "flow": "I5 already trusted",
+  "step": "the callback arrives on https (the certificate is trusted already)",
+  "expected": "no open; the Certificate card is green; the arm is used up",
+  "got": "opens 0 certificate:Certificate Trusted[mk-green] armed=false",
+  "ok": true
+ },
+ {
+  "flow": "I6 once, then the button",
+  "step": "1 the return runs trust; two more trips away and back",
+  "expected": "exactly one automatic open (text trust), never a second",
+  "got": "opens trust then trust",
+  "ok": true
+ },
+ {
+  "flow": "I6 once, then the button",
+  "step": "2 the Trust Certificate button as the fallback (Safari blocked the scripted open, or it was cancelled)",
+  "expected": "the button works as it always did: a second open from the tap, text trust",
+  "got": "opens trust,trust",
+  "ok": true
+ },
+ {
+  "flow": "I7 a ping uses it up",
+  "step": "Install Certificate, then a tap on the Shortcut button (a ping), then a callback result=certificate",
+  "expected": "the ping used the arm up: no open on the new page",
+  "got": "armed after the ping=false opens 0",
   "ok": true
  }
 ]

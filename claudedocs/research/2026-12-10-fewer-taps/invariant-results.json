@@ -93,7 +93,7 @@
   "askOk": true,
   "follows": true,
   "navTexts": [
-   "profile"
+   "certificate"
   ],
   "navOk": true,
   "own": "certificate: orange -> orange",
