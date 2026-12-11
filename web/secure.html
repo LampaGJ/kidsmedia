@@ -139,7 +139,7 @@
   </div>
 </main>
 <script type="module">
-import { secureState, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_STALE_MS, autoRunDecision, certificateReturn, autoTrustDecision, shortcutRunDecision, shortcutStateOf, hopFragment, parseHop } from './secure-state.js?b=5.58.0';
+import { secureState, SHORTCUT_NAME, SHORTCUT_ICLOUD, installRoute, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_STALE_MS, autoRunDecision, certificateReturn, autoTrustDecision, shortcutRunDecision, shortcutStateOf, hopFragment, parseHop } from './secure-state.js?b=5.58.0';
 var $ = function (id) { return document.getElementById(id); };
 var KEY = 'km.secure.v2', PENDING = 'pendingPing', HOST = 'kidsmedia.local';
 var KINDS = ['shortcut', 'certificate', 'camera', 'motion'];
@@ -270,6 +270,18 @@ function testCert() {
     .then(function () { certTrusted = true; }, function () { certTrusted = false; })
     .then(function () { clearTimeout(timer); testing = false; render(); if (certTrusted === true) hop(); });
 }
+// ---- the iCloud route: ONE probe at load, only when a share link is set (SHORTCUT_ICLOUD), so the Install Shortcut tap can stay synchronous. Any answer from icloud.com counts as online, any error or a timeout as offline
+// (the Pi's own hotspot has no internet: the download is used). The probe never touches a card and never throws into the page.
+var icloudUp = false;
+(function () {
+  if (!SHORTCUT_ICLOUD.url) return;
+  try {
+    var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 2500);
+    fetch('https://www.icloud.com/', { mode: 'no-cors', cache: 'no-store', signal: ctl.signal })
+      .then(function () { icloudUp = true; }, function () { icloudUp = false; })
+      .then(function () { clearTimeout(timer); });
+  } catch (e) { /* the download stays */ }
+})();
 function hop() {              // trusted, still on http: go to the secure page by ourselves, carrying what we know (the two origins do not share storage)
   if (hopped || window.isSecureContext === true || location.protocol !== 'http:') return;
   hopped = true; location.replace('https://' + HOST + '/secure#' + hopFragment({ sc: saved.sc, at: saved.at, now: Date.now() }));   // the answer goes with its timestamp, only while fresh
@@ -395,7 +407,10 @@ $('cards').addEventListener('click', function (e) {
   if (b.getAttribute('aria-disabled') === 'true') { e.preventDefault(); tapped(b.dataset.k); return; }
   var a = st[b.dataset.k].action;
   if (a.mode === 'link') {
-    if (a.link === 'shortcut-file') { saved.added = true; saved.autoAt = Date.now(); wentAway = false; save(); }   // the download: the page runs the Shortcut once when it comes back (autoRun)
+    if (a.link === 'shortcut-file') {
+      saved.added = true; saved.autoAt = Date.now(); wentAway = false; save();   // the download or the iCloud link: the page runs the Shortcut once when it comes back (autoRun)
+      if (installRoute({ url: SHORTCUT_ICLOUD.url, online: icloudUp }) === 'icloud') { e.preventDefault(); location.assign(SHORTCUT_ICLOUD.url); }   // inside this tap, from the stored probe answer: the Add Shortcut sheet instead of a file
+    }
     else if (a.link === 'profile-file') { saved.step = 'install'; save(); }
     return;                                      // a plain link: the browser follows it
   }

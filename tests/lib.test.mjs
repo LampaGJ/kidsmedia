@@ -2343,9 +2343,15 @@ test('secure mode (#54): both nginx sites serve the profile as a profile, the ce
   const dev = readFileSync(new URL('../tools/dev-server.py', import.meta.url), 'utf8');
   assert.ok(/add_type\("application\/x-apple-aspen-config", "\.mobileconfig"\)/.test(dev) && /add_type\("application\/x-x509-ca-cert", "\.crt"\)/.test(dev) && /"secure\.html" if path == "\/secure"/.test(dev), 'the dev server answers like nginx');
 });
-test('secure mode (#54 v2): the Shortcut file on the Pi is a byte-identical copy of shortcuts/, served as a Shortcut by both sites and the dev server', () => {
+test('secure mode (#54 v2): the Shortcut file on the Pi is a byte-identical copy of shortcuts/, served as a Shortcut by both sites and the dev server, and a set iCloud share link was made from that file (#96)', () => {
   const sha = (u) => createHash('sha256').update(readFileSync(new URL(u, import.meta.url))).digest('hex');
   assert.equal(sha('../web/ca/KidsMediaSetup.shortcut'), sha('../shortcuts/KidsMediaSetup.shortcut'), 'copied from the original; re-copy it when the Shortcut agent changes it');
+  // the iCloud share link (dormant while `url` is empty): a link shared earlier does not follow later edits, so a changed file with an old link fails here
+  assert.deepEqual(Object.keys(SHORTCUT_ICLOUD), ['url', 'sha256']);
+  if (SHORTCUT_ICLOUD.url !== '') {
+    assert.match(SHORTCUT_ICLOUD.url, /^https:\/\/www\.icloud\.com\/shortcuts\/[0-9a-f]{32}$/, 'SHORTCUT_ICLOUD.url is not an iCloud Shortcuts share link');
+    assert.equal(SHORTCUT_ICLOUD.sha256, sha('../web/ca/KidsMediaSetup.shortcut'), 'the Shortcut changed: share it again from Shortcuts and update SHORTCUT_ICLOUD');
+  } else assert.equal(SHORTCUT_ICLOUD.sha256, '', 'an empty link carries no hash');
   for (const n of ['kidsmedia', 'kidsmedia-tls']) assert.ok(/location = \/ca\/KidsMediaSetup\.shortcut \{\s*default_type application\/vnd\.apple\.shortcut;\s*add_header Cache-Control "no-cache";\s*\}/.test(readFileSync(new URL('../rootfs/etc/nginx/sites-available/' + n, import.meta.url), 'utf8')), n);
   assert.ok(/add_type\("application\/vnd\.apple\.shortcut", "\.shortcut"\)/.test(readFileSync(new URL('../tools/dev-server.py', import.meta.url), 'utf8')));
 });
@@ -2375,7 +2381,7 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
 });
 
 // ============================================ the four cards on /secure (#54 v2, 5.24.0)
-import { secureState, BTN, LABELS, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_VISIBLE_MS, SHORTCUT_FRESH_MS, shortcutRunDecision, SHORTCUT_VISIBLE_MS, SHORTCUT_CAP_MS, PING_STALE_MS, shortcutFresh, shortcutStateOf, hopFragment, parseHop, autoRunDecision, AUTO_RUN_MS, certificateReturn, autoTrustDecision } from '../web/secure-state.js';
+import { secureState, BTN, LABELS, SHORTCUT_NAME, SHORTCUT_ICLOUD, installRoute, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_VISIBLE_MS, SHORTCUT_FRESH_MS, shortcutRunDecision, SHORTCUT_VISIBLE_MS, SHORTCUT_CAP_MS, PING_STALE_MS, shortcutFresh, shortcutStateOf, hopFragment, parseHop, autoRunDecision, AUTO_RUN_MS, certificateReturn, autoTrustDecision } from '../web/secure-state.js';
 const BASE54 = { shortcutState: 'unknown', shortcutAdded: false, certTrusted: null, certStep: 'download', asked: true, pingOut: false, certWaiting: false, settling: false, isSecureContext: false, hasMotionApi: true, hasRequestPermission: true, motionSeen: false, motionPermission: null, hasGetUserMedia: true, cameraState: 'prompt', cameraPhase: 'idle', motionPhase: 'idle' };
 const S54 = (o) => secureState({ ...BASE54, ...o });
 const row54 = (c) => [c.state, c.buttonLabel, c.buttonEnabled ? 'on' : 'off'].join('|');
@@ -3525,7 +3531,7 @@ test('secure state (#84): the one automatic run of the Shortcut: only after the 
   assert.equal(autoRunDecision({ ...ok, armedAt: now - AUTO_RUN_MS }), true, 'exactly at the window is still inside'); assert.equal(autoRunDecision({ ...ok, armedAt: now + 30_000 }), true, 'a little clock slack is allowed');
   assert.equal(autoRunDecision(), false); assert.equal(AUTO_RUN_MS, PING_STALE_MS, 'the window is the ping window');
 });
-test('secure page (#84): one tap on Camera or Motion asks both (motion first, in the one click handler); the Shortcut runs itself through the same run() the Run Shortcut button uses, armed by the download tap and used up by any ping', () => {
+test('secure page (#84): one tap on Camera or Motion asks both (motion first, in the one click handler); the Shortcut runs itself through the same run() the Run Shortcut button uses, armed by the download tap and used up by any ping; the iCloud route shares that tap (#96)', () => {
   const html = readFileSync(new URL('../web/secure.html', import.meta.url), 'utf8'), code = html.slice(html.indexOf('<script type="module">')).replace(/\/\/[^\n]*/g, '');
   const both = code.slice(code.indexOf('function askBoth('), code.indexOf("$('cards').addEventListener"));
   assert.ok(both.indexOf('askMotion()') > 0 && both.indexOf('askMotion()') < both.indexOf('askCamera()'), 'the motion call is made first, synchronously');
@@ -3541,6 +3547,16 @@ test('secure page (#84): one tap on Camera or Motion asks both (motion first, in
   assert.ok(/function cameFront\(\) \{[^}]*autoRun\(\); autoTrust\(\);\s*\}/.test(code) && /addEventListener\('pageshow', function \(\) \{ cameFront\(\); \}\)/.test(code) && /else \{ cameFront\(\); recheckSoon\(\); \}/.test(code), 'it is tried when the page comes to the front: load, pageshow, visibilitychange to visible');
   assert.ok(/if \(document\.hidden\) \{ wentAway = true;/.test(code) && /var wentAway = saved\.autoAt > 0;/.test(code), 'it needs the page to have left (or to be a load after the tap)');
   assert.ok(/saved = \{ sc: 'unknown', at: 0, added: false, step: 'download', trusting: false, autoAt: 0, trustAt: 0, certBack: false \}/.test(code), 'a fresh page has nothing armed');
+  // #96: the iCloud route. The tap goes to the iCloud link only with a link set AND the one probe at load online; the arming above is shared by both routes
+  for (const [url, online, want] of [['', true, 'download'], ['', false, 'download'], ['https://www.icloud.com/shortcuts/' + 'a'.repeat(32), false, 'download'], ['https://www.icloud.com/shortcuts/' + 'a'.repeat(32), true, 'icloud'],
+    ['https://www.icloud.com/shortcuts/' + 'a'.repeat(32), undefined, 'download'], ['https://www.icloud.com/shortcuts/' + 'a'.repeat(32), 'true', 'download'], [undefined, true, 'download'], [null, true, 'download'], [42, true, 'download']]) assert.equal(installRoute({ url, online }), want, JSON.stringify([url, online]));
+  assert.equal(installRoute(), 'download'); assert.equal(installRoute({}), 'download');
+  assert.equal(SHORTCUT_ICLOUD.url, SHORTCUT_ICLOUD.url.trim(), 'no stray space in the link');
+  assert.ok(/if \(installRoute\(\{ url: SHORTCUT_ICLOUD\.url, online: icloudUp \}\) === 'icloud'\) \{ e\.preventDefault\(\); location\.assign\(SHORTCUT_ICLOUD\.url\); \}/.test(code) && (code.match(/location\.assign\(/g) || []).length === 1, 'the one iCloud navigation is inside the tap, from the stored probe answer');
+  assert.ok(code.indexOf('saved.autoAt = Date.now()') < code.indexOf('installRoute({'), 'the tap arms the automatic run before it takes either route');
+  const probe = html.slice(html.indexOf('var icloudUp = false;'), html.indexOf('function hop()'));   // from `html`: the comment strip above also cuts a URL after its `//`
+  assert.ok(/if \(!SHORTCUT_ICLOUD\.url\) return;/.test(probe) && /fetch\('https:\/\/www\.icloud\.com\/', \{ mode: 'no-cors', cache: 'no-store', signal: ctl\.signal \}\)/.test(probe) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 2500\)/.test(probe) && /catch \(e\)/.test(probe) && (html.match(/fetch\('https:\/\/www\.icloud\.com\//g) || []).length === 1, 'one probe at load, only with a link set, no-cors, 2.5 s, never throws into the page');
+  assert.ok(!/render\(\)|\bst\b|saved\./.test(probe.replace(/\/\/[^\n]*/g, '')), 'the probe touches no card and no saved state');
 });
 test('secure page (#84): the Install Certificate button runs the Shortcut\'s certificate text; its return moves the card on and the trust text runs once by itself, with autoRun\'s guards', () => {
   const OK = { armedAt: 1_000_000, now: 1_000_000 + 60_000, returned: true };

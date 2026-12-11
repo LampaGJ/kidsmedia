@@ -112,6 +112,15 @@ export function secureState(i) {
 // diagnostics/out/spike/shortcuts/roundtrip.mjs): page JS navigates to shortcuts://x-callback-url/run-shortcut?..., Shortcuts opens x-success with ?result=<output> or x-error with ?errorMessage=&errorCode=.
 export const SHORTCUT_NAME = 'KidsMediaSetup';
 
+/** The iCloud share link of the KidsMediaSetup Shortcut, and the SHA-256 of the file it was shared from (web/ca/KidsMediaSetup.shortcut). An empty `url` means the Install Shortcut button downloads the file from the Pi, as always.
+ *  To fill it: share the Shortcut from the Shortcuts app (Share, Copy iCloud Link), paste `https://www.icloud.com/shortcuts/<32 hex>` into `url` and the file's `shasum -a 256` into `sha256`.
+ *  A shared copy never follows later edits, so the suite fails when the file changes and these two are not updated (share it again first). */
+export const SHORTCUT_ICLOUD = { url: '', sha256: '' };
+/** Which way the Install Shortcut tap goes: 'icloud' only when a link is set AND the page found the internet reachable (its one probe at load); otherwise 'download'. */
+export function installRoute({ url = '', online = false } = {}) {
+  return typeof url === 'string' && url !== '' && online === true ? 'icloud' : 'download';
+}
+
 /** The shortcuts:// URL. URLSearchParams writes a space as '+', and the shortcuts:// scheme does NOT read '+' as a space ('Name+With+Spaces' silently matches nothing), so every '+' becomes '%20';
  *  a literal '+' in a value is already '%2B' by then, so that is safe. Same as the spike's buildShortcutUrl. */
 export function buildShortcutUrl({ name = SHORTCUT_NAME, text, successUrl, errorUrl }) {

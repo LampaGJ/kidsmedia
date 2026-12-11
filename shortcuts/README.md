@@ -86,6 +86,13 @@ iOS does not let a Shortcut install a configuration profile or switch on full tr
 
 It runs in one of two ways, chosen by the text it is given (the Shortcut Input). Its first actions copy that text into a Text, kept in the variable Mode. Every test below reads Mode. Nothing is shown before the tests.
 
+### Install from an iCloud share link (issue #96)
+
+- The /secure page's Install Shortcut button opens an iCloud share link instead of downloading the file, when `SHORTCUT_ICLOUD.url` in `web/secure-state.js` is set and the page's one probe of icloud.com at load found the internet. While it is empty, or without internet, the file downloads as before.
+- Owner steps: on the Mac Studio double-click `shortcuts/KidsMediaSetup.shortcut` and tap Add Shortcut, then right-click it, Share, Copy iCloud Link, and paste the link to the coordinator, who records it with the SHA-256 of `web/ca/KidsMediaSetup.shortcut`.
+- Re-share rule: editing a shortcut does not update a link shared earlier, so share it again after any change (whether the new copy keeps the same address is unconfirmed). The link needs the internet, so on the Pi's hotspot with no internet the download is used.
+- A test fails when the link is set and the file's SHA-256 differs from the recorded one ("the Shortcut changed: share it again from Shortcuts and update SHORTCUT_ICLOUD"). Details: `docs/web-ui.md`, section "Install Shortcut can use an iCloud share link".
+
 ### Run by the /secure page: five text modes
 
 The box's `/secure` page runs the Shortcut with a short text. Each mode shows no alert, asks nothing, and ends in Stop and Output, so the page gets an answer. Four of them do one thing and never wait. `certificate` (issue #84) does the whole install trip in one run and waits twice for the grown-up to come back to Shortcuts. Every mode also tells the box that the Shortcut ran (see "Phoning home" below).

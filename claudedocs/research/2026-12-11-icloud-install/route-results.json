@@ -1,0 +1,92 @@
+[
+ {
+  "id": "A link set, probe online, tap after it answered",
+  "want": "icloud",
+  "went": "icloud",
+  "probes": 1,
+  "icloudNavs": 1,
+  "files": 0,
+  "returnedRuns": [
+   "ping"
+  ],
+  "armed": true,
+  "othersUnchanged": true,
+  "pageErrors": 0,
+  "ok": true
+ },
+ {
+  "id": "B link set, probe fails (no internet)",
+  "want": "download",
+  "went": "download",
+  "probes": 1,
+  "icloudNavs": 0,
+  "files": 1,
+  "returnedRuns": [
+   "ping"
+  ],
+  "armed": true,
+  "othersUnchanged": true,
+  "pageErrors": 0,
+  "ok": true
+ },
+ {
+  "id": "C link set, probe hangs: the 2.5 s timeout counts as offline",
+  "want": "download",
+  "went": "download",
+  "probes": 1,
+  "icloudNavs": 0,
+  "files": 1,
+  "returnedRuns": [
+   "ping"
+  ],
+  "armed": true,
+  "othersUnchanged": true,
+  "pageErrors": 0,
+  "ok": true
+ },
+ {
+  "id": "D link set, tap before the probe answered (it answers after 1.5 s)",
+  "want": "download",
+  "went": "download",
+  "probes": 1,
+  "icloudNavs": 0,
+  "files": 1,
+  "returnedRuns": [
+   "ping"
+  ],
+  "armed": true,
+  "othersUnchanged": true,
+  "pageErrors": 0,
+  "ok": true
+ },
+ {
+  "id": "E link empty, online: the download, and no probe is made",
+  "want": "download",
+  "went": "download",
+  "probes": 0,
+  "icloudNavs": 0,
+  "files": 1,
+  "returnedRuns": [
+   "ping"
+  ],
+  "armed": true,
+  "othersUnchanged": true,
+  "pageErrors": 0,
+  "ok": true
+ },
+ {
+  "id": "F link empty, offline: the download",
+  "want": "download",
+  "went": "download",
+  "probes": 0,
+  "icloudNavs": 0,
+  "files": 1,
+  "returnedRuns": [
+   "ping"
+  ],
+  "armed": true,
+  "othersUnchanged": true,
+  "pageErrors": 0,
+  "ok": true
+ }
+]
