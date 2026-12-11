@@ -1,0 +1,59 @@
+{
+ "mode": "after (working page)",
+ "pageTaps": 5,
+ "steps": [
+  {
+   "card": "shortcut",
+   "word": "Install Shortcut",
+   "tap": true
+  },
+  {
+   "note": "the Shortcuts app opened by a scripted run, text=ping",
+   "tap": false
+  },
+  {
+   "card": "certificate",
+   "word": "Install Certificate",
+   "tap": true
+  },
+  {
+   "note": "the Shortcuts app opened by a scripted run, text=profile",
+   "tap": false
+  },
+  {
+   "card": "certificate",
+   "word": "Trust Certificate",
+   "tap": true
+  },
+  {
+   "note": "the Shortcuts app opened by a scripted run, text=settings",
+   "tap": false
+  },
+  {
+   "card": "certificate",
+   "word": "Trust Certificate",
+   "tap": true
+  },
+  {
+   "note": "the Shortcuts app opened by a scripted run, text=trust",
+   "tap": false
+  },
+  {
+   "card": "camera",
+   "word": "Allow Camera",
+   "tap": true
+  }
+ ],
+ "end": [
+  "shortcut:green:Shortcut Installed",
+  "certificate:green:Certificate Trusted",
+  "camera:green:Camera Allowed",
+  "motion:green:Motion Allowed"
+ ],
+ "errors": 0,
+ "calls": [
+  "motion:click",
+  "camera:click",
+  "stop"
+ ]
+}

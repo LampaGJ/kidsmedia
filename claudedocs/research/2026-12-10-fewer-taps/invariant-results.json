@@ -1,0 +1,788 @@
+[
+ {
+  "name": "T1 o,o,l,l tap shortcut",
+  "want": "orange,orange,locked,locked",
+  "start": "orange,orange,locked,locked",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [
+   "ping"
+  ],
+  "navOk": true,
+  "own": "shortcut: orange -> working",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T1 o,o,l,l tap certificate",
+  "want": "orange,orange,locked,locked",
+  "start": "orange,orange,locked,locked",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "certificate: orange -> orange",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T1 o,o,l,l tap camera",
+  "want": "orange,orange,locked,locked",
+  "start": "orange,orange,locked,locked",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "camera: locked -> locked; motion: locked -> locked",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T1 o,o,l,l tap motion",
+  "want": "orange,orange,locked,locked",
+  "start": "orange,orange,locked,locked",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "camera: locked -> locked; motion: locked -> locked",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T2 g,o,l,l tap shortcut",
+  "want": "green,orange,locked,locked",
+  "start": "green,orange,locked,locked",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [
+   "ping"
+  ],
+  "navOk": true,
+  "own": "shortcut: green -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T2 g,o,l,l tap certificate",
+  "want": "green,orange,locked,locked",
+  "start": "green,orange,locked,locked",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [
+   "profile"
+  ],
+  "navOk": true,
+  "own": "certificate: orange -> orange",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T2 g,o,l,l tap camera",
+  "want": "green,orange,locked,locked",
+  "start": "green,orange,locked,locked",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "camera: locked -> locked; motion: locked -> locked",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T2 g,o,l,l tap motion",
+  "want": "green,orange,locked,locked",
+  "start": "green,orange,locked,locked",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "camera: locked -> locked; motion: locked -> locked",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T3 o,g,l,l tap shortcut",
+  "want": "orange,green,locked,locked",
+  "start": "orange,green,locked,locked",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [
+   "ping"
+  ],
+  "navOk": true,
+  "own": "shortcut: orange -> working",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T3 o,g,l,l tap certificate",
+  "want": "orange,green,locked,locked",
+  "start": "orange,green,locked,locked",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "certificate: green -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T3 o,g,l,l tap camera",
+  "want": "orange,green,locked,locked",
+  "start": "orange,green,locked,locked",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "camera: locked -> locked; motion: locked -> locked",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T3 o,g,l,l tap motion",
+  "want": "orange,green,locked,locked",
+  "start": "orange,green,locked,locked",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "camera: locked -> locked; motion: locked -> locked",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T4 g,g,o,o tap shortcut",
+  "want": "green,green,orange,orange",
+  "start": "green,green,orange,orange",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [
+   "ping"
+  ],
+  "navOk": true,
+  "own": "shortcut: green -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T4 g,g,o,o tap certificate",
+  "want": "green,green,orange,orange",
+  "start": "green,green,orange,orange",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "certificate: green -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T4 g,g,o,o tap camera",
+  "want": "green,green,orange,orange",
+  "start": "green,green,orange,orange",
+  "asked": [
+   "motion:click",
+   "camera:click"
+  ],
+  "askedAlone": [],
+  "wantAsk": [
+   "motion",
+   "camera"
+  ],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "camera: orange -> green; motion: orange -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T4 g,g,o,o tap motion",
+  "want": "green,green,orange,orange",
+  "start": "green,green,orange,orange",
+  "asked": [
+   "motion:click",
+   "camera:click"
+  ],
+  "askedAlone": [],
+  "wantAsk": [
+   "motion",
+   "camera"
+  ],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "camera: orange -> green; motion: orange -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T5 g,g,g,o tap shortcut",
+  "want": "green,green,green,orange",
+  "start": "green,green,green,orange",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [
+   "ping"
+  ],
+  "navOk": true,
+  "own": "shortcut: green -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T5 g,g,g,o tap certificate",
+  "want": "green,green,green,orange",
+  "start": "green,green,green,orange",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "certificate: green -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T5 g,g,g,o tap camera",
+  "want": "green,green,green,orange",
+  "start": "green,green,green,orange",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "camera: green -> green; motion: orange -> orange",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T5 g,g,g,o tap motion",
+  "want": "green,green,green,orange",
+  "start": "green,green,green,orange",
+  "asked": [
+   "motion:click"
+  ],
+  "askedAlone": [],
+  "wantAsk": [
+   "motion"
+  ],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "camera: green -> green; motion: orange -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T6 g,g,o,g tap shortcut",
+  "want": "green,green,orange,green",
+  "start": "green,green,orange,green",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [
+   "ping"
+  ],
+  "navOk": true,
+  "own": "shortcut: green -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T6 g,g,o,g tap certificate",
+  "want": "green,green,orange,green",
+  "start": "green,green,orange,green",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "certificate: green -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T6 g,g,o,g tap camera",
+  "want": "green,green,orange,green",
+  "start": "green,green,orange,green",
+  "asked": [
+   "camera:click"
+  ],
+  "askedAlone": [],
+  "wantAsk": [
+   "camera"
+  ],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "camera: orange -> green; motion: green -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T6 g,g,o,g tap motion",
+  "want": "green,green,orange,green",
+  "start": "green,green,orange,green",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "camera: orange -> orange; motion: green -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T7 g,g,g,g tap shortcut",
+  "want": "green,green,green,green",
+  "start": "green,green,green,green",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [
+   "ping"
+  ],
+  "navOk": true,
+  "own": "shortcut: green -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T7 g,g,g,g tap certificate",
+  "want": "green,green,green,green",
+  "start": "green,green,green,green",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "certificate: green -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T7 g,g,g,g tap camera",
+  "want": "green,green,green,green",
+  "start": "green,green,green,green",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "camera: green -> green; motion: green -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T7 g,g,g,g tap motion",
+  "want": "green,green,green,green",
+  "start": "green,green,green,green",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "camera: green -> green; motion: green -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T8 g,g,r,o tap shortcut",
+  "want": "green,green,red,orange",
+  "start": "green,green,red,orange",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [
+   "ping"
+  ],
+  "navOk": true,
+  "own": "shortcut: green -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T8 g,g,r,o tap certificate",
+  "want": "green,green,red,orange",
+  "start": "green,green,red,orange",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "certificate: green -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T8 g,g,r,o tap camera",
+  "want": "green,green,red,orange",
+  "start": "green,green,red,orange",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "camera: red -> red; motion: orange -> orange",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T8 g,g,r,o tap motion",
+  "want": "green,green,red,orange",
+  "start": "green,green,red,orange",
+  "asked": [
+   "motion:click"
+  ],
+  "askedAlone": [],
+  "wantAsk": [
+   "motion"
+  ],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "camera: red -> red; motion: orange -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T9 g,g,o,r tap shortcut",
+  "want": "green,green,orange,red",
+  "start": "green,green,orange,red",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [
+   "ping"
+  ],
+  "navOk": true,
+  "own": "shortcut: green -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T9 g,g,o,r tap certificate",
+  "want": "green,green,orange,red",
+  "start": "green,green,orange,red",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "certificate: green -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T9 g,g,o,r tap camera",
+  "want": "green,green,orange,red",
+  "start": "green,green,orange,red",
+  "asked": [
+   "camera:click"
+  ],
+  "askedAlone": [],
+  "wantAsk": [
+   "camera"
+  ],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "camera: orange -> green; motion: red -> red",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "T9 g,g,o,r tap motion",
+  "want": "green,green,orange,red",
+  "start": "green,green,orange,red",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "camera: orange -> orange; motion: red -> red",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "H g,g,o,o hop tap shortcut",
+  "want": "green,green,orange,orange",
+  "start": "green,green,orange,orange",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [
+   "ping"
+  ],
+  "navOk": true,
+  "own": "shortcut: green -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "H g,g,o,o hop tap certificate",
+  "want": "green,green,orange,orange",
+  "start": "green,green,orange,orange",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "certificate: green -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "H g,g,o,o hop tap camera",
+  "want": "green,green,orange,orange",
+  "start": "green,green,orange,orange",
+  "asked": [
+   "motion:click",
+   "camera:click"
+  ],
+  "askedAlone": [],
+  "wantAsk": [
+   "motion",
+   "camera"
+  ],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "camera: orange -> green; motion: orange -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "H g,g,o,o hop tap motion",
+  "want": "green,green,orange,orange",
+  "start": "green,green,orange,orange",
+  "asked": [
+   "motion:click",
+   "camera:click"
+  ],
+  "askedAlone": [],
+  "wantAsk": [
+   "motion",
+   "camera"
+  ],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "camera: orange -> green; motion: orange -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "P1 g(ping),g,o,o tap shortcut",
+  "want": "working,green,orange,orange",
+  "start": "working,green,orange,orange",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [
+   "ping"
+  ],
+  "navOk": true,
+  "own": "shortcut: working -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "P1 g(ping),g,o,o tap certificate",
+  "want": "working,green,orange,orange",
+  "start": "working,green,orange,orange",
+  "asked": [],
+  "askedAlone": [],
+  "wantAsk": [],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "certificate: green -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "P1 g(ping),g,o,o tap camera",
+  "want": "working,green,orange,orange",
+  "start": "working,green,orange,orange",
+  "asked": [
+   "motion:click",
+   "camera:click"
+  ],
+  "askedAlone": [],
+  "wantAsk": [
+   "motion",
+   "camera"
+  ],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "camera: orange -> green; motion: orange -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "P1 g(ping),g,o,o tap motion",
+  "want": "working,green,orange,orange",
+  "start": "working,green,orange,orange",
+  "asked": [
+   "motion:click",
+   "camera:click"
+  ],
+  "askedAlone": [],
+  "wantAsk": [
+   "motion",
+   "camera"
+  ],
+  "askOk": true,
+  "follows": true,
+  "navTexts": [],
+  "navOk": true,
+  "own": "camera: orange -> green; motion: orange -> green",
+  "changed": [],
+  "errs": 0,
+  "ok": true
+ },
+ {
+  "name": "seq camera (asks both) then a tap elsewhere, camera status stays prompt",
+  "start": "green,green,green,green",
+  "after": "green,green,green,green",
+  "ok": true
+ }
+]

@@ -13,7 +13,7 @@
 //   pingOut      the Shortcut ping is out (the Shortcuts app was opened and has not answered yet)
 //   certWaiting  Trust Certificate was tapped: the page is polling the trust test until it passes
 //   settling     just arrived on https from the hop: the lower cards spin for a moment while the permissions are re-read
-//   cameraPhase  'idle' (nothing asked) | 'prompting' (a tap asked and the iPad's question is open) | 'gesture' (the call was refused at once) | 'done'   (v5.50.1, #83: nothing is asked by itself; the page asks only inside a tap on the card's own button)
+//   cameraPhase  'idle' (nothing asked) | 'prompting' (a tap asked and the iPad's question is open) | 'gesture' (the call was refused at once) | 'done'   (nothing is asked by itself; the page asks only inside a tap on the Camera or the Motion button, and one tap asks both)
 // Output: { shortcut, certificate, motion, camera, allSet, current }. A card is { state: 'red'|'orange'|'green'|'locked'|'working', buttonLabel, buttonEnabled, action, current }.
 // red = unavailable or denied, orange = needed, green = done, locked = waiting for the top row (Shortcut and Certificate come first),
 // working = something is in flight (a ping, the trust test, a permission question): the same button word with a spinner; there is no state word.
@@ -74,7 +74,7 @@ export function secureState(i) {
   if (!open) { motion = card('locked', BTN.motion.todo, false); camera = card('locked', BTN.camera.todo, false); }
   else if (i.settling && secure) { motion = card('working', BTN.motion.todo, false); camera = card('working', BTN.camera.todo, false); }
   else {
-    // v5.50.1 (#83): nothing is asked by itself. Each button is live whenever its step is open and asks its own permission inside the tap; the first unfinished card is gold (#62), the other dim but live (#66).
+    // Nothing is asked by itself. Each button is live whenever its step is open, and a tap on either one asks BOTH permissions inside that tap (the page, secure.html); each card follows its own answer. The first unfinished card is gold, the other dim but live.
     if (i.motionPermission === 'denied') motion = card('red', BTN.motion.red, false);
     else if (!secure) motion = card('locked', BTN.motion.todo, false);
     else if (!i.hasMotionApi) motion = card('red', BTN.motion.none, false);
@@ -171,6 +171,18 @@ export function parseHop(hash, now) {
   if (!m) return null;
   const at = Number(m[1]);
   return shortcutFresh(at, now) ? { at } : null;
+}
+
+// ---- the Shortcut runs itself once when the page comes back after the download.
+export const AUTO_RUN_MS = 10 * 60 * 1000;   // the window after the Install Shortcut tap in which a return may run the Shortcut by itself
+/** Should the page run the Shortcut by itself now (the same run as the Run Shortcut button)? Only when ALL hold:
+ *  armedAt: the time of the Install Shortcut tap, still unused (0 or missing: the Shortcut was never downloaded, or this install attempt already ran once, whatever came of it), no older than AUTO_RUN_MS;
+ *  away: the page left the front after that tap (or was loaded fresh after it) and is back now; shortcutState is not 'ready' (a fresh answer needs no run); no ping is already out. */
+export function autoRunDecision({ armedAt = 0, now = 0, away = false, shortcutState = 'unknown', pingOut = false } = {}) {
+  if (typeof armedAt !== 'number' || !Number.isFinite(armedAt) || armedAt <= 0 || typeof now !== 'number') return false;
+  const age = now - armedAt;
+  if (age < -60000 || age > AUTO_RUN_MS) return false;
+  return away === true && shortcutState !== 'ready' && !pingOut;
 }
 
 // ---- #64 (5.35.0): the Pi confirms the Shortcut ran. A run of the Shortcut phones home first (GET /state/v1/setup/status then has a new at.shortcut), so "ran after the tap" is evidence

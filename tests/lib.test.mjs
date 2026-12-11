@@ -2375,7 +2375,7 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
 });
 
 // ============================================ the four cards on /secure (#54 v2, 5.24.0)
-import { secureState, BTN, LABELS, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_VISIBLE_MS, SHORTCUT_FRESH_MS, shortcutRunDecision, SHORTCUT_VISIBLE_MS, SHORTCUT_CAP_MS, PING_STALE_MS, shortcutFresh, shortcutStateOf, hopFragment, parseHop } from '../web/secure-state.js';
+import { secureState, BTN, LABELS, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_VISIBLE_MS, SHORTCUT_FRESH_MS, shortcutRunDecision, SHORTCUT_VISIBLE_MS, SHORTCUT_CAP_MS, PING_STALE_MS, shortcutFresh, shortcutStateOf, hopFragment, parseHop, autoRunDecision, AUTO_RUN_MS } from '../web/secure-state.js';
 const BASE54 = { shortcutState: 'unknown', shortcutAdded: false, certTrusted: null, certStep: 'download', asked: true, pingOut: false, certWaiting: false, settling: false, isSecureContext: false, hasMotionApi: true, hasRequestPermission: true, motionSeen: false, motionPermission: null, hasGetUserMedia: true, cameraState: 'prompt', cameraPhase: 'idle', motionPhase: 'idle' };
 const S54 = (o) => secureState({ ...BASE54, ...o });
 const row54 = (c) => [c.state, c.buttonLabel, c.buttonEnabled ? 'on' : 'off'].join('|');
@@ -2510,8 +2510,10 @@ test('secure page (#83, 5.50.1): nothing is asked by itself; a permission is ask
   assert.ok(!/document\.addEventListener\('(click|touchend|touchstart|pointerup|pointerdown|focus|blur)'/.test(code) && !/window\.addEventListener\('(click|touchend|touchstart|pointerup|pointerdown)'/.test(code), 'nothing listens for a tap on the whole page');
   assert.equal((code.match(/addEventListener\('(click|touchend)'/g) || []).length, 1, 'the one tap listener is the cards\' own click');
   assert.ok(/\$\('cards'\)\.addEventListener\('click'/.test(code));
-  const callers = code.split('\n').filter((l) => /\b(askMotion|askCamera)\(/.test(l) && !/^\s*function (askMotion|askCamera)\(/.test(l));
-  assert.equal(callers.length, 1, 'one line asks, in the click handler: ' + callers.join(' | ')); assert.ok(/a\.mode === 'ask'/.test(callers[0]) && /askMotion\(\)/.test(callers[0]) && /askCamera\(\)/.test(callers[0]));
+  const callers = code.split('\n').filter((l) => /\baskBoth\(/.test(l) && !/^function askBoth\(/.test(l));
+  assert.equal(callers.length, 1, 'one line asks, in the click handler: ' + callers.join(' | ')); assert.ok(/a\.mode === 'ask'/.test(callers[0]) && /askBoth\(a\.id\)/.test(callers[0]));
+  const only = code.split('\n').filter((l) => /\b(askMotion|askCamera)\(/.test(l) && !/^function (askMotion|askCamera)\(/.test(l));
+  assert.equal(only.length, 2, 'askMotion() and askCamera() are called from nowhere but askBoth: ' + only.join(' | ')); assert.ok(only.every((l) => /calls\.push\(ask(Motion|Camera)\(\)\)/.test(l)));
   assert.ok(/var arrivedByHop = \/\[#&\]setup=1\(&\|\$\)\/\.test\(hash\)/.test(html) && /if \(arrivedByHop && window\.isSecureContext === true\) \{ settling = true;/.test(html), 'the hop flag only holds the cards while permissions are re-read');
   assert.ok(/location\.replace\('https:\/\/' \+ HOST \+ '\/secure#' \+ hopFragment/.test(html) && /function startPoll\(\)/.test(html), 'the hop to https and the status polling stay');
   const asks = html.slice(html.indexOf('function askMotion()'), html.indexOf('// ---- the buttons'));
@@ -2844,7 +2846,7 @@ test('secure page (#66, 5.37.0; #83): the asks are guarded and made inside the t
   const html = readFileSync(new URL('../web/secure.html', import.meta.url), 'utf8');
   const script = html.slice(html.indexOf('<script type="module">'));
   assert.ok(!/pointerup/.test(script.replace(/\/\/[^\n]*/g, '')), 'no pointerup anywhere in the page script: iOS accepts a tap, touchend or click for the permission calls');
-  assert.ok(/else if \(a\.mode === 'ask'\) \{ if \(a\.id === 'allow-motion'\) askMotion\(\)\.then\(recheckSoon\); else askCamera\(\)\.then\(function \(\) \{ recheckSoon\(\); \}\); \}/.test(script), 'the click handler asks, synchronously, for the card whose button was tapped');
+  assert.ok(/else if \(a\.mode === 'ask'\) askBoth\(a\.id\)\.forEach\(function \(call\) \{ call\.then\(function \(\) \{ recheckSoon\(\); \}\); \}\);/.test(script), 'the click handler asks, synchronously, both permissions, from the tap on either button');
   assert.ok(!/CAMERA_WAIT_MS/.test(script) && /ASK_OPEN_MS = 3000/.test(script) && /camOpenAt/.test(script) && /motionOpenAt/.test(script), 'a tap while a call is open does not stack a second call, and re-asks after 3 s (#83: no 3 s fallback timer)');
 });
 
@@ -3509,6 +3511,54 @@ test('/secure (#83, 5.50.1): the flow walk: nothing done to all done, the https 
   assert.deepEqual(walk.filter((s) => !s.ok).map((s) => s.flow + ' ' + s.step), [], 'every step got what it expected');
   const flows = new Set(walk.map((s) => s.flow.split(' ')[0])); for (const f of ['A', 'B', 'C', 'F1', 'F2', 'F3', 'F4']) assert.ok(flows.has(f), 'flow ' + f);
   assert.ok(walk.some((s) => /All set/.test(s.expected) && /once/.test(s.step + s.expected)), 'the all-done toast is checked for firing once');
+});
+
+// ---- #84 option B (items 1 and 2): one tap asks camera and motion together; the Shortcut runs itself once on return
+test('secure state (#84): the one automatic run of the Shortcut: only after the Install Shortcut tap, once, within ten minutes, after the page left and came back, with no fresh answer and no ping out', () => {
+  const now = 1_800_000_000_000, ok = { armedAt: now - 30_000, now, away: true, shortcutState: 'unknown', pingOut: false };
+  assert.equal(autoRunDecision(ok), true, 'armed, away and back, nothing answered: run');
+  assert.equal(autoRunDecision({ ...ok, shortcutState: 'missing' }), true, 'a run that found nothing before the new download does not stop the new attempt');
+  for (const [why, o] of [['never downloaded', { armedAt: 0 }], ['no arm at all', { armedAt: undefined }], ['not a number', { armedAt: '1800000000000' }], ['NaN', { armedAt: NaN }],
+    ['a fresh answer', { shortcutState: 'ready' }], ['a ping already out', { pingOut: true }], ['the page never left', { away: false }],
+    ['later than the window', { armedAt: now - AUTO_RUN_MS - 1 }], ['a tap in the future', { armedAt: now + 61_000 }]]) assert.equal(autoRunDecision({ ...ok, ...o }), false, why);
+  assert.equal(autoRunDecision({ ...ok, armedAt: now - AUTO_RUN_MS }), true, 'exactly at the window is still inside'); assert.equal(autoRunDecision({ ...ok, armedAt: now + 30_000 }), true, 'a little clock slack is allowed');
+  assert.equal(autoRunDecision(), false); assert.equal(AUTO_RUN_MS, PING_STALE_MS, 'the window is the ping window');
+});
+test('secure page (#84): one tap on Camera or Motion asks both (motion first, in the one click handler); the Shortcut runs itself through the same run() the Run Shortcut button uses, armed by the download tap and used up by any ping', () => {
+  const html = readFileSync(new URL('../web/secure.html', import.meta.url), 'utf8'), code = html.slice(html.indexOf('<script type="module">')).replace(/\/\/[^\n]*/g, '');
+  const both = code.slice(code.indexOf('function askBoth('), code.indexOf("$('cards').addEventListener"));
+  assert.ok(both.indexOf('askMotion()') > 0 && both.indexOf('askMotion()') < both.indexOf('askCamera()'), 'the motion call is made first, synchronously');
+  assert.ok(/tapped === 'allow-motion' \|\| st\.motion\.state === 'orange'/.test(both) && /tapped === 'allow-camera' \|\| st\.camera\.state === 'orange' \|\| st\.camera\.state === 'working'/.test(both), 'the tapped card is always asked, the other only while it is still open: a granted, blocked or missing card is not asked again');
+  assert.ok(/data-k="camera"/.test(html) && /data-k="motion"/.test(html) && !/askBoth\(\)/.test(code), 'both buttons are plain card buttons; the tapped id decides, never the page');
+  assert.equal((code.match(/runUrl\(/g) || []).length, 2, 'the shortcuts:// address is built by runUrl in one place (its definition and the one navigation in run)');
+  assert.equal((code.match(/location\.href = /g) || []).length, 1, 'one navigation: run()');
+  const callsRun = code.split('\n').filter((l) => /\brun\(/.test(l) && !/^function run\(/.test(l));
+  assert.equal(callsRun.length, 2, 'run() is called by the click handler and by autoRun, nowhere else: ' + callsRun.join(' | ')); assert.ok(callsRun.some((l) => /run\(a\.text\)/.test(l)) && callsRun.some((l) => /run\('ping'\)/.test(l) && /autoRunDecision\(/.test(l)));
+  assert.ok(/saved\.added = true; saved\.autoAt = Date\.now\(\); wentAway = false; save\(\);/.test(code) && (code.match(/saved\.autoAt = Date\.now\(\)/g) || []).length === 1, 'only the download tap arms it');
+  assert.ok(/if \(ping\) \{ saved\.autoAt = 0; var pend/.test(code), 'any ping, the button\'s or the automatic one, uses the attempt up before it navigates, so a failure never repeats it');
+  assert.ok(/function autoRun\(\) \{\s*if \(document\.hidden \|\| !st \|\| document\.readyState !== 'complete'\) return;/.test(code), 'not while hidden and not while the page is still loading');
+  assert.ok(/function cameFront\(\) \{[^}]*autoRun\(\);\s*\}/.test(code) && /addEventListener\('pageshow', function \(\) \{ cameFront\(\); \}\)/.test(code) && /else \{ cameFront\(\); recheckSoon\(\); \}/.test(code), 'it is tried when the page comes to the front: load, pageshow, visibilitychange to visible');
+  assert.ok(/if \(document\.hidden\) \{ wentAway = true;/.test(code) && /var wentAway = saved\.autoAt > 0;/.test(code), 'it needs the page to have left (or to be a load after the tap)');
+  assert.ok(/saved = \{ sc: 'unknown', at: 0, added: false, step: 'download', trusting: false, autoAt: 0 \}/.test(code), 'a fresh page has nothing armed');
+});
+test('secure page (#84): WebKit with stubs (not a device): the walk, the invariant matrix and the page-tap count, before and after', () => {
+  const D = (f) => JSON.parse(readFileSync(new URL('../claudedocs/research/2026-12-10-fewer-taps/' + f, import.meta.url), 'utf8'));
+  const walk = D('walk-results.json'); assert.ok(walk.length >= 28, 'the steps of the walk'); assert.deepEqual(walk.filter((x) => !x.ok).map((x) => x.flow + ' ' + x.step), [], 'every step got what it expected');
+  const flows = new Set(walk.map((x) => x.flow.split(' ')[0])); for (const f of ['A', 'B', 'C', 'G1', 'G2', 'G3', 'G4', 'G5', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7']) assert.ok(flows.has(f), 'flow ' + f);
+  const inv = D('invariant-results.json'); const taps = inv.filter((r) => / tap (shortcut|certificate|camera|motion)$/.test(r.name));
+  assert.equal(taps.length, 11 * 4, 'eleven starting combinations, four buttons each'); assert.deepEqual(inv.filter((r) => !r.ok).map((r) => r.name), [], 'the all-cards-untouched rule holds for every button, and the cards of the pair follow their own answers');
+  for (const r of taps) { assert.equal(r.start, r.want, r.name); assert.deepEqual(r.askedAlone, [], 'nothing asked by itself: ' + r.name); assert.deepEqual(r.changed, [], 'no card outside the tapped group changed: ' + r.name); assert.equal(r.errs, 0); }
+  const both = taps.filter((r) => /^T4 .* tap (camera|motion)$/.test(r.name)); assert.equal(both.length, 2); assert.ok(both.every((r) => r.asked.length === 2 && /^motion:/.test(r.asked[0]) && /^camera:/.test(r.asked[1]) && /green -> green/.test(r.own) === false && r.own.split('; ').every((x) => /orange -> green/.test(x))), 'one tap on either, both open: motion then camera, both turn green');
+  const one = (n) => taps.find((r) => r.name === n); assert.deepEqual(one('T5 g,g,g,o tap motion').asked.map((c) => c.split(':')[0]), ['motion'], 'a granted camera is not asked again'); assert.deepEqual(one('T6 g,g,o,g tap camera').asked.map((c) => c.split(':')[0]), ['camera']);
+  assert.deepEqual(one('T8 g,g,r,o tap motion').asked.map((c) => c.split(':')[0]), ['motion'], 'a blocked camera is not asked again'); assert.ok(/camera: red -> red/.test(one('T8 g,g,r,o tap motion').own));
+  assert.ok(taps.filter((r) => / tap (camera|motion)$/.test(r.name) && /^T[123] /.test(r.name)).every((r) => r.asked.length === 0), 'a locked Camera or Motion asks nothing');
+  assert.ok(inv.some((r) => /^seq /.test(r.name) && r.ok), 'a camera status that keeps saying prompt does not un-set the card');
+  const before = D('taps-before.json'), after = D('taps-after.json');
+  assert.deepEqual(before.steps.filter((t) => t.tap).map((t) => t.word), ['Install Shortcut', 'Run Shortcut', 'Install Certificate', 'Trust Certificate', 'Trust Certificate', 'Allow Camera', 'Allow Motion'], 'HEAD (5.56.0) page: seven page taps');
+  assert.deepEqual(after.steps.filter((t) => t.tap).map((t) => t.word), ['Install Shortcut', 'Install Certificate', 'Trust Certificate', 'Trust Certificate', 'Allow Camera'], 'this page: Run Shortcut and Allow Motion are not taps any more');
+  assert.equal(before.pageTaps - after.pageTaps, 2); for (const d of [before, after]) { assert.equal(d.errors, 0); assert.deepEqual(d.end.map((x) => x.split(':')[1]), ['green', 'green', 'green', 'green']); }
+  assert.ok(after.steps.some((t) => !t.tap && /text=ping/.test(t.note)), 'the Shortcut was run by the page, not by a tap');
+  const table = readFileSync(new URL('../claudedocs/research/2026-12-10-fewer-taps/flow-table.md', import.meta.url), 'utf8'); assert.ok(/\b7\b/.test(table) && /\b5\b/.test(table) && /not a device/i.test(table), 'the flow table carries the counts and the stub caveat');
 });
 
 // ---- #85 (5.51.0): sort polish: the sort control's teal, solid icons, a triangle for direction, a Duration sort, a 4 px top band

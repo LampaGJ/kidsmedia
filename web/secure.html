@@ -139,7 +139,7 @@
   </div>
 </main>
 <script type="module">
-import { secureState, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_STALE_MS, shortcutRunDecision, shortcutStateOf, hopFragment, parseHop } from './secure-state.js?b=5.56.0';
+import { secureState, SHORTCUT_NAME, buildShortcutUrl, parseReturn, hasCallback, pingDecision, PING_STALE_MS, autoRunDecision, shortcutRunDecision, shortcutStateOf, hopFragment, parseHop } from './secure-state.js?b=5.56.0';
 var $ = function (id) { return document.getElementById(id); };
 var KEY = 'km.secure.v2', PENDING = 'pendingPing', HOST = 'kidsmedia.local';
 var KINDS = ['shortcut', 'certificate', 'camera', 'motion'];
@@ -147,7 +147,7 @@ var KINDS = ['shortcut', 'certificate', 'camera', 'motion'];
 // #reset in the address clears what this page saved (a debugging flag, no button)
 if (/[#&]reset=1(&|$)/.test(location.hash)) { try { localStorage.removeItem(KEY); sessionStorage.removeItem(PENDING); } catch (e) { /* none */ } }
 // ---- saved progress: the round trip through Shortcuts and Settings RESTARTS this script (a navigation, not a function return), so everything lives in storage
-var saved = { sc: 'unknown', at: 0, added: false, step: 'download', trusting: false };   // sc 'ready' is only ever written from a pong this page asked for, with its timestamp `at` (#60)
+var saved = { sc: 'unknown', at: 0, added: false, step: 'download', trusting: false, autoAt: 0 };   // sc 'ready' is only ever written from a pong this page asked for, with its timestamp `at` (#60); autoAt is the time of the Install Shortcut tap while its one automatic run is unused (0: none)
 try { var raw = localStorage.getItem(KEY); if (raw) saved = Object.assign(saved, JSON.parse(raw)); } catch (e) { /* private mode: in memory only */ }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* in memory only */ } }
 function getPending() {
@@ -181,6 +181,7 @@ if (q || hash) { try { history.replaceState(null, '', location.pathname); } catc
 var server = null, pollFailed = false, pollAbsent = false, pollTimer = 0, polls = 0;
 var lastAt = null, lastOkAt = 0, frontAt = Date.now(), pendTimer = 0;   // #64: at.shortcut from the last good status read (null: the Pi never saw a run), when that read finished, when the page last came to the front
 var cameraPhase = 'idle', settling = false;
+var wentAway = saved.autoAt > 0;   // the page left the front since the Install Shortcut tap (a page loaded after the tap counts: it is the return)
 var seen = false, motionPermission = null, cameraState = null, camStatus = null, certTrusted = location.protocol === 'https:' ? true : null, shown = {}, hopped = false;
 function onMotion(e) {
   var has = function (o) { return !!o && (o.x != null || o.y != null || o.z != null || o.alpha != null || o.beta != null || o.gamma != null); };
@@ -316,10 +317,10 @@ function startPend() { if (!pendTimer && getPending()) pendTimer = setInterval(p
 function cameFront() {
   readCamStatus();
   frontAt = Date.now(); evalPing(); startPoll(); startPend();
-  render(); testCert();
+  render(); testCert(); autoRun();
 }
 document.addEventListener('visibilitychange', function () {
-  if (document.hidden) { var p = getPending(); if (p) { p.hidden = true; setPending(p); } }
+  if (document.hidden) { wentAway = true; var p = getPending(); if (p) { p.hidden = true; setPending(p); } }
   else { cameFront(); recheckSoon(); }
 });
 addEventListener('pageshow', function () { cameFront(); });
@@ -371,8 +372,13 @@ function askCamera() {         // This page only asks permission: the stream is 
     render();
   });
 }
-// v5.50.1 (#83): there are no automatic questions. The camera call and the motion call are made only from the click handler below, inside the tap on that card's own button (the iOS gesture rule), and nothing listens for a tap on
-// the whole page.
+function askBoth(tapped) {            // one tap asks both, in the one handler: the motion call first (it must be made synchronously inside the gesture), then the camera. Each card follows its own answer. A card that is already finished (granted, blocked, no sensor) is not asked again; the tapped card always is.
+  var calls = [];
+  if (tapped === 'allow-motion' || st.motion.state === 'orange') calls.push(askMotion());
+  if (tapped === 'allow-camera' || st.camera.state === 'orange' || st.camera.state === 'working') calls.push(askCamera());
+  return calls;
+}
+// There are no automatic questions. Both calls are made only from the click handler below, inside the tap on the Camera or the Motion button (the iOS gesture rule), and nothing listens for a tap on the whole page.
 
 // ---- the buttons: each card's bottom button does that card's one action
 $('cards').addEventListener('click', function (e) {
@@ -386,20 +392,26 @@ $('cards').addEventListener('click', function (e) {
   if (b.getAttribute('aria-disabled') === 'true') { e.preventDefault(); tapped(b.dataset.k); return; }
   var a = st[b.dataset.k].action;
   if (a.mode === 'link') {
-    if (a.link === 'shortcut-file') { saved.added = true; save(); }
+    if (a.link === 'shortcut-file') { saved.added = true; saved.autoAt = Date.now(); wentAway = false; save(); }   // the download: the page runs the Shortcut once when it comes back (autoRun)
     else if (a.link === 'profile-file') { saved.step = 'install'; save(); }
     return;                                      // a plain link: the browser follows it
   }
   e.preventDefault();
   if (a.mode === 'run') { if (a.id === 'profile') saved.step = 'install'; else if (a.id === 'install') saved.step = 'trust'; else if (a.id === 'trust') saved.trusting = true; run(a.text); }
-  else if (a.mode === 'ask') { if (a.id === 'allow-motion') askMotion().then(recheckSoon); else askCamera().then(function () { recheckSoon(); }); }
+  else if (a.mode === 'ask') askBoth(a.id).forEach(function (call) { call.then(function () { recheckSoon(); }); });
   else if (a.mode === 'check') { saved.trusting = true; save(); render(); testCert(); }
 });
 function run(text) {
   var ping = text === 'ping';
-  if (ping) { var pend = { t: Date.now(), hidden: false, base: lastAt, bs: lastOkAt > 0 ? 1 : 0 }; setPending(pend); notePinged(true, pend); if (!pollAbsent) poll(); startPend(); }   // the baseline is the last status read; one more read from inside the tap refreshes it while the page is still in front
+  if (ping) { saved.autoAt = 0; var pend = { t: Date.now(), hidden: false, base: lastAt, bs: lastOkAt > 0 ? 1 : 0 }; setPending(pend); notePinged(true, pend); if (!pollAbsent) poll(); startPend(); }   // the baseline is the last status read; one more read from inside the tap refreshes it while the page is still in front
   save(); render();                              // the spinner or the next word shows at once, not at the next poll
   location.href = runUrl(text, ping);            // from inside this tap: Safari asks "Open in Shortcuts?"
+}
+// The Shortcut runs itself once when the page is back in front after the Install Shortcut download: the same run() the Run Shortcut button calls (it uses up the attempt, so a failure never repeats it). If Safari blocks
+// an open that no tap made, nothing else happens: the card still reads Run Shortcut and its button works as it always does.
+function autoRun() {
+  if (document.hidden || !st || document.readyState !== 'complete') return;   // a page still loading waits: the pageshow that follows its load asks again, and a navigation started mid-load would cancel the load
+  if (autoRunDecision({ armedAt: saved.autoAt, now: Date.now(), away: wentAway, shortcutState: facts().shortcutState, pingOut: !!getPending() })) run('ping');
 }
 
 if (arrivedByHop && window.isSecureContext === true) { settling = true; setTimeout(function () { settling = false; render(); }, 700); }   // arrived by the hop: the finished cards show at once, the permissions are re-read for a moment

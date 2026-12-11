@@ -1,0 +1,198 @@
+[
+ {
+  "flow": "A happy",
+  "step": "0 nothing done",
+  "expected": "Shortcut gold \"Install Shortcut\"; the other three locked; one gold; nothing armed",
+  "got": "shortcut:Install Shortcut[-,gold] certificate:Install Certificate[mk-locked,dim] camera:Allow Camera[mk-locked,dim] motion:Allow Motion[mk-locked,dim]",
+  "ok": true
+ },
+ {
+  "flow": "A happy",
+  "step": "1 tap Install Shortcut (page tap 1)",
+  "expected": "the file is fetched once; the card reads \"Run Shortcut\"; the one automatic run is armed; no scripted open yet",
+  "got": "requests shortcut-file; shortcut:Run Shortcut[-,gold]; armed=true opens 0",
+  "ok": true
+ },
+ {
+  "flow": "A happy",
+  "step": "2 the page leaves for Shortcuts (Add Shortcut) and comes back: the Shortcut runs by itself, ONCE (no page tap)",
+  "expected": "one open of shortcuts://x-callback-url/run-shortcut with name KidsMediaSetup, text ping and the page as x-success; the card still reads \"Run Shortcut\" (spinner); the attempt is used up",
+  "got": "opens 1 {\"host\":\"x-callback-url\",\"name\":\"KidsMediaSetup\",\"input\":\"text\",\"text\":\"ping\",\"xs\":\"http://127.0.0.1:8199/secure\",\"xe\":\"http://127.0.0.1:8199/secure\"}; shortcut:Run Shortcut[sp,gold]; armed=false",
+  "ok": true
+ },
+ {
+  "flow": "A happy",
+  "step": "3 Shortcuts ran it and phoned home; Safari is back",
+  "expected": "green \"Shortcut Installed\", Certificate gold; still exactly one scripted open (the return did not run it again)",
+  "got": "shortcut:Shortcut Installed[mk-green] certificate:Install Certificate[-,gold] opens 1",
+  "ok": true
+ },
+ {
+  "flow": "A happy",
+  "step": "4 tap Install Certificate (page tap 2)",
+  "expected": "runs the Shortcut with \"profile\" (a scripted open from the tap); the button becomes \"Trust Certificate\"",
+  "got": "opens 2 text=profile; certificate:Trust Certificate[-,gold]",
+  "ok": true
+ },
+ {
+  "flow": "A happy",
+  "step": "5 tap Trust Certificate twice (page taps 3 and 4: Settings, then the trust page)",
+  "expected": "Settings opens by the Shortcut (text settings, then trust); the card waits with a spinner",
+  "got": "texts settings,trust; spinner",
+  "ok": true
+ },
+ {
+  "flow": "A happy",
+  "step": "6 the https probe passes, the page hops to https",
+  "expected": "https page, Shortcut and Certificate green; nothing asked by itself; Camera gold and live, Motion dim but live",
+  "got": "https://kidsmedia.local/secure shortcut:Shortcut Installed[mk-green] certificate:Certificate Trusted[mk-green] camera:Allow Camera[-,gold] motion:Allow Motion[mk-locked,dim] calls 0",
+  "ok": true
+ },
+ {
+  "flow": "A happy",
+  "step": "7 tap Allow Camera (page tap 5): ONE tap asks both",
+  "expected": "motion asked first, camera second, both inside the same click; Camera and Motion both green; \"All set\" once; no Motion tap needed",
+  "got": "camera:Camera Allowed[mk-green] motion:Motion Allowed[mk-green] calls motion:click,camera:click toasts [\"All set. Add the app to the Home Screen\"]",
+  "ok": true
+ },
+ {
+  "flow": "B motion button",
+  "step": "1 arrived by the hop",
+  "expected": "nothing asked; Camera gold, Motion dim but live",
+  "got": "camera:Allow Camera[-,gold] motion:Allow Motion[mk-locked,dim] calls 0",
+  "ok": true
+ },
+ {
+  "flow": "B motion button",
+  "step": "2 tap Allow Motion",
+  "expected": "the same combined ask: motion first, then camera, once each; both green; \"All set\" once",
+  "got": "camera:Camera Allowed[mk-green] motion:Motion Allowed[mk-green] calls motion:click,camera:click toasts 1",
+  "ok": true
+ },
+ {
+  "flow": "C taps elsewhere",
+  "step": "1 tap an empty area, the header, a card title",
+  "expected": "no permission call; no card changes",
+  "got": "calls 0; camera:Allow Camera[-,gold] motion:Allow Motion[mk-locked,dim]",
+  "ok": true
+ },
+ {
+  "flow": "G1 camera blocked, motion allowed",
+  "step": "tap Allow Camera; the child allows motion and refuses the camera",
+  "expected": "Motion green \"Motion Allowed\"; Camera red \"Camera Blocked\"; one toast naming Settings, Safari, Camera; both asked once, motion first",
+  "got": "camera:Camera Blocked[mk-red] motion:Motion Allowed[mk-green] [\"Camera is blocked: Settings, Safari, Camera\"] calls motion:click,camera:click",
+  "ok": true
+ },
+ {
+  "flow": "G2 motion blocked, camera allowed",
+  "step": "tap Allow Motion; the child refuses motion and allows the camera",
+  "expected": "Camera green \"Camera Allowed\"; Motion red \"Motion Blocked\"; one toast naming Settings, Safari, Motion & Orientation; no \"All set\"",
+  "got": "camera:Camera Allowed[mk-green] motion:Motion Blocked[mk-red] [\"Motion is blocked: Settings, Safari, Motion & Orientation\"]",
+  "ok": true
+ },
+ {
+  "flow": "G3 no camera",
+  "step": "a device with no camera: tap Allow Motion",
+  "expected": "Camera stays red \"No Camera\" (not asked); Motion green; only the motion call",
+  "got": "camera:No Camera[mk-red] motion:Motion Allowed[mk-green] calls motion:click",
+  "ok": true
+ },
+ {
+  "flow": "G4 no motion sensor",
+  "step": "a device with no motion sensor: tap Allow Camera",
+  "expected": "Motion stays red \"No Motion\" (not asked); Camera green; only the camera call",
+  "got": "camera:Camera Allowed[mk-green] motion:No Motion[mk-red] calls camera:click",
+  "ok": true
+ },
+ {
+  "flow": "G5 the camera refused at once",
+  "step": "an iOS that wants a tap of its own for the camera: tap Allow Camera, then tap it again",
+  "expected": "first tap: motion green, Camera still \"Allow Camera\" and live (a refusal at once is a missed tap, not a denial); second tap asks the camera only (motion is finished) and Camera goes green",
+  "got": "camera:Allow Camera[-,gold] motion:Motion Allowed[mk-green] then camera:Camera Allowed[mk-green] motion:Motion Allowed[mk-green] calls motion:click,camera:click,camera:click",
+  "ok": true
+ },
+ {
+  "flow": "H1 no answer",
+  "step": "1 install, return: the run goes out, Safari (or nothing) answers nothing",
+  "expected": "one scripted open; card \"Run Shortcut\" with the spinner; its button is live",
+  "got": "opens 1 shortcut:Run Shortcut[sp,gold] live=true",
+  "ok": true
+ },
+ {
+  "flow": "H1 no answer",
+  "step": "2 two more trips away and back, still no answer",
+  "expected": "no second automatic run (still one open)",
+  "got": "opens 1",
+  "ok": true
+ },
+ {
+  "flow": "H1 no answer",
+  "step": "3 the Run Shortcut button as the fallback (Safari blocked the scripted open, or it was cancelled)",
+  "expected": "the button works as it always did: a second open from the tap, text ping, a ping on record",
+  "got": "opens 2 ping pend=true",
+  "ok": true
+ },
+ {
+  "flow": "H1 no answer",
+  "step": "4 nothing ran on the Pi after the manual run either (the Shortcut is not installed)",
+  "expected": "the card drops to \"Install Shortcut\"; never another automatic run",
+  "got": "shortcut:Install Shortcut[-,gold] opens 2",
+  "ok": true
+ },
+ {
+  "flow": "H1 no answer",
+  "step": "5 a failure never repeats it: another return after the card dropped",
+  "expected": "no open (still 2)",
+  "got": "opens 2",
+  "ok": true
+ },
+ {
+  "flow": "H1 no answer",
+  "step": "6 a NEW Install Shortcut tap is a new attempt",
+  "expected": "its return runs the Shortcut once more (3 opens)",
+  "got": "opens 3",
+  "ok": true
+ },
+ {
+  "flow": "H2 fresh answer",
+  "step": "a page that already has a fresh answer, armed, then a return",
+  "expected": "green \"Shortcut Installed\"; no scripted open",
+  "got": "shortcut:Shortcut Installed[mk-green] opens 0",
+  "ok": true
+ },
+ {
+  "flow": "H3 never downloaded",
+  "step": "two returns with no Install Shortcut tap",
+  "expected": "no scripted open; the card still reads \"Install Shortcut\"",
+  "got": "opens 0 shortcut:Install Shortcut[-,gold]",
+  "ok": true
+ },
+ {
+  "flow": "H4 too late",
+  "step": "the Install Shortcut tap was 11 minutes ago",
+  "expected": "no scripted open; the card reads \"Run Shortcut\" and its button works",
+  "got": "opens 0 shortcut:Run Shortcut[-,gold]",
+  "ok": true
+ },
+ {
+  "flow": "H5 a page loaded after the tap",
+  "step": "Safari reloaded the page on the way back (a fresh load 20 s after the Install Shortcut tap)",
+  "expected": "it runs the Shortcut once by itself",
+  "got": "opens 1 shortcut:Run Shortcut[sp,gold]",
+  "ok": true
+ },
+ {
+  "flow": "H6 a ping already out",
+  "step": "a manual ping is already waiting when the page loads armed",
+  "expected": "no automatic open on top of it",
+  "got": "opens 0",
+  "ok": true
+ },
+ {
+  "flow": "H7 the callback page",
+  "step": "the auto run went out; Shortcuts answers \"pong\" and Safari loads /secure?result=pong",
+  "expected": "green \"Shortcut Installed\"; the answer does not run it again (no open on the new page)",
+  "got": "shortcut:Shortcut Installed[mk-green] opens on this page 0",
+  "ok": true
+ }
+]
