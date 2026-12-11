@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   makeStore, toggleFavorite, favKey, pickRandomEpisode, randomPool, randomLabel,
-  nextUnwatched, epCode, metaLine, runtime, KEYS,
+  epCode, runtime, KEYS,
 } from '../web/lib.js';
 
 const show = {
@@ -32,13 +32,6 @@ test('random pick: uniform over all episodes, never the last one twice in a row'
   const one = { seasons: [{ episodes: [{ path: 'only' }] }] };
   assert.equal(pickRandomEpisode(one, 'only').path, 'only');
   assert.equal(pickRandomEpisode({ seasons: [] }, null), null);
-});
-
-test('next unwatched: first unplayed in show order, else the start', () => {
-  assert.deepEqual(nextUnwatched(show, {}), { season: 0, ep: 0 });
-  assert.deepEqual(nextUnwatched(show, { a1: 1, a2: 1 }), { season: 0, ep: 2 });
-  assert.deepEqual(nextUnwatched(show, { a1: 1, a2: 1, a3: 1 }), { season: 1, ep: 0 });
-  assert.deepEqual(nextUnwatched(show, { a1: 1, a2: 1, a3: 1, b1: 1, b2: 1 }), { season: 0, ep: 0 });
 });
 
 test('favourites toggle adds then removes, without mutating', () => {
@@ -70,20 +63,16 @@ test('store: storage unavailable (getter throws, null, setItem throws) never thr
   assert.deepEqual(corrupt.get(KEYS.favorites, ['d']), ['d']);
 });
 
-test('labels: episode code and meta line without dangling separators', () => {
+test('labels: episode code', () => {
   assert.equal(epCode(1, { episode: 1 }), 'S01E01');
   assert.equal(epCode(2, { episode: 5, episodeEnd: 6 }), 'S02E05-E06');
   assert.equal(epCode(null, { episode: 7 }), 'E07');
   assert.equal(epCode(1, { episode: null }), '');
-  assert.equal(metaLine([runtime(22), 1991, 'TV-G']), '22 min - 1991 - TV-G');
-  assert.equal(metaLine([runtime(22), undefined, 'TV-G']), '22 min - TV-G');
-  assert.equal(metaLine([runtime(22), 1991, undefined]), '22 min - 1991');
-  assert.equal(metaLine([undefined, null]), '');
 });
 
 // ------------------------------------------------------------ sort + filter --
 import {
-  nextSort, defaultSort, sortRows, episodeRows, filterSeasons, toggleSeason, showEpisodes, episodeGet, titleGet,
+  defaultSort, sortRows, episodeRows, filterSeasons, toggleSeason, showEpisodes, episodeGet, titleGet,
   scoreText, rtText,
 } from '../web/lib.js';
 
@@ -97,15 +86,8 @@ const sshow = {
 };
 const titles = (rows) => rows.map((r) => r.ep.title);
 
-test('nextSort: new key starts at its default direction, same key flips', () => {
-  assert.deepEqual(nextSort(null, 'score'), { key: 'score', dir: 'desc' });
-  assert.deepEqual(nextSort({ key: 'order', dir: 'asc' }, 'year'), { key: 'year', dir: 'desc' });
-  assert.deepEqual(nextSort({ key: 'year', dir: 'desc' }, 'year'), { key: 'year', dir: 'asc' });
-  assert.deepEqual(nextSort({ key: 'year', dir: 'asc' }, 'year'), { key: 'year', dir: 'desc' });
-  assert.deepEqual(defaultSort('title'), { key: 'title', dir: 'asc' });
-});
-
 test('sort: season/episode order, title A-Z ignoring The and case', () => {
+  assert.deepEqual(defaultSort('title'), { key: 'title', dir: 'asc' }); assert.deepEqual(defaultSort('score'), { key: 'score', dir: 'desc' });
   const rows = episodeRows(sshow);
   assert.deepEqual(titles(sortRows(rows, defaultSort('order'), episodeGet)), ['Charlie', 'alpha', 'Bravo', 'Delta', 'The Echo', 'Foxtrot', 'Golf']);
   assert.deepEqual(titles(sortRows(rows, defaultSort('title'), episodeGet)), ['alpha', 'Bravo', 'Charlie', 'Delta', 'The Echo', 'Foxtrot', 'Golf']);
@@ -177,7 +159,7 @@ test('score labels', () => {
 
 // ------------------------------------------------------------ footer tabs + search rows --
 import { nextScope, pressedTab, searchHits, hitMeta } from '../web/lib.js';
-import { sortMenuModel, pullOffset, pullReady, pullAxis, pullMayStart, PULL_MAX, PULL_FIRE, PULL_START } from '../web/lib.js';
+import { sortMenuModel, pullReady, pullAxis, pullMayStart, PULL_FIRE, PULL_START } from '../web/lib.js';
 
 test('footer: Home is the state with neither tab; tapping the selected tab again returns Home', () => {
   assert.equal(nextScope('all', 'shows'), 'shows');
@@ -661,7 +643,7 @@ test('spoken prompt: the pref is stored as a small object that keeps the other m
 });
 
 // ----------------------------------------------------------------------- recents strip --
-import { notchMode, stripPlacement, tileWidth, stripFit, onePerTitle, stripRows, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, LONGPRESS_SLOP } from '../web/lib.js';
+import { notchMode, tileWidth, stripFit, stripRows, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, LONGPRESS_SLOP } from '../web/lib.js';
 
 test('strip (#30): every tile, movie or show, is the vertical 2:3 poster as tall as the sort control', () => {
   assert.equal(tileWidth('movie', 72), 48); assert.equal(tileWidth('show', 72), 48); assert.equal(tileWidth('show', 90), 60);
@@ -689,13 +671,6 @@ test('strip rows: one tile per show or movie, newest play, titles the catalogue 
   const has = (k) => k !== 'show:s-gone';
   assert.deepEqual(stripRows(st, has), [
     { kind: 'show', id: 's-bluey', ts: 300, p: 'TV Shows/Bluey/e3.mp4' }, { kind: 'movie', id: 'm-up', ts: 200, p: null }, { kind: 'show', id: 's-old', ts: 100, p: null }]);
-  // a binge: ten plays of one show and two movies is one tile for the show and one per movie
-  const rows = [];
-  for (let i = 10; i >= 1; i--) rows.push({ kind: 'show', id: 's-bluey', ts: 1000 + i, p: 'e' + i });
-  rows.splice(3, 0, { kind: 'movie', id: 'm-a', ts: 1005, p: null }, { kind: 'movie', id: 'm-b', ts: 1002, p: null });
-  const one = onePerTitle(rows);
-  assert.deepEqual(one.map((r) => r.kind + ':' + r.id), ['show:s-bluey', 'movie:m-a', 'movie:m-b']);
-  assert.equal(one[0].p, 'e10');                                      // the newest play of the show
   const many = {}; for (let i = 0; i < 40; i++) many['recent:movie:m' + i] = { v: { t: i }, at: 1 };
   assert.equal(stripRows(many, () => true).length, 20);
 });
@@ -738,14 +713,12 @@ test('notch placement (#30): the mode comes from the screen alone, never from ho
   const H = 72;                                   // every tile 48 wide, gap 14 (#47): two need 110
   assert.equal(notchMode(H, 110), 'gap'); assert.equal(notchMode(H, 109), 'row');
   assert.equal(notchMode(H, 0), 'row'); assert.equal(notchMode(H, -19), 'row');
-  for (const kinds of [[], ['movie'], ['show', 'movie', 'show', 'movie', 'show', 'show', 'movie']]) {      // 0, 1 and many: one mode
-    assert.equal(stripPlacement(kinds, H, 443, 700).mode, 'gap'); assert.equal(stripPlacement(kinds, H, 54, 342).mode, 'row');
-  }
-  assert.deepEqual(stripPlacement([], H, 443, 700), { mode: 'gap', n: 0 });
-  assert.deepEqual(stripPlacement(['movie'], H, 443, 700), { mode: 'gap', n: 1 });
-  assert.deepEqual(stripPlacement(Array(20).fill('show'), H, 443, 700), { mode: 'gap', n: 7 });      // 7 * 48 + 6 * 14 = 420; an eighth makes 482
-  assert.deepEqual(stripPlacement(Array(20).fill('show'), H, 54, 342), { mode: 'row', n: 5 });       // 5 * 48 + 4 * 14 = 296; a sixth makes 358
-  assert.deepEqual(stripPlacement(['movie', 'show', 'movie'], H, 54, 120), { mode: 'row', n: 2 });   // 48 + 14 + 48 = 110 fits, a third would make 172
+  assert.equal(notchMode(H, 443), 'gap'); assert.equal(notchMode(H, 54), 'row');                  // the room decides the mode; the kinds are never an input
+  assert.equal(stripFit([], H, 443), 0);
+  assert.equal(stripFit(['movie'], H, 443), 1);
+  assert.equal(stripFit(Array(20).fill('show'), H, 443), 7);      // 7 * 48 + 6 * 14 = 420; an eighth makes 482
+  assert.equal(stripFit(Array(20).fill('show'), H, 342), 5);      // 5 * 48 + 4 * 14 = 296; a sixth makes 358
+  assert.equal(stripFit(['movie', 'show', 'movie'], H, 120), 2);  // 48 + 14 + 48 = 110 fits, a third would make 172
 });
 
 // -------------------------------------------------------------------- poster captions --
@@ -897,9 +870,9 @@ test('menu options per kind and menu placement', () => {
 
 test('strip placement with the 80 px tiles: every tile 53 x 80', () => {
   assert.equal(Math.round(tileWidth('movie', 80) * 10) / 10, 53.3); assert.equal(Math.round(tileWidth('show', 80) * 10) / 10, 53.3);
-  assert.deepEqual(stripPlacement(Array(8).fill('show'), 80, 40, 374), { mode: 'row', n: 5 });     // 5 * 53.3 + 4 * 14 = 323; a sixth makes 390
-  assert.deepEqual(stripPlacement(Array(8).fill('show'), 80, 450, 800), { mode: 'gap', n: 6 });     // 6 * 53.3 + 5 * 14 = 390; a seventh makes 457
-  assert.deepEqual(stripPlacement(['movie', 'movie'], 80, 124, 374), { mode: 'gap', n: 2 });
+  assert.equal(notchMode(80, 40), 'row'); assert.equal(stripFit(Array(8).fill('show'), 80, 374), 5);     // 5 * 53.3 + 4 * 14 = 323; a sixth makes 390
+  assert.equal(notchMode(80, 450), 'gap'); assert.equal(stripFit(Array(8).fill('show'), 80, 450), 6);    // 6 * 53.3 + 5 * 14 = 390; a seventh makes 457
+  assert.equal(notchMode(80, 124), 'gap'); assert.equal(stripFit(['movie', 'movie'], 80, 124), 2);
 });
 
 // ------------------------------------------------------------------------ css stacking rules --
@@ -996,11 +969,7 @@ test('sortMenuModel (#34): every mode, in order, exactly one selected', () => {
   assert.deepEqual(m[0], { key: 'title', label: 'A-Z', selected: false });
 });
 
-test('pull to refresh (#34): rubber band, fire threshold, direction and the places a pull may not start', () => {
-  assert.equal(pullOffset(0), 0); assert.equal(pullOffset(-30), 0);
-  let last = 0;
-  for (const dy of [10, 40, 80, 150, 300, 1000]) { const o = pullOffset(dy); assert.ok(o > last && o < PULL_MAX, 'rising but never past the maximum at ' + dy); last = o; }
-  assert.ok(pullOffset(150) < 150 * 0.5, 'resistance: the indicator travels well under half the finger');
+test('pull to refresh (#34): fire threshold, direction and the places a pull may not start', () => {
   assert.equal(pullReady(PULL_FIRE - 1), false); assert.equal(pullReady(PULL_FIRE), true); assert.equal(PULL_FIRE, 150); assert.equal(PULL_START, 10);
   assert.equal(pullAxis(2, 3), ''); assert.equal(pullAxis(0, 12), 'v'); assert.equal(pullAxis(0, -12), 'up'); assert.equal(pullAxis(14, 6), 'h'); assert.equal(pullAxis(-14, 6), 'h');
   const ok = { view: 'home', scrollY: 0, menuOpen: false, searchOpen: false, holding: false, onControl: false };
@@ -1127,8 +1096,7 @@ test('player title parts (#29): Show - Episode - S01E37, only the code is kept w
   assert.equal(playerTitleText({ kind: 'file', rec: null, title: 'clip', code: '' }), 'clip');
 });
 const noComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1');
-test('fullscreen routes (#73): playsinline on every device, and the route list is for the STAGE: the video is never the target and webkitEnterFullscreen is never a route', () => {
-  for (const ua of ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.20.05', '']) assert.equal(playsInline(ua), true, 'playsinline for ' + ua);   // iPhone included: iOS must never take the video to its own player
+test('fullscreen routes (#73): the route list is for the STAGE: the video is never the target and webkitEnterFullscreen is never a route', () => {
   assert.deepEqual(fullscreenRoutes({ requestFullscreen() {}, webkitRequestFullscreen() {} }), ['requestFullscreen', 'webkitRequestFullscreen']);
   assert.deepEqual(fullscreenRoutes({ requestFullscreen() {}, webkitEnterFullscreen() {} }), ['requestFullscreen'], 'the iOS native route is not offered');
   assert.deepEqual(fullscreenRoutes({ webkitEnterFullscreen() {} }), [], 'a video that only has the native route gets none: the stage is the fullscreen on iPhone');
@@ -1172,7 +1140,7 @@ test('player (#73): no native controls attribute, no picture-in-picture, no nati
   const p = raw.slice(raw.indexOf('function openPlayer('), raw.indexOf('function closePlayer('));
   const v = p.match(/const video = h\('video', (\{[^}]*\})/)[1];
   assert.ok(!/\bcontrols\b/.test(v) && !/\.controls\b|setAttribute\('controls'/.test(src), 'the controls attribute is never set');
-  assert.ok(/playsinline: playsInline\(navigator\.userAgent\)/.test(v) && /disablepictureinpicture: ''/.test(v) && /controlslist: 'nofullscreen'/.test(v));
+  assert.ok(/playsinline: ''/.test(v) && !/navigator\.userAgent/.test(v) && /disablepictureinpicture: ''/.test(v) && /controlslist: 'nofullscreen'/.test(v));
   assert.ok(/video\.disablePictureInPicture = true/.test(p));
   assert.ok(!/noremoteplayback|disableRemotePlayback/i.test(src), 'AirPlay is not switched off');
   // one player: every play link, Restart, recents tile, Random, shake pick and deep link is a #/play/ hash, and route() is the only caller of openPlayer
@@ -1278,9 +1246,9 @@ test('detail titles (#27): no text-wrap balance, no page width cap on the movie 
 });
 
 // ------------------------------------------------------------------ the notch (#28) --
-import { playerTitleParts, playerTitleText, playsInline, fullscreenRoutes } from '../web/lib.js';
+import { playerTitleParts, playerTitleText, fullscreenRoutes } from '../web/lib.js';
 import { PLAY_GLYPH, PLAY_SHIFT, PLAY_GROW, playPath, NOTCH_PLAY_ICON_5_43, NOTCH_PLAY_INK_KEPT, NOTCH_PLAY_TRANSLATE } from '../web/lib.js';
-import { notchGeometry, roundedPolygon, notchPath, notchArc, NOTCH_GAP, NOTCH_BAND_MIN, notchRadius, ROW_PAD_R, NOTCH_PAD, NOTCH_BELOW, NOTCH_PLAY, NOTCH_PLAY_WALL, NOTCH_PLAY_TILE, NOTCH_PLAY_SPAN, NOTCH_PLAY_SHIFT, NOTCH_PLAY_INK, NOTCH_PLAY_ICON, NOTCH_PLAY_ICON_BEFORE, NOTCH_PLAY_SHRINK, playLayout, ROW_PAD, STRIP_GAP as GAP47, NOTCH_EXTRA, NOTCH_TILE_GROW } from '../web/lib.js';
+import { notchGeometry, notchPath, notchArc, NOTCH_GAP, NOTCH_BAND_MIN, notchRadius, ROW_PAD_R, NOTCH_PAD, NOTCH_BELOW, NOTCH_PLAY, NOTCH_PLAY_WALL, NOTCH_PLAY_TILE, NOTCH_PLAY_SPAN, NOTCH_PLAY_SHIFT, NOTCH_PLAY_INK, NOTCH_PLAY_ICON, NOTCH_PLAY_ICON_BEFORE, NOTCH_PLAY_SHRINK, playLayout, ROW_PAD, STRIP_GAP as GAP47, NOTCH_EXTRA, NOTCH_TILE_GROW } from '../web/lib.js';
 const SR = { left: 14, right: 157, top: 26, bottom: 106 }, BR = { left: 740, right: 820, top: 26, bottom: 106 };   // the 834 px iPad: buttons 80 px tall, 26 px under the top, 14 px from the edges
 test('notch geometry (#35, #43, #53): the notch ends level with the controls (it hung 8 px lower until 5.20), its tiles are as tall as the controls; the walls are the scoop radius out from the buttons', () => {
   const g = notchGeometry(SR, BR), a = notchArc(SR, BR);
@@ -1313,7 +1281,6 @@ test('notch path (#35, #43, #46): the notch part only: one closed shape that run
   const tan = Math.atan2(a.R - 0, 0) * 180 / Math.PI;                                                                // radius vector at the top of the circle is (0, -R): tangent is perpendicular, 0 degrees to the top edge
   assert.equal(Math.round(Math.abs(90 - tan)), 0);
   assert.equal(n.r, 40, 'the bottom corners are the corner buttons\' radius (half of their 80 px height), not a constant of their own'); assert.ok(n.d.includes(`V${bottom - n.r}`));
-  assert.equal(roundedPolygon([[0, 0], [10, 0], [10, 10], [0, 10]], [0, 0, 0, 0]).length, 4);
   const tight = notchPath(300, { left: 0, right: 130, top: 20, bottom: 100 }, { left: 160, right: 240, top: 20, bottom: 100 }, 120);
   assert.ok(tight.r >= 0 && Number.isFinite(tight.r));
 });
@@ -3071,7 +3038,7 @@ test('#77 static: portrait only: no top offset on the info column, the title pul
 // ------------------------------------------------------------------ show page header (#81) --
 test('#81 static: a white filled star before the score (one nowrap piece with the number), the facts line 14% smaller, the dice is one path with the pips as holes', () => {
   const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8'), css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.equal(scoreParts(8.7)[0].star, true, 'the score carries the star'); assert.equal(scoreParts(8.7, 94)[1].star, undefined, 'Rotten Tomatoes does not'); assert.equal(scoreParts(8.7, null, true)[0].star, false, 'the text-glyph form already has its own star');
+  assert.equal(scoreParts(8.7)[0].star, true, 'the score carries the star'); assert.equal(scoreParts(8.7, 94)[1].star, undefined, 'Rotten Tomatoes does not');
   assert.ok(/x\.star \? icon\('star'\) : null, x\.text/.test(app) && /h\('span', \{ class: 'nw' \}, typeof x === 'object' \? h\('span', \{ class: 'score'/.test(app), 'the star is inside the .nw piece, before the number');
   assert.ok(/\.score svg \{[^}]*width: \.9em; height: \.9em;[^}]*color: #fff;/.test(css) && /svg\.solid \{ fill: currentColor; \}/.test(css), 'white, filled, .9 of the line\'s font size');
   assert.ok(/--meta-show: clamp\(19px, 3\.44vw, 33px\)/.test(css) && /\.showhead \.meta \{[^}]*font-size: var\(--meta-show\)/.test(css) && /\.showinfo \.meta \{ font-size: clamp\(19px, 2\.24vw, 26px\); \}/.test(css), 'the sizes: 22 to 38 px becomes 19 to 33 px (portrait), 22 to 30 px becomes 19 to 26 px (landscape)');
@@ -3165,12 +3132,11 @@ test('#77 WebKit (top.mjs): in portrait the title\'s cap-height top is level wit
 });
 
 // ---- #76 (5.42.0): on a show page the score is plain inline text at the start of the facts line, not a pill
-import { scoreParts, factGroups, factsText, LEAD_GLYPHS } from '../web/lib.js';
+import { scoreParts, factGroups } from '../web/lib.js';
+const factsText = (parts) => factGroups(parts).flat().map((x) => (typeof x === 'object' ? x.text : String(x))).join(' - ');   // the facts line as plain text
 test('#76 scoreParts / factGroups / factsText: the score leads the line as plain text; an unknown value leaves no separator; a lead value shares a group with the part after it', () => {
-  assert.equal(LEAD_GLYPHS, false, 'bare numbers by default (the glyphs are one flag away)');
   assert.deepEqual(scoreParts(9.2, 94).map((p) => p.text), ['9.2', '94%']);
   assert.deepEqual(scoreParts(9.2, 94).map((p) => p.label), ['Score 9.2 out of 10', 'Rotten Tomatoes 94 percent']);
-  assert.deepEqual(scoreParts(8.4, 92, true).map((p) => p.text), ['★ 8.4', '🍅 92%'], 'the glyph form is the movie page\'s own scoreText/rtText');
   assert.deepEqual(scoreParts(undefined, undefined), []); assert.deepEqual(scoreParts(11, 120), []);
   assert.equal(factsText([...scoreParts(8.4), runtime(22), 1991, 'TV-G']), '8.4 - 22 min - 1991 - TV-G');
   assert.equal(factGroups([...scoreParts(8.4), runtime(22), 1991, 'TV-G'])[0][0].text, '8.4', 'the score is the first piece of the line');
@@ -3178,8 +3144,7 @@ test('#76 scoreParts / factGroups / factsText: the score leads the line as plain
   // a missing score: the line is the old line, with no stray separator at either end
   const none = factsText([...scoreParts(undefined, undefined), runtime(22), undefined, 'TV-G']);
   assert.equal(none, '22 min - TV-G'); assert.ok(!/^ ?-|- ?$|-  -/.test(none));
-  assert.equal(factsText([...scoreParts(undefined), '1 season', '50 episodes']), metaLine(['1 season', '50 episodes']), 'same text as metaLine when nothing leads');
-  assert.equal(factsText([...scoreParts(8.4), runtime(22), 1991, 'TV-G']), '8.4 - ' + metaLine([runtime(22), 1991, 'TV-G']));
+  assert.equal(factsText([...scoreParts(undefined), '1 season', '50 episodes']), '1 season - 50 episodes', 'the plain line when nothing leads');
   // grouping: the score and what follows it never come apart; every other part is its own group
   assert.deepEqual(factGroups([...scoreParts(9.2), '3 seasons', '149 episodes']).map((g) => g.length), [2, 1]);
   assert.deepEqual(factGroups([...scoreParts(9.2, 94), '3 seasons', '149 episodes']).map((g) => g.length), [2, 1, 1]);
@@ -3511,7 +3476,7 @@ test('/secure (#83, 5.50.1): the flow walk: nothing done to all done, the https 
 });
 
 // ---- #85 (5.51.0): sort polish: the sort control's teal, solid icons, a triangle for direction, a Duration sort, a 4 px top band
-import { medianDuration, durationOf, SORT_KEYS } from '../web/lib.js';
+import { medianDuration, durationOf } from '../web/lib.js';
 const POLISH = (f) => new URL('../claudedocs/research/2026-12-10-sort-polish/' + f, import.meta.url);
 const APP85 = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
 const ICONS85 = new Function('playPath', 'return ' + APP85.slice(APP85.indexOf('const ICONS = {') + 14, APP85.indexOf('};\nconst icon = ') + 1))(() => '');   // the icon table as the app builds it
@@ -3540,7 +3505,6 @@ test('#85 Duration order: short first, a missing runtime last in both directions
 test('#85 the sort modes: Duration is on the home lists and on the show page, every mode has a solid icon in the 24 px box, the show page keeps its own order', () => {
   assert.deepEqual(GRID_SORTS.map((x) => x[0]), ['title', 'year', 'score', 'duration']);
   assert.deepEqual(SHOW_SORTS.map((x) => x[0]), ['order', 'title', 'year', 'score', 'duration']);
-  assert.deepEqual(SORT_KEYS, ['order', 'title', 'year', 'score', 'duration']);
   const map = APP85.match(/const SORT_ICON = (\{[^}]*\})/)[1];
   const SORT_ICON = new Function('return ' + map)();
   assert.deepEqual(SORT_ICON, { title: 'az', year: 'calendar', score: 'star', duration: 'hourglass', order: 'list' });

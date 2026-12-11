@@ -5,7 +5,7 @@ import {
   h, mediaPath, sortKey, runtime, epCode, durationOf,
   makeStore, KEYS, favKey, toggleFavorite, pickRandomEpisode, allEpisodes, randomPool, randomLabel,
   defaultSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, scoreParts, factGroups, playPath, episodeRows, nextScope, pressedTab, searchHits, hitMeta,
-  sortMenuModel, pullReady, pullFrame, PULL_SPIN_MS, markRefresh, takeRefresh, calmRoute, pullAxis, pullMayStart, GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry, stillOf, buildMediaIndex, playerTitleParts, playerTitleText, playsInline, fullscreenRoutes,
+  sortMenuModel, pullReady, pullFrame, PULL_SPIN_MS, markRefresh, takeRefresh, calmRoute, pullAxis, pullMayStart, GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry, stillOf, buildMediaIndex, playerTitleParts, playerTitleText, fullscreenRoutes,
   DEVICE_KEY, GUEST, deviceFingerprint, startProfile, readIdentity, identityDecision, pkey, favEntryKey, recentEntryKey, sortEntryKey, playedEntryKey, favoritesOf, recentOf, sortsOf, playedMap,
   voicePromptOn, shouldPlayPrompt, withVoicePref, UI_KEY, fitCaption, stripRows, tileLabel, pressReducer, STRIP_GAP, LONGPRESS_MS, notchGeometry, notchPath, notchMode, stripFit, isLatestTile, TOGGLE_POP_DELAY_MS, TOGGLE_POP_FAILSAFE_MS, togglePopNext, WOBBLE_LEVELS, wobbleOf, withWobble, motionCapable, needsMotionPermission, tiltState, tiltStep, tiltAllowed, shakeMagnitude, shakeState, shakeStep, shakeAllowed, shakeTarget, NOTCH_PAD, playLayout, ROW_PAD, NOTCH_BELOW, tileWidth, backoffMs, migrationEntries, createProfileState,
   posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, shouldCloseMenu, MENU_LABEL,
@@ -338,7 +338,7 @@ function renderRows() {
 }
 
 /** The facts line as nowrap pieces, each carrying its trailing ' -', so a narrow tile wraps between pieces and never starts a line with a dash.
- *  Same text as metaLine(), plus (#76) the score first: a lead part (score, Rotten Tomatoes) is plain inline text in the line's own colour and weight and
+ *  The score leads: a lead part (score, Rotten Tomatoes) is plain inline text in the line's own colour and weight and
  *  keeps its aria-label. It shares a group with the part after it (factGroups): the group is one inline-block, so the two stay on a line together; only
  *  when the group is wider than the whole column does it wrap inside, and then only at its own separator, never inside a piece. */
 function factNodes(parts) {
@@ -355,7 +355,7 @@ function factNodes(parts) {
 const metaSpans = (parts) => h('span', { class: 'epmeta' }, factNodes(parts));
 
 /** The movie page's facts line with the score chips inline at its end: the last fact and the chips share one nowrap piece, so the
- *  chips wrap together with it and never sit alone on a line. Same text as metaLine(). */
+ *  chips wrap together with it and never sit alone on a line. */
 function movieFacts(parts, chipNodes) {
   const ps = parts.filter((x) => x !== null && x !== undefined && x !== '' && x !== 0);
   const pieces = ps.map((x, i) => (i < ps.length - 1 ? [h('span', { class: 'nw' }, x + ' -'), ' '] : [h('span', { class: 'nw' }, String(x), ...chipNodes)])).flat();
@@ -414,7 +414,7 @@ function openPlayer(m, path, link) {
   if (S.player) { S.player.stop(); S.player.video.pause(); }  // a second play link while one is open: the first video must not play on behind the new one
   // The media layer (#73): the video with NO native controls (no `controls` attribute, ever), playsinline on every device (iOS must never take it to its own
   // full-screen player), no picture-in-picture and no native fullscreen button. Our controls layer is the only player UI, for every way a video starts.
-  const video = h('video', { playsinline: playsInline(navigator.userAgent), preload: 'metadata', disablepictureinpicture: '', controlslist: 'nofullscreen', 'x-webkit-airplay': 'allow', 'aria-label': m.title });   // x-webkit-airplay: prefer video receivers (#74); never muted or audio-only by us
+  const video = h('video', { playsinline: '', preload: 'metadata', disablepictureinpicture: '', controlslist: 'nofullscreen', 'x-webkit-airplay': 'allow', 'aria-label': m.title });   // x-webkit-airplay: prefer video receivers (#74); never muted or audio-only by us
   video.disablePictureInPicture = true;
   if (link.autoplay) video.autoplay = true;
   // The picture (the episode still, else the poster) is drawn over the video until it is really playing; the native poster attribute

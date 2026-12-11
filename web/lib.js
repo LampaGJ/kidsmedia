@@ -34,18 +34,6 @@ export function runtime(min) {
   return min < 60 ? min + ' min' : Math.floor(min / 60) + ' h' + (min % 60 ? ' ' + (min % 60) + ' min' : '');
 }
 
-/** Stable hue 0-359 for a title (fallback tile colour). */
-export function hue(title) {
-  let n = 0;
-  for (const c of title) n = (n * 31 + c.codePointAt(0)) >>> 0;
-  return n % 360;
-}
-
-export function epLabel(ep) {
-  if (ep.episode == null) return '';
-  return ep.episodeEnd ? ep.episode + '-' + ep.episodeEnd : String(ep.episode);
-}
-
 // ------------------------------------------------------------------ v1 store --
 // One store per browser profile (there are no accounts). Keys are namespaced and versioned. When
 // storage is unavailable (private mode, blocked) everything still works for the session, in memory.
@@ -53,7 +41,6 @@ export const KEYS = {
   favorites: 'km.v1.favorites',   // ["movie:m-up", "show:s-bluey"]
   played: 'km.v1.played',         // { "<file path>": <ms timestamp> }
   recent: 'km.v1.recent',         // [{ kind, id, ts }] newest first, one per title
-  lastPick: 'km.v1.lastpick',     // { "<show id>": "<file path>" } last random pick, to avoid a repeat
   prefs: 'km.v1.prefs',           // { scope, ... }
   sort: 'km.v1.sort',             // { all|movies|shows|show: { key, dir } }
 };
@@ -102,15 +89,6 @@ export function pickRandomEpisode(show, lastPath, rand = Math.random, active = n
   return pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))];
 }
 
-/** First episode (in show order) not yet played, as {season, ep} indexes; the first episode when all are played. */
-export function nextUnwatched(show, played) {
-  for (let si = 0; si < show.seasons.length; si++) {
-    const eps = show.seasons[si].episodes;
-    for (let ei = 0; ei < eps.length; ei++) if (!played[eps[ei].path]) return { season: si, ep: ei };
-  }
-  return { season: 0, ep: 0 };
-}
-
 /** 'S01E02', 'S02E05-E06', 'E7' (no season), or '' */
 export function epCode(season, ep) {
   if (ep.episode == null) return '';
@@ -118,21 +96,11 @@ export function epCode(season, ep) {
   return season != null ? 'S' + String(season).padStart(2, '0') + e : e;
 }
 
-/** '22 min - 1991 - TV-G'; unknown parts are left out with no dangling separator. */
-export const metaLine = (parts) => parts.filter((p) => p !== null && p !== undefined && p !== '' && p !== 0).join(' - ');
-
 // ------------------------------------------------------------- sort + filter --
 // Sort keys: 'order' (season, then episode: 1-2-3), 'title' (A-Z), 'year', 'score', 'duration' (#85: runtime).
 // Default direction per key: order, title and duration ascending (short first), year and score descending (newest / best first).
-export const SORT_KEYS = ['order', 'title', 'year', 'score', 'duration'];
 export const DEFAULT_DIR = { order: 'asc', title: 'asc', year: 'desc', score: 'desc', duration: 'asc' };
 export const defaultSort = (key) => ({ key, dir: DEFAULT_DIR[key] || 'asc' });
-
-/** Tap on a sort pill: a different key starts at its default direction; the same key flips direction. */
-export function nextSort(cur, key) {
-  if (!cur || cur.key !== key) return defaultSort(key);
-  return { key, dir: cur.dir === 'asc' ? 'desc' : 'asc' };
-}
 
 const missing = (v) => v === null || v === undefined || v === '' || (typeof v === 'number' && Number.isNaN(v));
 function cmpVal(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
@@ -225,15 +193,11 @@ export const scoreText = (s) => (typeof s === 'number' && s >= 0 && s <= 10 ? '�
 /** '🍅 92%', or '' when unknown. */
 export const rtText = (p) => (typeof p === 'number' && p >= 0 && p <= 100 ? '🍅 ' + Math.round(p) + '%' : '');
 
-/** (#76) Whether the lead values carry their glyphs ('★ 9.2', '🍅 94%') or are bare numbers ('9.2', '94%'). Bare is chosen: the owner's own example lines are bare, and the
- *  star costs about 22 px, enough that on a 393 px iPhone in portrait '★ 7.8 -' stood alone on a line in an episode tile (measured, claudedocs/research/2026-12-10-show-score-inline).
- *  Flip it here to bring the glyphs back; nothing else changes. */
-export const LEAD_GLYPHS = false;
 /** (#76) The values that LEAD a show's facts line or an episode's, as plain text with no pill: [{ text: '9.2', label: 'Score 9.2 out of 10', lead: true }, ...].
- *  The score first, then Rotten Tomatoes. A value that is unknown is left out, so nothing stands in its place. The label is what a screen reader says. */
-export const scoreParts = (score, rt, glyphs = LEAD_GLYPHS) => [
-  scoreText(score) && { text: glyphs ? scoreText(score) : score.toFixed(1), label: 'Score ' + score.toFixed(1) + ' out of 10', lead: true, star: !glyphs },   // #81: star: the show header and the episode rows draw a white filled star before this value (app.js factNodes)
-  rtText(rt) && { text: glyphs ? rtText(rt) : Math.round(rt) + '%', label: 'Rotten Tomatoes ' + Math.round(rt) + ' percent', lead: true },
+ *  The score first, then Rotten Tomatoes, as bare numbers (the movie page's scoreText and rtText carry the glyphs). A value that is unknown is left out, so nothing stands in its place. The label is what a screen reader says. */
+export const scoreParts = (score, rt) => [
+  scoreText(score) && { text: score.toFixed(1), label: 'Score ' + score.toFixed(1) + ' out of 10', lead: true, star: true },   // #81: star: the show header and the episode rows draw a white filled star before this value (app.js factNodes)
+  rtText(rt) && { text: Math.round(rt) + '%', label: 'Rotten Tomatoes ' + Math.round(rt) + ' percent', lead: true },
 ].filter(Boolean);
 
 /** (#76) A facts line as groups of parts that never break apart. A part is a string, a number or { text, label, lead }. Empty parts drop out, so a missing
@@ -249,8 +213,6 @@ export function factGroups(parts) {
   }
   return groups;
 }
-/** The plain text of factGroups(): '8.4 - 22 min - 1991 - TV-G'. */
-export const factsText = (parts) => factGroups(parts).flat().map((x) => (typeof x === 'object' ? x.text : String(x))).join(' - ');
 
 // ------------------------------------------------------------ footer tabs --
 /**
@@ -394,13 +356,6 @@ export function playerTitleParts(m) {
 }
 /** The same line as plain text, for the accessible name. */
 export const playerTitleText = (m) => playerTitleParts(m).map((p) => p.t).join(' - ');
-/**
- * Whether the video gets the `playsinline` attribute: on EVERY device (#73). Until 5.43 iPhone was the exception (a video without it goes to
- * iOS's own full-screen player at play(), with native controls our layer can never sit over); now the custom controls are the only player UI,
- * so iOS must never take the video. "Fullscreen by default" on iPhone is the stage filling the viewport in CSS. The argument (the user agent)
- * is kept so the call sites and the old signature stay as they were.
- */
-export const playsInline = (_ua) => true;
 /**
  * The fullscreen routes an ELEMENT offers, in the order to try them: the standard one, then the WebKit element one (iPad). The target is
  * always the player's STAGE (the container of the media, camera and controls layers), never the <video>: a fullscreen video hides every
@@ -977,7 +932,6 @@ export const motionMs = (base, spd) => Math.round(base * (Number.isFinite(spd) &
 // The row of mini tiles between the sort control and the search button: the newest play of each title, newest on the left,
 // as tall as the sort control, only as many as fully fit, one tile per show or movie, tap opens, hold plays.
 export const STRIP_GAP = 14;           // between tiles (v5.15, #47: was 8 px)
-export const STRIP_PAD = 12;           // from the sort control and from the search button
 // The notch (v4.6, #28): the recents sit in a black 80% tab attached to the top edge between the sort and search buttons, wider at the
 // top (the slanted ends), flat bottom with rounded corners, a Play button at its left end, then the tiles.
 export const NOTCH_GAP = 24;           // v5.11.1 (#43): the most air between a corner button's round end and the notch's scoop (it was 6 px in 5.4.0)
@@ -1096,26 +1050,6 @@ export function notchPath(vw, sr, br, bottom, rb = notchRadius(sr, br)) {
     `H${f(x1 + r)}`, `A${f(r)} ${f(r)} 0 0 1 ${f(x1)} ${f(bottom - r)}`, `V${f(cy)}`, `A${f(R)} ${f(R)} 0 0 0 ${f(cxL)} ${f(yB)}`, 'Z'].join('');
   return { d, R, cy, cxL, cxR, x1, x2, bandBottom: yB, gap: a.gap, r };
 }
-export function roundedPolygon(pts, radii, steps = 10) {
-  const out = [], n = pts.length;
-  for (let i = 0; i < n; i++) {
-    const p = pts[i], r = radii[i] || 0;
-    if (!r) { out.push(p); continue; }
-    const a = pts[(i + n - 1) % n], b = pts[(i + 1) % n];
-    const v1 = [a[0] - p[0], a[1] - p[1]], v2 = [b[0] - p[0], b[1] - p[1]];
-    const l1 = Math.hypot(...v1), l2 = Math.hypot(...v2);
-    const u1 = [v1[0] / l1, v1[1] / l1], u2 = [v2[0] / l2, v2[1] / l2];
-    const cos = Math.max(-1, Math.min(1, u1[0] * u2[0] + u1[1] * u2[1])), ang = Math.acos(cos);   // the interior angle at p
-    const d = Math.min(r / Math.tan(ang / 2), l1 / 2, l2 / 2), rr = d * Math.tan(ang / 2);        // tangent distance, and the radius that fits
-    const t1 = [p[0] + u1[0] * d, p[1] + u1[1] * d], t2 = [p[0] + u2[0] * d, p[1] + u2[1] * d];
-    const bis = [u1[0] + u2[0], u1[1] + u2[1]], bl = Math.hypot(...bis);
-    const c = [p[0] + (bis[0] / bl) * (rr / Math.sin(ang / 2)), p[1] + (bis[1] / bl) * (rr / Math.sin(ang / 2))];   // the arc's centre
-    let s0 = Math.atan2(t1[1] - c[1], t1[0] - c[0]), s1 = Math.atan2(t2[1] - c[1], t2[0] - c[0]);
-    let da = s1 - s0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
-    for (let k = 0; k <= steps; k++) { const t = s0 + (da * k) / steps; out.push([c[0] + rr * Math.cos(t), c[1] + rr * Math.sin(t)]); }
-  }
-  return out;
-}
 export const LONGPRESS_MS = 450;       // the hold that plays
 export const LONGPRESS_SLOP = 8;       // finger movement (px) that turns a hold into nothing
 /** Every recents tile is the vertical 2:3 poster of its movie or show (#30), h tall; the kind no longer changes the shape. */
@@ -1137,11 +1071,6 @@ export function stripFit(kinds, h, width, gap = STRIP_GAP) {
  * button) when its tile room holds at least 2 tiles, else 'row' (the full-width second row under the controls).
  */
 export const notchMode = (h, gapRoom, gap = STRIP_GAP) => (stripFit(['movie', 'movie'], h, gapRoom, gap) >= 2 ? 'gap' : 'row');
-/** The notch's mode and how many of the tiles (kinds, newest first) fit whole into its room; the order is never changed to squeeze more in. */
-export function stripPlacement(kinds, h, gapRoom, rowRoom, gap = STRIP_GAP) {
-  const mode = notchMode(h, gapRoom, gap);
-  return { mode, n: stripFit(kinds, h, mode === 'gap' ? gapRoom : rowRoom, gap) };
-}
 /**
  * The TV / Movies toggle (#31): the two ovals overlap by TAB_OVERLAP of their own end padding p, so the space between the labels with
  * neither selected is (2 - TAB_OVERLAP) * p and the neighbouring label stands (1 - TAB_OVERLAP) * p clear of a selected oval. At 1 the
@@ -1154,15 +1083,9 @@ export function tabPad(inner, l1, l2, min = 22, max = 64) {
   const p = (inner - l1 - l2) / (4 - TAB_OVERLAP);
   return Number.isFinite(p) ? Math.min(max, Math.max(min, p)) : min;
 }
-/** One tile per show or movie: the newest row of each (rows come newest first). */
-export function onePerTitle(rows) {
-  const seen = new Set(), out = [];
-  for (const r of rows) { const k = r.kind + ':' + r.id; if (!seen.has(k)) { seen.add(k); out.push(r); } }
-  return out;
-}
 /** The tiles of the strip from the profile's recent entries: titles the catalogue still has, one per title. */
 export function stripRows(state, hasTitle, max = CONTINUE_MAX) {
-  return onePerTitle(recentOf(state, Infinity).filter((r) => hasTitle(r.kind + ':' + r.id))).slice(0, max);
+  return recentOf(state, Infinity).filter((r) => hasTitle(r.kind + ':' + r.id)).slice(0, max);
 }
 export const tileLabel = (kind, title) => `${title}, tap to open, hold for ${kind === 'movie' ? 'play and restart' : 'play, restart and random'}`;
 /**
@@ -1361,12 +1284,10 @@ export function menuPosition(rect, mw, mh, vw, vh, edge = 8, gap = 10) {
 export const sortMenuModel = (defs, curKey) => defs.map(([key, label]) => ({ key, label, selected: key === curKey }));
 
 /**
- * Pull to refresh. The finger travels `dy` px; the indicator follows with rubber-band resistance: the offset climbs fast at first and
- * flattens towards PULL_MAX (an exponential, so it never passes it). The reload fires when the FINGER has gone PULL_FIRE px, which the
- * indicator shows by turning "ready" a little before the release.
+ * Pull to refresh. The reload fires when the FINGER has gone PULL_FIRE px, which the indicator shows by turning "ready" a little before the
+ * release. A touch that has moved PULL_START px has chosen its direction (pullAxis).
  */
-export const PULL_MAX = 110, PULL_FIRE = 150, PULL_START = 10;
-export const pullOffset = (dy) => (dy > 0 ? Math.round(PULL_MAX * (1 - Math.exp(-dy / (PULL_MAX * 1.4))) * 100) / 100 : 0);
+export const PULL_FIRE = 150, PULL_START = 10;
 export const pullReady = (dy) => dy >= PULL_FIRE;
 /** Which way a touch is going once it has moved PULL_START px: 'v' (down: a pull), 'h' (a swipe: leave it alone), 'up' (scrolling), '' (not decided yet). */
 export const pullAxis = (dx, dy) => {

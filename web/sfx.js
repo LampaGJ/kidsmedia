@@ -15,7 +15,7 @@ const BASE = 'audio/sfx/';
 const AC = typeof window !== 'undefined' ? (window.AudioContext || window.webkitAudioContext) : null;
 let ctx = null, getUi = () => null, reducedMq = null, loading = null, dbg = null;
 const buffers = new Map(), gains = new Map(), lastAt = new Map(), downAt = new Map();
-const stats = { state: null, baseLatency: null, outputLatency: null, bytes: 0, wallMs: null, decodeMs: 0, clips: 0, lastDown: 0, last: null, byEvent: {} };
+const stats = { state: null, baseLatency: null, outputLatency: null, bytes: 0, wallMs: null, decodeMs: 0, clips: 0, lastDown: 0, last: null };
 
 const decode = (data) => new Promise((ok, no) => { const p = ctx.decodeAudioData(data, ok, no); if (p && p.catch) p.catch(no); });   // the callback form is the one older Safari has
 function makeCtx() {
@@ -56,7 +56,7 @@ function resume() {
 
 function note(event, from, tStart) {
   const ms = latencyMs(stats.lastDown, tStart);
-  stats.last = { event, from, ms, state: ctx.state }; stats.byEvent[event] = stats.last;
+  stats.last = { event, from, ms, state: ctx.state };
   stats.outputLatency = ctx.outputLatency ?? null; stats.baseLatency = ctx.baseLatency ?? null;
   paintDebug();
 }
