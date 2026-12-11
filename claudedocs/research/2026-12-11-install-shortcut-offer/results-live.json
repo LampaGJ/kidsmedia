@@ -1,0 +1,35 @@
+{
+ "base": "http://kidsmedia.local",
+ "at": "2026-12-11T23:25:29.005Z",
+ "A_fresh": {
+  "card": {
+   "word": "Install Shortcut",
+   "href": "/ca/KidsMediaSetup.shortcut",
+   "disabled": null
+  },
+  "tap": {
+   "download": "KidsMediaSetup.shortcut",
+   "url": "http://kidsmedia.local/ca/KidsMediaSetup.shortcut"
+  }
+ },
+ "B_added_true_no_time": {
+  "card": {
+   "word": "Install Shortcut",
+   "href": "/ca/KidsMediaSetup.shortcut",
+   "disabled": null
+  },
+  "tap": {
+   "download": "KidsMediaSetup.shortcut",
+   "url": "http://kidsmedia.local/ca/KidsMediaSetup.shortcut"
+  }
+ },
+ "C_added_just_now": {
+  "card": {
+   "word": "Run Shortcut",
+   "href": "#",
+   "disabled": null
+  },
+  "tap": "not tapped"
+ },
+ "complete": true
+}
