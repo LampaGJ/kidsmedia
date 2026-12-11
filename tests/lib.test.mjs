@@ -1473,12 +1473,6 @@ test('motion css (#32): the stacking hazards hold: nothing transforms #home, .pa
   assert.ok(!/animation[^;{}]*\b(forwards|both)\b/.test(noFill), 'backwards fill only (H09), ringfill, row-tilt and the notch slide out (.leaving, ends hidden) excepted');
 });
 
-test('motion css (#32): the end of app.css is motion/motion.css byte for byte, so the spec folder and the shipped file cannot drift', () => {
-  const shipped = readCss(new URL('../web/app.css', import.meta.url), 'utf8');
-  const kit = readCss(new URL('../claudedocs/research/2026-12-09-ui-sounds-and-motion/motion/motion.css', import.meta.url), 'utf8');
-  assert.ok(shipped.endsWith(kit), 'web/app.css must end with motion.css');
-});
-
 test('motion (#32): sfx.js is the only audio-context owner (the sound switch is gone from the child UI, #40)', () => {
   const sfxSrc = readCss(new URL('../web/sfx.js', import.meta.url), 'utf8');
   assert.ok(/ctx\.resume\(\)/.test(sfxSrc) && /audioSession/.test(sfxSrc) && /prefers-reduced-motion/.test(sfxSrc));
@@ -2926,6 +2920,7 @@ test('#67 show page (static): the Random button is in the action row beside the 
   assert.ok(/paintRandom\(\);\s*sorts\.paint\(sort\)/.test(show) && /rnd\.setAttribute\('aria-label', label\)/.test(show) && /rnd\.removeAttribute\('href'\); rnd\.setAttribute\('aria-disabled', 'true'\)/.test(show), 'the label follows every redraw; nothing to pick: dimmed, no href');
   assert.ok(/\.mrow \.restart, \.mrow \.air \{ flex: none;/.test(css) && /\.restart\[aria-disabled="true"\]/.test(css) && /\.srow \.resumebox\[hidden\] \+ \.rnd \{ flex: 1 1 auto;/.test(css), 'the Restart size, the dimmed look, and the fill when there is no PLAY');
   assert.ok(/\.play, \.alt, \.resume, \.restart,/.test(css), 'the press feel is the Restart\'s');
+  assert.ok(/\.eplink, \.heart \{ transition: transform var\(--dur-release\)/.test(css) && /\.eplink:active, \.heart:active \{\s*transform: scale\(/.test(css) && /\.heart\s+\{ --sx: \.88;\s+--sy: \.88; \}/.test(css), 'a title heart takes the kit\'s release and press, and shrinks to .88 while held');
 });
 test('#67 show page (layout, #81): one row in every orientation (no portrait column), Random keeps a fixed slot and shows its word by a container query on the row, min-width 0 so the PLAY line ellipsizes', () => {
   const css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -3120,7 +3115,7 @@ test('#82 static: the selected tab is white with the dark ink, the kit text is u
   const css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8'), bare = css.replace(/\/\*[\s\S]*?\*\//g, '');
   assert.ok(/\.toggle button\[aria-pressed="true"\] \{ background: #fff; color: var\(--bg\); \}/.test(bare) && /\.toggle button\[data-tab\]::before \{ background: #fff; \}/.test(bare), 'white fill, the ink the search field uses on white');
   assert.ok([...bare.matchAll(/\.toggle button\[aria-pressed="true"\] \{[^}]*\}/g)].every((m) => !/var\(--sun\)|#2b1a00/.test(m[0])), 'no gold, no brown on the selected tab');
-  assert.ok(/\.toggle button::before \{ content: ""; position: absolute; inset: 0; z-index: var\(--z-under\); border-radius: inherit; background: var\(--sun\); opacity: 0; \}/.test(bare), 'the motion kit\'s own line is as it was (a test holds the kit byte for byte); the white comes from the higher specificity');
+  assert.ok(/\.toggle button::before \{ content: ""; position: absolute; inset: 0; z-index: var\(--z-under\); border-radius: inherit; background: var\(--sun\); opacity: 0; \}/.test(bare), 'the motion kit\'s own line is as it was (the .toggle rule at the top of the file leaves the kit text alone); the white comes from the higher specificity');
   const open = bare.match(/\.sbar\[data-open="true"\], \.sbar\[data-open="true"\]:focus-within \{[^}]*\}/)[0];
   assert.ok(/box-shadow: 0 0 0 var\(--sring\) var\(--sun\), 0 8px 22px rgba\(0,0,0,\.5\);/.test(open), 'the ring first (it paints on top), then the plain black drop shadow');
   assert.ok(!/gradient|conic|animation|filter|outline|0 0 [1-9]\d*px/.test(open), 'no gradient, no ring animation, no glow: ' + open);

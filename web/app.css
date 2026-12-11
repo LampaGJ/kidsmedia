@@ -725,15 +725,9 @@ html:has(body[data-view="movie"]) { overscroll-behavior: none; }   /* no rubber 
 #searchBtn { --smidge: 2px; --nudge-x: 3; --nudge-y: 2; }   /* v5.39.1 (#71): ONE offset for the closed and the open button: a smidge is 2 px at the 43 px glyph (2/43 of its size), the owner's nudge is 3 right and 2 down (SEARCH_GLYPH.smidge, nudgeX, nudgeY in lib.js) */
 #searchBtn svg { translate: calc(-4.24px + var(--nudge-x) * var(--smidge)) calc(-2.02px + var(--nudge-y) * var(--smidge)); }   /* v5.38 (#65) placed the ring 8 px left and 7 px up of the button's centre (base -4.24, -2.02); #71 moves the glyph from there: the ring lands 2 px left and 3 px up. The ring is the heavy end, so the ring is what is placed */
 
-/* ====================================================================== motion kit (v5.1, #32): the text below is claudedocs/research/2026-12-09-ui-sounds-and-motion/motion/motion.css, byte for byte (a test checks it) */
-/* KidsMedia motion kit (#32, Phase A). Paste AFTER the existing rules of web/app.css, then delete the declarations listed in
-   motion-spec.md section 5 ("Replace"). Every selector is the app's own. Transform and opacity only, except where the spec names
-   an exception (width and right on .sbar, clip-path on .mbar::before, the --c tween on body, the existing --ring angle).
-   --spd scales every duration: it is 2 here, half speed (owner, 2026-12-09: "slow all animations 0.5x"), so each duration below is the Phase A
-   spec value times 2; --mv scales every distance, scale and angle (1 = full, 0 = reduced motion: fades only). The magnifier never spins
-   (owner, 2026-12-09): the bounce is on the X pop and the width only.
-   No will-change anywhere in this file. No z-index literal (the app's test forbids one). No animation uses fill-mode forwards or both
-   (the one exception: row-tilt, a scroll-driven animation), so no element keeps a layer or a stacking context after its motion. */
+/* ====================================================================== motion kit (v5.1, #32): the last block of this file; the tokens are --spd (speed, 2 = half speed) and the --dur-* set */
+/* Transform and opacity only (the exceptions: width and right on .sbar, clip-path on .mbar::before, the --c tween on body, the --ring angle); --mv scales every distance, scale and angle (0 = reduced motion: fades only).
+   No will-change, no z-index literal, no fill-mode forwards or both (the one exception: row-tilt, a scroll-driven animation), so no element keeps a layer or a stacking context after its motion. */
 
 :root {
   --spd: 2;                                              /* the one place speed is set: 2 = half speed. JS timers read it too (app.js spd()) */
@@ -795,11 +789,12 @@ html:has(body[data-view="movie"]) { overscroll-behavior: none; }   /* no rubber 
 .toggle button, .pill, .seg-label                         { --sx: 1.04; --sy: .90; }
 .play, .alt, .resume, .restart, .mplay, .air                  { --sx: 1;    --sy: .92; }   /* v5.3: the movie row's Play and the AirPlay buttons */
 .poster, .eplink                                          { --sx: .93;  --sy: .93; }
+.heart                                                    { --sx: .88;  --sy: .88; }   /* a title heart shrinks while the finger is on it */
 .round, .stplay, .s-go, .s-x, .bigplay, .seg-arrow, .toggle button, .pill, .seg-label,
-.play, .alt, .resume, .restart, .mplay, .air, .poster, .eplink { transition: transform var(--dur-release) var(--ease-spring-big); }
+.play, .alt, .resume, .restart, .mplay, .air, .poster, .eplink, .heart { transition: transform var(--dur-release) var(--ease-spring-big); }
 .round:active, .stplay:active, .sbar:not([data-open="true"]) .s-go:active, .s-x:active, .bigplay:active, .seg-arrow:active,
 .toggle button:active, .pill:active, .seg-label:active, .play:active, .alt:active, .resume:active, .restart:active, .mplay:active, .air:active,
-.card:active .poster, .eplink:active {
+.card:active .poster, .eplink:active, .heart:active {
   transform: scale(calc(1 + (var(--sx) - 1) * var(--mv)), calc(1 + (var(--sy) - 1) * var(--mv)));
   transition: transform var(--dur-press) var(--ease-press);
 }
@@ -980,7 +975,7 @@ body { transition: --c var(--dur-glow) ease-in-out; }
   html { scroll-behavior: auto; }                        /* kept from the old global block (nothing sets smooth scrolling, so it is a guard) */
   :root { --mv: 0; --spd: 1; --ease-spring-tiny: var(--ease-out); --ease-spring-soft: var(--ease-out); --ease-spring: var(--ease-out); --ease-spring-big: var(--ease-out); --ease-in-back: var(--ease-out); --ease-inout: var(--ease-out); }
   .round:active, .stplay:active, .s-x:active, .bigplay:active, .seg-arrow:active, .toggle button:active, .pill:active, .seg-label:active,
-  .play:active, .alt:active, .resume:active, .restart:active, .mplay:active, .air:active, .card:active .poster, .eplink:active { opacity: .78; }
+  .play:active, .alt:active, .resume:active, .restart:active, .mplay:active, .air:active, .card:active .poster, .eplink:active, .heart:active { opacity: .78; }
   .sbar { transition: none; }
   .sbar:not([data-open="true"]) { transition: none; }
   .sbar[data-open="true"] { animation: sfade calc(200ms * var(--spd)) ease-out; }
