@@ -1,0 +1,337 @@
+{
+  "reviewer_id": "reuse",
+  "findings": [
+    {
+      "file": "web/app.css",
+      "line": "729-1018",
+      "summary": "The last 290 lines of app.css (the motion kit, 28% of the file) are a byte-for-byte twin of claudedocs/research/2026-12-09-ui-sounds-and-motion/motion/motion.css, held equal by a test, so every kit edit is a two-file edit; the kit header still says 'Paste AFTER the existing rules'.",
+      "cost": "low",
+      "edit": "Delete the endsWith test and stop treating the claudedocs copy as a source: delete claudedocs/research/2026-12-09-ui-sounds-and-motion/motion/motion.css (or mark it historical). Replace the header comment at web/app.css:729-736 with two lines that describe the tokens (--spd, --mv, the --dur-* and --ease-* tokens). Do this FIRST in the CSS stage: every other CSS finding that touches lines 729-1018 (the press lists at 794-805 and 979-990, the toggle rules at 912-915) is blocked by the byte test until it is gone.",
+      "tests": [
+        "tests/lib.test.mjs:1476-1480 (delete: shipped.endsWith(kit))",
+        "tests/lib.test.mjs:3068 (message text only: 'a test holds the kit byte for byte')"
+      ],
+      "behaviour_risk": "None for the shipped app: the claudedocs file is never served. The only loss is the drift guard, which exists only because the file is duplicated.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/lib.js",
+      "line": "38,44,106,122,127,132,253,1099,1141,1369",
+      "summary": "Ten lib.js exports are called by nothing the browser loads: hue (38), epLabel (44, app.js:821 defines its own local epLabel and no test calls this one), nextUnwatched (106), metaLine (122), SORT_KEYS (127), nextSort (132), factsText (253), roundedPolygon (1099), stripPlacement (1141), pullOffset (1369). app.js imports metaLine, nextSort, stripPlacement and pullOffset and never uses them.",
+      "cost": "low",
+      "edit": "Delete the ten exports (and the orphaned doc comment above roundedPolygon's neighbour if it no longer describes a function) together with the tests that exercise only them. Keep the constants and helpers that a test compares to a CSS number (tabPad, STRIP_PAD at 980, PULL_SIZE at 1379, PULL_MIN at 1381, GLYPH_SHIFT, GLYPH_NUDGE_X, SEARCH_GLYPH, TOGGLE_SCALE, NOTCH_ALPHA_BOTTOM, alignShifts, alignResidual) until the owner says those oracles can go; they are listed in clean_notes. For metaLine keep one copy only if the app.js comments at lines 334 and 351 ('same text') still point at it.",
+      "tests": [
+        "tests/lib.test.mjs:7 (import of nextUnwatched, metaLine) and 36-41 (nextUnwatched)",
+        "tests/lib.test.mjs:78-81 (metaLine) and 3111-3125 (factsText, metaLine)",
+        "tests/lib.test.mjs:86,100-104 (nextSort)",
+        "tests/lib.test.mjs:3200 (hue)",
+        "tests/lib.test.mjs:3457,3486 (SORT_KEYS)",
+        "tests/lib.test.mjs:664,742-748,900-902 (stripPlacement)",
+        "tests/lib.test.mjs:180,1000-1003 (pullOffset)",
+        "tests/lib.test.mjs:1283,1316 (roundedPolygon)"
+      ],
+      "behaviour_risk": "None at runtime: a grep of app.js, sfx.js, secure-state.js, index.html and secure.html finds no call. Each deleted test proves only the deleted function.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/app.js",
+      "line": "4-16",
+      "summary": "Nine names in the lib.js import lists are never used in app.js (fold, metaLine, nextSort, pullOffset, PULL_FIRE, stripPlacement, withSfxPref, sfxOn, sfxVolume), and two entries of the ICONS table (screen at 74, caret at 76) are never drawn.",
+      "cost": "low",
+      "edit": "Remove the nine names from the import at lines 5-13 and the two ICONS entries at 74 and 76. The module parses a shorter import list on a slow client; nothing else changes.",
+      "tests": [
+        "tests/lib.test.mjs:979 (asserts icon('caret') is NOT used: stays true)",
+        "tests/lib.test.mjs:3460 (slices the ICONS table by its text markers: unaffected)"
+      ],
+      "behaviour_risk": "None. Run node --test once to catch a test that pins the import text.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/app.js",
+      "line": "1423-1428,1436-1440,1443-1449",
+      "summary": "Three functions each write 'which page is visible' the same way (body.dataset.view, S.under, and the hidden flag of #home, #movie, #show through one Object.entries map); route()'s no-record branch (1424-1428) is showHomeView() with two extra calls.",
+      "cost": "low",
+      "edit": "Add one function showView(kind, rec) that sets document.body.dataset.view, S.under (rec ? kind + ':' + rec.id : null) and the three hidden flags from one list ['home', 'movie', 'show']. showDetail and showHomeView call it. route()'s no-record branch then calls showHomeView() and adds only scrollTo(0, 0) and the conditional renderStrip (it differs from showHomeView in exactly those two things: scrollTo, and renderStrip only when prev !== 'home').",
+      "tests": [],
+      "behaviour_risk": "Order of effects: showDetail sets data-arrive before the view flip; keep that line first. showHomeView calls renderStrip() unconditionally and route() only when prev !== 'home': keep that difference at the call sites. No test names these three functions.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/app.js",
+      "line": "826-836",
+      "summary": "resumeNodes(kind, rec) has movie branches (the Continue sub-line at 830, the Restart link at 834) that nothing calls: its only caller is openShow at line 935 with 'show'. The movie page builds its own Play and Restart row in openMovie (845-861), so the movie half is a second, dead copy of that row.",
+      "cost": "low",
+      "edit": "Make resumeNodes show-only: drop the kind parameter, the movie ternary on the sub line and the Restart push; call it as resumeNodes(rec) at line 935.",
+      "tests": [],
+      "behaviour_risk": "None while the single caller stays openShow. No test names resumeNodes.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/app.js",
+      "line": "167,237,255,286,553,1019,1037,1042,1207,1408,1420,1421,1445",
+      "summary": "The catalogue key 'movie:<id>' / 'show:<id>' is spelled out as kind + ':' + id thirteen times in app.js (plus lib.js:1165 in stripRows and lib.js:1609 in shakeTarget), while lib.js:80 already exports favKey(kind, id), which only heartBtn uses.",
+      "cost": "low",
+      "edit": "Add const catKey = (rec) => favKey(kindOf(rec), rec.id) in app.js (and use favKey(r.kind, r.id) for strip rows) and use it at those sites; in lib.js use favKey at 1165 and 1609. One definition of the key format that the state entries (fav:, recent:) also embed.",
+      "tests": [
+        "tests/lib.test.mjs:2919-2924 (the favourite key format is unchanged: still holds)",
+        "tests/lib.test.mjs:697 (builds the same string in a test: unaffected)"
+      ],
+      "behaviour_risk": "None if the format stays kind + ':' + id. The favourites and recents saved on the Pi use this exact string.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/app.js",
+      "line": "176,189,1215",
+      "summary": "Every image that fades in writes its own load listener (the poster at 176, the hero hi-res at 189, the search thumbnail at 1215): the same one line three times, and one listener per poster on a grid that holds every title.",
+      "cost": "low",
+      "edit": "One capture-phase listener at boot: document.addEventListener('load', (e) => { if (e.target.tagName === 'IMG') e.target.classList.add('in'); }, true) (load does not bubble, so capture is needed), and delete the three per-image addEventListener('load') calls. The CSS (.poster img.in and the hero and thumbnail twins) is unchanged. Keep the per-image error handlers (they need the record).",
+      "tests": [],
+      "behaviour_risk": "An image that finishes loading while still detached never reaches document and would stay at opacity 0. Poster and hit-row images are built and attached in the same task, and loading='lazy' images load only once attached, but check the home grid and search results on the iPad after the change.",
+      "confidence": "medium"
+    },
+    {
+      "file": "web/app.js",
+      "line": "449,954,1578",
+      "summary": "The 'Watched' mark is built in three places with the same element: h('span', { class: 'seen-mark', 'aria-label': 'Watched' }, '✓').",
+      "cost": "low",
+      "edit": "const seenMark = () => h('span', { class: 'seen-mark', 'aria-label': 'Watched' }, '✓'); use it at the three sites.",
+      "tests": [],
+      "behaviour_risk": "None.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/app.js",
+      "line": "762-769,1575",
+      "summary": "The heart's on/off look (aria-pressed and the 'Remove from favorites' / 'Add to favorites' label) is written twice: in heartBtn (the local label function at 762 and the click handler to 769) and again in the refresh loop at 1575 over .heart[data-key].",
+      "cost": "low",
+      "edit": "Hoist the label function and a paintHeart(button, on) to module level beside heartBtn; the click handler and the loop at 1575 both call paintHeart(b, favorites().includes(b.dataset.key)). Keep the pop burst and the sound in the click handler only.",
+      "tests": [
+        "tests/lib.test.mjs:2923 (counts heartBtn( calls: the definition and one call: unchanged)"
+      ],
+      "behaviour_risk": "None.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/app.js",
+      "line": "316,897",
+      "summary": "The 'last random pick' write store.set(pkey(S.ps.id, 'lastpick'), { ...lastPicks(), [id]: path }) appears twice (a favourite show's card at 316 and the show page's Random button at 897) beside the one reader lastPicks at 110.",
+      "cost": "low",
+      "edit": "const saveLastPick = (id, path) => store.set(pkey(S.ps.id, 'lastpick'), { ...lastPicks(), [id]: path }) next to lastPicks at line 110; call it at both sites.",
+      "tests": [
+        "tests/lib.test.mjs:2870 (a regex pins the literal store.set(...) text inside openShow: rewrite it to saveLastPick(rec.id, ep.path), same rule)"
+      ],
+      "behaviour_risk": "None.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/app.js",
+      "line": "48,1179,1181,1288,1330,1360",
+      "summary": "The profile's UI preferences are read as S.ps && S.ps.get(UI_KEY) (or the ternary at 48) six times, two of them as a local ui() closure (1288, 1360).",
+      "cost": "low",
+      "edit": "const uiPref = () => (S.ps ? S.ps.get(UI_KEY) : null) once near the S state; use it at all six sites and drop the two local closures.",
+      "tests": [],
+      "behaviour_risk": "None: the ternary form returns null where the && form returns a falsy S.ps (undefined or null), and every consumer treats both as 'no pref'.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/app.js",
+      "line": "859-860,891-892",
+      "summary": "The 'link that is switched off' state (no href, aria-disabled true, tabindex -1, and the reverse) is written out twice, for the movie page's Restart (859-860) and the show page's Random (891-892).",
+      "cost": "low",
+      "edit": "function setLink(a, href) { if (href) { a.href = href; a.removeAttribute('aria-disabled'); a.removeAttribute('tabindex'); } else { a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); a.tabIndex = -1; } }; call it in the openMovie paint (pass playHash(tg.path)) and in paintRandom (pass '#').",
+      "tests": [
+        "tests/lib.test.mjs:2871 (regexes pin rnd.removeAttribute('href'); rnd.setAttribute('aria-disabled', 'true') inside openShow: rewrite to the setLink call)"
+      ],
+      "behaviour_risk": "Restart's line 860 sets more than the shared four attributes (the cut-off text after tabIndex); read the full line and keep its extra attribute at the call site.",
+      "confidence": "medium"
+    },
+    {
+      "file": "web/app.js",
+      "line": "673,674,697,743,769,402,1135",
+      "summary": "The 700 ms and 480 ms removal times for the pop, nope, settle and fired classes are bare numbers (700 five times, 480 twice); they mirror CSS tokens (--dur-pop and its neighbours) by hand, so a CSS edit leaves the JS stale. The same holds for wait(240), wait(650), wait(260), wait(280), wait(1400) and burst(..., 1900).",
+      "cost": "low",
+      "edit": "Name the numbers once at the top of app.js (const POP_MS = 700, SETTLE_MS = 480) with a comment that says which --dur-* token each follows, and use them at the burst call sites. Leave the wait() values until a stage touches them.",
+      "tests": [
+        "tests/lib.test.mjs:3783 (pins burst(wand, 'pop-on', 700))",
+        "tests/lib.test.mjs:3929 (pins burst(saveBtn, 'pop-on', 700) and 'nope', 700)"
+      ],
+      "behaviour_risk": "None; both pinning regexes must accept the constant name instead of 700.",
+      "confidence": "medium"
+    },
+    {
+      "file": "web/lib.js",
+      "line": "794,804,807,818,905,909,927",
+      "summary": "The 'plain object, not null, not an array' test is spelled out five times inline (794, 804, 807, 905, 909) and twice as a named helper (the local plain at 818 and the module-level uiObj at 927, which do the same thing).",
+      "cost": "low",
+      "edit": "Move uiObj up beside the first use, name it plainObj (returns the value if it is a plain object, else {}), and use it in voicePromptOn (905), withVoicePref (909), the migration (794, 804, 807) and createProfileState (replacing the local plain at 818). At 794, 804 and 807 write const p = o.played; if (p && plainObj(p) === p) so the check keeps its meaning.",
+      "tests": [],
+      "behaviour_risk": "Low: the migration sites need 'is it an object' rather than 'give me {}', hence the === p form.",
+      "confidence": "medium"
+    },
+    {
+      "file": "web/lib.js",
+      "line": "437,439,931,1155,1223,1283,1351,1385,1566",
+      "summary": "Math.min(hi, Math.max(lo, v)) (a clamp) is spelled out in about nine functions (seekFraction, seekTime, sfxVolume, tabPad, fitCaption, fileProgress, menuPosition, pullFrame, tiltStep) and Number.isFinite(x) && x > 0 about a dozen times.",
+      "cost": "low",
+      "edit": "Two private helpers in lib.js: const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)) and const positive = (x) => Number.isFinite(x) && x > 0; replace at the listed sites. Small gain: do it only while a stage already edits those functions.",
+      "tests": [],
+      "behaviour_risk": "Low: keep each call's min(max()) order where lo may exceed hi (menuPosition at 1351 and the reversed order at 1566).",
+      "confidence": "medium"
+    },
+    {
+      "file": "web/lib.js",
+      "line": "1516,1524",
+      "summary": "takeRefresh (1516) and togglePopWanted (1524) repeat the same freshness test (v != null && v !== '' && Number.isFinite(t) && now - t >= 0 && now - t <= CALM_WINDOW_MS), and togglePopWanted is called only by tests (index.html:19 carries its own ES5 copy of the rule).",
+      "cost": "low",
+      "edit": "Add const calmFresh = (v, t, now) => ... above them and call it from both. Keep togglePopWanted only as the testable twin of the inline script (one comment line says so), or delete it and test the inline script text instead.",
+      "tests": [
+        "tests/lib.test.mjs:2041-2049 (togglePopWanted behaviour: stays if kept)"
+      ],
+      "behaviour_risk": "None.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/lib.js",
+      "line": "1158-1166",
+      "summary": "onePerTitle never removes a row on the shipped path: stripRows feeds it recentOf(), whose rows come from state keys 'recent:<kind>:<id>' (unique by construction, object keys), so kind + ':' + id is already unique. The test builds a 'binge' of ten rows of one show, a shape the state cannot hold.",
+      "cost": "low",
+      "edit": "Delete onePerTitle and have stripRows return recentOf(state, Infinity).filter(...).slice(0, max) at line 1165.",
+      "tests": [
+        "tests/lib.test.mjs:664 (import)",
+        "tests/lib.test.mjs:692-698 (the binge case: delete the onePerTitle lines, keep the stripRows assertions around them)"
+      ],
+      "behaviour_risk": "None for any state written through the profile store; a hand-edited state cannot hold the same key twice.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/sfx.js",
+      "line": "33-39,131-136,81,146",
+      "summary": "sfx.js fetches and decodes a clip twice with the same lines (loadAll at 33-39, loadShakePool at 131-136), and writes the 'may a sound play' guard twice (play at 81 and playShake at 146: sfxAllowed with reducedMq, plus document.hidden).",
+      "cost": "low",
+      "edit": "Add const allowed = (u) => sfxAllowed({ ui: u, reduced: !!(reducedMq && reducedMq.matches) }) && !document.hidden and use it at both guards. For fetch plus decode add async function fetchClip(url) { const r = await fetch(url); if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); }; loadAll keeps its stats lines around the call. The gain is a few lines; do the guard first.",
+      "tests": [
+        "tests/lib.test.mjs:1840 (decodeAudioData, Object.entries(SFX_FILES).map(async: unchanged)",
+        "tests/lib.test.mjs:1768 (the name loadShakePool must stay)"
+      ],
+      "behaviour_risk": "Low: every try/catch stays; both paths stay silent on failure. Check sounds only under quiet().",
+      "confidence": "medium"
+    },
+    {
+      "file": "web/index.html",
+      "line": "90-92,96-98",
+      "summary": "The boot watchdog builds the same re-fetch job list twice: heal() (90-92) and window.__kmRefresh (96-98) each map FILES to fetch(f + '?b=' + B, { cache: 'reload' }), push the page itself and Promise.all them.",
+      "cost": "low",
+      "edit": "function refetch() { var jobs = FILES.map(function (f) { return fetch(f + '?b=' + B, { cache: 'reload' }).catch(function () {}); }); jobs.push(fetch(location.pathname, { cache: 'reload' }).catch(function () {})); return Promise.all(jobs); }. heal ends with refetch().then(function () { calm(); location.reload(); }, show); __kmRefresh ends with refetch().then(go, go) where go = function () { calm(); location.reload(); }.",
+      "tests": [
+        "tests/lib.test.mjs:1956 (counts 'calm(); location.reload()' three times in the HTML: adjust the count)",
+        "tests/lib.test.mjs:1012-1014 (window.__kmRefresh = function and cache: 'reload' stay)"
+      ],
+      "behaviour_risk": "The watchdog is the last-resort recovery: keep it plain ES5 and test pull-to-refresh and the 12 s heal path once on a device.",
+      "confidence": "medium"
+    },
+    {
+      "file": "web/app.css",
+      "line": "215-220,796-801,982-983,191-192,302,447-450",
+      "summary": "The press selector list (.round, .stplay, .s-go, .s-x, .bigplay, .seg-arrow, .toggle button, .pill, .seg-label, .play, .alt, .resume, .restart, .mplay, .air, .poster, .eplink) is written out three more times after the --sx/--sy groups (the transition list at 800-801 is exactly the union of the four group rules at 796-799). .play matches no element (its own comment at 220 says so) and .sechead (191-192), .badge (302) and .sfxbtn with its .note and .slash rules (447-450) match nothing in app.js or index.html.",
+      "cost": "medium",
+      "edit": "Delete the .play rule (215-220) and the dead .sechead, .badge and .sfxbtn rules. Remove .play from the three press lists. Add transition: transform var(--dur-release) var(--ease-spring-big) to each of the four --sx/--sy group rules (796-799) and delete the list at 800-801 (same selectors, same specificity, adjacent lines, so the cascade does not change). Do not fold the reduced-motion :active list at 982-983 into the main one: forcing an opacity there would un-dim a pressed .restart[aria-disabled]. Lines 796-805 and 979-990 sit inside the motion kit: land the kit finding first.",
+      "tests": [
+        "tests/lib.test.mjs:2873 (/.play, .alt, .resume, .restart,/ : change to start at .alt)"
+      ],
+      "behaviour_risk": "Deleting dead rules changes nothing visible if the grep is right: check app.js, index.html and the tests for the class names once more with a word-boundary search before deleting.",
+      "confidence": "medium"
+    },
+    {
+      "file": "web/app.css",
+      "line": "226-227,315-317",
+      "summary": "The Back button (226-227) and the player's Close X (315) are the same glass button written twice (position, top, left, size, background, blur, ring, shadow); secure.html copies it a third time (its .back at lines 53-55). Two drift tests exist only to hold the copies equal, and 226 sets a background (.72) that 227 immediately overrides.",
+      "cost": "medium",
+      "edit": "One rule for the shared declarations: .round.back, .player .round.close { position: fixed; top: calc(var(--sat) + var(--ctop)); left: var(--edgeL); width: var(--sb); height: var(--sb); background: rgba(27,17,64,.86); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 6px 18px rgba(0,0,0,.5), 0 0 0 3px rgba(255,255,255,.92); } with z-index (--z-back and --z-pclose) and the glyph rules kept per element; drop the dead .72 background. Keep the transform: none rules at 316 and 807 (a backdrop-filter surface is never transformed). secure.html keeps its copy because it loads no stylesheet.",
+      "tests": [
+        "tests/lib.test.mjs:1049-1050 (filters rules by sel === '.round.back')",
+        "tests/lib.test.mjs:1106-1115 (twin test: finds '.round.back' and '.player .round.close' by exact selector: look up the combined selector)",
+        "tests/lib.test.mjs:3299-3310 (secure.html drift test reads the .round.back rules)"
+      ],
+      "behaviour_risk": "Specificity: .player .round.close is (0,3,0) and .round.back is (0,2,0); a selector list keeps each at its own specificity. The close rule moves from line 315 to line 226, ahead of rules it may rely on following: check the X on a device (position, ring, press rotation, pop-in).",
+      "confidence": "medium"
+    },
+    {
+      "file": "web/app.css",
+      "line": "106,108,143,147,231,260,261,280,301,529,532,577,578,616,617,680,685,698,703",
+      "summary": "Rules for the same selector are split or repeated: .nw (231 and 301, identical bodies), .pill[aria-pressed='true'] (260 and 280), .pill[hidden] (261, already covered by the global [hidden] rule), .tmitem svg stroke-width (529 and 532), .epair (577 and 578), .sbar input (143 and 147), .moviehead (616 and 617), .showhead (680 and 685), and two adjacent @media (orientation: portrait) blocks (698 and 703). In .toggle, 'background: #fff' at 108 never shows: the kit's .toggle button[aria-pressed='true'] { background: none } at 912 has the same specificity and comes later, and the white comes from the ::before at 109.",
+      "cost": "low",
+      "edit": "Merge each pair into one rule (delete the second .nw, the .pill[hidden] line and the 532 stroke-width; join the two portrait media blocks; keep the cascade order of 616/617). Drop 'background: #fff' from line 108 (keep color: var(--bg)). The .toggle lines sit either side of kit lines: change 108 only after the kit finding.",
+      "tests": [
+        "tests/lib.test.mjs:3066 (pins .toggle button[aria-pressed='true'] { background: #fff; color: var(--bg); }: rewrite to assert color: var(--bg) and the ::before white)",
+        "tests/lib.test.mjs:1046 (pins the exact .moviehead margin-left rule: keep that rule intact or leave 616/617 alone)",
+        "tests/lib.test.mjs:3146 (the .nw rule: still matches one copy)"
+      ],
+      "behaviour_risk": "Low if every merge keeps the later declaration winning; the one dropped value is the dead one at 108.",
+      "confidence": "medium"
+    },
+    {
+      "file": "web/app.css",
+      "line": "10,67,444,458,477,494,297,336,402-404",
+      "summary": "The focus ring names a custom property nothing defines: var(--ring-color, #fff) at 444, 477 and 494 (a repeated 4px outline with offset 3px), while the base rule at 67 uses var(--ring), which :root defines as the colour #fff (line 10) and line 458 registers as an <angle> (initial 0deg) for the progress ring. A registered <angle> cannot hold #fff, so the :root value is invalid and var(--ring) at 67 resolves to 0deg; the outline then drops out. This is from reading the CSS, not run in a browser.",
+      "cost": "low",
+      "edit": "Define the colour once under its own name (--focus: #fff in :root) and use it at 67, 444, 477 and 494; leave --ring as the angle. Join the three identical :focus-visible outline rules into one selector list. Also join identical-body rules into lists where the bodies match (.playicon svg with .bigplay svg at 297 and 336 per their 60% box and 6% margin). Check keyboard focus on a Mac in Safari after the rename.",
+      "tests": [],
+      "behaviour_risk": "If the reading is right, this makes the base focus ring visible for keyboard users (a grown-up on a Mac), which is the intended behaviour. If the ring already draws, the rename changes nothing.",
+      "confidence": "low"
+    },
+    {
+      "file": "web/app.css",
+      "line": "170,180,430,226-227,315,364,435,526,528,546,553,564",
+      "summary": "The same literals repeat instead of using their tokens: #2b1a00 (dark ink on gold) about eleven times, rgba(27,17,64,x) about nine, the white 3px ring rgba(255,255,255,.92) five times, the gold shadow 0 10px 28px -6px rgba(255,210,63,.55) three times (and once in secure.html), and #2c1a6b / #1b1140 where --bg2 and --bg exist (170, 180, 430).",
+      "cost": "medium",
+      "edit": "Add --ink-sun: #2b1a00, --gold-shadow and --btn-ring tokens to :root and use var(--bg2) / var(--bg) at 170, 180 and 430. Skip rgba(27,17,64,x): the alpha differs at nearly every site, so only an --bg-rgb triplet would unify it. Low value: do it only while a stage already edits those rules.",
+      "tests": [
+        "tests/lib.test.mjs:1050 and 3309 (assert the literal text '0 0 0 3px rgba(255,255,255,.92)' and background: rgba(27,17,64,.86) on .round.back and secure.html .back: rewrite after the token exists)",
+        "tests/lib.test.mjs:3535 (the --mint uses list: unaffected)"
+      ],
+      "behaviour_risk": "None visually; the tests above read the literal text.",
+      "confidence": "medium"
+    },
+    {
+      "file": "web/secure.html",
+      "line": "68-69,84-85,123-138",
+      "summary": "Inside secure.html, .card[data-state='locked'] and .card[data-dim='1'] have identical bodies (68-69) and so do their .btn rules (84-85); and the four .btn elements carry the same inline SVGs (a spinner and three marks, about 570 bytes per button).",
+      "cost": "low",
+      "edit": "Merge the two selector pairs: .card:is([data-state='locked'], [data-dim='1']) { ... } and the same for .btn (:is needs Safari 14). Optionally put the four mark paths in one hidden <svg><symbol id='i-sp'>...</symbol>...</svg> and replace each button's copy with <svg class='sp'><use href='#i-sp'/></svg> (Safari 12.1 or later); the gain is about 1.5 KB, so do the selector merge first.",
+      "tests": [
+        "tests/lib.test.mjs:3329 (lists the button's child element names: unchanged with <use>)",
+        "tests/lib.test.mjs:3332-3334 (CSS regexes for .sp and .mk: unchanged)"
+      ],
+      "behaviour_risk": "Stroke properties reach a <use> tree by inheritance from the outer svg, but stroke-dasharray is an attribute on the circle and must live inside the symbol. Check the spinner on a device.",
+      "confidence": "medium"
+    },
+    {
+      "file": "web/secure.html",
+      "line": "12-33",
+      "summary": "secure.html copies 18 custom properties, the long linear() spring curves, the press rule and the card-in keyframes from app.css; a drift test holds them equal. The page loads none of the app's stylesheet by choice.",
+      "cost": "medium",
+      "edit": "Optional, and only if the owner wants one source: move the :root tokens and spring curves to web/tokens.css, link it from index.html and from secure.html, delete the copy and the drift test, and add tokens.css to the boot watchdog's FILES list and the build-id test. It costs one more request on the Pi. My recommendation is to leave it: /secure is a standalone setup step and should not depend on the app's files.",
+      "tests": [
+        "tests/lib.test.mjs:3299-3310 (drift test)",
+        "tests/lib.test.mjs:3403,3583 (build id in the file list)"
+      ],
+      "behaviour_risk": "The /secure page would depend on a second file from the same server; a stale cached tokens.css next to a fresh secure.html would change the look of the setup page.",
+      "confidence": "low"
+    }
+  ],
+  "clean_notes": [
+    "web/secure-state.js: reviewed, no findings (card(), busy() and KINDS are single definitions; each freshness helper has one job).",
+    "web/sfx.js apart from the two items above: press and click scheduling lives in lib.js and is used once; the module's structure has no second copy.",
+    "web/lib.js sort and episode getters: episodeGet and titleGet share foldTitle and minutesOrNull; no second copy. The sync and state-key code has one definition per key kind.",
+    "Cross-stage note: tests/lib.test.mjs:1476-1480 forces web/app.css to end with the claudedocs motion.css byte for byte. Until that test is removed (finding 1), no other stage may edit app.css lines 729-1018.",
+    "CSS-twin oracles kept on purpose (a test compares the JS number to a CSS number): tabPad, STRIP_PAD (lib.js:980), PULL_SIZE (1379), PULL_MIN (1381), GLYPH_SHIFT, GLYPH_NUDGE_X, SEARCH_GLYPH, TOGGLE_SCALE, NOTCH_ALPHA_BOTTOM, alignShifts, alignResidual. They are test-only in the browser but deleting them removes the check that JS and CSS agree.",
+    "Considered and rejected: merging the six document 'visibilitychange' listeners, the four Escape listeners and the two 'pagehide' listeners in app.js into one hub. Tests slice magicMode by the visibilitychange line (tests/lib.test.mjs:3735, 3754, 3768, 3786, 3795, 3797) and each listener runs only on its own event, so there is no responsiveness gain for the churn.",
+    "Considered and rejected: the .nglow mirror rules (app.css:506-512) repeat the strip and tile rules on purpose: the glow is a sibling because the notch is one clip-path shape.",
+    "Considered and rejected: index.html's inline top band, body rules and the ES5 pop script repeat app.css and lib.js on purpose (first paint before the stylesheet; a classic script cannot import); tests hold them equal.",
+    "Considered and rejected: the @keyframes km-pop and km-nope in app.js MAGIC_PANEL_CSS copy heart-on and wand-nope because a shadow root cannot see the document's keyframes (tree-scoped); the copy is required.",
+    "Considered and rejected: the video listeners in openPlayer (ended, playing, play, pause, timeupdate each several times) are grouped by feature; merging them makes one handler own several features for no measured gain.",
+    "Rejected as unsafe: replacing burst()'s timer with an animationend listener; it would remove the class when the first of several animations on the element ends (for example the heart's svg and its ring), cutting the others short.",
+    "Not reviewed, outside the reuse lens: whether any of this changes the iPad responsiveness numbers. None of the reuse findings is a measured speed-up; the image-load listener (finding 7) and the three CSS press lists are the only ones that touch what runs per tile or per press, and both are small.",
+    "Method note: line numbers come from direct reads of the working tree at HEAD 15864aa (build 5.54.2); the dead-export and unused-import lists come from a word-boundary search of web/*.js and tests/lib.test.mjs. No browser was run and no file outside this evidence folder was changed."
+  ]
+}

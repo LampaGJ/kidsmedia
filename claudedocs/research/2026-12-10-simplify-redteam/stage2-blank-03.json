@@ -1,0 +1,149 @@
+{
+  "reviewer_id": "blank-03",
+  "findings": [
+    {
+      "file": "web/app.js",
+      "line": "1024",
+      "summary": "localStorage.setItem(stripKey(), mode) calls stripKey, which is defined nowhere (grep of web/*.js, web/*.html and tests/ finds only this call), so it throws ReferenceError every time and the empty catch swallows it. Nothing reads such a key either (this is the only localStorage use in app.js). The line has never done anything.",
+      "cost": "low",
+      "edit": "Delete line 1024 (the try/catch with the stripKey call). Behaviour does not change because the write never happened."
+    },
+    {
+      "file": "web/app.js",
+      "line": "7-12",
+      "summary": "Eight names are imported from lib.js and never used in app.js: fold and metaLine (line 7; metaLine only appears in two comments, lines 334 and 351), nextSort and pullOffset (line 8), stripPlacement (line 10), withSfxPref, sfxOn and sfxVolume (line 12). Confirmed by grepping each name outside the import block.",
+      "cost": "low",
+      "edit": "Remove those eight names from the import lists. Re-word the two 'Same text as metaLine()' comments (lines 334, 351) or keep them pointing at factsText."
+    },
+    {
+      "file": "web/lib.js",
+      "line": "38,44,106,122,127,132,253,980,1099,1141-1144,1152-1156,1369,1379-1381,1467-1477",
+      "summary": "Exports with no runtime caller anywhere in web/ (only tests/lib.test.mjs touches most of them): hue (38), epLabel (44, and app.js has its own different epLabel at app.js:821; zero test hits too), nextUnwatched (106), metaLine (122), SORT_KEYS (127), nextSort (132; chooseSort and flipSort replaced it), factsText (253), STRIP_PAD (980; zero test hits), roundedPolygon (1099; the notch is a path() now), stripPlacement (1141; app.js calls notchMode and stripFit itself), TAB_OVERLAP and tabPad (1152-1156; the toggle geometry is static CSS since #48), pullOffset (1369), PULL_SIZE and PULL_MIN (1379-1381), alignShifts and alignResidual (1467-1477; a research-script helper). All of it ships to the iPad in a 120 KB module.",
+      "cost": "medium",
+      "edit": "Delete these exports and their test blocks in tests/lib.test.mjs (hue 1 test hit, nextUnwatched 5, metaLine 7, nextSort 6, factsText 7, stripPlacement 10, tabPad 7, pullOffset 4, roundedPolygon 2, alignShifts/alignResidual 5, SORT_KEYS 2, PULL_SIZE/PULL_MIN 2). Keep a function only if a test is the only thing proving a CSS number, and that case is the next finding."
+    },
+    {
+      "file": "web/lib.js",
+      "line": "1014-1039,1461-1500",
+      "summary": "Constants that exist only so a test can compare them with a CSS copy, never read at runtime: GLYPH_SHIFT (1484), GLYPH_NUDGE_X (1486), SEARCH_GLYPH (1492), TOGGLE_SCALE (1498), NOTCH_ALPHA_BOTTOM (1500), and the NOTCH_PLAY_SHIFT / SHRINK / ICON_BEFORE / ICON_5_43 chain (1019-1025) that only derives the later final numbers (ICON 62, TRANSLATE 9.38). Each is a second copy of a value already in app.css, so the number lives in two files plus a test that keeps them equal.",
+      "cost": "medium",
+      "edit": "Make app.css the one source: have the tests read the number out of app.css where they need it, delete the JS twins, and collapse the NOTCH_PLAY derivation to its final literals with one comment (the history is in the issues). Keep the constants playLayout really uses (NOTCH_PLAY_WALL, NOTCH_PLAY_TILE, NOTCH_PLAY_INK). Optional: judge this as a style call, the guard it replaces works today."
+    },
+    {
+      "file": "web/lib.js",
+      "line": "403",
+      "summary": "playsInline(_ua) always returns true; its comment says the argument is 'kept so the call sites and the old signature stay as they were'. The one call site (app.js:421) passes navigator.userAgent to a constant.",
+      "cost": "low",
+      "edit": "Delete playsInline and write playsinline: '' in the h('video', ...) attributes at app.js:421; update the playsInline test (tests/lib.test.mjs) to check the attribute on the built video markup instead."
+    },
+    {
+      "file": "web/lib.js",
+      "line": "1122-1143",
+      "summary": "tileWidth(_kind, h) ignores its kind argument (every recents tile is 2:3), yet the kind is threaded through the callers: stripFit takes a list of kinds only to call tileWidth on each (1124-1128), notchMode passes ['movie', 'movie'] (1139), app.js builds rows.map((r) => r.kind) just for stripFit (app.js:1017) and passes row.kind or 'movie' to tileWidth (app.js:980, 1044).",
+      "cost": "low",
+      "edit": "Make it tileWidth(h) and stripFit(count, h, width, gap) with a count formula (floor((width + gap) / (w + gap)), clamped at 0 and capped at count); notchMode becomes stripFit(2, ...) >= 2; app.js passes rows.length and th. Update the stripFit and tileWidth tests to pass counts."
+    },
+    {
+      "file": "web/app.js",
+      "line": "470,480",
+      "summary": "const cut is a hidden, empty <div class='pcut' data-slot='cutout-controls'> added to the controls layer as a placeholder for 'the later open cutout controls button (#51)'. That button now exists as cutBtn (line 479). Nothing ever shows or fills cut, and nothing reads its data-slot. Its CSS rule is app.css:341 and two tests pin it (tests/lib.test.mjs:1231 and 1233).",
+      "cost": "low",
+      "edit": "Delete line 470, remove `cut` from the h('div', { class: 'pctl' ... }) child list at line 480, delete the .pcut rule at app.css:341, and drop the two test assertions."
+    },
+    {
+      "file": "web/app.css",
+      "line": "191-193,215-220,302,341,446-450,796-801,929,943-944,982-983",
+      "summary": "Rules no element can match (JS and HTML never create the class): .sechead and .sechead h2 (191-192), .link (193; only gu-link exists), .play and .play svg (215-220, and .play also rides along in the press and reduced-motion selector lists at 796, 798, 801, 982; the rule's own comment says 'No element uses .play today'), .badge (302), .pcut (341), the .sfxbtn block with .note and .slash (446-450; a removed sound button), .chips inside :is() at 929, and .player.closing (943-944; app.js adds 'closing' only to the tile menu, never to #player). Each was grepped in app.js, index.html, lib.js and sfx.js with two patterns.",
+      "cost": "low",
+      "edit": "Delete those rules and selector fragments. tests/lib.test.mjs:2873 pins '.play, .alt, .resume, .restart,' in the press list, so update that regex in the same change. No other test mentions them."
+    },
+    {
+      "file": "web/app.css",
+      "line": "107-116,143-147,226-227,231,301,529-532,577-578,616-617,108",
+      "summary": "Duplicated or overridden declarations: .nw is defined twice identically (231, 301); .round.back is set in two adjacent rules and the first background (.72) is overridden by the second (.86) (226-227); .toggle .lbl (107, 113), .toggle .e (110, 116), .sbar input (143, 147), .tmitem svg stroke-width 2.5px then 2.5 (529, 532), .epair (577-578) and .moviehead (616-617) are each split in two; line 108 sets background: #fff on .toggle button[aria-pressed=true], but line 912 later sets background: none on the same selector, so it never applies (the white comes from ::before at 109). Also four custom properties are defined and never read in CSS or JS: --clear-back, --coral, --z-grid, --z-search (tests only check they exist).",
+      "cost": "low",
+      "edit": "Merge each pair into one rule, drop the overridden .72 background and the dead background at 108, and delete the four unused tokens (and the test lines that assert them, tests/lib.test.mjs:915 and :1080, trimmed to the tokens that remain)."
+    },
+    {
+      "file": "web/app.js",
+      "line": "666-684,708-711",
+      "summary": "The save path goes through a window event in the same closure: savePreset (708) builds a detail and calls emitMagicSave(window, ...), which dispatches a CustomEvent that arm() (677) listens for with onSave, which then rebuilds the keyframe. arm() and disarm() add and remove that listener on every start and stop. The Save button is our own (dress(), 716), so the sender and the receiver are one function scope.",
+      "cost": "medium",
+      "edit": "Make savePreset call onSave(magicSaveDetail(...)) directly with the detail (onSave takes the detail instead of an event), drop the window listener from arm() and disarm(), and delete MAGIC_SAVE_EVENT and emitMagicSave from lib.js. Update the event tests (tests/lib.test.mjs:3740-3758) and docs/web-ui.md, which names the event."
+    },
+    {
+      "file": "web/secure.html",
+      "line": "151,193-194,398,404",
+      "summary": "Dead inputs and a dead branch. saved.asked is set (404), saved (151) and passed as asked: saved.asked in facts() (194), but secureState never reads i.asked (its own header, secure-state.js:11, says 'kept as an input; the page no longer says anything about it'). polling: ... (193) is passed and never read either (grep of secure-state.js finds no i.polling). The 'advance' branch (398) can never run: secure-state.js never emits mode 'advance' (the word appears only in the header comment at secure-state.js:23).",
+      "cost": "low",
+      "edit": "Remove asked from saved, from facts() and from run() (line 404, keep save() and render()), remove polling from facts(), delete the 'advance' branch at 398, and delete the matching lines of the input list and the action-mode list in the secure-state.js header (lines 8-15 and 23). Run the secure-state tests: fixtures that pass asked or polling keep working because the keys are ignored."
+    },
+    {
+      "file": "web/secure-state.js",
+      "line": "137-150",
+      "summary": "pingDecision carries a silence rule (PING_VISIBLE_MS, wasHidden, visibleMs, lines 138, 146-149) that the page no longer uses: its header comment (137) says absence is now decided by shortcutRunDecision, and secure.html:169 calls pingDecision with wasHidden: true, visibleMs: 0, so only the two callback branches can produce an answer the page acts on ('ready' on a pong, 'missing' on an error). The page then repeats the stale-age check itself at secure.html:170.",
+      "cost": "medium",
+      "edit": "Replace pingDecision with a callback-only classifier (pong -> 'ready', real error -> 'missing', else 'none'); at secure.html:168-173 test asked0 <= PING_STALE_MS once and use the classifier result. Delete PING_VISIBLE_MS, the silence branch, and the six test lines that exercise them (tests/lib.test.mjs, grep pingDecision and PING_VISIBLE_MS)."
+    },
+    {
+      "file": "web/index.html",
+      "line": "74-99",
+      "summary": "The watchdog builds the same re-fetch job list twice (heal at 90-91, __kmRefresh at 96-97). Every job ends in .catch(function () {}), so Promise.all can never reject: the rejection handler show at line 92 and the second callback of __kmRefresh at line 98 (identical to its first) are dead. heal(why) never uses its why argument (lines 84, 102, 104). The matching fallback in app.js:1514 (else { markRefresh(...); location.reload(); }) cannot run while this inline script defines window.__kmRefresh.",
+      "cost": "low",
+      "edit": "Add function refetch() { var jobs = FILES.map(...); jobs.push(fetch(location.pathname, { cache: 'reload' }).catch(function () {})); return Promise.all(jobs); }, use refetch().then(function () { calm(); location.reload(); }) in both places, drop why, and reduce app.js:1514 to window.__kmRefresh() (then markRefresh is used only by tests; keep it only if the calm test needs it)."
+    },
+    {
+      "file": "web/voices.html",
+      "line": "1-22",
+      "summary": "A standalone listening page for the macOS say voices samantha, sandy and junior. docs/web-ui.md:366 calls it 'the old listening page for the retired macOS say candidates', the search prompt is now the Siri recording (app.js:1186), and nothing links to or serves it (grep of the repo outside claudedocs finds only that doc line).",
+      "cost": "low",
+      "edit": "Delete web/voices.html, remove the sentence at docs/web-ui.md:366, and optionally delete web/audio/voices/samantha.m4a, sandy.m4a and junior.m4a (only this page plays them)."
+    },
+    {
+      "file": "web/sfx.js",
+      "line": "18,59,81,146,33-38,131-135",
+      "summary": "Small duplication inside sfx.js. stats.byEvent is written at line 59 and read nowhere (paintDebug reads stats.last only). The gate sfxAllowed({ ui, reduced: !!(reducedMq && reducedMq.matches) }) || document.hidden is written out twice (play at 81, playShake at 146). The fetch, ok-check and decode sequence appears twice (loadAll 35-38, loadShakePool 133-135).",
+      "cost": "low",
+      "edit": "Drop byEvent from stats and from note(). Add const allowed = (u) => sfxAllowed({ ui: u, reduced: !!(reducedMq && reducedMq.matches) }) && !document.hidden and use it in both. Add async function fetchDecode(file) that fetches BASE + file, checks r.ok and returns the decoded buffer (plus the byte count), and call it from both loaders (loadAll keeps its bytes and decode-time counters from the returned values)."
+    },
+    {
+      "file": "web/secure.html",
+      "line": "68-69,84-85,123,128,133,138",
+      "summary": "The button's inner markup (the spinner svg and the three mark svgs, about 700 characters) is pasted four times, once per card (123, 128, 133, 138), and the locked and dim states carry identical declarations in two pairs of rules (68-69 for the card, 84-85 for the button). A change to a mark has to be made four times.",
+      "cost": "medium",
+      "edit": "Merge the pairs with one selector list: .card[data-state=\"locked\"], .card[data-dim=\"1\"] { ... } for both. For the markup, put the four svgs in one hidden <svg> sprite of <symbol>s (or one <template>) and reference them with <use href> in each card, so first paint stays static HTML. Check the secure.html tests that read the card markup (tests/lib.test.mjs around 2524) before changing it."
+    },
+    {
+      "file": "web/app.js",
+      "line": "1387-1449",
+      "summary": "The same three-line view toggle, for (const [k, el] of Object.entries({ home: $('#home'), movie: $('#movie'), show: $('#show') })) el.hidden = k !== X, is written three times: route() (1425), showHomeView (1438) and showDetail (1446). route()'s no-record branch (1423-1428) and showHomeView (1436-1440) are the same sequence (view = home, under = null, hide pages, updateTabs, setColor, renderRows) and differ only by scrollTo and the strip call. renderRows already ends with renderStrip (line 330), so the extra renderStrip() at 1439 and 1427 re-runs a call that is a no-op by its own signature check.",
+      "cost": "low",
+      "edit": "Add const showView = (k) => { document.body.dataset.view = k; for (const p of ['home', 'movie', 'show']) $('#' + p).hidden = p !== k; }. Make route()'s no-record branch call showHomeView() followed by scrollTo(0, 0), and drop the trailing renderStrip() calls after renderRows() (check by playing a video and backing out: the notch should still drop in once; if not, keep the one at 1427)."
+    },
+    {
+      "file": "web/app.js",
+      "line": "46-50,70-88,405-414,422,1485-1487,237-286",
+      "summary": "Small leftovers. startSfx wraps import('./sfx.js') in a try/catch for 'an engine without dynamic import' (46-50): the page already needs modules, import.meta (1272) and color-mix, and import() cannot throw synchronously, so only the .catch is live. ICONS is built in two pieces, the second added with Object.assign 'so the shared ICONS table stays as it was' (405-414). video.disablePictureInPicture = true (422) repeats the disablepictureinpicture attribute set on line 421, which reflects to the property. identify() has two back-to-back if (d.switched) blocks (1485, 1487). The key string kind + ':' + id is rebuilt by hand at 12 sites (167, 237, 255, 286, 553, 1019, 1037, 1042, 1207, 1408, 1420, 1421, 1445) while lib.js already has favKey(kind, id).",
+      "cost": "low",
+      "edit": "Drop the try/catch around import(); fold the second ICONS block into the first; delete line 422 (confirm on the iPad that the PiP button is still absent); merge the two d.switched blocks; add const keyOf = (rec) => favKey(kindOf(rec), rec.id) and use it where a record is in hand."
+    },
+    {
+      "file": "web/lib.js",
+      "line": "383-387,934,1067-1071",
+      "summary": "Three JSDoc blocks sit above the wrong thing. 383-387 ('path -> what the player needs (kind, owning record...)') describes buildMediaIndex (592), which has no doc, but is followed by another block for playerTitleParts. 934 ('The gain for one event...') describes sfxGain (965), 30 lines further down, after a long timing comment. 1067-1071 ('A polygon with its corners rounded...') describes roundedPolygon (1099) and sits above notchArc's own block.",
+      "cost": "low",
+      "edit": "Move the first block onto buildMediaIndex, the second onto sfxGain, and delete the third together with roundedPolygon (see the dead-exports finding)."
+    }
+  ],
+  "clean_notes": [
+    "web/app.js sortControl (120-156), fitCaptions (200-226), openMovie/openShow/buildTile (839-960), attachPress with pressReducer (1125-1166), the search block (1198-1266), the grown-ups sheet (1358-1385), the pull-to-refresh handler (1499-1546), sync and identity (1457-1597) and initGuard (1618-1668): each is a thin listener over a pure lib.js function, no unused branch found.",
+    "web/app.js magic scenes I/O (602-633) and magicMode (647-748) apart from the event round trip: the retry, single-flight and parse-at-boundary shape matches what the call sites need.",
+    "web/lib.js store and profile sync (makeStore, createProfileState, applyMergeResponse, chunkEntries, backoffMs), sorting (sortRows, cmpTuple), play-link parsing, position and resume logic (posToWrite, fileProgress, resumeTarget), fitCaption, tilt and shake: used at runtime and not duplicated elsewhere.",
+    "web/sfx.js design (context at load, decode in background, resume on gesture, the 300 ms drop rule): the layering is needed; only the small items in its finding apply.",
+    "web/secure-state.js secureState core (39-109) and the shortcutRunDecision / hop helpers (152-195): every branch is reachable from secure.html; the findings above are about unused inputs and the old silence rule only.",
+    "web/app.css motion kit, reduced-motion block, calm block and toggle pop (728-1018): every keyframe and token there is referenced (the four unused custom properties are in :root at lines 34-35 and 597-613, listed above); the long comments are pinned by a byte-for-byte test, so left alone.",
+    "web/app.css player, notch, strip and detail-page layout rules (305-680): read as skim, no further dead selectors beyond those listed; I did not check every media-query override for shadowing.",
+    "web/index.html apart from the watchdog: the inline head script and inline .topband rule are deliberate first-paint duplicates (a test holds them equal) and stay.",
+    "Not examined: web/manifest.webmanifest, web/favicon.svg and the audio folder contents other than the voices note."
+  ]
+}

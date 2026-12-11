@@ -1,0 +1,50 @@
+{
+ "variant": "wobble",
+ "viewport": "ipad",
+ "vp": {
+  "width": 1180,
+  "height": 820,
+  "dpr": 2
+ },
+ "runs": 10,
+ "exp": "idle",
+ "webkit": "27.2",
+ "at": "2026-12-11T01:32:28.458Z",
+ "measurements": [],
+ "notes": [],
+ "wobbleOn": {
+  "attr": true,
+  "wx": "2.31",
+  "sensorEvents": true
+ },
+ "env": {
+  "eventTiming": true,
+  "longtask": true,
+  "entryTypes": [
+   "event",
+   "first-input",
+   "largest-contentful-paint",
+   "mark",
+   "measure",
+   "navigation",
+   "paint",
+   "resource"
+  ],
+  "cards": 129,
+  "strip": 5,
+  "build": "http://127.0.0.1:8297/app.js?b=5.54.2",
+  "spd": "2"
+ },
+ "idle": {
+  "frames": 396,
+  "medianFrame": 17,
+  "p95Frame": 18,
+  "maxFrame": 19,
+  "framesOver25": 0,
+  "maxLag": 10,
+  "lagOver16": 0,
+  "samples": 466
+ },
+ "pageErrors": [],
+ "complete": true
+}

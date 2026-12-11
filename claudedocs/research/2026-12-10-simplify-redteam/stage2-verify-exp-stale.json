@@ -1,0 +1,96 @@
+{
+ "engine": "27.2",
+ "steps": [
+  {
+   "name": "strip tiles",
+   "n": 5
+  },
+  {
+   "name": "control tap flips dir",
+   "before": "asc",
+   "after": "desc"
+  },
+  {
+   "name": "long-press opened the tile menu",
+   "open": true,
+   "scrimInDom": true
+  },
+  {
+   "name": "touch on the scrim",
+   "menuGone": true,
+   "scrimInDom": false,
+   "events": [
+    "pointerdown:div.tscrim",
+    "pointerup:div.tile",
+    "doc-pointerup:div.tile",
+    "click:div.tile"
+   ]
+  },
+  {
+   "name": "where the click landed (click-through check)",
+   "hash": "#/movie/m-who-framed-roger-rabbit",
+   "clicks": [
+    "path",
+    "a.mini.movie.fired",
+    "div.tile"
+   ]
+  },
+  {
+   "name": "tap sort arrow after the scrim dismissal",
+   "before": "desc",
+   "after": "asc",
+   "flipped": true,
+   "events": [
+    "pointerdown:path",
+    "touchstart:path",
+    "pointerup:path",
+    "doc-pointerup:path",
+    "touchend:path",
+    "click:path"
+   ]
+  },
+  {
+   "name": "tap poster after the scrim dismissal",
+   "hashBefore": "#/",
+   "hashAfter": "#/movie/m-antz",
+   "events": [
+    "pointerdown:div.tile",
+    "touchstart:div.tile",
+    "pointerup:div.tile",
+    "doc-pointerup:div.tile",
+    "touchend:div.tile",
+    "click:div.tile"
+   ]
+  },
+  {
+   "name": "touch whose target is removed in its pointerdown",
+   "removed": "#/movie/m-the-bad-guys-haunted-heist",
+   "gridBefore": 129,
+   "gridAfter": 128,
+   "events": [
+    "pointerdown:div.tile",
+    "pointerup:img.in",
+    "doc-pointerup:img.in",
+    "click:img.in"
+   ]
+  },
+  {
+   "name": "tap sort arrow after the removed-target touch",
+   "before": "asc",
+   "after": "asc",
+   "flipped": false,
+   "events": [
+    "pointerdown:img.hi",
+    "touchstart:img.hi",
+    "pointerup:img.hi",
+    "doc-pointerup:img.hi",
+    "touchend:img.hi",
+    "click:img.hi"
+   ]
+  }
+ ],
+ "mini": {
+  "x": 357.9921875,
+  "y": 58
+ }
+}

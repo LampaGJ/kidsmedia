@@ -1,0 +1,6 @@
+// @pocTriage: (simplify-redteam stage 2 verifier) throwaway: bytes of comments per web file (altitude#17 claim).
+import { readFileSync } from 'node:fs';
+const W = '/tmp/verify-km/base/web';
+const stripJs = (src) => { let o = '', i = 0, q = null; while (i < src.length) { const c = src[i], n = src[i + 1]; if (q) { o += c; if (c === '\\') { o += src[i + 1] || ''; i += 2; continue; } if (c === q) q = null; i++; continue; } if (c === '/' && n === '*') { const e = src.indexOf('*/', i + 2); i = e + 2; continue; } if (c === '/' && n === '/' && src[i - 1] !== ':') { const e = src.indexOf('\n', i); i = e < 0 ? src.length : e; continue; } if (c === '"' || c === "'" || c === '`') { q = c; o += c; i++; continue; } o += c; i++; } return o; };
+for (const f of ['app.js', 'lib.js', 'sfx.js']) { const s = readFileSync(W + '/' + f, 'utf8'); const t = stripJs(s); console.log(f, Buffer.byteLength(s), 'comment bytes', Buffer.byteLength(s) - Buffer.byteLength(t), ((1 - Buffer.byteLength(t) / Buffer.byteLength(s)) * 100).toFixed(0) + '%'); }
+const css = readFileSync(W + '/app.css', 'utf8'); const t = css.replace(/\/\*[\s\S]*?\*\//g, ''); console.log('app.css', Buffer.byteLength(css), 'comment bytes', Buffer.byteLength(css) - Buffer.byteLength(t), ((1 - Buffer.byteLength(t) / Buffer.byteLength(css)) * 100).toFixed(0) + '%');

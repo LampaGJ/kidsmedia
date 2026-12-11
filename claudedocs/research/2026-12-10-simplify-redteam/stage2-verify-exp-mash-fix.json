@@ -1,0 +1,442 @@
+{
+ "engine": "27.2",
+ "cases": [
+  {
+   "name": "sort arrow twice",
+   "gap": 100,
+   "sample": {
+    "caps": [
+     "path@2553",
+     "path@2645"
+    ],
+    "bubs": [
+     "path",
+     "path"
+    ],
+    "gapMeasured": 92
+   }
+  },
+  {
+   "name": "sort arrow twice",
+   "gap": 100,
+   "runs": 2,
+   "secondClickSwallowed": 0
+  },
+  {
+   "name": "sort arrow twice",
+   "gap": 250,
+   "sample": {
+    "caps": [
+     "path@2537",
+     "path@2781"
+    ],
+    "bubs": [
+     "path",
+     "path"
+    ],
+    "gapMeasured": 244
+   }
+  },
+  {
+   "name": "sort arrow twice",
+   "gap": 250,
+   "runs": 2,
+   "secondClickSwallowed": 0
+  },
+  {
+   "name": "sort arrow twice",
+   "gap": 400,
+   "sample": {
+    "caps": [
+     "path@2526",
+     "path@2916"
+    ],
+    "bubs": [
+     "path",
+     "path"
+    ],
+    "gapMeasured": 390
+   }
+  },
+  {
+   "name": "sort arrow twice",
+   "gap": 400,
+   "runs": 2,
+   "secondClickSwallowed": 0
+  },
+  {
+   "name": "tab Shows then tab Movies",
+   "gap": 100,
+   "sample": {
+    "caps": [
+     "span.lbl@2536",
+     "span.lbl@2643"
+    ],
+    "bubs": [
+     "span.lbl",
+     "span.lbl"
+    ],
+    "gapMeasured": 107
+   }
+  },
+  {
+   "name": "tab Shows then tab Movies",
+   "gap": 100,
+   "runs": 2,
+   "secondClickSwallowed": 0
+  },
+  {
+   "name": "tab Shows then tab Movies",
+   "gap": 250,
+   "sample": {
+    "caps": [
+     "span.lbl@2534",
+     "span.lbl@2785"
+    ],
+    "bubs": [
+     "span.lbl",
+     "span.lbl"
+    ],
+    "gapMeasured": 251
+   }
+  },
+  {
+   "name": "tab Shows then tab Movies",
+   "gap": 250,
+   "runs": 2,
+   "secondClickSwallowed": 0
+  },
+  {
+   "name": "tab Shows then tab Movies",
+   "gap": 400,
+   "sample": {
+    "caps": [
+     "span.lbl@2533",
+     "span.lbl@2937"
+    ],
+    "bubs": [
+     "span.lbl",
+     "span.lbl"
+    ],
+    "gapMeasured": 404
+   }
+  },
+  {
+   "name": "tab Shows then tab Movies",
+   "gap": 400,
+   "runs": 2,
+   "secondClickSwallowed": 0
+  },
+  {
+   "name": "sort label then row",
+   "gap": 100,
+   "sample": {
+    "caps": [
+     "path@2526",
+     "span.smname@2610"
+    ],
+    "bubs": [
+     "path",
+     "span.smname"
+    ],
+    "gapMeasured": 84
+   }
+  },
+  {
+   "name": "sort label then row",
+   "gap": 100,
+   "runs": 2,
+   "secondClickSwallowed": 0
+  },
+  {
+   "name": "sort label then row",
+   "gap": 250,
+   "sample": {
+    "caps": [
+     "path@2529",
+     "span.smname@2762"
+    ],
+    "bubs": [
+     "path",
+     "span.smname"
+    ],
+    "gapMeasured": 233
+   }
+  },
+  {
+   "name": "sort label then row",
+   "gap": 250,
+   "runs": 2,
+   "secondClickSwallowed": 0
+  },
+  {
+   "name": "sort label then row",
+   "gap": 400,
+   "sample": {
+    "caps": [
+     "path@2555",
+     "span.smname@2942"
+    ],
+    "bubs": [
+     "path",
+     "span.smname"
+    ],
+    "gapMeasured": 387
+   }
+  },
+  {
+   "name": "sort label then row",
+   "gap": 400,
+   "runs": 2,
+   "secondClickSwallowed": 0
+  },
+  {
+   "name": "heart twice",
+   "gap": 100,
+   "sample": {
+    "caps": [
+     "svg@4773",
+     "path@4858"
+    ],
+    "bubs": [
+     "svg",
+     "path"
+    ],
+    "gapMeasured": 85
+   }
+  },
+  {
+   "name": "heart twice",
+   "gap": 100,
+   "runs": 2,
+   "secondClickSwallowed": 0
+  },
+  {
+   "name": "heart twice",
+   "gap": 250,
+   "sample": {
+    "caps": [
+     "svg@4770",
+     "path@5013"
+    ],
+    "bubs": [
+     "svg",
+     "path"
+    ],
+    "gapMeasured": 243
+   }
+  },
+  {
+   "name": "heart twice",
+   "gap": 250,
+   "runs": 2,
+   "secondClickSwallowed": 0
+  },
+  {
+   "name": "heart twice",
+   "gap": 400,
+   "sample": {
+    "caps": [
+     "svg@4780",
+     "path@5165"
+    ],
+    "bubs": [
+     "svg",
+     "path"
+    ],
+    "gapMeasured": 385
+   }
+  },
+  {
+   "name": "heart twice",
+   "gap": 400,
+   "runs": 2,
+   "secondClickSwallowed": 0
+  },
+  {
+   "name": "search button then close x",
+   "gap": 100,
+   "sample": {
+    "caps": [
+     "svg@2551",
+     "path@2641"
+    ],
+    "bubs": [
+     "svg",
+     "path"
+    ],
+    "gapMeasured": 90
+   }
+  },
+  {
+   "name": "search button then close x",
+   "gap": 100,
+   "runs": 2,
+   "secondClickSwallowed": 0
+  },
+  {
+   "name": "search button then close x",
+   "gap": 250,
+   "sample": {
+    "caps": [
+     "svg@2525",
+     "path@2759"
+    ],
+    "bubs": [
+     "svg",
+     "path"
+    ],
+    "gapMeasured": 234
+   }
+  },
+  {
+   "name": "search button then close x",
+   "gap": 250,
+   "runs": 2,
+   "secondClickSwallowed": 0
+  },
+  {
+   "name": "search button then close x",
+   "gap": 400,
+   "sample": {
+    "caps": [
+     "svg@2531",
+     "path@2922"
+    ],
+    "bubs": [
+     "svg",
+     "path"
+    ],
+    "gapMeasured": 391
+   }
+  },
+  {
+   "name": "search button then close x",
+   "gap": 400,
+   "runs": 2,
+   "secondClickSwallowed": 0
+  },
+  {
+   "name": "NAV back then poster",
+   "gap": 100,
+   "sample": {
+    "caps": [
+     "svg@4750",
+     "div.tile@4848"
+    ],
+    "bubs": [
+     "svg"
+    ],
+    "gapMeasured": 98
+   }
+  },
+  {
+   "name": "NAV back then poster",
+   "gap": 100,
+   "runs": 2,
+   "secondClickSwallowed": 2
+  },
+  {
+   "name": "NAV back then poster",
+   "gap": 250,
+   "sample": {
+    "caps": [
+     "svg@4765",
+     "div.tile@4999"
+    ],
+    "bubs": [
+     "svg"
+    ],
+    "gapMeasured": 234
+   }
+  },
+  {
+   "name": "NAV back then poster",
+   "gap": 250,
+   "runs": 2,
+   "secondClickSwallowed": 2
+  },
+  {
+   "name": "NAV back then poster",
+   "gap": 400,
+   "sample": {
+    "caps": [
+     "svg@4789",
+     "div.tile@5175"
+    ],
+    "bubs": [
+     "svg",
+     "div.tile"
+    ],
+    "gapMeasured": 386
+   }
+  },
+  {
+   "name": "NAV back then poster",
+   "gap": 400,
+   "runs": 2,
+   "secondClickSwallowed": 0
+  },
+  {
+   "name": "NAV poster then back",
+   "gap": 100,
+   "sample": {
+    "caps": [
+     "div.tile@2557",
+     "svg@2649"
+    ],
+    "bubs": [
+     "div.tile"
+    ],
+    "gapMeasured": 92
+   }
+  },
+  {
+   "name": "NAV poster then back",
+   "gap": 100,
+   "runs": 2,
+   "secondClickSwallowed": 2
+  },
+  {
+   "name": "NAV poster then back",
+   "gap": 250,
+   "sample": {
+    "caps": [
+     "div.tile@2528",
+     "svg@2767"
+    ],
+    "bubs": [
+     "div.tile"
+    ],
+    "gapMeasured": 239
+   }
+  },
+  {
+   "name": "NAV poster then back",
+   "gap": 250,
+   "runs": 2,
+   "secondClickSwallowed": 2
+  },
+  {
+   "name": "NAV poster then back",
+   "gap": 400,
+   "sample": {
+    "caps": [
+     "div.tile@2539",
+     "svg@2932"
+    ],
+    "bubs": [
+     "div.tile",
+     "svg"
+    ],
+    "gapMeasured": 393
+   }
+  },
+  {
+   "name": "NAV poster then back",
+   "gap": 400,
+   "runs": 2,
+   "secondClickSwallowed": 0
+  }
+ ]
+}

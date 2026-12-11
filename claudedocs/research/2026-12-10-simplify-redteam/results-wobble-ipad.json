@@ -1,0 +1,2265 @@
+{
+ "variant": "wobble",
+ "viewport": "ipad",
+ "vp": {
+  "width": 1180,
+  "height": 820,
+  "dpr": 2
+ },
+ "runs": 10,
+ "exp": "controls",
+ "webkit": "27.2",
+ "at": "2026-12-11T01:22:51.073Z",
+ "measurements": [
+  {
+   "control": "sort-button",
+   "metric": "press: event to first visible change (any change)",
+   "median_ms": null,
+   "worst_ms": null,
+   "runs": 0
+  },
+  {
+   "control": "sort-button",
+   "metric": "press: event to visible change (>=1% scale, 0.5 px, 4% opacity or colour)",
+   "median_ms": null,
+   "worst_ms": null,
+   "runs": 0
+  },
+  {
+   "control": "sort-button",
+   "metric": "press: event to 50% of the pressed look (held 100 ms)",
+   "median_ms": null,
+   "worst_ms": null,
+   "runs": 0
+  },
+  {
+   "control": "sort-button",
+   "metric": "effect: event to DOM state change",
+   "median_ms": 7,
+   "worst_ms": 15,
+   "runs": 10
+  },
+  {
+   "control": "sort-button",
+   "metric": "effect: event to 50% of the visible change",
+   "median_ms": 315.5,
+   "worst_ms": 519,
+   "runs": 10
+  },
+  {
+   "control": "sort-button",
+   "metric": "effect: event to 95% of the visible change",
+   "median_ms": 530.5,
+   "worst_ms": 737,
+   "runs": 10
+  },
+  {
+   "control": "sort-button",
+   "metric": "pointerdown to click",
+   "median_ms": 1,
+   "worst_ms": 2,
+   "runs": 10
+  },
+  {
+   "control": "sort-button",
+   "metric": "handler cost on pointerdown (all listeners)",
+   "median_ms": 0.5,
+   "worst_ms": 1,
+   "runs": 10
+  },
+  {
+   "control": "sort-button",
+   "metric": "handler cost on click (all listeners)",
+   "median_ms": 0,
+   "worst_ms": 1,
+   "runs": 10
+  },
+  {
+   "control": "sort-button",
+   "metric": "sound: event to AudioBufferSource.start",
+   "median_ms": 1,
+   "worst_ms": 2,
+   "runs": 10
+  },
+  {
+   "control": "sort-button",
+   "metric": "longest rAF gap in the second around the tap",
+   "median_ms": 19,
+   "worst_ms": 22,
+   "runs": 10
+  },
+  {
+   "control": "sort-button",
+   "metric": "longest 10 ms-timer lateness in the second around the tap",
+   "median_ms": 8.5,
+   "worst_ms": 9,
+   "runs": 10
+  },
+  {
+   "control": "sort-button",
+   "metric": "swallowed (no effect inside the window)",
+   "median_ms": null,
+   "worst_ms": null,
+   "runs": 10,
+   "swallowed": 0,
+   "errors": 0,
+   "clickPrevented": 0,
+   "medianFrame": 17
+  },
+  {
+   "control": "sort-button [held 100 ms]",
+   "metric": "press: event to first visible change (any change)",
+   "median_ms": 26,
+   "worst_ms": 27,
+   "runs": 3
+  },
+  {
+   "control": "sort-button [held 100 ms]",
+   "metric": "press: event to visible change (>=1% scale, 0.5 px, 4% opacity or colour)",
+   "median_ms": 26,
+   "worst_ms": 27,
+   "runs": 3
+  },
+  {
+   "control": "sort-button [held 100 ms]",
+   "metric": "press: event to 50% of the pressed look (held 100 ms)",
+   "median_ms": 44,
+   "worst_ms": 44,
+   "runs": 3
+  },
+  {
+   "control": "sort-button [held 100 ms]",
+   "metric": "swallowed (no effect inside the window)",
+   "median_ms": null,
+   "worst_ms": null,
+   "runs": 3,
+   "swallowed": 0,
+   "errors": 0,
+   "clickPrevented": 0,
+   "medianFrame": 17
+  },
+  {
+   "control": "sort-direction",
+   "metric": "press: event to first visible change (any change)",
+   "median_ms": null,
+   "worst_ms": null,
+   "runs": 0
+  },
+  {
+   "control": "sort-direction",
+   "metric": "press: event to visible change (>=1% scale, 0.5 px, 4% opacity or colour)",
+   "median_ms": null,
+   "worst_ms": null,
+   "runs": 0
+  },
+  {
+   "control": "sort-direction",
+   "metric": "press: event to 50% of the pressed look (held 100 ms)",
+   "median_ms": null,
+   "worst_ms": null,
+   "runs": 0
+  },
+  {
+   "control": "sort-direction",
+   "metric": "effect: event to DOM state change",
+   "median_ms": 9.5,
+   "worst_ms": 11,
+   "runs": 10
+  },
+  {
+   "control": "sort-direction",
+   "metric": "effect: event to 50% of the visible change",
+   "median_ms": null,
+   "worst_ms": null,
+   "runs": 0
+  },
+  {
+   "control": "sort-direction",
+   "metric": "effect: event to 95% of the visible change",
+   "median_ms": null,
+   "worst_ms": null,
+   "runs": 0
+  },
+  {
+   "control": "sort-direction",
+   "metric": "pointerdown to click",
+   "median_ms": 1,
+   "worst_ms": 2,
+   "runs": 10
+  },
+  {
+   "control": "sort-direction",
+   "metric": "handler cost on pointerdown (all listeners)",
+   "median_ms": 0,
+   "worst_ms": 1,
+   "runs": 10
+  },
+  {
+   "control": "sort-direction",
+   "metric": "handler cost on click (all listeners)",
+   "median_ms": 1,
+   "worst_ms": 1,
+   "runs": 10
+  },
+  {
+   "control": "sort-direction",
+   "metric": "sound: event to AudioBufferSource.start",
+   "median_ms": 0.5,
+   "worst_ms": 1,
+   "runs": 10
+  },
+  {
+   "control": "sort-direction",
+   "metric": "longest rAF gap in the second around the tap",
+   "median_ms": 19,
+   "worst_ms": 24,
+   "runs": 10
+  },
+  {
+   "control": "sort-direction",
+   "metric": "longest 10 ms-timer lateness in the second around the tap",
+   "median_ms": 8,
+   "worst_ms": 9,
+   "runs": 10
+  },
+  {
+   "control": "sort-direction",
+   "metric": "swallowed (no effect inside the window)",
+   "median_ms": null,
+   "worst_ms": null,
+   "runs": 10,
+   "swallowed": 0,
+   "errors": 0,
+   "clickPrevented": 0,
+   "medianFrame": 17
+  },
+  {
+   "control": "sort-direction [held 100 ms]",
+   "metric": "press: event to first visible change (any change)",
+   "median_ms": 33,
+   "worst_ms": 33,
+   "runs": 3
+  },
+  {
+   "control": "sort-direction [held 100 ms]",
+   "metric": "press: event to visible change (>=1% scale, 0.5 px, 4% opacity or colour)",
+   "median_ms": 33,
+   "worst_ms": 33,
+   "runs": 3
+  },
+  {
+   "control": "sort-direction [held 100 ms]",
+   "metric": "press: event to 50% of the pressed look (held 100 ms)",
+   "median_ms": 65,
+   "worst_ms": 67,
+   "runs": 3
+  },
+  {
+   "control": "sort-direction [held 100 ms]",
+   "metric": "swallowed (no effect inside the window)",
+   "median_ms": null,
+   "worst_ms": null,
+   "runs": 3,
+   "swallowed": 0,
+   "errors": 0,
+   "clickPrevented": 0,
+   "medianFrame": 17
+  },
+  {
+   "control": "search-button",
+   "metric": "press: event to first visible change (any change)",
+   "median_ms": null,
+   "worst_ms": null,
+   "runs": 0
+  },
+  {
+   "control": "search-button",
+   "metric": "press: event to visible change (>=1% scale, 0.5 px, 4% opacity or colour)",
+   "median_ms": null,
+   "worst_ms": null,
+   "runs": 0
+  },
+  {
+   "control": "search-button",
+   "metric": "press: event to 50% of the pressed look (held 100 ms)",
+   "median_ms": null,
+   "worst_ms": null,
+   "runs": 0
+  },
+  {
+   "control": "search-button",
+   "metric": "effect: event to DOM state change",
+   "median_ms": 11.5,
+   "worst_ms": 18,
+   "runs": 10
+  },
+  {
+   "control": "search-button",
+   "metric": "effect: event to 50% of the visible change",
+   "median_ms": 150,
+   "worst_ms": 160,
+   "runs": 10
+  },
+  {
+   "control": "search-button",
+   "metric": "effect: event to 95% of the visible change",
+   "median_ms": 560.5,
+   "worst_ms": 576,
+   "runs": 10
+  },
+  {
+   "control": "search-button",
+   "metric": "pointerdown to click",
+   "median_ms": 1,
+   "worst_ms": 1,
+   "runs": 10
+  },
+  {
+   "control": "search-button",
+   "metric": "handler cost on pointerdown (all listeners)",
+   "median_ms": 0,
+   "worst_ms": 1,
+   "runs": 10
+  },
+  {
+   "control": "search-button",
+   "metric": "handler cost on click (all listeners)",
+   "median_ms": 2,
+   "worst_ms": 2,
+   "runs": 10
+  },
+  {
+   "control": "search-button",
+   "metric": "sound: event to AudioBufferSource.start",
+   "median_ms": 0,
+   "worst_ms": 1,
+   "runs": 10
+  },
+  {
+   "control": "search-button",
+   "metric": "longest rAF gap in the second around the tap",
+   "median_ms": 26,
+   "worst_ms": 34,
+   "runs": 10
+  },
+  {
+   "control": "search-button",
+   "metric": "longest 10 ms-timer lateness in the second around the tap",
+   "median_ms": 9.5,
+   "worst_ms": 11,
+   "runs": 10
+  },
+  {
+   "control": "search-button",
+   "metric": "swallowed (no effect inside the window)",
+   "median_ms": null,
+   "worst_ms": null,
+   "runs": 10,
+   "swallowed": 0,
+   "errors": 0,
+   "clickPrevented": 0,
+   "medianFrame": 17
+  },
+  {
+   "control": "search-button [held 100 ms]",
+   "metric": "press: event to first visible change (any change)",
+   "median_ms": 40,
+   "worst_ms": 41,
+   "runs": 3
+  },
+  {
+   "control": "search-button [held 100 ms]",
+   "metric": "press: event to visible change (>=1% scale, 0.5 px, 4% opacity or colour)",
+   "median_ms": 40,
+   "worst_ms": 41,
+   "runs": 3
+  },
+  {
+   "control": "search-button [held 100 ms]",
+   "metric": "press: event to 50% of the pressed look (held 100 ms)",
+   "median_ms": 65,
+   "worst_ms": 66,
+   "runs": 3
+  },
+  {
+   "control": "search-button [held 100 ms]",
+   "metric": "swallowed (no effect inside the window)",
+   "median_ms": null,
+   "worst_ms": null,
+   "runs": 3,
+   "swallowed": 0,
+   "errors": 0,
+   "clickPrevented": 0,
+   "medianFrame": 17
+  },
+  {
+   "control": "tab-toggle",
+   "metric": "press: event to first visible change (any change)",
+   "median_ms": 15.5,
+   "worst_ms": 20,
+   "runs": 10
+  },
+  {
+   "control": "tab-toggle",
+   "metric": "press: event to visible change (>=1% scale, 0.5 px, 4% opacity or colour)",
+   "median_ms": 15.5,
+   "worst_ms": 20,
+   "runs": 10
+  },
+  {
+   "control": "tab-toggle",
+   "metric": "press: event to 50% of the pressed look (held 100 ms)",
+   "median_ms": null,
+   "worst_ms": null,
+   "runs": 0
+  },
+  {
+   "control": "tab-toggle",
+   "metric": "effect: event to DOM state change",
+   "median_ms": 15.5,
+   "worst_ms": 20,
+   "runs": 10
+  },
+  {
+   "control": "tab-toggle",
+   "metric": "effect: event to 50% of the visible change",
+   "median_ms": null,
+   "worst_ms": null,
+   "runs": 0
+  },
+  {
+   "control": "tab-toggle",
+   "metric": "effect: event to 95% of the visible change",
+   "median_ms": null,
+   "worst_ms": null,
+   "runs": 0
+  },
+  {
+   "control": "tab-toggle",
+   "metric": "pointerdown to click",
+   "median_ms": 1,
+   "worst_ms": 1,
+   "runs": 10
+  },
+  {
+   "control": "tab-toggle",
+   "metric": "handler cost on pointerdown (all listeners)",
+   "median_ms": 0.5,
+   "worst_ms": 1,
+   "runs": 10
+  },
+  {
+   "control": "tab-toggle",
+   "metric": "handler cost on click (all listeners)",
+   "median_ms": 12,
+   "worst_ms": 18,
+   "runs": 10
+  },
+  {
+   "control": "tab-toggle",
+   "metric": "sound: event to AudioBufferSource.start",
+   "median_ms": 1,
+   "worst_ms": 1,
+   "runs": 10
+  },
+  {
+   "control": "tab-toggle",
+   "metric": "longest rAF gap in the second around the tap",
+   "median_ms": 39,
+   "worst_ms": 61,
+   "runs": 10
+  },
+  {
+   "control": "tab-toggle",
+   "metric": "longest 10 ms-timer lateness in the second around the tap",
+   "median_ms": 11,
+   "worst_ms": 17,
+   "runs": 10
+  },
+  {
+   "control": "tab-toggle",
+   "metric": "swallowed (no effect inside the window)",
+   "median_ms": null,
+   "worst_ms": null,
+   "runs": 10,
+   "swallowed": 0,
+   "errors": 0,
+   "clickPrevented": 0,
+   "medianFrame": 17
+  },
+  {
+   "control": "tab-toggle [held 100 ms]",
+   "metric": "press: event to first visible change (any change)",
+   "median_ms": 33,
+   "worst_ms": 53,
+   "runs": 3
+  },
+  {
+   "control": "tab-toggle [held 100 ms]",
+   "metric": "press: event to visible change (>=1% scale, 0.5 px, 4% opacity or colour)",
+   "median_ms": 33,
+   "worst_ms": 53,
+   "runs": 3
+  },
+  {
+   "control": "tab-toggle [held 100 ms]",
+   "metric": "press: event to 50% of the pressed look (held 100 ms)",
+   "median_ms": 54,
+   "worst_ms": 75,
+   "runs": 3
+  },
+  {
+   "control": "tab-toggle [held 100 ms]",
+   "metric": "swallowed (no effect inside the window)",
+   "median_ms": null,
+   "worst_ms": null,
+   "runs": 3,
+   "swallowed": 0,
+   "errors": 0,
+   "clickPrevented": 0,
+   "medianFrame": 17
+  },
+  {
+   "control": "poster-tile",
+   "metric": "press: event to first visible change (any change)",
+   "median_ms": 60.5,
+   "worst_ms": 101,
+   "runs": 10
+  },
+  {
+   "control": "poster-tile",
+   "metric": "press: event to visible change (>=1% scale, 0.5 px, 4% opacity or colour)",
+   "median_ms": 60.5,
+   "worst_ms": 101,
+   "runs": 10
+  },
+  {
+   "control": "poster-tile",
+   "metric": "press: event to 50% of the pressed look (held 100 ms)",
+   "median_ms": null,
+   "worst_ms": null,
+   "runs": 0
+  },
+  {
+   "control": "poster-tile",
+   "metric": "effect: event to DOM state change",
+   "median_ms": 18,
+   "worst_ms": 50,
+   "runs": 10
+  },
+  {
+   "control": "poster-tile",
+   "metric": "effect: event to 50% of the visible change",
+   "median_ms": 308.5,
+   "worst_ms": 345,
+   "runs": 10
+  },
+  {
+   "control": "poster-tile",
+   "metric": "effect: event to 95% of the visible change",
+   "median_ms": 379.5,
+   "worst_ms": 413,
+   "runs": 10
+  },
+  {
+   "control": "poster-tile",
+   "metric": "pointerdown to click",
+   "median_ms": 1,
+   "worst_ms": 6,
+   "runs": 10
+  },
+  {
+   "control": "poster-tile",
+   "metric": "handler cost on pointerdown (all listeners)",
+   "median_ms": 0.5,
+   "worst_ms": 1,
+   "runs": 10
+  },
+  {
+   "control": "poster-tile",
+   "metric": "handler cost on click (all listeners)",
+   "median_ms": 0,
+   "worst_ms": 1,
+   "runs": 10
+  },
+  {
+   "control": "poster-tile",
+   "metric": "sound: event to AudioBufferSource.start",
+   "median_ms": 1,
+   "worst_ms": 6,
+   "runs": 10
+  },
+  {
+   "control": "poster-tile",
+   "metric": "longest rAF gap in the second around the tap",
+   "median_ms": 42.5,
+   "worst_ms": 53,
+   "runs": 10
+  },
+  {
+   "control": "poster-tile",
+   "metric": "longest 10 ms-timer lateness in the second around the tap",
+   "median_ms": 11,
+   "worst_ms": 24,
+   "runs": 10
+  },
+  {
+   "control": "poster-tile",
+   "metric": "swallowed (no effect inside the window)",
+   "median_ms": null,
+   "worst_ms": null,
+   "runs": 10,
+   "swallowed": 0,
+   "errors": 0,
+   "clickPrevented": 0,
+   "medianFrame": 17
+  },
+  {
+   "control": "poster-tile [held 100 ms]",
+   "metric": "press: event to first visible change (any change)",
+   "median_ms": 31,
+   "worst_ms": 33,
+   "runs": 3
+  },
+  {
+   "control": "poster-tile [held 100 ms]",
+   "metric": "press: event to visible change (>=1% scale, 0.5 px, 4% opacity or colour)",
+   "median_ms": 31,
+   "worst_ms": 33,
+   "runs": 3
+  },
+  {
+   "control": "poster-tile [held 100 ms]",
+   "metric": "press: event to 50% of the pressed look (held 100 ms)",
+   "median_ms": 31,
+   "worst_ms": 33,
+   "runs": 3
+  },
+  {
+   "control": "poster-tile [held 100 ms]",
+   "metric": "swallowed (no effect inside the window)",
+   "median_ms": null,
+   "worst_ms": null,
+   "runs": 3,
+   "swallowed": 0,
+   "errors": 0,
+   "clickPrevented": 0,
+   "medianFrame": 17
+  }
+ ],
+ "notes": [],
+ "wobbleOn": {
+  "attr": true,
+  "wx": "2.31",
+  "sensorEvents": true
+ },
+ "env": {
+  "eventTiming": true,
+  "longtask": true,
+  "entryTypes": [
+   "event",
+   "first-input",
+   "largest-contentful-paint",
+   "mark",
+   "measure",
+   "navigation",
+   "paint",
+   "resource"
+  ],
+  "cards": 129,
+  "strip": 5,
+  "build": "http://127.0.0.1:8297/app.js?b=5.54.2",
+  "spd": "2"
+ },
+ "raw": {
+  "sort-button": [
+   {
+    "swallowed": false,
+    "n": 156,
+    "pressAny": null,
+    "pressVisible": null,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 10,
+    "effect50": 310,
+    "effect95": 543,
+    "downToClick": 2,
+    "clickPrevented": false,
+    "clickAfterEvent": 2,
+    "handlerCost": {
+     "pointerdown": 1,
+     "pointerup": 0,
+     "click": 0
+    },
+    "inputDelay": 0,
+    "sfxStart": 2,
+    "maxFrameGap": 19,
+    "frames": 60,
+    "maxLag": 9,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 156,
+    "pressAny": null,
+    "pressVisible": null,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 2,
+    "effect50": 318,
+    "effect95": 518,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 1,
+     "pointerup": 0,
+     "click": 0
+    },
+    "inputDelay": 0,
+    "sfxStart": 1,
+    "maxFrameGap": 19,
+    "frames": 61,
+    "maxLag": 9,
+    "medianFrame": 16
+   },
+   {
+    "swallowed": false,
+    "n": 156,
+    "pressAny": null,
+    "pressVisible": null,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 2,
+    "effect50": 317,
+    "effect95": 519,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 0
+    },
+    "inputDelay": 0,
+    "sfxStart": 1,
+    "maxFrameGap": 19,
+    "frames": 60,
+    "maxLag": 9,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 156,
+    "pressAny": null,
+    "pressVisible": null,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 2,
+    "effect50": 302,
+    "effect95": 518,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 1,
+     "pointerup": 0,
+     "click": 0
+    },
+    "inputDelay": 0,
+    "sfxStart": 1,
+    "maxFrameGap": 19,
+    "frames": 60,
+    "maxLag": 8,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 156,
+    "pressAny": null,
+    "pressVisible": null,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 4,
+    "effect50": 519,
+    "effect95": 737,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 0
+    },
+    "inputDelay": 0,
+    "sfxStart": 1,
+    "maxFrameGap": 22,
+    "frames": 60,
+    "maxLag": 8,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 156,
+    "pressAny": null,
+    "pressVisible": null,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 15,
+    "effect50": 315,
+    "effect95": 548,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 0
+    },
+    "inputDelay": 0,
+    "sfxStart": 1,
+    "maxFrameGap": 18,
+    "frames": 60,
+    "maxLag": 9,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 156,
+    "pressAny": null,
+    "pressVisible": null,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 15,
+    "effect50": 316,
+    "effect95": 533,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 1
+    },
+    "inputDelay": 1,
+    "sfxStart": 1,
+    "maxFrameGap": 19,
+    "frames": 60,
+    "maxLag": 8,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 156,
+    "pressAny": null,
+    "pressVisible": null,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 11,
+    "effect50": 311,
+    "effect95": 528,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 1,
+     "pointerup": 0,
+     "click": 0
+    },
+    "inputDelay": 0,
+    "sfxStart": 1,
+    "maxFrameGap": 19,
+    "frames": 60,
+    "maxLag": 8,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 157,
+    "pressAny": null,
+    "pressVisible": null,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 3,
+    "effect50": 318,
+    "effect95": 534,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 1,
+     "pointerup": 0,
+     "click": 1
+    },
+    "inputDelay": 0,
+    "sfxStart": 2,
+    "maxFrameGap": 20,
+    "frames": 60,
+    "maxLag": 9,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 156,
+    "pressAny": null,
+    "pressVisible": null,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 10,
+    "effect50": 310,
+    "effect95": 526,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 0
+    },
+    "inputDelay": 0,
+    "sfxStart": 1,
+    "maxFrameGap": 18,
+    "frames": 60,
+    "maxLag": 8,
+    "medianFrame": 17
+   }
+  ],
+  "sort-button [held 100 ms]": [
+   {
+    "swallowed": false,
+    "n": 156,
+    "pressAny": 26,
+    "pressVisible": 26,
+    "press50": 43,
+    "pressPeak": 0.103,
+    "effectState": 111,
+    "effect50": 428,
+    "effect95": 628,
+    "downToClick": 104,
+    "clickPrevented": false,
+    "clickAfterEvent": 104,
+    "handlerCost": {
+     "pointerdown": 1,
+     "pointerup": 0,
+     "click": 0
+    },
+    "inputDelay": 0,
+    "sfxStart": 104,
+    "maxFrameGap": 19,
+    "frames": 60,
+    "maxLag": 8,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 156,
+    "pressAny": 26,
+    "pressVisible": 26,
+    "press50": 44,
+    "pressPeak": 0.103,
+    "effectState": 109,
+    "effect50": 410,
+    "effect95": 627,
+    "downToClick": 101,
+    "clickPrevented": false,
+    "clickAfterEvent": 103,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 0
+    },
+    "inputDelay": 0,
+    "sfxStart": 103,
+    "maxFrameGap": 19,
+    "frames": 60,
+    "maxLag": 8,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 156,
+    "pressAny": 27,
+    "pressVisible": 27,
+    "press50": 44,
+    "pressPeak": 0.102,
+    "effectState": 109,
+    "effect50": 410,
+    "effect95": 628,
+    "downToClick": 102,
+    "clickPrevented": false,
+    "clickAfterEvent": 105,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 1,
+     "click": 0
+    },
+    "inputDelay": 0,
+    "sfxStart": 105,
+    "maxFrameGap": 19,
+    "frames": 60,
+    "maxLag": 10,
+    "medianFrame": 17
+   }
+  ],
+  "sort-direction": [
+   {
+    "swallowed": false,
+    "n": 90,
+    "pressAny": null,
+    "pressVisible": null,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 11,
+    "downToClick": 2,
+    "clickPrevented": false,
+    "clickAfterEvent": 2,
+    "handlerCost": {
+     "pointerdown": 1,
+     "pointerup": 0,
+     "click": 1
+    },
+    "inputDelay": 0,
+    "sfxStart": 1,
+    "maxFrameGap": 19,
+    "frames": 60,
+    "maxLag": 8,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 90,
+    "pressAny": null,
+    "pressVisible": null,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 11,
+    "downToClick": 2,
+    "clickPrevented": false,
+    "clickAfterEvent": 2,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 1
+    },
+    "inputDelay": 1,
+    "sfxStart": 1,
+    "maxFrameGap": 19,
+    "frames": 60,
+    "maxLag": 8,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 91,
+    "pressAny": null,
+    "pressVisible": null,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 8,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 1
+    },
+    "inputDelay": 0,
+    "sfxStart": 0,
+    "maxFrameGap": 23,
+    "frames": 61,
+    "maxLag": 8,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 90,
+    "pressAny": null,
+    "pressVisible": null,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 9,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 1
+    },
+    "inputDelay": 0,
+    "sfxStart": 0,
+    "maxFrameGap": 22,
+    "frames": 60,
+    "maxLag": 8,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 90,
+    "pressAny": null,
+    "pressVisible": null,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 9,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 1
+    },
+    "inputDelay": 0,
+    "sfxStart": 0,
+    "maxFrameGap": 22,
+    "frames": 60,
+    "maxLag": 8,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 90,
+    "pressAny": null,
+    "pressVisible": null,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 10,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 1,
+     "pointerup": 0,
+     "click": 1
+    },
+    "inputDelay": 0,
+    "sfxStart": 1,
+    "maxFrameGap": 19,
+    "frames": 60,
+    "maxLag": 9,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 90,
+    "pressAny": null,
+    "pressVisible": null,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 10,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 1
+    },
+    "inputDelay": 0,
+    "sfxStart": 0,
+    "maxFrameGap": 19,
+    "frames": 60,
+    "maxLag": 9,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 90,
+    "pressAny": null,
+    "pressVisible": null,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 9,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 1,
+     "pointerup": 0,
+     "click": 1
+    },
+    "inputDelay": 0,
+    "sfxStart": 1,
+    "maxFrameGap": 24,
+    "frames": 60,
+    "maxLag": 9,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 90,
+    "pressAny": null,
+    "pressVisible": null,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 8,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 1,
+     "pointerup": 0,
+     "click": 1
+    },
+    "inputDelay": 0,
+    "sfxStart": 1,
+    "maxFrameGap": 19,
+    "frames": 60,
+    "maxLag": 7,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 90,
+    "pressAny": null,
+    "pressVisible": null,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 11,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 1,
+     "click": 1
+    },
+    "inputDelay": 0,
+    "sfxStart": 0,
+    "maxFrameGap": 19,
+    "frames": 60,
+    "maxLag": 8,
+    "medianFrame": 17
+   }
+  ],
+  "sort-direction [held 100 ms]": [
+   {
+    "swallowed": false,
+    "n": 90,
+    "pressAny": 33,
+    "pressVisible": 33,
+    "press50": 67,
+    "pressPeak": 0.139,
+    "effectState": 117,
+    "downToClick": 102,
+    "clickPrevented": false,
+    "clickAfterEvent": 102,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 2
+    },
+    "inputDelay": 1,
+    "sfxStart": 1,
+    "maxFrameGap": 19,
+    "frames": 60,
+    "maxLag": 9,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 90,
+    "pressAny": 33,
+    "pressVisible": 33,
+    "press50": 50,
+    "pressPeak": 0.14,
+    "effectState": 115,
+    "downToClick": 103,
+    "clickPrevented": false,
+    "clickAfterEvent": 103,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 2
+    },
+    "inputDelay": 1,
+    "sfxStart": 1,
+    "maxFrameGap": 19,
+    "frames": 60,
+    "maxLag": 8,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 90,
+    "pressAny": 31,
+    "pressVisible": 31,
+    "press50": 65,
+    "pressPeak": 0.139,
+    "effectState": 114,
+    "downToClick": 103,
+    "clickPrevented": false,
+    "clickAfterEvent": 103,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 1
+    },
+    "inputDelay": 0,
+    "sfxStart": 0,
+    "maxFrameGap": 19,
+    "frames": 60,
+    "maxLag": 8,
+    "medianFrame": 17
+   }
+  ],
+  "search-button": [
+   {
+    "swallowed": false,
+    "n": 156,
+    "pressAny": null,
+    "pressVisible": null,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 7,
+    "effect50": 151,
+    "effect95": 551,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 2
+    },
+    "inputDelay": 0,
+    "sfxStart": 0,
+    "maxFrameGap": 34,
+    "frames": 61,
+    "maxLag": 9,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 155,
+    "pressAny": null,
+    "pressVisible": null,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 18,
+    "effect50": 160,
+    "effect95": 576,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 2,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 2
+    },
+    "inputDelay": 1,
+    "sfxStart": 1,
+    "maxFrameGap": 29,
+    "frames": 54,
+    "maxLag": 11,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 156,
+    "pressAny": null,
+    "pressVisible": null,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 7,
+    "effect50": 144,
+    "effect95": 559,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 2
+    },
+    "inputDelay": 0,
+    "sfxStart": 0,
+    "maxFrameGap": 23,
+    "frames": 57,
+    "maxLag": 10,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 155,
+    "pressAny": null,
+    "pressVisible": null,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 9,
+    "effect50": 139,
+    "effect95": 554,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 2
+    },
+    "inputDelay": 0,
+    "sfxStart": 0,
+    "maxFrameGap": 27,
+    "frames": 51,
+    "maxLag": 11,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 157,
+    "pressAny": null,
+    "pressVisible": null,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 13,
+    "effect50": 159,
+    "effect95": 558,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 2
+    },
+    "inputDelay": 0,
+    "sfxStart": 0,
+    "maxFrameGap": 24,
+    "frames": 59,
+    "maxLag": 8,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 155,
+    "pressAny": null,
+    "pressVisible": null,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 17,
+    "effect50": 152,
+    "effect95": 568,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 2,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 2
+    },
+    "inputDelay": 1,
+    "sfxStart": 1,
+    "maxFrameGap": 27,
+    "frames": 53,
+    "maxLag": 11,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 155,
+    "pressAny": null,
+    "pressVisible": null,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 11,
+    "effect50": 152,
+    "effect95": 568,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 2,
+    "handlerCost": {
+     "pointerdown": 1,
+     "pointerup": 0,
+     "click": 2
+    },
+    "inputDelay": 0,
+    "sfxStart": 1,
+    "maxFrameGap": 23,
+    "frames": 56,
+    "maxLag": 9,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 156,
+    "pressAny": null,
+    "pressVisible": null,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 12,
+    "effect50": 145,
+    "effect95": 561,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 2
+    },
+    "inputDelay": 0,
+    "sfxStart": 0,
+    "maxFrameGap": 25,
+    "frames": 54,
+    "maxLag": 9,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 156,
+    "pressAny": null,
+    "pressVisible": null,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 9,
+    "effect50": 142,
+    "effect95": 560,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 1,
+     "pointerup": 0,
+     "click": 2
+    },
+    "inputDelay": 0,
+    "sfxStart": 1,
+    "maxFrameGap": 24,
+    "frames": 56,
+    "maxLag": 11,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 156,
+    "pressAny": null,
+    "pressVisible": null,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 14,
+    "effect50": 149,
+    "effect95": 564,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 2
+    },
+    "inputDelay": 0,
+    "sfxStart": 0,
+    "maxFrameGap": 27,
+    "frames": 54,
+    "maxLag": 8,
+    "medianFrame": 17
+   }
+  ],
+  "search-button [held 100 ms]": [
+   {
+    "swallowed": false,
+    "n": 154,
+    "pressAny": 28,
+    "pressVisible": 28,
+    "press50": 47,
+    "pressPeak": 0.144,
+    "effectState": 124,
+    "effect50": 235,
+    "effect95": 651,
+    "downToClick": 105,
+    "clickPrevented": false,
+    "clickAfterEvent": 108,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 2
+    },
+    "inputDelay": 3,
+    "sfxStart": 3,
+    "maxFrameGap": 30,
+    "frames": 50,
+    "maxLag": 9,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 153,
+    "pressAny": 40,
+    "pressVisible": 40,
+    "press50": 65,
+    "pressPeak": 0.128,
+    "effectState": 114,
+    "effect50": 246,
+    "effect95": 664,
+    "downToClick": 102,
+    "clickPrevented": false,
+    "clickAfterEvent": 102,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 3
+    },
+    "inputDelay": 1,
+    "sfxStart": 1,
+    "maxFrameGap": 28,
+    "frames": 49,
+    "maxLag": 9,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 155,
+    "pressAny": 41,
+    "pressVisible": 41,
+    "press50": 66,
+    "pressPeak": 0.128,
+    "effectState": 110,
+    "effect50": 244,
+    "effect95": 662,
+    "downToClick": 104,
+    "clickPrevented": false,
+    "clickAfterEvent": 105,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 2
+    },
+    "inputDelay": 1,
+    "sfxStart": 1,
+    "maxFrameGap": 27,
+    "frames": 54,
+    "maxLag": 10,
+    "medianFrame": 17
+   }
+  ],
+  "tab-toggle": [
+   {
+    "swallowed": false,
+    "n": 108,
+    "pressAny": 14,
+    "pressVisible": 14,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 14,
+    "downToClick": 0,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 7
+    },
+    "inputDelay": 0,
+    "sfxStart": 0,
+    "maxFrameGap": 23,
+    "frames": 54,
+    "maxLag": 8,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 100,
+    "pressAny": 20,
+    "pressVisible": 20,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 20,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 1,
+     "pointerup": 0,
+     "click": 18
+    },
+    "inputDelay": 0,
+    "sfxStart": 1,
+    "maxFrameGap": 59,
+    "frames": 56,
+    "maxLag": 13,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 108,
+    "pressAny": 14,
+    "pressVisible": 14,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 14,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 9
+    },
+    "inputDelay": 0,
+    "sfxStart": 0,
+    "maxFrameGap": 23,
+    "frames": 57,
+    "maxLag": 9,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 104,
+    "pressAny": 18,
+    "pressVisible": 18,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 18,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 16
+    },
+    "inputDelay": 1,
+    "sfxStart": 1,
+    "maxFrameGap": 61,
+    "frames": 56,
+    "maxLag": 17,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 108,
+    "pressAny": 14,
+    "pressVisible": 14,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 14,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 1,
+     "pointerup": 0,
+     "click": 9
+    },
+    "inputDelay": 0,
+    "sfxStart": 1,
+    "maxFrameGap": 24,
+    "frames": 55,
+    "maxLag": 11,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 99,
+    "pressAny": 17,
+    "pressVisible": 17,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 17,
+    "downToClick": 0,
+    "clickPrevented": false,
+    "clickAfterEvent": 0,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 17
+    },
+    "inputDelay": 0,
+    "sfxStart": 0,
+    "maxFrameGap": 58,
+    "frames": 55,
+    "maxLag": 11,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 108,
+    "pressAny": 15,
+    "pressVisible": 15,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 15,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 1,
+     "pointerup": 0,
+     "click": 9
+    },
+    "inputDelay": 0,
+    "sfxStart": 1,
+    "maxFrameGap": 24,
+    "frames": 54,
+    "maxLag": 12,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 105,
+    "pressAny": 16,
+    "pressVisible": 16,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 16,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 15
+    },
+    "inputDelay": 0,
+    "sfxStart": 0,
+    "maxFrameGap": 54,
+    "frames": 58,
+    "maxLag": 9,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 108,
+    "pressAny": 10,
+    "pressVisible": 10,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 10,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 1,
+     "pointerup": 0,
+     "click": 9
+    },
+    "inputDelay": 0,
+    "sfxStart": 1,
+    "maxFrameGap": 24,
+    "frames": 53,
+    "maxLag": 10,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 102,
+    "pressAny": 17,
+    "pressVisible": 17,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 17,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 1,
+     "pointerup": 0,
+     "click": 15
+    },
+    "inputDelay": 0,
+    "sfxStart": 1,
+    "maxFrameGap": 54,
+    "frames": 58,
+    "maxLag": 12,
+    "medianFrame": 17
+   }
+  ],
+  "tab-toggle [held 100 ms]": [
+   {
+    "swallowed": false,
+    "n": 108,
+    "pressAny": 32,
+    "pressVisible": 32,
+    "press50": 54,
+    "pressPeak": 0.106,
+    "effectState": 116,
+    "downToClick": 103,
+    "clickPrevented": false,
+    "clickAfterEvent": 103,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 9
+    },
+    "inputDelay": 0,
+    "sfxStart": 0,
+    "maxFrameGap": 25,
+    "frames": 54,
+    "maxLag": 11,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 99,
+    "pressAny": 33,
+    "pressVisible": 33,
+    "press50": 49,
+    "pressPeak": 0.103,
+    "effectState": 119,
+    "downToClick": 102,
+    "clickPrevented": false,
+    "clickAfterEvent": 103,
+    "handlerCost": {
+     "pointerdown": 1,
+     "pointerup": 0,
+     "click": 15
+    },
+    "inputDelay": 0,
+    "sfxStart": 1,
+    "maxFrameGap": 56,
+    "frames": 56,
+    "maxLag": 10,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 106,
+    "pressAny": 53,
+    "pressVisible": 53,
+    "press50": 75,
+    "pressPeak": 0.088,
+    "effectState": 118,
+    "downToClick": 103,
+    "clickPrevented": false,
+    "clickAfterEvent": 104,
+    "handlerCost": {
+     "pointerdown": 1,
+     "pointerup": 0,
+     "click": 9
+    },
+    "inputDelay": 0,
+    "sfxStart": 1,
+    "maxFrameGap": 38,
+    "frames": 55,
+    "maxLag": 10,
+    "medianFrame": 17
+   }
+  ],
+  "poster-tile": [
+   {
+    "swallowed": false,
+    "n": 141,
+    "pressAny": 101,
+    "pressVisible": 101,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 50,
+    "effect50": 345,
+    "effect95": 413,
+    "downToClick": 6,
+    "clickPrevented": false,
+    "clickAfterEvent": 6,
+    "handlerCost": {
+     "pointerdown": 1,
+     "pointerup": 0,
+     "click": 0
+    },
+    "inputDelay": 0,
+    "sfxStart": 6,
+    "maxFrameGap": 53,
+    "frames": 57,
+    "maxLag": 24,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 143,
+    "pressAny": 58,
+    "pressVisible": 58,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 17,
+    "effect50": 310,
+    "effect95": 379,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 0
+    },
+    "inputDelay": 0,
+    "sfxStart": 1,
+    "maxFrameGap": 41,
+    "frames": 59,
+    "maxLag": 15,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 143,
+    "pressAny": 58,
+    "pressVisible": 58,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 18,
+    "effect50": 305,
+    "effect95": 372,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 1
+    },
+    "inputDelay": 0,
+    "sfxStart": 1,
+    "maxFrameGap": 40,
+    "frames": 59,
+    "maxLag": 11,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 143,
+    "pressAny": 58,
+    "pressVisible": 58,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 16,
+    "effect50": 311,
+    "effect95": 377,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 0
+    },
+    "inputDelay": 0,
+    "sfxStart": 1,
+    "maxFrameGap": 42,
+    "frames": 59,
+    "maxLag": 9,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 142,
+    "pressAny": 63,
+    "pressVisible": 63,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 17,
+    "effect50": 305,
+    "effect95": 371,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 1,
+     "pointerup": 0,
+     "click": 0
+    },
+    "inputDelay": 0,
+    "sfxStart": 1,
+    "maxFrameGap": 46,
+    "frames": 58,
+    "maxLag": 16,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 143,
+    "pressAny": 61,
+    "pressVisible": 61,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 18,
+    "effect50": 313,
+    "effect95": 380,
+    "downToClick": 2,
+    "clickPrevented": false,
+    "clickAfterEvent": 2,
+    "handlerCost": {
+     "pointerdown": 1,
+     "pointerup": 0,
+     "click": 0
+    },
+    "inputDelay": 0,
+    "sfxStart": 2,
+    "maxFrameGap": 43,
+    "frames": 59,
+    "maxLag": 15,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 142,
+    "pressAny": 61,
+    "pressVisible": 61,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 18,
+    "effect50": 306,
+    "effect95": 390,
+    "downToClick": 2,
+    "clickPrevented": false,
+    "clickAfterEvent": 2,
+    "handlerCost": {
+     "pointerdown": 1,
+     "pointerup": 0,
+     "click": 0
+    },
+    "inputDelay": 0,
+    "sfxStart": 2,
+    "maxFrameGap": 43,
+    "frames": 58,
+    "maxLag": 11,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 142,
+    "pressAny": 58,
+    "pressVisible": 58,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 17,
+    "effect50": 300,
+    "effect95": 368,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 0
+    },
+    "inputDelay": 0,
+    "sfxStart": 1,
+    "maxFrameGap": 41,
+    "frames": 59,
+    "maxLag": 11,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 143,
+    "pressAny": 60,
+    "pressVisible": 60,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 19,
+    "effect50": 314,
+    "effect95": 381,
+    "downToClick": 1,
+    "clickPrevented": false,
+    "clickAfterEvent": 1,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 0
+    },
+    "inputDelay": 0,
+    "sfxStart": 1,
+    "maxFrameGap": 41,
+    "frames": 59,
+    "maxLag": 11,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 143,
+    "pressAny": 61,
+    "pressVisible": 61,
+    "press50": null,
+    "pressPeak": 0,
+    "effectState": 18,
+    "effect50": 307,
+    "effect95": 390,
+    "downToClick": 2,
+    "clickPrevented": false,
+    "clickAfterEvent": 2,
+    "handlerCost": {
+     "pointerdown": 1,
+     "pointerup": 0,
+     "click": 0
+    },
+    "inputDelay": 0,
+    "sfxStart": 2,
+    "maxFrameGap": 43,
+    "frames": 59,
+    "maxLag": 10,
+    "medianFrame": 17
+   }
+  ],
+  "poster-tile [held 100 ms]": [
+   {
+    "swallowed": false,
+    "n": 143,
+    "pressAny": 31,
+    "pressVisible": 31,
+    "press50": 31,
+    "pressPeak": 0.303,
+    "effectState": 121,
+    "downToClick": 104,
+    "clickPrevented": false,
+    "clickAfterEvent": 104,
+    "handlerCost": {
+     "pointerdown": 1,
+     "pointerup": 0,
+     "click": 0
+    },
+    "inputDelay": 0,
+    "sfxStart": 104,
+    "maxFrameGap": 46,
+    "frames": 59,
+    "maxLag": 16,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 143,
+    "pressAny": 30,
+    "pressVisible": 30,
+    "press50": 30,
+    "pressPeak": 0.303,
+    "effectState": 115,
+    "downToClick": 100,
+    "clickPrevented": false,
+    "clickAfterEvent": 101,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 0
+    },
+    "inputDelay": 0,
+    "sfxStart": 101,
+    "maxFrameGap": 39,
+    "frames": 59,
+    "maxLag": 7,
+    "medianFrame": 17
+   },
+   {
+    "swallowed": false,
+    "n": 143,
+    "pressAny": 33,
+    "pressVisible": 33,
+    "press50": 33,
+    "pressPeak": 0.302,
+    "effectState": 122,
+    "downToClick": 104,
+    "clickPrevented": false,
+    "clickAfterEvent": 104,
+    "handlerCost": {
+     "pointerdown": 0,
+     "pointerup": 0,
+     "click": 0
+    },
+    "inputDelay": 1,
+    "sfxStart": 104,
+    "maxFrameGap": 42,
+    "frames": 59,
+    "maxLag": 9,
+    "medianFrame": 17
+   }
+  ]
+ },
+ "pageErrors": [],
+ "complete": true
+}

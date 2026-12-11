@@ -1,0 +1,206 @@
+{
+  "reviewer_id": "simplification",
+  "findings": [
+    {
+      "file": "web/app.js",
+      "line": "1634-1642",
+      "summary": "The mashing lock is on every button, not only on navigation: any accepted tap on a, button, [role=button], .card or .ep sets lastNav, and a second tap on any of them inside 350 ms is swallowed (preventDefault + stopImmediatePropagation, no feedback). Sort arrow twice, heart then sort, tab then poster: the second tap does nothing. The comment says 'one navigation tap through per MASH_MS'; the selector does more than that.",
+      "cost": "low",
+      "edit": "Make the lock mean what its comment says. Preferred: set lastNav in a hashchange listener (a navigation happened), and let the capture click handler drop only clicks that land inside MASH_MS after a navigation; the click check keeps mashDue(lastNav, now) and tapAllowed(ts). Smaller alternative: keep it on click but narrow the closest() selector to the route-changing targets ('a[href], .card, .ep, .round.back, .stplay, .mini') and leave state toggles (.heart, .seg-arrow, .seg-label, .smitem, .pill, #tabs button, the search buttons) out. Measured in a scratch copy: narrowing the selector leaves the suite at its baseline failures, no test changes.",
+      "tests": ["tests/lib.test.mjs:1807 (regexes mashDue(lastNav, now) and tapAllowed(ts) must still match; both stay in either variant)", "tests/lib.test.mjs:1772-1777 (unit tests of mashDue/MASH_MS: unchanged)"],
+      "behaviour_risk": "The owner asked for child-proofing against stray gestures. A child who double-taps Back or a poster must still go through once: keep Back, .card, .ep and Play on the lock. A double-tap on a heart or the sort arrow would now count twice (two toggles); that is what a tap does without the lock. Decide whether hearts need their own 350 ms guard.",
+      "confidence": "medium"
+    },
+    {
+      "file": "web/app.js",
+      "line": "1621-1622, 1633",
+      "summary": "Two always-on NON-PASSIVE document listeners run on every touch: touchmove ({passive:false}, only to preventDefault a two-finger move) and touchstart (capture, {passive:false}, only for palm rejection). An explicit passive:false makes WebKit wait for the page's main thread before it can start or continue a scroll, on every touch of every gesture, on a Pi-served page. CSS already blocks pinch: app.css:45 sets touch-action: pan-x pan-y on html, body and *.",
+      "cost": "medium",
+      "edit": "Delete the touchmove handler (line 1622). Keep gesturestart/change/end preventDefault (they fire only on a pinch, not per frame) and the visualViewport unzoom net. Replace the palm touchstart by a PASSIVE pointerdown check (PointerEvent width/height, or the existing isPalm on the touch radius via a passive touchstart) that sets the existing drop-the-click flag (ts.multi / tapAllowed) instead of calling preventDefault. Needs a measurement before it is believed: touch-to-first-scroll-frame with and without the two listeners in WebKit (responsive mode and on the iPad). In a scratch copy, deleting only line 1622 fails exactly one test (#37 static) at tests/lib.test.mjs:1805.",
+      "tests": ["tests/lib.test.mjs:1805 (asserts /e\\.touches\\.length > 1\\) e\\.preventDefault\\(\\)/ in app.js: rewrite to assert there is no non-passive touchmove on document and that touch-action: pan-x pan-y stays)", "tests/lib.test.mjs:1807 (asserts isPalm(t.radiusX, t.radiusY) in app.js: follow the new call)", "tests/lib.test.mjs:1799 (touch-action rule: unchanged, it becomes the stated reason)"],
+      "behaviour_risk": "A palm resting on the glass would still be able to scroll the page (today its touchstart is cancelled); the click it produces is still dropped. Pinch relies on touch-action on iOS 13+ (CSS touch-action: pan-x pan-y excludes pinch-zoom): safe on iOS 26 and on 17.4. Needs the iPad check the brief asks for.",
+      "confidence": "medium"
+    },
+    {
+      "file": "web/app.js",
+      "line": "1623-1632 and web/lib.js:1423-1431",
+      "summary": "touchState keeps a hand-made copy of 'which fingers are down' (ids[] by pointerId, filled from pointerdown, emptied from pointerup/pointercancel). The browser already holds that truth in event.touches. If one pointerup never reaches document (its target was removed by a re-render, a system gesture), a stale id stays: every later first finger counts as a second finger, multi becomes true, and tapAllowed() silently drops EVERY click until reload. The unzoom net also reads ts.ids.length.",
+      "cost": "medium",
+      "edit": "Delete touchState/touchStep and the three pointer listeners. Track nothing: on touchstart (passive) set multi = e.touches.length > 1 when a touch begins (and false when touches.length === 1); unzoom reads e.touches.length from the last touchend (or a small touching counter set from touches.length, never incremented by hand). tapAllowed becomes !multi. This is the same semantics (multi is kept after the fingers lift and clears when the next single finger lands) without a mirror that can drift.",
+      "tests": ["tests/lib.test.mjs:1772 (import line), 1778-1786 (touchState/touchStep/tapAllowed unit tests: replace by a test of the one-line rule)", "tests/lib.test.mjs:1807 (tapAllowed(ts) regex)"],
+      "behaviour_risk": "None intended; the stale-id failure mode is a hypothesis (not reproduced here): measure by logging ts.ids.length after a session of re-renders on the iPad. If ids never go stale the change is still a smaller guard.",
+      "confidence": "low"
+    },
+    {
+      "file": "web/app.js",
+      "line": "200-224, 248-262",
+      "summary": "Every footer-toggle tap runs applyScope -> scheduleCaptions -> fitCaptions, and fitCaptions does its whole measuring pass BEFORE it checks its own signature: it builds a probe node holding every unique title word, forces layout twice (offsetParent filter on every card, then getBoundingClientRect on every word), removes it, and only then compares sig === capSig and returns. The early-out is after the cost it exists to avoid.",
+      "cost": "low",
+      "edit": "Compute the signature first from cheap reads (caps.length, each caption's clientWidth, and the base font size read once from the first caption's computed style or a cached value keyed on the root font size) and return before building the probe when it equals capSig. Optionally cache wmap per base size so a scope change that only hides cards does not re-measure words already measured. No change to fitCaption (lib.js:1220).",
+      "tests": ["no test names fitCaptions/capSig/scheduleCaptions (grep tests/lib.test.mjs); fitCaption's own tests (tests/lib.test.mjs, wrapLines/fitCaption block) are untouched"],
+      "behaviour_risk": "A caption must still refit when the font size or a box width changes: both are in the signature. Measure the tap-to-next-frame time on a large library before and after; this overlaps the efficiency reviewer.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/app.js",
+      "line": "5, 7, 8, 10, 12",
+      "summary": "Nine names are imported from lib.js and never used in app.js (code stripped of comments): fold, metaLine, nextSort, pullOffset, PULL_FIRE, stripPlacement, withSfxPref, sfxOn, sfxVolume. Dead import text in the file the iPad parses first, and each one keeps a test-only lib export looking alive.",
+      "cost": "low",
+      "edit": "Delete those nine names from the import lists on lines 5, 7, 8, 10 and 12 of app.js.",
+      "tests": ["none: applied in a scratch copy, the suite had exactly the baseline failures (9, all missing screenshot/evidence files in the scratch tree)"],
+      "behaviour_risk": "None: an unused import binding has no effect. The names stay exported from lib.js until the next finding removes them.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/lib.js",
+      "line": "44-51, 980-982",
+      "summary": "Two exports that nothing calls, not even a test: epLabel(ep) (lib.js:44; app.js declares its own different epLabel(rec, path) at app.js:821, so the name means two things) and STRIP_PAD (lib.js:980-982, a comment plus a constant).",
+      "cost": "low",
+      "edit": "Delete lib.js:44-48 (epLabel) and lib.js:980-982 (STRIP_PAD).",
+      "tests": ["none: grep of tests/lib.test.mjs finds no use of either name; scratch run after deleting both: baseline failures only"],
+      "behaviour_risk": "None.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/lib.js",
+      "line": "38-43, 106-114, 122-126, 127, 132-136, 253-260, 993-1000, 1099-1118, 1141-1157, 1369, 1379, 1381, 1467-1504",
+      "summary": "About 10 KB (9 percent) of the 120 KB lib.js is reachable from no shipped caller: only tests call it. Found by a reachability pass from every name app.js and sfx.js actually use: hue, nextUnwatched, metaLine, SORT_KEYS, nextSort, factsText, LATEST_RGB/LATEST_RING/latestShadow, roundedPolygon, stripPlacement, TAB_OVERLAP/tabPad, pullOffset, PULL_SIZE, PULL_MIN, alignShifts, alignResidual, GLYPH_SHIFT, GLYPH_NUDGE_X, SEARCH_GLYPH, TOGGLE_SCALE, NOTCH_ALPHA_BOTTOM. Several are measured-number tables whose only job is to be compared with the CSS text (the CSS carries the real numbers). The iPad downloads and parses all of it.",
+      "cost": "medium",
+      "edit": "Move each of these into the tests (a tests/oracles.mjs imported by tests/lib.test.mjs) or delete it together with the test that only exercises it (nextUnwatched, nextSort, metaLine, factsText, hue, roundedPolygon, stripPlacement, tabPad, pullOffset duplicate behaviour the shipped code no longer has). Tests keep proving the same CSS rule: they read the oracle from tests/, not from the shipped file. Drop the 'TAB_OVERLAP (web/lib.js)' comment at app.css:105 or re-point it.",
+      "tests": ["hue: tests/lib.test.mjs:3200", "nextUnwatched: 7, 38-41", "metaLine: 78-81, 3124-3125", "SORT_KEYS: 3457, 3486", "nextSort: 86, 100-104", "factsText: 3111-3125", "latest*: 2206-2222", "roundedPolygon: 1283, 1316", "stripPlacement: 664, 742-748, 900-902", "tabPad/TAB_OVERLAP: 1356-1363, 2021-2033", "pullOffset: 180, 1000-1003", "PULL_SIZE/PULL_MIN: 1895, 1924", "alignShifts/alignResidual: 1851, 1876-1879", "GLYPH_SHIFT/GLYPH_NUDGE_X: 1851, 1881-1890, 3187-3188", "SEARCH_GLYPH: 2819-2823, 2894, 2910-2912", "TOGGLE_SCALE: 1895, 1898, 1908", "NOTCH_ALPHA_BOTTOM: 1895, 1911, 1913"],
+      "behaviour_risk": "None at runtime. The risk is losing a test's oracle: each moved table must stay compared to the CSS (GLYPH_*, SEARCH_GLYPH, TOGGLE_SCALE, NOTCH_ALPHA_BOTTOM, latestShadow vs --latest-shadow). Do the move, not a delete, for those. Saves parse time of about 10 KB on the client: small, so this is clarity first, bytes second.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/lib.js",
+      "line": "1521-1527 (and web/index.html:19)",
+      "summary": "togglePopWanted exists only as a twin of the inline ES5 script in index.html:19 (the real rule, which has to run before any module). The lib.js copy is called by tests only, so the rule is kept in two places and one of them is never run in production. takeRefresh (lib.js:1512) repeats the same window arithmetic a third time.",
+      "cost": "low",
+      "edit": "Delete togglePopWanted from lib.js. Make the test evaluate the inline script from index.html (the file already has the node:vm import at tests/lib.test.mjs:2042) with a fake sessionStorage and Date, so the test proves the code that ships. Optionally derive the 'fresh flag' check in takeRefresh from one tiny helper.",
+      "tests": ["tests/lib.test.mjs:2041 (import), 2046-2051 and 2067 (togglePopWanted calls: run against the inline script instead)"],
+      "behaviour_risk": "The test must keep covering: no flag, fresh flag, stale flag, flag from the future, no storage, and that a peek never clears the flag.",
+      "confidence": "medium"
+    },
+    {
+      "file": "web/lib.js",
+      "line": "1007-1040",
+      "summary": "The notch Play-triangle geometry is a 34-line chain of derived constants kept as release history (NOTCH_PLAY_ICON_BEFORE 68 -> NOTCH_PLAY_ICON_5_43 = round(68*0.8) -> NOTCH_PLAY_ICON = round(54*1.15), NOTCH_PLAY_SHRINK, NOTCH_PLAY_INK_KEPT, PLAY_VIEWBOX, PLAY_BTN_PAD, NOTCH_BOX_LEFT, NOTCH_PLAY_TRANSLATE, NOTCH_PLAY_INK, NOTCH_PLAY_TILE). Its output is six numbers: NOTCH_PLAY_WALL 30, NOTCH_PLAY_ICON 62, NOTCH_PLAY_TRANSLATE 9.38, NOTCH_PLAY_INK {left 22.87, width 41.33, height 46.5}, NOTCH_PLAY_TILE 21.67, playLayout lead 93. The shipped code only needs playLayout's ml/mr/lead; the history constants are read by tests and by each other.",
+      "cost": "medium",
+      "edit": "Replace the chain by the literal values (with one comment saying the CSS .stplay svg width/height/translate must equal them), keeping NOTCH_PLAY, NOTCH_PLAY_SPAN, playLayout, and the PLAY_GLYPH/PLAY_SHIFT/PLAY_GROW/playPath trio that app.js uses. Delete NOTCH_PLAY_SHRINK, NOTCH_PLAY_ICON_BEFORE, NOTCH_PLAY_ICON_5_43, NOTCH_PLAY_INK_KEPT, PLAY_VIEWBOX, PLAY_BTN_PAD, NOTCH_BOX_LEFT.",
+      "tests": ["tests/lib.test.mjs:1282 (imports NOTCH_PLAY_ICON_5_43, NOTCH_PLAY_INK_KEPT, NOTCH_PLAY_TRANSLATE)", "tests/lib.test.mjs:1326 (CSS width/height = NOTCH_PLAY_ICON)", "tests/lib.test.mjs:2193-2194 (SPAN/SHIFT/WALL/TILE arithmetic)", "tests/lib.test.mjs:2482-2486 (the history chain: 68, 0.2, 54, 62)", "tests/lib.test.mjs:3253-3254 (INK.left ~ 22.875, width 41.33, TRANSLATE 9.38)"],
+      "behaviour_risk": "NOTCH_PLAY_INK.left is 22.8717 today; a rounded literal moves playLayout().ml by about 0.002 px: keep full precision or update the geometry tests that compare to 1e-2. Rendered position must not change (owner approved the drawn left edge).",
+      "confidence": "medium"
+    },
+    {
+      "file": "web/lib.js",
+      "line": "990, 1005, 1055, 1058 (and web/app.css:23, 187)",
+      "summary": "Two constants that are zero and have been zero for several releases still run through the geometry: NOTCH_EXTRA = 0 (also --nextra: 0px in CSS, used in calc() at app.css:187) and NOTCH_TILE_GROW = 0 (tileH = h + 0). State in two places (JS constant and CSS variable) holding a value that does nothing.",
+      "cost": "low",
+      "edit": "Delete NOTCH_EXTRA, NOTCH_TILE_GROW, --nextra and the '+ var(--nextra)' term at app.css:187; notchGeometry uses h and sr.bottom directly.",
+      "tests": ["tests/lib.test.mjs:1283 (import), 1287 (g.height, g.tileH expressions), 1327 (NOTCH_EXTRA === 0), 1332 (--nextra equals NOTCH_EXTRA)"],
+      "behaviour_risk": "None: arithmetic with 0. The tests keep the 106 and 80 literals they already assert.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/lib.js",
+      "line": "229-239",
+      "summary": "scoreParts(score, rt, glyphs = LEAD_GLYPHS): the flag is false, app.js calls scoreParts(rec.score, rec.rt) and scoreParts(ep.score) and never passes a third argument, so the glyph branch (scoreText/rtText text, star:false) never runs in the app. The star property is therefore always true.",
+      "cost": "low",
+      "edit": "Remove LEAD_GLYPHS and the glyphs parameter: text is score.toFixed(1) and Math.round(rt) + '%'; star: true on the score part. scoreText/rtText stay (movie chips use them).",
+      "tests": ["tests/lib.test.mjs:3017 (scoreParts(8.7, null, true)[0].star === false)", "tests/lib.test.mjs:3111-3116 (imports LEAD_GLYPHS; asserts the flag and the glyph form)"],
+      "behaviour_risk": "None for the shipped UI. The owner chose bare numbers; bringing the glyphs back would be a new edit instead of a flag flip.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/lib.js",
+      "line": "398-403 (and web/app.js:421)",
+      "summary": "playsInline(_ua) always returns true and ignores its argument; the call site passes navigator.userAgent to keep 'the old signature'. A function that is a constant.",
+      "cost": "low",
+      "edit": "Delete playsInline; in app.js write playsinline: '' in the h('video', ...) attributes. Update the lib.js comment block into a one-line comment at the call site.",
+      "tests": ["tests/lib.test.mjs:1131 (playsInline(ua) for three user agents)", "tests/lib.test.mjs:1175 (regex /playsinline: playsInline\\(navigator\\.userAgent\\)/: change to /playsinline: ''/)", "tests/lib.test.mjs:1281 (import)"],
+      "behaviour_risk": "None: the attribute is set for every device today. Keep the test that proves it is always set.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/app.css",
+      "line": "191-192, 302, 446-450",
+      "summary": "Dead rules: no JS, HTML or lib.js code produces these selectors. .sechead and .sechead h2 (191-192), .badge (302), and the whole sound-switch block .sfxbtn, .sfxbtn .note, .sfxbtn[data-level=\"1\"], .sfxbtn:not([data-level=\"2\"]) .slash (446-450; the switch moved into the Grown-ups sheet, SFX_LEVELS at app.js:1375). Checked both with and without comments stripped from the JS.",
+      "cost": "low",
+      "edit": "Delete app.css lines 191-192, 302 and 446-450 (the 'The sound switch sits under...' comment included).",
+      "tests": ["none: removing them in a scratch copy leaves the baseline failures; the only 'badge' tests (2633, 3321) read secure.html, not app.css"],
+      "behaviour_risk": "None. These lines are above the motion kit (starts at app.css:728), so the byte-for-byte test of the kit tail is unaffected.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/app.css",
+      "line": "10, 34, 108, 134, 145, 149, 226, 301, 380, 490, 529-532, 610, 666",
+      "summary": "Small dead declarations in the part of app.css above the frozen motion kit. Overridden later in the same cascade: .toggle button[aria-pressed=true] background:#fff at 108 (the kit sets background:none at 912 and ::before carries the white at 109); .round.back background .72 at 226 (227 sets .86); a second .nw { white-space: nowrap } at 301 (231 has it); .tmitem svg stroke-width 2.5px then 2.5 (529, 532); overflow:hidden before overflow:clip at 134 (clip is Safari 16+). Obsolete prefixes for Safari 17.4 and up: -webkit-appearance at 145 and 149 (unprefixed since 15.4), -webkit-overflow-scrolling at 380 and 666 (no effect since iOS 13), -webkit-mask and -webkit-mask-composite at 490 (unprefixed since 15.4). Custom properties never read in app.css: --coral (10), --z-grid and --z-search (34), --clear-back (610).",
+      "cost": "low",
+      "edit": "Delete each of those declarations; keep -webkit-backdrop-filter (unprefixed backdrop-filter is Safari 18, above the 17.4 floor), -webkit-user-select, -webkit-text-size-adjust, -webkit-line-clamp/-webkit-box-orient, -webkit-touch-callout and -webkit-user-drag. Remove --coral, --z-grid, --z-search, --clear-back only together with their assertions.",
+      "tests": ["tests/lib.test.mjs:915 (requires --z-grid and --z-search in :root)", "tests/lib.test.mjs:1048, 1080 (--clear-back)", "tests/lib.test.mjs:938, 1659-1660 (require the -webkit-backdrop-filter pair: keep)", "tests/lib.test.mjs:1476-1479 (app.css must end with motion.css byte for byte: do not touch lines 728 and below)"],
+      "behaviour_risk": "None for the declarations; the line-108 removal relies on the kit's background:none at 912 (same specificity, later) staying in place. Value is small: a few hundred bytes.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/app.js",
+      "line": "1277, 1310, 1316, 1322-1327, 1343, 1346-1349; web/sfx.js:15, 18-19, 40-45, 62-76, 103-109; web/app.js:541, 546, 551, 799-803; web/app.css:442",
+      "summary": "Diagnostic read-outs live inside the shipped files and run on the child's taps: the ?motion=debug wobble overlay (W.dbg, paintWobbleDbg called from every tiltFrame, #mdbg CSS), sfx.js's ?sfx=debug stats machinery (stats object, note() on every sound start, paintDebug, latencyMs), and airReport/window.__kmAir. They are measuring tools, not product.",
+      "cost": "low",
+      "edit": "If the owner no longer uses them: delete the wobble overlay (W.dbg, paintWobbleDbg and its three call sites, #mdbg), the sfx debug path (stats, note, paintDebug, the dbg element; playback keeps lastAt/downAt and the gain logic), and airReport (keep console.debug of the picker error). If they are still wanted for tuning, keep them and say so in clean_notes. The ?band= knob (index.html:107) is the same kind of thing, one line.",
+      "tests": ["tests/lib.test.mjs:2188 (?motion=debug, id 'mdbg', #mdbg css)", "tests/lib.test.mjs:1826, 1833 (latencyMs import and asserts)", "tests/lib.test.mjs:1252-1259 (__kmAir report shape and call sites)", "tests/lib.test.mjs:1994 (?band= knob)"],
+      "behaviour_risk": "The owner would lose the on-device read-outs used to tune the tilt, the sound latency and AirPlay. Ask once; this is a taste call, not a bug.",
+      "confidence": "medium"
+    },
+    {
+      "file": "web/secure.html",
+      "line": "14, 17",
+      "summary": "Four custom properties declared in the inline stylesheet are never read: --muted, --violet, --fs-h1, --fs-big.",
+      "cost": "low",
+      "edit": "Delete them from the :root block (lines 14 and 17).",
+      "tests": ["none reference them in secure.html (tests/lib.test.mjs:1741 checks app.css for violet only)"],
+      "behaviour_risk": "None.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/app.js",
+      "line": "55-57",
+      "summary": "wait() calls spd(), which runs getComputedStyle(documentElement).getPropertyValue('--spd') on every call (7 call sites, including burst() on every heart and sort tap). The value only changes when prefers-reduced-motion flips, so it is a style-recalc read for a value held in two places (CSS --spd and the JS read).",
+      "cost": "low",
+      "edit": "Read --spd once at start and again from a matchMedia('(prefers-reduced-motion: reduce)') change listener; spd() returns the cached number.",
+      "tests": ["none call spd() (grep tests/lib.test.mjs); tests/lib.test.mjs:1424-1429 assert the CSS tokens only"],
+      "behaviour_risk": "None if the listener re-reads on change. Overlaps the efficiency reviewer.",
+      "confidence": "medium"
+    },
+    {
+      "file": "web/app.js",
+      "line": "760, 978",
+      "summary": "Parameters no caller sets: heartBtn(rec, extra = '') (its one call, titleWithHeart, passes only rec); miniTile(..., idx = -1) (its one call always passes k). Also never set from app code: playLayout's gap/wall/tile (lib.js:1044), notchPath's rb (lib.js:1091), notchArc's gmax/tbmin (lib.js:1077). Defaults for a case that cannot happen in the app.",
+      "cost": "low",
+      "edit": "Drop heartBtn's extra and the class concatenation; make miniTile's idx required; leave the lib.js defaults unless the tests that vary them are rewritten to use the constants.",
+      "tests": ["tests/lib.test.mjs:2217-2218 (regex asserts miniTile's default index marks nothing: rewrite)"],
+      "behaviour_risk": "None.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/lib.js",
+      "line": "815-896 (createProfileState)",
+      "summary": "Profile state is kept in two maps that overlap: every set() writes the entry to state AND to outbox, and save() re-serialises both whole maps to localStorage on every change (a heart tap, a recents write, a position write every 10 s while playing). The outbox is by construction a subset of state.",
+      "cost": "medium",
+      "edit": "Keep one map plus a Set of dirty keys (or each entry's at compared to a lastSyncedAt); write the cache once per tick (debounce save() by a frame or flush on pagehide/visibilitychange) instead of per set(). Merge and cycle logic are unchanged.",
+      "tests": ["tests/lib.test.mjs profile-state block (createProfileState, outbox, adopt, cycle: search the file for createProfileState)"],
+      "behaviour_risk": "A debounced write loses the last change if the page dies first: flush on pagehide and hidden. The outbox persistence format (km.v1.p.<id>.outbox) is read by the migration and by other tabs (adopt): changing it needs a read-compat step.",
+      "confidence": "low"
+    }
+  ],
+  "clean_notes": [
+    "web/sfx.js: playback core reviewed (play, startNow, resume, prime, warmShake, playShake): no dead branches; the only simplification is the debug path listed in the diagnostics finding.",
+    "web/secure-state.js: reviewed exports; every function is used by secure.html. LABELS is read only by tests (tests/lib.test.mjs:2377, 2524, 2526) as the oracle for the card markup, which is fine and tiny.",
+    "web/index.html: the boot watchdog repeats the 'fetch FILES + location.pathname with cache: reload' list in heal() and window.__kmRefresh (index.html:76-81): a four-line shared helper would do, not worth a finding.",
+    "web/app.js sortControl (120-156): cls is passed ('corner', 'inline') and is used by CSS; closeMenus(except) is called both with and without except. No finding.",
+    "web/app.js S state object: every key is read more than once except S.v, S.lastTouch, S.backHint (two or three uses each, all live). No dead keys.",
+    "web/app.css selectors: 164 class names checked against app.js, lib.js, index.html and sfx.js; only .sechead, .badge, .sfxbtn and .slash have no producer. Data-attribute selectors: every value set somewhere in JS or HTML.",
+    "GUESSES (pace ruling): findings 1, 2 and 3 are structural reads of the code, not measured; the stale-id failure in finding 3 and the scroll-start cost in finding 2 are hypotheses that need one measurement each (WebKit responsive mode or the iPad). The lib.js unreachable list comes from a text-level reachability pass (identifier words in blocks, comments stripped), cross-checked by hand for epLabel, togglePopWanted and the NOTCH_PLAY names; a name that app.js only mentions inside a string would be missed, none found.",
+    "SCRATCH TESTS: edits were tried in a copy of the repo at /tmp/km_scratch (outside the repo). Baseline there is 286 tests, 9 failing only because claudedocs evidence files were not copied (motion css tail, secure WebKit evidence, glyph shots, magic, scenes). Dead imports, dead CSS rules, epLabel + STRIP_PAD removal and the mash-selector narrowing added zero new failures; deleting the touchmove handler added one (tests/lib.test.mjs:1805).",
+    "NOT REVIEWED in depth (time): web/app.js magic mode (590-750), search (1201-1282), strip rendering (944-1175), player controls internals (470-590), and lib.js sync/migration helpers outside createProfileState."
+  ]
+}

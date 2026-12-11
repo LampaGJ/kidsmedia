@@ -1,0 +1,206 @@
+{
+  "reviewer_id": "altitude",
+  "findings": [
+    {
+      "file": "web/app.js",
+      "line": "1634-1643",
+      "summary": "[do] The mashing lock is wider than its name: it drops the second click within 350 ms on EVERY a[href], button, [role=button], .card and .ep (sort arrow, hearts, season pills, the TV/Movies tabs, Random), but only after initPressSounds (app.js:1604-1617) and the :active press already fired on pointerdown, so the control looks and sounds pressed and then does nothing. Strongest altitude-level candidate for goal 1 (controls feel unresponsive); lib.js:1409 describes it as a 'navigation tap' lock.",
+      "cost": "low",
+      "edit": "Narrow the closest() selector at app.js:1637 to the targets that navigate (a[href], .card, .ep, .mini) and exempt state toggles that are safe to repeat (.seg-arrow, .heart, .pill, #tabs button, .smitem), or drop MASH_MS from 350 to about 150 if the owner wants the lock kept as is. Measure with a two-tap-in-200-ms script on the sort arrow before and after (WebKit, quiet(context)). Keep tapAllowed (multi-finger) and the palm filter untouched.",
+      "tests": ["tests/lib.test.mjs:1775", "tests/lib.test.mjs:1776", "tests/lib.test.mjs:1807"],
+      "behaviour_risk": "It is the owner's child-proofing (stray double taps navigating twice). Narrowing the selector must keep every navigating target locked. A lower MASH_MS changes the constant that test 1775 pins at 350.",
+      "confidence": "medium"
+    },
+    {
+      "file": "web/app.js",
+      "line": "4-16",
+      "summary": "[do] Four separate import statements from './lib.js?b=5.54.2' (lines 4, 14, 15, 16). The build-id test matches only the first one, so a release that misses statement 2, 3 or 4 would load a second lib.js module instance (different URL, separate state) and nothing would flag it.",
+      "cost": "low",
+      "edit": "Merge lines 14-16 into the line 4 import list (one statement, one literal). Then the test's first-match check covers every import.",
+      "tests": ["tests/lib.test.mjs:1501", "tests/lib.test.mjs:1516"],
+      "behaviour_risk": "None at run time: the same names from the same URL. Test 1516 asserts window.__kmBoot is set after \"from './lib.js?b=\" (first occurrence) and before 'const $ = ', which stays true.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/app.js",
+      "line": "13-16, 48",
+      "summary": "[do] The build id is a literal in ten places in web/ (app.js x5, index.html x3, sfx.js x1, secure.html x1) and four hard-coded copies in tests; every release is a hand edit of all of them.",
+      "cost": "low",
+      "edit": "After merging the imports (finding above) app.js has two literals (the lib import, the sfx import). Make the three tests read the id from index.html (the app.css link) and assert every other file carries that same string, instead of hard-coding '5.54.2'. A one-line bump script in tools/ (outside this scope) is the real fix; this review only names it.",
+      "tests": ["tests/lib.test.mjs:1552", "tests/lib.test.mjs:3399", "tests/lib.test.mjs:3403", "tests/lib.test.mjs:3580", "tests/lib.test.mjs:3583"],
+      "behaviour_risk": "None for the app. The tests must still fail on a stale id in any file.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/lib.js",
+      "line": "44-48",
+      "summary": "[do] Dead export with a colliding name: lib.js exports epLabel(ep) (episode number or range), nothing imports it and no test calls it, while app.js:821 defines a different epLabel(rec, path) (a title line). A reader or an auto-import picks the wrong one.",
+      "cost": "low",
+      "edit": "Delete lib.js:44-48. Optionally rename app.js:821 to episodeLine so the name is unique.",
+      "tests": [],
+      "behaviour_risk": "None: grep finds no import and no test reference (tests/lib.test.mjs has no epLabel).",
+      "confidence": "high"
+    },
+    {
+      "file": "web/lib.js",
+      "line": "various (hue, nextUnwatched, SORT_KEYS, factsText, STRIP_PAD, latestShadow, roundedPolygon, tabPad, PULL_SIZE, PULL_MIN, alignShifts, alignResidual, GLYPH_SHIFT, GLYPH_NUDGE_X, SEARCH_GLYPH, TOGGLE_SCALE, NOTCH_ALPHA_BOTTOM, togglePopWanted)",
+      "summary": "[do, medium] 18 lib.js exports (about 8.3 KB with their comments) are used by no shipped code (app.js, sfx.js, secure-state.js, other lib.js code): only tests import them. Most are a JS copy of a number the CSS already carries, kept so a test can compare the two (GLYPH_SHIFT, GLYPH_NUDGE_X, SEARCH_GLYPH, TOGGLE_SCALE, NOTCH_ALPHA_BOTTOM, latestShadow). They ship to the iPad and parse on every launch, and they are a second source of truth, not the one the comments claim.",
+      "cost": "medium",
+      "edit": "For the CSS-number group: move the constants into tests/ (a css-numbers helper the tests import) or delete them and let each test read the number from app.css and check the measured claim directly. For hue, nextUnwatched, factsText, SORT_KEYS, roundedPolygon, tabPad, STRIP_PAD, PULL_SIZE, PULL_MIN, togglePopWanted: delete, with the test lines that only exercise them (a function with no caller is not a behaviour the owner asked for).",
+      "tests": ["tests/lib.test.mjs (GLYPH_SHIFT 11 references, SEARCH_GLYPH 9, tabPad 7, GLYPH_NUDGE_X 5, TAB_OVERLAP 5, TOGGLE_SCALE 3, NOTCH_ALPHA_BOTTOM 3, alignResidual 3, alignShifts 2, roundedPolygon 2): grep each name; every one that guards a CSS number must keep a test that proves the same rule against app.css"],
+      "behaviour_risk": "No run-time risk (nothing shipped calls them). Test risk: each deleted constant must leave an equivalent CSS assertion behind, or a drift between CSS and its design intent goes unguarded.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/lib.js",
+      "line": "1006-1039, 1484-1494",
+      "summary": "[later, medium] Identifiers and chains that encode history instead of behaviour: NOTCH_PLAY_ICON_BEFORE (68), NOTCH_PLAY_ICON_5_43 (54), NOTCH_PLAY_SHRINK, NOTCH_PLAY_INK_KEPT feed NOTCH_PLAY_ICON (62) and NOTCH_PLAY_TRANSLATE (9.38) through three owner-approved steps; SEARCH_GLYPH carries sizeBefore, ringDx65, ringDy65, smidge; NOTCH_TILE_GROW and NOTCH_EXTRA are 0. Only the end values reach the page (app.js uses playLayout, NOTCH_PLAY_WALL, NOTCH_PLAY_TILE and the CSS carries the rest). A version number in an identifier is not an honest name.",
+      "cost": "medium",
+      "edit": "Replace the chain with the live numbers (NOTCH_PLAY_ICON = 62, NOTCH_PLAY_TRANSLATE = 9.38, ink left/width/height as literals) and one comment naming how they were measured; delete the *_BEFORE, *_5_43, *_KEPT, *_SHRINK, NOTCH_TILE_GROW, NOTCH_EXTRA and the sizeBefore/ringDx65/ringDy65 fields; keep a test that the CSS .stplay values equal the literals.",
+      "tests": ["tests/lib.test.mjs (NOTCH_PLAY_ICON_BEFORE 3 refs, NOTCH_PLAY_SHRINK 3, NOTCH_PLAY_ICON_5_43 2, NOTCH_PLAY_INK_KEPT 2, NOTCH_EXTRA 4, NOTCH_TILE_GROW 2, SEARCH_GLYPH 9)"],
+      "behaviour_risk": "Geometry drift: the literals must reproduce the same drawn pixels. A test must compare literal to CSS and to the WebKit measurement the owner approved. Worth doing together with the test-only-exports finding, not alone.",
+      "confidence": "medium"
+    },
+    {
+      "file": "web/app.js",
+      "line": "1618-1668",
+      "summary": "[do] initGuard is one 51-line function with six jobs (pinch/gesture stop, pointer-id tracking and palm filter, the mash lock, un-zoom, the 3-minute return to Home, the history anchor), registered as capture listeners whose order matters. The tap pipeline as a whole (initGuard, initPressSounds, boot's three click listeners at 1672-1690, the tile press at attachPress, initPull's touchstart, sortControl's document pointerdown at 157) has no stated order anywhere.",
+      "cost": "low",
+      "edit": "Split into initTouchGuard (gesture, palm, multi-finger, mash), initViewportGuard (unzoom), initIdleReturn and initHistoryAnchor, called from boot in the same order as today. Put one comment above boot listing the tap pipeline in registration order (what runs on pointerdown, on click capture, on click).",
+      "tests": ["tests/lib.test.mjs:1807", "tests/lib.test.mjs:1772"],
+      "behaviour_risk": "Listener registration order on document in the capture phase: keep the calls in the current order. Test 1807 is a regex on the text of the whole file for mashDue, tapAllowed, shouldReturnHome, isZoomed and isPalm: it still passes if the calls stay in app.js.",
+      "confidence": "medium"
+    },
+    {
+      "file": "web/app.js",
+      "line": "96",
+      "summary": "[do] The state object S declares 18 fields, but six more are added later as S.player (17 uses), S.flushPos (8), S.paintDetail (6), S.holdDraw (4), S.notchShown (3) and S.drawPending (3); the file's shape is only discoverable by grep. S.homeY appears only in a comment.",
+      "cost": "low",
+      "edit": "Add player: null, flushPos: null, paintDetail: null, holdDraw: false, drawPending: false, notchShown: false to the initializer at line 96, each with a 3-word comment.",
+      "tests": [],
+      "behaviour_risk": "None found: no test matches the initializer text (grep 'const S = {' in tests returns nothing). notchStep(!!S.notchShown, ...) already coerces.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/app.js",
+      "line": "1391-1449, 807, 899, 1073, 1320, 1689",
+      "summary": "[do] Router duplication: the three-line 'hide every page but one' loop (Object.entries({home,movie,show}) ... el.hidden = k !== X) is written three times (1425, 1438, 1446), with the Home branch of route() (1423-1428) a near copy of showHomeView (1436-1440); and the pair `location.hash = X; route();` is written at five call sites. route() is also the one place the lib-reducer / app-listener pattern was not applied (hash parse at 1419-1430, history depth at 1396-1398).",
+      "cost": "low",
+      "edit": "Add showView(name) (the loop plus updateTabs/setColor) and go(hash) (the assignment plus route()); call them from the eight sites. Move the hash parse ([kind, id, n] and the clamped season index) to lib.js as parseRoute(hash, byKey) with a test that calls it.",
+      "tests": ["tests/lib.test.mjs:1074", "tests/lib.test.mjs:1026"],
+      "behaviour_risk": "The synchronous route() inside the tap is what lets iOS start the video with sound; go() must keep the call inside the same task, no await or timeout. Test 1074 slices function showDetail( to the identity header, so keep that order.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/app.js",
+      "line": "117-118, 1057, 1281, 1537",
+      "summary": "[do] Names that mislead: openMenus and closeMenus are the SORT pop-outs only, `menu` and closeTileMenu are the long-press menu, and 'is any menu open' is computed twice by hand (wobbleCtx 1281 and initPull 1537: openMenus.size > 0 || body.classList.contains('menu-open')). The docblock at 112-116 describes sortControl but sits above `const openMenus`.",
+      "cost": "low",
+      "edit": "Rename openMenus to openSortMenus and closeMenus to closeSortMenus; add anyMenuOpen() and call it from both sites; move the docblock to sortControl.",
+      "tests": ["tests/lib.test.mjs:978"],
+      "behaviour_risk": "None for behaviour. Test 978 slices from function sortControl( to the document pointerdown listener and mentions the old names: update it in the same commit.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/app.js",
+      "line": "112-117, 162, 405-414, 1268-1273, 1599-1600",
+      "summary": "[do headers, skip reorder] The comment map is wrong in five places: the 'grown-ups sheet (#40)' header (1268) is followed by BUILD and the wobble block, while openGrownups (1358) has no header of its own; 'boot' (1599) is followed at once by 'child-proof touch' (1600) and the guard and press-sound code sit under it; 'state' (162) heads one function; the sort control (120-158) has no header; ICONS is split by Object.assign(ICONS, {...}) at 405-414 'so the shared table stays as it was' (a history reason). Reordering whole sections would be churn: 47 tests slice app.js text between function names and header comments.",
+      "cost": "low",
+      "edit": "Fix in place, no moves: give openGrownups its own header, delete the stale 'grown-ups sheet' header or move it to 1358, drop the duplicate 'boot' header, add a 'sort control' header, and merge the seven entries of Object.assign(ICONS) into the table at 70-88. Keep every existing header string that a test uses as an anchor (tests/lib.test.mjs:1009, 1025, 1074, 1347, 1868, 1925, 2172).",
+      "tests": ["tests/lib.test.mjs:1009", "tests/lib.test.mjs:1347", "tests/lib.test.mjs:1868", "tests/lib.test.mjs:1925", "tests/lib.test.mjs:2172", "tests/lib.test.mjs:3460"],
+      "behaviour_risk": "Merging ICONS changes what ICONS85 evaluates (test 3460 slices 'const ICONS = {' to '};\\nconst icon = ' and runs it): the extra seven glyphs enter that table, so any test that loops over ICONS85 gets seven more rows. Check the loops before merging.",
+      "confidence": "medium"
+    },
+    {
+      "file": "web/app.js",
+      "line": "586-750 (plus lib.js 450-600, web/vendor excluded)",
+      "summary": "[worth if measured] Magic mode and scenes (magicModule, SCENES and the scene I/O, MAGIC_PANEL_CSS, magicMode: about 165 lines, 8.5 percent of app.js, plus about 150 lines of magic and scene rules in lib.js) are parsed on every launch but used only after the first wand tap. sfx.js already shows the pattern: a dynamic import with the same ?b= id.",
+      "cost": "medium",
+      "edit": "Move lines 586-750 to web/magic.js (exports magicMode, scenesRetry) and have openPlayer create the wand handler as `wand.addEventListener('click', async () => { magicApi ||= await import('./magic.js?b=...'); ... })`. S.player.magic stays null until loaded and stop(why) becomes a no-op until then; runSync's scenesRetry() becomes `magicApi && magicApi.scenesRetry()`. Add magic.js to the watchdog FILES list in index.html. Only do this if the efficiency reviewer's measured parse and boot time shows the 10 percent matters; it is not a cause of slow controls.",
+      "tests": ["tests/lib.test.mjs:3735", "tests/lib.test.mjs:3754", "tests/lib.test.mjs:3768", "tests/lib.test.mjs:3776", "tests/lib.test.mjs:3780", "tests/lib.test.mjs:3786", "tests/lib.test.mjs:3797", "tests/lib.test.mjs:3917", "tests/lib.test.mjs:3923", "tests/lib.test.mjs:3926", "tests/lib.test.mjs:1552"],
+      "behaviour_risk": "Eleven tests slice APPJS between 'function magicMode(' and the visibilitychange listener and must read the new file. The wand tap adds one module fetch from the Pi before the camera starts (the vendor runtime fetch is already there). The hidden/pagehide/close/ended stop paths must tolerate 'not loaded'. Test 1552 pins the exact list of files the watchdog re-fetches.",
+      "confidence": "medium"
+    },
+    {
+      "file": "web/app.js",
+      "line": "415-560",
+      "summary": "[skip as churn, except two cut points] openPlayer is 146 lines doing seven jobs: build the media and controls DOM, resume and position saving (437-465), the controls fade machine (494-502), the scrub drag (509-539), AirPlay wiring (540-551), magic wiring (485-488) and the start sequence (553-559). All share closures (video, step, toggle, asked, drag), so most splits only move lines.",
+      "cost": "medium",
+      "edit": "If touched at all, extract only trackPosition(video, m, path, link) -> { savePos } (437-465, needs no UI state) and wireScrub(scrub, video, step, lay, paintTime) (509-539). Leave AirPlay and the fade machine inline: they read asked, toggle and step.",
+      "tests": ["tests/lib.test.mjs:1090", "tests/lib.test.mjs:1137", "tests/lib.test.mjs:1151", "tests/lib.test.mjs:1172", "tests/lib.test.mjs:1203", "tests/lib.test.mjs:1218", "tests/lib.test.mjs:1253", "tests/lib.test.mjs:3787"],
+      "behaviour_risk": "Eight tests slice 'function openPlayer(' to 'function closePlayer(' and regex the text inside: a helper placed between the two stays inside the slice, one placed above it does not. The sort and the heart are not touched.",
+      "confidence": "medium"
+    },
+    {
+      "file": "web/app.css",
+      "line": "108, 226-227, 231, 301, 339, 529-532",
+      "summary": "[do] Five declarations that never take effect: .toggle button[aria-pressed=true] background (108) is overridden by background: none at 912 (the white comes from the ::before); .round.back background at 226 is overridden at 227; .nw { white-space: nowrap } is written twice (231, 301); .tmitem svg stroke-width appears at 529 and 532; .bigplay:active transform (339) is overridden by the motion kit's grouped :active rule at 800. Measured with a rule parser: 637 rules, 14 same-selector same-property redeclarations in one context, nine of them the deliberate calm override at 997-999.",
+      "cost": "low",
+      "edit": "Delete the five dead declarations (keep color: var(--bg) on 108; keep backdrop-filter on 226; drop one .nw; drop the px duplicate at 529; drop 339). The 4-line 'calm' block at 997-999 stays.",
+      "tests": ["tests/lib.test.mjs:3066", "tests/lib.test.mjs:1049", "tests/lib.test.mjs:1108", "tests/lib.test.mjs:3307"],
+      "behaviour_risk": "Test 3066 pins line 108 as the exact text '{ background: #fff; color: var(--bg); }': it must be rewritten to assert the selected tab is white through the ::before rule and the ink through color. Tests 1049, 1108 and 3307 join the two .round.back rules, so they survive a removal at 226 only if they do not assert the .72 alpha.",
+      "confidence": "medium"
+    },
+    {
+      "file": "web/app.css",
+      "line": "33-35, 597-600",
+      "summary": "[do] The comment says the z-index scale is 'one place, in paint order', but tokens live in two :root blocks (34-35 and 598-600: --z-pressed, --z-pclose, --z-pmedia, --z-pcam, --z-pctl), the list is not in paint order (--z-pop 5 after --z-search 31, --z-ptr 40 after --z-player 100), and --z-grid and --z-search have no uses. The CSS has no z-index literal: every use is a token (verified for all 25 uses).",
+      "cost": "low",
+      "edit": "Delete --z-grid and --z-search; move the inner-layer tokens (598-600) up into the first block under a 'inside a component' sub-heading; sort the global tokens by value; or reword the comment to say 'global layers here, inner layers in the player and toggle sections'.",
+      "tests": ["tests/lib.test.mjs:1368", "tests/lib.test.mjs:1464"],
+      "behaviour_risk": "None if values are unchanged; test 1464 forbids a z-index literal and 1368 expects the --z-pressed use, both unaffected. Do not touch the motion kit block (728-1018): it is held byte for byte by a test.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/app.js",
+      "line": "627, 1067-1074, 287, 1020-1035",
+      "summary": "[do two, skip the rest] Pure decisions still sit on the app.js side, which is why their tests regex the source text instead of calling them: the Pi-send outcome rule (627: retry on 5xx, 408, 429 or no answer, keep for the session on other 4xx), menuAction's hash choice (1067-1074), the Duration/Year/Score caption text in applySort (287), and the strip's signature and CSS string (1020-1035).",
+      "cost": "medium",
+      "edit": "Move the send outcome to lib.js as sceneSendOutcome(status) -> 'done' | 'retry' | 'drop' and the route parse (see router finding); leave the caption text and the strip CSS string where they are (they need the DOM rects and are covered by WebKit evidence tests).",
+      "tests": ["tests/lib.test.mjs:3927", "tests/lib.test.mjs:3923"],
+      "behaviour_risk": "Test 3927 regexes 'if (!rec.loaded) { const got = await sceneRead' in the source: keep that line, or replace the regex with a call to the new function plus the offline case.",
+      "confidence": "medium"
+    },
+    {
+      "file": "web/app.js, web/lib.js, web/app.css",
+      "line": "whole files (examples: lib.js:984, lib.js:1483, app.js:1268-1276, app.css:28, app.css:728)",
+      "summary": "[do last, one commit per file] The comments are a pile, not a map: measured comment bytes are app.js 39 KB (29 percent), lib.js 57 KB (48 percent), app.css 45 KB (39 percent), together 141 KB of the 371 KB the iPad downloads and caches on every build id; 256 lines are over 200 characters (80, 44, 132), the longest 686 characters; 62, 63 and 117 lines carry ticket numbers; 6, 27 and 26 describe history ('was 8 px', 'until 5.43.0', 'v5.20'). nginx gzips them, so transfer is small, but a reader meets the rule after a paragraph of the past.",
+      "cost": "medium",
+      "edit": "One pass per file: keep one line of what and why per block (at most 160 characters), move design history to docs/web-ui.md (it already has the per-build log) and delete ticket and build ids from comments. Do it after the structural changes, one commit per file, with the suite run after each.",
+      "tests": ["tests/lib.test.mjs:1009", "tests/lib.test.mjs:1025", "tests/lib.test.mjs:1166", "tests/lib.test.mjs:1347", "tests/lib.test.mjs:1868", "tests/lib.test.mjs:1925", "tests/lib.test.mjs:2172", "tests/lib.test.mjs:3776"],
+      "behaviour_risk": "None at run time. At least ten tests use a header or docblock comment as a slice anchor (listed), and the CSS motion kit comment at 728 is the head of a byte-for-byte test: keep those exact strings, or change the test to a function-name anchor in the same commit. Many tests strip comments first, so most are unaffected.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/secure.html",
+      "line": "11-33, 53",
+      "summary": "[skip as churn] secure.html carries its own copy of the tokens (colours, --padx, the spring easings with their linear() lists, --dur-*, the Back button geometry). This is by design: test 2297 forbids any link to app.css, lib.js or sfx.js, and test 3305-3309 compares each copied value to app.css. The copy does not touch the controls' responsiveness. One real defect: the comment at 24 cites app.css by line number ('--z-back line 33') and --z-back is on line 34.",
+      "cost": "low",
+      "edit": "Leave the copy. Replace the line-number citations in the comment at secure.html:24 with the variable names (the test already checks the values). If the copies ever change often, a shared web/tokens.css is allowed by test 2297 but needs the motion-kit byte test (tests 1424-1470) rewritten, so it is not worth it now.",
+      "tests": ["tests/lib.test.mjs:2297", "tests/lib.test.mjs:3305"],
+      "behaviour_risk": "None for the comment edit.",
+      "confidence": "high"
+    },
+    {
+      "file": "web/sfx.js, web/app.js, web/index.html",
+      "line": "sfx.js:16-17, 63-70, 106-111; app.js:1322-1327, 1346-1348, 799-803; index.html:107",
+      "summary": "[skip unless tuning is over] About 45 lines of debug and tuning read-outs ship to every device: the sfx latency panel (?sfx=debug), the wobble read-out (?motion=debug), airReport with a console.debug on every 'playing' and 'loadedmetadata' of a video, window.__kmMagic, and the ?band= script. They are small and tests pin them, so deleting them is a decision for the owner, not a cleanup.",
+      "cost": "low",
+      "edit": "If the owner is done tuning: delete paintDebug and the dbg element in sfx.js, paintWobbleDbg and W.dbg in app.js, the ?band= script, and the console.debug in airReport; keep window.__kmAir (the iPad evidence for AirPlay).",
+      "tests": ["tests/lib.test.mjs:1182", "tests/lib.test.mjs:1256", "tests/lib.test.mjs:1257", "tests/lib.test.mjs:1994", "tests/lib.test.mjs:2188"],
+      "behaviour_risk": "Loses the on-device tuning tools the owner used for the band, the wobble and the sound latency.",
+      "confidence": "medium"
+    }
+  ],
+  "clean_notes": [
+    "web/app.css cascade: parsed 637 rules; only 14 same-selector same-property redeclarations in one context, nine of them the deliberate calm override at 997-999. Components first, the motion kit last (728-1018) is a real layering, and the kit's selectors rarely repeat a component's properties. The cascade is predictable; the five dead declarations are listed above.",
+    "web/app.css z-index: no literal anywhere in app.css (25 uses, all var(--z-*)); the one literal is index.html's inline .topband z-index 200, which must paint before app.css loads and is held equal by a test.",
+    "web/app.css durations: every transition and animation takes its time from a --dur-* token or calc(Nms * var(--spd)); test 1437 enforces it. The 40 calc(Nms * var(--spd)) delays are policy-compliant choreography offsets, not bypasses; tokens for them would be churn.",
+    "web/sfx.js: reviewed at altitude, one concern, imports lib.js only (test 1518), pure rules live in lib.js; only the debug panel (see the debug-hooks finding).",
+    "web/secure-state.js: pure state machine, imports nothing, tested directly; no findings at this altitude.",
+    "web/index.html: the three inline classic scripts (data-pop attribute, boot watchdog, ?band=) must run before or without the module graph, so they are in the right place; the head inline .topband style is a deliberate first-paint rule.",
+    "The lib.js / app.js split: the pattern (a pure reducer or rule in lib.js, listeners and DOM in app.js) holds for the press, controls, magic, wobble, notch, touch, shake, pull and sound code. It does not hold for the router (route()) and the scene send rule; both are in the findings. lib.js is large (1617 lines, 310 exports, 25 sections) but a single file on purpose: the ?b= id on one URL means a stale lib.js can never pair with this app.js. Splitting it into several files would add round trips to a Pi Zero W for no gain, so it is not proposed.",
+    "Measured facts for the other reviewers: 47 tests slice app.js or app.css text between function names or comment headers (any move or comment rewrite must keep those anchors or edit the test in the same commit); 40 tests read web sources; app.js imports 185 of lib.js's 310 exports.",
+    "Not proposed because they are churn: re-ordering app.js into feature order, merging the six visibilitychange listeners (749, 1123, 1355, 1562, 1659, 1695) into one registry, renaming S.i / S.cb / S.under, splitting lib.js into several files, a shared tokens.css for secure.html."
+  ]
+}

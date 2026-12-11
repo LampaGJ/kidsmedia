@@ -1,0 +1,128 @@
+{
+  "reviewer_id": "blank-02",
+  "findings": [
+    {
+      "file": "web/app.js",
+      "line": "1024",
+      "summary": "stripKey() is called but defined nowhere in web/ (two greps: this is the only hit), so the try/catch swallows a ReferenceError on every strip draw; the localStorage write never happens and nothing reads that key.",
+      "cost": "low",
+      "edit": "Delete line 1024 (`try { localStorage.setItem(stripKey(), mode); } catch { ... }`). It is the only localStorage call in app.js apart from comments, so nothing else changes."
+    },
+    {
+      "file": "web/app.js",
+      "line": "4-16",
+      "summary": "Eight names are imported from lib.js and never used in code: fold, metaLine, nextSort, sfxOn, sfxVolume, withSfxPref, stripPlacement, pullOffset (metaLine appears only in the doc comments at 334 and 351). The import is split into four statements from the same module.",
+      "cost": "low",
+      "edit": "Remove the eight names from the import list (lines 5, 7, 8, 10, 12). Optionally fold the four `from './lib.js?b=5.54.2'` statements into one; keep the literal ?b= string because a test compares build ids."
+    },
+    {
+      "file": "web/lib.js",
+      "line": "37-47, 105-112, 122, 127-135, 252-253, 980, 1099-1118, 1140-1144, 1368-1369, 1379, 1381",
+      "summary": "Exports with no runtime consumer in web/, tools/ or shortcuts/ (only tests, or nothing): epLabel (44-47, zero tests, shadowed by a different local epLabel at app.js:821), STRIP_PAD (980, zero uses anywhere), hue, nextUnwatched, nextSort, SORT_KEYS, metaLine, factsText, stripPlacement, roundedPolygon, pullOffset with PULL_MAX (the rubber-band replaced by pullFrame in v5.14), PULL_SIZE, PULL_MIN.",
+      "cost": "medium",
+      "edit": "Delete these exports and their cases in tests/lib.test.mjs (epLabel and STRIP_PAD have no test). Keep PULL_FIRE, PULL_START, PULL_DEAD, pullFrame, pullReady, pullAxis: they are live. Run `node --test tests/lib.test.mjs` after. Do epLabel and STRIP_PAD first as a zero-test-impact commit."
+    },
+    {
+      "file": "web/app.css",
+      "line": "34, 191-193, 302, 446-450, 610",
+      "summary": "Dead CSS: .sechead and .sechead h2 (191-192), .link (193), .badge (302) and the whole .sfxbtn family with .note and .slash (446-450, the removed sound switch) have no element in app.js, index.html or lib.js; the custom properties --z-grid and --z-search (34) and --clear-back (610) are defined and never read.",
+      "cost": "low",
+      "edit": "Delete those rules and the three custom properties. Confirmed twice: whole-word grep over app.js, index.html, lib.js and sfx.js, then a quoted-token grep. Check tests/lib.test.mjs for any assertion on --z-grid or --z-search before removing them."
+    },
+    {
+      "file": "web/secure.html + web/secure-state.js",
+      "line": "secure.html:398, 151, 193-194, 404; secure-state.js:10, 13, 23",
+      "summary": "Dead inputs and branches on the secure page: secureState never returns an action with mode 'advance' (grep: only the comment at secure-state.js:23), so the handler at secure.html:398 never runs; `asked` and `polling` are documented inputs that secureState never reads, yet the page keeps saved.asked (151, 404) and sends both through facts() (193-194).",
+      "cost": "low",
+      "edit": "Delete the 'advance' branch (secure.html:398) and its mention in the secure-state.js:23 comment; drop `asked` and `polling` from facts(), from saved, from run() (404) and from the header comment (secure-state.js:10, 13). Update the tests that pass `asked` or `polling` if any."
+    },
+    {
+      "file": "web/secure-state.js",
+      "line": "138, 140-150",
+      "summary": "pingDecision still carries the 1.5 s silence rule (PING_VISIBLE_MS, wasHidden, visibleMs, the 'wait' and 'cancelled' verdicts). The only caller (secure.html:169) passes wasHidden:true and visibleMs:0 and acts only on 'ready' and 'missing' (171-172), so the silence branch can never fire; the header at 137 says the rule is gone.",
+      "cost": "medium",
+      "edit": "Reduce pingDecision to callback classification ('ready' for a pong, 'missing' for a real error message, else 'none'); drop PING_VISIBLE_MS and the unused parameters. Update the silence-rule cases at tests/lib.test.mjs:2438-2446 and the `!/PING_VISIBLE_M/` check near 2741."
+    },
+    {
+      "file": "web/voices.html",
+      "line": "1-22",
+      "summary": "Orphan page: docs/web-ui.md:366 calls it the old listening page for retired macOS `say` candidates; it lists 3 of the 15 files in web/audio/voices/, quotes a prompt ('Type letters, or tap microphone to ask') the app no longer speaks, and nothing in web/, rootfs/, deploy.sh or tests links to it.",
+      "cost": "low",
+      "edit": "Delete web/voices.html and the one sentence in docs/web-ui.md:366. Leave web/audio/voices/ alone; tools/make-prompt-audio.sh still writes there."
+    },
+    {
+      "file": "web/app.js",
+      "line": "1423-1428, 1436-1440, 1446",
+      "summary": "The 'show exactly one of #home, #movie, #show' loop (`for (const [k, el] of Object.entries({ home: $('#home'), movie: $('#movie'), show: $('#show') })) el.hidden = k !== ...`) is written three times, and route()'s no-title branch repeats showHomeView() apart from scrollTo and a conditional renderStrip.",
+      "cost": "low",
+      "edit": "Add `const showView = (k) => { document.body.dataset.view = k; for (const id of ['home','movie','show']) $('#' + id).hidden = id !== k; }`; call it from route(), showHomeView() and showDetail(). Make route()'s home branch call showHomeView() and then scrollTo(0, 0)."
+    },
+    {
+      "file": "web/app.js",
+      "line": "449, 954, 1578, 762-768, 1575, 316, 897",
+      "summary": "Small repeated snippets: the Watched check mark `h('span', { class: 'seen-mark', 'aria-label': 'Watched' }, '✓')` is built three times; the heart's pressed state and aria-label are set in heartBtn (762-768) and again in refreshFromState (1575), where favorites() is also recomputed and re-sorted once per heart inside the loop; the last-pick write `store.set(pkey(S.ps.id, 'lastpick'), { ...lastPicks(), [id]: path })` appears twice.",
+      "cost": "low",
+      "edit": "Add seenMark(), paintHeart(b, on) and setLastPick(showId, path) helpers. In refreshFromState, hoist `const favs = favorites()` above the heart loop."
+    },
+    {
+      "file": "web/lib.js + web/app.js",
+      "line": "lib.js:378, lib.js:595, app.js:868",
+      "summary": "The file name without its extension, `path.split('/').pop().replace(/\\.[^.]+$/, '')`, is written three times.",
+      "cost": "low",
+      "edit": "Export `baseName(path)` from lib.js and use it in fileEntry, buildMediaIndex and openMovie's alt rows."
+    },
+    {
+      "file": "web/lib.js + web/app.js",
+      "line": "lib.js:403, 907, 1122-1143; app.js:421, 1017, 1044, 1181, 980",
+      "summary": "Functions that ignore or pin an argument: playsInline(_ua) always returns true (call site passes navigator.userAgent); shouldPlayPrompt({ui, text}) has one caller that always passes text:'' so it equals voicePromptOn(ui); tileWidth(_kind, h) ignores kind, so stripFit takes a `kinds` list only to count it and notchMode builds ['movie','movie'] to ask for a count of 2.",
+      "cost": "medium",
+      "edit": "Set the attribute directly (`playsinline: ''`); call voiceOn() in playPrompt; make tileWidth(h) and stripFit(count, h, width, gap). Tests that assert the old shapes must change, including the source-text assertion at tests/lib.test.mjs:1175 and the shouldPlayPrompt cases at 649-653."
+    },
+    {
+      "file": "web/app.js",
+      "line": "70-88, 405-414",
+      "summary": "The ICONS table is patched by a second Object.assign(ICONS, ...) far below it (\"so the shared ICONS table above stays as it was\"), and two entries, `screen` (74) and `caret` (76), are never used by any icon() call, SORT_ICON or MENU_ICON.",
+      "cost": "low",
+      "edit": "Move the pause, volume, muted, expand, shrink, wand and sliders entries into the main table and delete the Object.assign block; delete the `screen` and `caret` entries."
+    },
+    {
+      "file": "web/lib.js",
+      "line": "979-1038, 1467-1494, 1498-1500, 1152-1156, 993-1001",
+      "summary": "Constants and helpers that exist only so a test can compare them with the CSS, with no runtime reader: GLYPH_SHIFT, GLYPH_NUDGE_X, SEARCH_GLYPH, alignShifts and alignResidual, tabPad with TAB_OVERLAP (the CSS carries its own calc, app.css:90-91), TOGGLE_SCALE, NOTCH_ALPHA_BOTTOM, latestShadow; plus the changelog constants NOTCH_PLAY_ICON_BEFORE (68), NOTCH_PLAY_ICON_5_43 (54) and NOTCH_PLAY_SHRINK, which only compute NOTCH_PLAY_ICON = 62.",
+      "cost": "medium",
+      "edit": "Judgement call for the owner: these are drift guards between two copies. Either keep them and move them out of the shipped lib.js into a tests-only module, or make the CSS the single source and let the test read the numbers from app.css. For the NOTCH_PLAY chain, replace the three history constants with `NOTCH_PLAY_ICON = 62` and a one-line comment. Not worth doing unless lib.js size or review noise matters."
+    },
+    {
+      "file": "web/index.html",
+      "line": "74-99, 84",
+      "summary": "The watchdog builds the same re-fetch job list twice (heal at 90-91 and __kmRefresh at 96-97) and the `why` parameter of heal is never read.",
+      "cost": "low",
+      "edit": "Add `function refetch() { var jobs = FILES.map(function (f) { return fetch(f + '?b=' + B, { cache: 'reload' }).catch(function () {}); }); jobs.push(fetch(location.pathname, { cache: 'reload' }).catch(function () {})); return Promise.all(jobs); }` and use it in both; drop the `why` argument and its three call-site strings."
+    },
+    {
+      "file": "web/lib.js",
+      "line": "383-390, 934-935, 1067-1071, 1478-1483",
+      "summary": "Orphaned doc blocks that now describe the wrong thing: the buildMediaIndex comment sits above playerTitleParts (383-387); the sfxGain comment sits above the sound-timing notes (934) while sfxGain is at 965; roundedPolygon's comment (1067-1070) sits above notchArc's; the GLYPH_SHIFT block (1478-1482) is followed by a second block for the same constant (1483).",
+      "cost": "low",
+      "edit": "Move each block to its function (buildMediaIndex at 592, sfxGain at 965, roundedPolygon at 1099) and merge the two GLYPH_SHIFT comments."
+    },
+    {
+      "file": "web/secure.html",
+      "line": "68-69, 84-85, 149, 375-377",
+      "summary": "Small tidy-ups: .card[data-state=\"locked\"] and .card[data-dim=\"1\"] carry identical declarations twice (68/69 and 84/85); the #reset line uses the string literals 'km.secure.v2' and 'pendingPing' two lines after KEY and PENDING are defined; a three-line tombstone comment describes the removed startSetup and armMotion.",
+      "cost": "low",
+      "edit": "Merge each selector pair with a comma, use KEY and PENDING at line 149, and delete the tombstone comment (git history holds it)."
+    }
+  ],
+  "clean_notes": [
+    "web/sfx.js: every import from lib.js is used; the structure (context, load, resume, play, shake pool) matches what the callers need. Clean.",
+    "web/lib.js sync and profile layer (canon, winner, mergeMaps, chunkEntries, applyMergeResponse, createProfileState, identityDecision, migrationEntries): every export is used by app.js or by another function in lib.js. Clean.",
+    "web/lib.js magic-scene helpers (snapT, presetAt, sceneStep, saveKeyframe, mergeKeyframes, parseKeyframes, magicKeyframe, scenePatches) and the controls state (ctlStep, seek helpers): each used by app.js directly or through another lib.js function, none duplicated. Clean.",
+    "web/app.js: every top-level function and const is referenced more than once in code (checked against a comment-stripped copy). The player, magicMode, scenes I/O, long-press menu, pull-to-refresh, wobble and AirPlay blocks are long but have no dead branches I could find.",
+    "web/app.css: no keyframe is unreferenced, every data-attribute selector except data-level (the dead .sfxbtn) has a setter in JS or HTML, every #id selector exists, and only one rule body repeats (item-in at two places, not worth merging). Apart from the dead rules listed, clean.",
+    "web/secure.html CSS repeats app.css tokens on purpose: the page loads no stylesheet and the comments say tests/lib.test.mjs fails if a copy drifts. Left alone.",
+    "web/index.html togglePopWanted twin (line 19) and the CALM_KEY literal: the inline script cannot import lib.js, so the duplication is forced and documented. Left alone.",
+    "web/secure-state.js secureState (39-109), shortcutRunDecision, shortcutFresh, hopFragment and parseHop: every branch is reachable from secure.html and covered by tests. Clean apart from the pingDecision and 'advance' findings.",
+    "Not examined: web/manifest.webmanifest, web/vendor/ and web/ca/ (out of scope), and the 4,000-line tests/lib.test.mjs beyond the cases cited."
+  ]
+}

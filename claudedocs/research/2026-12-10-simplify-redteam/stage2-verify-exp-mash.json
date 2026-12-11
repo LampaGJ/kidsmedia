@@ -1,0 +1,310 @@
+{
+ "engine": "27.2",
+ "cases": [
+  {
+   "name": "sort arrow twice",
+   "gap": 100,
+   "sample": {
+    "caps": [
+     "path@2553",
+     "path@2641"
+    ],
+    "bubs": [
+     "path"
+    ],
+    "gapMeasured": 88
+   }
+  },
+  {
+   "name": "sort arrow twice",
+   "gap": 100,
+   "runs": 2,
+   "secondClickSwallowed": 2
+  },
+  {
+   "name": "sort arrow twice",
+   "gap": 250,
+   "sample": {
+    "caps": [
+     "path@2521",
+     "path@2755"
+    ],
+    "bubs": [
+     "path"
+    ],
+    "gapMeasured": 234
+   }
+  },
+  {
+   "name": "sort arrow twice",
+   "gap": 250,
+   "runs": 2,
+   "secondClickSwallowed": 2
+  },
+  {
+   "name": "sort arrow twice",
+   "gap": 400,
+   "sample": {
+    "caps": [
+     "path@2523",
+     "path@2909"
+    ],
+    "bubs": [
+     "path",
+     "path"
+    ],
+    "gapMeasured": 386
+   }
+  },
+  {
+   "name": "sort arrow twice",
+   "gap": 400,
+   "runs": 2,
+   "secondClickSwallowed": 0
+  },
+  {
+   "name": "tab Shows then tab Movies",
+   "gap": 100,
+   "sample": {
+    "caps": [
+     "span.lbl@2522",
+     "span.lbl@2615"
+    ],
+    "bubs": [
+     "span.lbl"
+    ],
+    "gapMeasured": 93
+   }
+  },
+  {
+   "name": "tab Shows then tab Movies",
+   "gap": 100,
+   "runs": 2,
+   "secondClickSwallowed": 2
+  },
+  {
+   "name": "tab Shows then tab Movies",
+   "gap": 250,
+   "sample": {
+    "caps": [
+     "span.lbl@2537",
+     "span.lbl@2780"
+    ],
+    "bubs": [
+     "span.lbl"
+    ],
+    "gapMeasured": 243
+   }
+  },
+  {
+   "name": "tab Shows then tab Movies",
+   "gap": 250,
+   "runs": 2,
+   "secondClickSwallowed": 2
+  },
+  {
+   "name": "tab Shows then tab Movies",
+   "gap": 400,
+   "sample": {
+    "caps": [
+     "span.lbl@2524",
+     "span.lbl@2917"
+    ],
+    "bubs": [
+     "span.lbl",
+     "span.lbl"
+    ],
+    "gapMeasured": 393
+   }
+  },
+  {
+   "name": "tab Shows then tab Movies",
+   "gap": 400,
+   "runs": 2,
+   "secondClickSwallowed": 0
+  },
+  {
+   "name": "sort label then row",
+   "gap": 100,
+   "sample": {
+    "caps": [
+     "path@2544",
+     "span.smname@2639"
+    ],
+    "bubs": [
+     "path"
+    ],
+    "gapMeasured": 95
+   }
+  },
+  {
+   "name": "sort label then row",
+   "gap": 100,
+   "runs": 2,
+   "secondClickSwallowed": 2
+  },
+  {
+   "name": "sort label then row",
+   "gap": 250,
+   "sample": {
+    "caps": [
+     "path@2547",
+     "span.smname@2785"
+    ],
+    "bubs": [
+     "path"
+    ],
+    "gapMeasured": 238
+   }
+  },
+  {
+   "name": "sort label then row",
+   "gap": 250,
+   "runs": 2,
+   "secondClickSwallowed": 2
+  },
+  {
+   "name": "sort label then row",
+   "gap": 400,
+   "sample": {
+    "caps": [
+     "path@2558",
+     "span.smname@2948"
+    ],
+    "bubs": [
+     "path",
+     "span.smname"
+    ],
+    "gapMeasured": 390
+   }
+  },
+  {
+   "name": "sort label then row",
+   "gap": 400,
+   "runs": 2,
+   "secondClickSwallowed": 0
+  },
+  {
+   "name": "heart twice",
+   "gap": 100,
+   "sample": {
+    "caps": [
+     "svg@4772",
+     "path@4867"
+    ],
+    "bubs": [
+     "svg"
+    ],
+    "gapMeasured": 95
+   }
+  },
+  {
+   "name": "heart twice",
+   "gap": 100,
+   "runs": 2,
+   "secondClickSwallowed": 2
+  },
+  {
+   "name": "heart twice",
+   "gap": 250,
+   "sample": {
+    "caps": [
+     "svg@4788",
+     "path@5025"
+    ],
+    "bubs": [
+     "svg"
+    ],
+    "gapMeasured": 237
+   }
+  },
+  {
+   "name": "heart twice",
+   "gap": 250,
+   "runs": 2,
+   "secondClickSwallowed": 2
+  },
+  {
+   "name": "heart twice",
+   "gap": 400,
+   "sample": {
+    "caps": [
+     "svg@4811",
+     "path@5196"
+    ],
+    "bubs": [
+     "svg",
+     "path"
+    ],
+    "gapMeasured": 385
+   }
+  },
+  {
+   "name": "heart twice",
+   "gap": 400,
+   "runs": 2,
+   "secondClickSwallowed": 0
+  },
+  {
+   "name": "search button then close x",
+   "gap": 100,
+   "sample": {
+    "caps": [
+     "svg@2564",
+     "path@2649"
+    ],
+    "bubs": [
+     "svg"
+    ],
+    "gapMeasured": 85
+   }
+  },
+  {
+   "name": "search button then close x",
+   "gap": 100,
+   "runs": 2,
+   "secondClickSwallowed": 2
+  },
+  {
+   "name": "search button then close x",
+   "gap": 250,
+   "sample": {
+    "caps": [
+     "svg@2535",
+     "path@2784"
+    ],
+    "bubs": [
+     "svg"
+    ],
+    "gapMeasured": 249
+   }
+  },
+  {
+   "name": "search button then close x",
+   "gap": 250,
+   "runs": 2,
+   "secondClickSwallowed": 2
+  },
+  {
+   "name": "search button then close x",
+   "gap": 400,
+   "sample": {
+    "caps": [
+     "svg@2529",
+     "path@2925"
+    ],
+    "bubs": [
+     "svg",
+     "path"
+    ],
+    "gapMeasured": 396
+   }
+  },
+  {
+   "name": "search button then close x",
+   "gap": 400,
+   "runs": 2,
+   "secondClickSwallowed": 0
+  }
+ ]
+}

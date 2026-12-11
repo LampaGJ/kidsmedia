@@ -1,0 +1,97 @@
+{
+ "variant": "base",
+ "viewport": "ipad",
+ "vp": {
+  "width": 1180,
+  "height": 820,
+  "dpr": 2
+ },
+ "runs": 4,
+ "exp": "seq",
+ "webkit": "27.2",
+ "at": "2026-12-11T01:19:02.467Z",
+ "measurements": [],
+ "notes": [],
+ "env": {
+  "eventTiming": true,
+  "longtask": true,
+  "entryTypes": [
+   "event",
+   "first-input",
+   "largest-contentful-paint",
+   "mark",
+   "measure",
+   "navigation",
+   "paint",
+   "resource"
+  ],
+  "cards": 129,
+  "strip": 5,
+  "build": "http://127.0.0.1:8297/app.js?b=5.54.2",
+  "spd": "2"
+ },
+ "seq": [
+  {
+   "pair": "sort-label->row",
+   "gapMs": 100,
+   "runs": 4,
+   "secondTapSwallowed": 4
+  },
+  {
+   "pair": "tab->tab",
+   "gapMs": 100,
+   "runs": 4,
+   "secondTapSwallowed": 4
+  },
+  {
+   "pair": "sort-label->row",
+   "gapMs": 250,
+   "runs": 4,
+   "secondTapSwallowed": 4
+  },
+  {
+   "pair": "tab->tab",
+   "gapMs": 250,
+   "runs": 4,
+   "secondTapSwallowed": 4
+  },
+  {
+   "pair": "sort-label->row",
+   "gapMs": 340,
+   "runs": 4,
+   "secondTapSwallowed": 4
+  },
+  {
+   "pair": "tab->tab",
+   "gapMs": 340,
+   "runs": 4,
+   "secondTapSwallowed": 0
+  },
+  {
+   "pair": "sort-label->row",
+   "gapMs": 400,
+   "runs": 4,
+   "secondTapSwallowed": 0
+  },
+  {
+   "pair": "tab->tab",
+   "gapMs": 400,
+   "runs": 4,
+   "secondTapSwallowed": 0
+  },
+  {
+   "pair": "sort-label->row",
+   "gapMs": 600,
+   "runs": 4,
+   "secondTapSwallowed": 0
+  },
+  {
+   "pair": "tab->tab",
+   "gapMs": 600,
+   "runs": 4,
+   "secondTapSwallowed": 0
+  }
+ ],
+ "pageErrors": [],
+ "complete": true
+}

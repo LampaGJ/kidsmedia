@@ -1,0 +1,83 @@
+{
+ "variant": "base",
+ "viewport": "iphone",
+ "vp": {
+  "width": 390,
+  "height": 844,
+  "dpr": 3
+ },
+ "runs": 10,
+ "exp": "layers",
+ "webkit": "27.2",
+ "at": "2026-12-11T01:19:35.248Z",
+ "measurements": [],
+ "notes": [],
+ "env": {
+  "eventTiming": true,
+  "longtask": true,
+  "entryTypes": [
+   "event",
+   "first-input",
+   "largest-contentful-paint",
+   "mark",
+   "measure",
+   "navigation",
+   "paint",
+   "resource"
+  ],
+  "cards": 129,
+  "strip": 3,
+  "build": "http://127.0.0.1:8297/app.js?b=5.54.2",
+  "spd": "2"
+ },
+ "layers": {
+  "home": {
+   "total": 3,
+   "shown": 1,
+   "shownAreaPx": 23418,
+   "items": [
+    "div#tabs.toggle 23418px2 blur(14px)"
+   ]
+  },
+  "sortOpen": {
+   "total": 3,
+   "shown": 2,
+   "shownAreaPx": 97331,
+   "items": [
+    "div#tabs.toggle 23418px2 blur(14px)",
+    "div.smenu 73913px2 blur(14px)"
+   ]
+  },
+  "searchOpen": {
+   "total": 3,
+   "shown": 2,
+   "shownAreaPx": 352578,
+   "items": [
+    "div#tabs.toggle 23418px2 blur(14px)",
+    "div#sscrim.sscrim 329160px2 blur(14px)"
+   ]
+  },
+  "show": {
+   "total": 5,
+   "shown": 2,
+   "shownAreaPx": 29818,
+   "items": [
+    "div#tabs.toggle 23418px2 blur(14px)",
+    "button.round.back 6400px2 blur(12px)"
+   ]
+  },
+  "player": {
+   "total": 8,
+   "shown": 4,
+   "shownAreaPx": 85450,
+   "items": [
+    "div#tabs.toggle 23418px2 blur(14px)",
+    "button.round.back 6400px2 blur(12px)",
+    "button.round.close 6400px2 blur(12px)",
+    "div.pbar 49232px2 blur(12px)"
+   ]
+  }
+ },
+ "pageErrors": [],
+ "complete": true
+}

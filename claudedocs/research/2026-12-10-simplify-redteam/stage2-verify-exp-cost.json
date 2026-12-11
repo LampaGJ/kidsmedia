@@ -1,0 +1,164 @@
+{
+ "engine": "27.2",
+ "requestsBeforeFirstTouch": 18,
+ "shakeBeforeFirstTouch": 0,
+ "requestsAfterFirstTouch": 35,
+ "shakeAfterFirstTouch": 17,
+ "wobbleDefault": false,
+ "shakeBytes": 250711,
+ "taps": [
+  {
+   "name": "tab shows",
+   "round": 0,
+   "ms": {
+    "applySort": "0.0 (1 calls)",
+    "enterCards": "1.0 (1 calls)",
+    "renderStrip": "5.0 (3 calls)",
+    "renderRows": "5.0 (2 calls)",
+    "applyScope": "13.0 (1 calls)",
+    "fitCaptions": "4.0 (2 calls)"
+   },
+   "earlyOutHits": 1,
+   "fitCaptionsRuns": 2
+  },
+  {
+   "name": "tab movies",
+   "round": 0,
+   "ms": {
+    "applySort": "0.0 (1 calls)",
+    "enterCards": "12.0 (1 calls)",
+    "renderStrip": "1.0 (1 calls)",
+    "renderRows": "1.0 (1 calls)",
+    "applyScope": "18.0 (1 calls)",
+    "fitCaptions": "8.0 (2 calls)"
+   },
+   "earlyOutHits": 1,
+   "fitCaptionsRuns": 2
+  },
+  {
+   "name": "tab back to all",
+   "round": 0,
+   "ms": {
+    "applySort": "0.0 (1 calls)",
+    "enterCards": "5.0 (1 calls)",
+    "renderStrip": "1.0 (1 calls)",
+    "renderRows": "1.0 (1 calls)",
+    "applyScope": "8.0 (1 calls)",
+    "fitCaptions": "7.0 (2 calls)"
+   },
+   "earlyOutHits": 1,
+   "fitCaptionsRuns": 2
+  },
+  {
+   "name": "sort flip",
+   "round": 0,
+   "ms": {
+    "applySort": "5.0 (1 calls)"
+   },
+   "earlyOutHits": 0,
+   "fitCaptionsRuns": 0
+  },
+  {
+   "name": "tab shows",
+   "round": 1,
+   "ms": {
+    "applySort": "2.0 (1 calls)",
+    "enterCards": "2.0 (1 calls)",
+    "renderStrip": "1.0 (1 calls)",
+    "renderRows": "1.0 (1 calls)",
+    "applyScope": "10.0 (1 calls)",
+    "fitCaptions": "2.0 (2 calls)"
+   },
+   "earlyOutHits": 1,
+   "fitCaptionsRuns": 2
+  },
+  {
+   "name": "tab movies",
+   "round": 1,
+   "ms": {
+    "applySort": "0.0 (1 calls)",
+    "enterCards": "11.0 (1 calls)",
+    "renderStrip": "1.0 (1 calls)",
+    "renderRows": "1.0 (1 calls)",
+    "applyScope": "17.0 (1 calls)",
+    "fitCaptions": "7.0 (2 calls)"
+   },
+   "earlyOutHits": 1,
+   "fitCaptionsRuns": 2
+  },
+  {
+   "name": "tab back to all",
+   "round": 1,
+   "ms": {
+    "applySort": "4.0 (1 calls)",
+    "enterCards": "29.0 (1 calls)",
+    "renderStrip": "2.0 (1 calls)",
+    "renderRows": "2.0 (1 calls)",
+    "applyScope": "38.0 (1 calls)",
+    "fitCaptions": "9.0 (2 calls)"
+   },
+   "earlyOutHits": 1,
+   "fitCaptionsRuns": 2
+  },
+  {
+   "name": "sort flip",
+   "round": 1,
+   "ms": {
+    "applySort": "6.0 (1 calls)"
+   },
+   "earlyOutHits": 0,
+   "fitCaptionsRuns": 0
+  },
+  {
+   "name": "tab shows",
+   "round": 2,
+   "ms": {
+    "applySort": "0.0 (1 calls)",
+    "enterCards": "2.0 (1 calls)",
+    "renderStrip": "1.0 (1 calls)",
+    "renderRows": "1.0 (1 calls)",
+    "applyScope": "8.0 (1 calls)",
+    "fitCaptions": "2.0 (2 calls)"
+   },
+   "earlyOutHits": 1,
+   "fitCaptionsRuns": 2
+  },
+  {
+   "name": "tab movies",
+   "round": 2,
+   "ms": {
+    "applySort": "0.0 (1 calls)",
+    "enterCards": "16.0 (1 calls)",
+    "renderStrip": "1.0 (1 calls)",
+    "renderRows": "1.0 (1 calls)",
+    "applyScope": "32.0 (1 calls)",
+    "fitCaptions": "6.0 (2 calls)"
+   },
+   "earlyOutHits": 1,
+   "fitCaptionsRuns": 2
+  },
+  {
+   "name": "tab back to all",
+   "round": 2,
+   "ms": {
+    "applySort": "0.0 (1 calls)",
+    "enterCards": "4.0 (1 calls)",
+    "renderStrip": "1.0 (1 calls)",
+    "renderRows": "1.0 (1 calls)",
+    "applyScope": "6.0 (1 calls)",
+    "fitCaptions": "6.0 (2 calls)"
+   },
+   "earlyOutHits": 1,
+   "fitCaptionsRuns": 2
+  },
+  {
+   "name": "sort flip",
+   "round": 2,
+   "ms": {
+    "applySort": "3.0 (1 calls)"
+   },
+   "earlyOutHits": 0,
+   "fitCaptionsRuns": 0
+  }
+ ]
+}

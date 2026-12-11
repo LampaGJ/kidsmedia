@@ -1,0 +1,137 @@
+{
+  "reviewer_id": "blank-04",
+  "findings": [
+    {
+      "file": "web/app.js",
+      "line": "4-12",
+      "summary": "Seven names imported from lib.js are never used in app.js: fold, nextSort, pullOffset, stripPlacement, withSfxPref, sfxOn, sfxVolume (grep -nwo over app.js finds each only on its import line: 5, 7, 8, 10, 12).",
+      "cost": "low",
+      "edit": "Delete the seven names from the import list. While there, fold the three follow-on imports (lines 14-16, same module, same ?b= id) into the first statement so the build id is written once in app.js; run the build-id test to confirm it still passes."
+    },
+    {
+      "file": "web/lib.js",
+      "line": "37-47, 105-112, 252-253, 980, 1067-1070, 1099-1118",
+      "summary": "Six exports have no product caller: hue (37-42) and epLabel (44-47) have no caller at all (app.js:821 defines its own local epLabel with a different signature, so the lib one is also a name trap); STRIP_PAD (980) has no reader; nextUnwatched (105-112), factsText (253) and roundedPolygon (1099-1118, a 20-line fillet routine, with an orphaned doc block at 1067-1070) are referenced only by tests (tests/lib.test.mjs:38-41, 3118-3122, 1316).",
+      "cost": "low",
+      "edit": "Delete the six definitions and the test lines that exercise the three test-only ones (nextUnwatched test, the factsText asserts, the roundedPolygon assert and its import). Nothing else in web/ changes."
+    },
+    {
+      "file": "web/lib.js",
+      "line": "403",
+      "summary": "playsInline(_ua) is `() => true` and keeps an unused user-agent argument 'so the call sites stay as they were'; one call site (app.js:421) passes navigator.userAgent to a constant.",
+      "cost": "low",
+      "edit": "Replace `playsinline: playsInline(navigator.userAgent)` at app.js:421 with `playsinline: ''`, delete playsInline and its import, and update the two tests that pin the old text (tests/lib.test.mjs:1131 and the source regex at 1175)."
+    },
+    {
+      "file": "web/lib.js",
+      "line": "1122-1144",
+      "summary": "Tile kind no longer affects tile size (tileWidth ignores `_kind`, always 2:3), yet stripFit takes an array of kinds only to count them, notchMode fabricates ['movie','movie'] to ask 'do two fit', and stripPlacement (1141-1144) has no product caller (app.js renderStrip calls notchMode and stripFit directly).",
+      "cost": "medium",
+      "edit": "Make it `tileWidth(h)` and `stripFit(count, h, width, gap)`; notchMode calls stripFit(2, ...); delete stripPlacement. Update the three app.js call sites (lines 980, 1017, 1044) and the source-text regexes that pin them (tests/lib.test.mjs:1346 and 2261) plus the stripFit/stripPlacement tests (664-680, 742-748, 900)."
+    },
+    {
+      "file": "web/lib.js",
+      "line": "1006-1039, 1461-1500",
+      "summary": "About 70 lines of constants ship to the iPad on every start with no runtime reader: a version-history derivation chain for the Play triangle (NOTCH_PLAY_ICON_BEFORE 68 -> x0.8 -> 54 -> x1.15 -> 62, NOTCH_PLAY_SHRINK, NOTCH_PLAY_SHIFT, NOTCH_PLAY_ICON_5_43), zero-valued knobs (NOTCH_EXTRA = 0, NOTCH_TILE_GROW = 0, playDy: 0), and CSS mirrors read only by tests (GLYPH_SHIFT, GLYPH_NUDGE_X, SEARCH_GLYPH, TOGGLE_SCALE, NOTCH_ALPHA_BOTTOM, PULL_SIZE, PULL_MIN).",
+      "cost": "medium",
+      "edit": "Move the CSS-mirror constants and the history chain into a test-side module (tests/css-pins.mjs) that the existing CSS-comparison tests import, and keep only the final values the runtime uses (NOTCH_PLAY_ICON = 62, NOTCH_PLAY_WALL = 30) in lib.js. Drop the zero knobs from notchGeometry. The CSS-versus-constant pins keep working; the shipped lib.js gets smaller."
+    },
+    {
+      "file": "web/secure-state.js",
+      "line": "137-150",
+      "summary": "pingDecision has one product call (secure.html:169) and it always passes `wasHidden: true, visibleMs: 0`, so the !wasHidden branch, PING_VISIBLE_MS and the 'wait' result can never be reached from the page; the page also re-checks `asked0 <= PING_STALE_MS` itself (secure.html:170), which makes the 'cancelled' result redundant. The comment at 137 already says the 1.5 s silence rule is gone.",
+      "cost": "medium",
+      "edit": "Reduce it to the part the page uses: pong -> 'ready', error callback -> 'missing', else 'none', and drop PING_VISIBLE_MS, the wasHidden/visibleMs/pendingAge parameters and the stale check inside it (the page's own gate at secure.html:170 stays). Update tests/lib.test.mjs:2438-2446, 2737 and the source regex at 2613."
+    },
+    {
+      "file": "web/secure-state.js",
+      "line": "10, 13, 23; web/secure.html:194, 398, 404",
+      "summary": "Dead plumbing in the secure page: secureState never reads the `asked` or `polling` inputs (no `.asked` or `.polling` match in secure-state.js) yet the page maintains saved.asked and builds both into facts(); and the action mode 'advance' is documented (secure-state.js:23) and handled (secure.html:398) but secureState never emits it.",
+      "cost": "low",
+      "edit": "Remove `asked` and `polling` from facts() and from the input doc, delete saved.asked (secure.html:151, 404), and delete the `else if (a.mode === 'advance')` branch at secure.html:398 and the word 'advance' in the doc line 23."
+    },
+    {
+      "file": "web/app.css",
+      "line": "191-192, 302, 446-450",
+      "summary": "Rules for classes nothing produces: .sechead and .sechead h2 (191-192), .badge (302), and the .sfxbtn family (the old sound-switch button, 446-450, with a comment describing a control that was removed; app.js:1269 says the two switches are gone). A scan of 157 class names in app.css against app.js, lib.js, sfx.js and index.html found only these three absent; no test references them for app.css.",
+      "cost": "low",
+      "edit": "Delete lines 191-192, 302 and 446-450 (with the comment at 446)."
+    },
+    {
+      "file": "web/voices.html",
+      "line": "1-22",
+      "summary": "A retired page still served from web/: docs/web-ui.md:366 calls it 'the old listening page for the retired macOS say candidates', nothing links to it, and its copy ('Type letters, or tap microphone to ask') no longer matches the prompt the app plays (app.js:1175).",
+      "cost": "low",
+      "edit": "Delete web/voices.html (git history keeps it) and the sentence at docs/web-ui.md:366. The web/audio/voices/*.m4a candidates can then be dropped too if they are not needed by tools/make-prompt-audio*.sh; leave them if that script's output folder must stay."
+    },
+    {
+      "file": "web/lib.js",
+      "line": "515-528",
+      "summary": "The Save preset flow is a round trip through a window event inside one closure: savePreset (app.js:708-711) builds magicSaveDetail, emitMagicSave dispatches a CustomEvent on window, and onSave (app.js:666) in the same magicMode closure is the only listener (add/remove at 677 and 681). Nothing in web/vendor, tools or tests raises it. The event was the seam between two issues (#87 raises, #89 listens) and both now live in app.js.",
+      "cost": "medium",
+      "edit": "Call onSave({ detail }) directly from savePreset, delete emitMagicSave, MAGIC_SAVE_EVENT and the add/removeEventListener lines at 677 and 681, and keep magicSaveDetail (it is still the pure shaping step). Update the tests that import emitMagicSave and the event name, and the event description in docs/web-ui.md."
+    },
+    {
+      "file": "web/app.js",
+      "line": "1422-1428, 1436-1440, 1443-1449",
+      "summary": "The 'show this page, hide the other two' block is written three times: route()'s no-record branch (1424-1426), showHomeView (1437-1439) and showDetail (1445-1447), each with its own `for (const [k, el] of Object.entries({ home: $('#home'), movie: $('#movie'), show: $('#show') }))` loop that rebuilds the same object.",
+      "cost": "low",
+      "edit": "Add `const PAGES = () => ({ home: $('#home'), movie: $('#movie'), show: $('#show') }); function showPage(view) { document.body.dataset.view = view; for (const [k, el] of Object.entries(PAGES())) el.hidden = k !== view; }` and call it from the three places; route()'s home branch can then call showHomeView() plus its scrollTo and conditional renderStrip."
+    },
+    {
+      "file": "web/lib.js",
+      "line": "122, 243, 818, 905, 909, 927",
+      "summary": "Two small predicates are written out several times: 'an object that is not an array, else {}' appears inline in voicePromptOn (905), withVoicePref (909) and as `plain` in createProfileState (818) next to the helper uiObj (927); and the 'drop empty fact parts' filter appears in metaLine (122), factGroups (243) and movieFacts (app.js:353).",
+      "cost": "low",
+      "edit": "Move uiObj above first use and use it in 905, 909 and 818 (rename plain to uiObj). Add one `const present = (x) => x !== null && x !== undefined && x !== '' && x !== 0` and use it in metaLine, factGroups and movieFacts."
+    },
+    {
+      "file": "web/lib.js",
+      "line": "1511-1526",
+      "summary": "takeRefresh and togglePopWanted repeat the same freshness test (`v != null && v !== '' && Number.isFinite(t) && now - t >= 0 && now - t <= CALM_WINDOW_MS`), and togglePopWanted has no runtime caller at all: it exists only as the tested twin of the inline ES5 copy at index.html:19.",
+      "cost": "low",
+      "edit": "Extract `const calmFresh = (v, now) => ...` and use it in both; keep togglePopWanted as `!calmFresh(...)` inside its try (or delete it and test the index.html script by evaluating it, if the test harness allows)."
+    },
+    {
+      "file": "web/app.js",
+      "line": "70-88, 404-414",
+      "summary": "The icon table is split in two: ICONS at 70-88 and a second `Object.assign(ICONS, {...})` at 405-414 added 'so the shared ICONS table above stays as it was' (a leftover of an edit-minimising change, not a design need).",
+      "cost": "low",
+      "edit": "Move the nine entries from 405-414 into the ICONS literal at 70-88 and delete the Object.assign block and its comment."
+    },
+    {
+      "file": "web/lib.js",
+      "line": "915-921, 956",
+      "summary": "SFX_FILES lists 18 pairs where every value is the key plus '.m4a', and SHAKE_POOL spells out 17 names that are 'shake-NN.m4a' by counter; each name is written twice or typed by hand.",
+      "cost": "low",
+      "edit": "Make `SFX_EVENTS = ['tap-poster', ...]` (sfxGain uses `SFX_EVENTS.includes(event)`, sfx.js builds `BASE + event + '.m4a'`) and `SHAKE_POOL = Array.from({ length: 17 }, (_, i) => `shake-${String(i + 1).padStart(2, '0')}.m4a`)`. Check the test that compares these lists with web/audio/sfx/ still passes."
+    },
+    {
+      "file": "web/secure.html",
+      "line": "68-69, 84-85, 123, 128, 133, 138",
+      "summary": "Duplication inside the standalone secure page: the status-mark group (spinner, check, cross, padlock, about 690 characters of SVG) is pasted into all four cards' buttons, and two pairs of CSS rules are identical apart from the selector (`.card[data-state='locked']` and `.card[data-dim='1']`, for the card background at 68-69 and the button at 84-85).",
+      "cost": "low",
+      "edit": "Join the selectors: `.card[data-state='locked'], .card[data-dim='1'] { ... }` for both pairs. For the SVG, write the group once in a `<template id='marks'>` and clone it into each `.btn` in a three-line loop at start; the page already depends on scripts, and tests/lib.test.mjs:2468 only needs the mk-green/mk-red/mk-locked class names to exist in the html."
+    },
+    {
+      "file": "web/lib.js",
+      "line": "383-387, 934-935, 1067-1070, 1083-1090, 1478-1483",
+      "summary": "Misplaced or orphaned doc comments: a 'path -> what the player needs' block (383-386) sits above an unrelated one (buildMediaIndex is at 592); 'The gain for one event' (934) sits above a comment block instead of sfxGain (965); roundedPolygon's doc (1067-1070) stacks on top of notchArc's; notchPath's doc (1083-1089) sits above notchRadius (1090); two docs are stacked above GLYPH_SHIFT (1478-1483).",
+      "cost": "low",
+      "edit": "Move each block to the function it describes (383-386 to buildMediaIndex, 934 to sfxGain, 1083-1089 to notchPath) and delete the orphans together with their dead functions (1067-1070 goes with roundedPolygon)."
+    }
+  ],
+  "clean_notes": [
+    "web/app.js local declarations: every function and const declared in app.js (381 names scanned) is referenced at least once beyond its declaration; no dead local code.",
+    "web/app.js poster, grid and caption code (fitCaptions, setChildren, enterCards, applySort): reads and writes are batched, nodes are reused across redraws, signatures guard redundant work. Clean.",
+    "web/app.js openPlayer (415-560), magicMode (647-748) and the scenes I/O (593-633): long, but the state is closure-bound, every listener has a distinct job, and stop paths are centralised in release/disarm. No simplification found beyond finding 10.",
+    "web/app.js sync, identity, migrateOnce and migrateGuest (1457-1597): single-flight with back-off, one-time migrations per profile. Looks purposeful; whether any device still holds the v1 stores cannot be decided from the code, so not flagged.",
+    "web/app.js debug hooks (window.__kmMagic, window.__kmAir, the ?motion=debug read-out): small, documented, and gated; kept on purpose for real-device checks.",
+    "web/lib.js store, merge, chunk and createProfileState (49-78, 604-900): clean.",
+    "web/lib.js sorting, resume targets, position rules, press reducer, pull-to-refresh, child-proof touch, wobble and shake rules: pure and tight; the only nits are the doc-comment placements in finding 17.",
+    "web/sfx.js: every import is used; the debug overlay and stats are gated by ?sfx=debug and cost one early return per sound. Clean.",
+    "web/index.html: clean. The watchdog repeats its two-line re-fetch job list in heal() and __kmRefresh (90-91, 96-97), but it is a deliberately self-contained classic script and the repeat is not worth an abstraction.",
+    "web/app.css: 39 keyframes all referenced, no duplicate long lines apart from one, 157 class names checked against JS and HTML; only the three dead groups in finding 8.",
+    "web/secure-state.js secureState (39-109), shortcutRunDecision and the hop helpers: dense but each row is pinned by a test; only the dead inputs and the unreachable branch in findings 6 and 7."
+  ]
+}
