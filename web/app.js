@@ -463,7 +463,6 @@ function openPlayer(m, path, link) {
   const parts = playerTitleParts(m);
   const close = h('button', { class: 'round close', type: 'button', 'aria-label': 'Close the player', onclick: goBack }, icon('close'));
   const title = h('h1', { class: 'ptitle', 'aria-label': playerTitleText(m) }, ...parts.flatMap((p, k) => [k ? h('span', { class: 'psep', 'aria-hidden': 'true' }, '-') : null, h('span', { class: p.keep ? 'pt keep' : 'pt' }, p.t)]));
-  const cut = h('div', { class: 'pcut', hidden: true, 'data-slot': 'cutout-controls' });   // the later 'open cutout controls' button (#51): empty and hidden for now
   const clockL = h('span', { class: 'pclk', 'aria-hidden': 'true' }, '0:00'), clockR = h('span', { class: 'pclk', 'aria-hidden': 'true' }, '');
   const scrub = h('div', { class: 'pscrub', role: 'slider', tabindex: '0', 'aria-label': 'Where you are in the video', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0' }, h('i', { class: 'pbuf' }), h('i', { class: 'pfill' }), h('i', { class: 'pthumb' }));
   const air = airplayBtn(path, 'pbtn pair');
@@ -473,7 +472,7 @@ function openPlayer(m, path, link) {
   // magic mode (#87): the wand (always there while a video is in the player) and, only while magic runs, the button that opens the cutout controls, side by side at the start of the buttons group
   const wand = h('button', { class: 'pbtn pwand', type: 'button', 'aria-label': 'Magic', 'aria-pressed': 'false', 'data-state': 'off' }, icon('wand'));
   const cutBtn = h('button', { class: 'pbtn pcutbtn', type: 'button', 'aria-label': 'Magic controls', hidden: true }, icon('sliders'));
-  const ctl = h('div', { class: 'pctl', 'data-show': '1' }, close, title, cut, big, err,
+  const ctl = h('div', { class: 'pctl', 'data-show': '1' }, close, title, big, err,
     h('div', { class: 'pbar' }, h('div', { class: 'pseek' }, clockL, scrub, clockR), h('div', { class: 'pbtns' }, cutBtn, wand, air, mute, fsBtn)));
   const cam = h('div', { class: 'pcam', hidden: true, 'aria-hidden': 'true', 'data-slot': 'camera' });   // the camera layer: hidden and empty until the first wand tap, pointer-events none; the cut-out child is drawn here
   const stage = h('div', { class: 'pstage in' }, h('div', { class: 'pmedia' }, video, pic), cam, ctl);
@@ -1383,7 +1382,7 @@ function openGrownups() {
       h('button', { type: 'button', class: 'gu-close', onclick: close }, 'Close')));
   document.body.append(sheet);
   addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { removeEventListener('keydown', esc); close(); } });
-  sheet.querySelector('.gu-close').focus({ preventScroll: true });
+  sheet.querySelector('.gu-close').focus({ preventScroll: true, focusVisible: false });
 }
 
 // ----------------------------------------------------------------- router --

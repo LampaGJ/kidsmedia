@@ -885,7 +885,9 @@ test('css: every z-index is a token from :root (no literal numbers in the rules)
     .filter(([, v]) => !/^var\(--z-[a-z-]+\)$/.test(v) && v !== 'auto');
   assert.deepEqual(lits, []);
   const root = CSS.slice(CSS.indexOf(':root'), CSS.indexOf('}', CSS.indexOf(':root')));
-  for (const t of ['--z-grid', '--z-strip', '--z-controls', '--z-menu', '--z-search', '--z-player']) assert.ok(root.includes(t + ':'), t);
+  for (const t of ['--z-strip', '--z-controls', '--z-menu', '--z-player']) assert.ok(root.includes(t + ':'), t);
+  for (const t of ['--z-grid', '--z-search', '--coral', '--grad', '--clear-back', '--ring-color']) assert.ok(!CSS.includes(t), t + ': a token nothing reads is gone');
+  for (const sel of ['.sechead', '.link {', '.play {', '.play:', '.badge', '.sfxbtn', '.player.closing', '.pcut {', '.chips']) assert.ok(!CSS.includes(sel), sel + ': a rule with no element is gone');
 });
 
 test('css: a ring on a row is painted inside it (inset), never as an outer spread that a scroller would clip', () => {
@@ -1046,7 +1048,7 @@ test('show page: opens at the top, no scroll-to-episode and no flash (#24)', () 
 // ------------------------------------------------------------------ landscape heads (#22 movie, #23 show, movie player) --
 test('css: the movie page, the show page and the movie player share one set of two-column tokens, and portrait is untouched', () => {
   const root = [...CSS.matchAll(/:root\s*\{([^}]*)\}/g)].map((m) => m[1]).join('\n');
-  for (const t of ['--pw:', '--pgap:', '--h1-2c:', '--meta-2c:', '--ptop:', '--clear-back:', '--mpw:']) assert.ok(root.includes(t), t);
+  for (const t of ['--pw:', '--pgap:', '--h1-2c:', '--meta-2c:', '--ptop:', '--mpw:']) assert.ok(root.includes(t), t);
   assert.ok(/\.showhead\s*\{[^}]*grid-template-columns:\s*var\(--pw\) minmax\(0, 1fr\);[^}]*gap:\s*var\(--pgap\)/.test(CSS));
   assert.ok(/\.moviehead\s*\{[^}]*grid-template-columns:\s*var\(--mpw\) minmax\(0, 1fr\);[^}]*gap:\s*var\(--pgap\)/.test(CSS));
   assert.ok(/\.moviehead, \.movieinfo \{ display: contents; \}/.test(CSS));          // portrait: no box of their own
@@ -1196,9 +1198,9 @@ test('player controls CSS (#73): every target is at least 64 px, the seek bar\'s
   assert.ok(/height: 64px/.test(scrub) && /touch-action: none/.test(scrub), 'touch zone 64 px, over the 24 px WCAG 2.5.8 floor, and the page never takes the swipe');
   assert.ok(/height: 20px/.test(body('.pbuf, .pfill')) && /width: calc\(var\(--p\) \* 100%\)/.test(body('.pfill')) && /width: calc\(var\(--b\) \* 100%\)/.test(body('.pbuf')), 'a 20 px thick track that shows progress and buffered');
   assert.ok(/flex-wrap: wrap/.test(body('.pbar')) && /flex: 1 1 340px/.test(body('.pseek')), 'one row when wide, two on a phone in portrait');
-  assert.ok(/\.pcut \{[^}]*width: var\(--sb\); height: var\(--sb\)/.test(CSS), 'the cutout slot is the Search button\'s size and corner');
   const raw = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
-  assert.ok(/class: 'pcut', hidden: true, 'data-slot': 'cutout-controls'/.test(raw), 'the slot for the later cutout button is there, hidden');
+  assert.ok(/h\('div', \{ class: 'pctl', 'data-show': '1' \}, close, title, big, err,/.test(raw) && !raw.includes('pcut\''), 'the controls layer holds no empty cutout slot');
+  assert.ok(/h\('div', \{ class: 'pbtns' \}, cutBtn, wand, air, mute, fsBtn\)/.test(raw) && /class: 'pbtn pcutbtn', type: 'button', 'aria-label': 'Magic controls', hidden: true/.test(raw), 'the cutout button sits first in the buttons group, hidden until magic runs');
   assert.ok(!/(^|[^-\w])(\.pctl|\.pbar|\.pbtn|\.bigplay)[^{]*:hover/.test(CSS), 'no hover-only affordance on the controls (touch has no hover)');
 });
 
@@ -1655,7 +1657,7 @@ test('#33: search is modal: one full-viewport blur layer between the footer and 
   assert.ok(/-webkit-backdrop-filter: blur\(0\); backdrop-filter: blur\(0\)/.test(base.body), 'the blur is what animates, never the layer\'s opacity (iOS drops a blur whose element fades)');
   assert.ok(!/\.sscrim \{[^}]*opacity/.test(CSS));
   const z = Object.fromEntries([...CSS.slice(CSS.indexOf(':root'), CSS.indexOf('}', CSS.indexOf(':root'))).matchAll(/--z-([a-z-]+):\s*(-?\d+)/g)].map((m) => [m[1], +m[2]]));
-  assert.ok(z.scrim > z.dock && z.scrim > z.strip && z.scrim > z.grid && z.scrim < z.results && z.scrim < z.controls, 'above the footer and the notch, below the results and the bar');
+  assert.ok(z.scrim > z.dock && z.scrim > z.strip && z.scrim < z.results && z.scrim < z.controls, 'above the footer and the notch, below the results and the bar');
   const html = readCss(new URL('../web/index.html', import.meta.url), 'utf8');
   assert.ok(/<\/nav>\s*<div class="sortfix"[^>]*><\/div>\s*<div class="sscrim" id="sscrim" aria-hidden="true"><\/div>/.test(html) || /<div class="sscrim" id="sscrim" aria-hidden="true"><\/div>\s*<form class="sbar"/.test(html), 'a direct child of body, not inside a page');
   const app = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
@@ -1805,6 +1807,9 @@ test('#37 static: strict viewport meta, pan-only touch-action everywhere, callou
   assert.ok(/html, body, \* \{ touch-action: pan-x pan-y; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none;/.test(CSS));
   assert.ok(!/touch-action:\s*manipulation/.test(CSS) && !/touch-action:\s*(auto|pinch-zoom)/.test(CSS), 'no rule lets a pinch through');
   assert.ok(/input, textarea \{ -webkit-user-select: text; user-select: text; \}/.test(CSS));
+  assert.ok(/:root \{[^}]*--focus: #fff;/.test(CSS) && /(^|\n):focus-visible \{ outline: 5px solid var\(--focus\); outline-offset: 4px; \}/.test(CSS) && /\.gu-link:focus-visible, \.stplay:focus-visible, \.mini:focus-visible \{ outline: 4px solid var\(--focus\); outline-offset: 3px; \}/.test(CSS), 'the keyboard focus ring is a colour token, and it draws on :focus-visible only (never on a touch)');
+  assert.ok(!/outline:[^;}]*var\(--ring\b/.test(CSS), '--ring is the hold ring\'s angle (an @property): as an outline colour it computes to nothing');
+  assert.ok(/\.gu-close'\)\.focus\(\{ preventScroll: true, focusVisible: false \}\)/.test(app), 'the grown-ups sheet focuses Close from script with no ring (script focus matches :focus-visible in WebKit); Tab still draws it');
   const inp = rulesOf(CSS).filter((r) => r.sel === '.sbar input').map((r) => r.body).join(' ');
   assert.ok(/font-size:\s*clamp\((\d+)px/.test(inp) && Number(inp.match(/font-size:\s*clamp\((\d+)px/)[1]) >= 16, 'iOS zooms into a field under 16 px');
   for (const e of ['gesturestart', 'gesturechange', 'gestureend', 'contextmenu']) assert.ok(app.includes(`'${e}'`), e);
@@ -2893,7 +2898,7 @@ test('#67 show page (static): the Random button is in the action row beside the 
   assert.ok(/store\.set\(pkey\(S\.ps\.id, 'lastpick'\), \{ \.\.\.lastPicks\(\), \[rec\.id\]: ep\.path \}\)/.test(show) && /location\.hash = playHash\(ep\.path\); route\(\);/.test(show) && /sfx\('menu-choose'\)/.test(show), 'remembered, played from 0 at once, with the recents\' Random sound');
   assert.ok(/paintRandom\(\);\s*sorts\.paint\(sort\)/.test(show) && /rnd\.setAttribute\('aria-label', label\)/.test(show) && /rnd\.removeAttribute\('href'\); rnd\.setAttribute\('aria-disabled', 'true'\)/.test(show), 'the label follows every redraw; nothing to pick: dimmed, no href');
   assert.ok(/\.mrow \.restart, \.mrow \.air \{ flex: none;/.test(css) && /\.restart\[aria-disabled="true"\]/.test(css) && /\.srow \.resumebox\[hidden\] \+ \.rnd \{ flex: 1 1 auto;/.test(css), 'the Restart size, the dimmed look, and the fill when there is no PLAY');
-  assert.ok(/\.play, \.alt, \.resume, \.restart,/.test(css), 'the press feel is the Restart\'s');
+  assert.ok(/\.alt, \.resume, \.restart,/.test(css) && !/\.play\b/.test(css), 'the press feel is the Restart\'s');
   assert.ok(/\.eplink, \.heart \{ transition: transform var\(--dur-release\)/.test(css) && /\.eplink:active, \.heart:active \{\s*transform: scale\(/.test(css) && /\.heart\s+\{ --sx: \.88;\s+--sy: \.88; \}/.test(css), 'a title heart takes the kit\'s release and press, and shrinks to .88 while held');
 });
 test('#67 show page (layout, #81): one row in every orientation (no portrait column), Random keeps a fixed slot and shows its word by a container query on the row, min-width 0 so the PLAY line ellipsizes', () => {
@@ -3087,7 +3092,8 @@ test('#81 WebKit (show-header.mjs): the star is white and filled before the scor
 // ------------------------------------------------------------------ toggle, pop-outs and search outline (#82) --
 test('#82 static: the selected tab is white with the dark ink, the kit text is untouched, the open search ring is one solid gold line on top of the plain black drop shadow, the pop-out reads the toggle\'s glass tokens', () => {
   const css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8'), bare = css.replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.ok(/\.toggle button\[aria-pressed="true"\] \{ background: #fff; color: var\(--bg\); \}/.test(bare) && /\.toggle button\[data-tab\]::before \{ background: #fff; \}/.test(bare), 'white fill, the ink the search field uses on white');
+  assert.ok(/\.toggle button\[aria-pressed="true"\] \{ color: var\(--bg\); \}/.test(bare) && !/\.toggle button\[aria-pressed="true"\] \{[^}]*background: #fff/.test(bare), 'the ink the search field uses on white, and no white background of its own on the button');
+  assert.ok(/\.toggle button\[aria-pressed="true"\] \{ background: none; \}/.test(bare) && /\.toggle button\[data-tab\]::before \{ background: #fff; \}/.test(bare), 'the kit clears the button\'s own background and the white comes from the ::before');
   assert.ok([...bare.matchAll(/\.toggle button\[aria-pressed="true"\] \{[^}]*\}/g)].every((m) => !/var\(--sun\)|#2b1a00/.test(m[0])), 'no gold, no brown on the selected tab');
   assert.ok(/\.toggle button::before \{ content: ""; position: absolute; inset: 0; z-index: var\(--z-under\); border-radius: inherit; background: var\(--sun\); opacity: 0; \}/.test(bare), 'the motion kit\'s own line is as it was (the .toggle rule at the top of the file leaves the kit text alone); the white comes from the higher specificity');
   const open = bare.match(/\.sbar\[data-open="true"\], \.sbar\[data-open="true"\]:focus-within \{[^}]*\}/)[0];

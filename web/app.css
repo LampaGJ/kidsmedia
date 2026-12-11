@@ -7,8 +7,7 @@
 :root {
   color-scheme: dark;
   --bg: #1b1140; --bg2: #2c1a6b; --text: #fff; --muted: #d6cfff;
-  --sun: #ffd23f; --pink: #ff7ab8; --coral: #ff6b6b; --red: #d62828; --mint: #4ee6c0; --teal: #0b8a73; --violet: #9b6bff; --ring: #fff;
-  --grad: linear-gradient(135deg, #ff6b6b, #ffb23f);
+  --sun: #ffd23f; --pink: #ff7ab8; --red: #d62828; --mint: #4ee6c0; --teal: #0b8a73; --violet: #9b6bff; --focus: #fff;   /* --focus: the keyboard focus ring (a colour; --ring further down is the hold ring's angle) */
   /* #70: the dark blurred glass of the TV Shows / Movies toggle, written once. The toggle and the sort pop-out both read these three, so they cannot drift: black to dark gray (#000 to #1c1c1e) at 80% opacity over a 14 px blur of what lies beneath, with a soft drop shadow and a thin 2 px ring. */
   --glass-bg: linear-gradient(180deg, rgba(0,0,0,.8), rgba(28,28,30,.8)); --glass-blur: blur(14px); --glass-shadow: 0 8px 28px rgba(0,0,0,.5), 0 0 0 2px rgba(255,255,255,.16);
   --font: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -31,7 +30,7 @@
   --dock: 120px;                                           /* footer height; app.js replaces it with the measured value */
   --top: calc(var(--sat) + var(--ctop) + var(--sb) + 8px); /* clear zone under the corner buttons */
   /* z-index scale: one place, in paint order. A fixed layer takes its number from here, never a literal. */
-  --z-glow: -1; --z-under: -1; --z-grid: 1; --z-back: 15; --z-dock: 18; --z-strip: 20; --z-scrim: 25; --z-results: 29; --z-controls: 30; --z-search: 31;
+  --z-glow: -1; --z-under: -1; --z-back: 15; --z-dock: 18; --z-strip: 20; --z-scrim: 25; --z-results: 29; --z-controls: 30;
   --z-pop: 5; --z-menu-scrim: 59; --z-menu: 60; --z-player: 100; --z-ptr: 40; --z-band: 200; --z-nglow: 201; --z-grown: 80;   /* --z-ptr: the pull-to-refresh disc, above the corner buttons; it only exists with no menu or search open */
   --fs-h1: clamp(40px, 8.4vw, 80px);
   --fs-big: clamp(26px, 5.2vw, 44px);
@@ -64,7 +63,7 @@ button { cursor: pointer; border: 0; background: none; }
 a { text-decoration: none; }
 /* no text selection or long-press callout on controls (inputs stay selectable) */
 button, a, .card, .ep, .toggle, .hero, .poster { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-user-drag: none; }
-:focus-visible { outline: 5px solid var(--ring); outline-offset: 4px; }
+:focus-visible { outline: 5px solid var(--focus); outline-offset: 4px; }   /* keyboard focus only: a touch or a click never matches :focus-visible, so the ring never shows on a touch screen */
 h1, h2, p, ul { margin: 0; }
 svg { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 svg.fill { fill: currentColor; stroke: none; }
@@ -105,7 +104,7 @@ svg.solid { fill: currentColor; }   /* filled and still stroked (round joins), s
 .toggle button + button { margin-left: calc(-.5 * var(--tp)); }      /* TAB_OVERLAP (web/lib.js) of the end padding */
 .toggle button[aria-pressed="true"] { z-index: var(--z-pressed); }
 .toggle .lbl { display: inline-flex; align-items: center; gap: .3em; white-space: nowrap; }
-.toggle button[aria-pressed="true"] { background: #fff; color: var(--bg); }   /* #82: the selected tab is white with the dark ink the search field uses on white (--bg); gold is kept for what is to be tapped next (Play, Resume, a primary Random, the open search outline) */
+.toggle button[aria-pressed="true"] { color: var(--bg); }   /* #82: the selected tab is white (its ::before, below) with the dark ink the search field uses on white (--bg); gold is kept for what is to be tapped next (Play, Resume, a primary Random, the open search outline). The kit clears the button's own background */
 .toggle button[data-tab]::before { background: #fff; }   /* #82: the highlight is the button's ::before (the motion kit below draws it with --sun and pops it in); this one has the higher specificity, so the kit text stays byte for byte and the fill is white */
 .toggle .e { font-size: 1.1em; }
 @media (max-height: 520px) { .toggle button { min-height: calc(64px * var(--ts)); } }
@@ -188,9 +187,6 @@ body[data-strip="gap"]:not([data-notch="off"]) #home { padding-top: calc(var(--s
 body[data-strip="row"]:not([data-notch="off"]) #home { padding-top: calc(var(--sat) + var(--ctop) + var(--sb) + 12px + var(--sb) + 16px + var(--ngap)); }   /* phone portrait: the notch row sits 12 px under the controls and is --sb + 16 px tall (tiles --sb tall plus 8 px each side) */
 .state { text-align: center; color: var(--muted); padding: 64px 24px; font-size: var(--fs-big); }
 .big { display: flex; align-items: center; justify-content: center; min-height: 80px; padding: 0 36px; margin: 24px auto 0; border-radius: 28px; background: var(--sun); color: #2b1a00; font-size: var(--fs-big); }
-.sechead { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 8px; }
-.sechead h2 { font-size: clamp(30px, 5vw, 44px); }
-.link { color: var(--muted); padding: 0 16px; min-height: 64px; font-size: var(--fs-small); }
 #favs { margin-bottom: 18px; }
 .row { --rx: 24px; display: flex; gap: var(--gap); overflow-x: auto; padding: 14px var(--rx) 34px; margin: -10px calc(var(--rx) * -1) -24px; scroll-padding-inline: var(--rx); scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 .row::-webkit-scrollbar { display: none; }
@@ -212,18 +208,12 @@ body[data-strip="row"]:not([data-notch="off"]) #home { padding-top: calc(var(--s
 .sub { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding-bottom: .16em; margin-top: 2px; color: var(--muted); font-size: 20px; line-height: 1.1; overflow-wrap: anywhere; }
 
 /* ------------------------------------------------------------------ buttons */
-.play {
-  display: flex; align-items: center; justify-content: center; gap: 18px; width: 100%;
-  min-height: clamp(112px, 16vw, 150px); border-radius: 40px; background: var(--grad); color: #2b0f00;
-  font-size: clamp(48px, 10vw, 84px); font-weight: 900; box-shadow: 0 14px 36px -6px rgba(255,107,107,.6);
-}
-.play svg { width: 1.09em; height: 1.09em; }   /* #78: 15% bigger (.95em before). No element uses .play today; the rule stays in step */
 .alt {
   display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 76px; margin-top: 16px;
   border-radius: 30px; background: rgba(255,255,255,.16); font-size: var(--fs-big);
 }
 .alt svg { width: 1.15em; height: 1.15em; }   /* #78: 15% bigger ('Play this one') */
-.round.back { position: fixed; z-index: var(--z-back); top: calc(var(--sat) + var(--ctop)); width: var(--sb); height: var(--sb); background: rgba(27,17,64,.72); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.round.back { position: fixed; z-index: var(--z-back); top: calc(var(--sat) + var(--ctop)); width: var(--sb); height: var(--sb); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .round.back { left: var(--edgeL); background: rgba(27,17,64,.86); box-shadow: 0 6px 18px rgba(0,0,0,.5), 0 0 0 3px rgba(255,255,255,.92); }   /* v5.3: it can sit on the poster, so it is ringed and nearly solid */
 /* The favorite heart sits at the END of the title, inside a nowrap span with the last word, so it never wraps alone. Inactive:
    a bare outline (no circle, no background) in the pale secondary-text lavender. Active: filled pink with a soft glow.
@@ -299,7 +289,6 @@ body[data-strip="row"]:not([data-notch="off"]) #home { padding-top: calc(var(--s
 .eptitle { padding-bottom: .16em; font-size: clamp(24px, 3.6vw, 34px); line-height: 1.1; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .epmeta { color: var(--muted); font-size: var(--fs-small); }
 .nw { white-space: nowrap; }
-.badge { position: absolute; left: 10px; bottom: 10px; padding: 4px 14px; border-radius: 999px; background: rgba(27,17,64,.82); color: var(--sun); font-size: 20px; }
 .seen-mark { position: absolute; left: 8px; top: 8px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--mint); color: #05352b; font-size: 26px; line-height: 1; }
 
 /* player (#29, #73): the one way to play. A full-screen overlay holding ONE stage that fills the viewport (position fixed to all edges, black behind). The stage
@@ -338,7 +327,6 @@ html:has(body.playing) { background: #000; }   /* #92: the page canvas is black 
 .bigplay svg[data-g="pause"] { margin-left: 0; }
 .bigplay:active { transform: scale(.94); }
 .perr { position: absolute; left: 16px; right: 16px; bottom: calc(var(--sab) + 168px); padding: 18px 22px; border-radius: 26px; background: rgba(27,17,64,.92); text-align: center; color: var(--sun); font-size: var(--fs-big); line-height: 1.15; }
-.pcut { position: absolute; top: calc(var(--sat) + var(--ctop)); right: var(--edgeR); width: var(--sb); height: var(--sb); }   /* the later 'open cutout controls' button (#51): same size and corner as the Search button; empty and hidden for now */
 /* the bottom bar: one row on a wide screen, two on a phone in portrait (the seek row takes its basis, the buttons wrap under it). Every target is at least 64 px; the seek bar's touch zone is 64 px tall, its track 20. */
 .pbar { position: absolute; left: var(--edgeL); right: var(--edgeR); bottom: calc(var(--sab) + 14px); display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 10px; padding: 4px 16px; border-radius: 44px;
   background: rgba(27,17,64,.78); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 6px 18px rgba(0,0,0,.5); }
@@ -441,13 +429,8 @@ body:not([data-view="home"]) .sortfix, body[data-search="open"] .sortfix { opaci
 html[data-wobble] #grid .card .poster { rotate: calc(var(--wx, 0) * var(--mv) * 1deg); translate: 0 calc(var(--wy, 0) * var(--mv) * 1.5px); }
 #mdbg { position: fixed; left: 6px; right: 6px; top: calc(var(--sat) + 120px); z-index: var(--z-grown); font: 600 18px/1.3 ui-monospace, monospace; color: #ff9; background: rgba(0,0,0,.8); padding: 6px 10px; border-radius: 10px; pointer-events: none; }   /* ?motion=debug only; #sfxdbg is at the bottom */
 .gu-link { display: flex; align-items: center; justify-content: center; min-height: 68px; margin-top: 18px; border-radius: 20px; background: rgba(255,255,255,.14); color: var(--sun); font-size: 26px; font-weight: 900; text-decoration: none; }   /* #54: one plain row in the hidden sheet */
-.gu-link:focus-visible { outline: 4px solid var(--ring-color, #fff); outline-offset: 3px; }
+.gu-link:focus-visible, .stplay:focus-visible, .mini:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }   /* the keyboard ring of the grown-ups link, the Play triangle and a recents tile (the base ring is 5 px at 4 px) */
 .gu-close { width: 100%; min-height: 72px; margin-top: 22px; border-radius: 24px; background: rgba(255,255,255,.2); color: #fff; font-size: 30px; font-weight: 900; }
-/* The sound switch sits under the spoken-hint switch: loud (data-level 0), quiet (1, a dimmer note), off (2, slashed). */
-.sfxbtn { top: calc(var(--sat) + var(--ctop) + var(--sb) + 14px + 64px + 10px); }
-.sfxbtn .note { fill: none; }
-.sfxbtn[data-level="1"] { opacity: .6; }
-.sfxbtn:not([data-level="2"]) .slash { display: none; }
 
 /* ------------------------------------------------------------------ recents strip
    Fixed in the band between the sort control (left) and the search button (right), exactly as tall as the sort control; app.js
@@ -474,7 +457,6 @@ html[data-wobble] #grid .card .poster { rotate: calc(var(--wx, 0) * var(--mv) * 
 }
 .stplay:disabled { opacity: .4; }
 .stplay svg { width: 62px; height: 62px; fill: var(--sun); stroke: var(--sun); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; translate: 9.38px 0; }   /* v5.44.0 (#78): 62 px = NOTCH_PLAY_ICON (54 until 5.43.0, 15% more): a 41.3 x 46.5 px ink. The glyph is drawn 20% of its width further left inside its box now, so the BOX moves right by NOTCH_PLAY_TRANSLATE (9.38 px) and the drawn left edge stays 22.87 px from the button's edge, where the owner approved it (#65, #71): only the right side grew */
-.stplay:focus-visible { outline: 4px solid var(--ring-color, #fff); outline-offset: 3px; }
 body:not([data-view="home"]) .strip:not(.leaving), body[data-search="open"] .strip { opacity: 0; visibility: hidden; }   /* .leaving: the slide out (motion.css) runs first and ends hidden */
 .mini {
   position: relative; isolation: isolate; flex: none; display: block; pointer-events: auto; overflow: visible; border-radius: var(--mini-r);
@@ -491,7 +473,6 @@ body:not([data-view="home"]) .strip:not(.leaving), body[data-search="open"] .str
 }
 .mini.holding::after { opacity: 1; animation: ringfill var(--hold) linear forwards; }
 @keyframes ringfill { from { --ring: 0deg; } to { --ring: 360deg; } }
-.mini:focus-visible { outline: 4px solid var(--ring-color, #fff); outline-offset: 3px; }
 /* v5.21 (#53): the newest recents tile (the first, the one the Play triangle plays; app.js gives only it the class) has a 3 px gold ring and a three-layer glow, one box-shadow stack (--latest-shadow). Phone row: the tile's own shadow,
    which the row does not clip. Gap notch: the notch is one clip-path shape and would cut the glow, so the glow lives in #nglow, a fixed sibling ABOVE the top strip (--z-nglow), laid out by the same flex rules as the
    notch (app.js placeGlow copies the notch's box, padding, gap and custom properties): a spacer <b> where the Play button is, then an <i> the size of the tile. It paints no pixel inside the tile (an outer
@@ -607,7 +588,6 @@ svg[data-g="dice"] path { fill-rule: evenodd; }   /* #81: the pips are holes: th
   --meta-2c: clamp(22px, 4vw, 38px);
   --meta-show: clamp(19px, 3.44vw, 33px);                    /* #81: the show page's facts line, 14% under --meta-2c (22 / 38 px and 4vw times .86); the movie page keeps --meta-2c */
   --ptop: calc(var(--sat) + var(--ctop));                    /* landscape: the head starts level with the Back button, not under it */
-  --clear-back: max(0px, calc(var(--edgeL) + var(--sb) + 14px - ((100vw - min(100vw, 1100px)) / 2 + var(--padx))));   /* ...and to its right */
   --mscale-p: 1.25;                                          /* the movie page's poster, portrait: min(50dvh, 140vw) tall (v5.3; it was 85% of min(40dvh, 112vw)) */
   --mpw: min(44vw, calc((100svh - var(--ptop) - 12px) * 2 / 3));   /* landscape (v5.3): as tall as the screen below the page top, under the footer; the Back button sits on it */
 }
@@ -788,13 +768,13 @@ html:has(body[data-view="movie"]) { overscroll-behavior: none; }   /* no rubber 
    press is the :active one (a transition takes the timing of the state it goes TO). */
 .round, .stplay, .s-go, .s-x, .bigplay, .seg-arrow { --sx: 1.07; --sy: .88; }
 .toggle button, .pill, .seg-label                         { --sx: 1.04; --sy: .90; }
-.play, .alt, .resume, .restart, .mplay, .air                  { --sx: 1;    --sy: .92; }   /* v5.3: the movie row's Play and the AirPlay buttons */
+.alt, .resume, .restart, .mplay, .air                        { --sx: 1;    --sy: .92; }   /* v5.3: the movie row's Play and the AirPlay buttons */
 .poster, .eplink                                          { --sx: .93;  --sy: .93; }
 .heart                                                    { --sx: .88;  --sy: .88; }   /* a title heart shrinks while the finger is on it */
 .round, .stplay, .s-go, .s-x, .bigplay, .seg-arrow, .toggle button, .pill, .seg-label,
-.play, .alt, .resume, .restart, .mplay, .air, .poster, .eplink, .heart { transition: transform var(--dur-release) var(--ease-spring-big); }
+.alt, .resume, .restart, .mplay, .air, .poster, .eplink, .heart { transition: transform var(--dur-release) var(--ease-spring-big); }
 .round:active, .stplay:active, .sbar:not([data-open="true"]) .s-go:active, .s-x:active, .bigplay:active, .seg-arrow:active,
-.toggle button:active, .pill:active, .seg-label:active, .play:active, .alt:active, .resume:active, .restart:active, .mplay:active, .air:active,
+.toggle button:active, .pill:active, .seg-label:active, .alt:active, .resume:active, .restart:active, .mplay:active, .air:active,
 .card:active .poster, .eplink:active, .heart:active {
   transform: scale(calc(1 + (var(--sx) - 1) * var(--mv)), calc(1 + (var(--sy) - 1) * var(--mv)));
   transition: transform var(--dur-press) var(--ease-press);
@@ -922,7 +902,7 @@ body[data-search="open"] .sscrim { transition-delay: 0s; }
 @keyframes hero-in { from { opacity: 0; transform: translateY(calc(var(--mv) * 56px)) scale(calc(1 - .3 * var(--mv))) rotate(calc(var(--mv) * -5deg)); } }
 @keyframes hero-in-back { from { opacity: 0; transform: translateX(calc(var(--mv) * -64px)) scale(calc(1 - .2 * var(--mv))) rotate(calc(var(--mv) * 4deg)); } }
 .page h1 { animation: rise var(--dur-pop) var(--ease-spring) calc(90ms * var(--spd)) backwards; }
-.page :is(.meta, .chips) { animation: rise var(--dur-pop) var(--ease-spring) calc(150ms * var(--spd)) backwards; }
+.page .meta { animation: rise var(--dur-pop) var(--ease-spring) calc(150ms * var(--spd)) backwards; }
 .page :is(.actions, .resumebox, .pills, .sortseg.inline) { animation: rise var(--dur-pop) var(--ease-spring) calc(210ms * var(--spd)) backwards; }
 .page h1 .heart { animation: pop-in var(--dur-pop) var(--ease-spring-big) calc(330ms * var(--spd)) backwards; }
 @keyframes rise { from { opacity: 0; transform: translateY(calc(var(--mv) * 28px)); } }
@@ -936,8 +916,6 @@ body[data-search="open"] .sscrim { transition-delay: 0s; }
 .pstage.in { animation: stage-in var(--dur-page) var(--ease-spring-soft) backwards; }
 .player:not([hidden]) .round.close { animation: pop-in var(--dur-pop) var(--ease-spring-big) calc(160ms * var(--spd)) backwards; }
 .player:not([hidden]) .ptitle { animation: rise var(--dur-pop) var(--ease-spring) calc(120ms * var(--spd)) backwards; }
-.player.closing { pointer-events: none; }
-.player.closing .pstage { transform: scale(calc(1 - .12 * var(--mv))); transition: transform var(--dur-menu-out) var(--ease-in-back); }
 .pstage.settle { animation: stage-settle var(--dur-pop) var(--ease-spring); }
 @keyframes stage-in { from { transform: scale(calc(1 - .14 * var(--mv))); } }
 @keyframes stage-settle { from { transform: scale(calc(1 - .06 * var(--mv))); } }
@@ -976,7 +954,7 @@ body { transition: --c var(--dur-glow) ease-in-out; }
   html { scroll-behavior: auto; }                        /* kept from the old global block (nothing sets smooth scrolling, so it is a guard) */
   :root { --mv: 0; --spd: 1; --ease-spring-tiny: var(--ease-out); --ease-spring-soft: var(--ease-out); --ease-spring: var(--ease-out); --ease-spring-big: var(--ease-out); --ease-in-back: var(--ease-out); --ease-inout: var(--ease-out); }
   .round:active, .stplay:active, .s-x:active, .bigplay:active, .seg-arrow:active, .toggle button:active, .pill:active, .seg-label:active,
-  .play:active, .alt:active, .resume:active, .restart:active, .mplay:active, .air:active, .card:active .poster, .eplink:active, .heart:active { opacity: .78; }
+  .alt:active, .resume:active, .restart:active, .mplay:active, .air:active, .card:active .poster, .eplink:active, .heart:active { opacity: .78; }
   .sbar { transition: none; }
   .sbar:not([data-open="true"]) { transition: none; }
   .sbar[data-open="true"] { animation: sfade calc(200ms * var(--spd)) ease-out; }
