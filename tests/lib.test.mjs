@@ -1493,6 +1493,7 @@ test('motion (#32): sfx.js is the only audio-context owner (the sound switch is 
 // can end with nothing on screen. Sim reproduction of the mix: claudedocs/research/2026-12-09-black-screen/README.md.
 import vm from 'node:vm';
 const WEBF = (f) => readCss(new URL('../web/' + f, import.meta.url), 'utf8');
+const BUILD_ID = WEBF('index.html').match(/var B = '([^']+)'/)[1];   // the one build id; index.html is its source, every other file is checked against it
 
 test('black screen: one build id ties index.html, app.css, app.js, lib.js and sfx.js together, so cached files of two builds cannot mix', () => {
   const html = WEBF('index.html'), app = WEBF('app.js'), sfx = WEBF('sfx.js');
@@ -1576,7 +1577,7 @@ test('black screen: the watchdog heals a failed module graph once (re-fetch ever
   await tick(); assert.equal(w.log.reloads, 0); assert.equal(w.log.fetched.length, 0);
   err.fn({ message: "SyntaxError: Importing binding name 'sfxGain' is not found." });   // what Safari reports for a lib.js of another build
   await tick();
-  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=5.54.2', 'app.js?b=5.54.2', 'lib.js?b=5.54.2', 'sfx.js?b=5.54.2'].sort());
+  assert.deepEqual(w.log.fetched.map((f) => f[0]).sort(), ['/', 'app.css?b=' + BUILD_ID, 'app.js?b=' + BUILD_ID, 'lib.js?b=' + BUILD_ID, 'sfx.js?b=' + BUILD_ID].sort());
   assert.ok(w.log.fetched.every((f) => f[1] === 'reload'), 'cache: reload replaces the cached copy');
   assert.equal(w.log.reloads, 1);
   err.fn({ target: { tagName: 'SCRIPT' } }); await tick();                  // the same page again: no second heal
@@ -2356,7 +2357,7 @@ test('secure mode (#54 v2): /secure is standalone, full screen, four cards in a 
   assert.ok(/\.cards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(html) && !/max-width: 680px/.test(html), '2x2 at every size, not a narrow column');
   assert.ok(!/class="num"|<details|Do it by hand|id="next"|id="check"/.test(html), 'no numbered steps, no single Next button, no by-hand section');
   for (const k of ['shortcut', 'certificate', 'motion', 'camera']) assert.ok(new RegExp(`<a class="btn" role="button" data-k="${k}">`).test(html), 'a bottom button on the ' + k + ' card');
-  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=5\.54\.2'/.test(html), 'the state machine comes from secure-state.js, cache-busted with the build id');
+  assert.ok(/import \{[^}]*secureState[^}]*\} from '\.\/secure-state\.js\?b=[^']+'/.test(html) && html.includes("secure-state.js?b=" + BUILD_ID + "'"), 'the state machine comes from secure-state.js, cache-busted with the build id');
   assert.ok(/fetch\('https:\/\/' \+ HOST \+ '\/healthz', \{ mode: 'no-cors'/.test(html) && /HOST = 'kidsmedia\.local'/.test(html) && /setTimeout\(function \(\) \{ ctl\.abort\(\); \}, 8000\)/.test(html) && /setInterval\(function \(\) \{ if \(!document\.hidden && certTrusted !== true\) testCert\(\); \}, 3000\)/.test(html), 'the trust test: no-cors, 8 s, every 3 s while visible and not green');
   assert.ok(/addEventListener\('pageshow'/.test(html) && /addEventListener\('visibilitychange'/.test(html) && /p\.onchange/.test(html), 'it re-reads when the page comes back and when a permission changes');
   assert.ok(/location\.replace\('https:\/\/' \+ HOST \+ '\/secure#' \+ hopFragment\(\{ sc: saved\.sc, at: saved\.at, now: Date\.now\(\) \}\)\)/.test(html) && /window\.isSecureContext === true \|\| location\.protocol !== 'http:'/.test(html), 'trusted on http: it goes to https by itself, carrying the setup flag, the Shortcut state and the certificate in the hash');
@@ -3452,11 +3453,11 @@ test('/secure (#83, 5.50.0): the icon is 15 to 20 percent smaller and the title 
   for (const x of BAL('results-after.json').filter((y) => y.per)) { assert.ok(new Set(x.per.map((c) => c.cardH)).size === 1, 'the four cards are as tall as each other: ' + x.name + ' ' + x.sz); assert.equal(x.overflowX, 0); assert.ok(x.gold <= 1, 'one gold card at most'); assert.equal(x.errs, 0, 'no page errors'); }
 });
 
-test('/secure (#83, 5.50.1): a WebKit screenshot of each state at iPad landscape and iPhone portrait is committed; the build id is 5.54.2 everywhere', () => {
+test('/secure (#83, 5.50.1): a WebKit screenshot of each state at iPad landscape and iPhone portrait is committed; the build id is the same everywhere', () => {
   const names = [...new Set(BAL('results-after.json').map((x) => x.name))];
   assert.equal(names.length, 7, 'nothing done, Shortcut working, Shortcut done, Certificate working, Camera next, Camera blocked, all done');
   for (const n of names) for (const sz of ['iphone', 'ipad-landscape']) assert.ok(existsSync(new URL(`../claudedocs/research/2026-12-10-secure-balance/screenshots/after-${n}-${sz}.jpg`, import.meta.url)), `a screenshot of ${n} at ${sz}`);
-  for (const f of ['app.js', 'index.html', 'sfx.js', 'secure.html']) assert.ok(readFileSync(new URL('../web/' + f, import.meta.url), 'utf8').includes('5.54.2'), f + ' carries the build id');
+  for (const f of ['app.js', 'index.html', 'sfx.js', 'secure.html']) assert.ok(readFileSync(new URL('../web/' + f, import.meta.url), 'utf8').includes(BUILD_ID), f + ' carries the build id');
 });
 
 // ---- #83 (5.50.1): the flow walk, and the owner's rule "clicking buttons should not unset other buttons"
@@ -3633,10 +3634,10 @@ test('#85 glyph centres (WebKit, shots.mjs): every label glyph and the triangle 
   assert.ok(existsSync(POLISH('screenshots/before-top-edge-ipad-landscape.jpg')), 'the top edge before, for comparison');
 });
 
-test('#85 on a phone on its side the fixed pop-out has compact rows so the fourth row is reachable; the build id is 5.54.2 everywhere', () => {
+test('#85 on a phone on its side the fixed pop-out has compact rows so the fourth row is reachable; the build id is the same everywhere', () => {
   assert.ok(/@media \(orientation: landscape\) and \(max-height: 500px\) \{[\s\S]*?\.sortseg\.corner \{ --smr: 28px; \}\s*\.sortseg\.corner \.smitem \{ min-height: 56px; \}/.test(CSS), '56 px rows, radius half of that');
   assert.ok(4 * 56 + 3 * 3 + 2 * 3 + 106 + 12 < 390, 'four rows end inside a 390 px screen');
-  for (const f of ['app.js', 'index.html', 'sfx.js', 'secure.html']) assert.ok(readFileSync(new URL('../web/' + f, import.meta.url), 'utf8').includes('5.54.2'), f + ' carries the build id');
+  for (const f of ['app.js', 'index.html', 'sfx.js', 'secure.html']) assert.ok(readFileSync(new URL('../web/' + f, import.meta.url), 'utf8').includes(BUILD_ID), f + ' carries the build id');
   assert.ok(!/\?b=5\.50\.1/.test(APP85 + readFileSync(new URL('../web/index.html', import.meta.url), 'utf8')), 'no stale build id in a url');
 });
 

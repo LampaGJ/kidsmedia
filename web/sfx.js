@@ -9,7 +9,7 @@
 //   - Silent when the ringer switch is muted (Web Audio follows the ringer on iOS; audioSession type 'ambient' is also asked for where Safari has it, so a clip never takes the
 //     audio focus from a playing video). Silent when the child's pref is off and under prefers-reduced-motion, so nothing sounds without its motion.
 //   - ?sfx=debug or ?motion=debug shows the last measured latency (landing to source.start), the context's baseLatency and outputLatency, the decode time and the bytes.
-import { SFX_FILES, SHAKE_DIR, SHAKE_POOL, shakePick, sfxAllowed, sfxGain, sfxDue, clickAfterDown, latencyMs, wobbleOf } from './lib.js?b=5.54.2';
+import { SFX_FILES, SHAKE_DIR, SHAKE_POOL, shakePick, sfxAllowed, sfxGain, sfxDue, clickAfterDown, latencyMs, wobbleOf } from './lib.js?b=5.55.0';
 
 const BASE = 'audio/sfx/';
 const AC = typeof window !== 'undefined' ? (window.AudioContext || window.webkitAudioContext) : null;
@@ -122,7 +122,7 @@ export function initSfx(ui) {
   addEventListener('pageshow', () => resume());
 }
 
-// The shake pool: fetched and decoded the first time a finger lands (or when the wobble setting is turned on), fail-soft (a clip that does not load is simply not in the pool of
+// The shake pool: fetched and decoded only while the wobble setting is 'Tilt and shake' (the first touch warms it, or turning that level on), fail-soft (a clip that does not load is simply not in the pool of
 // the moment). One clip is played per call, never the one before it, at gain 1 through the same Web Audio path and the same pref and motion rules.
 const shakeBufs = new Map();
 let shakeLoading = null, shakeLast = null;
