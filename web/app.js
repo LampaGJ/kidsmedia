@@ -45,7 +45,7 @@ const sfx = (event) => { try { return !quiet && sfxPlay ? sfxPlay(event) : false
 const sfxDown = (event) => { try { return !quiet && sfxDownPlay ? sfxDownPlay(event) : false; } catch { return false; } };
 function startSfx() {
   try {
-    import('./sfx.js?b=5.54.2').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; sfxShake = m.playShake; sfxWarm = m.warmShake; }).catch(() => { /* silent */ });
+    import('./sfx.js?b=5.54.2').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; sfxShake = m.playShake; sfxWarm = m.warmShake; if (W.mode === 2) { try { m.warmShake(); } catch { /* silent */ } } }).catch(() => { /* silent */ });
   } catch { /* an engine without dynamic import: silent */ }
 }
 
@@ -183,9 +183,9 @@ function poster(rec) {
 function hero(rec) {
   const box = h('div', { class: 'hero' });
   if (rec.poster) {
-    box.append(h('img', { src: art(rec.poster), alt: '', draggable: 'false' }));
+    box.append(h('img', { src: art(rec.poster), alt: '', draggable: 'false', decoding: 'async' }));
     if (rec.posterHi && rec.posterHi !== rec.poster) {
-      const hi = h('img', { class: 'hi', alt: '', draggable: 'false', src: art(rec.posterHi) });
+      const hi = h('img', { class: 'hi', alt: '', draggable: 'false', decoding: 'async', fetchpriority: 'low', src: art(rec.posterHi) });
       hi.addEventListener('load', () => hi.classList.add('in'));
       box.append(hi);
     }
@@ -200,6 +200,8 @@ let capSig = '';
 function fitCaptions() {
   const caps = [...document.querySelectorAll('.t[data-title]')].filter((e) => e.offsetParent !== null);
   if (!caps.length) return;
+  const boxes = caps.map((e) => e.clientWidth), cheap = innerWidth + '|' + caps.length + '|' + boxes.join(',');   // the caption size follows the viewport width (app.css .t clamp) and each caption's own box, never its inline font size
+  if (cheap === capSig) return;
   const probe = h('div', { class: 't', 'aria-hidden': 'true', style: 'position:absolute;visibility:hidden;left:-9999px;top:0;display:block;white-space:pre;overflow:visible;-webkit-line-clamp:none;max-height:none' });
   const words = caps.map((e) => e.dataset.title.split(/\s+/).filter(Boolean).map((w) => w.replace(/-/g, '\u2011')));   // a hyphen is no place to break either
   const uniq = [...new Set(words.flat()), ' ', 'a a', 'aa', '\u2026'];
@@ -207,12 +209,9 @@ function fitCaptions() {
   document.body.append(probe);                                                    // write
   const wmap = new Map(), base = parseFloat(getComputedStyle(probe).fontSize);    // read
   for (const sp of probe.querySelectorAll('span')) wmap.set(sp.dataset.w, sp.getBoundingClientRect().width);
-  const boxes = caps.map((e) => e.clientWidth);
   probe.remove();
   const space = wmap.get('a a') - wmap.get('aa'), ell = wmap.get('\u2026');
-  const sig = [Math.round(base * 10), ...boxes].join(',') + '|' + caps.length;
-  if (sig === capSig) return;
-  capSig = sig;
+  capSig = cheap;
   const out = caps.map((e, i) => fitCaption({ widths: words[i].map((w) => wmap.get(w)), spaceW: space, ellW: ell, base, boxW: boxes[i] - 0.5 }));
   caps.forEach((e, i) => {                                                        // write
     const r = out[i], ws = words[i];
@@ -1276,10 +1275,10 @@ const BUILD = (new URL(import.meta.url).searchParams.get('b')) || '';
 // The posters lean as the iPad tips and a shake plays a surprise. A grown-up turns it on in the Grown-ups sheet (Off / Tilt / Tilt and shake); it is off until then, and it needs a secure page
 // (https or localhost) and, on iOS, a permission the grown-up grants from a tap in that sheet. Every decision is a pure function in lib.js (tiltStep, tiltAllowed, shakeStep, shakeAllowed,
 // shakeTarget); this block only listens and writes. NOTHING a sensor reports is logged, stored, sent or kept beyond the two small state objects below, which are replaced on every sample.
-const W = { mode: 0, on: false, tilt: tiltState(), shake: shakeState(), beta: null, gamma: null, mag: 0, raf: 0, asked: false, dbg: null, lastFire: null };
+const W = { mode: 0, on: false, tilt: tiltState(), shake: shakeState(), beta: null, gamma: null, mag: 0, raf: 0, asked: false, dbg: null, lastFire: null, motionOn: false, lastWx: null, lastWy: null, mv: 1 };
 const wobbleCapable = () => motionCapable({ isSecureContext: typeof isSecureContext !== 'undefined' && isSecureContext, hasOrientation: 'DeviceOrientationEvent' in window, hasMotion: 'DeviceMotionEvent' in window });
 const mvNow = () => { const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mv')); return Number.isFinite(v) ? v : 1; };
-const wobbleCtx = () => ({ mode: W.mode, mv: mvNow(), hidden: document.hidden, playing: !!S.playing, searchOpen: document.body.dataset.search === 'open',
+const wobbleCtx = () => ({ mode: W.mode, mv: W.mv, hidden: document.hidden, playing: !!S.playing, searchOpen: document.body.dataset.search === 'open',
   menuOpen: openMenus.size > 0 || document.body.classList.contains('menu-open'), sheetOpen: !!$('#gu'), sinceTouchMs: performance.now() - S.lastTouch });
 /** The iOS permission: from a tap, both sensors, resolves true when both are granted (or there is nothing to ask). */
 function requestMotionPermission() {
@@ -1307,10 +1306,11 @@ const onTouchStamp = () => { S.lastTouch = performance.now(); };
 function tiltFrame() {
   W.raf = 0;
   const grid = $('#grid'); if (!grid) return;
-  if (!tiltAllowed(wobbleCtx()) || W.beta == null) { grid.style.removeProperty('--wx'); grid.style.removeProperty('--wy'); W.tilt = tiltState(); paintWobbleDbg(); return; }
+  if (!tiltAllowed(wobbleCtx()) || W.beta == null) { grid.style.removeProperty('--wx'); grid.style.removeProperty('--wy'); W.lastWx = W.lastWy = null; W.tilt = tiltState(); paintWobbleDbg(); return; }
   const angle = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
   W.tilt = tiltStep(W.tilt, W.beta, W.gamma, angle);
-  grid.style.setProperty('--wx', W.tilt.x.toFixed(2)); grid.style.setProperty('--wy', W.tilt.y.toFixed(2));
+  const x = W.tilt.x.toFixed(2), y = W.tilt.y.toFixed(2);
+  if (x !== W.lastWx || y !== W.lastWy) { grid.style.setProperty('--wx', x); grid.style.setProperty('--wy', y); W.lastWx = x; W.lastWy = y; }   // a style write only when the lean changed
   paintWobbleDbg();
 }
 function doShake() {
@@ -1330,17 +1330,23 @@ function paintWobbleDbg() {
 /** Listeners exist only while the preference is on and the page can get readings; removing them when it goes off. */
 function applyWobble() {
   W.mode = wobbleOf(S.ps && S.ps.get(UI_KEY));
+  W.mv = mvNow();                                                  // read here (boot, every return to the page): the reduced-motion setting can only change while the page is away
   const want = W.mode > 0 && wobbleCapable();
   if (want && !W.on) {
-    addEventListener('deviceorientation', onOrient); addEventListener('devicemotion', onMotion);
+    addEventListener('deviceorientation', onOrient);
     for (const ev of ['touchstart', 'touchend', 'pointerdown']) addEventListener(ev, onTouchStamp, { capture: true, passive: true });
-    W.on = true; W.tilt = tiltState(); W.shake = shakeState(); try { if (sfxWarm) sfxWarm(); } catch { /* silent */ }
+    W.on = true; W.tilt = tiltState(); W.shake = shakeState();
   } else if (!want && W.on) {
-    removeEventListener('deviceorientation', onOrient); removeEventListener('devicemotion', onMotion);
+    removeEventListener('deviceorientation', onOrient);
     for (const ev of ['touchstart', 'touchend', 'pointerdown']) removeEventListener(ev, onTouchStamp, { capture: true });
     W.on = false; W.beta = W.gamma = null; if (W.raf) cancelAnimationFrame(W.raf); W.raf = 0;
     const grid = $('#grid'); if (grid) { grid.style.removeProperty('--wx'); grid.style.removeProperty('--wy'); }
+    W.lastWx = W.lastWy = null;
   }
+  const wantMotion = want && W.mode === 2;                          // the shake sensor only runs at 'Tilt and shake'; tilt alone needs the orientation sensor only
+  if (wantMotion && !W.motionOn) { addEventListener('devicemotion', onMotion); W.motionOn = true; }
+  else if (!wantMotion && W.motionOn) { removeEventListener('devicemotion', onMotion); W.motionOn = false; }
+  if (W.on && W.mode === 2 && sfxWarm) { try { sfxWarm(); } catch { /* silent */ } }   // the shake clips load only when a shake can happen (warmShake is idempotent)
   document.documentElement.toggleAttribute('data-wobble', W.on && W.mode > 0);
   if (W.dbg) paintWobbleDbg();
 }

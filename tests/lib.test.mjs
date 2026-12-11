@@ -1895,6 +1895,7 @@ test('#43 static: sfx.js makes the context at load, decodes all clips in the bac
   assert.ok(/initPressSounds\(\)/.test(app) && /sfxDown\(pressSoundEvent\(/.test(app) && /e\.isPrimary/.test(app));
   assert.ok(!sfxSrc.includes('loading = decodeAll'), 'no decode waiting for the first touch');
   assert.ok(/warmShake\(\)/.test(sfxSrc.slice(sfxSrc.indexOf('const gesture')), 'the shake pool is warmed on the first touch, not at start'));
+  assert.ok(/if \(!warmed && wobbleOf\(getUi\(\)\) === 2\) \{ warmed = true; warmShake\(\); \}/.test(sfxSrc.slice(sfxSrc.indexOf('const gesture'))), 'on a touch the 17 shake clips load only while "Tilt and shake" is on, and the latch is not set while the level is lower');
 });
 
 // ------------------------------------------------------------------ the notch only with recents (#44) --
@@ -2222,7 +2223,11 @@ test('wobble wiring (#38): off until a grown-up allows it, https needed, permiss
   const block = app.slice(app.indexOf('// ------------------------------------------------------------------ wobble: tilt and shake'), app.indexOf('function openGrownups()'));
   assert.ok(block.length > 3000, 'the wobble block exists');
   assert.ok(!/console\.|localStorage|sessionStorage|fetch\(|sendBeacon|XMLHttpRequest|S\.ps\.set\([^)]*(beta|gamma|mag)/.test(block.replace(/\/\/.*$/gm, '')), 'a sensor reading is never logged, stored or sent');
-  assert.ok(/addEventListener\('deviceorientation', onOrient\); addEventListener\('devicemotion', onMotion\);/.test(block) && /removeEventListener\('deviceorientation', onOrient\); removeEventListener\('devicemotion', onMotion\);/.test(block), 'listeners are added and removed with the preference');
+  assert.ok(/addEventListener\('deviceorientation', onOrient\)/.test(block) && /removeEventListener\('deviceorientation', onOrient\)/.test(block), 'the orientation listener is added and removed with the preference');
+  assert.ok(/const wantMotion = want && W\.mode === 2;/.test(block) && /wantMotion && !W\.motionOn\) \{ addEventListener\('devicemotion', onMotion\)/.test(block) && /!wantMotion && W\.motionOn\) \{ removeEventListener\('devicemotion', onMotion\)/.test(block), 'the motion (shake) listener exists only at "Tilt and shake", and follows a level change, not only the on/off edge');
+  assert.ok(!/addEventListener\('devicemotion'[^;]*\);[^]{0,200}W\.on = true/.test(block) && /W\.mv = mvNow\(\)/.test(block) && /mv: W\.mv,/.test(block), 'the motion listener is out of the on/off branches; the reduced-motion factor is read once per applyWobble');
+  assert.ok(/if \(x !== W\.lastWx \|\| y !== W\.lastWy\) \{ grid\.style\.setProperty\('--wx', x\)/.test(block) && (block.match(/W\.lastWx = W\.lastWy = null;/g) || []).length === 2, 'the lean is written only when it changed, and the cache is reset wherever the properties are removed');
+  assert.ok(/if \(W\.on && W\.mode === 2 && sfxWarm\) \{ try \{ sfxWarm\(\); \}/.test(block) && /if \(W\.mode === 2\) \{ try \{ m\.warmShake\(\); \}/.test(app), 'the shake clips are warmed at level 2 whichever of the sound module and the preference arrives last, and on a change of level, not on the on/off edge');
   assert.ok(/const want = W\.mode > 0 && wobbleCapable\(\);/.test(block), 'only when on and the page is secure with both sensors');
   assert.equal((block.match(/requestAnimationFrame\(/g) || []).length, 1, 'one animation loop'); assert.ok(/W\.raf = 0;[\s\S]*tiltAllowed\(wobbleCtx\(\)\)/.test(block), 'the loop stops when the lean is not allowed');
   assert.ok(/function requestMotionPermission\(\)[\s\S]*\.requestPermission\(\)/.test(block) && /return requestMotionPermission\(\)\.then/.test(block), 'the iOS permission is asked in the tap that chose the level');

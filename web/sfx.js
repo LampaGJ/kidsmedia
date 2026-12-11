@@ -9,7 +9,7 @@
 //   - Silent when the ringer switch is muted (Web Audio follows the ringer on iOS; audioSession type 'ambient' is also asked for where Safari has it, so a clip never takes the
 //     audio focus from a playing video). Silent when the child's pref is off and under prefers-reduced-motion, so nothing sounds without its motion.
 //   - ?sfx=debug or ?motion=debug shows the last measured latency (landing to source.start), the context's baseLatency and outputLatency, the decode time and the bytes.
-import { SFX_FILES, SHAKE_DIR, SHAKE_POOL, shakePick, sfxAllowed, sfxGain, sfxDue, clickAfterDown, latencyMs } from './lib.js?b=5.54.2';
+import { SFX_FILES, SHAKE_DIR, SHAKE_POOL, shakePick, sfxAllowed, sfxGain, sfxDue, clickAfterDown, latencyMs, wobbleOf } from './lib.js?b=5.54.2';
 
 const BASE = 'audio/sfx/';
 const AC = typeof window !== 'undefined' ? (window.AudioContext || window.webkitAudioContext) : null;
@@ -115,7 +115,7 @@ export function initSfx(ui) {
   const gesture = () => {
     stats.lastDown = performance.now();                                                 // the landing: latency is measured from here
     if (ctx && ctx.state !== 'running') resume();
-    if (!warmed) { warmed = true; warmShake(); }                                       // the shake pool: on the first touch, 246 KB, not at start
+    if (!warmed && wobbleOf(getUi()) === 2) { warmed = true; warmShake(); }            // the shake pool: on the first touch, only while 'Tilt and shake' is on (not latched while the level is lower)
   };
   for (const t of ['pointerdown', 'touchstart', 'keydown']) addEventListener(t, gesture, { capture: true, passive: true });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) resume(); });
