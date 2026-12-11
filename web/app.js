@@ -16,7 +16,7 @@ import {
   cutoutBox, cutoutFrame, magicEntryUrl, magicStep, magicLook, magicReleases, magicRateState, magicRateStep, MAGIC_RATE_WINDOW_MS, magicSaveDetail, emitMagicSave,
   // magic mode: the scenes
   MAGIC_SAVE_EVENT, magicPresetsUrl, parseKeyframes, mergeKeyframes, saveKeyframe, sceneStep, scenePatches, magicKeyframe,
-} from './lib.js?b=5.58.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
+} from './lib.js?b=5.59.0';   // the ?b= build id is the same in index.html, sfx.js and below (a test checks it): a stale lib.js cached under another url can never pair with this file
 window.__kmBoot = 1;           // the watchdog in index.html reads this: the module graph linked and this file is running
 
 // Sound is optional. sfx.js is loaded on its own, after the page works, so a missing, stale or broken sfx.js (or no Web Audio at all) can only mean
@@ -47,7 +47,7 @@ function endCalm() {
 const sfx = (event) => { try { return !quiet && sfxPlay ? sfxPlay(event) : false; } catch { return false; } };
 const sfxDown = (event) => { try { return !quiet && sfxDownPlay ? sfxDownPlay(event) : false; } catch { return false; } };
 function startSfx() {
-  import('./sfx.js?b=5.58.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; sfxShake = m.playShake; sfxWarm = m.warmShake; if (W.mode === 2) { try { m.warmShake(); } catch { /* silent */ } } }).catch(() => { /* silent */ });
+  import('./sfx.js?b=5.59.0').then((m) => { m.initSfx(() => (S.ps ? S.ps.get(UI_KEY) : null)); sfxPlay = m.sfx; sfxDownPlay = m.sfxDown; sfxShake = m.playShake; sfxWarm = m.warmShake; if (W.mode === 2) { try { m.warmShake(); } catch { /* silent */ } } }).catch(() => { /* silent */ });
 }
 
 const $ = (s) => document.querySelector(s);
