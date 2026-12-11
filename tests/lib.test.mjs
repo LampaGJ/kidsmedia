@@ -1507,6 +1507,33 @@ test('black screen: one build id ties index.html, app.css, app.js, lib.js and sf
   assert.ok(!/<link[^>]+href="app\.css"/.test(html) && !/src="app\.js"/.test(html));
 });
 
+import * as LIB from '../web/lib.js';
+import * as SS from '../web/secure-state.js';
+test('link check: every name that app.js and sfx.js import from lib.js, and secure.html from secure-state.js, is an export there, so a deleted export fails here by name and not as a blank page on the device', () => {
+  // The browser links a module graph before it runs a line: one missing name stops the whole app. The names are read from the import clauses as written, with comments and `as` aliases removed.
+  const namesIn = (src, from) => {
+    const found = [];
+    for (const m of src.matchAll(new RegExp('import\\s*\\{([^}]*)\\}\\s*from\\s*\'\\./' + from + '\\.js\\?b=[^\']+\'', 'g'))) {
+      for (const part of m[1].replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '').split(',')) {
+        const name = part.trim().split(/\s+as\s+/)[0];
+        if (name) found.push(name);
+      }
+    }
+    return found;
+  };
+  const checks = [
+    ['app.js', namesIn(WEBF('app.js'), 'lib'), LIB, 'lib.js', 50],
+    ['sfx.js', namesIn(WEBF('sfx.js'), 'lib'), LIB, 'lib.js', 5],
+    ['secure.html', namesIn(WEBF('secure.html'), 'secure-state'), SS, 'secure-state.js', 5],
+  ];
+  const missing = [];
+  for (const [file, names, mod, modName, atLeast] of checks) {
+    assert.ok(names.length >= atLeast, file + ': the import reader found ' + names.length + ' names from ' + modName + ', fewer than ' + atLeast + ': the reader no longer matches the import lines');
+    for (const name of names) if (!Object.hasOwn(mod, name)) missing.push(file + ' imports ' + name + ', which ' + modName + ' does not export');
+  }
+  assert.equal(missing.length, 0, 'missing exports: ' + missing.join('; '));
+});
+
 test('black screen: sound is optional. app.js never links sfx.js statically, sfx() cannot throw, and boot() cannot end in a blank page', () => {
   const app = WEBF('app.js');
   assert.ok(!/^import [^\n]*['"]\.\/sfx\.js/m.test(app), 'a static import of sfx.js lets one broken file stop the whole app');
