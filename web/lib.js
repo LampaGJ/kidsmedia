@@ -925,7 +925,7 @@ export const sfxDue = (lastAt, event, now) => !(Number.isFinite(lastAt) && now -
 /** True when both lists hold the same items in the same order (identity). A redraw that would put the same nodes where they already are must touch nothing:
  *  re-inserting a node restarts every CSS animation on it (#32 restart fix). */
 export const sameSequence = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
-/** JS timers that wait for a motion read the same --spd token as the CSS: base = the spec's duration at speed 1, in ms. */
+/** The time a timer waits for a point inside a motion: base = that point at speed 1, in ms; spd = the --spd multiplier the animated element sees (app.js waitMotion reads it from the element). */
 export const motionMs = (base, spd) => Math.round(base * (Number.isFinite(spd) && spd > 0 ? spd : 1));
 
 // ====================================================================== recents strip --

@@ -20,8 +20,9 @@
     --spd: 2; --mv: 1;
     --ease-spring-soft: cubic-bezier(.34, 1.49, .64, 1); --ease-spring: cubic-bezier(.34, 1.81, .64, 1); --ease-spring-big: cubic-bezier(.34, 2.22, .64, 1);
     --ease-out: cubic-bezier(.16, 1, .3, 1); --ease-press: cubic-bezier(.22, 1, .36, 1);
-    --dur-press: calc(180ms * var(--spd)); --dur-release: calc(380ms * var(--spd)); --dur-fast: calc(220ms * var(--spd)); --dur-pop: calc(480ms * var(--spd)); --dur-spin: calc(800ms * var(--spd)); --dur-card: calc(420ms * var(--spd));
-    --stagger-card: calc(25ms * var(--spd));
+    --dur-fast: 220ms;   /* an opacity-only fade: real time */
+    --dur-press: 180ms; --dur-release: 380ms; --dur-pop: 480ms; --dur-spin: 800ms; --dur-card: 420ms;   /* motion at speed 1: each use multiplies by var(--spd), so --spd set on one element changes it and its children */
+    --stagger-card: 25ms;
     /* v5.47 (#80): the Back button's geometry is the app's, copied here because this page loads no stylesheet. Each value is the app stylesheet's; tests/lib.test.mjs fails if one drifts:
        --sat, --sal, --sb (80 px), --edgeL (the notch plus 14 px), --ctop (26 px under the safe area) and --z-back, in the app's main stylesheet */
     --sat: env(safe-area-inset-top, 0px); --sal: env(safe-area-inset-left, 0px); --sb: 80px; --edgeL: calc(var(--sal) + 14px); --ctop: 26px; --z-back: 15;
@@ -51,14 +52,14 @@
   @keyframes title-swap { from { opacity: 0; } }   /* a quick crossfade, never a slide */
   p { margin: 0; }
   .back { position: fixed; z-index: var(--z-back); top: calc(var(--sat) + var(--ctop)); left: var(--edgeL); display: grid; place-items: center; width: var(--sb); height: var(--sb); border-radius: 50%; color: #fff; text-decoration: none; background: rgba(27,17,64,.86); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 6px 18px rgba(0,0,0,.5), 0 0 0 3px rgba(255,255,255,.92); }   /* the app's round Back button: the stylesheet's .round (115) and .round.back (224-225) */
-  .back svg { width: 44%; height: 44%; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--dur-release) var(--ease-spring-big); }   /* the app's chevron (its icon table's back) and its press (the stylesheet, lines 736-737) */
-  .back:active svg { transform: translateX(calc(var(--mv) * -7px)) scale(calc(1 - .18 * var(--mv))); transition: transform var(--dur-press) var(--ease-press); }
+  .back svg { width: 44%; height: 44%; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform calc(var(--dur-release) * var(--spd)) var(--ease-spring-big); }   /* the app's chevron (its icon table's back) and its press (the stylesheet, lines 736-737) */
+  .back:active svg { transform: translateX(calc(var(--mv) * -7px)) scale(calc(1 - .18 * var(--mv))); transition: transform calc(var(--dur-press) * var(--spd)) var(--ease-press); }
   .back:focus-visible, .btn:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
   .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; align-content: start; gap: clamp(14px, 3vw, 28px); flex: none; align-self: stretch; }   /* v5.46 (#79): the rows are as tall as their content (they stretched to fill the screen, up to 980 px), so the room left over stays free under the cards */   /* 2x2 in portrait: the cards share the screen, three things each, so they can be big */
   .card {
     --c: var(--sun); --i: 0; --r: clamp(28px, 5vw, 44px); --in: clamp(8px, 2.4vw, 22px); --pt: clamp(18px, 3dvh, 34px); position: relative;   /* #63: --r the card radius, --in the even inset of the button on the left, right and bottom, --pt the top */ display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(14px, 2.8dvh, 28px); min-width: 0; padding: var(--pt) var(--in) var(--in);
     border-radius: var(--r); text-align: center;   /* v5.50 (#83): the card's one gap is the space above AND below the title (equal by construction: no auto margins), and justify-content centres the block as a whole */ background: linear-gradient(180deg, rgba(255,255,255,.17), rgba(255,255,255,.09)); box-shadow: 0 24px 60px -18px rgba(0,0,0,.6);
-    animation: card-in var(--dur-card) var(--ease-spring-soft) backwards; animation-delay: calc(var(--i) * var(--stagger-card));
+    animation: card-in calc(var(--dur-card) * var(--spd)) var(--ease-spring-soft) backwards; animation-delay: calc(var(--i) * var(--stagger-card) * var(--spd));
   }
   .card:nth-child(1) { --i: 1; } .card:nth-child(2) { --i: 2; } .card:nth-child(3) { --i: 3; } .card:nth-child(4) { --i: 4; }
   @keyframes card-in { from { opacity: 0; transform: translateY(calc(26px * var(--mv))) scale(calc(1 - .06 * var(--mv))); } }
@@ -67,7 +68,7 @@
   .card[data-state="working"] { --c: var(--sun); }
   .card[data-state="locked"], .card[data-dim="1"] { --c: var(--lock); background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.05)); }   /* locked waits for an earlier step; dim is an unfinished card that is not next: dimmed and disabled, its action word shown, no gold */
   .card[data-current="1"] { box-shadow: 0 24px 60px -18px rgba(0,0,0,.6), var(--latest-shadow); }   /* the one card to act on or to wait for: the app's gold ring and glow */
-  .card.pop { animation: pop var(--dur-pop) var(--ease-spring); }   /* the completion pop, the app's minipop shape on a card */
+  .card.pop { animation: pop calc(var(--dur-pop) * var(--spd)) var(--ease-spring); }   /* the completion pop, the app's minipop shape on a card */
   @keyframes pop { 0% { transform: scale(calc(1 - .05 * var(--mv))); } 38% { transform: scale(calc(1 + .05 * var(--mv))); } 100% { transform: none; } }
   .ico { --ic: clamp(76px, min(21.8vw, 13.8dvh), 152px); position: relative; flex: none; display: grid; place-items: center; width: var(--ic); height: calc(var(--ic) * .8905); color: var(--c); }   /* #61: the bare icon: no tile, border, ring, fill or shadow around it; the box only keeps the card layout. v5.50 (#83): the glyph is 17% smaller (the box is 0.726 of the old width, and its viewBox shows 42 of 48 units: 0.726 x 48/42 = 0.83). The box is as tall as the glyphs are on average: 37.4 of 42 units = .8905 (the inks are 35, 40, 30 and 43.8 units tall, centred), so the gap from the box to the title is, on average, the gap you SEE from the ink to the title; the tall motion glyph and the short camera glyph differ from it by plus or minus 3 units. */
   .ico svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }   /* the freed tile padding goes to the icon: 100% of its box, it was 66% */
@@ -75,9 +76,9 @@
   .n { margin: 0; max-width: 100%; font-size: clamp(26px, 5.2vw, 44px); line-height: 1.05; font-weight: 900; color: #fff; overflow-wrap: break-word; }
   .btn {
     --sx: 1; --sy: .92; display: flex; align-items: center; justify-content: center; width: 100%; min-height: clamp(64px, 8.6dvh, 84px); padding: 4px 6px; container-type: inline-size; border-radius: calc(var(--r) - var(--in)); background: var(--sun); color: #2b1a00; box-shadow: 0 10px 28px -6px rgba(255,210,63,.55);   /* v5.50 (#83): shorter steps (64 px, the touch floor, up to 84 px) and tighter sides; 22 px text */
-    font-size: clamp(22px, 3.1vw, 30px); line-height: 1.1; font-weight: 900; text-align: center; text-decoration: none; cursor: pointer; overflow-wrap: break-word; transition: transform var(--dur-release) var(--ease-spring-big);
+    font-size: clamp(22px, 3.1vw, 30px); line-height: 1.1; font-weight: 900; text-align: center; text-decoration: none; cursor: pointer; overflow-wrap: break-word; transition: transform calc(var(--dur-release) * var(--spd)) var(--ease-spring-big);
   }
-  .btn:active:not([aria-disabled="true"]) { transform: scale(calc(1 + (var(--sx) - 1) * var(--mv)), calc(1 + (var(--sy) - 1) * var(--mv))); transition: transform var(--dur-press) var(--ease-press); }   /* the app's press: fast squash down, slow spring back */
+  .btn:active:not([aria-disabled="true"]) { transform: scale(calc(1 + (var(--sx) - 1) * var(--mv)), calc(1 + (var(--sy) - 1) * var(--mv))); transition: transform calc(var(--dur-press) * var(--spd)) var(--ease-press); }   /* the app's press: fast squash down, slow spring back */
   .card[data-state="green"] .btn { background: rgba(78,230,192,.16); color: var(--mint); box-shadow: inset 0 0 0 3px var(--mint); }   /* done: calm */
   .card[data-state="red"] .btn { background: rgba(255,107,107,.16); color: var(--coral); box-shadow: inset 0 0 0 3px var(--coral); }
   .card[data-state="locked"] .btn, .card[data-dim="1"] .btn { background: rgba(255,255,255,.1); color: var(--lock); box-shadow: none; opacity: .6; }   /* the action word, dimmed */
@@ -87,7 +88,7 @@
      It takes the button's text colour: dark on gold, mint when done, coral when blocked, lilac when locked. The button is a size container (its width is set by the card, never by its content), so the pair can hug:
      a label that would not fit on one line is set as its words stacked (width: min-content), so the mark sits beside the text and not at the button's edge; on the narrowest card (a phone in portrait) the mark is smaller, so the longest word never breaks. */
   .sp, .mk { display: none; flex: 0 1 auto; width: .95em; height: .95em; min-width: 0; margin-right: .36em; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
-  .sp { stroke-width: 4.5; animation: spin var(--dur-spin) linear infinite; }
+  .sp { stroke-width: 4.5; animation: spin calc(var(--dur-spin) * var(--spd)) linear infinite; }
   .card[data-state="working"] .sp { display: block; }
   .card[data-state="green"] .mk-green, .card[data-state="red"] .mk-red, .card[data-state="locked"] .mk-locked, .card[data-dim="1"]:not([data-state="working"]) .mk-locked { display: block; }
   @container (max-width: 11em) { .bt { flex: none; width: min-content; } }

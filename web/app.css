@@ -354,9 +354,9 @@ html:has(body.playing) { background: #000; }   /* #92: the page canvas is black 
 .pwand[aria-pressed="true"] { background: var(--sun); color: #2b1a00; }
 .pwand[aria-pressed="true"]:active { background: #e6bb33; }
 .pwand[data-state="starting"] svg { animation: wand-wait calc(1200ms * var(--spd)) var(--ease-inout) infinite; }   /* the runtime and the camera are coming: the glyph breathes until the first picture */
-.pwand.pop-on svg { animation: heart-on var(--dur-heart) var(--ease-spring-big); }
-.pwand.pop-off svg { animation: heart-off var(--dur-jelly) var(--ease-spring); }
-.pwand.nope { animation: wand-nope var(--dur-shake) ease-in-out; }
+.pwand.pop-on svg { animation: heart-on calc(var(--dur-heart) * var(--spd)) var(--ease-spring-big); }
+.pwand.pop-off svg { animation: heart-off calc(var(--dur-jelly) * var(--spd)) var(--ease-spring); }
+.pwand.nope { animation: wand-nope calc(var(--dur-shake) * var(--spd)) ease-in-out; }
 @keyframes wand-wait { 50% { transform: rotate(calc(var(--mv) * -14deg)) scale(calc(1 + .14 * var(--mv))); } }
 @keyframes wand-nope { 0%, 100% { transform: none; } 20% { transform: translateX(calc(var(--mv) * -10px)); } 40% { transform: translateX(calc(var(--mv) * 9px)); } 60% { transform: translateX(calc(var(--mv) * -6px)); } 80% { transform: translateX(calc(var(--mv) * 3px)); } }
 @media (prefers-reduced-motion: reduce) { .pwand[data-state="starting"] svg { animation: none; } }   /* the breathing loop goes with the other loops; the sun colour still says it is on */
@@ -484,14 +484,14 @@ body:not([data-view="home"]) .strip:not(.leaving), body[data-search="open"] .str
 .nglow { position: fixed; z-index: var(--z-nglow); display: flex; align-items: flex-end; pointer-events: none; transform-origin: 50% 0; transition: opacity var(--dur-fast) var(--ease-out); }
 .nglow[data-on="false"], body:has(#strip[data-empty="true"]) .nglow { display: none; }
 .nglow b { flex: none; width: 72px; height: var(--th, 80px); margin: 0 var(--play-mr, 0px) calc(-1 * var(--play-dy, 0px)) var(--play-ml, 0px); }   /* the Play button's place (72 px = NOTCH_PLAY) */
-.nglow i { flex: none; display: block; width: var(--tw, 0px); height: var(--th, 80px); border-radius: var(--mini-r); box-shadow: var(--latest-shadow); transition: transform var(--dur-release) var(--ease-spring); }
+.nglow i { flex: none; display: block; width: var(--tw, 0px); height: var(--th, 80px); border-radius: var(--mini-r); box-shadow: var(--latest-shadow); transition: transform calc(var(--dur-release) * var(--spd)) var(--ease-spring); }
 body:not([data-view="home"]):not(:has(.strip.leaving)) .nglow, body[data-search="open"] .nglow, body:has(.gu) .nglow { opacity: 0; visibility: hidden; }   /* where the notch is hidden, and under the grown-ups sheet */
 body.menu-open .nglow { opacity: 0; }                         /* the long-press menu and its scrim (z 59, 60) lie below the glow: it fades out while the menu is open, so it never washes the menu card */
-body:has(.strip.arrive) .nglow { animation: notch-drop var(--dur-notch) linear backwards; }
-body:has(.strip.leaving) .nglow { animation: notch-out var(--dur-notch-out) linear forwards; }
-body:has(.strip.arrive) .nglow i { animation: drop-in var(--dur-pop) var(--ease-spring) backwards; animation-delay: calc(var(--dur-notch) * .34 + var(--stagger-tile)); }   /* the first tile is --i 1 */
+body:has(.strip.arrive) .nglow { animation: notch-drop calc(var(--dur-notch) * var(--spd)) linear backwards; }
+body:has(.strip.leaving) .nglow { animation: notch-out calc(var(--dur-notch-out) * var(--spd)) linear forwards; }
+body:has(.strip.arrive) .nglow i { animation: drop-in calc(var(--dur-pop) * var(--spd)) var(--ease-spring) backwards; animation-delay: calc((var(--dur-notch) * .34 + var(--stagger-tile)) * var(--spd)); }   /* the first tile is --i 1 */
 body:has(.mini.latest.holding) .nglow i { transform: scale(calc(1 - .14 * var(--mv))); transition: transform var(--hold) var(--ease-inout); animation: hold-shake calc(110ms * var(--spd)) ease-in-out 200ms infinite alternate backwards; }
-body:has(.mini.latest.fired) .nglow i { animation: minipop var(--dur-pop) var(--ease-spring); }
+body:has(.mini.latest.fired) .nglow i { animation: minipop calc(var(--dur-pop) * var(--spd)) var(--ease-spring); }
 @media (prefers-reduced-motion: reduce) { body:has(.mini.latest.holding) .nglow i { animation: none; } }
 
 /* ------------------------------------------------------------------ playback bar on a strip tile (v4.0)
@@ -523,7 +523,7 @@ body:has(.mini.latest.fired) .nglow i { animation: minipop var(--dur-pop) var(--
 .srow { margin: 0; container: srow / inline-size; }
 .srow .resumebox { flex: 1 1 0; min-width: 0; margin: 0; container: rbox / inline-size; }
 .srow .resumebox .resume { min-height: var(--mh); height: 100%; }
-.srow .restart.rnd { flex: none; width: var(--mh); padding: 0; animation: rise var(--dur-pop) var(--ease-spring) calc(210ms * var(--spd)) backwards; }   /* the same entrance as the PLAY beside it (the keyframes are in the motion kit below) */
+.srow .restart.rnd { flex: none; width: var(--mh); padding: 0; animation: rise calc(var(--dur-pop) * var(--spd)) var(--ease-spring) 210ms backwards; }   /* the same entrance as the PLAY beside it (the keyframes are in the motion kit below) */
 .srow .rnd .bl { display: none; }
 @container srow (min-width: 400px) { .srow .restart.rnd { width: auto; padding: 0 22px; } .srow .rnd .bl { display: inline; } }
 .srow .resumebox[hidden] + .rnd { flex: 1 1 auto; width: auto; min-width: var(--mh); max-width: 420px; padding: 0 22px; background: var(--sun); color: #2b1a00; box-shadow: 0 10px 28px -6px rgba(255,210,63,.55); }
@@ -569,7 +569,7 @@ svg[data-g="dice"] path { fill-rule: evenodd; }   /* #81: the pips are holes: th
   filter: drop-shadow(0 1px 2px rgba(0,0,0,.55)); }
 #ptr svg { display: block; width: 28px; height: 28px; }
 #ptr.back { transition: opacity var(--dur-fast) var(--ease-out); }
-#ptr.firing { animation: ptr-spin var(--dur-spin) linear infinite; }
+#ptr.firing { animation: ptr-spin calc(var(--dur-spin) * var(--spd)) linear infinite; }
 @keyframes ptr-spin { to { rotate: calc(360deg * var(--mv)); } }
 .contlabel { display: none; color: var(--sun); font-size: var(--fs-small); font-weight: 900; }
 .ep.unfinished .contlabel { display: block; }
@@ -712,8 +712,7 @@ html:has(body[data-view="movie"]) { overscroll-behavior: none; }   /* no rubber 
    No will-change, no z-index literal, no fill-mode forwards or both (the one exception: row-tilt, a scroll-driven animation), so no element keeps a layer or a stacking context after its motion. */
 
 :root {
-  --spd: 2;                                              /* the one place speed is set: 2 = half speed. JS timers read it too (app.js spd()) */
-  --spd-fast: 1;                                         /* the interaction responses (menus, search, page enter, fades the child waits on) run at normal speed; every celebration keeps --spd */
+  --spd: 2;                                              /* the ONE speed multiplier: 2 = half speed (reduced motion forces 1). A motion's duration is written calc(var(--dur-x) * var(--spd)) where the motion runs, so --spd set on one element (.x { --spd: 3 }) changes that element and its children, and on :root changes the page. JS reads it from the element it follows (app.js waitMotion) */
   --mv: 1;
 
   /* springs, fallback first (iOS before 17.2 has no linear()): a cubic-bezier whose peak matches the spring's overshoot */
@@ -727,34 +726,39 @@ html:has(body[data-view="movie"]) { overscroll-behavior: none; }   /* no rubber 
   --ease-in-back: cubic-bezier(.36, 0, .66, -.56);       /* exits: a small pull back, then away */
   --ease-inout:   cubic-bezier(.65, 0, .35, 1);          /* closing the search bar, the hold */
 
-  --hold: 450ms;                                         /* = LONGPRESS_MS (web/lib.js). NOT scaled by --spd: the hold is a timing threshold, not an animation; the ring that shows it is tied to it */
-  --dur-press:        calc(180ms * var(--spd));          /* was .12 to .15 s */
-  --dur-release:      calc(380ms * var(--spd));          /* was .12 to .15 s (no bounce) */
-  --dur-fast:         calc(220ms * var(--spd));          /* was .15 to .2 s */
-  --dur-fade:         calc(260ms * var(--spd-fast));     /* was .15 to .25 s */
-  --dur-fade-slow:    calc(520ms * var(--spd));          /* was .3 s (poster image) */
-  --dur-pop:          calc(480ms * var(--spd));          /* was .32 s (hold pop) */
-  --dur-jelly:        calc(560ms * var(--spd));          /* new */
-  --dur-spin:         calc(800ms * var(--spd));          /* v5.14 (#46): one turn of the pull-to-refresh spinner, linear */
-  --dur-pop-toggle:   calc(900ms * var(--spd));          /* v5.17 (#49): the footer toggle pops in on a first load */
-  --dur-failsafe:     calc(1500ms * var(--spd));         /* v5.17 (#49): the toggle is never hidden longer than this (3 s at the shipped half speed) if the page cannot call it in */
-  --dur-heart:        calc(640ms * var(--spd));          /* was .45 s */
-  --dur-menu:         calc(520ms * var(--spd-fast));     /* was .38 s */
-  --dur-menu-out:     calc(240ms * var(--spd));          /* was 0 (long-press menu) and .38 s (sort menu) */
-  --dur-search:       calc(640ms * var(--spd-fast));     /* was 450 ms */
-  --dur-search-close: calc(580ms * var(--spd-fast));     /* was 450 ms */
-  --dur-flip:         calc(560ms * var(--spd));          /* was .38 s */
-  --dur-page:         calc(640ms * var(--spd-fast));     /* was .35 s */
-  --dur-card:         calc(420ms * var(--spd));          /* new */
-  --dur-tile:         calc(370ms * var(--spd));          /* new */
-  --dur-shake:        calc(640ms * var(--spd));          /* new */
-  --dur-glow:         calc(900ms * var(--spd));          /* was .6 s */
-  --dur-bar:          calc(700ms * var(--spd));          /* new */
-  --dur-notch:        calc(1100ms * var(--spd));         /* v5.4 (#35): the notch drops in, lands at 34% and bounces four times, 2.2 s at half speed */
-  --dur-notch-out:    calc(650ms * var(--spd));          /* v5.4: anticipation dip, then a fast pull up and out */
-  --stagger:          calc(60ms * var(--spd));           /* menu items, result rows */
-  --stagger-card:     calc(25ms * var(--spd));           /* home posters: --i capped at 11 */
-  --stagger-tile:     calc(28ms * var(--spd));           /* episode tiles and notch tiles: --i capped at 6 */
+  /* real time, never multiplied: thresholds and opacity-only fades (a thing is visible and tappable at once while its bounce plays slowly) */
+  --hold: 450ms;                                         /* = LONGPRESS_MS (web/lib.js): the hold is a timing threshold, not an animation; the ring that shows it is tied to it */
+  --dur-fade:         260ms;
+  --dur-fast:         220ms;                             /* an opacity-only fade */
+  --dur-swap:         600ms;                             /* the sharp poster or hero image fades over the soft one */
+  --dur-fade-slow:    520ms;                             /* the poster image fade-in; its settle (transform) multiplies this */
+  --dur-failsafe:     3000ms;                            /* = TOGGLE_POP_FAILSAFE_MS (web/lib.js): the toggle is never hidden longer than this if the page cannot call it in */
+
+  /* motion, at speed 1: the use multiplies by var(--spd). A bare var(--dur-x) of these would be a motion that ignores the speed */
+  --dur-press:        180ms;
+  --dur-release:      380ms;
+  --dur-pop:          480ms;
+  --dur-jelly:        560ms;
+  --dur-spin:         800ms;                             /* one turn of the pull-to-refresh spinner, linear */
+  --dur-pop-toggle:   900ms;                             /* the footer toggle pops in on a first load */
+  --dur-heart:        640ms;
+  --dur-menu:         520ms;
+  --dur-menu-out:     240ms;
+  --dur-search:       640ms;
+  --dur-search-close: 580ms;
+  --dur-flip:         560ms;
+  --dur-page:         640ms;
+  --dur-card:         420ms;
+  --dur-tile:         370ms;
+  --dur-shake:        640ms;
+  --dur-glow:         900ms;
+  --dur-bar:          700ms;
+  --dur-notch:        1100ms;                            /* the notch drops in, lands at 34% and bounces four times */
+  --dur-notch-out:    650ms;                             /* anticipation dip, then a fast pull up and out */
+  /* the step between sibling items is choreography: it multiplies like a motion */
+  --stagger:          60ms;                              /* menu items, result rows */
+  --stagger-card:     25ms;                              /* home posters: --i capped at 11 */
+  --stagger-tile:     28ms;                              /* episode tiles and notch tiles: --i capped at 6 */
   --sdur: var(--dur-search);                             /* the name the test harness already overrides */
 }
 @supports (transition-timing-function: linear(0, 1)) {
@@ -774,24 +778,24 @@ html:has(body[data-view="movie"]) { overscroll-behavior: none; }   /* no rubber 
 .poster, .eplink                                          { --sx: .93;  --sy: .93; }
 .heart                                                    { --sx: .88;  --sy: .88; }   /* a title heart shrinks while the finger is on it */
 .round, .stplay, .s-go, .s-x, .bigplay, .seg-arrow, .toggle button, .pill, .seg-label,
-.alt, .resume, .restart, .mplay, .air, .poster, .eplink, .heart { transition: transform var(--dur-release) var(--ease-spring-big); }
+.alt, .resume, .restart, .mplay, .air, .poster, .eplink, .heart { transition: transform calc(var(--dur-release) * var(--spd)) var(--ease-spring-big); }
 .round:active, .stplay:active, .sbar:not([data-open="true"]) .s-go:active, .s-x:active, .bigplay:active, .seg-arrow:active,
 .toggle button:active, .pill:active, .seg-label:active, .alt:active, .resume:active, .restart:active, .mplay:active, .air:active,
 .card:active .poster, .eplink:active, .heart:active {
   transform: scale(calc(1 + (var(--sx) - 1) * var(--mv)), calc(1 + (var(--sy) - 1) * var(--mv)));
-  transition: transform var(--dur-press) var(--ease-press);
+  transition: transform calc(var(--dur-press) * var(--spd)) var(--ease-press);
 }
 /* Back button: backdrop-filter surface. Never transform it (iOS drops the blur); squash and nudge its arrow instead. */
 .round.back, .round.back:active { transform: none; transition: none; }
-.round.back svg { transition: transform var(--dur-release) var(--ease-spring-big); }
-.round.back:active svg { transform: translateX(calc(var(--mv) * -7px)) scale(calc(1 - .18 * var(--mv))); transition: transform var(--dur-press) var(--ease-press); }
+.round.back svg { transition: transform calc(var(--dur-release) * var(--spd)) var(--ease-spring-big); }
+.round.back:active svg { transform: translateX(calc(var(--mv) * -7px)) scale(calc(1 - .18 * var(--mv))); transition: transform calc(var(--dur-press) * var(--spd)) var(--ease-press); }
 .player .round.close:active svg { transform: rotate(calc(var(--mv) * 90deg)); }
-.player .round.close svg { transition: transform var(--dur-release) var(--ease-spring-big); }
+.player .round.close svg { transition: transform calc(var(--dur-release) * var(--spd)) var(--ease-spring-big); }
 
 /* ---- row 31: the notch arrival. Listed BEFORE .mini.fired so that, at equal specificity, the pop wins if .arrive is still on. */
-.strip.arrive { animation: notch-drop var(--dur-notch) linear backwards; }
-.strip.leaving { animation: notch-out var(--dur-notch-out) linear forwards; }
-.arrive .stplay, .arrive .mini { animation: drop-in var(--dur-pop) var(--ease-spring) backwards; animation-delay: calc(var(--dur-notch) * .34 + min(var(--i, 0), 5) * var(--stagger-tile)); }   /* the tiles follow the landing, one at a time, in order. app.js removes .arrive after 1900 ms (x --spd), and adds it on the first draw and on returning to Home, never on a resize */
+.strip.arrive { animation: notch-drop calc(var(--dur-notch) * var(--spd)) linear backwards; }
+.strip.leaving { animation: notch-out calc(var(--dur-notch-out) * var(--spd)) linear forwards; }
+.arrive .stplay, .arrive .mini { animation: drop-in calc(var(--dur-pop) * var(--spd)) var(--ease-spring) backwards; animation-delay: calc((var(--dur-notch) * .34 + min(var(--i, 0), 5) * var(--stagger-tile)) * var(--spd)); }   /* the tiles follow the landing, one at a time, in order. app.js removes .arrive after 1900 ms (x --spd), and adds it on the first draw and on returning to Home, never on a resize */
 /* The notch's slide in and out (#35). The element is the black band plus the body, one clip-path shape, top anchored (transform-origin 50% 0). Every bounce is
    scaleY with the top edge glued to the screen top (a translate would open a gap above the band): it falls from above the edge, lands at 34% stretched 10%,
    rebounds squashed to .94, then 1.04, .985, 1.01 (four oscillations, amplitude falling), and settles. --mv scales every distance and stretch; at 0 it is a plain fade. */
@@ -814,27 +818,27 @@ html:has(body[data-view="movie"]) { overscroll-behavior: none; }   /* no rubber 
 @keyframes drop-in { from { opacity: 0; transform: translateY(calc(var(--mv) * -22px)) scale(calc(1 - .4 * var(--mv))); } }
 
 /* ---- rows 5-7: the recents tile. Tap springs back; hold shrinks, shakes and fills the ring; the pop is two chained springs. */
-.mini { transition: transform var(--dur-release) var(--ease-spring); }
+.mini { transition: transform calc(var(--dur-release) * var(--spd)) var(--ease-spring); }
 .mini.holding {
   transform: scale(calc(1 - .14 * var(--mv))); transition: transform var(--hold) var(--ease-inout);
   animation: hold-shake calc(110ms * var(--spd)) ease-in-out 200ms infinite alternate backwards;      /* the shake starts at 200 ms, when it is clearly a hold; ends when .holding does */
 }
 @keyframes hold-shake { from { rotate: calc(var(--mv) * -2.6deg); } to { rotate: calc(var(--mv) * 2.6deg); } }   /* the individual rotate property: it composes with the scale above */
 .mini.holding::after { transition: opacity calc(var(--hold) / 6) linear calc(var(--hold) / 3); }   /* the ring appears 150 ms into the hold, so a plain tap (which ends the hold) never flashes it; it still fills over the whole 450 ms */
-.mini.fired { animation: minipop var(--dur-pop) var(--ease-spring); }
+.mini.fired { animation: minipop calc(var(--dur-pop) * var(--spd)) var(--ease-spring); }
 @keyframes minipop { 0% { transform: scale(calc(1 - .14 * var(--mv))); } 38% { transform: scale(calc(1 + .12 * var(--mv))); } 100% { transform: none; } }   /* peak 1.12 (+ spring 1.13): the notch leaves 8 px above and below the tile */
-.mini.fired::after { --ring: 360deg; opacity: 0; animation: ring-burst var(--dur-pop) var(--ease-out); }
+.mini.fired::after { --ring: 360deg; opacity: 0; animation: ring-burst calc(var(--dur-pop) * var(--spd)) var(--ease-out); }
 @keyframes ring-burst { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(calc(1 + .08 * var(--mv))); } }
 
 /* ---- rows 8-9: the long-press menu (its transform-origin is set inline by app.js) */
-.tmenu { transform: scale(calc(1 - .5 * var(--mv))); opacity: 0; transition: transform var(--dur-menu) var(--ease-spring), opacity var(--dur-fade) var(--ease-out); }
+.tmenu { transform: scale(calc(1 - .5 * var(--mv))); opacity: 0; transition: transform calc(var(--dur-menu) * var(--spd)) var(--ease-spring), opacity var(--dur-fade) var(--ease-out); }
 .tmenu.open { transform: none; opacity: 1; }
 .tmenu.closing { transform: scale(calc(1 - .3 * var(--mv))); opacity: 0; pointer-events: none;
-  transition: transform var(--dur-menu-out) var(--ease-in-back), opacity var(--dur-menu-out) var(--ease-out); }
+  transition: transform calc(var(--dur-menu-out) * var(--spd)) var(--ease-in-back), opacity calc(var(--dur-menu-out) * var(--spd)) var(--ease-out); }
 .tmenu .tmitem:nth-child(2) { --i: 1; } .tmenu .tmitem:nth-child(3) { --i: 2; }
-.tmenu.open .tmitem { animation: item-in var(--dur-pop) var(--ease-spring) backwards; animation-delay: calc(60ms * var(--spd) + var(--i, 0) * var(--stagger)); }
-.tmenu.open .tmitem svg { animation: icon-wiggle var(--dur-jelly) var(--ease-spring-big) backwards; animation-delay: calc(160ms * var(--spd) + var(--i, 0) * var(--stagger)); }
-.tmenu.open .tmitem.picked { animation: item-picked var(--dur-pop) var(--ease-spring); animation-delay: 0s; }
+.tmenu.open .tmitem { animation: item-in calc(var(--dur-pop) * var(--spd)) var(--ease-spring) backwards; animation-delay: calc(60ms + var(--i, 0) * var(--stagger) * var(--spd)); }
+.tmenu.open .tmitem svg { animation: icon-wiggle calc(var(--dur-jelly) * var(--spd)) var(--ease-spring-big) backwards; animation-delay: calc(160ms + var(--i, 0) * var(--stagger) * var(--spd)); }
+.tmenu.open .tmitem.picked { animation: item-picked calc(var(--dur-pop) * var(--spd)) var(--ease-spring); animation-delay: 0s; }
 .tscrim { animation: fade-in var(--dur-fade) var(--ease-out) backwards; }
 @keyframes item-in { from { opacity: 0; transform: translateY(calc(var(--mv) * 16px)) scale(calc(1 - .3 * var(--mv))); } }
 @keyframes icon-wiggle { from { transform: rotate(calc(var(--mv) * -28deg)) scale(calc(1 - .5 * var(--mv))); } }
@@ -842,23 +846,23 @@ html:has(body[data-view="movie"]) { overscroll-behavior: none; }   /* no rubber 
 @keyframes fade-in { from { opacity: 0; } }
 
 /* ---- rows 10-13: search. Width is the one layout-property tween (kept: the bar is fixed, nothing reflows, measured 0 px moved). */
-.sbar { transition: width var(--sdur) var(--ease-spring-tiny), right var(--sdur) var(--ease-spring-tiny); }   /* right moves with the width: the open bar sits in from the edge by its ring and gap (#41) */
+.sbar { transition: width calc(var(--sdur) * var(--spd)) var(--ease-spring-tiny), right calc(var(--sdur) * var(--spd)) var(--ease-spring-tiny); }   /* right moves with the width: the open bar sits in from the edge by its ring and gap (#41) */
 @media (min-width: 700px) { .sbar { transition-timing-function: var(--ease-out); } }     /* iPad: 1.5% of ~1000 px would leave the screen edge */
-.sbar:not([data-open="true"]) { transition: width var(--dur-search-close) var(--ease-inout), right var(--dur-search-close) var(--ease-inout); }   /* closing never undershoots the 80 px circle */
+.sbar:not([data-open="true"]) { transition: width calc(var(--dur-search-close) * var(--spd)) var(--ease-inout), right calc(var(--dur-search-close) * var(--spd)) var(--ease-inout); }   /* closing never undershoots the 80 px circle */
 /* the magnifier (.s-go svg) does not move at all: no spin on open or close, no tick on a key (owner, 2026-12-09) */
 .sbar > input { transition: opacity var(--dur-fast) var(--ease-out); }
-.sbar[data-open="true"] > input { transition: opacity var(--dur-fade) var(--ease-out) calc(220ms * var(--spd-fast)); }
-.sbar > .s-x { transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-release) var(--ease-spring-big); }   /* the old rule here replaced the press transition: keep both */
-.sbar[data-open="true"] > .s-x { transition: opacity var(--dur-fade) var(--ease-out) calc(220ms * var(--spd-fast)), transform var(--dur-release) var(--ease-spring-big);
-  animation: pop-in var(--dur-pop) var(--ease-spring) calc(300ms * var(--spd-fast)) backwards; }
-.sbar > .s-x:active { transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-press) var(--ease-press); }
+.sbar[data-open="true"] > input { transition: opacity var(--dur-fade) var(--ease-out) 220ms; }
+.sbar > .s-x { transition: opacity var(--dur-fast) var(--ease-out), transform calc(var(--dur-release) * var(--spd)) var(--ease-spring-big); }   /* the old rule here replaced the press transition: keep both */
+.sbar[data-open="true"] > .s-x { transition: opacity var(--dur-fade) var(--ease-out) 220ms, transform calc(var(--dur-release) * var(--spd)) var(--ease-spring-big);
+  animation: pop-in calc(var(--dur-pop) * var(--spd)) var(--ease-spring) 300ms backwards; }
+.sbar > .s-x:active { transition: opacity var(--dur-fast) var(--ease-out), transform calc(var(--dur-press) * var(--spd)) var(--ease-press); }
 .sscrim { transition: background-color var(--dur-fade) var(--ease-out), -webkit-backdrop-filter var(--dur-fade) var(--ease-out), backdrop-filter var(--dur-fade) var(--ease-out), visibility 0s linear var(--dur-fade); }   /* the blur and the dim fade; the layer is never opacity-animated (H03) */
 body[data-search="open"] .sscrim { transition-delay: 0s; }
 @keyframes pop-in { from { opacity: 0; transform: scale(calc(1 - .7 * var(--mv))) rotate(calc(var(--mv) * -90deg)); } }
-.found.fresh .hit { animation: row-in var(--dur-pop) var(--ease-spring-soft) backwards; animation-delay: calc(var(--i, 0) * var(--stagger)); }   /* translate only: a scaled .hit would blur its inset ring (rule 4) */
+.found.fresh .hit { animation: row-in calc(var(--dur-pop) * var(--spd)) var(--ease-spring-soft) backwards; animation-delay: calc(var(--i, 0) * var(--stagger) * var(--spd)); }   /* translate only: a scaled .hit would blur its inset ring (rule 4) */
 .found .hit:nth-child(2) { --i: 1; } .found .hit:nth-child(3) { --i: 2; } .found .hit:nth-child(4) { --i: 3; } .found .hit:nth-child(5) { --i: 4; } .found .hit:nth-child(n+6) { --i: 5; }
 @keyframes row-in { from { opacity: 0; transform: translateY(calc(var(--mv) * 28px)); } }
-.snone { animation: snone-in var(--dur-shake) ease-in-out backwards; }
+.snone { animation: snone-in calc(var(--dur-shake) * var(--spd)) ease-in-out backwards; }
 @keyframes snone-in {
   0% { opacity: 0; transform: scale(calc(1 - .1 * var(--mv))); } 30% { opacity: 1; transform: translateX(calc(var(--mv) * -12px)); }
   45% { transform: translateX(calc(var(--mv) * 10px)); } 60% { transform: translateX(calc(var(--mv) * -7px)); } 75% { transform: translateX(calc(var(--mv) * 4px)); } 100% { transform: none; }
@@ -866,20 +870,20 @@ body[data-search="open"] .sscrim { transition-delay: 0s; }
 
 /* ---- rows 15-17: sort control */
 .smenu { transform: scale(calc(1 - .55 * var(--mv))) translateY(calc(var(--mv) * -12px)); opacity: 0; visibility: hidden;
-  transition: transform var(--dur-menu-out) var(--ease-in-back), opacity var(--dur-menu-out) var(--ease-out), visibility 0s linear var(--dur-menu-out); }
+  transition: transform calc(var(--dur-menu-out) * var(--spd)) var(--ease-in-back), opacity calc(var(--dur-menu-out) * var(--spd)) var(--ease-out), visibility 0s linear calc(var(--dur-menu-out) * var(--spd)); }
 .sortseg[data-open="true"] .smenu { transform: none; opacity: 1; visibility: visible;
-  transition: transform var(--dur-menu) var(--ease-spring), opacity var(--dur-fade) var(--ease-out), visibility 0s; }
+  transition: transform calc(var(--dur-menu) * var(--spd)) var(--ease-spring), opacity var(--dur-fade) var(--ease-out), visibility 0s; }
 .smenu .smitem:nth-child(2) { --i: 1; } .smenu .smitem:nth-child(3) { --i: 2; }
-.sortseg[data-open="true"] .smitem { animation: item-in var(--dur-pop) var(--ease-spring) backwards; animation-delay: calc(60ms * var(--spd) + var(--i, 0) * var(--stagger)); }
-.seg-label > svg { animation: icon-swap var(--dur-jelly) var(--ease-spring-big) backwards; }
+.sortseg[data-open="true"] .smitem { animation: item-in calc(var(--dur-pop) * var(--spd)) var(--ease-spring) backwards; animation-delay: calc(60ms + var(--i, 0) * var(--stagger) * var(--spd)); }
+.seg-label > svg { animation: icon-swap calc(var(--dur-jelly) * var(--spd)) var(--ease-spring-big) backwards; }
 @keyframes icon-swap { from { transform: rotate(calc(var(--mv) * 40deg)) scale(calc(1 - .6 * var(--mv))); } }
-.seg-arrow svg { transition: transform var(--dur-flip) var(--ease-spring); }
+.seg-arrow svg { transition: transform calc(var(--dur-flip) * var(--spd)) var(--ease-spring); }
 
 /* ---- rows 18-19: favorite heart (the JS adds .pop-on or .pop-off, never both; the old .pop is removed) */
 .heart::after { content: ""; position: absolute; inset: 20%; border-radius: 50%; border: 4px solid var(--pink); opacity: 0; pointer-events: none; }
-.heart.pop-on svg { animation: heart-on var(--dur-heart) var(--ease-spring-big); }
-.heart.pop-on::after { animation: heart-ring var(--dur-heart) var(--ease-out); }
-.heart.pop-off svg { animation: heart-off var(--dur-jelly) var(--ease-spring); }
+.heart.pop-on svg { animation: heart-on calc(var(--dur-heart) * var(--spd)) var(--ease-spring-big); }
+.heart.pop-on::after { animation: heart-ring calc(var(--dur-heart) * var(--spd)) var(--ease-out); }
+.heart.pop-off svg { animation: heart-off calc(var(--dur-jelly) * var(--spd)) var(--ease-spring); }
 @keyframes heart-on { from { transform: scale(calc(1 - .8 * var(--mv))) rotate(calc(var(--mv) * -26deg)); } }
 @keyframes heart-ring { from { opacity: .9; transform: scale(calc(1 - .5 * var(--mv))); } to { opacity: 0; transform: scale(calc(1 + 1.4 * var(--mv))); } }
 @keyframes heart-off { from { transform: scale(calc(1 + .25 * var(--mv)), calc(1 - .3 * var(--mv))) rotate(calc(var(--mv) * 10deg)); } }
@@ -888,42 +892,42 @@ body[data-search="open"] .sscrim { transition-delay: 0s; }
    the backdrop-filter pill, never the pill itself. */
 .toggle button::before { content: ""; position: absolute; inset: 0; z-index: var(--z-under); border-radius: inherit; background: var(--sun); opacity: 0; }
 .toggle button[aria-pressed="true"] { background: none; }
-.toggle button[aria-pressed="true"]::before { opacity: 1; animation: blob-in var(--dur-jelly) var(--ease-spring-big) backwards; }
-.toggle button[aria-pressed="true"] .lbl { animation: jelly var(--dur-jelly) var(--ease-spring-big) backwards; }
-.toggle button[aria-pressed="true"] .e { animation: emoji-hop var(--dur-jelly) var(--ease-spring-big) backwards; }
+.toggle button[aria-pressed="true"]::before { opacity: 1; animation: blob-in calc(var(--dur-jelly) * var(--spd)) var(--ease-spring-big) backwards; }
+.toggle button[aria-pressed="true"] .lbl { animation: jelly calc(var(--dur-jelly) * var(--spd)) var(--ease-spring-big) backwards; }
+.toggle button[aria-pressed="true"] .e { animation: emoji-hop calc(var(--dur-jelly) * var(--spd)) var(--ease-spring-big) backwards; }
 @keyframes blob-in { from { opacity: 0; transform: scale(calc(1 - .5 * var(--mv)), calc(1 - .7 * var(--mv))); } }
 @keyframes jelly { from { transform: scale(calc(1 - .22 * var(--mv)), calc(1 + .3 * var(--mv))); } }
 @keyframes emoji-hop { from { transform: translateY(calc(var(--mv) * -14px)) rotate(calc(var(--mv) * -20deg)); } }
 
 /* ---- rows 21, 22-24: pages and lists. Animate the LEAVES only: never #home, .page, .player (they hold fixed children). */
-.card.enter .poster { animation: card-in var(--dur-card) var(--ease-spring) backwards; animation-delay: calc(min(var(--i, 0), 11) * var(--stagger-card)); }
+.card.enter .poster { animation: card-in calc(var(--dur-card) * var(--spd)) var(--ease-spring) backwards; animation-delay: calc(min(var(--i, 0), 11) * var(--stagger-card) * var(--spd)); }
 .card.enter:nth-child(even) .poster { --tilt: 3deg; }
 @keyframes card-in { from { opacity: 0; transform: translateY(calc(var(--mv) * 40px)) scale(calc(1 - .2 * var(--mv))) rotate(calc(var(--mv) * var(--tilt, -3deg))); } }
-.hero { animation: hero-in var(--dur-page) var(--ease-spring-soft) backwards; }
+.hero { animation: hero-in calc(var(--dur-page) * var(--spd)) var(--ease-spring-soft) backwards; }
 .page[data-arrive="back"] .hero { animation-name: hero-in-back; }     /* set with the page when it is built (app.js showDetail), never toggled later: a name that changes on a standing node restarts the animation (#32 fix) */
 @keyframes hero-in { from { opacity: 0; transform: translateY(calc(var(--mv) * 56px)) scale(calc(1 - .3 * var(--mv))) rotate(calc(var(--mv) * -5deg)); } }
 @keyframes hero-in-back { from { opacity: 0; transform: translateX(calc(var(--mv) * -64px)) scale(calc(1 - .2 * var(--mv))) rotate(calc(var(--mv) * 4deg)); } }
-.page h1 { animation: rise var(--dur-pop) var(--ease-spring) calc(90ms * var(--spd)) backwards; }
-.page .meta { animation: rise var(--dur-pop) var(--ease-spring) calc(150ms * var(--spd)) backwards; }
-.page :is(.actions, .resumebox, .pills, .sortseg.inline) { animation: rise var(--dur-pop) var(--ease-spring) calc(210ms * var(--spd)) backwards; }
-.page h1 .heart { animation: pop-in var(--dur-pop) var(--ease-spring-big) calc(330ms * var(--spd)) backwards; }
+.page h1 { animation: rise calc(var(--dur-pop) * var(--spd)) var(--ease-spring) 90ms backwards; }
+.page .meta { animation: rise calc(var(--dur-pop) * var(--spd)) var(--ease-spring) 150ms backwards; }
+.page :is(.actions, .resumebox, .pills, .sortseg.inline) { animation: rise calc(var(--dur-pop) * var(--spd)) var(--ease-spring) 210ms backwards; }
+.page h1 .heart { animation: pop-in calc(var(--dur-pop) * var(--spd)) var(--ease-spring-big) 330ms backwards; }
 @keyframes rise { from { opacity: 0; transform: translateY(calc(var(--mv) * 28px)); } }
-.tiles .ep.enter { animation: ep-in var(--dur-tile) var(--ease-spring) backwards; animation-delay: calc(160ms * var(--spd) + min(var(--i, 0), 6) * var(--stagger-tile)); }
+.tiles .ep.enter { animation: ep-in calc(var(--dur-tile) * var(--spd)) var(--ease-spring) backwards; animation-delay: calc(160ms + min(var(--i, 0), 6) * var(--stagger-tile) * var(--spd)); }
 @keyframes ep-in { from { opacity: 0; transform: translateY(calc(var(--mv) * 44px)) scale(calc(1 - .12 * var(--mv))); } }
 .ep { padding: 10px; margin: -10px; }                     /* content-visibility: auto clips to the box: room for the press overshoot (rule 2) */
-.pill[aria-pressed="true"] { animation: pill-pop var(--dur-pop) var(--ease-spring-big) backwards; }
+.pill[aria-pressed="true"] { animation: pill-pop calc(var(--dur-pop) * var(--spd)) var(--ease-spring-big) backwards; }
 @keyframes pill-pop { from { transform: scale(calc(1 - .2 * var(--mv)), calc(1 + .25 * var(--mv))); } }
 
 /* ---- rows 25-29: the player. No opacity, filter or will-change on .player, .pstage or video (iOS drops frames). */
-.pstage.in { animation: stage-in var(--dur-page) var(--ease-spring-soft) backwards; }
-.player:not([hidden]) .round.close { animation: pop-in var(--dur-pop) var(--ease-spring-big) calc(160ms * var(--spd)) backwards; }
-.player:not([hidden]) .ptitle { animation: rise var(--dur-pop) var(--ease-spring) calc(120ms * var(--spd)) backwards; }
-.pstage.settle { animation: stage-settle var(--dur-pop) var(--ease-spring); }
+.pstage.in { animation: stage-in calc(var(--dur-page) * var(--spd)) var(--ease-spring-soft) backwards; }
+.player:not([hidden]) .round.close { animation: pop-in calc(var(--dur-pop) * var(--spd)) var(--ease-spring-big) 160ms backwards; }
+.player:not([hidden]) .ptitle { animation: rise calc(var(--dur-pop) * var(--spd)) var(--ease-spring) 120ms backwards; }
+.pstage.settle { animation: stage-settle calc(var(--dur-pop) * var(--spd)) var(--ease-spring); }
 @keyframes stage-in { from { transform: scale(calc(1 - .14 * var(--mv))); } }
 @keyframes stage-settle { from { transform: scale(calc(1 - .06 * var(--mv))); } }
 .bigplay { animation: bigplay-pulse calc(1400ms * var(--spd)) var(--ease-inout) 1; }     /* one breath, 2.8 s at half speed (three would run 8.4 s, over the 5 s that WCAG 2.2.2 allows without a stop control) */
 @keyframes bigplay-pulse { 50% { transform: scale(calc(1 + .1 * var(--mv))); } }
-.perr { animation: err-in var(--dur-shake) ease-out backwards; }
+.perr { animation: err-in calc(var(--dur-shake) * var(--spd)) ease-out backwards; }
 @keyframes err-in {
   0% { opacity: 0; transform: translateY(calc(var(--mv) * 40px)); } 40% { opacity: 1; transform: translateY(calc(var(--mv) * -6px)); }
   55% { transform: translateX(calc(var(--mv) * -12px)); } 68% { transform: translateX(calc(var(--mv) * 9px)); } 80% { transform: translateX(calc(var(--mv) * -5px)); } 100% { transform: none; }
@@ -933,13 +937,13 @@ body[data-search="open"] .sscrim { transition-delay: 0s; }
 .sortfix, .strip { transition: opacity var(--dur-fast) var(--ease-out); }
 
 /* ---- rows 31-35: notch arrival, bars, images, glow, row scroll */
-.arrive .mbar::before { animation: bar-fill var(--dur-bar) var(--ease-out) calc(200ms * var(--spd)) backwards; }
+.arrive .mbar::before { animation: bar-fill calc(var(--dur-bar) * var(--spd)) var(--ease-out) calc(200ms * var(--spd)) backwards; }
 @keyframes bar-fill { from { clip-path: inset(0 100% 0 0 round 999px); } to { clip-path: inset(0 0 0 0 round 999px); } }   /* both ends are inset(): none would not interpolate */
-.poster img { transform: scale(calc(1 + .08 * var(--mv))); transition: opacity var(--dur-fade-slow) var(--ease-out), transform var(--dur-fade-slow) var(--ease-out); }
+.poster img { transform: scale(calc(1 + .08 * var(--mv))); transition: opacity var(--dur-fade-slow) var(--ease-out), transform calc(var(--dur-fade-slow) * var(--spd)) var(--ease-out); }
 .poster img.in { transform: none; }
-.poster img.hi, .hero img.hi { transition: opacity calc(600ms * var(--spd)) var(--ease-out); }
+.poster img.hi, .hero img.hi { transition: opacity var(--dur-swap) var(--ease-out); }
 .hit .thumb img { transition: opacity var(--dur-fade) var(--ease-out); }
-body { transition: --c var(--dur-glow) ease-in-out; }
+body { transition: --c calc(var(--dur-glow) * var(--spd)) ease-in-out; }
 @supports (animation-timeline: view()) {                  /* Safari 26 and later; elsewhere the row is simply still */
   .row .card.small .poster { animation: row-tilt linear both; animation-timeline: view(inline); }
 }
@@ -959,10 +963,10 @@ body { transition: --c var(--dur-glow) ease-in-out; }
   .alt:active, .resume:active, .restart:active, .mplay:active, .air:active, .card:active .poster, .eplink:active, .heart:active { opacity: .78; }
   .sbar { transition: none; }
   .sbar:not([data-open="true"]) { transition: none; }
-  .sbar[data-open="true"] { animation: sfade calc(200ms * var(--spd)) ease-out; }
+  .sbar[data-open="true"] { animation: sfade var(--dur-fast) ease-out; }
   .mini.holding { animation: none; }
   .bigplay, .arrive .mbar::before, .row .card.small .poster { animation: none; }
-  .snone, .perr { animation-duration: calc(260ms * var(--spd)); }
+  .snone, .perr { animation-duration: var(--dur-fade); }
 }
 
 /* ====================================================================== a refresh is calm (v5.13, #45)
@@ -982,7 +986,7 @@ html[data-calm] :is(.poster img, .poster img.hi, .hero img.hi, .hit .thumb img) 
    hidden, so there are no taps and no focus while it waits. Only the individual scale and opacity move, on the pill itself (the dock and the layout never move). --mv 0 = the fade only. */
 @keyframes toggle-wait { 0%, 99% { visibility: hidden; opacity: 0; } }
 html[data-pop="wait"] .toggle { animation: toggle-wait var(--dur-failsafe) steps(1, end); }
-html[data-pop="go"] .toggle { animation: toggle-pop var(--dur-pop-toggle) linear backwards; }
+html[data-pop="go"] .toggle { animation: toggle-pop calc(var(--dur-pop-toggle) * var(--spd)) linear backwards; }
 html[data-pop="plain"] .toggle { animation: fade-in var(--dur-fade) var(--ease-out) backwards; }
 @keyframes toggle-pop {
   0%   { scale: calc(1 - var(--mv)); opacity: 0; animation-timing-function: var(--ease-out); }

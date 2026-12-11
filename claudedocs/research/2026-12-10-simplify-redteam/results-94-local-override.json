@@ -1,0 +1,137 @@
+{
+ "check": "c94-local-override-check.mjs",
+ "engine": "27.2",
+ "head_a80b4a8": {
+  "pass": 6,
+  "fail": 4,
+  "cases": [
+   {
+    "name": "shipped: .poster transform release = 380 ms x 2",
+    "got": 760,
+    "want": 760,
+    "pass": true
+   },
+   {
+    "name": "--spd 1 on #grid: a descendant .poster follows (380 ms x 1)",
+    "got": 760,
+    "want": 380,
+    "pass": false
+   },
+   {
+    "name": "--spd 1 on #grid: .toggle button outside #grid keeps x 2",
+    "got": 760,
+    "want": 760,
+    "pass": true
+   },
+   {
+    "name": "--spd 3 on .toggle: its button follows (380 ms x 3)",
+    "got": 760,
+    "want": 1140,
+    "pass": false
+   },
+   {
+    "name": "--spd 3 on .toggle: #grid .poster outside keeps x 2",
+    "got": 760,
+    "want": 760,
+    "pass": true
+   },
+   {
+    "name": "--spd 1 on :root: .poster follows (the harnesses set it at run time)",
+    "got": 380,
+    "want": 380,
+    "pass": true
+   },
+   {
+    "name": "--spd 1 on :root: .toggle button follows",
+    "got": 380,
+    "want": 380,
+    "pass": true
+   },
+   {
+    "name": "--spd 3 on :root: the search field fade stays 220 ms (real time)",
+    "got": 660,
+    "want": 220,
+    "pass": false
+   },
+   {
+    "name": "--spd 3 on :root: the poster image fade stays 520 ms (real time)",
+    "got": 1560,
+    "want": 520,
+    "pass": false
+   },
+   {
+    "name": "--spd 3 on :root: the poster image settle (transform) follows (520 ms x 3)",
+    "got": 1560,
+    "want": 1560,
+    "pass": true
+   }
+  ]
+ },
+ "after": {
+  "pass": 10,
+  "fail": 0,
+  "cases": [
+   {
+    "name": "shipped: .poster transform release = 380 ms x 2",
+    "got": 760,
+    "want": 760,
+    "pass": true
+   },
+   {
+    "name": "--spd 1 on #grid: a descendant .poster follows (380 ms x 1)",
+    "got": 380,
+    "want": 380,
+    "pass": true
+   },
+   {
+    "name": "--spd 1 on #grid: .toggle button outside #grid keeps x 2",
+    "got": 760,
+    "want": 760,
+    "pass": true
+   },
+   {
+    "name": "--spd 3 on .toggle: its button follows (380 ms x 3)",
+    "got": 1140,
+    "want": 1140,
+    "pass": true
+   },
+   {
+    "name": "--spd 3 on .toggle: #grid .poster outside keeps x 2",
+    "got": 760,
+    "want": 760,
+    "pass": true
+   },
+   {
+    "name": "--spd 1 on :root: .poster follows (the harnesses set it at run time)",
+    "got": 380,
+    "want": 380,
+    "pass": true
+   },
+   {
+    "name": "--spd 1 on :root: .toggle button follows",
+    "got": 380,
+    "want": 380,
+    "pass": true
+   },
+   {
+    "name": "--spd 3 on :root: the search field fade stays 220 ms (real time)",
+    "got": 220,
+    "want": 220,
+    "pass": true
+   },
+   {
+    "name": "--spd 3 on :root: the poster image fade stays 520 ms (real time)",
+    "got": 520,
+    "want": 520,
+    "pass": true
+   },
+   {
+    "name": "--spd 3 on :root: the poster image settle (transform) follows (520 ms x 3)",
+    "got": 1560,
+    "want": 1560,
+    "pass": true
+   }
+  ]
+ },
+ "complete": true
+}

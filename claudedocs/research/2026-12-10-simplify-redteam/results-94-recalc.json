@@ -1,0 +1,66 @@
+{
+ "at": "2026-12-11T03:18:19.216Z",
+ "runs": 3,
+ "n": 200,
+ "movedTokens": 27,
+ "variants": {
+  "head": {
+   "spdWrite_ms": [
+    7,
+    6,
+    7
+   ],
+   "probeWrite_ms": [
+    11,
+    10,
+    11
+   ],
+   "cards": 129,
+   "elements": 781,
+   "posterTransitionDuration": "0.76s",
+   "spdWrite_median_ms": 7,
+   "probeWrite_median_ms": 11,
+   "spdWrite_mean_ms": 6.667,
+   "probeWrite_mean_ms": 10.667
+  },
+  "a": {
+   "spdWrite_ms": [
+    14,
+    13,
+    14
+   ],
+   "probeWrite_ms": [
+    19,
+    18,
+    18
+   ],
+   "cards": 129,
+   "elements": 781,
+   "posterTransitionDuration": "0.76s",
+   "spdWrite_median_ms": 14,
+   "probeWrite_median_ms": 18,
+   "spdWrite_mean_ms": 13.667,
+   "probeWrite_mean_ms": 18.333
+  },
+  "b": {
+   "spdWrite_ms": [
+    10,
+    10,
+    10
+   ],
+   "probeWrite_ms": [
+    9,
+    9,
+    9
+   ],
+   "cards": 129,
+   "elements": 781,
+   "posterTransitionDuration": "0.76s",
+   "spdWrite_median_ms": 10,
+   "probeWrite_median_ms": 9,
+   "spdWrite_mean_ms": 10,
+   "probeWrite_mean_ms": 9
+  }
+ },
+ "complete": true
+}

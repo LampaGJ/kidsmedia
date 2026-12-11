@@ -53,14 +53,16 @@ function startSfx() {
 const $ = (s) => document.querySelector(s);
 const store = makeStore();
 const DEFAULT_C = '#6b4bd8';
-// Every wait that matches a motion reads the same speed token as the CSS (--spd, half speed = 2; --spd-fast for the interaction responses), so a timer and its animation cannot drift apart.
-const spd = (tok = '--spd') => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(tok)) || 1;
-const wait = (baseMs, fn, tok) => setTimeout(fn, motionMs(baseMs, spd(tok)));
+// Two kinds of timer. wait(ms, fn) is real time: a pause or a threshold does not change with the animation speed. waitMotion(baseMs, fn, el) waits for a point INSIDE a motion that the CSS multiplies by --spd (2 = half speed):
+// baseMs is that point at speed 1, and the multiplier is the one `el` sees, read fresh each time (it can be set on the element, on a parent or on :root, and it can change while the page runs).
+const wait = (ms, fn) => setTimeout(fn, ms);
+const spd = (el) => parseFloat(getComputedStyle(el || document.documentElement).getPropertyValue('--spd')) || 1;
+const waitMotion = (baseMs, fn, el) => setTimeout(fn, motionMs(baseMs, spd(el)));
 /** Restart a one-shot class animation: off, reflow, on, then off again after `baseMs` (at speed 1). */
 const burstTimers = new WeakMap();   // element -> { class: timer }: a second burst of the same class must cancel the first one's removal, or it would cut the new animation short
 function burst(el, cls, baseMs) {
   el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
-  const t = burstTimers.get(el) || {}; clearTimeout(t[cls]); t[cls] = wait(baseMs + 80, () => el.classList.remove(cls)); burstTimers.set(el, t);   // +80: the class outlives its animation, so the removal never cuts the last frame
+  const t = burstTimers.get(el) || {}; clearTimeout(t[cls]); t[cls] = waitMotion(baseMs + 80, () => el.classList.remove(cls), el); burstTimers.set(el, t);   // +80: the class outlives its animation, so the removal never cuts the last frame
 }
 /** Put these nodes in this parent, in this order, and touch the DOM only when that is not already so. A replaceChildren of the very same nodes removes
  *  and re-inserts them, and a re-inserted node starts every CSS animation on it again (an entrance replaying on content that never left). */
@@ -281,7 +283,7 @@ function enterCards() {
   if (calmOn) return;                                             // a refresh: the posters simply appear
   void document.body.offsetWidth;
   cards.filter((a) => !a.hidden).slice(0, 12).forEach((a, i) => { a.style.setProperty('--i', i); a.classList.add('enter'); });
-  enterTimer = wait(1400, () => { for (const a of cards) a.classList.remove('enter'); });
+  enterTimer = waitMotion(1400, () => { for (const a of cards) a.classList.remove('enter'); }, $('#grid'));
 }
 
 /** Sort the main grid (Title, Year, Score or Duration), remembered per view. The corner control is built once and re-painted. */
@@ -1005,7 +1007,7 @@ function renderStrip() {
   document.body.dataset.notch = wants ? 'on' : 'off';        // the page's top padding and the top band follow this (css)
   if (!wants) {                                              // no recents: no notch at all, no body, no arcs (#44). Leaving Home's notch only when the recents vanish while it is showing: it slides out.
     stripSig = '';
-    if (step.event === 'exit') { box.classList.remove('arrive'); box.classList.add('leaving'); wait(650, () => { if (!S.notchShown) box.dataset.empty = 'true'; }); }
+    if (step.event === 'exit') { box.classList.remove('arrive'); box.classList.add('leaving'); waitMotion(650, () => { if (!S.notchShown) box.dataset.empty = 'true'; }, box); }
     else if (!box.classList.contains('leaving')) box.dataset.empty = 'true';
     return;
   }
@@ -1058,7 +1060,7 @@ function closeTileMenu(refocus = true, picked = null) {
   const { el, scrim, tile } = menu; menu = null;
   scrim.remove(); document.body.classList.remove('menu-open');     // the page is live at once; the card shrinks away over 240 ms (x --spd), then goes
   if (picked) picked.classList.add('picked');
-  el.classList.add('closing'); wait(240, () => el.remove());
+  el.classList.add('closing'); waitMotion(240, () => el.remove(), el);
   if (refocus && tile.isConnected) tile.focus({ preventScroll: true });
 }
 /** What each row does. Play = the resume target; Restart = the same file from 0; Random = another episode from 0. */
@@ -1435,7 +1437,7 @@ function route() {
   }
   const i = n != null && Number.isFinite(Number(n)) && kind === 'show' ? Math.min(Math.max(Number(n), 0), rec.seasons.length - 1) : null;   // '/next' and '/at/<path>' (old links) open the plain page
   showDetail(kind, rec, i, back);
-  if (!back) { sfx('page-forward'); wait(280, () => sfx('item-opened'), '--spd-fast'); }   // the hero's first peak is 280 ms in (x --spd-fast: the page enter, --dur-page)
+  if (!back) { sfx('page-forward'); waitMotion(280, () => sfx('item-opened'), $('main.page:not([hidden]) .hero')); }   // the hero's first peak is 280 ms into its entrance at speed 1 (x the --spd the hero sees)
 }
 
 /** Make Home the visible page (used under the player for a file that has no title page). */
@@ -1517,7 +1519,7 @@ function initPull() {
     if (active && fire) {                                    // stays where it is and spins once (CSS .firing), then the reload
       fired = true; ind.style.opacity = '1'; ind.classList.add('firing');       // S.holdDraw stays on: the page is about to be replaced
       sfx('page-forward');
-      wait(PULL_SPIN_MS, () => { if (window.__kmRefresh) window.__kmRefresh(); else { markRefresh(sessionStorage, Date.now()); location.reload(); } });
+      waitMotion(PULL_SPIN_MS, () => { if (window.__kmRefresh) window.__kmRefresh(); else { markRefresh(sessionStorage, Date.now()); location.reload(); } });
     } else if (active) {                                    // short of the threshold: fade out
       ind.classList.add('back'); ind.style.opacity = '0';
       wait(260, () => ind.classList.remove('back'));

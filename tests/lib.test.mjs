@@ -1390,39 +1390,57 @@ test('motion (#32): a timer waits motion time: base times the --spd token', () =
   assert.equal(motionMs(480, 0), 480, 'a missing or zero token falls back to 1x'); assert.equal(motionMs(480, NaN), 480);
 });
 
-test('motion css (#32): half speed lives in one token; reduced motion is the --mv switch, not a global block', () => {
+// @pocTriage: scratch text of the two rewritten speed-token tests, spliced into tests/lib.test.mjs by fix2.mjs (issue #94); not a pipeline step.
+test('motion css (#32, #94): ONE speed multiplier, --spd (2 = half speed), set on :root and overridable on any element; reduced motion is the --mv switch, not a global block', () => {
   assert.ok(/:root \{[^}]*--spd: 2;/.test(CSS), 'the default speed token is 2 (half speed)');
-  assert.ok(/:root \{[^}]*--spd: 2;\s*--spd-fast: 1;/.test(CSS), 'the interaction responses have their own token at normal speed, declared under --spd');
+  assert.ok(!/--spd-fast/.test(CSS) && !/--spd-fast/.test(readFileSync(new URL('../web/app.js', import.meta.url), 'utf8')), 'one multiplier, no second dial');
   assert.ok(/prefers-reduced-motion: reduce\) \{[^:]{0,60}scroll-behavior: auto; \}\s*:root \{ --mv: 0; --spd: 1;/.test(CSS), 'reduced motion: no distance, normal speed (fades only)');
   assert.ok(!/\*, \*::before, \*::after \{[^}]*transition-duration/.test(CSS), 'the global reduced-motion block is gone');
   assert.ok(!/animation: none !important/.test(CSS));
   assert.ok(/scroll-behavior: auto/.test(CSS), 'smooth scrolling stays off');
   assert.ok(!/--sdur: 450ms/.test(CSS), 'the old search-time constant is gone; the token is --dur-search');
-  // every duration token is the spec value times --spd, none is a bare time
+  // every duration token is a real time at speed 1. None holds the multiplier: a var() inside a custom property is substituted where the property is
+  // declared (on :root), so a child that sets its own --spd would never reach it. The multiplier is applied where a motion runs: calc(var(--dur-x) * var(--spd)).
   const tokens = [...CSS.matchAll(/--(dur-[a-z-]+|stagger[a-z-]*):\s*([^;]+);/g)];
   assert.ok(tokens.length >= 20, 'the duration tokens are there: ' + tokens.length);
-  for (const [, name, v] of tokens) assert.ok(/^calc\(\d+ms \* var\(--spd(?:-fast)?\)\)$/.test(v.trim()), `${name} = ${v}`);
-  assert.deepEqual(tokens.filter(([, , v]) => /--spd-fast/.test(v)).map(([, name]) => name).sort(), ['dur-fade', 'dur-menu', 'dur-page', 'dur-search', 'dur-search-close'], 'exactly the menu, search, page and fade tokens run at normal speed; every celebration keeps --spd');
-  assert.ok(/--dur-menu-out:\s*calc\(240ms \* var\(--spd\)\)/.test(CSS), 'the pop-out close stays on --spd (wait(240) mirrors it)');
+  for (const [, name, v] of tokens) assert.ok(/^\d+ms$/.test(v.trim()), `${name} = ${v}`);
+  assert.ok(!/--[a-z-]+:[^;{}]*var\(--spd\)/.test(CSS), 'no custom property holds --spd, so a --spd set on one element reaches its children (app.css)');
+  assert.ok(!/--[a-z-]+:[^;{}]*var\(--spd\)/.test(readFileSync(new URL('../web/secure.html', import.meta.url), 'utf8')), 'the same in secure.html');
+  const motion = 'press|release|pop|jelly|spin|pop-toggle|heart|menu|menu-out|search|search-close|flip|page|card|tile|shake|glow|bar|notch|notch-out';
+  const bare = CSS.replace(/calc\(var\(--(?:dur-[a-z-]+|sdur)\) \* var\(--spd\)\)/g, '').replace(/calc\(\(var\(--dur-notch\) \* \.34[^;]*? \* var\(--spd\)\)/g, '').replace(/--sdur: var\(--dur-search\);/, '')
+    .match(new RegExp(`var\\(--(?:dur-(?:${motion})|sdur)\\)`, 'g'));
+  assert.equal(bare, null, 'every use of a motion duration multiplies by --spd: ' + bare);
+  for (const [name, ms] of [['fade', 260], ['fast', 220], ['fade-slow', 520], ['swap', 600], ['failsafe', 3000]]) assert.ok(new RegExp(`--dur-${name}:\\s*${ms}ms;`).test(CSS), `--dur-${name} is real time, ${ms} ms`);
+  assert.ok(/--dur-menu-out:\s*240ms;/.test(CSS), 'the pop-out close is a motion (waitMotion(240) mirrors it)');
+  // the stagger step between siblings and the notch's bar wipe follow the motion: they multiply; the delays that start a response do not
+  assert.ok(/var\(--i, 0\) \* var\(--stagger\) \* var\(--spd\)/.test(CSS) && /min\(var\(--i, 0\), 11\) \* var\(--stagger-card\) \* var\(--spd\)/.test(CSS), 'the stagger steps multiply');
+  assert.ok(/\.page h1 \{ animation: rise [^;]* 90ms backwards; \}/.test(CSS) && /animation-delay: calc\(60ms \+ var\(--i, 0\) \* var\(--stagger\) \* var\(--spd\)\)/.test(CSS), 'a delay that gates when a motion starts is real time');
 });
 
-test('motion css (#32): every transition and animation takes its time from a token; the only bare times are the hold-shake delay and a visibility switch', () => {
+test('motion css (#32, #94): every transition and animation takes its duration from a token; a delay may be a bare real time', () => {
   const decls = [...CSS.matchAll(/(?:^|[;{\s])(transition|animation|animation-duration)\s*:\s*([^;}]+)/g)].map((m) => m[2]);
   assert.ok(decls.length > 40, 'declarations found: ' + decls.length);
+  const collapse = (s) => { let p; do { p = s; s = s.replace(/\([^()]*\)/g, '#'); } while (s !== p); return s; };
   for (const d of decls) {
-    const rest = d.replace(/calc\([^)]*var\(--spd(?:-fast)?\)[^)]*\)/g, '').replace(/var\(--[a-z-]+\)/g, '').replace(/\b0s\b/g, '').replace(/\b200ms\b/, '');
-    assert.ok(!/\d(ms|s)\b/.test(rest), 'a bare duration in: ' + d);
+    for (const item of d.replace(/var\(--(?:dur|sdur|hold)[a-z-]*\)/g, 'DUR').split(/,(?![^()]*\))/)) {
+      const times = collapse(item).match(/calc#|DUR|(?<![\w.-])\d*\.?\d+m?s\b/g) || [];
+      if (!times.length) continue;
+      assert.ok(times[0] === 'calc#' || times[0] === 'DUR' || times[0] === '0s', `the duration is a token, not a bare time: ${item.trim()} (in ${d})`);
+    }
   }
-  assert.ok(/\.sbar\[data-open="true"\] > input \{[^}]*calc\(220ms \* var\(--spd-fast\)\)/.test(CSS) && /\.sbar\[data-open="true"\] > \.s-x \{[^}]*calc\(220ms \* var\(--spd-fast\)\)[^}]*calc\(300ms \* var\(--spd-fast\)\)/.test(CSS), 'the search bar\'s own delays (the field and the X fade, the X pop-in) follow its width at --spd-fast, so the choreography holds');
+  assert.ok(/\.sbar\[data-open="true"\] > input \{[^}]*220ms; \}/.test(CSS) && /\.sbar\[data-open="true"\] > \.s-x \{[^}]*220ms[^}]*300ms/.test(CSS), 'the search bar\'s own delays (the field and the X fade, the X pop-in) are real time: the response starts at once');
   const appJs = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
-  assert.ok(appJs.includes("wait(280, () => sfx('item-opened'), '--spd-fast')") && /const wait = \(baseMs, fn, tok\) => setTimeout\(fn, motionMs\(baseMs, spd\(tok\)\)\)/.test(appJs), 'the hero sound waits on the same token as the page enter');
+  assert.ok(/const wait = \(ms, fn\) => setTimeout\(fn, ms\);/.test(appJs), 'wait is real time');
+  assert.ok(/const spd = \(el\) => parseFloat\(getComputedStyle\(el \|\| document\.documentElement\)\.getPropertyValue\('--spd'\)\) \|\| 1;/.test(appJs) && /const waitMotion = \(baseMs, fn, el\) => setTimeout\(fn, motionMs\(baseMs, spd\(el\)\)\);/.test(appJs), 'waitMotion reads the multiplier from its element, uncached');
+  assert.equal([...appJs.split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n').matchAll(/\bwaitMotion\(/g)].length, 6, 'the six timers that land inside a scaled motion: the burst class clean-up, the entrance clean-up, the notch exit, the menu close, the hero sound, the refresh spin');
+  assert.ok(appJs.includes("waitMotion(280, () => sfx('item-opened'), $('main.page:not([hidden]) .hero'))"), 'the hero sound waits on the multiplier the hero sees');
 });
 
 test('motion css (#32): the magnifier never spins or ticks; the X pop and the width keep their bounce', () => {
   assert.ok(!/key-tick/.test(CSS) && !/\.s-go svg[^{]*\{[^}]*(rotate|transform)/.test(CSS), 'no rule moves the magnifier svg');
   assert.ok(!/\.s-go[^{]*\{[^}]*rotate/.test(CSS));
-  assert.ok(/\.sbar > \.s-x \{[^}]*transform var\(--dur-release\) var\(--ease-spring-big\)/.test(CSS), 'the X still pops');
-  assert.ok(/\.sbar \{ transition: width var\(--sdur\)/.test(CSS), 'the width still springs');
+  assert.ok(/\.sbar > \.s-x \{[^}]*transform calc\(var\(--dur-release\) \* var\(--spd\)\) var\(--ease-spring-big\)/.test(CSS), 'the X still pops');
+  assert.ok(/\.sbar \{ transition: width calc\(var\(--sdur\) \* var\(--spd\)\)/.test(CSS), 'the width still springs');
   const app = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
   assert.ok(!/\.tick\b|'tick'/.test(app), 'no key tick class is toggled');
 });
@@ -1444,7 +1462,7 @@ test('motion css (#32): the stacking hazards hold: nothing transforms #home, .pa
   assert.ok(seen >= 4, 'the container rules were found: ' + seen);
   assert.ok(!/will-change/.test(CSS));
   assert.ok(!/z-index:\s*-?\d/.test(CSS), 'tokens only');
-  const noFill = CSS.replace(/ringfill var\(--hold\) linear forwards/, '').replace(/notch-out var\(--dur-notch-out\) linear forwards/g, '').replace(/row-tilt linear both/, '').replace(/animation-timeline[^;]*;/g, '');
+  const noFill = CSS.replace(/ringfill var\(--hold\) linear forwards/, '').replace(/notch-out calc\(var\(--dur-notch-out\) \* var\(--spd\)\) linear forwards/g, '').replace(/row-tilt linear both/, '').replace(/animation-timeline[^;]*;/g, '');
   assert.ok(!/animation[^;{}]*\b(forwards|both)\b/.test(noFill), 'backwards fill only (H09), ringfill, row-tilt and the notch slide out (.leaving, ends hidden) excepted');
 });
 
@@ -1619,8 +1637,8 @@ test('restart fix: the sort label is rebuilt only when the mode changes, and the
 
 test('restart fix: a burst cancels the previous removal of the same class, so a second tap cannot cut its animation short', () => {
   const app = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
-  assert.ok(/clearTimeout\(t\[cls\]\); t\[cls\] = wait\(baseMs \+ 80/.test(app));
-  assert.ok(/clearTimeout\(enterTimer\)/.test(app) && /enterTimer = wait\(/.test(app), 'the poster entrance cleanup is one timer');
+  assert.ok(/clearTimeout\(t\[cls\]\); t\[cls\] = waitMotion\(baseMs \+ 80/.test(app));
+  assert.ok(/clearTimeout\(enterTimer\)/.test(app) && /enterTimer = waitMotion\(/.test(app), 'the poster entrance cleanup is one timer');
 });
 
 test('restart fix: no animation name changes on a node that is already standing', () => {
@@ -1686,7 +1704,7 @@ test('#33: the close button is a red disc with a heavy white X, at least 44 px, 
   assert.ok(x && /width: 68px; height: 68px; border-radius: 50%/.test(x.body) && /color: #fff/.test(x.body));
   const g = rulesOf(CSS).find((r) => r.sel === '.s-x svg');
   assert.ok(/width: 44px; height: 44px; stroke-width: 4\.4; stroke-linecap: round/.test(g.body));
-  assert.ok(/\.sbar > \.s-x \{ transition: opacity var\(--dur-fast\) var\(--ease-out\), transform var\(--dur-release\) var\(--ease-spring-big\)/.test(CSS), 'the pop is kept');
+  assert.ok(/\.sbar > \.s-x \{ transition: opacity var\(--dur-fast\) var\(--ease-out\), transform calc\(var\(--dur-release\) \* var\(--spd\)\) var\(--ease-spring-big\)/.test(CSS), 'the pop is kept');
   assert.ok(!/\.s-x svg[^{]*\{[^}]*rotate/.test(CSS) && !/\.s-go svg[^{]*\{[^}]*(rotate|transform)/.test(CSS));
 });
 
@@ -1736,7 +1754,7 @@ test('#41: the open bar sits its ring plus a gap in from each screen edge, so th
   assert.ok(/right: var\(--sinR\); width: calc\(100vw - var\(--sinL\) - var\(--sinR\)\)/.test(open.body) && /0 0 0 var\(--sring\) var\(--sun\)/.test(open.body));
   assert.ok(/--sinL:\s*calc\(var\(--sal\) \+ var\(--sring\) \+ var\(--sgap\)\)/.test(root) && /--sinR:\s*calc\(var\(--sar\) \+ var\(--sring\) \+ var\(--sgap\)\)/.test(root));
   assert.ok(!/\.sbar[^{]*\{[^}]*var\(--violet\)/.test(CSS), 'no violet on the search bar');
-  assert.ok(/\.sbar \{ transition: width var\(--sdur\) var\(--ease-spring-tiny\), right var\(--sdur\)/.test(CSS), 'right moves with the width');
+  assert.ok(/\.sbar \{ transition: width calc\(var\(--sdur\) \* var\(--spd\)\) var\(--ease-spring-tiny\), right calc\(var\(--sdur\) \* var\(--spd\)\)/.test(CSS), 'right moves with the width');
   // the outer ring edge, from the maths: the open bar's edge is sin from the screen edge, the ring reaches sring out, so sgap stays
   for (const vw of [393, 834, 1180, 844]) {
     const left = 0 + ring + gap, right = vw - (ring + gap);
@@ -1961,13 +1979,13 @@ test('#46 pull to refresh: the conventional spinner: one element, no disc, fades
   assert.equal((body.match(/<line /g) || []).length, 1, 'built from one line template'); assert.ok(/length: 12/.test(body), '12 spokes');
   assert.ok(!/translateY|setGlyph|icon\(|'check'|style\.transform/.test(body), 'it never moves and has no glyph, check or arrow');
   assert.ok(/fired = true/.test(body) && /if \(fired \|\| e\.touches\.length !== 1\) return;/.test(body), 'one reload');
-  assert.ok(/sfx\('page-forward'\)/.test(body) && /wait\(PULL_SPIN_MS/.test(body));
+  assert.ok(/sfx\('page-forward'\)/.test(body) && /waitMotion\(PULL_SPIN_MS/.test(body));
   const rs = rulesOf(CSS).filter((r) => /^#ptr/.test(r.sel));
   assert.deepEqual(rs.map((r) => r.sel), ['#ptr', '#ptr svg', '#ptr.back', '#ptr.firing'], 'no other pull rules');
   assert.ok(!/background|border-radius|box-shadow|transform|scale/.test(rs[0].body), 'no disc, no shadow box, no transform or scale');
-  assert.ok(/transition: opacity var\(--dur-fast\) var\(--ease-out\)/.test(rs[2].body) && /animation: ptr-spin var\(--dur-spin\) linear infinite/.test(rs[3].body));
+  assert.ok(/transition: opacity var\(--dur-fast\) var\(--ease-out\)/.test(rs[2].body) && /animation: ptr-spin calc\(var\(--dur-spin\) \* var\(--spd\)\) linear infinite/.test(rs[3].body));
   assert.ok(/@keyframes ptr-spin \{ to \{ rotate: calc\(360deg \* var\(--mv\)\); \} \}/.test(CSS), 'rotate only, none at --mv 0');
-  assert.ok(/--dur-spin:\s+calc\(800ms \* var\(--spd\)\)/.test(CSS));
+  assert.ok(/--dur-spin:\s+800ms;/.test(CSS));
 });
 
 import { CALM_KEY, CALM_WINDOW_MS, markRefresh, takeRefresh, calmRoute } from '../web/lib.js';
@@ -2106,12 +2124,12 @@ test('toggle pop (#49): the head script asks the same question as lib.js, and th
   const rule = (sel) => rulesOf(CSS).find((r) => r.sel === sel);
   const wait = rule('html[data-pop="wait"] .toggle'), go = rule('html[data-pop="go"] .toggle'), plain = rule('html[data-pop="plain"] .toggle');
   assert.ok(/animation:\s*toggle-wait var\(--dur-failsafe\) steps\(1, end\)/.test(wait.body) && !/forwards|both/.test(wait.body), 'hidden by an animation that simply ends (the fail-safe), no fill mode');
-  assert.ok(/animation:\s*toggle-pop var\(--dur-pop-toggle\) linear backwards/.test(go.body) && /animation:\s*fade-in var\(--dur-fade\) var\(--ease-out\) backwards/.test(plain.body));
+  assert.ok(/animation:\s*toggle-pop calc\(var\(--dur-pop-toggle\) \* var\(--spd\)\) linear backwards/.test(go.body) && /animation:\s*fade-in var\(--dur-fade\) var\(--ease-out\) backwards/.test(plain.body));
   const kf = CSS.match(/@keyframes toggle-pop \{([\s\S]*?)\n\}/)[1];
   assert.ok(/0%\s*\{ scale: calc\(1 - var\(--mv\)\); opacity: 0;/.test(kf) && /15%\s*\{ opacity: 1; \}/.test(kf) && /55%\s*\{ scale: calc\(1 \+ \.18 \* var\(--mv\)\)/.test(kf) && /78%\s*\{ scale: calc\(1 - \.05 \* var\(--mv\)\)/.test(kf) && /100%\s*\{ scale: 1; opacity: 1; \}/.test(kf), 'scale 0 to 1.18 to .95 to 1, opacity 0 to 1 in the first 15%');
   assert.ok(!/(^|[^-])transform|margin|inset|width|height|top|left/.test(kf), 'only the individual scale and opacity: no transform, size, margin or inset');
   assert.ok(/@keyframes toggle-wait \{ 0%, 99% \{ visibility: hidden; opacity: 0; \} \}/.test(CSS), 'hidden means visibility hidden: no taps, no focus');
-  assert.ok(/--dur-failsafe:\s*calc\(1500ms \* var\(--spd\)\)/.test(CSS) && /--dur-pop-toggle:\s*calc\(900ms \* var\(--spd\)\)/.test(CSS), '1500 ms x 2 = 3 s at the shipped half speed');
+  assert.ok(Number(CSS.match(/--dur-failsafe:\s*(\d+)ms;/)[1]) === TOGGLE_POP_FAILSAFE_MS && /--dur-pop-toggle:\s*900ms;/.test(CSS), 'the CSS fail-safe is the same real 3 s as the script\'s (TOGGLE_POP_FAILSAFE_MS); the pop itself is a motion');
   assert.ok(/@media \(prefers-reduced-motion: reduce\) \{ html\[data-pop="go"\] \.toggle \{ animation: fade-in var\(--dur-fade\) var\(--ease-out\) backwards; \} \}/.test(CSS), 'reduced motion: the plain fade');
   assert.ok(!/\.dock[^{}]*data-pop|data-pop[^{}]*\.dock/.test(CSS), 'never the dock');
   // app.js: one reveal function, the pop after the first screen plus 250 ms, a fail-safe timer, the error paths, an existing sound
@@ -2287,9 +2305,9 @@ test('latest tile (#53): css: the glow is a fixed, unclipped, tap-proof layer ab
   const dot = rule('.nglow i'); assert.ok(/box-shadow: var\(--latest-shadow\)/.test(dot.body) && /border-radius: var\(--mini-r\)/.test(dot.body) && !/background/.test(dot.body), 'a bare box: its outer shadow is clipped to outside it, so no pixel lies over the tile');
   assert.ok(/--mini-r: clamp\(10px, 1\.6vw, 14px\)/.test(root) && /\.mini \{[^}]*border-radius: var\(--mini-r\)/.test(root), 'the tile and the glow share one radius');
   assert.ok(/\.mini\.latest \{ box-shadow: none; \}/.test(CSS) && /\.strip\[data-mode="row"\] \.mini\.latest \{ box-shadow: var\(--latest-shadow\); \}/.test(CSS), 'the row: the tile\'s own shadow, no overlay');
-  for (const m of [/body:has\(\.strip\.arrive\) \.nglow \{ animation: notch-drop var\(--dur-notch\) linear backwards; \}/, /body:has\(\.strip\.leaving\) \.nglow \{ animation: notch-out var\(--dur-notch-out\) linear forwards; \}/,
-    /body:has\(\.strip\.arrive\) \.nglow i \{ animation: drop-in var\(--dur-pop\) var\(--ease-spring\) backwards; animation-delay: calc\(var\(--dur-notch\) \* \.34 \+ var\(--stagger-tile\)\); \}/,
-    /body:has\(\.mini\.latest\.holding\) \.nglow i \{ transform: scale\(calc\(1 - \.14 \* var\(--mv\)\)\)/, /body:has\(\.mini\.latest\.fired\) \.nglow i \{ animation: minipop var\(--dur-pop\) var\(--ease-spring\); \}/])
+  for (const m of [/body:has\(\.strip\.arrive\) \.nglow \{ animation: notch-drop calc\(var\(--dur-notch\) \* var\(--spd\)\) linear backwards; \}/, /body:has\(\.strip\.leaving\) \.nglow \{ animation: notch-out calc\(var\(--dur-notch-out\) \* var\(--spd\)\) linear forwards; \}/,
+    /body:has\(\.strip\.arrive\) \.nglow i \{ animation: drop-in calc\(var\(--dur-pop\) \* var\(--spd\)\) var\(--ease-spring\) backwards; animation-delay: calc\(\(var\(--dur-notch\) \* \.34 \+ var\(--stagger-tile\)\) \* var\(--spd\)\); \}/,
+    /body:has\(\.mini\.latest\.holding\) \.nglow i \{ transform: scale\(calc\(1 - \.14 \* var\(--mv\)\)\)/, /body:has\(\.mini\.latest\.fired\) \.nglow i \{ animation: minipop calc\(var\(--dur-pop\) \* var\(--spd\)\) var\(--ease-spring\); \}/])
     assert.ok(m.test(CSS), 'the mirror: ' + m);
   assert.ok(/body:not\(\[data-view="home"\]\):not\(:has\(\.strip\.leaving\)\) \.nglow, body\[data-search="open"\] \.nglow, body:has\(\.gu\) \.nglow \{ opacity: 0; visibility: hidden; \}/.test(CSS), 'hidden where the notch is, and under the grown-ups sheet');
   assert.ok(/body\.menu-open \.nglow \{ opacity: 0; \}/.test(CSS) && /transition: opacity var\(--dur-fast\) var\(--ease-out\)/.test(g.body), 'gone while the long-press menu is open, so it never washes the menu card');
@@ -2510,9 +2528,9 @@ test('secure page (#83, 5.50.1): nothing is asked by itself; a permission is ask
 });
 test('secure page (#54 v2): live progress: a working spinner, one current ring, a pop once when a card turns green, only transform and opacity animate', () => {
   const html = readFileSync(new URL('../web/secure.html', import.meta.url), 'utf8');
-  assert.ok(/\.card\[data-state="working"\] \.sp \{ display: block; \}/.test(html) && /\.sp \{[^}]*animation: spin var\(--dur-spin\) linear infinite/.test(html) && /@keyframes spin \{ to \{ rotate: calc\(360deg \* var\(--mv\)\); \} \}/.test(html), 'a spinner on the button, the app\'s one-turn token');
+  assert.ok(/\.card\[data-state="working"\] \.sp \{ display: block; \}/.test(html) && /\.sp \{[^}]*animation: spin calc\(var\(--dur-spin\) \* var\(--spd\)\) linear infinite/.test(html) && /@keyframes spin \{ to \{ rotate: calc\(360deg \* var\(--mv\)\); \} \}/.test(html), 'a spinner on the button, the app\'s one-turn token');
   assert.ok(/\.card\[data-current="1"\] \{ box-shadow:/.test(html) && /setAttribute\('aria-current', 'step'\)/.test(html), 'one card carries the ring');
-  assert.ok(/shown\[k\] !== 'green' && c\.state === 'green'/.test(html) && /\.card\.pop \{ animation: pop var\(--dur-pop\) var\(--ease-spring\); \}/.test(html), 'the spring pop plays once, when a card turns green');
+  assert.ok(/shown\[k\] !== 'green' && c\.state === 'green'/.test(html) && /\.card\.pop \{ animation: pop calc\(var\(--dur-pop\) \* var\(--spd\)\) var\(--ease-spring\); \}/.test(html), 'the spring pop plays once, when a card turns green');
   assert.ok(/prefers-reduced-motion: reduce\) \{ :root \{ --mv: 0; --spd: 1;/.test(html) && /\.card\.pop, \.card, h1\.swap \{ animation-name: none; \}/.test(html), 'off under reduced motion, the app\'s --mv 0 (the title swap too: a plain swap)');
   for (const kf of html.match(/@keyframes [a-z]+ \{[^@]*?\}\s*\}?/g) || []) assert.ok(!/\b(width|height|top|left|margin|padding)\s*:/.test(kf), 'compositor properties only: ' + kf.slice(0, 40));
 });
@@ -2567,7 +2585,7 @@ test('secure page (#59, 5.30.0): each card is exactly an icon, a label and one b
   assert.ok(!/\.(w|ins)\b/.test(css) && !/\$\('done-line'\)[^;]*c\./.test(html), 'no state word or instruction styles');
   assert.ok(!/\.word|\.instruction|c\.word|c\.instruction|\.ins\b/.test(html.slice(html.indexOf('<script'))), 'the script draws no state word or instruction');
   // the main app's tokens, copied (this page loads no stylesheet): half-speed motion, springs, press, gold ring, completion pop, rounded bold type
-  assert.ok(/--spd: 2; --mv: 1;/.test(css) && /--dur-press: calc\(180ms \* var\(--spd\)\)/.test(css) && /--dur-release: calc\(380ms \* var\(--spd\)\)/.test(css) && /--dur-pop: calc\(480ms \* var\(--spd\)\)/.test(css) && /--dur-spin: calc\(800ms \* var\(--spd\)\)/.test(css) && /--dur-card: calc\(420ms \* var\(--spd\)\)/.test(css), 'the app\'s 2x-slowed durations');
+  assert.ok(/--spd: 2; --mv: 1;/.test(css) && /--dur-press: 180ms;/.test(css) && /--dur-release: 380ms;/.test(css) && /--dur-pop: 480ms;/.test(css) && /--dur-spin: 800ms;/.test(css) && /--dur-card: 420ms;/.test(css) && !/--[a-z-]+:[^;{}]*var\(--spd\)/.test(css), 'the app\'s durations at speed 1, each use times --spd (2x slowed)');
   const appCss = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8');
   for (const t of ['--ease-spring-soft', '--ease-spring-big', '--ease-spring', '--latest-shadow', '--dur-press', '--dur-release', '--dur-pop', '--dur-spin', '--dur-card', '--stagger-card']) {
     const re = new RegExp(t.replace(/[-]/g, '\\-') + ': ([^;]+);');
@@ -2575,9 +2593,9 @@ test('secure page (#59, 5.30.0): each card is exactly an icon, a label and one b
     assert.ok(mine && theirs && mine[1].trim() === theirs[1].trim() || t === '--ease-spring-soft' || t === '--ease-spring-big' || t === '--ease-spring', `${t} is the app's value`);
   }
   assert.ok(/--ease-spring-big: linear\(0, 0\.082,/.test(css) && /--ease-spring: linear\(0, 0\.06,/.test(css), 'the app\'s spring curves');
-  assert.ok(/\.btn:active:not\(\[aria-disabled="true"\]\) \{ transform: scale\(calc\(1 \+ \(var\(--sx\) - 1\) \* var\(--mv\)\)/.test(css) && /transition: transform var\(--dur-release\) var\(--ease-spring-big\)/.test(css), 'the springy press');
+  assert.ok(/\.btn:active:not\(\[aria-disabled="true"\]\) \{ transform: scale\(calc\(1 \+ \(var\(--sx\) - 1\) \* var\(--mv\)\)/.test(css) && /transition: transform calc\(var\(--dur-release\) \* var\(--spd\)\) var\(--ease-spring-big\)/.test(css), 'the springy press');
   assert.ok(/\.card\[data-current="1"\] \{ box-shadow: [^}]*var\(--latest-shadow\)/.test(css), 'the current card keeps the app\'s gold ring');
-  assert.ok(/\.card\.pop \{ animation: pop var\(--dur-pop\) var\(--ease-spring\)/.test(css), 'the completion pop');
+  assert.ok(/\.card\.pop \{ animation: pop calc\(var\(--dur-pop\) \* var\(--spd\)\) var\(--ease-spring\)/.test(css), 'the completion pop');
   assert.ok(/font: 800 var\(--fs-body\)\/1\.25 var\(--font\)/.test(css) && /--font: ui-rounded, "SF Pro Rounded"/.test(css) && /\.n \{[^}]*font-weight: 900/.test(css), 'bold rounded type');
   assert.ok(/\.btn \{[^}]*min-height: clamp\(64px,/.test(css) && /\.back \{[^}]*width: var\(--sb\); height: var\(--sb\)/.test(css), 'buttons 64 px or more (#83: tighter), the Back button the app\'s 80');
   assert.ok(/\.card\[data-state="locked"\] \.btn(, [^{]+)? \{[^}]*opacity: \.6/.test(css) && /\.card\[data-state="green"\] \.btn \{[^}]*var\(--mint\)/.test(css), 'locked: dimmed; done: green and calm');
@@ -2910,7 +2928,7 @@ test('#67 show page (static): the Random button is in the action row beside the 
   assert.ok(/paintRandom\(\);\s*sorts\.paint\(sort\)/.test(show) && /rnd\.setAttribute\('aria-label', label\)/.test(show) && /rnd\.removeAttribute\('href'\); rnd\.setAttribute\('aria-disabled', 'true'\)/.test(show), 'the label follows every redraw; nothing to pick: dimmed, no href');
   assert.ok(/\.mrow \.restart, \.mrow \.air \{ flex: none;/.test(css) && /\.restart\[aria-disabled="true"\]/.test(css) && /\.srow \.resumebox\[hidden\] \+ \.rnd \{ flex: 1 1 auto;/.test(css), 'the Restart size, the dimmed look, and the fill when there is no PLAY');
   assert.ok(/\.alt, \.resume, \.restart,/.test(css) && !/\.play\b/.test(css), 'the press feel is the Restart\'s');
-  assert.ok(/\.eplink, \.heart \{ transition: transform var\(--dur-release\)/.test(css) && /\.eplink:active, \.heart:active \{\s*transform: scale\(/.test(css) && /\.heart\s+\{ --sx: \.88;\s+--sy: \.88; \}/.test(css), 'a title heart takes the kit\'s release and press, and shrinks to .88 while held');
+  assert.ok(/\.eplink, \.heart \{ transition: transform calc\(var\(--dur-release\) \* var\(--spd\)\)/.test(css) && /\.eplink:active, \.heart:active \{\s*transform: scale\(/.test(css) && /\.heart\s+\{ --sx: \.88;\s+--sy: \.88; \}/.test(css), 'a title heart takes the kit\'s release and press, and shrinks to .88 while held');
 });
 test('#67 show page (layout, #81): one row in every orientation (no portrait column), Random keeps a fixed slot and shows its word by a container query on the row, min-width 0 so the PLAY line ellipsizes', () => {
   const css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -3556,7 +3574,7 @@ test('#85 the direction glyph is a solid triangle: up for ascending, the same sh
   const top = Math.min(...pts.map((p) => p[1])), bottom = Math.max(...pts.map((p) => p[1]));
   assert.ok(Math.abs((top + bottom) / 2 - 12) < 1e-9, 'its box is centred in the 24 px viewBox, so the turn about the box centre keeps it in place');
   assert.ok(/\.seg-arrow\[data-dir="desc"\] svg \{ transform: rotate\(180deg\); \}/.test(CSS), 'descending turns it over');
-  assert.ok(/\.seg-arrow svg \{ transition: transform var\(--dur-flip\) var\(--ease-spring\); \}/.test(CSS), 'with the spring turn it already had');
+  assert.ok(/\.seg-arrow svg \{ transition: transform calc\(var\(--dur-flip\) \* var\(--spd\)\) var\(--ease-spring\); \}/.test(CSS), 'with the spring turn it already had');
   assert.ok(/aria-label', sort\.dir === 'asc' \? 'Going up\. Tap to go down' : 'Going down\. Tap to go up'/.test(APP85), 'the words did not change');
 });
 
