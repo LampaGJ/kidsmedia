@@ -906,12 +906,12 @@ the proof page are in `claudedocs/research/2026-12-09-ui-sounds-and-motion/` (`m
   on a poster stays silent): `tap-poster`; a recents tile held 200 ms: `long-press-start`; the long-press menu opening:
   `long-press-menu-open`; a menu choice: `menu-choose`; a heart: `favorite-on` or `favorite-off`; the sort arrow, a sort choice, a season
   pill: `sort-change`; the search bar: `search-open`, `search-close`, `search-key` on each input, `error` once when a query finds nothing;
-  a footer tab: `footer-toggle`; going into a movie or show: `page-forward`, then `item-opened` 280 ms x `--spd` later (the hero's first
+  a footer tab: `footer-toggle`; going into a movie or show: `page-forward`, then `item-opened` 280 ms x `--spd-fast` later (the hero's first
   peak); any step back: `page-back`; the player opening: `play-pressed`; entering or leaving fullscreen: `fullscreen-enter`; a playback
   error: `error`; a recents tile tap: `recents-tap`.
 - **Half speed, once.** `--spd: 2` in `:root` and every duration token is `calc(Nms * var(--spd))`, so all animation times are twice the
-  spec's. the motion kit is the last block of `web/app.css` and its tokens are `--spd` and the `--dur-*` set. The hold stays 450 ms (`--hold` = `LONGPRESS_MS`)
-  and the ring is tied to it. JS timers that wait for a motion call `wait()` / `motionMs()` and read the same token. Reduced motion is
+  spec's. The motion kit is the last block of `web/app.css` and its tokens are `--spd` and the `--dur-*` set. The hold stays 450 ms (`--hold` = `LONGPRESS_MS`)
+  and the ring is tied to it. JS timers that wait for a motion call `wait()` / `motionMs()` and read the same token. Menus, the search bar and the page enter are the exception: `--spd-fast: 1` (normal speed) sets `--dur-fade`, `--dur-menu`, `--dur-search`, `--dur-search-close` and `--dur-page`, the search bar's own delays, and `wait(280, ..., '--spd-fast')` for the hero sound, because a tap's effect should show at once; every celebration (bounces, hearts, the wand, entrances) keeps `--spd`, and `--dur-menu-out` stays on it. Undo the exception with one token: `--spd-fast: 2`. Reduced motion is
   one switch, `--mv: 0` with `--spd: 1`: entrances become fades and presses dim; the old global `transition-duration: .01s` block that
   defeated every rule is deleted (the hold ring is exempt, it is progress, not decoration).
 - **No magnifier motion.** The search button's icon has no transform, transition or animation in any state; the bounce is on the X pop and

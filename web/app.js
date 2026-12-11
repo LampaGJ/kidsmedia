@@ -52,9 +52,9 @@ function startSfx() {
 const $ = (s) => document.querySelector(s);
 const store = makeStore();
 const DEFAULT_C = '#6b4bd8';
-// Every wait that matches a motion reads the same --spd token as the CSS (half speed = 2), so a timer and its animation cannot drift apart.
-const spd = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spd')) || 1;
-const wait = (baseMs, fn) => setTimeout(fn, motionMs(baseMs, spd()));
+// Every wait that matches a motion reads the same speed token as the CSS (--spd, half speed = 2; --spd-fast for the interaction responses), so a timer and its animation cannot drift apart.
+const spd = (tok = '--spd') => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(tok)) || 1;
+const wait = (baseMs, fn, tok) => setTimeout(fn, motionMs(baseMs, spd(tok)));
 /** Restart a one-shot class animation: off, reflow, on, then off again after `baseMs` (at speed 1). */
 const burstTimers = new WeakMap();   // element -> { class: timer }: a second burst of the same class must cancel the first one's removal, or it would cut the new animation short
 function burst(el, cls, baseMs) {
@@ -1437,7 +1437,7 @@ function route() {
   }
   const i = n != null && Number.isFinite(Number(n)) && kind === 'show' ? Math.min(Math.max(Number(n), 0), rec.seasons.length - 1) : null;   // '/next' and '/at/<path>' (old links) open the plain page
   showDetail(kind, rec, i, back);
-  if (!back) { sfx('page-forward'); wait(280, () => sfx('item-opened')); }   // the hero's first peak is 280 ms in (x --spd)
+  if (!back) { sfx('page-forward'); wait(280, () => sfx('item-opened'), '--spd-fast'); }   // the hero's first peak is 280 ms in (x --spd-fast: the page enter, --dur-page)
 }
 
 /** Make Home the visible page (used under the player for a file that has no title page). */

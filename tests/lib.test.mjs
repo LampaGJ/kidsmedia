@@ -1423,6 +1423,7 @@ test('motion (#32): a timer waits motion time: base times the --spd token', () =
 
 test('motion css (#32): half speed lives in one token; reduced motion is the --mv switch, not a global block', () => {
   assert.ok(/:root \{[^}]*--spd: 2;/.test(CSS), 'the default speed token is 2 (half speed)');
+  assert.ok(/:root \{[^}]*--spd: 2;\s*--spd-fast: 1;/.test(CSS), 'the interaction responses have their own token at normal speed, declared under --spd');
   assert.ok(/prefers-reduced-motion: reduce\) \{[^:]{0,60}scroll-behavior: auto; \}\s*:root \{ --mv: 0; --spd: 1;/.test(CSS), 'reduced motion: no distance, normal speed (fades only)');
   assert.ok(!/\*, \*::before, \*::after \{[^}]*transition-duration/.test(CSS), 'the global reduced-motion block is gone');
   assert.ok(!/animation: none !important/.test(CSS));
@@ -1431,16 +1432,21 @@ test('motion css (#32): half speed lives in one token; reduced motion is the --m
   // every duration token is the spec value times --spd, none is a bare time
   const tokens = [...CSS.matchAll(/--(dur-[a-z-]+|stagger[a-z-]*):\s*([^;]+);/g)];
   assert.ok(tokens.length >= 20, 'the duration tokens are there: ' + tokens.length);
-  for (const [, name, v] of tokens) assert.ok(/^calc\(\d+ms \* var\(--spd\)\)$/.test(v.trim()), `${name} = ${v}`);
+  for (const [, name, v] of tokens) assert.ok(/^calc\(\d+ms \* var\(--spd(?:-fast)?\)\)$/.test(v.trim()), `${name} = ${v}`);
+  assert.deepEqual(tokens.filter(([, , v]) => /--spd-fast/.test(v)).map(([, name]) => name).sort(), ['dur-fade', 'dur-menu', 'dur-page', 'dur-search', 'dur-search-close'], 'exactly the menu, search, page and fade tokens run at normal speed; every celebration keeps --spd');
+  assert.ok(/--dur-menu-out:\s*calc\(240ms \* var\(--spd\)\)/.test(CSS), 'the pop-out close stays on --spd (wait(240) mirrors it)');
 });
 
 test('motion css (#32): every transition and animation takes its time from a token; the only bare times are the hold-shake delay and a visibility switch', () => {
   const decls = [...CSS.matchAll(/(?:^|[;{\s])(transition|animation|animation-duration)\s*:\s*([^;}]+)/g)].map((m) => m[2]);
   assert.ok(decls.length > 40, 'declarations found: ' + decls.length);
   for (const d of decls) {
-    const rest = d.replace(/calc\([^)]*var\(--spd\)[^)]*\)/g, '').replace(/var\(--[a-z-]+\)/g, '').replace(/\b0s\b/g, '').replace(/\b200ms\b/, '');
+    const rest = d.replace(/calc\([^)]*var\(--spd(?:-fast)?\)[^)]*\)/g, '').replace(/var\(--[a-z-]+\)/g, '').replace(/\b0s\b/g, '').replace(/\b200ms\b/, '');
     assert.ok(!/\d(ms|s)\b/.test(rest), 'a bare duration in: ' + d);
   }
+  assert.ok(/\.sbar\[data-open="true"\] > input \{[^}]*calc\(220ms \* var\(--spd-fast\)\)/.test(CSS) && /\.sbar\[data-open="true"\] > \.s-x \{[^}]*calc\(220ms \* var\(--spd-fast\)\)[^}]*calc\(300ms \* var\(--spd-fast\)\)/.test(CSS), 'the search bar\'s own delays (the field and the X fade, the X pop-in) follow its width at --spd-fast, so the choreography holds');
+  const appJs = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
+  assert.ok(appJs.includes("wait(280, () => sfx('item-opened'), '--spd-fast')") && /const wait = \(baseMs, fn, tok\) => setTimeout\(fn, motionMs\(baseMs, spd\(tok\)\)\)/.test(appJs), 'the hero sound waits on the same token as the page enter');
 });
 
 test('motion css (#32): the magnifier never spins or ticks; the X pop and the width keep their bounce', () => {

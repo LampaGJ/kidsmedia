@@ -731,6 +731,7 @@ html:has(body[data-view="movie"]) { overscroll-behavior: none; }   /* no rubber 
 
 :root {
   --spd: 2;                                              /* the one place speed is set: 2 = half speed. JS timers read it too (app.js spd()) */
+  --spd-fast: 1;                                         /* the interaction responses (menus, search, page enter, fades the child waits on) run at normal speed; every celebration keeps --spd */
   --mv: 1;
 
   /* springs, fallback first (iOS before 17.2 has no linear()): a cubic-bezier whose peak matches the spring's overshoot */
@@ -748,7 +749,7 @@ html:has(body[data-view="movie"]) { overscroll-behavior: none; }   /* no rubber 
   --dur-press:        calc(180ms * var(--spd));          /* was .12 to .15 s */
   --dur-release:      calc(380ms * var(--spd));          /* was .12 to .15 s (no bounce) */
   --dur-fast:         calc(220ms * var(--spd));          /* was .15 to .2 s */
-  --dur-fade:         calc(260ms * var(--spd));          /* was .15 to .25 s */
+  --dur-fade:         calc(260ms * var(--spd-fast));     /* was .15 to .25 s */
   --dur-fade-slow:    calc(520ms * var(--spd));          /* was .3 s (poster image) */
   --dur-pop:          calc(480ms * var(--spd));          /* was .32 s (hold pop) */
   --dur-jelly:        calc(560ms * var(--spd));          /* new */
@@ -756,12 +757,12 @@ html:has(body[data-view="movie"]) { overscroll-behavior: none; }   /* no rubber 
   --dur-pop-toggle:   calc(900ms * var(--spd));          /* v5.17 (#49): the footer toggle pops in on a first load */
   --dur-failsafe:     calc(1500ms * var(--spd));         /* v5.17 (#49): the toggle is never hidden longer than this (3 s at the shipped half speed) if the page cannot call it in */
   --dur-heart:        calc(640ms * var(--spd));          /* was .45 s */
-  --dur-menu:         calc(520ms * var(--spd));          /* was .38 s */
+  --dur-menu:         calc(520ms * var(--spd-fast));     /* was .38 s */
   --dur-menu-out:     calc(240ms * var(--spd));          /* was 0 (long-press menu) and .38 s (sort menu) */
-  --dur-search:       calc(640ms * var(--spd));          /* was 450 ms */
-  --dur-search-close: calc(580ms * var(--spd));          /* was 450 ms */
+  --dur-search:       calc(640ms * var(--spd-fast));     /* was 450 ms */
+  --dur-search-close: calc(580ms * var(--spd-fast));     /* was 450 ms */
   --dur-flip:         calc(560ms * var(--spd));          /* was .38 s */
-  --dur-page:         calc(640ms * var(--spd));          /* was .35 s */
+  --dur-page:         calc(640ms * var(--spd-fast));     /* was .35 s */
   --dur-card:         calc(420ms * var(--spd));          /* new */
   --dur-tile:         calc(370ms * var(--spd));          /* new */
   --dur-shake:        calc(640ms * var(--spd));          /* new */
@@ -864,10 +865,10 @@ html:has(body[data-view="movie"]) { overscroll-behavior: none; }   /* no rubber 
 .sbar:not([data-open="true"]) { transition: width var(--dur-search-close) var(--ease-inout), right var(--dur-search-close) var(--ease-inout); }   /* closing never undershoots the 80 px circle */
 /* the magnifier (.s-go svg) does not move at all: no spin on open or close, no tick on a key (owner, 2026-12-09) */
 .sbar > input { transition: opacity var(--dur-fast) var(--ease-out); }
-.sbar[data-open="true"] > input { transition: opacity var(--dur-fade) var(--ease-out) calc(220ms * var(--spd)); }
+.sbar[data-open="true"] > input { transition: opacity var(--dur-fade) var(--ease-out) calc(220ms * var(--spd-fast)); }
 .sbar > .s-x { transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-release) var(--ease-spring-big); }   /* the old rule here replaced the press transition: keep both */
-.sbar[data-open="true"] > .s-x { transition: opacity var(--dur-fade) var(--ease-out) calc(220ms * var(--spd)), transform var(--dur-release) var(--ease-spring-big);
-  animation: pop-in var(--dur-pop) var(--ease-spring) calc(300ms * var(--spd)) backwards; }
+.sbar[data-open="true"] > .s-x { transition: opacity var(--dur-fade) var(--ease-out) calc(220ms * var(--spd-fast)), transform var(--dur-release) var(--ease-spring-big);
+  animation: pop-in var(--dur-pop) var(--ease-spring) calc(300ms * var(--spd-fast)) backwards; }
 .sbar > .s-x:active { transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-press) var(--ease-press); }
 .sscrim { transition: background-color var(--dur-fade) var(--ease-out), -webkit-backdrop-filter var(--dur-fade) var(--ease-out), backdrop-filter var(--dur-fade) var(--ease-out), visibility 0s linear var(--dur-fade); }   /* the blur and the dim fade; the layer is never opacity-animated (H03) */
 body[data-search="open"] .sscrim { transition-delay: 0s; }
