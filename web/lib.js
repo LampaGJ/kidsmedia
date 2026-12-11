@@ -1421,7 +1421,7 @@ export const SEARCH_GLYPH = { size: 43, sizeBefore: 54, ringDx: -2, ringDy: -3, 
 // base translate (shiftX, shiftY) by one CSS offset shared by the closed and the open button. Ring from the button's centre now: ringDx65 + 3 smidges = -2, ringDy65 + 2 smidges = -3. To nudge again, change one number.
 
 // ====================================================================== footer toggle 20% smaller, notch fading to 80% (v5.13, #45) --
-/** The TV Shows / Movies toggle is drawn at this fraction of its v5.12 size: CSS `--ts` on .toggle scales its height, label, emoji, padding and width cap together (a test compares them). */
+/** The TV Shows / Movies toggle is drawn at this fraction of its v5.12 size: CSS `--ts` (in :root) scales its height, label, emoji, padding and width cap together (a test compares them). */
 export const TOGGLE_SCALE = 0.8;
 /** The notch is fully opaque (alpha 1) at its top, where it joins the black top band, and this opaque at its bottom edge (CSS `--notch-a`, a test compares them). */
 export const NOTCH_ALPHA_BOTTOM = 0.8;

@@ -41,7 +41,7 @@ CSS are removed, not hidden: git history (`7c4c644`) has it, and no `#/coverflow
 - **Footer.** The 📺 TV Shows / 🍿 Movies pill is fixed to the bottom of the screen: centred, at most 680 px
   wide, padded by `env(safe-area-inset-bottom)`, 64 px or taller targets (68 px on iPhone portrait, 79 px on
   iPad). It has its own dark pill background and no full-width strip. Every page keeps bottom padding equal to
-  the measured footer height (`--dock`), so the last row is never hidden behind it. On a detail page the
+  the footer height (`--dock`: one CSS calc of the safe area, 12 px and the toggle (its button's `min-height` plus the pill's padding, times `--ts`), so it is right from the first paint and no script measures it), so the last row is never hidden behind it. On a detail page the
   footer stays and shows the tab of that page's kind (a show presses TV Shows); tapping a tab leaves the page for
   that tab's grid.
 - **Home is "neither tab selected".** The brand button is gone. Home (Favorites, then everything) is

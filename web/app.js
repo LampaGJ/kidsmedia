@@ -68,6 +68,7 @@ function setChildren(parent, nodes) {
   if (sameSequence([...parent.children], nodes)) return false;
   parent.replaceChildren(...nodes); return true;
 }
+const iconNodes = new Map();   // glyph name -> its <span><svg> parsed once; icon() hands out clones, so the markup is parsed once per glyph, not once per use
 const ICONS = {
   play: ['fill', playPath()],   // #78: the one Play path (lib.js: PLAY_SHIFT moves it left inside its box); every icon('play') uses it
   back: ['', 'M15 5l-7 7 7 7'],
@@ -95,10 +96,14 @@ const ICONS = {
   sliders: ['fill', 'M4.2 4.4h15.6a1.1 1.1 0 0 1 0 2.2H4.2a1.1 1.1 0 0 1 0-2.2ZM12.1 5.5a2.9 2.9 0 1 1 5.8 0 2.9 2.9 0 1 1-5.8 0ZM4.2 10.9h15.6a1.1 1.1 0 0 1 0 2.2H4.2a1.1 1.1 0 0 1 0-2.2ZM5.1 12a2.9 2.9 0 1 1 5.8 0 2.9 2.9 0 1 1-5.8 0ZM4.2 17.4h15.6a1.1 1.1 0 0 1 0 2.2H4.2a1.1 1.1 0 0 1 0-2.2ZM11.1 18.5a2.9 2.9 0 1 1 5.8 0 2.9 2.9 0 1 1-5.8 0Z'],
 };
 const icon = (name) => {
-  const [cls, d] = ICONS[name];
-  const s = h('span', { 'aria-hidden': 'true', style: 'display:contents' });
-  s.innerHTML = `<svg viewBox="0 0 24 24" class="${cls}" width="32" height="32" data-g="${name}"><path d="${d}"/></svg>`;
-  return s;
+  let s = iconNodes.get(name);
+  if (!s) {
+    const [cls, d] = ICONS[name];
+    s = h('span', { 'aria-hidden': 'true', style: 'display:contents' });
+    s.innerHTML = `<svg viewBox="0 0 24 24" class="${cls}" width="32" height="32" data-g="${name}"><path d="${d}"/></svg>`;
+    iconNodes.set(name, s);
+  }
+  return s.cloneNode(true);
 };
 
 const S = { ps: null, media: new Map(), under: null, playing: false, cb: null, lib: null, v: '', movies: [], shows: [], items: [], byKey: new Map(), cards: new Map(), scope: 'all', cur: null, i: null, backHint: false, lastRand: null, lastTouch: 0 };
@@ -1692,13 +1697,10 @@ async function boot() {
     if (!a || e.defaultPrevented) return;
     e.preventDefault(); location.hash = a.getAttribute('href'); route();
   });
-  $('#retry').addEventListener('click', () => location.reload());
   addEventListener('hashchange', route);
   addEventListener('popstate', route);
   addEventListener('pageshow', () => { if (S.lib) renderRows(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && S.lib) renderRows(); });
-  const dock = $('#dock');                    // keep the bottom padding equal to the real footer height, so nothing hides behind it
-  new ResizeObserver(() => { if (dock.offsetHeight) document.documentElement.style.setProperty('--dock', dock.offsetHeight + 'px'); }).observe(dock);
   // The footer toggle's geometry is static CSS from the first paint (#48): --tp is a calc() of the pill's own width (container units) and fixed label boxes, nothing is measured or written here.
   const libP = (async () => {
     try { const r = await fetch('/data/library.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return await r.json(); } catch { return null; }

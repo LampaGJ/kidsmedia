@@ -1918,10 +1918,9 @@ test('#44 glyph shifts: the CSS carries exactly the measured numbers in GLYPH_SH
 
 import { TOGGLE_SCALE, NOTCH_ALPHA_BOTTOM, pullFrame, PULL_SIZE, PULL_DEAD, PULL_MIN, PULL_SPIN_MS, PULL_FIRE as PF45 } from '../web/lib.js';
 test('#45 footer toggle: every length is its v5.12 value times one scale token, the pill is a black to dark gray gradient at 80% over a blur, on the pill itself', () => {
-  const tg = rulesOf(CSS).find((r) => r.sel === '.toggle');
-  assert.equal(Number(tg.body.match(/--ts:\s*([\d.]+)/)[1]), TOGGLE_SCALE); assert.equal(TOGGLE_SCALE, 0.8);
+  const tg = rulesOf(CSS).find((r) => r.sel === '.toggle'), rootBody = rulesOf(CSS).find((r) => r.sel === ':root').body;
+  assert.equal(Number(rootBody.match(/--ts:\s*([\d.]+)/)[1]), TOGGLE_SCALE); assert.equal(TOGGLE_SCALE, 0.8);
   assert.ok(/width: min\(100%, calc\(680px \* var\(--ts\)\)\)/.test(tg.body) && /padding: calc\(6px \* var\(--ts\)\)/.test(tg.body));
-  const rootBody = rulesOf(CSS).find((r) => r.sel === ':root').body;
   assert.ok(/--glass-bg: linear-gradient\(180deg, rgba\(0,0,0,\.8\), rgba\(28,28,30,\.8\)\)/.test(rootBody), '#000 to #1c1c1e, each at 80% (the shared token since #70)');
   assert.ok(/--glass-blur: blur\(14px\)/.test(rootBody) && /background: var\(--glass-bg\)/.test(tg.body) && /-webkit-backdrop-filter: var\(--glass-blur\)/.test(tg.body) && /[^-]backdrop-filter: var\(--glass-blur\)/.test(tg.body), 'the blur, on the pill itself');
   assert.ok(!/transform|filter:\s/.test(tg.body.replace(/backdrop-filter[^;]*;/g, '')), 'no transform on the blur layer');
@@ -1931,6 +1930,17 @@ test('#45 footer toggle: every length is its v5.12 value times one scale token, 
   // the 44 px tap floor: the smallest button height at scale
   assert.ok(Math.min(68, 64) * TOGGLE_SCALE >= 44, 'the smallest toggle button is still at least 44 px tall');
   assert.ok(/\.dock \{[^}]*calc\(var\(--sab\) \+ 12px\)/.test(CSS) && /orientation: portrait\) and \(max-width: 744px\) \{ \.dock \{ padding-left: calc\(var\(--padx\) \/ 2\)/.test(CSS), 'the safe-area bottom and the phone inset stay');
+  // --dock (the footer's height, which every page's bottom padding reads) is one calc tied to the toggle button's size: its button constant is the button's min-height constant, its 12 px are the pill's 2 x 6 px padding, and the dock's own bottom padding is the safe area plus 12 px; a phone on its side swaps in the 64 px button
+  const btnPort = CSS.match(/\.toggle button \{[^}]*min-height: calc\((clamp\(68px, 9\.5vw, 96px\)) \* var\(--ts\)\)/)[1], btnLand = CSS.match(/@media \(max-height: 520px\) \{ \.toggle button \{ min-height: calc\((\d+px) \* var\(--ts\)\); \} \}/)[1];
+  assert.ok(rootBody.includes('--dock: calc(var(--sab) + 12px + (' + btnPort + ' + 12px) * var(--ts));'), 'portrait and wide: the dock is the safe area, 12 px, and the toggle (its button and its padding) at --ts');
+  assert.ok(CSS.includes('@media (max-height: 520px) { :root { --dock: calc(var(--sab) + 12px + (' + btnLand + ' + 12px) * var(--ts)); } }') && btnLand === '64px', 'a phone on its side: the 64 px button');
+  assert.equal(Number(tg.body.match(/padding: calc\((\d+)px \* var\(--ts\)\)/)[1]) * 2, 12, 'the pill\'s top and bottom padding are the 12 px of the calc');
+  const appDock = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
+  assert.ok(!/ResizeObserver\(\(\) => \{ if \(dock\.offsetHeight\)/.test(appDock) && !/setProperty\('--dock'/.test(appDock), 'no script measures or writes --dock');
+  // WebKit evidence (claudedocs/research/2026-12-10-simplify-redteam/c11-dock-check.mjs): the calc, resolved to pixels, is the footer's height at the seven viewports, with and without a home-bar inset
+  const dockRes = JSON.parse(readFileSync(new URL('../claudedocs/research/2026-12-10-simplify-redteam/results-c11-dock.json', import.meta.url), 'utf8'));
+  assert.deepEqual(dockRes.rows.map((r) => r.viewport), ['1180x820', '820x1180', '390x844', '320x568', '844x390', '744x1133', '1024x1366']);
+  for (const r of dockRes.rows) assert.ok(Math.abs(r.dockOffsetHeight - r.calcPx) < 1 && r.sab34.diff < 1 && r.workInlineDock === '', r.viewport + ': calc ' + r.calcPx + ' px against offsetHeight ' + r.dockOffsetHeight + ', no inline --dock');
 });
 test('#45 notch: one gradient on the one clipped shape, alpha 1 at the top and NOTCH_ALPHA_BOTTOM at the bottom; tiles stay opaque', () => {
   const st = rulesOf(CSS).find((r) => r.sel === '.strip');
@@ -2060,6 +2070,7 @@ test('toggle geometry is static CSS from the first paint (#48): no measuring, no
   // the loading message is gone: no element, no string, no code that hides it; the friendly error panel stays
   assert.ok(!/Getting the shows ready|id="loading"|getElementById\('loading'\)/.test(html) && !/Getting the shows ready|#loading|'loading'\)/.test(app) && !/#loading/.test(CSS));
   assert.ok(/id="error"/.test(html) && /The shows are asleep/.test(html) && /id="retry"/.test(html) && /\$\('#error'\)\.hidden = false/.test(app));
+  assert.ok(/<button id="retry" class="big" onclick="location\.reload\(\)">Try again<\/button>/.test(html) && !app.includes('#retry'), 'Try again reloads from the markup (reload keeps the hash; an anchor to ./ would drop it); no script listener');
 });
 
 import { togglePopWanted, togglePopNext, TOGGLE_POP_DELAY_MS, TOGGLE_POP_FAILSAFE_MS } from '../web/lib.js';
@@ -3277,6 +3288,7 @@ test('#78: one path, one named shift; every icon(play) uses it; the notch keeps 
   assert.ok(/play: \['fill', playPath\(\)\]/.test(app) && !/M7 4\.5v15/.test(app) && !/M4\.4 4\.5/.test(app), 'the icon table builds the path from lib.js and holds no copy');
   for (const call of app.match(/icon\('play'\)|MENU_ICON = \{ play: 'play'/g) || []) assert.ok(call, call);
   assert.ok((app.match(/icon\('play'\)/g) || []).length >= 6 && !/<path d="M[\d.]+ [\d.]+v15l13/.test(app), 'every play glyph goes through icon()');
+  assert.ok(/const iconNodes = new Map\(\);/.test(app) && /return s\.cloneNode\(true\);\n\};/.test(app) && (app.match(/\bs\.innerHTML = `<svg viewBox="0 0 24 24"/g) || []).length === 1, 'icon() parses each glyph once and returns clones of it');
   // the notch: the drawn left edge is where the owner approved it; only the size grew
   assert.ok(Math.abs(NOTCH_PLAY_INK.left - NOTCH_PLAY_INK_KEPT) < .01 && NOTCH_PLAY_INK_KEPT === 22.875, 'drawn left edge ' + NOTCH_PLAY_INK.left);
   assert.ok(Math.abs(NOTCH_PLAY_INK.width - 41.33) < .01 && NOTCH_PLAY_TRANSLATE === 9.38);

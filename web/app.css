@@ -27,7 +27,8 @@
   --tb-min: 8px;                                           /* #85, 5.54.1: the thinnest the black top band gets: ONE number, = NOTCH_BAND_MIN in lib.js and the inline .topband height in index.html (a test holds the three equal); 8 px until 5.50.1. To change the band, change these three together */
   --tb: max(var(--tb-min), calc(var(--sat) + var(--ctop) - 24px));   /* the black top band: --tb-min thin, thicker only where the buttons sit lower than the scoop gap (24 px) allows: = notchArc's tb */
   --n: 3; --gap: 18px;                                     /* posters across: 3 in portrait, 5 in landscape */
-  --dock: 120px;                                           /* footer height; app.js replaces it with the measured value */
+  --ts: .8;                                                /* TOGGLE_SCALE (web/lib.js): v5.13 (#45) draws the whole footer toggle at 80% of its v5.12 size: every length of the toggle is its old value times --ts */
+  --dock: calc(var(--sab) + 12px + (clamp(68px, 9.5vw, 96px) + 12px) * var(--ts));   /* footer height, from the first paint: the safe area plus the dock's 12 px, plus the toggle (its button's min-height below and the pill's 2 x 6 px padding, both times --ts); the landscape phone block below swaps the 68 to 96 px button for its 64 px one */
   --top: calc(var(--sat) + var(--ctop) + var(--sb) + 8px); /* clear zone under the corner buttons */
   /* z-index scale: one place, in paint order. A fixed layer takes its number from here, never a literal. */
   --z-glow: -1; --z-under: -1; --z-back: 15; --z-dock: 18; --z-strip: 20; --z-scrim: 25; --z-results: 29; --z-controls: 30;
@@ -37,6 +38,7 @@
   --fs-body: clamp(22px, 3.4vw, 30px);
   --fs-small: clamp(20px, 2.6vw, 26px);
 }
+@media (max-height: 520px) { :root { --dock: calc(var(--sab) + 12px + (64px + 12px) * var(--ts)); } }   /* a phone on its side: the toggle button is 64 px (the .toggle button rule in the same media query) */
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 /* Child-proof touch (#37): no pinch zoom and no double-tap zoom anywhere (pan only), no long-press callout, no text selection or image drag except in an input. touch-action is
@@ -89,9 +91,9 @@ svg.solid { fill: currentColor; }   /* filled and still stroked (round joins), s
    real labels), the pill is a size container (its width is fixed by its own rule, so the containment changes nothing), and --tp = tabPad() of lib.js written as a calc() of the pill's
    content width (100cqw): p = (inner - w1 - w2) / (4 - TAB_OVERLAP), clamped to 22 to 64 px. Nothing is measured and no script writes a length. */
 .toggle {
-  --ts: .8; --fs: calc(clamp(22px, 5.2vw, 44px) * var(--ts)); --w1: 6.4; --w2: 5.05;   /* label box widths in em of --fs (measured: 6.38 to 6.40 and 5.02 to 5.05 at 34 px and up) */
+  --fs: calc(clamp(22px, 5.2vw, 44px) * var(--ts)); --w1: 6.4; --w2: 5.05;   /* label box widths in em of --fs (measured: 6.38 to 6.40 and 5.02 to 5.05 at 34 px and up) */
   --tp: clamp(22px, calc((100cqw - (var(--w1) + var(--w2)) * var(--fs)) / 3.5), 64px);
-  container-type: inline-size;                                       /* --ts = TOGGLE_SCALE (web/lib.js): v5.13 (#45) draws the whole toggle at 80% of its v5.12 size: every length below is its old value times --ts */
+  container-type: inline-size;                                       /* --ts (:root) = TOGGLE_SCALE: every length below is its v5.12 value times --ts, and --dock (:root) is this pill's height */
   pointer-events: auto; isolation: isolate; width: min(100%, calc(680px * var(--ts))); display: flex; justify-content: center; padding: calc(6px * var(--ts)); border-radius: 999px;
   background: var(--glass-bg);   /* black to dark gray at 80% opacity, over a blur of what scrolls beneath (tokens in :root, shared with the sort pop-out, #70); the pill itself is the blur layer, in no transformed container */
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
