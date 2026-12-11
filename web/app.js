@@ -1055,6 +1055,7 @@ function arriveStrip() {
 // ---- the long-press menu: Play / Restart / Random
 const MENU_ICON = { play: 'play', restart: 'restart', random: 'dice' };
 let menu = null;
+let swallowUntil = 0;   // the page is live the moment the menu's scrim is pressed (the menu closes on pointerdown); the click of that same tap must not reach what lies under it
 function closeTileMenu(refocus = true, picked = null) {
   if (!menu) return;
   const { el, scrim, tile } = menu; menu = null;
@@ -1096,6 +1097,7 @@ function openTileMenu(tile, row, rec, opener = {}) {
   const stop = (e) => {                                       // every dismissal goes through shouldCloseMenu (lib.js): guard window, opener finger, real scroll
     if (!menu || menu.el !== el || !shouldCloseMenu({ openedAt: menu.at, pointerId: menu.pointerId, scrollY: menu.scrollY }, { type: e.type, t: performance.now(), pointerId: e.pointerId, scrollY })) return;
     e.preventDefault(); sfx('tap-poster'); closeTileMenu();
+    if (e.type === 'pointerdown') swallowUntil = performance.now() + 400;
   };
   scrim.addEventListener('pointerdown', stop);                // a tap outside closes it
   scrim.addEventListener('touchmove', stop, { passive: false }); scrim.addEventListener('wheel', stop, { passive: false });   // a scroll attempt closes it
@@ -1619,10 +1621,7 @@ function initGuard() {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';   // #75: the browser never puts a page back at an old offset; every arrival is at the top
   const stop = (e) => { e.preventDefault(); };
   for (const t of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(t, stop, { passive: false });   // WebKit's pinch events
-  document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });       // two fingers never scroll or zoom
   document.addEventListener('contextmenu', (e) => { if (!(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault(); });
-  document.addEventListener('dragstart', stop);
-  document.addEventListener('selectstart', (e) => { if (!(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault(); });
   // one primary finger; a palm is not a tap; a second finger makes the gesture no tap
   let ts = touchState();
   const down = (e) => { ts = touchStep(ts, { type: 'down', id: e.pointerId, primary: e.isPrimary }); };
@@ -1630,10 +1629,15 @@ function initGuard() {
   document.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') down(e); }, true);
   document.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') up(e); }, true);
   document.addEventListener('pointercancel', (e) => { if (e.pointerType === 'touch') up(e); }, true);
-  document.addEventListener('touchstart', (e) => { for (const t of e.changedTouches) if (isPalm(t.radiusX, t.radiusY)) { e.preventDefault(); return; } }, { capture: true, passive: false });
+  document.addEventListener('touchstart', (e) => {   // passive: a palm no longer stops the page scrolling; its tap is dropped at the click handler below
+    const on = [...e.changedTouches].some((t) => isPalm(t.radiusX, t.radiusY));
+    ts = touchStep(ts, { type: 'palm', on, first: e.touches.length === e.changedTouches.length });
+  }, { capture: true, passive: true });
   // the mashing lock: one navigation tap through per MASH_MS; a tap that was part of a multi-finger gesture is dropped
   let lastNav = null;
   document.addEventListener('click', (e) => {
+    if (ts.palm) { e.preventDefault(); e.stopImmediatePropagation(); return; }   // a palm is never a tap, anywhere (the player, the Grown-ups sheet, the search scrim included)
+    if (swallowUntil > performance.now()) { swallowUntil = 0; e.preventDefault(); e.stopImmediatePropagation(); return; }   // the click that follows the tap that dismissed the tile menu
     const t = e.target.closest ? e.target.closest('a[href], button, [role="button"], .card, .ep') : null;
     if (!t || t.closest('.player, .gu, input')) return;
     if (!tapAllowed(ts)) { e.preventDefault(); e.stopImmediatePropagation(); return; }

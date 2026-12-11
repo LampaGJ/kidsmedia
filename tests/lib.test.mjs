@@ -1812,8 +1812,16 @@ test('#37 pure parts: zoom, mashing lock, palm, one primary finger, return home,
   s = touchStep(s, { type: 'down', id: 4 }); assert.equal(tapAllowed(s), true);              // the next single finger clears it
   assert.equal(touchStep(s, { type: 'down', id: 4 }), s);                                    // a repeated down for the same id changes nothing
   s = touchStep({ ids: [9], multi: false }, { type: 'down', id: 1, primary: true }); assert.deepEqual(s.ids, [1]); assert.equal(tapAllowed(s), true);   // a primary touch drops an id left behind by a touch that never lifted
-  s = touchStep({ ids: [7, 8], multi: true }, { type: 'down', id: 5, primary: true }); assert.deepEqual(s, { ids: [5], multi: false });   // ... and the stale multi flag with it
-  s = touchStep({ ids: [1], multi: false }, { type: 'down', id: 2, primary: false }); assert.equal(tapAllowed(s), false);   // a second finger is still not primary: no tap
+  s = touchStep({ ids: [7, 8], multi: true, palm: false }, { type: 'down', id: 5, primary: true }); assert.deepEqual(s, { ids: [5], multi: false, palm: false });   // ... and the stale multi flag with it
+  s = touchStep({ ids: [1], multi: false, palm: false }, { type: 'down', id: 2, primary: false }); assert.equal(tapAllowed(s), false);   // a second finger is still not primary: no tap
+  s = touchState(); assert.deepEqual(s, { ids: [], multi: false, palm: false });
+  s = touchStep(s, { type: 'palm', on: true, first: true }); assert.equal(s.palm, true); assert.equal(tapAllowed(s), true);         // a palm is not `multi`: two-finger taps in the player stay legal
+  s = touchStep(s, { type: 'down', id: 1, primary: true }); assert.equal(s.palm, true);                                               // pointerdown before or after touchstart: a down never resets palm
+  s = touchStep(s, { type: 'up', id: 1 }); assert.equal(s.palm, true);                                                                // still set for the click that follows the lift
+  s = touchStep(s, { type: 'palm', on: false, first: true }); assert.equal(s.palm, false);                                            // the next first finger, not a palm, clears it
+  s = touchStep(s, { type: 'palm', on: true, first: false }); assert.equal(s.palm, true);                                             // a later finger that is a palm raises it
+  s = touchStep(s, { type: 'palm', on: false, first: false }); assert.equal(s.palm, true);                                            // ... and a later finger that is not never lowers it
+  s = touchStep(s, { type: 'palm', on: false, first: true }); assert.equal(s.palm, false);
   assert.equal(shouldReturnHome(null, 1e9, false), false);
   assert.equal(shouldReturnHome(0, RETURN_HOME_MS - 1, false), false); assert.equal(shouldReturnHome(0, RETURN_HOME_MS, false), true); assert.equal(shouldReturnHome(0, RETURN_HOME_MS, true), false);
   assert.equal(RETURN_HOME_MS, 180000);
@@ -1826,13 +1834,20 @@ test('#37 static: strict viewport meta, pan-only touch-action everywhere, callou
   assert.equal(meta, VIEWPORT_META);
   for (const k of ['initial-scale=1', 'minimum-scale=1', 'maximum-scale=1', 'user-scalable=no', 'viewport-fit=cover']) assert.ok(meta.includes(k), k);
   assert.notEqual(VIEWPORT_NUDGE, VIEWPORT_META); assert.ok(VIEWPORT_NUDGE.includes('maximum-scale=1') && VIEWPORT_NUDGE.includes('user-scalable=no'));
-  assert.ok(/html, body, \* \{ touch-action: pan-x pan-y; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;/.test(CSS));
+  assert.ok(/html, body, \* \{ touch-action: pan-x pan-y; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none;/.test(CSS));
   assert.ok(!/touch-action:\s*manipulation/.test(CSS) && !/touch-action:\s*(auto|pinch-zoom)/.test(CSS), 'no rule lets a pinch through');
   assert.ok(/input, textarea \{ -webkit-user-select: text; user-select: text; \}/.test(CSS));
   const inp = rulesOf(CSS).filter((r) => r.sel === '.sbar input').map((r) => r.body).join(' ');
   assert.ok(/font-size:\s*clamp\((\d+)px/.test(inp) && Number(inp.match(/font-size:\s*clamp\((\d+)px/)[1]) >= 16, 'iOS zooms into a field under 16 px');
-  for (const e of ['gesturestart', 'gesturechange', 'gestureend', 'contextmenu', 'dragstart', 'selectstart']) assert.ok(app.includes(`'${e}'`), e);
-  assert.ok(/e\.touches\.length > 1\) e\.preventDefault\(\)/.test(app));
+  for (const e of ['gesturestart', 'gesturechange', 'gestureend', 'contextmenu']) assert.ok(app.includes(`'${e}'`), e);
+  const guard = app.slice(app.indexOf('function initGuard'), app.indexOf('async function boot'));
+  assert.ok(!guard.includes("'touchmove'"), 'no document touchmove listener: a second finger or a palm never stops the page scrolling; pinch stays blocked by touch-action and the viewport meta');
+  assert.ok(!guard.includes("'dragstart'") && !guard.includes("'selectstart'"), 'the document-level dragstart and selectstart listeners are gone: app.css carries -webkit-user-drag: none and user-select: none on every element');
+  assert.ok(/addEventListener\('touchstart', \(e\) => \{[^]*?\}, \{ capture: true, passive: true \}\)/.test(guard) && !/touchstart[^]*?preventDefault/.test(guard.slice(guard.indexOf("'touchstart'"), guard.indexOf('the mashing lock'))), 'the palm listener is passive and never cancels a touch');
+  const clickGuard = guard.slice(guard.indexOf("document.addEventListener('click'"));
+  assert.ok(/addEventListener\('click', \(e\) => \{\n    if \(ts\.palm\) \{ e\.preventDefault\(\); e\.stopImmediatePropagation\(\); return; \}/.test(clickGuard), 'a palm is vetoed first in the click handler, before any target test');
+  assert.ok(clickGuard.indexOf('swallowUntil > performance.now()') > clickGuard.indexOf('ts.palm') && clickGuard.indexOf('swallowUntil > performance.now()') < clickGuard.indexOf('closest('), 'the click that follows a menu-dismissing tap is dropped before the target tests');
+  assert.ok(/if \(e\.type === 'pointerdown'\) swallowUntil = performance\.now\(\) \+ 400;/.test(app), 'the tile menu scrim sets the swallow window on pointerdown only');
   assert.ok(/anchorAction\(history\.state, false\)/.test(app) && /history\.go\(1\)/.test(app) && /S\.i > 1\) \{ history\.back\(\)/.test(app));
   assert.ok(/mashDue\(lastNav, now\)/.test(app) && /tapAllowed\(ts\)/.test(app) && /shouldReturnHome\(/.test(app) && /isZoomed\(vv\.scale\)/.test(app) && /isPalm\(t\.radiusX, t\.radiusY\)/.test(app));
   const exempt = app.match(/if \(t\.closest\('(\.seg-label[^']*)'\)\) return;/);   // a state toggle repeats freely and does not start the navigation lock

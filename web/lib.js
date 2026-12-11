@@ -1420,15 +1420,19 @@ export const isPalm = (rx, ry, max = PALM_RADIUS) => (Number.isFinite(rx) && rx 
  * gesture never counts as a tap (its click is dropped). `multi` is kept after the fingers lift so the click that follows can still see it, and clears when
  * the next first finger lands. ev = { type: 'down' | 'up' | 'cancel', id, primary? }. A down with `primary` (PointerEvent.isPrimary) starts the state afresh: a primary touch
  * begins only when no other touch is active, so an id still in `ids` is stale (a touch that never reached pointerup) and would otherwise make every later tap `multi`.
+ * `palm` is separate from `multi`: ev = { type: 'palm', on, first } comes from touchstart (on: a changed touch is a palm; first: every touch now down is new, so this is
+ * a first finger). A first finger sets `palm` to `on`, any later finger only raises it, and nothing else touches it, so the order of pointerdown and touchstart does not matter.
+ * While `palm` is set the click that follows is dropped, wherever it lands.
  */
-export const touchState = () => ({ ids: [], multi: false });
+export const touchState = () => ({ ids: [], multi: false, palm: false });
 export function touchStep(s, ev) {
+  if (ev.type === 'palm') return { ids: s.ids, multi: s.multi, palm: ev.first ? !!ev.on : s.palm || !!ev.on };
   if (ev.type === 'down') {
-    if (ev.primary) return { ids: [ev.id], multi: false };
+    if (ev.primary) return { ids: [ev.id], multi: false, palm: s.palm };
     if (s.ids.includes(ev.id)) return s;
-    return s.ids.length === 0 ? { ids: [ev.id], multi: false } : { ids: [...s.ids, ev.id], multi: true };
+    return s.ids.length === 0 ? { ids: [ev.id], multi: false, palm: s.palm } : { ids: [...s.ids, ev.id], multi: true, palm: s.palm };
   }
-  return { ids: s.ids.filter((i) => i !== ev.id), multi: s.multi };
+  return { ids: s.ids.filter((i) => i !== ev.id), multi: s.multi, palm: s.palm };
 }
 export const tapAllowed = (s) => !s.multi;
 /** Coming back to the page after hiddenAt (ms, null when it was not hidden): go Home when it was away RETURN_HOME_MS or longer and is not already there. */
