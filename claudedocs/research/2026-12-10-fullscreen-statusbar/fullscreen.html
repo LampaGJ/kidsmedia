@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FS probe: manifest fullscreen</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FS probe fullscreen">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest-fullscreen.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  html, body { margin: 0; background: #000; color: #fff; font: 600 20px/1.35 -apple-system, system-ui, sans-serif; }
+  body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  #insets { position: absolute; visibility: hidden; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  h1 { margin: 12px 16px 6px; font-size: 24px; }
+  #stage { position: relative; margin: 8px 16px; height: 34vh; border-radius: 22px; overflow: hidden; background: linear-gradient(135deg, #5b2be0, #1fb6a8); }
+  #stage:fullscreen, #stage:-webkit-full-screen { margin: 0; height: 100%; border-radius: 0; }
+  #overlay { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: 180px; min-height: 72px; border: 0; border-radius: 36px; background: #ffd23f; color: #1b1140; font: 800 24px system-ui; }
+  .row { display: flex; gap: 12px; margin: 8px 16px; }
+  .row button { flex: 1; min-height: 64px; border: 0; border-radius: 18px; background: #fff; color: #1b1140; font: 800 20px system-ui; }
+  pre { margin: 8px 16px 24px; white-space: pre-wrap; font: 600 17px/1.4 ui-monospace, Menlo, monospace; color: #d6ffe9; }
+</style>
+</head>
+<body>
+<div id="insets"></div>
+<h1>Probe A: manifest "fullscreen"</h1>
+<div id="stage"><button id="overlay" type="button">Overlay layer</button></div>
+<div class="row"><button id="b-stage" type="button">Stage fullscreen</button><button id="b-page" type="button">Page fullscreen</button><button id="b-exit" type="button">Exit</button></div>
+<pre id="out">loading…</pre>
+<script src="probe.js"></script>
+</body>
+</html>
