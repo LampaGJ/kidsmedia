@@ -1625,7 +1625,7 @@ function initGuard() {
   document.addEventListener('selectstart', (e) => { if (!(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault(); });
   // one primary finger; a palm is not a tap; a second finger makes the gesture no tap
   let ts = touchState();
-  const down = (e) => { ts = touchStep(ts, { type: 'down', id: e.pointerId }); };
+  const down = (e) => { ts = touchStep(ts, { type: 'down', id: e.pointerId, primary: e.isPrimary }); };
   const up = (e) => { ts = touchStep(ts, { type: 'up', id: e.pointerId }); };
   document.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') down(e); }, true);
   document.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') up(e); }, true);
@@ -1637,6 +1637,7 @@ function initGuard() {
     const t = e.target.closest ? e.target.closest('a[href], button, [role="button"], .card, .ep') : null;
     if (!t || t.closest('.player, .gu, input')) return;
     if (!tapAllowed(ts)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    if (t.closest('.seg-label, .seg-arrow, .smitem, #tabs button, #sx, .heart, .pill')) return;   // a state toggle repeats freely, and does not start the navigation lock
     const now = performance.now();
     if (!mashDue(lastNav, now)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
     lastNav = now;

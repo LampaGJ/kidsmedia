@@ -1811,6 +1811,9 @@ test('#37 pure parts: zoom, mashing lock, palm, one primary finger, return home,
   assert.deepEqual(s.ids, []); assert.equal(tapAllowed(s), false);                           // still no tap for the click that follows the lift
   s = touchStep(s, { type: 'down', id: 4 }); assert.equal(tapAllowed(s), true);              // the next single finger clears it
   assert.equal(touchStep(s, { type: 'down', id: 4 }), s);                                    // a repeated down for the same id changes nothing
+  s = touchStep({ ids: [9], multi: false }, { type: 'down', id: 1, primary: true }); assert.deepEqual(s.ids, [1]); assert.equal(tapAllowed(s), true);   // a primary touch drops an id left behind by a touch that never lifted
+  s = touchStep({ ids: [7, 8], multi: true }, { type: 'down', id: 5, primary: true }); assert.deepEqual(s, { ids: [5], multi: false });   // ... and the stale multi flag with it
+  s = touchStep({ ids: [1], multi: false }, { type: 'down', id: 2, primary: false }); assert.equal(tapAllowed(s), false);   // a second finger is still not primary: no tap
   assert.equal(shouldReturnHome(null, 1e9, false), false);
   assert.equal(shouldReturnHome(0, RETURN_HOME_MS - 1, false), false); assert.equal(shouldReturnHome(0, RETURN_HOME_MS, false), true); assert.equal(shouldReturnHome(0, RETURN_HOME_MS, true), false);
   assert.equal(RETURN_HOME_MS, 180000);
@@ -1832,6 +1835,11 @@ test('#37 static: strict viewport meta, pan-only touch-action everywhere, callou
   assert.ok(/e\.touches\.length > 1\) e\.preventDefault\(\)/.test(app));
   assert.ok(/anchorAction\(history\.state, false\)/.test(app) && /history\.go\(1\)/.test(app) && /S\.i > 1\) \{ history\.back\(\)/.test(app));
   assert.ok(/mashDue\(lastNav, now\)/.test(app) && /tapAllowed\(ts\)/.test(app) && /shouldReturnHome\(/.test(app) && /isZoomed\(vv\.scale\)/.test(app) && /isPalm\(t\.radiusX, t\.radiusY\)/.test(app));
+  const exempt = app.match(/if \(t\.closest\('(\.seg-label[^']*)'\)\) return;/);   // a state toggle repeats freely and does not start the navigation lock
+  assert.ok(exempt && exempt[1] === '.seg-label, .seg-arrow, .smitem, #tabs button, #sx, .heart, .pill', 'the toggles that are exempt from the mashing lock');
+  assert.ok(!exempt[1].includes('#searchBtn'), 'the search button stays under the lock: a second tap restarts the spoken hint');
+  assert.ok(app.indexOf(exempt[0]) < app.indexOf('const now = performance.now();', app.indexOf('function initGuard')) && app.indexOf('tapAllowed(ts)') < app.indexOf(exempt[0]), 'the exempt list sits after the multi-finger drop and before the lock');
+  assert.ok(/primary: e\.isPrimary/.test(app), 'the pointerdown handler hands isPrimary to touchStep');
   assert.ok(/^\s*initGuard\(\);/m.test(app.slice(app.indexOf('async function boot()'))));
 });
 

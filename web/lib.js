@@ -1418,11 +1418,13 @@ export const isPalm = (rx, ry, max = PALM_RADIUS) => (Number.isFinite(rx) && rx 
 /**
  * The one-primary-finger rule. The first finger down is the primary; a second one down while it is still down marks the whole gesture `multi`, and a multi
  * gesture never counts as a tap (its click is dropped). `multi` is kept after the fingers lift so the click that follows can still see it, and clears when
- * the next first finger lands. ev = { type: 'down' | 'up' | 'cancel', id }.
+ * the next first finger lands. ev = { type: 'down' | 'up' | 'cancel', id, primary? }. A down with `primary` (PointerEvent.isPrimary) starts the state afresh: a primary touch
+ * begins only when no other touch is active, so an id still in `ids` is stale (a touch that never reached pointerup) and would otherwise make every later tap `multi`.
  */
 export const touchState = () => ({ ids: [], multi: false });
 export function touchStep(s, ev) {
   if (ev.type === 'down') {
+    if (ev.primary) return { ids: [ev.id], multi: false };
     if (s.ids.includes(ev.id)) return s;
     return s.ids.length === 0 ? { ids: [ev.id], multi: false } : { ids: [...s.ids, ev.id], multi: true };
   }
