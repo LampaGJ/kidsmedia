@@ -1,0 +1,35 @@
+{
+ "base": "http://kidsmedia.local",
+ "at": "2026-12-12T01:01:12.284Z",
+ "want": "https://www.icloud.com/shortcuts/a960648be5fe4586895fa101d514c168",
+ "online": {
+  "card": {
+   "word": "Install Shortcut",
+   "href": "/ca/KidsMediaSetup.shortcut"
+  },
+  "icloudNavigations": [
+   "https://www.icloud.com/shortcuts/a960648be5fe4586895fa101d514c168"
+  ],
+  "download": null,
+  "ok": true
+ },
+ "icloud_blocked": {
+  "card": {
+   "word": "Install Shortcut",
+   "href": "/ca/KidsMediaSetup.shortcut"
+  },
+  "icloudNavigations": [],
+  "download": "KidsMediaSetup.shortcut",
+  "ok": true
+ },
+ "tap_before_probe_answers": {
+  "card": {
+   "word": "Install Shortcut",
+   "href": "/ca/KidsMediaSetup.shortcut"
+  },
+  "icloudNavigations": [],
+  "download": "KidsMediaSetup.shortcut",
+  "ok": true
+ },
+ "complete": true
+}
