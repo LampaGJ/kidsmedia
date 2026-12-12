@@ -1233,7 +1233,7 @@ test('player controls CSS (#73): every target is at least 64 px, the seek bar\'s
   assert.ok(/flex-wrap: wrap/.test(body('.pbar')) && /flex: 1 1 340px/.test(body('.pseek')), 'one row when wide, two on a phone in portrait');
   const raw = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
   assert.ok(/h\('div', \{ class: 'pctl', 'data-show': '1' \}, close, title, big, err,/.test(raw) && !raw.includes('pcut\''), 'the controls layer holds no empty cutout slot');
-  assert.ok(/h\('div', \{ class: 'pbtns' \}, cutBtn, wand, air, mute, fsBtn\)/.test(raw) && /class: 'pbtn pcutbtn', type: 'button', 'aria-label': 'Magic controls', hidden: true/.test(raw), 'the cutout button sits first in the buttons group, hidden until magic runs');
+  assert.ok(/h\('div', \{ class: 'pbtns' \}, cutBtn, wand, tvBtn, air, mute, fsBtn\)/.test(raw) && /class: 'pbtn pcutbtn', type: 'button', 'aria-label': 'Magic controls', hidden: true/.test(raw), 'the cutout button sits first in the buttons group (then the wand, then the Apple TV button #105), hidden until magic runs');
   assert.ok(!/(^|[^-\w])(\.pctl|\.pbar|\.pbtn|\.bigplay)[^{]*:hover/.test(CSS), 'no hover-only affordance on the controls (touch has no hover)');
 });
 
@@ -3965,7 +3965,7 @@ test('magic (#87): the wand and the cutout button are glyphs of 64 px in the con
   assert.ok(/width: 64px; height: 64px/.test(body('.pbtn')), 'both are .pbtn: 64 px');
   assert.ok(/class: 'pbtn pwand', type: 'button', 'aria-label': 'Magic', 'aria-pressed': 'false', 'data-state': 'off' \}, icon\('wand'\)\)/.test(APPJS), 'the wand: an off look, aria-pressed, a glyph and no words');
   assert.ok(/class: 'pbtn pcutbtn', type: 'button', 'aria-label': 'Magic controls', hidden: true \}, icon\('sliders'\)\)/.test(APPJS), 'the cutout button: hidden until magic runs, a glyph and no words');
-  assert.ok(/h\('div', \{ class: 'pbtns' \}, cutBtn, wand, air, mute, fsBtn\)/.test(APPJS), 'the sliders button sits next to the wand, in the buttons group');
+  assert.ok(/h\('div', \{ class: 'pbtns' \}, cutBtn, wand, tvBtn, air, mute, fsBtn\)/.test(APPJS), 'the sliders button sits next to the wand, in the buttons group');
   assert.ok(/wand: \['fill', /.test(APPJS) && /sliders: \['fill', /.test(APPJS), 'both glyphs are in the icon table, solid');
   assert.ok(/\.pwand\[aria-pressed="true"\] \{ background: var\(--sun\)/.test(readCss(new URL('../web/app.css', import.meta.url), 'utf8')), 'on is the sun, an on and an off look');
   const m = APPJS.slice(APPJS.indexOf('function magicMode('), APPJS.indexOf("document.addEventListener('visibilitychange'"));
@@ -3990,7 +3990,7 @@ test('magic (#87): nothing under /vendor/magic/ is asked for before the first wa
   assert.ok(!/magic|wand/i.test(APPJS.slice(APPJS.indexOf('function openPlayer('), APPJS.indexOf('const wand = h(')).replace(/\/\/[^\n]*/g, '')), 'nothing of magic runs while the player is built, before the wand exists');
 });
 test('magic (#87): every stop path lets go of the camera: wand off, player closed (also a second player opening), video ended, hidden, pagehide', () => {
-  assert.ok(/stop: \(\) => \{ clearTimeout\(hideT\); magic\.stop\('close'\); \}, magic \}/.test(APPJS), 'the player\'s stop stops magic as "close"');
+  assert.ok(/stop: \(\) => \{ clearTimeout\(hideT\); magic\.stop\('close'\); atv\.stop\(\); \}, magic \}/.test(APPJS), 'the player\'s stop stops magic as "close"');
   const close = APPJS.slice(APPJS.indexOf('function closePlayer('), APPJS.indexOf('const backBtn'));
   assert.ok(/if \(S\.player\) \{ S\.player\.stop\(\); S\.player = null; \}/.test(close), 'closePlayer calls it');
   assert.ok(/if \(S\.player\) \{ S\.player\.stop\(\); S\.player\.video\.pause\(\); \}/.test(APPJS), 'so does a second player opening over the first');
@@ -4257,4 +4257,126 @@ test('#92 while the player is open the page behind it is black: html and body bo
   assert.ok(/html:has\(body\.playing\) \{ background: #000; \}/.test(CSS), 'the canvas (html) is black while playing');
   assert.ok(/--bg:\s*#1b1140/.test(CSS) && /<style>body \{ background: #1b1140;/.test(readFileSync(new URL('../web/index.html', import.meta.url), 'utf8')), 'the page itself is still purple');
   assert.ok(!/(^|\n)html \{[^}]*background/.test(CSS), 'no always-on html background: only the playing rule sets one');
+});
+
+// ---------------------------------------------------------------------------------------------------- #105: the Apple TV hand-off
+import * as ATV from '../web/lib.js';
+const dev = (o) => ({ id: 'x', name: 'X', model: 'Apple TV 4K', address: '192.168.68.2', ready: true, reason: null, ...o });
+test('apple tv (#105): the start place is the floored second, 0 under 5 s in and within the last 10 s of the film', () => {
+  assert.equal(ATV.atvHandoffPosition(123.9, 3600), 123);
+  assert.equal(ATV.atvHandoffPosition(4.99, 3600), 0, 'under 5 s in');
+  assert.equal(ATV.atvHandoffPosition(5, 3600), 5, 'exactly 5 s in counts');
+  assert.equal(ATV.atvHandoffPosition(3589.9, 3600), 3589, 'more than 10 s from the end');
+  assert.equal(ATV.atvHandoffPosition(3590, 3600), 0, 'exactly 10 s from the end is within the last 10 s');
+  assert.equal(ATV.atvHandoffPosition(3600, 3600), 0, 'at the end');
+  assert.equal(ATV.atvHandoffPosition(100, NaN), 100, 'a duration that is not known only counts the start rule');
+  assert.equal(ATV.atvHandoffPosition(100, Infinity), 100, 'a live stream');
+  assert.equal(ATV.atvHandoffPosition(NaN, 3600), 0); assert.equal(ATV.atvHandoffPosition(-3, 3600), 0); assert.equal(ATV.atvHandoffPosition(undefined, 3600), 0);
+  assert.equal(ATV.atvHandoffPosition(8, 12), 0, 'a short clip that is within 10 s of its end all the way');
+});
+test('apple tv (#105): the list answer is parsed at the boundary; a wrong shape is null, a bad row is dropped', () => {
+  const ok = ATV.parseAtvDevices({ ok: true, scanning: false, scanned_at: '2026-12-12T10:00:00Z', devices: [{ id: ' A1 ', name: ' Living Room ', model: 'Apple TV 4K', address: '192.168.68.20', ready: true, reason: null }, { id: 'A1', name: 'dup', ready: true }, { name: 'no id' }, null, 7, { id: 'B2', name: 'Den', ready: 'yes', reason: 'not_paired' }] });
+  assert.deepEqual(ok.devices.map((d) => [d.id, d.name, d.ready]), [['A1', 'Living Room', true], ['B2', 'Den', false]], 'trimmed, deduped by id, ready only when exactly true');
+  assert.equal(ok.scanning, false); assert.equal(ok.scannedAt, '2026-12-12T10:00:00Z'); assert.equal(ok.devices[1].reason, 'not_paired');
+  assert.equal(ATV.parseAtvDevices({ ok: true, scanning: true, devices: [] }).scanning, true); assert.equal(ATV.parseAtvDevices({ ok: true, devices: [] }).scannedAt, null);
+  for (const bad of [null, undefined, 'x', 7, [], {}, { ok: false, devices: [] }, { ok: true }, { ok: true, devices: 'no' }]) assert.equal(ATV.parseAtvDevices(bad), null, JSON.stringify(bad));
+});
+test('apple tv (#105): the hand-off answer is parsed at the boundary, and the body is exactly { id, path, position }', () => {
+  assert.deepEqual(ATV.parseAtvPlay({ ok: true, device: 'Living Room' }), { ok: true, device: 'Living Room' });
+  assert.deepEqual(ATV.parseAtvPlay({ ok: false, error: 'busy', message: ' Try later ' }), { ok: false, error: 'busy', message: 'Try later' });
+  for (const bad of [null, undefined, 'ok', 3, {}, { ok: 'true' }]) assert.deepEqual(ATV.parseAtvPlay(bad), { ok: false, error: 'bad_response', message: '' }, JSON.stringify(bad));
+  assert.equal(ATV.parseAtvPlay({ ok: false, message: 'x'.repeat(500) }).message.length, 200, 'a long message is cut');
+  assert.deepEqual(ATV.atvPlayBody('7EB5', 'Shows/Bluey/s01e01.mp4', 123), { id: '7EB5', path: 'Shows/Bluey/s01e01.mp4', position: 123 });
+});
+test('apple tv (#105): ready Apple TVs come first, then by name (case-blind, numbers in order), then by id; the input is not changed', () => {
+  const list = [dev({ id: '3', name: 'zoo room', ready: false }), dev({ id: '2', name: 'Bedroom 10' }), dev({ id: '1', name: 'bedroom 2' }), dev({ id: '4', name: 'Attic', ready: false }), dev({ id: '6', name: 'Kitchen' }), dev({ id: '5', name: 'kitchen' }), dev({ id: '7', name: '', model: 'Apple TV HD' })];
+  const before = JSON.stringify(list);
+  assert.deepEqual(ATV.sortAtvDevices(list).map((d) => d.id), ['7', '1', '2', '5', '6', '4', '3']);
+  assert.equal(JSON.stringify(list), before); assert.deepEqual(ATV.sortAtvDevices(null), []); assert.deepEqual(ATV.sortAtvDevices(undefined), []);
+});
+test('apple tv (#105): the list is asked again every 2 s while it scans and never past 25 s from the scan being asked for', () => {
+  assert.equal(ATV.atvPollDelay(0, true), 2000); assert.equal(ATV.atvPollDelay(23000, true), 2000, 'the last ask lands on 25 s');
+  assert.equal(ATV.atvPollDelay(23001, true), null, 'the next would land past 25 s'); assert.equal(ATV.atvPollDelay(25000, true), null);
+  assert.equal(ATV.atvPollDelay(2000, false), null, 'the scan is done'); assert.equal(ATV.atvPollDelay(NaN, true), null); assert.equal(ATV.atvPollDelay(0, undefined), null);
+  assert.equal(ATV.ATV_PLAY_TIMEOUT_MS, 35000); assert.equal(ATV.ATV_DEVICES_URL, '/state/v1/atv/devices'); assert.equal(ATV.ATV_PLAY_URL, '/state/v1/atv/play');
+});
+test('apple tv (#105): the popup is looking, a list, empty or an error; a list with nothing ready is still a list', () => {
+  const m = (s) => ATV.atvPopupModel({ loaded: true, failed: false, scanning: false, gaveUp: false, devices: [], sending: null, fails: {}, ...s });
+  assert.deepEqual([m({ loaded: false }).kind, m({ loaded: false }).text], ['looking', 'Looking for Apple TVs...'], 'nothing has answered yet');
+  assert.equal(m({ scanning: true }).kind, 'looking', 'a scan runs and found none yet');
+  assert.equal(m({ scanning: true, gaveUp: true }).kind, 'empty', 'the 25 s are over: stop looking');
+  assert.deepEqual([m({}).kind, m({}).text], ['empty', 'No Apple TV found on this Wi-Fi']);
+  assert.deepEqual([m({ failed: true, loaded: false }).kind, m({ failed: true }).text], ['error', 'Could not look for Apple TVs']);
+  const one = m({ scanning: true, devices: [dev({ id: 'a', name: 'Den', ready: false, reason: 'not_paired' })] });
+  assert.equal(one.kind, 'list'); assert.equal(one.more, 'Looking for more...'); assert.equal(one.rows[0].state, 'unset');
+  assert.equal(m({ failed: true, devices: [dev({})] }).kind, 'list', 'a known list wins over a failed refresh');
+  assert.equal(m({ devices: [dev({})] }).more, '', 'no more line once the scan is over');
+  assert.deepEqual(m({ devices: [dev({ id: 'b', name: 'B', ready: false }), dev({ id: 'a', name: 'Z' })] }).rows.map((r) => r.id), ['a', 'b']);
+});
+test('apple tv (#105): a row says its name large, its model small, and in plain words what it can do', () => {
+  assert.deepEqual(ATV.atvRowModel(dev({ id: 'a', name: 'Living Room', model: 'Apple TV 4K' })), { id: 'a', name: 'Living Room', model: 'Apple TV 4K', note: '', fail: '', disabled: false, state: 'ready' });
+  assert.deepEqual(ATV.atvRowModel(dev({ id: 'a', name: '', model: 'Apple TV HD' })).name, 'Apple TV HD'); assert.equal(ATV.atvRowModel(dev({ id: 'a', name: '', model: 'Apple TV HD' })).model, '', 'no repeat of the same words');
+  assert.equal(ATV.atvRowModel(dev({ name: '', model: '' })).name, 'Apple TV');
+  const un = ATV.atvRowModel(dev({ ready: false, reason: 'not_paired' })); assert.deepEqual([un.state, un.note, un.disabled], ['unset', 'Not set up', true]);
+  const un2 = ATV.atvRowModel(dev({ ready: false, reason: 'something_new' }), { sending: 'other' }); assert.deepEqual([un2.state, un2.note], ['unset', 'Not set up'], 'every not-ready row says Not set up, whatever the reason');
+  const send = ATV.atvRowModel(dev({ id: 'a' }), { sending: 'a' }); assert.deepEqual([send.state, send.note, send.disabled], ['sending', 'Sending...', false]);
+  const other = ATV.atvRowModel(dev({ id: 'b' }), { sending: 'a' }); assert.deepEqual([other.state, other.disabled], ['blocked', true], 'the others wait while one sends');
+  const bad = ATV.atvRowModel(dev({ id: 'a' }), { fails: { a: 'Infuse is not on that Apple TV.' } }); assert.deepEqual([bad.state, bad.fail, bad.disabled], ['failed', 'Infuse is not on that Apple TV.', false], 'a refused row can be tried again');
+  assert.equal(ATV.atvRowModel(dev({ id: 'a' }), { sending: 'a', fails: { a: 'old' } }).fail, '', 'a new send clears the old line');
+});
+test('apple tv (#105): a refusal shows the box\'s own message, else a plain line for its code, else a general one', () => {
+  assert.equal(ATV.atvPlayFailText({ ok: false, error: 'busy', message: 'The Apple TV is playing something else.' }), 'The Apple TV is playing something else.');
+  for (const e of ['not_found', 'not_paired', 'unreachable', 'infuse_missing', 'busy', 'timeout', 'bad_request', 'network']) { const t = ATV.atvPlayFailText({ ok: false, error: e, message: '' }); assert.ok(t.length > 10 && /^[A-Z]/.test(t) && /[.]$/.test(t), e + ': ' + t); }
+  assert.equal(ATV.atvPlayFailText({ ok: false, error: 'brand_new', message: '' }), 'That did not work. Try again.'); assert.equal(ATV.atvPlayFailText(null), 'That did not work. Try again.');
+});
+test('apple tv (#105): the popup sits above the bar with its right edge on the button, and never leaves the bar or the stage', () => {
+  // a wide bar (iPad portrait: 820 wide, bar 16..804, buttons at the far right): right edge on the button's right edge, 440 wide
+  const p = ATV.atvPopupPlace({ barLeft: 16, barRight: 804, barTop: 1060, btnLeft: 556, btnRight: 620, topLimit: 0 });
+  assert.deepEqual([p.width, p.right], [440, 184]); assert.equal(p.caret, 440 - 32 - 9 - 0 > 0 ? p.caret : -1); assert.ok(p.caret >= 26 && p.caret <= 440 - 26 - 18);
+  assert.equal(p.maxHeight, 1060 - 12 - 16);
+  // a phone in portrait: the popup is as wide as the bar, so it is inside the screen by construction
+  const ph = ATV.atvPopupPlace({ barLeft: 12, barRight: 381, barTop: 700, btnLeft: 120, btnRight: 184 });
+  assert.deepEqual([ph.width, ph.right], [369, 0], 'never wider than the bar, never off its left edge'); assert.ok(ph.caret >= 26 && ph.caret <= 369 - 26 - 18);
+  // a button near the bar's left end: the popup is held inside the bar
+  const lf = ATV.atvPopupPlace({ barLeft: 16, barRight: 804, barTop: 500, btnLeft: 40, btnRight: 104 }); assert.equal(lf.right, 804 - 16 - 440, 'the left edge is the bar\'s left edge');
+  // a bar that is short of room above: the popup keeps a floor and scrolls
+  assert.equal(ATV.atvPopupPlace({ barLeft: 0, barRight: 400, barTop: 100, btnLeft: 0, btnRight: 64 }).maxHeight, 136);
+  assert.equal(ATV.atvPopupPlace({ barLeft: 0, barRight: NaN, barTop: 1, btnLeft: 0, btnRight: 1 }), null);
+  assert.equal(ATV.atvPopupPlace({ barLeft: 0, barRight: 800, barTop: 400, btnLeft: 0, btnRight: 64, topLimit: 100 }).maxHeight, 400 - 12 - 16 - 100, 'a stage that starts lower');
+});
+test('apple tv (#105): while the popup is open the controls stay shown with no hide clock, and let go when it closes', () => {
+  const playing = { shown: false, playing: true, hideAt: 5000 };
+  assert.deepEqual(ATV.ctlHold(playing, true), { shown: true, playing: true, hideAt: null });
+  assert.equal(ATV.ctlHold(playing, false), playing); assert.equal(ATV.ctlHold(playing, undefined), playing);
+  const tapped = ATV.ctlStep(ATV.ctlState(), 'play', 0), again = ATV.ctlStep(tapped, 'tap', 1000);
+  assert.equal(again.hideAt, 4000, 'a press inside the popup restarts the clock in ctlStep...'); assert.equal(ATV.ctlHold(again, true).hideAt, null, '...and the hold takes it away again');
+  assert.equal(ATV.ctlStep(ATV.ctlHold(again, true), 'fade', 99999).shown, true, 'no fade can fire while it is held');
+});
+const APP105 = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
+test('apple tv (#105): the button is the fourth in the group, after the wand, always shown, with its own glyph, and it opens on the press', () => {
+  assert.ok(/h\('div', \{ class: 'pbtns' \}, cutBtn, wand, tvBtn, air, mute, fsBtn\)/.test(APP105), 'order: cutBtn, wand, Apple TV, air, mute, full screen');
+  const b = APP105.slice(APP105.indexOf("const tvBtn = h('button'"), APP105.indexOf("const tvBtn = h('button'") + 360);
+  assert.ok(/class: 'pbtn ptv'/.test(b) && /'aria-label': 'Apple TV'/.test(b) && /icon\('tv'\)/.test(b) && !/hidden/.test(b), 'class, label, glyph, not hidden');
+  assert.ok(/tv: \['fill', '/.test(APP105), 'the glyph is in the icon table, solid-filled like the wand');
+  assert.ok(/btn\.addEventListener\('pointerdown', \(e\) => \{[^}]*toggle\(\)/.test(APP105.slice(APP105.indexOf('function atvPicker('))), 'the press opens it on the first frame, not the click after');
+  assert.ok(!/video\.play\(|enterFullscreen/.test(APP105.slice(APP105.indexOf('function atvPicker('), APP105.indexOf('function openPlayer('))), 'the picker itself never starts or fullscreens the video');
+});
+test('apple tv (#105): the hand-off asks the box once, with the contract\'s body, and only a yes from the Apple TV stops the film', () => {
+  const pk = APP105.slice(APP105.indexOf('function atvPicker('), APP105.indexOf('function openPlayer('));
+  assert.ok(/ATV_PLAY_URL/.test(pk) && /atvPlayBody\(/.test(pk) && /atvHandoffPosition\(video\.currentTime, video\.duration\)/.test(pk) && /ATV_PLAY_TIMEOUT_MS/.test(pk));
+  const ok = pk.indexOf('res.ok'); assert.ok(ok > 0, 'the answer is checked');
+  assert.ok(pk.indexOf('video.pause()') > ok && pk.indexOf('goBack()') > pk.indexOf('video.pause()') && pk.indexOf('flushPos') > ok, 'the film is paused, the place saved and the player closed only after the check');
+  assert.equal((pk.match(/video\.pause\(\)/g) || []).length, 1, 'one pause, on success only');
+  assert.ok(/\?refresh=1/.test(pk) && /atvPollDelay\(/.test(pk), 'the scan is asked for on the press and polled by the rule');
+  assert.ok(!/refresh=1/.test(APP105.slice(APP105.indexOf('function openPlayer('), APP105.length).replace(/atvPicker\([\s\S]*?\}\);/, '')), 'nothing outside the picker asks for a scan: opening the player never scans');
+});
+test('apple tv (#105): the popup and the button have no blur, no entrance, never pointer-events none, rows of at least 64 px, and the spinner is on the speed multiplier', () => {
+  const rules = rulesOf(CSS).filter((r) => /(^|[\s,>])\.(patv|ptv)/.test(r.sel));
+  assert.ok(rules.length >= 8, 'the Apple TV rules were found: ' + rules.length);
+  for (const r of rules) { assert.ok(!/backdrop-filter/.test(r.body), r.sel + ' has no blur'); assert.ok(!/pointer-events:\s*none/.test(r.body), r.sel + ' is never pointer-events none'); assert.ok(!/visibility:\s*hidden/.test(r.body), r.sel + ' is never visibility hidden'); }
+  for (const r of rules.filter((x) => !/spin/.test(x.sel))) assert.ok(!/animation:/.test(r.body) && !/transition:\s*[^;]*transform/.test(r.body), r.sel + ' has no entrance and nothing that moves it');
+  const row = rules.find((r) => r.sel === '.patv-row'); assert.ok(row && /min-height:\s*(6[4-9]|[7-9]\d)px/.test(row.body), 'rows are at least 64 px tall');
+  const spin = rules.find((r) => /\.patv-spin$/.test(r.sel)); assert.ok(/animation: patv-spin calc\([^)]*\* var\(--spd\)\)/.test(spin.body), 'the spinner runs on --spd');
+  assert.ok(/@media \(prefers-reduced-motion: reduce\) \{[^}]*\.patv-spin \{ animation: none; \}/.test(CSS), 'the spinner stops under reduced motion; the words stay');
+  assert.ok(/\.patv\[hidden\], \.patv-scrim\[hidden\] \{ display: none; \}/.test(CSS), 'hidden means gone, not an invisible blocker');
 });

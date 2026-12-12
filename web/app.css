@@ -32,7 +32,7 @@
   --top: calc(var(--sat) + var(--ctop) + var(--sb) + 8px); /* clear zone under the corner buttons */
   /* z-index scale: one place, in paint order. A fixed layer takes its number from here, never a literal. */
   --z-glow: -1; --z-under: -1; --z-back: 15; --z-dock: 18; --z-strip: 20; --z-scrim: 25; --z-results: 29; --z-controls: 30;
-  --z-pop: 5; --z-menu-scrim: 59; --z-menu: 60; --z-player: 100; --z-ptr: 40; --z-band: 200; --z-nglow: 201; --z-grown: 80;   /* --z-ptr: the pull-to-refresh disc, above the corner buttons; it only exists with no menu or search open */
+  --z-pop: 5; --z-patv: 1; --z-menu-scrim: 59; --z-menu: 60; --z-player: 100; --z-ptr: 40; --z-band: 200; --z-nglow: 201; --z-grown: 80;   /* --z-ptr: the pull-to-refresh disc, above the corner buttons; it only exists with no menu or search open */
   --fs-h1: clamp(40px, 8.4vw, 80px);
   --fs-big: clamp(26px, 5.2vw, 44px);
   --fs-body: clamp(22px, 3.4vw, 30px);
@@ -360,8 +360,34 @@ html:has(body.playing) { background: #000; }   /* #92: the page canvas is black 
 @keyframes wand-wait { 50% { transform: rotate(calc(var(--mv) * -14deg)) scale(calc(1 + .14 * var(--mv))); } }
 @keyframes wand-nope { 0%, 100% { transform: none; } 20% { transform: translateX(calc(var(--mv) * -10px)); } 40% { transform: translateX(calc(var(--mv) * 9px)); } 60% { transform: translateX(calc(var(--mv) * -6px)); } 80% { transform: translateX(calc(var(--mv) * 3px)); } }
 @media (prefers-reduced-motion: reduce) { .pwand[data-state="starting"] svg { animation: none; } }   /* the breathing loop goes with the other loops; the sun colour still says it is on */
-.pcamslot { position: absolute; inset: 0; }                                   /* the child's slot fills the camera layer; the frame inside it (bottom centre, 45 percent of the height) is set by app.js from cutoutBox */
+.pcamslot { position: absolute; inset: 0; }                                 /* the child's slot fills the camera layer; the frame inside it (bottom centre, 45 percent of the height) is set by app.js from cutoutBox */
 .pcamslot canvas { display: block; width: 100%; height: 100%; }
+/* the Apple TV button and its popup (#105). The button is one more 64 px .pbtn. The popup is a child of the bar, above it: a solid fill and no blur (#104), no entrance and nothing that moves, so the button and every row
+   answer the first touch (#103). Rows are 72 px at least, the name large and bold, the model small. app.js (atvPopupPlace) sets width, right, max-height and --caret from the button's and the bar's boxes. */
+.ptv[aria-expanded="true"] { background: rgba(255,255,255,.18); }
+.patv { position: absolute; z-index: var(--z-patv); right: 0; bottom: calc(100% + 12px); width: min(440px, 100%); max-height: calc(100vh - 200px); display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 30px;
+  background: #2d1d6e; color: #fff; box-shadow: 0 10px 30px rgba(0,0,0,.6), 0 0 0 2px rgba(255,255,255,.28); }
+.patv::after { content: ""; position: absolute; bottom: -8px; right: var(--caret, 30px); width: 18px; height: 18px; background: #2d1d6e; transform: rotate(45deg); border-radius: 0 0 5px 0; }   /* the little pointer under the button's middle; still, never animated */
+.patv[hidden], .patv-scrim[hidden] { display: none; }
+.patv-scrim { position: absolute; inset: 0; }   /* under the bar and the X, over the picture: a press outside the popup closes it and goes no further */
+.patv-list { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+.patv-list:empty, .patv-msg:empty, .patv-more:empty { display: none; }
+.patv-row { flex: none; display: grid; grid-template-columns: 1fr auto; grid-template-areas: "name note" "model note" "fail fail"; align-items: center; column-gap: 14px; width: 100%; min-height: 72px; padding: 10px 20px; border-radius: 22px;
+  background: rgba(255,255,255,.14); color: #fff; text-align: left; }
+.patv-row:active:not(:disabled) { background: rgba(255,255,255,.3); }
+.patv-row:focus-visible { outline: 3px solid var(--sun); outline-offset: -3px; }
+.patv-row:disabled { background: rgba(255,255,255,.06); color: rgba(255,255,255,.55); }
+.patv-row[data-state="sending"] { background: rgba(255,210,63,.24); }
+.patv-name { grid-area: name; font-size: 28px; line-height: 1.12; font-weight: 900; overflow-wrap: anywhere; }
+.patv-model { grid-area: model; font-size: 17px; line-height: 1.2; font-weight: 700; opacity: .78; }
+.patv-note { grid-area: note; align-self: center; font-size: 20px; line-height: 1.1; font-weight: 900; color: #fff; white-space: nowrap; }
+.patv-row[data-state="sending"] .patv-note { color: var(--sun); }
+.patv-fail { grid-area: fail; margin-top: 4px; font-size: 19px; line-height: 1.2; font-weight: 800; color: var(--sun); }
+.patv-msg { flex: none; display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 72px; padding: 10px 18px; text-align: center; font-size: 26px; line-height: 1.15; font-weight: 900; }
+.patv-more { flex: none; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 40px; font-size: 18px; font-weight: 800; opacity: .8; }
+.patv-spin { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 5px solid rgba(255,255,255,.25); border-top-color: #fff; animation: patv-spin calc(1100ms * var(--spd)) linear infinite; }   /* quiet: one slow turn, on the speed multiplier like every loop */
+@keyframes patv-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .patv-spin { animation: none; } }   /* the ring stays, still; the words say the same */
 @media (max-height: 500px) { .bigplay { width: 96px; height: 96px; margin: -48px 0 0 -48px; } }   /* a phone on its side: the big button leaves room for the bar under it */
 
 
