@@ -93,6 +93,43 @@ ck "mDNS watchdog timer active"           systemctl is-active --quiet kidsmedia-
 ck "mDNS watchdog status is fresh (<180 s)" mdns_status_fresh
 ck "mDNS watchdog says ok or healed"      sh -c 'grep -Eq " state=(ok|healed) " /run/kidsmedia-mdns.status'
 
+echo "--- apple tv hand-off (docs/apple-tv.md; read-only: nothing here ever plays anything) ---"
+ATVPY=/opt/kidsmedia-atv/venv/bin/python
+run_as_state() { # the bridge runs as the service's user
+  if [ "$(id -u)" = 0 ]; then runuser -u kidsmediastate -- "$@"; else sudo -n -u kidsmediastate "$@"; fi
+}
+atv_venv_current() { # the venv was built from the requirements file that is deployed now
+  [ "$(sha256sum /opt/kidsmedia/tools/atv-requirements.txt | cut -d' ' -f1)" = "$(cat /opt/kidsmedia-atv/requirements.sha256)" ]
+}
+atv_scan_ok() { # a real scan: read-only, about 20 s on a Zero W
+  run_as_state timeout 60 nice -n 19 $ATVPY -I /opt/kidsmedia/tools/atv_bridge.py scan --json | python3 -c 'import sys, json
+d = json.load(sys.stdin)
+assert d["ok"] is True and isinstance(d["devices"], list)
+for x in d["devices"]:
+    assert set(x) == {"id", "name", "model", "address", "ready", "reason"}'
+}
+atv_devices_ok() { # answers at once from the cache; may start one background scan, which is read-only
+  curl -fsS -m 5 "$WEB/state/v1/atv/devices" | python3 -c 'import sys, json
+d = json.load(sys.stdin)
+assert d["ok"] is True and isinstance(d["scanning"], bool) and isinstance(d["devices"], list)'
+}
+atv_nginx_ok() { # the two routes wait longer than the rest of /state/ (a launch can take 40 s)
+  grep -A20 'location /state/v1/atv/' /etc/nginx/sites-available/kidsmedia | grep -q 'proxy_read_timeout 60s'
+}
+ck "pyatv venv exists ($ATVPY)"            test -x $ATVPY
+ck "pyatv imports in the venv"             $ATVPY -c 'import pyatv'
+ck "venv matches tools/atv-requirements.txt" atv_venv_current
+ck "atv_bridge.py scan --json parses"      atv_scan_ok
+ck "/state/v1/atv/devices answers"         atv_devices_ok
+ck "nginx gives /state/v1/atv/ a 60 s read timeout" atv_nginx_ok
+ck "state unit allows netlink and 160M"    sh -c 'grep -q "^RestrictAddressFamilies=.*AF_NETLINK" /etc/systemd/system/kidsmedia-state.service && grep -q "^MemoryMax=160M" /etc/systemd/system/kidsmedia-state.service'
+# The pairing file is optional (the owner adds it), but when it exists it must be private to the service.
+if [ -e /srv/state/pyatv.conf ]; then
+  ck "pairing file is kidsmediastate:600"  sh -c '[ "$(stat -c %U:%a /srv/state/pyatv.conf)" = kidsmediastate:600 ]'
+else
+  echo "SKIP  no pairing file yet (tools/atv-credentials.sh)"
+fi
+
 echo "--- https (docs/https.md; optional: skipped until tools/make-local-ca.sh --deploy has run) ---"
 TLSD=/etc/ssl/kidsmedia
 if [ ! -s $TLSD/server.crt ]; then

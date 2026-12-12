@@ -31,11 +31,15 @@ PrivateDevices=yes
 ProtectKernelTunables=yes
 ProtectKernelModules=yes
 ProtectControlGroups=yes
-RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+# AF_NETLINK: the Apple TV hand-off (docs/apple-tv.md) runs `ip route get` and a zeroconf scan, and both list the
+# interfaces through netlink; without it the scan finds nothing.
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
 RestrictSUIDSGID=yes
 LockPersonality=yes
-# A Zero W has 426 MB; the service needs a few MB.
-MemoryMax=96M
+# A Zero W has 426 MB. The service needs a few MB, and one Apple TV bridge process (a child in this cgroup)
+# peaked at 49 MB when measured (claudedocs/research/2026-12-12-apple-tv-handoff/); a play request cancels a
+# scan, so two bridges never run at once.
+MemoryMax=160M
 
 [Install]
 WantedBy=multi-user.target

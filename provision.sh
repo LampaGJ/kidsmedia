@@ -463,6 +463,56 @@ phase_state() {
     info "mDNS status: $(cat "$st" 2>/dev/null || echo 'not written yet')"
 }
 
+# ------------------------------------------------ 5c. Apple TV hand-off (#105) --
+# pyatv in its own venv at /opt/kidsmedia-atv/venv. It sits OUTSIDE /opt/kidsmedia because deploy.sh rsyncs that folder with
+# --delete, which would delete a venv inside it on every deploy. Wheels only (--only-binary=:all:): nothing compiles on a Pi Zero W.
+# The venv is stamped with the hash of tools/atv-requirements.txt, so a re-run with the same pins does nothing.
+# A failure here prints a warning and never fails the rest of provisioning: the player's Apple TV button just finds no helper.
+ATV_DIR=/opt/kidsmedia-atv
+ATV_CONF="$STATE_MOUNT/pyatv.conf"
+atv_build() { # every step returns 1 on failure: `set -e` does not reach into a function called from an if
+    local req="$1" venv="$ATV_DIR/venv" stamp="$ATV_DIR/requirements.sha256" want="$2"
+    python3 -c 'import ensurepip' 2>/dev/null || DEBIAN_FRONTEND=noninteractive apt-get install -y python3-venv || return 1
+    install -d -m 0755 "$ATV_DIR" || return 1
+    rm -rf "$venv"
+    python3 -m venv "$venv" || return 1
+    "$venv/bin/pip" install --quiet --only-binary=:all: --no-input --disable-pip-version-check \
+        --extra-index-url https://www.piwheels.org/simple -r "$req" || return 1
+    "$venv/bin/python" -c 'import pyatv' || return 1
+    chmod -R a+rX "$ATV_DIR" || return 1
+    printf '%s\n' "$want" > "$stamp"
+}
+phase_atv() {
+    say "5c. Apple TV hand-off (pyatv venv at $ATV_DIR/venv; docs/apple-tv.md)"
+    local req="$HERE/tools/atv-requirements.txt" venv="$ATV_DIR/venv" stamp="$ATV_DIR/requirements.sha256" want have
+    if [ ! -r "$req" ]; then
+        info "WARNING: $req is missing; the Apple TV helper is not installed"
+        return 0
+    fi
+    want=$(sha256sum "$req" | cut -d' ' -f1)
+    have=$(cat "$stamp" 2>/dev/null || true)
+    if [ -x "$venv/bin/python" ] && [ "$want" = "$have" ] && "$venv/bin/python" -c 'import pyatv' >/dev/null 2>&1; then
+        skip "pyatv venv matches tools/atv-requirements.txt"
+    else
+        info "building the venv (the first build takes about 8 minutes on a Pi Zero W)"
+        if atv_build "$req" "$want"; then
+            info "pyatv venv ready: $("$venv/bin/python" -c 'import pyatv; print(pyatv.const.__version__)' 2>/dev/null)"
+        else
+            rm -rf "$venv" "$stamp"
+            info "WARNING: the pyatv venv could not be built (no network, or a wheel is missing for this Pi); the rest of provisioning goes on."
+            info "         The Apple TV button will find no helper until this phase succeeds: rerun provision.sh with the network up."
+        fi
+    fi
+    # The pairing file is the owner's: tools/atv-credentials.sh puts it here. If it is there, keep it private to the service.
+    if [ -f "$ATV_CONF" ]; then
+        chown kidsmediastate:kidsmediastate "$ATV_CONF" 2>/dev/null || true
+        chmod 600 "$ATV_CONF" 2>/dev/null || true
+        info "pairing file $ATV_CONF ($(stat -c '%U:%G %a' "$ATV_CONF"))"
+    else
+        info "no pairing file yet: run tools/atv-credentials.sh (from the Mac) to set up an Apple TV"
+    fi
+}
+
 # --------------------------------------------------------------- 6. overlay --
 phase_overlay() {
     say "6. Read-only overlay root"
@@ -508,6 +558,7 @@ phase_bootconf
 phase_tuning
 phase_mounts
 phase_state
+phase_atv
 phase_overlay
 
 say "Done"

@@ -536,8 +536,17 @@ class Cache(Base):
         self.assertTrue(self.hub.wait_idle(5))
         self.assertEqual(len(self.bridge.scans()), 2)
 
+    def test_refresh_within_20_seconds_of_a_finished_scan_returns_the_cache(self):
+        self.seed()
+        self.clock.t += S.ATV_REFRESH_MIN_S - 1
+        for _ in range(3):
+            doc = self.hub.devices(refresh=True)
+            self.assertEqual((doc["scanning"], doc["devices"]), (False, [LIVING, BASEMENT]))
+        self.assertEqual(len(self.bridge.scans()), 1)
+
     def test_refresh_starts_a_scan_even_when_the_cache_is_fresh(self):
         self.seed()
+        self.clock.t += S.ATV_REFRESH_MIN_S
         self.bridge.hold = threading.Event()
         self.assertTrue(self.hub.devices(refresh=True)["scanning"])
         self.bridge.hold.set()
@@ -563,6 +572,7 @@ class Cache(Base):
     def test_a_failed_scan_keeps_the_old_list_and_does_not_retry_for_120_seconds(self):
         self.seed()
         self.bridge.scan_error = subprocess.TimeoutExpired(["x"], 40)
+        self.clock.t += S.ATV_REFRESH_MIN_S
         self.assertTrue(self.hub.devices(refresh=True)["scanning"])
         self.hub.wait_idle(5)
         doc = self.hub.devices()
@@ -608,6 +618,7 @@ class Cache(Base):
 
     def test_a_play_request_stops_a_scan_in_flight_and_the_old_list_stays(self):
         self.seed()
+        self.clock.t += S.ATV_REFRESH_MIN_S
         self.bridge.hold = threading.Event()
         self.bridge.started.clear()
         self.assertTrue(self.hub.devices(refresh=True)["scanning"])

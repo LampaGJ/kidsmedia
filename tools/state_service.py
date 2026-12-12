@@ -1047,6 +1047,8 @@ class Store:
 # or scheme. Contract and security note: docs/apple-tv.md.
 
 ATV_CACHE_S = 120                 # a scan is fresh for this long; an older one is refreshed in the background
+ATV_REFRESH_MIN_S = 20            # ?refresh=1 within this long of a finished scan just returns the cache: the page asks on every
+                                  # press of the button, and each scan costs about 20 s of the one CPU that is also streaming the film
 ATV_SCAN_TIMEOUT_S = 40           # hard limit on one scan subprocess (measured on the Zero W: importing pyatv alone takes 14 s)
 ATV_PLAY_TIMEOUT_S = 45           # hard limit on one launch subprocess; nginx waits 60 s for /state/v1/atv/
 ATV_MAX_DEVICES = 16
@@ -1222,6 +1224,7 @@ class AtvHub:
         self._scanned_at: float | None = None   # wall time of the last scan that worked
         self._attempt: float | None = None      # monotonic time of the last scan that started
         self._scanning = False
+        self._finished: float | None = None     # monotonic time the last good scan ended
         self._cancel_scan = threading.Event()
 
     def _argv(self, *args) -> list:
@@ -1232,10 +1235,13 @@ class AtvHub:
     def devices(self, refresh: bool = False) -> dict:
         """The cached scan, at once. Starts one background scan when asked to, or when the cache is empty or stale."""
         with self._cv:
-            stale = self._attempt is None or self.clock() - self._attempt >= ATV_CACHE_S
+            now = self.clock()
+            if refresh and self._finished is not None and now - self._finished < ATV_REFRESH_MIN_S:
+                refresh = False
+            stale = self._attempt is None or now - self._attempt >= ATV_CACHE_S
             if (refresh or stale) and not self._scanning:
                 self._scanning = True
-                self._attempt = self.clock()
+                self._attempt = now
                 threading.Thread(target=self._scan, name="atv-scan", daemon=True).start()
             at = None if self._scanned_at is None else time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(self._scanned_at))
             return {"ok": True, "scanning": self._scanning, "scanned_at": at, "devices": [dict(d) for d in self._devices]}
@@ -1270,6 +1276,7 @@ class AtvHub:
             if found is not None:
                 self._devices = found
                 self._scanned_at = self.wall()
+                self._finished = self.clock()
                 self.log("atv: scan found %d (%d ready)" % (len(found), sum(1 for d in found if d["ready"])))
             self._scanning = False
             self._cv.notify_all()
