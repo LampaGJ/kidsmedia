@@ -163,6 +163,9 @@ check("payload: attrset\\tX\\tshowInShareSheet\\ton" in sh("--dry-run", "attrs",
       "dry-run attrs set payload")
 check("guard  : existing" in sh("--dry-run", "delete", "X").stdout, "dry-run delete does not name the exact-name guard")
 check(sh("--dry-run", "attrs", "get", "X", "bogus").returncode == 2, "a bad attribute does not exit 2")
+check("route  : tools/shortcuts-attrs.sh" in sh("--dry-run", "attrs", "get", "X", "quickActions").stdout, "dry-run attrs get does not name its route")
+_r = sh("attrs", "set", "Not A KidsMedia Name", "quickActions", "on")  # refused before the library is opened
+check(_r.returncode == 1 and "KidsMedia" in _r.stderr, "attrs set on a name that does not start with KidsMedia is not refused")
 check(sh("--dry-run", "delete", "a\tb").returncode == 2, "a tab in a name does not exit 2")
 check(sh("--dry-run", "delete", "").returncode == 2, "an empty name does not exit 2")
 check(sh("--dry-run", "delete").returncode == 2, "delete with no name does not exit 2")

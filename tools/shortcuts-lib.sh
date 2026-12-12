@@ -12,7 +12,7 @@
 #   tools/shortcuts-lib.sh [--dry-run] rename <name> <new>
 #   tools/shortcuts-lib.sh [--dry-run] move <name> <folder>
 #   tools/shortcuts-lib.sh [--dry-run] attrs get <name> <attr>  one of: receivesInputFromSearch showInShareSheet showOnWatch pinInMenuBar onScreenContent quickActions allowWhenLocked
-#   tools/shortcuts-lib.sh [--dry-run] attrs set <name> <attr> on|off
+#   tools/shortcuts-lib.sh [--dry-run] attrs set <name> <attr> on|off   direct route (tools/shortcuts-attrs.sh): only KidsMedia* names; receivesInputFromSearch is read only
 #   tools/shortcuts-lib.sh install [--replace]                  sign shortcuts/dev/lib-helper/KidsMediaLib.xml and import it (one Add Shortcut click)
 #   tools/shortcuts-lib.sh doctor                               Accessibility, the helper in the library, a run of delete on a name that does not exist
 #
@@ -118,6 +118,27 @@ esac
 if [ "$DRY" = 1 ]; then
   [ -n "$HOP" ] || bad "--dry-run applies to the library ops, not to $OP"
   printf 'dry run: nothing touched\nhelper : %s\npayload: %s\\t%s\\t%s\\t%s\nguard  : %s\n' "$HELPER" "$HOP" "$F1" "$F2" "$F3" "$NEEDS"
+  case "$HOP" in attrget|attrset) echo "route  : tools/shortcuts-attrs.sh (WorkflowKit in our own process; the helper is not run and the screen is not touched)" ;; esac
+  exit 0
+fi
+
+# ---- attrs: the direct route (WorkflowKit in our own process) --------------------------------------------------------------
+# Shortcuts refuses to import a helper that holds Get or Set Shortcut Attributes, so attrs uses neither the helper nor the screen.
+# get reads a sqlite backup of the library; set writes the live library and only for shortcuts named KidsMedia*.
+# Evidence and unknowns: claudedocs/research/2026-12-12-shortcuts-attrs-direct/README.md
+if [ "$HOP" = attrget ] || [ "$HOP" = attrset ]; then
+  ATTRS_TOOL="$ROOT/tools/shortcuts-attrs.sh"
+  attr_json() { printf '%s\n' "$1" | grep '^{' | tail -1; }
+  attr_state() { python3 -I -c 'import json,sys; print("on" if json.loads(sys.stdin.read())["attributes"][sys.argv[1]] else "off")' "$F2"; }
+  if [ "$HOP" = attrget ]; then
+    out=$("$ATTRS_TOOL" get "$F1" 2>&1) || fail "attrs get: $out"
+    attr_json "$out" | attr_state || fail "attrs get: no $F2 in the answer"
+    exit 0
+  fi
+  out=$("$ATTRS_TOOL" set "$F1" "$F2" "$F3" --live 2>&1) || fail "attrs set: $out"
+  got=$(attr_json "$out" | attr_state) || fail "attrs set: no $F2 in the answer"
+  [ "$got" = "$F3" ] || fail "attrs set: asked for $F3, the library reads $got"
+  echo "set $F1: $F2 is $got"
   exit 0
 fi
 
@@ -196,7 +217,6 @@ if [ "$OP" = doctor ]; then
 fi
 
 # ---- the library ops -------------------------------------------------------------------------------------------------------------
-case "$HOP" in attrget|attrset) fail "attrs get and attrs set are not available: Shortcuts on this Mac refuses to import a helper that holds Get or Set Shortcut Attributes (\"contains features not supported on this device\", macOS 27.0.1); see shortcuts/README.md" ;; esac
 RUN_ACTIVE=1
 helper_present || fail "$HELPER is not in the library exactly once; run: tools/shortcuts-lib.sh install"
 case "$NEEDS" in

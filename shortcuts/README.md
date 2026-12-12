@@ -200,7 +200,7 @@ After a change, run `python3 -I shortcuts/dev/gen_secure_setup.py shortcuts/Kids
 | `delete <name>` | deletes by exact name | works headless, about 15 s |
 | `rename <name> <new>` | renames | works headless, about 16 s |
 | `move <name> <folder>` | moves into a folder (the folder is given as text) | works headless, about 17 s |
-| `attrs get`, `attrs set` | the seven settings | NOT available: Shortcuts refuses to import a helper that holds either action |
+| `attrs get`, `attrs set` | the seven settings, through `tools/shortcuts-attrs.sh` (WorkflowKit in our own process, no helper and no screen) | `get` reads a backup of the library; `set` writes the live library and only for `KidsMedia*` names; `receivesInputFromSearch` is read only. The helper cannot hold the attribute actions: Shortcuts refuses to import it. Evidence: `claudedocs/research/2026-12-12-shortcuts-attrs-direct/README.md` |
 | `install [--replace]` | signs the XML and imports the helper (the one Add Shortcut click) | works, about 60 s |
 | `doctor` | Accessibility, the helper in the library, a run of `delete` on a name that does not exist | works |
 
