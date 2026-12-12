@@ -1,0 +1,26 @@
+macOS 27.0.1, Shortcuts 10.0
+== baseline
+save=1 types=Watch lockDisabled=0 showInSearch=0 ref.receivesInputFromSearch=0 surfaces=( ) collections=Root,Watch 
+== one change per fresh copy
+addtype ActionExtension                     save=1 types=ActionExtension,Watch lockDisabled=0 showInSearch=0 ref.receivesInputFromSearch=0 surfaces=( ) collections=Root,ShareSheet,Watch 
+      changed columns: Z_OPT: 133 ZSYNCHASH: 7133228373852461067 ZMODIFICATIONDATE: 818783540.96503305 ZSPOTLIGHTSYNCHASH: 4722509196428442151 
+addtype QuickActions                        save=1 types=QuickActions,Watch lockDisabled=0 showInSearch=0 ref.receivesInputFromSearch=0 surfaces=( ) collections=QuickActions,Root,Watch 
+      changed columns: Z_OPT: 133 ZSYNCHASH: -8413088124513177686 ZMODIFICATIONDATE: 818783541.13248098 ZSPOTLIGHTSYNCHASH: -4673145623271835319 
+addtype MenuBar                             save=1 types=MenuBar,Watch lockDisabled=0 showInSearch=0 ref.receivesInputFromSearch=0 surfaces=( ) collections=MenuBar,Root,Watch 
+      changed columns: Z_OPT: 133 ZSYNCHASH: 8659636686428679279 ZMODIFICATIONDATE: 818783541.29279697 ZSPOTLIGHTSYNCHASH: -6548840862954903747 
+addtype Watch                               save=1 types=Watch lockDisabled=0 showInSearch=0 ref.receivesInputFromSearch=0 surfaces=( ) collections=Root,Watch 
+      changed columns: 
+addtype ReceivesOnScreenContent             save=1 types=ReceivesOnScreenContent,Watch lockDisabled=0 showInSearch=0 ref.receivesInputFromSearch=0 surfaces=( ) collections=Root,Watch 
+      changed columns: Z_OPT: 133 ZRECEIVESONSCREENCONTENT: 1 ZSYNCHASH: -6779281814685275639 ZMODIFICATIONDATE: 818783541.63942802 ZSPOTLIGHTSYNCHASH: -7845091383256275378 
+addtype NCWidget                            save=1 types=NCWidget,Watch lockDisabled=0 showInSearch=0 ref.receivesInputFromSearch=0 surfaces=( ) collections=Root,Watch 
+      changed columns: Z_OPT: 133 ZHIDDENFROMWIDGET: 0 ZSYNCHASH: -4887600913818944409 ZMODIFICATIONDATE: 818783541.79479694 ZSPOTLIGHTSYNCHASH: -4167449195314085173 
+addtype Sleep                               save=1 types=Sleep,Watch lockDisabled=0 showInSearch=0 ref.receivesInputFromSearch=0 surfaces=( ) collections=Root,Sleep,Watch 
+      changed columns: Z_OPT: 133 ZSYNCHASH: -8604819599400081052 ZMODIFICATIONDATE: 818783541.95460904 ZSPOTLIGHTSYNCHASH: 6162227977009626490 
+addtype ReceivesInputFromSearch             save=1 types=Watch lockDisabled=0 showInSearch=0 ref.receivesInputFromSearch=0 surfaces=( ) collections=Root,Watch 
+      changed columns: Z_OPT: 133 ZMODIFICATIONDATE: 818783542.13033605 ZSPOTLIGHTSYNCHASH: -2491119459553644647 
+addtype WFWorkflowTypeReceivesInputFromSearchsave=1 types=Watch lockDisabled=0 showInSearch=0 ref.receivesInputFromSearch=0 surfaces=( ) collections=Root,Watch 
+      changed columns: Z_OPT: 135 ZMODIFICATIONDATE: 818783542.28880501 ZSPOTLIGHTSYNCHASH: 4473246902186578291 
+lock 1                                      save=1 types=Watch lockDisabled=1 showInSearch=0 ref.receivesInputFromSearch=0 surfaces=( ) collections=Root,Watch 
+      changed columns: Z_OPT: 135 ZDISABLEDONLOCKSCREEN: 1 ZSYNCHASH: 8286937521349481765 ZMODIFICATIONDATE: 818783542.43719101 ZSPOTLIGHTSYNCHASH: 474322652600810371 
+lock 0                                      save=1 types=Watch lockDisabled=0 showInSearch=0 ref.receivesInputFromSearch=0 surfaces=( ) collections=Root,Watch 
+      changed columns: 
