@@ -1,0 +1,17 @@
+{
+ "complete": true,
+ "entities": [
+  "RootNavigationDestination",
+  "WFWorkflowReference"
+ ],
+ "input": {
+  "bytes": 46157,
+  "sha256": "5739ce168aceece87cc18e620a33bed182429318efd7f0e8bca6a1b7c3d4471a",
+  "source": "/System/Applications/Shortcuts.app/Contents/Resources/Metadata.appintents/extract.actionsdata"
+ },
+ "queries": [
+  "DestinationQuery",
+  "FolderQuery",
+  "WorkflowQuery"
+ ]
+}

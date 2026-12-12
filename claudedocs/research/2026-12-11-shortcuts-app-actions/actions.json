@@ -1,0 +1,301 @@
+{
+ "actions": [
+  {
+   "authenticationPolicy": 0,
+   "description": "Adds a shortcut to your Home Screen as an icon.",
+   "id": "AddShortcutToHomeScreenAction",
+   "isDiscoverable": true,
+   "openAppWhenRun": true,
+   "parameters": [
+    {
+     "detail": "{\"wrapper\": {\"typeName\": \"WFWorkflowReference\"}}",
+     "kind": "entity",
+     "name": "shortcut"
+    },
+    {
+     "detail": "{\"wrapper\": {\"typeIdentifier\": 0}}",
+     "kind": "primitive",
+     "name": "title"
+    },
+    {
+     "detail": "{\"wrapper\": {\"typeIdentifier\": 12}}",
+     "kind": "intents",
+     "name": "image"
+    }
+   ],
+   "title": "Add Shortcut to Home Screen",
+   "workflowActionIdentifier": "com.apple.shortcuts.AddShortcutToHomeScreenAction"
+  },
+  {
+   "authenticationPolicy": 0,
+   "description": "Opens the icon editor for a shortcut",
+   "id": "ChangeShortcutIconAction",
+   "isDiscoverable": true,
+   "openAppWhenRun": true,
+   "parameters": [
+    {
+     "detail": "{\"wrapper\": {\"typeName\": \"WFWorkflowReference\"}}",
+     "kind": "entity",
+     "name": "shortcut"
+    }
+   ],
+   "title": "Change Shortcut Icon",
+   "workflowActionIdentifier": "com.apple.shortcuts.ChangeShortcutIconAction"
+  },
+  {
+   "authenticationPolicy": 0,
+   "description": "Creates a new Shortcuts folder",
+   "id": "CreateFolderAction",
+   "isDiscoverable": true,
+   "openAppWhenRun": false,
+   "parameters": [
+    {
+     "detail": "{\"wrapper\": {\"typeIdentifier\": 0}}",
+     "kind": "primitive",
+     "name": "name"
+    }
+   ],
+   "title": "Create Folder",
+   "workflowActionIdentifier": "com.apple.shortcuts.CreateFolderAction"
+  },
+  {
+   "authenticationPolicy": 0,
+   "description": "Creates an iCloud link for a shortcut that can be shared",
+   "id": "CreateShortcutiCloudLinkAction",
+   "isDiscoverable": true,
+   "openAppWhenRun": false,
+   "parameters": [
+    {
+     "detail": "{\"wrapper\": {\"typeName\": \"WFWorkflowReference\"}}",
+     "kind": "entity",
+     "name": "shortcut"
+    }
+   ],
+   "title": "Create iCloud Link for Shortcut",
+   "workflowActionIdentifier": "com.apple.shortcuts.CreateShortcutiCloudLinkAction"
+  },
+  {
+   "authenticationPolicy": 0,
+   "description": "Creates a new empty shortcut",
+   "id": "CreateWorkflowAction",
+   "isDiscoverable": true,
+   "openAppWhenRun": false,
+   "parameters": [
+    {
+     "detail": "{\"wrapper\": {\"typeIdentifier\": 0}}",
+     "kind": "primitive",
+     "name": "name"
+    }
+   ],
+   "title": "Create Shortcut",
+   "workflowActionIdentifier": "com.apple.shortcuts.CreateWorkflowAction"
+  },
+  {
+   "authenticationPolicy": 0,
+   "description": "Deletes shortcuts from your library",
+   "id": "DeleteWorkflowAction",
+   "isDiscoverable": true,
+   "openAppWhenRun": false,
+   "parameters": [
+    {
+     "detail": "{\"wrapper\": {\"capabilities\": 3, \"memberValueType\": {\"entity\": {\"wrapper\": {\"typeName\": \"WF",
+     "kind": "array",
+     "name": "entities"
+    }
+   ],
+   "title": "Delete Shortcuts",
+   "workflowActionIdentifier": "com.apple.shortcuts.DeleteWorkflowAction"
+  },
+  {
+   "authenticationPolicy": 0,
+   "description": "Generates a new shortcut from a text description using Apple Intelligence.",
+   "id": "GenerateShortcutAction",
+   "isDiscoverable": true,
+   "openAppWhenRun": true,
+   "parameters": [
+    {
+     "detail": "{\"wrapper\": {\"typeIdentifier\": 0}}",
+     "kind": "primitive",
+     "name": "prompt"
+    },
+    {
+     "detail": "{\"wrapper\": {\"typeIdentifier\": 0}}",
+     "kind": "primitive",
+     "name": "answer"
+    }
+   ],
+   "title": "Generate Shortcut",
+   "workflowActionIdentifier": "com.apple.shortcuts.GenerateShortcutAction"
+  },
+  {
+   "authenticationPolicy": 0,
+   "description": "Get a shortcut\u2019s settings.",
+   "id": "GetShortcutAttributesAction",
+   "isDiscoverable": true,
+   "openAppWhenRun": false,
+   "parameters": [
+    {
+     "detail": "{\"wrapper\": {\"identifier\": \"ShortcutAttribute\"}}",
+     "kind": "linkEnumeration",
+     "name": "attribute"
+    },
+    {
+     "detail": "{\"wrapper\": {\"typeName\": \"WFWorkflowReference\"}}",
+     "kind": "entity",
+     "name": "shortcut"
+    }
+   ],
+   "title": "Get Shortcut Attributes",
+   "workflowActionIdentifier": "com.apple.shortcuts.GetShortcutAttributesAction"
+  },
+  {
+   "authenticationPolicy": 0,
+   "description": "Move shortcuts to a specified folder.",
+   "id": "MoveShortcutToFolderAction",
+   "isDiscoverable": true,
+   "openAppWhenRun": false,
+   "parameters": [
+    {
+     "detail": "{\"wrapper\": {\"capabilities\": 3, \"memberValueType\": {\"entity\": {\"wrapper\": {\"typeName\": \"WF",
+     "kind": "array",
+     "name": "shortcuts"
+    },
+    {
+     "detail": "{\"wrapper\": {\"typeName\": \"RootNavigationDestination\"}}",
+     "kind": "entity",
+     "name": "folder"
+    }
+   ],
+   "title": "Move Shortcut",
+   "workflowActionIdentifier": "com.apple.shortcuts.MoveShortcutToFolderAction"
+  },
+  {
+   "authenticationPolicy": 0,
+   "description": "Opens a page within the Shortcuts app",
+   "id": "OpenNavigationDestinationAction",
+   "isDiscoverable": true,
+   "openAppWhenRun": true,
+   "parameters": [
+    {
+     "detail": "{\"wrapper\": {\"typeName\": \"RootNavigationDestination\"}}",
+     "kind": "entity",
+     "name": "target"
+    }
+   ],
+   "title": "Open Folder",
+   "workflowActionIdentifier": "com.apple.shortcuts.OpenNavigationDestinationAction"
+  },
+  {
+   "authenticationPolicy": 0,
+   "description": "Opens the editor for a shortcut",
+   "id": "OpenWorkflowAction",
+   "isDiscoverable": true,
+   "openAppWhenRun": true,
+   "parameters": [
+    {
+     "detail": "{\"wrapper\": {\"typeName\": \"WFWorkflowReference\"}}",
+     "kind": "entity",
+     "name": "target"
+    }
+   ],
+   "title": "Open Shortcut",
+   "workflowActionIdentifier": "com.apple.shortcuts.OpenWorkflowAction"
+  },
+  {
+   "authenticationPolicy": 0,
+   "description": "Renames a shortcut to the specified name.",
+   "id": "RenameShortcutAction",
+   "isDiscoverable": true,
+   "openAppWhenRun": false,
+   "parameters": [
+    {
+     "detail": "{\"wrapper\": {\"typeName\": \"WFWorkflowReference\"}}",
+     "kind": "entity",
+     "name": "shortcut"
+    },
+    {
+     "detail": "{\"wrapper\": {\"typeIdentifier\": 0}}",
+     "kind": "primitive",
+     "name": "name"
+    }
+   ],
+   "title": "Rename Shortcut",
+   "workflowActionIdentifier": "com.apple.shortcuts.RenameShortcutAction"
+  },
+  {
+   "authenticationPolicy": 0,
+   "description": "Searches your shortcuts library",
+   "id": "SearchShortcutsAction",
+   "isDiscoverable": true,
+   "openAppWhenRun": true,
+   "parameters": [
+    {
+     "detail": "{\"wrapper\": {\"typeIdentifier\": 0}}",
+     "kind": "primitive",
+     "name": "searchPhrase"
+    },
+    {
+     "detail": "{\"wrapper\": {\"typeName\": \"RootNavigationDestination\"}}",
+     "kind": "entity",
+     "name": "folder"
+    }
+   ],
+   "title": "Search Shortcuts",
+   "workflowActionIdentifier": "com.apple.shortcuts.SearchShortcutsAction"
+  },
+  {
+   "authenticationPolicy": 0,
+   "description": "Modify a shortcut\u2019s settings",
+   "id": "SetShortcutAttributesAction",
+   "isDiscoverable": true,
+   "openAppWhenRun": false,
+   "parameters": [
+    {
+     "detail": "{\"wrapper\": {\"identifier\": \"SetShortcutAttributesOperation\"}}",
+     "kind": "linkEnumeration",
+     "name": "operation"
+    },
+    {
+     "detail": "{\"wrapper\": {\"identifier\": \"ShortcutAttribute\"}}",
+     "kind": "linkEnumeration",
+     "name": "attribute"
+    },
+    {
+     "detail": "{\"wrapper\": {\"typeName\": \"WFWorkflowReference\"}}",
+     "kind": "entity",
+     "name": "shortcut"
+    },
+    {
+     "detail": "{\"wrapper\": {\"typeIdentifier\": 1}}",
+     "kind": "primitive",
+     "name": "state"
+    }
+   ],
+   "title": "Set Shortcut Attributes",
+   "workflowActionIdentifier": "com.apple.shortcuts.SetShortcutAttributesAction"
+  },
+  {
+   "authenticationPolicy": 0,
+   "description": "Stops the shortcut if it is currently running.",
+   "id": "StopWorkflowAction",
+   "isDiscoverable": true,
+   "openAppWhenRun": false,
+   "parameters": [
+    {
+     "detail": "{\"wrapper\": {\"typeIdentifier\": 0}}",
+     "kind": "primitive",
+     "name": "runningContextIdentifier"
+    }
+   ],
+   "title": "Stop Shortcut",
+   "workflowActionIdentifier": "com.apple.shortcuts.StopWorkflowAction"
+  }
+ ],
+ "complete": true,
+ "count": 15,
+ "input": {
+  "bytes": 46157,
+  "sha256": "5739ce168aceece87cc18e620a33bed182429318efd7f0e8bca6a1b7c3d4471a",
+  "source": "/System/Applications/Shortcuts.app/Contents/Resources/Metadata.appintents/extract.actionsdata"
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "complete": true,
+ "enums": {
+  "SetShortcutAttributesOperation": [
+   {
+    "id": "turn",
+    "title": "Turn"
+   },
+   {
+    "id": "toggle",
+    "title": "Toggle"
+   }
+  ],
+  "ShortcutAttribute": [
+   {
+    "id": "receivesInputFromSearch",
+    "title": "Receive Input From Search/Spotlight"
+   },
+   {
+    "id": "showInShareSheet",
+    "title": "Show in Share Sheet"
+   },
+   {
+    "id": "showOnWatch",
+    "title": "Show on Apple Watch"
+   },
+   {
+    "id": "pinInMenuBar",
+    "title": "Pin in Menu Bar"
+   },
+   {
+    "id": "onScreenContent",
+    "title": "Receive What\u2019s On Screen"
+   },
+   {
+    "id": "quickActions",
+    "title": "Use as Quick Action"
+   },
+   {
+    "id": "allowWhenLocked",
+    "title": "Allow Running When Locked"
+   }
+  ]
+ },
+ "input": {
+  "bytes": 46157,
+  "sha256": "5739ce168aceece87cc18e620a33bed182429318efd7f0e8bca6a1b7c3d4471a",
+  "source": "/System/Applications/Shortcuts.app/Contents/Resources/Metadata.appintents/extract.actionsdata"
+ }
+}
