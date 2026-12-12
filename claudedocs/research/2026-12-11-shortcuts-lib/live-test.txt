@@ -1,0 +1,23 @@
+start: 422 shortcuts, 1 names starting KidsMediaLib: KidsMediaLib 
+[create KidsMediaLibProbe] rc=0 3s: created: KidsMediaLibProbe
+PASS create: 'shortcuts list' shows KidsMediaLibProbe once
+[rename] rc=0 17s: renamed: KidsMediaLibProbe to KidsMediaLibProbe2
+PASS rename: KidsMediaLibProbe2 once, KidsMediaLibProbe gone
+[folder] KidsMediaLibProbeFolder already exists: not created again
+[move] rc=0 17s: moved: KidsMediaLibProbe2 to KidsMediaLibProbeFolder
+PASS move: KidsMediaLibProbe2 is in KidsMediaLibProbeFolder
+[share] rc=0 18s: https://www.icloud.com/shortcuts/2b367f74523042c7b4ccb58fcd6077b0
+PASS share: a link of the right form
+[record before delete] http=200 name/deleted=KidsMediaLibProbe2 deleted=false
+PASS the link is live before the delete (HTTP 200, name KidsMediaLibProbe2)
+[delete] rc=0 17s: deleted: KidsMediaLibProbe2
+PASS delete: KidsMediaLibProbe2 gone from the library
+[record after delete] http=200 name/deleted=KidsMediaLibProbe2 deleted=false
+PASS the link still answers after the library copy was deleted (HTTP 200)
+[negative: the command, missing name] rc=1: ERROR: expected exactly 1 shortcut named 'KidsMediaLibNoSuchName' in 'shortcuts list', found 0; nothing was changed
+PASS negative: the command prints ERROR: and exits 1
+[negative: the helper itself, missing name] ERROR: expected exactly 1 shortcut named KidsMediaLibNoSuchName, found 0; nothing was changed
+PASS negative: the helper itself stops with ERROR: and the library size is unchanged
+end: 422 shortcuts; names starting KidsMediaLib: KidsMediaLib ; folders: KidsMediaLibProbeFolder 
+PASS no name starting KidsMediaLib is left except KidsMediaLib itself
+0 step(s) failed

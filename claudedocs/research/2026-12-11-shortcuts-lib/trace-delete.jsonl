@@ -1,0 +1,3 @@
+{"t":0.1,"surfaces":[],"pressedSoFar":0}
+{"t":12.2,"surfaces":[{"b":"ShortcutsViewService","role":"AXWindow","text":"Allow “KidsMediaLib” to delete 1 shortcut?","buttons":["Show","Cancel","Delete","Delete Always"]}],"pressedSoFar":1}
+{"t":12.6,"surfaces":[{"b":"ShortcutsViewService","role":"AXWindow","text":"Allow “KidsMediaLib” to share 1 shortcut and 1 text item with “Shortcu","buttons":["Show","Don’t Allow","Allow Once","Always Allow"]}],"pressedSoFar":2}

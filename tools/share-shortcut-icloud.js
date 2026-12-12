@@ -598,6 +598,91 @@ var commands = {
     waitFor('the import window to close', function () { return windows(app).every(function (x) { return libraryWindow2(x) || !find(x, byRoleName('AXButton', 'Add Shortcut'), 8); }); }, 15);
     return { added: a[0] };
   },
+  // dump-process <bundle id>: roles, titles and descriptions of every element of the process's windows (read-only exploration helper).
+  'dump-process': function (a) {
+    var apps = $.NSRunningApplication.runningApplicationsWithBundleIdentifier(a[0]);
+    if (apps.count === 0) fail(5, 'no process ' + a[0]);
+    var el = $.AXUIElementCreateApplication(apps.objectAtIndex(0).processIdentifier), wr = copyAttr(el, 'AXWindows'), lines = [];
+    var wins = wr ? ObjC.castRefToObject(wr) : null;
+    for (var i = 0; wins && i < wins.count; i++) dump(wins.objectAtIndex(i), 0, 9, 120, lines);
+    return { tree: lines.join('\n') };
+  },
+  // close-import <name>: close every import window whose heading is exactly <name> (a window left behind by a refused import); never presses Add Shortcut.
+  'close-import': function (a) {
+    var app = appEl(), closed = 0;
+    windows(app).forEach(function (w) {
+      if (libraryWindow2(w) || !find(w, byRoleName('AXButton', 'Add Shortcut'), 8)) return;
+      if (!find(w, function (e) { return role(e) === 'AXHeading' && name(e) === a[0]; }, 8)) return;
+      var sheet = find(w, function (e) { return role(e) === 'AXSheet'; }, 4);
+      var dismiss = sheet && (find(sheet, byRoleName('AXButton', 'OK'), 4) || find(sheet, byRoleName('AXButton', 'Cancel'), 4));
+      if (dismiss) { press(dismiss); sleep(0.4); }
+      var cb = copyAttr(w, 'AXCloseButton');
+      if (cb && press(ObjC.castRefToObject(cb)) === 0) closed++;
+    });
+    return { closed: closed };
+  },
+  // watch <seconds, at most 120> <stop file> <helper name> [trace file] [op]: the bounded answerer of the two surfaces a CLI-run helper raises.
+  // Presses Allow (or Allow Once, never Always Allow; Delete, never Delete Always, while op is delete) on a Privacy alert whose text names the helper in curly quotes, and Share on a "Create iCloud Link" sheet;
+  // every press is by role and exact title, never blind. Ends when the stop file exists or the time is up, never later than 120 s, and then presses Don’t Allow on
+  // any enabled alert of the helper that is still open, so a run that was cut off leaves no alert behind. The optional trace file gets one line each time the surfaces change.
+  watch: function (a) {
+    var secs = Math.min(parseInt(a[0], 10) || 120, 120), stopFile = a[1], helper = a[2] || 'KidsMediaLib', trace = a[3] || '', op = a[4] || '';
+    var started = Date.now(), end = started + secs * 1000, pressed = [], last = '', reason = 'time';
+    var fm = $.NSFileManager.defaultManager;
+    function t() { return Math.round((Date.now() - started) / 100) / 10; }
+    var traceLines = [];
+    function logLine(o) {
+      if (!trace) return;
+      traceLines.push(JSON.stringify(o));
+      $(traceLines.join('\n') + '\n').writeToFileAtomicallyEncodingError(trace, true, $.NSUTF8StringEncoding, null);
+    }
+    // every process that can host the alert: its sheets, and its windows other than the library window (whose 400+ rows are never walked); deny: press Don’t Allow instead of answering
+    var seen = [];
+    function scan(bundle, deny) {
+      var apps = $.NSRunningApplication.runningApplicationsWithBundleIdentifier(bundle);
+      if (apps.count === 0) return;
+      var el = $.AXUIElementCreateApplication(apps.objectAtIndex(0).processIdentifier), wr = copyAttr(el, 'AXWindows');
+      if (!wr) return;
+      var wins = ObjC.castRefToObject(wr), roots = [];
+      for (var i = 0; i < wins.count; i++) {
+        var w = wins.objectAtIndex(i);
+        // an alert is a small window titled Privacy; the editor and library windows of the Shortcuts app are huge trees and are never walked
+        if (bundle !== 'com.apple.shortcuts' || str(w, 'AXTitle') === 'Privacy') roots.push(w);
+        findAll(w, function (e) { return role(e) === 'AXSheet'; }, 3).forEach(function (c) { roots.push(c); }); // the Create iCloud Link sheet sits within three levels of its window
+      }
+      roots.forEach(function (r) {
+        var texts = findAll(r, function (e) { return role(e) === 'AXStaticText'; }, 8).map(function (x) { return str(x, 'AXValue'); });
+        var joined = texts.join(' | ');
+        var buttons = findAll(r, function (e) { return role(e) === 'AXButton'; }, 8);
+        function label(b) { return str(b, 'AXTitle') || str(b, 'AXDescription'); }
+        function btn(title) { for (var j = 0; j < buttons.length; j++) if (label(buttons[j]) === title && bool(buttons[j], 'AXEnabled') !== false) return buttons[j]; return null; }
+        if (!deny) seen.push({ b: bundle.split('.').pop(), role: role(r), text: (texts[0] || '').slice(0, 70), buttons: buttons.map(label).filter(Boolean).slice(0, 6) });
+        var allow = btn('Allow') || btn('Allow Once'), dont = btn('Don’t Allow') || btn('Cancel');
+        // the delete alert (buttons Cancel, Delete, Delete Always) is answered only while a delete is running, and never with Delete Always
+        if (!allow && op === 'delete' && texts.length && /^Allow “[^”]+” to delete 1 shortcut\?$/.test(texts[0])) allow = btn('Delete');
+        if (dont && joined.indexOf('“' + helper + '”') >= 0) {
+          if (deny) pressed.push({ t: t(), surface: 'Privacy alert (denied at the end)', bundle: bundle, text: texts[0].slice(0, 100), err: press(dont) });
+          else if (allow) pressed.push({ t: t(), surface: 'Privacy alert', bundle: bundle, button: label(allow), text: texts[0].slice(0, 100), err: press(allow) });
+          return;
+        }
+        var share = btn('Share'), cancel = btn('Cancel');
+        if (!deny && share && cancel && texts.indexOf('Create iCloud Link') >= 0) {
+          pressed.push({ t: t(), surface: 'Create iCloud Link sheet', bundle: bundle, err: press(share) });
+        }
+      });
+    }
+    while (Date.now() < end) {
+      if (stopFile && fm.fileExistsAtPath($(stopFile))) { reason = 'stop file'; break; }
+      seen = [];
+      WATCHED.forEach(function (b) { scan(b, false); });
+      var snap = JSON.stringify(seen);
+      if (snap !== last) { logLine({ t: t(), surfaces: seen, pressedSoFar: pressed.length }); last = snap; }
+      sleep(0.3);
+    }
+    sleep(0.5);
+    for (var k = 0; k < 2; k++) { WATCHED.forEach(function (b) { scan(b, true); }); sleep(0.4); }
+    return { pressed: pressed, ended: reason, seconds: t() };
+  },
   // restore <view mode> <search text> <sidebar row>
   restore: function (a) {
     var app = appEl(), win = libWin(app);

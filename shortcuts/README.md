@@ -188,6 +188,39 @@ Known limits:
 
 After a change, run `python3 -I shortcuts/dev/gen_secure_setup.py shortcuts/KidsMediaSetup.xml`, then validate (`validate-shortcut --target-platform ios`) and sign (`sign-shortcut --name KidsMediaSetup`, or `shortcuts sign --mode anyone`) the XML, and save the signed file as `shortcuts/KidsMediaSetup.shortcut` with mode 0644. The generator is reproducible: its UUIDs are version 5 UUIDs of the build order, not `uuidgen` draws, so two runs write byte-identical XML (a test holds that, and that `KidsMediaSetup.xml` is what the generator writes now). An edit that adds or removes an action moves the UUIDs after it. The signed file is not reproducible: each signing writes a different signature. A copy of the signed file served by the box (for example under `web/`) has to be copied again after each build, under the same name.
 
+## The Shortcuts library command
+
+`tools/shortcuts-lib.sh` manages the Shortcuts library from the command line with the Shortcuts app's own library actions, which the `shortcuts` command does not expose (the 15 actions in `claudedocs/research/2026-12-11-shortcuts-app-actions/`). It runs ONE helper shortcut, `KidsMediaLib`, with `shortcuts run KidsMediaLib --input-path <file> --output-path <file>`. The helper is `shortcuts/dev/gen_lib_helper.py` (output: `shortcuts/dev/lib-helper/KidsMediaLib.xml`; the first argument of the generator is the output path). The generator is reproducible: its UUIDs are version 5 UUIDs of the build order.
+
+| Op | What it does | Measured on this Mac (macOS 27.0.1, Shortcuts 10.0) |
+|---|---|---|
+| `create <name>` | an empty shortcut | works headless, about 3 s |
+| `folder <name>` | a folder | works headless, about 3 s |
+| `share <name>` | prints the iCloud link | works headless, about 16 s |
+| `delete <name>` | deletes by exact name | works headless, about 15 s |
+| `rename <name> <new>` | renames | works headless, about 16 s |
+| `move <name> <folder>` | moves into a folder (the folder is given as text) | works headless, about 17 s |
+| `attrs get`, `attrs set` | the seven settings | NOT available: Shortcuts refuses to import a helper that holds either action |
+| `install [--replace]` | signs the XML and imports the helper (the one Add Shortcut click) | works, about 60 s |
+| `doctor` | Accessibility, the helper in the library, a run of `delete` on a name that does not exist | works |
+
+First use: `tools/shortcuts-lib.sh install`. Nothing imports a file without the Add Shortcut click, because no Shortcuts action imports. `--dry-run` before an op prints the payload (`op TAB name TAB arg2 TAB arg3`) and exits before anything touches the library or the screen.
+
+The exact-name guard works twice. The command checks `shortcuts list` for the exact name. The helper then walks Get My Shortcuts, keeps each shortcut whose name Is the given name, counts them, and goes on only when the count Is 1. A name that is missing or that exists twice prints `ERROR:` and changes nothing. Case is not part of the command's check, so the helper's count is the second line of defence.
+
+The alerts. A shortcut run from the command line raises Apple's Privacy alerts, and the helper cannot run without answering them. The watcher (`tools/share-shortcut-icloud.js watch`) starts before `shortcuts run`, ends when the run ends (a stop file) or after 120 s, and then presses Don't Allow on any alert of the helper still open. It presses by role and exact title and only when the alert text names `“KidsMediaLib”`:
+
+- "Allow “KidsMediaLib” to share 1 text item with “Shortcuts”?" (create, folder, rename, move): Allow Once.
+- "Allow “KidsMediaLib” to create iCloud link?": Allow Once.
+- "Allow “KidsMediaLib” to copy 1 url, 1 text item, and 1 shortcut to the clipboard?": Allow Once.
+- "Allow “KidsMediaLib” to delete 1 shortcut?" (buttons Cancel, Delete, Delete Always): Delete, only while a delete runs.
+
+It never presses Always Allow or Delete Always. These alerts do offer them, so the owner can switch the questions off for the helper; that is the owner's call. It also answers a "Create iCloud Link" sheet (Cancel and Share) with Share, but that sheet did not appear in any helper run (see the evidence folder).
+
+`share` leaves the link on the clipboard as a URL item with no plain-text flavour, so `pbpaste` prints nothing. Put in a Text, the link makes Shortcuts load the web page. The command reads the `public.url` flavour, checks it against `^https://www\.icloud\.com/shortcuts/[0-9a-f]{32}$`, and puts the old clipboard text back. Each `share` makes a new link; the command never presses Stop Sharing. A shortcut that sits in a folder is found as well.
+
+Limits. `create` with `OpenWhenRun` left on opens an editor window that slows the Accessibility scan from seconds to a minute, so the helper sets it to false. No action deletes a folder: a folder made by `folder` stays until it is deleted by hand. `KMLIB_TIMEOUT` (seconds, default 100, at most 115) bounds the helper run. The helper walks all shortcuts for every op except create and folder, which takes about 12 s with 420 shortcuts. After an OS update, run `python3 -I shortcuts/dev/test_lib_helper.py` and `tools/shortcuts-lib.sh doctor`: a Shortcuts update that renames an alert's text or buttons makes the watcher press nothing, and the run stops at its bound with an `ERROR:` line. Evidence and the live test: `claudedocs/research/2026-12-11-shortcuts-lib/`.
+
 ## Test
 
 Offline, no Pi, no Shortcuts.app. `dev/test_kidsmedia.py` reads `KidsMedia.xml`, runs its action graph in a small interpreter against a `library.json` served by `python3 -m http.server`, answers the menus from a script, and compares every list line and detail text with a plain Python version of `web/lib.js`. On every Play it checks the link: its form, the encoded path against the library path, both callbacks, and that `/media/<path>` answers 200 on the server. It also checks hand-written literal links for known titles (one path with spaces, parentheses, an ampersand and an apostrophe; one with `?`; one with `#`), and the exact link on `http://kidsmedia.local` and on the hotspot address.

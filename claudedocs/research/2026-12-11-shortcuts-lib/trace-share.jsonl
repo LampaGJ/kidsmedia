@@ -1,0 +1,4 @@
+{"t":0.6,"surfaces":[],"pressedSoFar":0}
+{"t":12.4,"surfaces":[{"b":"ShortcutsViewService","role":"AXWindow","text":"Allow “KidsMediaLib” to create iCloud link?","buttons":["Show","Don’t Allow","Allow Once","Always Allow"]}],"pressedSoFar":1}
+{"t":12.8,"surfaces":[],"pressedSoFar":1}
+{"t":13.3,"surfaces":[{"b":"ShortcutsViewService","role":"AXWindow","text":"Allow “KidsMediaLib” to copy 1 url, 1 text item, and 1 shortcut to the","buttons":["Show","Don’t Allow","Allow Once","Always Allow"]}],"pressedSoFar":2}
