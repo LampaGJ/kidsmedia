@@ -390,6 +390,60 @@ function confirmCreateLink(win) {
 }
 function closePopover(win) { escapeUntilGone(function () { return !!popover(win); }, 'the Share popover'); }
 
+// ---- probes: what is on screen and on the pasteboard while a link is being made (read-only except the one named button) ----
+function pasteboardState() {
+  var pb = $.NSPasteboard.generalPasteboard, t = pb.types, types = [];
+  for (var i = 0; i < t.count; i++) {
+    var ty = t.objectAtIndex(i), js = null;
+    try { var v = pb.stringForType(ty); var u = v ? ObjC.unwrap(v) : null; js = typeof u === 'string' ? (/^https:\/\/www\.icloud\.com\/|^probe-sentinel/.test(u) ? u.slice(0, 120) : '<redacted ' + u.length + ' chars>') : null; } catch (x) {}
+    types.push({ type: ObjC.unwrap(ty), string: js });
+  }
+  return { changeCount: Number(pb.changeCount), types: types };
+}
+// Windows of a process found by bundle id: title, sheets, popovers, and the names of action buttons. Other shortcuts' names and the people in the share sheet are counted, never listed.
+var ACTION_BUTTON = /^(Copy|Copy Link|Share|Cancel|Allow|Don’t Allow|Done|Delete|Replace|Keep Both|OK|Stop Sharing|Add Shortcut|AirDrop|Mail|Messages|Notes|Reminders|Freeform|Journal|Add to Reading List|Open in News|Shortcuts|Edit Extensions…)$|iCloud|Link/;
+function surfaces(bundle) {
+  var apps = $.NSRunningApplication.runningApplicationsWithBundleIdentifier(bundle);
+  if (apps.count === 0) return null;
+  var el = $.AXUIElementCreateApplication(apps.objectAtIndex(0).processIdentifier);
+  var wr = copyAttr(el, 'AXWindows');
+  var wins = wr ? ObjC.castRefToObject(wr) : null, out = [];
+  for (var i = 0; wins && i < wins.count; i++) {
+    var w = wins.objectAtIndex(i), lib = !!find(w, function (e) { return str(e, 'AXIdentifier') === 'library.sidebar'; }, 4);
+    var sheets = findAll(w, function (e) { return role(e) === 'AXSheet'; }, 4), pops = findAll(w, function (e) { return role(e) === 'AXPopover'; }, 6);
+    var roots = lib ? sheets.concat(pops) : [w];
+    var btns = [];
+    roots.forEach(function (r) { findAll(r, function (e) { return role(e) === 'AXButton' && name(e) !== ''; }, 9).forEach(function (b) { btns.push(name(b)); }); });
+    var shown = btns.filter(function (n, i2) { return btns.indexOf(n) === i2 && ACTION_BUTTON.test(n); });
+    var texts = [];
+    roots.forEach(function (r) { findAll(r, function (e) { return role(e) === 'AXStaticText' && str(e, 'AXValue') !== ''; }, 9).forEach(function (t) { texts.push(str(t, 'AXValue').slice(0, 90)); }); });
+    if (lib) texts = texts.filter(function (t) { return /iCloud|link|Link|shortcut/.test(t); });
+    out.push({ title: str(w, 'AXTitle'), library: lib, sheets: sheets.length, popovers: pops.length, buttons: shown, otherButtons: btns.length - shown.length, texts: texts.slice(0, 6) });
+  }
+  return out;
+}
+var WATCHED = ['com.apple.shortcuts', 'com.apple.WorkflowKit.ShortcutsViewService', 'com.apple.sharing.ShareSheetUI', 'com.apple.UserNotificationCenter'];
+function snapshot() {
+  var o = {};
+  WATCHED.forEach(function (b) { var s = surfaces(b); if (s && s.length) o[b] = s; });
+  return o;
+}
+// A second dialog may offer a button named exactly "Copy Link"; returns the button, or null.
+function findCopyLink() {
+  for (var i = 0; i < WATCHED.length; i++) {
+    var apps = $.NSRunningApplication.runningApplicationsWithBundleIdentifier(WATCHED[i]);
+    if (apps.count === 0) continue;
+    var el = $.AXUIElementCreateApplication(apps.objectAtIndex(0).processIdentifier);
+    var wr = copyAttr(el, 'AXWindows');
+    var wins = wr ? ObjC.castRefToObject(wr) : null;
+    for (var j = 0; wins && j < wins.count; j++) {
+      var b = find(wins.objectAtIndex(j), function (e) { return role(e) === 'AXButton' && name(e) === 'Copy Link'; }, 9);
+      if (b) return b;
+    }
+  }
+  return null;
+}
+
 // ---- commands ------------------------------------------------------------------------------------------------
 var commands = {
   // Reads a real UI element of Shortcuts (the toolbar New Shortcut button), not just the process name.
@@ -565,6 +619,32 @@ var commands = {
     var app = appEl(), win = libWin(app), f = searchField(win);
     return { search: f ? str(f, 'AXValue') : '', rows: rows(win).map(function (r) { return r.name; }) };
   },
+  // probe-share <name> <seconds>: Share > Copy iCloud Link > Share in the sheet, then log every second what is on screen and on the pasteboard; presses a button named exactly "Copy Link" if one appears.
+  'probe-share': function (a) {
+    var app = appEl(), win = libWin(app), n = a[0], secs = parseInt(a[1] || '30', 10), log = [];
+    if (viewMode(win) !== 'list') setViewMode(win, 'list');
+    var o = openSharePopover(win, n);
+    log.push({ t: -1, step: 'popover open, before pressing Copy iCloud Link', pasteboard: pasteboardState(), surfaces: snapshot() });
+    press(o.link);
+    var sheet = waitFor('the Create iCloud Link sheet', function () { return createLinkSheet(win); }, 20);
+    log.push({ t: -0.5, step: 'sheet shown, before pressing Share', pasteboard: pasteboardState(), surfaces: snapshot() });
+    var btn = find(sheet, function (e) { return role(e) === 'AXButton' && str(e, 'AXTitle') === 'Share'; }, 3);
+    if (!btn) fail(5, 'no Share button in the sheet');
+    press(btn);
+    var pressedCopyLink = null;
+    for (var t = 0; t <= secs; t++) {
+      var entry = { t: t, pasteboard: pasteboardState(), surfaces: snapshot() };
+      var cl = pressedCopyLink ? null : findCopyLink();
+      if (cl) { entry.pressedCopyLink = press(cl); pressedCopyLink = t; }
+      log.push(entry);
+      sleep(1);
+    }
+    return { log: log, pressedCopyLinkAt: pressedCopyLink };
+  },
+  // pasteboard: the pasteboard's change count and every type with its string value.
+  pasteboard: function () { return pasteboardState(); },
+  // surfaces: every Shortcuts-related window now, with buttons and texts.
+  surfaces: function () { return snapshot(); },
   escape: function () { var app = appEl(); libWin(app); escapeKey(); return { sent: true }; },
   toolbar: function () {
     var app = appEl(), win = libWin(app);

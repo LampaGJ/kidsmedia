@@ -1,0 +1,33 @@
+{
+ "ok": true,
+ "dry_run": false,
+ "link": "https://www.icloud.com/shortcuts/a960648be5fe4586895fa101d514c168",
+ "sha256": "c174c1ac0cc81289ea46bede6ce8e278fa14b31fc7baa64bf9db76002a96f38f",
+ "library_name": "KidsMediaSetup",
+ "kept_in_library": false,
+ "live_before_delete": {
+  "http": 200,
+  "name": "KidsMediaSetup",
+  "deleted": "false",
+  "note": ""
+ },
+ "live_after_delete": {
+  "http": 200,
+  "name": "KidsMediaSetup",
+  "deleted": "false",
+  "note": ""
+ },
+ "recorded": true,
+ "web_tests": "# tests 289 # pass 289 # fail 0",
+ "steps": {
+  "preflight": 6,
+  "delete_old_copy": 0,
+  "import": 1,
+  "share_and_read_clipboard": 56,
+  "live_before_delete": 2,
+  "delete_shared_copy": 17,
+  "live_after_delete": 1,
+  "record_and_test": 1
+ },
+ "total_seconds": 84
+}

@@ -1,0 +1,36 @@
+[4s] preflight ok: sha256 c174c1ac0cc81289ea46bede6ce8e278fa14b31fc7baa64bf9db76002a96f38f, library window ready (was list view, sidebar 'All Shortcuts')
+[4s] step 2: no old copy in the library
+[4s] step 3: importing /Volumes/Local Files/Projects/kidsmedia/web/ca/KidsMediaSetup.shortcut
+[5s] step 4: Share, Copy iCloud Link
+[60s] step 5: clipboard holds a link: https://www.icloud.com/shortcuts/9a1bf49d440148789420d29653da9eb1
+[62s] step 6: live before delete: {"http":200,"name":"KidsMediaSetup","deleted":"false","note":""}
+[62s] step 6b: deleting the library copy (Stop Sharing is never pressed)
+[82s] step 6b: live after delete: {"http":200,"name":"KidsMediaSetup","deleted":"false","note":""}
+recorded: one line changed
+[82s] step 7: running the web tests
+✔ scenes (#89): presetAt is the latest keyframe at or before t: nothing before the first, exact hits, between, after the last, empty, unsorted (0.088583ms)
+✔ scenes (#89): sceneStep applies only when the answer changes, including after a seek backwards, and forgets before the first keyframe (0.135708ms)
+✔ scenes (#89): saveKeyframe adds in sorted place, the same time replaces, a new time at the cap is refused (the list is unchanged), a replace at the cap is allowed (0.139417ms)
+✔ scenes (#89): what waits to be sent is laid over the Pi's list; the Pi's list is never wiped by a save made while it was out of reach (0.080042ms)
+✔ scenes (#89): the boundary parses every preset read and DROPS one that does not parse, never repairs it; bad times and repeated times go; sorted and capped (0.164667ms)
+✔ scenes (#89): the bundle's own parser (SettingsPreset, in the committed runtime) is the parser at the boundary; the app builds a stored keyframe the same way (0.194959ms)
+✔ scenes (#89): a Save becomes a stored keyframe { t, preset: { label, values } } in cutout's SettingsPreset shape, small enough for the service (0.100167ms)
+✔ scenes (#89): a preset is put on the cutout the way cutout's own apply does: whole groups on the slot, the mask edge on the shared settings (0.075ms)
+✔ scenes (#89): the page wires them: the list is read when magic turns on, applied on timeupdate, every frame where there is one, and seeked; sent through fetchT; retried on the sync tick; nothing runs while magic is off (0.306875ms)
+✔ scenes (#89): WebKit evidence: save at 10 s and 40 s, seeks to 30 s, 50 s and 5 s, playing through 40 s, a reload, a dropped bad keyframe, the Pi down, a full list, magic off (0.429625ms)
+✔ usage logger (#90): the build transform matches the logger exactly once and what it leaves never sends, never sets a timer, and stops the queue growing (0.414625ms)
+✔ usage logger (#90): the transform FAILS the build unless its pattern matches exactly once, so a tasks-vision upgrade cannot silently bring the logging back (0.342875ms)
+✔ usage logger (#90): MANIFEST.json records the transform and its pattern, and the committed runtime is what it produces from the real tasks-vision source (when ../cutout is here) (2.786792ms)
+✔ no third party (#90): the committed runtime names no host but the inert ones, and no googleapis.com or gstatic.com but the protobuf type name (89.274708ms)
+✔ no third party (#90): web/index.html carries Content-Security-Policy connect-src 'self' blob: data: in the head before any script; web/secure.html does not (0.275542ms)
+✔ no third party (#90): WebKit evidence: through home, a video, the wand, 70 s, a saved preset and wand off every request is to the page's own origin and the policy saw nothing; the pre-#90 runtime is the control (1.328375ms)
+✔ #92 while the player is open the page behind it is black: html and body both, so no purple canvas shows behind the browser bars or the status bar; the home page keeps its purple (0.261583ms)
+ℹ tests 289
+ℹ suites 0
+ℹ pass 289
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 612.03575
+[83s] FAILED (exit 10): node --test tests/lib.test.mjs did not report fail 0 (exit 0)

@@ -98,20 +98,21 @@ fetch_record() { # fetch_record <id>
   body=$(mktemp)
   code=$(curl -s -m 20 -o "$body" -w '%{http_code}' "https://www.icloud.com/shortcuts/api/records/$1" || true)
   LIVE_HTTP="$code"
-  LIVE_NAME=$(node -e 'try { const d=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); const f=d.fields||{}; process.stdout.write(String((f.name&&f.name.value)||"")); } catch (e) {}' "$body")
+  LIVE_NAME=$(node -e 'try { const d=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); const f=d.fields||{}; process.stdout.write(d.deleted === true ? "" : String((f.name&&f.name.value)||"")); } catch (e) {}' "$body")
+  LIVE_DELETED=$(node -e 'try { process.stdout.write(String(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).deleted)); } catch (e) { process.stdout.write("unknown"); }' "$body")
   LIVE_NOTE=""
   if [ "$code" = "200" ] && [ -z "$LIVE_NAME" ]; then
     LIVE_NOTE="record API answered 200 but its JSON has no fields.name.value (top-level keys: $(node -e 'try { process.stdout.write(Object.keys(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"))).join(",")); } catch (e) { process.stdout.write("not JSON"); }' "$body"))"
   fi
   command rm -f "$body"
-  LIVE_JSON=$(node -e 'process.stdout.write(JSON.stringify({ http: Number(process.argv[1]) || 0, name: process.argv[2], note: process.argv[3] }))' "$code" "$LIVE_NAME" "$LIVE_NOTE")
+  LIVE_JSON=$(node -e 'process.stdout.write(JSON.stringify({ http: Number(process.argv[1]) || 0, name: process.argv[2], deleted: process.argv[4], note: process.argv[3] }))' "$code" "$LIVE_NAME" "$LIVE_NOTE" "$LIVE_DELETED")
 }
 # live = HTTP 200 and the record's name is KidsMediaSetup; else, when the API shape differs, a plain fetch of the share page answering 200.
 check_live() { # check_live <link>; returns 0 when live, sets LIVE_JSON
   local id="${1##*/}"
   fetch_record "$id"
   if [ "$LIVE_HTTP" = "200" ] && [ "$LIVE_NAME" = "$NAME" ]; then return 0; fi
-  if [ "$LIVE_HTTP" = "200" ] && [ -z "$LIVE_NAME" ]; then
+  if [ "$LIVE_HTTP" = "200" ] && [ -z "$LIVE_NAME" ] && [ "$LIVE_DELETED" != "true" ]; then
     local pc
     pc=$(curl -s -m 20 -o /dev/null -w '%{http_code}' "$1" || true)
     LIVE_JSON=$(node -e 'process.stdout.write(JSON.stringify({ http: 200, name: "", note: process.argv[1], pageHttp: Number(process.argv[2]) || 0 }))' "$LIVE_NOTE" "$pc")
@@ -231,7 +232,7 @@ console.error('recorded: ' + (changed === 1 ? 'one line changed' : 'line already
 JS
   RECORDED=true
   log "step 7: running the web tests"
-  TEST_OUT=$(cd "$ROOT" && node --test tests/lib.test.mjs 2>&1); trc=$?
+  TEST_OUT=$(cd "$ROOT" && node --test --test-reporter=tap tests/lib.test.mjs 2>&1); trc=$?
   if [ "$trc" -ne 0 ] || ! printf '%s\n' "$TEST_OUT" | grep -Eq '^# fail 0$'; then
     printf '%s\n' "$TEST_OUT" | tail -25 >&2
     die 10 "node --test tests/lib.test.mjs did not report fail 0 (exit $trc)"

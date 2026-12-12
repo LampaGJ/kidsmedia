@@ -2,19 +2,25 @@
 
 Observed on macOS 27.0.1 (build 26A434), Shortcuts 10.0, the app's own `extract.actionsdata` generator `xcode-tools 27A200c`. One thing that would break it: a Shortcuts update that renames the AX identifiers or titles listed below (the script exits 5 with the missing name).
 
-## Status
+## Status (second attempt, 2026-12-11 18:49 to 18:57)
 
 | Step | Result |
 |---|---|
-| Preflight (Accessibility reads a Shortcuts toolbar element, `shortcuts list`, file hash) | works |
-| Dry-run, library holds KidsMediaSetup: context menu offers `Delete…`, Share popover opens, `Copy iCloud Link` present and enabled, popover closed again | exit 0 (`dry-run.json`) |
-| Dry-run, library clean: toolbar Share button found | exit 0 (`dry-run-clean-library.json`) |
-| Step 2 delete of a library copy named exactly KidsMediaSetup (confirmation dialog names it) | works (`run1.log`) |
-| Step 3 import (Add Shortcut, `shortcuts list` shows exactly one) | works (`run1.log`) |
-| Step 4 and 5, Share, Copy iCloud Link, link on the clipboard | NOT WORKING: no link reached the clipboard (`run1.json`, exit 8; a second manual attempt after the fix below gave the same) |
-| Steps 6, 6b, 7 (liveness before and after delete, record, web tests) | never reached; `SHORTCUT_ICLOUD` is unchanged |
+| Preflight, dry-run (with and without a library copy), delete of an exact-name copy, import | work (`dry-run.json`, `dry-run-clean-library.json`) |
+| Share, Copy iCloud Link, sheet Share, link on the pasteboard | works: link at t = 1 s after the sheet's Share (`probe-share-30s.json`) |
+| Liveness, record API, library copy present, just deleted, +20 s | HTTP 200, `fields.name.value` = KidsMediaSetup, `deleted` false, each time (`liveness-manual.txt`, run summaries) |
+| Real run 1 | link `https://www.icloud.com/shortcuts/9a1bf49d440148789420d29653da9eb1`; every step passed; the script then failed only at its own test-output check (the reporter prints `ℹ fail 0` outside TAP mode; the suite was 289 pass, 0 fail); fixed by `--test-reporter=tap` (`run1-real.json`, `.log`) |
+| Real run 2 (library clean, so the "no old copy" path) | exit 0, 84 s, link `https://www.icloud.com/shortcuts/a960648be5fe4586895fa101d514c168`, 289 tests pass, line recorded (`run2-real.json`, `.log`) |
+| Links made in total | three (the manual probe `1699d5a698504e6cbeefa9e9d0ce27ec`, run 1, run 2). Each share makes a new link; the first two are still live and orphaned because Stop Sharing is never pressed. Only run 2's is recorded. |
 
-Same symptom twice (no link on the pasteboard, which held only the sentinel), so the loop stopped. After the second attempt the pasteboard types were `utf8` text only, so the link was not there as another type either. Open causes, none confirmed: iCloud or Shortcuts sync is off on this Mac, so the upload does not finish; the link is delivered only on a path the script does not take; the signed file cannot be shared. The one-minute human check that separates them: in Shortcuts right-click a shortcut, Share, Copy iCloud Link, press Share in the sheet, and see whether a link arrives.
+Hypotheses from the coordinator:
+1. A second dialog after the sheet's Share: none appeared. Every second for 30 s the probe listed all windows, sheets and popovers of Shortcuts, `ShortcutsViewService`, `ShareSheetUI` and `UserNotificationCenter`; the only surface was the one sheet, and no button named `Copy Link` ever existed (`pressedCopyLinkAt` is null).
+2. The link on the pasteboard: it is there as `public.url`, `Apple URL pasteboard type`, `public.utf8-plain-text` and `NSStringPboardType`; `changeCount` went 31 to 32 at t = 1 s. So `pbpaste` text works.
+3. The CLI helper after Allow: not tried, because the UI route works. The helper stays an unresolved spike.
+
+What the first attempt did wrong or could not explain: the first real run stopped before the sheet was answered (the script did not know the sheet). An attempt at 18:39 with the sheet answered still gave no link; the cause is unknown (candidates: the library copy was left over from the first attempt with a stale sheet, or an iCloud-side hiccup). Screenshots are unavailable: `screencapture` answers "could not create image from display" for this shell (no screen-recording permission), so the evidence is AX dumps and the probe log. The probe log redacts pasteboard text that is not a link and lists no names of other shortcuts or people.
+
+The share step takes about 55 s of the 84 s; the time is spent in the Share command after the link is already on the clipboard (waiting for the sheet and popover to close). Not tuned.
 
 ## The macOS 27 UI path (all found by role and name through the Accessibility API; the helper is `tools/share-shortcut-icloud.js`)
 

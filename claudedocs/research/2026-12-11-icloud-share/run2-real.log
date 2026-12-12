@@ -1,0 +1,10 @@
+[6s] preflight ok: sha256 c174c1ac0cc81289ea46bede6ce8e278fa14b31fc7baa64bf9db76002a96f38f, library window ready (was list view, sidebar 'All Shortcuts')
+[6s] step 2: no old copy in the library
+[6s] step 3: importing /Volumes/Local Files/Projects/kidsmedia/web/ca/KidsMediaSetup.shortcut
+[7s] step 4: Share, Copy iCloud Link
+[63s] step 5: clipboard holds a link: https://www.icloud.com/shortcuts/a960648be5fe4586895fa101d514c168
+[65s] step 6: live before delete: {"http":200,"name":"KidsMediaSetup","deleted":"false","note":""}
+[65s] step 6b: deleting the library copy (Stop Sharing is never pressed)
+[83s] step 6b: live after delete: {"http":200,"name":"KidsMediaSetup","deleted":"false","note":""}
+recorded: one line changed
+[83s] step 7: running the web tests
