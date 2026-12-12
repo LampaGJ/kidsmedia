@@ -115,7 +115,7 @@ export const SHORTCUT_NAME = 'KidsMediaSetup';
 /** The iCloud share link of the KidsMediaSetup Shortcut, and the SHA-256 of the file it was shared from (web/ca/KidsMediaSetup.shortcut). An empty `url` means the Install Shortcut button downloads the file from the Pi, as always.
  *  To fill it: share the Shortcut from the Shortcuts app (Share, Copy iCloud Link), paste `https://www.icloud.com/shortcuts/<32 hex>` into `url` and the file's `shasum -a 256` into `sha256`.
  *  A shared copy never follows later edits, so the suite fails when the file changes and these two are not updated (share it again first). */
-export const SHORTCUT_ICLOUD = { url: '', sha256: '' };
+export const SHORTCUT_ICLOUD = { url: 'https://www.icloud.com/shortcuts/a960648be5fe4586895fa101d514c168', sha256: 'c174c1ac0cc81289ea46bede6ce8e278fa14b31fc7baa64bf9db76002a96f38f' };
 /** Which way the Install Shortcut tap goes: 'icloud' only when a link is set AND the page found the internet reachable (its one probe at load); otherwise 'download'. */
 export function installRoute({ url = '', online = false } = {}) {
   return typeof url === 'string' && url !== '' && online === true ? 'icloud' : 'download';
