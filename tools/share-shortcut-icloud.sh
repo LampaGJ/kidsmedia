@@ -7,6 +7,10 @@
 #   tools/share-shortcut-icloud.sh --dry-run   preflight and UI discovery only: nothing is deleted, imported, shared, or written
 #   tools/share-shortcut-icloud.sh --keep      leave the imported copy in the Shortcuts library
 #   tools/share-shortcut-icloud.sh --no-record stop before the write to web/secure-state.js
+#   tools/share-shortcut-icloud.sh --ui        use the Share-menu route (clicks in the Shortcuts window) for the delete and share steps
+#
+# By default the delete and share steps run through tools/shortcuts-lib.sh (the KidsMediaLib helper shortcut, installed once with tools/shortcuts-lib.sh install);
+# the import is still the Add Shortcut click, because no Shortcuts action imports a file.
 #
 # Steps (each is verified before the next): 1 preflight, 2 delete an old library copy named exactly KidsMediaSetup, 3 import, 4 Share > Copy iCloud Link,
 # 5 read and validate the clipboard, 6 check the link is live (Apple's record API), 6b delete the library copy and check the link again, 7 record, 8 JSON summary.
@@ -17,20 +21,22 @@ set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 JXA="$ROOT/tools/share-shortcut-icloud.js"
+LIB="$ROOT/tools/shortcuts-lib.sh"
 FILE="$ROOT/web/ca/KidsMediaSetup.shortcut"
 STATE_JS="$ROOT/web/secure-state.js"
 NAME="KidsMediaSetup"
 LINK_RE='^https://www\.icloud\.com/shortcuts/[0-9a-f]{32}$'
 SHORTCUTS_BUNDLE="com.apple.shortcuts"
 
-DRY=0; KEEP=0; RECORD=1
+DRY=0; KEEP=0; RECORD=1; UI=0
 for a in "$@"; do
   case "$a" in
     --dry-run) DRY=1 ;;
     --keep) KEEP=1 ;;
     --no-record) RECORD=0 ;;
-    -h|--help) sed -n '3,16p' "$0"; exit 0 ;;
-    *) echo "unknown flag: $a (flags: --dry-run --keep --no-record)" >&2; exit 2 ;;
+    --ui) UI=1 ;;
+    -h|--help) sed -n '3,22p' "$0"; exit 0 ;;
+    *) echo "unknown flag: $a (flags: --dry-run --keep --no-record --ui)" >&2; exit 2 ;;
   esac
 done
 
@@ -76,6 +82,9 @@ ui() { # ui <command> [args]: run one JXA command, bounded; a miss (exit 5) is r
     case "$rc" in 3|4|5|6) ;; *) rc=1 ;; esac
     die "$rc" "ui $1 failed: $UI_OUT"
   done
+}
+do_delete() { # delete the library copy named exactly $NAME: through the KidsMediaLib helper, or through the context menu with --ui
+  if [ "$UI" = 1 ]; then ui delete "$NAME"; else LIB_OUT=$("$LIB" delete "$NAME" 2>&1) || die 9 "delete through tools/shortcuts-lib.sh failed: $LIB_OUT"; fi
 }
 jfield() { node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8")); let v=d; for (const k of process.argv[1].split(".")) v = v==null ? v : v[k]; process.stdout.write(v==null ? "" : (typeof v === "string" ? v : JSON.stringify(v)));' "$1"; }
 
@@ -126,6 +135,10 @@ check_live() { # check_live <link>; returns 0 when live, sets LIVE_JSON
 SHA=$(shasum -a 256 "$FILE" | cut -d' ' -f1)
 shortcuts list >/dev/null 2>&1 || die 9 "'shortcuts list' does not work in this shell"
 [ -f "$JXA" ] || die 9 "missing $JXA"
+if [ "$UI" = 0 ]; then
+  [ -f "$LIB" ] || die 9 "missing $LIB"
+  [ "$(shortcuts list 2>/dev/null | grep -Fxc KidsMediaLib)" = 1 ] || die 9 "the KidsMediaLib helper is not in the library exactly once: run tools/shortcuts-lib.sh install (or use --ui for the Share-menu route)"
+fi
 PREV_FRONT=$(osascript -e 'tell application "System Events" to get bundle identifier of first process whose frontmost is true' 2>/dev/null || true)
 osascript -e 'display notification "Sharing KidsMediaSetup: hands off the keyboard and mouse for about a minute" with title "KidsMediaSetup"' >/dev/null 2>&1 || true
 open -b "$SHORTCUTS_BUNDLE" || die 9 "could not open Shortcuts"
@@ -136,11 +149,21 @@ if ! UI_OUT=$(perl -e 'alarm(60); exec @ARGV' osascript -l JavaScript "$JXA" pre
   fi
   die 5 "preflight could not read the Shortcuts window: $UI_OUT"
 fi
-ui prepare
-PREV_VIEW=$(printf '%s' "$UI_OUT" | jfield viewMode); PREV_SIDEBAR=$(printf '%s' "$UI_OUT" | jfield sidebar); UI_PREPARED=1
-log "preflight ok: sha256 $SHA, library window ready (was $PREV_VIEW view, sidebar '$PREV_SIDEBAR')"
+if [ "$UI" = 1 ]; then
+  ui prepare
+  PREV_VIEW=$(printf '%s' "$UI_OUT" | jfield viewMode); PREV_SIDEBAR=$(printf '%s' "$UI_OUT" | jfield sidebar); UI_PREPARED=1
+  log "preflight ok: sha256 $SHA, library window ready (was $PREV_VIEW view, sidebar '$PREV_SIDEBAR')"
+else
+  log "preflight ok: sha256 $SHA, KidsMediaLib helper present (route: tools/shortcuts-lib.sh)"
+fi
 step_done preflight
 
+if [ "$DRY" = 1 ] && [ "$UI" = 0 ]; then
+  SHARE_PL=$("$LIB" --dry-run share "$NAME") || die 9 "tools/shortcuts-lib.sh --dry-run share failed: $SHARE_PL"
+  DEL_PL=$("$LIB" --dry-run delete "$NAME") || die 9 "tools/shortcuts-lib.sh --dry-run delete failed: $DEL_PL"
+  node -e 'process.stdout.write(JSON.stringify({ ok: true, dry_run: true, route: "tools/shortcuts-lib.sh", sha256: process.argv[1], share_payload: process.argv[2].split("\n")[2], delete_payload: process.argv[3].split("\n")[2], note: "The KidsMediaLib helper is in the library. Nothing deleted, imported, shared or written; the Shortcuts window was not touched.", steps: process.argv[4].trim() }, null, 1) + "\n")' "$SHA" "$SHARE_PL" "$DEL_PL" "$STEPS"
+  exit 0
+fi
 if [ "$DRY" = 1 ]; then
   if [ "$(lib_count_exact)" -ge 1 ]; then
     ui ctx "$NAME"; CTX="$UI_OUT"
@@ -164,7 +187,7 @@ fi
 STEP_START=$SECONDS
 if [ "$(lib_count_exact)" -ge 1 ]; then
   log "step 2: deleting the old library copy named exactly $NAME"
-  ui delete "$NAME"
+  do_delete
   wait_lib 0 "after delete"
 else
   log "step 2: no old copy in the library"
@@ -180,20 +203,29 @@ wait_lib 1 "after import"
 step_done import
 
 # ---- 4 and 5. Share > Copy iCloud Link, read the clipboard -------------------------------------------------------
-log "step 4: Share, Copy iCloud Link"
-CLIP_FILE=$(mktemp); /usr/bin/pbpaste > "$CLIP_FILE"
-if osascript -e 'clipboard info' 2>/dev/null | grep -Eq 'utf8|string|ut16|TEXT'; then CLIP_WAS_TEXT=1; fi
-SENTINEL="share-shortcut-icloud-pending-$$"
-printf '%s' "$SENTINEL" | /usr/bin/pbcopy; CLIP_TOUCHED=1
-ui share "$NAME" copy
-LINK=""
-for i in $(seq 1 60); do
-  cur=$(/usr/bin/pbpaste)
-  if [[ "$cur" =~ $LINK_RE ]]; then LINK="$cur"; break; fi
-  sleep 1
-done
-[ -n "$LINK" ] || die 8 "no iCloud link reached the clipboard within 60 s (clipboard held: '$(/usr/bin/pbpaste | head -c 120)')"
-log "step 5: clipboard holds a link: $LINK"
+if [ "$UI" = 0 ]; then
+  log "step 4: tools/shortcuts-lib.sh share $NAME"
+  ERRF=$(mktemp)
+  LINK=$("$LIB" share "$NAME" 2>"$ERRF") || { E=$(cat "$ERRF"); command rm -f "$ERRF"; die 8 "tools/shortcuts-lib.sh share failed: $E"; }
+  command rm -f "$ERRF"
+  [[ "$LINK" =~ $LINK_RE ]] || die 8 "tools/shortcuts-lib.sh share printed '$LINK', which is not an iCloud link"
+  log "step 5: the library command printed a link: $LINK"
+else
+  log "step 4: Share, Copy iCloud Link"
+  CLIP_FILE=$(mktemp); /usr/bin/pbpaste > "$CLIP_FILE"
+  if osascript -e 'clipboard info' 2>/dev/null | grep -Eq 'utf8|string|ut16|TEXT'; then CLIP_WAS_TEXT=1; fi
+  SENTINEL="share-shortcut-icloud-pending-$$"
+  printf '%s' "$SENTINEL" | /usr/bin/pbcopy; CLIP_TOUCHED=1
+  ui share "$NAME" copy
+  LINK=""
+  for i in $(seq 1 60); do
+    cur=$(/usr/bin/pbpaste)
+    if [[ "$cur" =~ $LINK_RE ]]; then LINK="$cur"; break; fi
+    sleep 1
+  done
+  [ -n "$LINK" ] || die 8 "no iCloud link reached the clipboard within 60 s (clipboard held: '$(/usr/bin/pbpaste | head -c 120)')"
+  log "step 5: clipboard holds a link: $LINK"
+fi
 step_done share_and_read_clipboard
 
 # ---- 6. liveness before the delete -------------------------------------------------------------------------------
@@ -205,7 +237,7 @@ step_done live_before_delete
 LIVE_AFTER="null"; KEPT=true
 if [ "$KEEP" = 0 ]; then
   log "step 6b: deleting the library copy (Stop Sharing is never pressed)"
-  ui delete "$NAME"
+  do_delete
   wait_lib 0 "after the final delete"
   KEPT=false
   step_done delete_shared_copy
