@@ -11,7 +11,6 @@ trap 'command rm -rf "$d"' EXIT
 
 sqlite3 -readonly "$real" ".backup '$d/Shortcuts.sqlite'" || { echo "SKIP: no Shortcuts library to copy"; exit 0; }
 export KM_SHORTCUTS_DB="$d/Shortcuts.sqlite"
-export KM_ATTRS_NOTIFY=0
 [ "$KM_SHORTCUTS_DB" != "$real" ] || { echo "FAIL: pointed at the real library"; exit 1; }
 
 T="$here/shortcuts-attrs.sh"

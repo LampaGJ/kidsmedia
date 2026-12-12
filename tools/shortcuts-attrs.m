@@ -2,7 +2,7 @@
 // through WorkflowKit in this process (no helper Shortcut, no window scripting).
 //
 //   shortcuts-attrs get <db> <name>
-//   shortcuts-attrs set <db> <name> <attribute> <on|off> [--notify]
+//   shortcuts-attrs set <db> <name> <attribute> <on|off>
 //
 // <db> is a Shortcuts.sqlite file. tools/shortcuts-attrs.sh passes a scratch backup
 // for `get` and for a dry-run `set`. Evidence and unknowns:
@@ -55,15 +55,13 @@ static void emit(NSString *name, NSDictionary *attrs, NSString *note) {
 
 int main(int argc, char **argv) {
   @autoreleasepool {
-    if (argc < 4) { fprintf(stderr, "usage: shortcuts-attrs get <db> <name> | set <db> <name> <attribute> <on|off> [--notify]\n"); return 64; }
+    if (argc < 4) { fprintf(stderr, "usage: shortcuts-attrs get <db> <name> | set <db> <name> <attribute> <on|off>\n"); return 64; }
     NSString *mode = [NSString stringWithUTF8String:argv[1]];
     NSString *dbPath = [NSString stringWithUTF8String:argv[2]];
     NSString *name = [NSString stringWithUTF8String:argv[3]];
     BOOL isSet = [mode isEqualToString:@"set"];
     if (!isSet && ![mode isEqualToString:@"get"]) { fprintf(stderr, "unknown mode %s\n", argv[1]); return 64; }
     if (isSet && argc < 6) { fprintf(stderr, "set needs <attribute> <on|off>\n"); return 64; }
-    BOOL notify = NO;
-    for (int i = 4; i < argc; i++) if (strcmp(argv[i], "--notify") == 0) notify = YES;
 
     if (!dlopen(WORKFLOWKIT, RTLD_NOW)) { fprintf(stderr, "cannot load WorkflowKit: %s\n", dlerror()); return 2; }
 
@@ -98,13 +96,12 @@ int main(int argc, char **argv) {
       return 5;
     }
 
-    if (notify) ((void (*)(id, SEL, BOOL))objc_msgSend)(db, sel_registerName("setPostDistributedNotifications:"), YES);
     BOOL saved = ((BOOL (*)(id, SEL, id, id, NSError **))objc_msgSend)(db, sel_registerName("saveRecord:withDescriptor:error:"), record, reference, &err);
     if (!saved) { fprintf(stderr, "save failed: %s\n", err ? [[err localizedDescription] UTF8String] : "unknown"); return 6; }
 
     id reference2 = ((id (*)(id, SEL, id))objc_msgSend)(proxy, sel_registerName("uniqueVisibleReferenceForWorkflowName:"), name);
     id record2 = ((id (*)(id, SEL, id, NSError **))objc_msgSend)(db, sel_registerName("recordWithDescriptor:error:"), reference2 ?: reference, &err);
-    emit(name, readAttributes(record2 ?: record, reference2 ?: reference), notify ? @"saved with distributed notifications on" : @"saved");
+    emit(name, readAttributes(record2 ?: record, reference2 ?: reference), @"saved");
   }
   return 0;
 }

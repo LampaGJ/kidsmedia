@@ -1,0 +1,39 @@
+# live-probe 2026-12-12T16:15:00Z, macOS 27.0.1
+## stage1
+before: {"all":422,"share":23,"quick":5,"menu":10}
+create: created: KidsMediaLibProbe
+app All Shortcuts 422 -> 423: 0s (counts {"all":423,"share":23,"quick":5,"menu":10})
+## stage2
+get before: off
+set on:     set KidsMediaLibProbe: pinInMenuBar is on
+get after (a fresh process reads a new backup): on
+app Menu Bar 10 -> 11: 0s (counts {"all":423,"share":23,"quick":5,"menu":11})
+## stage3
+set off:    set KidsMediaLibProbe: pinInMenuBar is off
+app Menu Bar back to 10: 1s (counts {"all":423,"share":23,"quick":5,"menu":10})
+delete:     deleted: KidsMediaLibProbe
+app All Shortcuts back to 422: 0s (counts {"all":422,"share":23,"menu":10})
+== notifications seen (shortcut or workflow names only, seconds since stage1)
+observer started
+== library: names starting KidsMedia: 1  (probe present: 0)
+after: {"all":422,"share":23,"quick":5,"menu":10}
+
+# second cycle with KM_ATTRS_NOTIFY=0 (the write does not switch on postDistributedNotifications)
+## stage1
+before: {"all":422,"share":23,"quick":5,"menu":10}
+create: created: KidsMediaLibProbe
+app All Shortcuts 422 -> 423: 0s (counts {"all":423,"share":23,"quick":5,"menu":10})
+## stage2
+get before: off
+set on:     set KidsMediaLibProbe: pinInMenuBar is on
+get after (a fresh process reads a new backup): on
+app Menu Bar 10 -> 11: 1s (counts {"all":423,"share":23,"quick":5,"menu":11})
+## stage3
+set off:    set KidsMediaLibProbe: pinInMenuBar is off
+app Menu Bar back to 10: 1s (counts {"all":423,"share":23,"quick":5,"menu":10})
+delete:     deleted: KidsMediaLibProbe
+app All Shortcuts back to 422: 0s (counts {"all":422,"share":23,"quick":5,"menu":10})
+== notifications seen (shortcut or workflow names only, seconds since stage1)
+observer started
+== library: names starting KidsMedia: 1  (probe present: 0)
+after: {"all":422,"share":23,"quick":5,"menu":10}

@@ -59,11 +59,7 @@ if [ "$live" = 1 ]; then
     KidsMedia*) ;;
     *) echo "refusing --live: only shortcuts named KidsMedia* may be changed in the live library" >&2; exit 65 ;;
   esac
-  # KM_ATTRS_NOTIFY=0 skips the distributed notification (the offline test points
-  # KM_SHORTCUTS_DB at a scratch file and must not wake the real app).
-  notify_flag="--notify"
-  [ "${KM_ATTRS_NOTIFY:-1}" = 0 ] && notify_flag=""
-  "$bin" set "$lib" "$name" "$attr" "$value" $notify_flag
+  "$bin" set "$lib" "$name" "$attr" "$value"
 else
   sqlite3 $ro "$lib" ".backup '$scratch/Shortcuts.sqlite'"
   "$bin" set "$scratch/Shortcuts.sqlite" "$name" "$attr" "$value"
