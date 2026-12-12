@@ -1,0 +1,1 @@
+{"run":1,"createExit":0,"shareExit":1,"link":null,"recordHttp":null,"recordName":null,"deleteExit":0,"shareOutput":"/Volumes/Local Files/Projects/kidsmedia/tools/shortcuts-lib.sh: line 143: 91853 Alarm clock: 14            perl -e \"alarm($TIMEOUT); exec @ARGV\" shortcuts run \"$HELPER\" --input-path \"$in\" --output-pat","seconds":126,"ok":false}
