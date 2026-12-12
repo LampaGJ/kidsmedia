@@ -89,8 +89,18 @@ It runs in one of two ways, chosen by the text it is given (the Shortcut Input).
 ### Install from an iCloud share link (issue #96)
 
 - The /secure page's Install Shortcut button opens an iCloud share link instead of downloading the file, when `SHORTCUT_ICLOUD.url` in `web/secure-state.js` is set and the page's one probe of icloud.com at load found the internet. While it is empty, or without internet, the file downloads as before.
-- Owner steps: on the Mac Studio double-click `shortcuts/KidsMediaSetup.shortcut` and tap Add Shortcut, then right-click it, Share, Copy iCloud Link, and paste the link to the coordinator, who records it with the SHA-256 of `web/ca/KidsMediaSetup.shortcut`.
+- Recording: `tools/share-shortcut-icloud.sh` drives the Shortcuts app on the Mac Studio (System Events and the Accessibility API, in the logged-in GUI session) and writes the link and the SHA-256 of `web/ca/KidsMediaSetup.shortcut` into `SHORTCUT_ICLOUD`. Details and the macOS 27 findings: `claudedocs/research/2026-12-11-icloud-share/README.md`.
 - Re-share rule: editing a shortcut does not update a link shared earlier, so share it again after any change (whether the new copy keeps the same address is unconfirmed). The link needs the internet, so on the Pi's hotspot with no internet the download is used.
+### Release steps
+
+1. Generate the XML: `python3 -I shortcuts/dev/gen_secure_setup.py shortcuts/KidsMediaSetup.xml` (the argument is the output path).
+2. Validate and sign it (`shortcuts sign --mode anyone`; on macOS 27 the signer reads only an input whose name ends in `.shortcut`, and it cannot write into the project volume, so sign into `/tmp` and copy the result).
+3. Save the signed file as `shortcuts/KidsMediaSetup.shortcut` and copy it to `web/ca/KidsMediaSetup.shortcut`.
+4. Run `tools/share-shortcut-icloud.sh`. It deletes a library copy named exactly `KidsMediaSetup`, imports the file, shares it (Share, Copy iCloud Link), checks the link with one read-only fetch of Apple's record API, deletes its library copy, checks the link answers again, then records the link and runs `node --test tests/lib.test.mjs`. Flags: `--dry-run` (finds every UI element and changes nothing), `--keep` (leaves the copy in the library), `--no-record`.
+5. Bump the build and deploy.
+
+The command clicks in the Shortcuts window for about a minute, so keep hands off the keyboard and mouse (it shows a notification first and restores the front app at the end). It needs Accessibility for the app that runs it (System Settings, Privacy & Security, Accessibility; exit 3 says so). Status on this Mac (2026-12-11): the dry-run passes and the delete and import steps work; the Share step has not yet produced a link, so `SHORTCUT_ICLOUD` is still empty (evidence folder above).
+
 - A test fails when the link is set and the file's SHA-256 differs from the recorded one ("the Shortcut changed: share it again from Shortcuts and update SHORTCUT_ICLOUD"). Details: `docs/web-ui.md`, section "Install Shortcut can use an iCloud share link".
 
 ### Run by the /secure page: five text modes

@@ -1,0 +1,10 @@
+{
+ "ok": true,
+ "dry_run": true,
+ "sha256": "c174c1ac0cc81289ea46bede6ce8e278fa14b31fc7baa64bf9db76002a96f38f",
+ "share": {
+  "copyICloudLink": "not discovered: no shortcut named exactly KidsMediaSetup in the library"
+ },
+ "note": "The library holds no KidsMediaSetup, so the Share popover was not opened (only the toolbar Share button was confirmed). Nothing deleted, imported, shared or written.",
+ "steps": "preflight:5 discover_toolbar:0"
+}

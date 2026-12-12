@@ -1,0 +1,12 @@
+{
+ "ok": true,
+ "dry_run": true,
+ "sha256": "c174c1ac0cc81289ea46bede6ce8e278fa14b31fc7baa64bf9db76002a96f38f",
+ "share": {
+  "copyICloudLink": "present and enabled",
+  "popoverClosed": true,
+  "ok": true
+ },
+ "note": "Share popover opened and closed; Copy iCloud Link present and enabled; row context menu offers Delete…. Nothing deleted, imported, shared or written.",
+ "steps": "preflight:3 discover_context_menu:10 discover_share_popover:4"
+}
