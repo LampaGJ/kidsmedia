@@ -1,0 +1,9 @@
+{"job":"atv-spike","stage":"venv-start","at":"2026-12-12T19:53:00Z"}
+{"job":"atv-spike","stage":"venv-done","at":"2026-12-12T19:54:16Z"}
+{"job":"atv-spike","stage":"pip-start","at":"2026-12-12T19:54:16Z"}
+{"job":"atv-spike","stage":"pip-done","at":"2026-12-12T20:00:48Z"}
+{"job":"atv-spike","stage":"import-start","at":"2026-12-12T20:00:58Z"}
+{"job":"atv-spike","stage":"import-done","at":"2026-12-12T20:01:28Z"}
+{"job":"atv-spike","stage":"scan-start","at":"2026-12-12T20:01:28Z"}
+{"job":"atv-spike","stage":"scan-done","at":"2026-12-12T20:01:47Z"}
+{"job":"atv-spike","stage":"complete","at":"2026-12-12T20:01:47Z"}

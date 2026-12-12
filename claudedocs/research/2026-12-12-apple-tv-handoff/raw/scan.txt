@@ -1,0 +1,130 @@
+Scan Results
+========================================
+       Name: macstudio
+   Model/SW: Music/iTunes, ATV SW
+    Address: 192.168.68.74
+        MAC: None
+ Deep Sleep: False
+Identifiers:
+ - 3220A40D93AE
+Services:
+ - Protocol: Companion, Port: 49174, Credentials: <redacted>, Requires Password: False, Password: None, Pairing: Unsupported
+ - Protocol: DMAP, Port: 58667, Credentials: <redacted>, Requires Password: False, Password: None, Pairing: Optional
+
+       Name: Receiver
+   Model/SW: RX-V685, Unknown OS
+    Address: 192.168.68.70
+        MAC: 94:6A:B0:3A:B8:74
+ Deep Sleep: False
+Identifiers:
+ - 94:6A:B0:3A:B8:74
+ - 946AB03AB874
+Services:
+ - Protocol: AirPlay, Port: 7000, Credentials: <redacted>, Requires Password: False, Password: None, Pairing: NotNeeded
+ - Protocol: RAOP, Port: 7000, Credentials: <redacted>, Requires Password: False, Password: None, Pairing: NotNeeded
+
+       Name: Monitor
+   Model/SW: G80SD, Unknown OS
+    Address: 192.168.68.93
+        MAC: C8:A6:EF:7C:D9:B3
+ Deep Sleep: False
+Identifiers:
+ - C8:A6:EF:7C:D9:B3
+Services:
+ - Protocol: AirPlay, Port: 7000, Credentials: <redacted>, Requires Password: False, Password: None, Pairing: Mandatory
+
+       Name: Projector Apple TV
+   Model/SW: Apple TV 4K (gen 2), tvOS 27.2.1
+    Address: 192.168.68.80
+        MAC: 7E:B5:15:82:42:13
+ Deep Sleep: False
+Identifiers:
+ - 7E:B5:15:82:42:13
+ - 7DB51582-4213-438C-B920-19F8972D23F2
+ - 7EB515824213
+Services:
+ - Protocol: AirPlay, Port: 7000, Credentials: <redacted>, Requires Password: False, Password: None, Pairing: Mandatory
+ - Protocol: Companion, Port: 49153, Credentials: <redacted>, Requires Password: False, Password: None, Pairing: Mandatory
+ - Protocol: RAOP, Port: 7000, Credentials: <redacted>, Requires Password: False, Password: None, Pairing: Mandatory
+
+       Name: Basement Apple TV
+   Model/SW: Apple TV 4, tvOS 26.6.1
+    Address: 192.168.68.81
+        MAC: 46:E4:CE:F7:C7:4A
+ Deep Sleep: False
+Identifiers:
+ - 46E4CEF7C74A
+ - 44E4CEF7-C74A-469B-B41E-7B68B0F6C32A
+ - 46:E4:CE:F7:C7:4A
+Services:
+ - Protocol: RAOP, Port: 7000, Credentials: <redacted>, Requires Password: False, Password: None, Pairing: Mandatory
+ - Protocol: Companion, Port: 60948, Credentials: <redacted>, Requires Password: False, Password: None, Pairing: Mandatory
+ - Protocol: AirPlay, Port: 7000, Credentials: <redacted>, Requires Password: False, Password: None, Pairing: Mandatory
+
+       Name: Bedroom Apple TV
+   Model/SW: Apple TV 4K (gen 3), tvOS 27.2.1
+    Address: 192.168.68.92
+        MAC: 8A:43:EA:33:BE:68
+ Deep Sleep: False
+Identifiers:
+ - 8A:43:EA:33:BE:68
+ - 8843EA33-BE68-425F-B1CD-8EA0BD074A81
+ - 8A43EA33BE68
+Services:
+ - Protocol: AirPlay, Port: 7000, Credentials: <redacted>, Requires Password: False, Password: None, Pairing: Mandatory
+ - Protocol: Companion, Port: 59453, Credentials: <redacted>, Requires Password: False, Password: None, Pairing: Mandatory
+ - Protocol: RAOP, Port: 7000, Credentials: <redacted>, Requires Password: False, Password: None, Pairing: Mandatory
+
+       Name: Kids Room
+   Model/SW: HomePod Mini, tvOS 27.2.1
+    Address: 192.168.68.68
+        MAC: C6:87:B0:6D:BC:5C
+ Deep Sleep: False
+Identifiers:
+ - C6:87:B0:6D:BC:5C
+ - C687B06DBC5C
+Services:
+ - Protocol: AirPlay, Port: 7000, Credentials: <redacted>, Requires Password: False, Password: None, Pairing: NotNeeded
+ - Protocol: RAOP, Port: 7000, Credentials: <redacted>, Requires Password: False, Password: None, Pairing: NotNeeded
+ - Protocol: Companion, Port: 49153, Credentials: <redacted>, Requires Password: False, Password: None, Pairing: Unsupported
+
+       Name: Nursery
+   Model/SW: HomePod Mini, tvOS 27.2.1
+    Address: 192.168.68.59
+        MAC: 82:94:2E:D4:D9:B3
+ Deep Sleep: False
+Identifiers:
+ - 82:94:2E:D4:D9:B3
+ - 82942ED4D9B3
+Services:
+ - Protocol: AirPlay, Port: 7000, Credentials: <redacted>, Requires Password: False, Password: None, Pairing: NotNeeded
+ - Protocol: RAOP, Port: 7000, Credentials: <redacted>, Requires Password: False, Password: None, Pairing: NotNeeded
+ - Protocol: Companion, Port: 49153, Credentials: <redacted>, Requires Password: False, Password: None, Pairing: Unsupported
+
+       Name: Kitchen
+   Model/SW: HomePod, tvOS 27.2.1
+    Address: 192.168.68.67
+        MAC: 7E:58:AD:7B:CE:DC
+ Deep Sleep: False
+Identifiers:
+ - 7E:58:AD:7B:CE:DC
+ - 7E58AD7BCEDC
+Services:
+ - Protocol: AirPlay, Port: 7000, Credentials: <redacted>, Requires Password: False, Password: None, Pairing: NotNeeded
+ - Protocol: RAOP, Port: 7000, Credentials: <redacted>, Requires Password: False, Password: None, Pairing: NotNeeded
+ - Protocol: Companion, Port: 49153, Credentials: <redacted>, Requires Password: False, Password: None, Pairing: Unsupported
+
+       Name: Basement
+   Model/SW: HomePod Mini, tvOS 27.2.1
+    Address: 192.168.68.94
+        MAC: 9E:A7:33:1E:0C:3E
+ Deep Sleep: False
+Identifiers:
+ - 9E:A7:33:1E:0C:3E
+ - 9EA7331E0C3E
+Services:
+ - Protocol: AirPlay, Port: 7000, Credentials: <redacted>, Requires Password: False, Password: None, Pairing: NotNeeded
+ - Protocol: RAOP, Port: 7000, Credentials: <redacted>, Requires Password: False, Password: None, Pairing: NotNeeded
+ - Protocol: Companion, Port: 49153, Credentials: <redacted>, Requires Password: False, Password: None, Pairing: Unsupported
+
+PEAK rc=0 wall=17.9s maxrss=48.9MB

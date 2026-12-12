@@ -1,0 +1,93 @@
+nginx: the configuration file /srv/state/atv-spike/e2e/nginx.conf syntax is ok
+nginx: configuration file /srv/state/atv-spike/e2e/nginx.conf test is successful
+--- health through nginx
+{"ok":true,"version":1,"profiles":0} [200]
+--- first GET devices (must answer at once, scanning true)
+{"ok":true,"scanning":true,"scanned_at":null,"devie2e.sh: line 59: syntax error near unexpected token `}'
+e2e.sh: line 59: `break; }'
+rofiles":0} [200 in 0.019949s]
+--- memory of the service while the bridge runs (kB)
+VmHWM:	   19784 kB
+VmRSS:	   19780 kB
+ 7137   904 /srv/state/atv-spike/venv/bin/python -I /srv/state/atv-spike/e2e/atv_bridge.py scan --json --storage /srv/state/atv-spike/e2e/no-such.conf
+scan took about 27 s after the first answer
+{
+    "ok": true,
+    "scanning": false,
+    "scanned_at": "2026-12-12T20:11:20Z",
+    "devices": [
+        {
+            "id": "46:E4:CE:F7:C7:4A",
+            "name": "Basement Apple TV",
+            "model": "Apple TV 4",
+            "address": "192.168.68.81",
+            "ready": false,
+            "reason": "not_paired"
+        },
+        {
+            "id": "8A:43:EA:33:BE:68",
+            "name": "Bedroom Apple TV",
+            "model": "Apple TV 4K (gen 3)",
+            "address": "192.168.68.92",
+            "ready": false,
+            "reason": "not_paired"
+        },
+        {
+            "id": "7E:B5:15:82:42:13",
+            "name": "Projector Apple TV",
+            "model": "Apple TV 4K (gen 2)",
+            "address": "192.168.68.80",
+            "ready": false,
+            "reason": "not_paired"
+        }
+    ]
+}
+--- a real library path: Movies/Abominable/Abominable (1080p HD).mp4
+--- play: real path, device without credentials (must be not_paired, no bridge run)
+{"ok":false,"error":"not_paired","message":"This Apple TV is not set up yet. A grown-up needs to pair it (see docs/apple-tv.md)."} [200]
+--- play: unknown id
+{"ok":false,"error":"not_found","message":"That Apple TV or that film was not found. Refresh the list and try again."} [200]
+--- play: traversal
+{"ok":false,"error":"bad_request","message":"path must be a normal relative path"} [400]
+--- play: a client-supplied url
+{"ok":false,"error":"bad_request","message":"body must be an object with id, path and position"} [400]
+--- the route the service would use to the first Apple TV
+route src to 192.168.68.80 -> 192.168.68.54
+--- service log
+kidsmedia-state listening on 127.0.0.1:18081, state in /srv/state/atv-spike/e2e/state, 0 profiles
+GET /v1/health 200
+GET /v1/atv/devices 200
+GET /v1/atv/devices 200
+GET /v1/health 200
+GET /v1/atv/devices 200
+GET /v1/atv/devices 200
+GET /v1/atv/devices 200
+GET /v1/atv/devices 200
+GET /v1/atv/devices 200
+GET /v1/atv/devices 200
+GET /v1/atv/devices 200
+GET /v1/atv/devices 200
+GET /v1/atv/devices 200
+GET /v1/atv/devices 200
+GET /v1/atv/devices 200
+GET /v1/atv/devices 200
+GET /v1/atv/devices 200
+GET /v1/atv/devices 200
+GET /v1/atv/devices 200
+GET /v1/atv/devices 200
+GET /v1/atv/devices 200
+GET /v1/atv/devices 200
+GET /v1/atv/devices 200
+GET /v1/atv/devices 200
+GET /v1/atv/devices 200
+atv: scan found 3 (0 ready)
+GET /v1/atv/devices 200
+GET /v1/atv/devices 200
+POST /v1/atv/play 200
+POST /v1/atv/play 200
+POST /v1/atv/play 400
+POST /v1/atv/play 400
+--- service peak (kB)
+VmHWM:	   19792 kB
+2026/12/12 14:11:28 [notice] 7310#7310: signal process started
+service stopped
