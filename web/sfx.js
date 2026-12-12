@@ -9,7 +9,7 @@
 //   - Silent when the ringer switch is muted (Web Audio follows the ringer on iOS; audioSession type 'ambient' is also asked for where Safari has it, so a clip never takes the
 //     audio focus from a playing video). Silent when the child's pref is off and under prefers-reduced-motion, so nothing sounds without its motion.
 //   - ?sfx=debug or ?motion=debug shows the last measured latency (landing to source.start), the context's baseLatency and outputLatency, the decode time and the bytes.
-import { SFX_FILES, SHAKE_DIR, SHAKE_POOL, shakePick, sfxAllowed, sfxGain, sfxDue, clickAfterDown, latencyMs, wobbleOf } from './lib.js?b=5.59.0';
+import { SFX_FILES, SHAKE_DIR, SHAKE_POOL, shakePick, sfxAllowed, sfxGain, sfxDue, clickAfterDown, latencyMs, wobbleOf } from './lib.js?b=5.60.0';
 
 const BASE = 'audio/sfx/';
 const AC = typeof window !== 'undefined' ? (window.AudioContext || window.webkitAudioContext) : null;
