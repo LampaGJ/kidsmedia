@@ -621,13 +621,13 @@ var commands = {
     });
     return { closed: closed };
   },
-  // watch <seconds, at most 120> <stop file> <helper name> [trace file] [op]: the bounded answerer of the two surfaces a CLI-run helper raises.
-  // Presses Allow (or Allow Once, never Always Allow; Delete, never Delete Always, while op is delete) on a Privacy alert whose text names the helper in curly quotes, and Share on a "Create iCloud Link" sheet;
+  // watch <seconds, at most 120> <stop file> <helper name> [trace file] [op] [mode press|observe|always]: the bounded answerer of the two surfaces a CLI-run helper raises.
+  // Presses Allow Once (Always Allow once per kind of alert in mode always, never on a delete run; nothing in mode observe; Delete, never Delete Always, while op is delete) on a Privacy alert whose text names the helper in curly quotes, and Share on a "Create iCloud Link" sheet;
   // every press is by role and exact title, never blind. Ends when the stop file exists or the time is up, never later than 120 s, and then presses Don’t Allow on
   // any enabled alert of the helper that is still open, so a run that was cut off leaves no alert behind. The optional trace file gets one line each time the surfaces change.
   watch: function (a) {
-    var secs = Math.min(parseInt(a[0], 10) || 120, 120), stopFile = a[1], helper = a[2] || 'KidsMediaLib', trace = a[3] || '', op = a[4] || '';
-    var started = Date.now(), end = started + secs * 1000, pressed = [], last = '', reason = 'time';
+    var secs = Math.min(parseInt(a[0], 10) || 120, 120), stopFile = a[1], helper = a[2] || 'KidsMediaLib', trace = a[3] || '', op = a[4] || '', mode = a[5] || 'press';
+    var started = Date.now(), end = started + secs * 1000, pressed = [], last = '', reason = 'time', alertsSeen = {}, alwaysDone = {};
     var fm = $.NSFileManager.defaultManager;
     function t() { return Math.round((Date.now() - started) / 100) / 10; }
     var traceLines = [];
@@ -661,8 +661,18 @@ var commands = {
         // the delete alert (buttons Cancel, Delete, Delete Always) is answered only while a delete is running, and never with Delete Always
         if (!allow && op === 'delete' && texts.length && /^Allow “[^”]+” to delete 1 shortcut\?$/.test(texts[0])) allow = btn('Delete');
         if (dont && joined.indexOf('“' + helper + '”') >= 0) {
-          if (deny) pressed.push({ t: t(), surface: 'Privacy alert (denied at the end)', bundle: bundle, text: texts[0].slice(0, 100), err: press(dont) });
-          else if (allow) pressed.push({ t: t(), surface: 'Privacy alert', bundle: bundle, button: label(allow), text: texts[0].slice(0, 100), err: press(allow) });
+          // every alert of the helper is recorded when first and last seen, whether or not anything is pressed
+          var key = (texts[0] || '').slice(0, 100), rec = alertsSeen[key] || (alertsSeen[key] = { firstT: t(), count: 0, buttons: buttons.map(label).filter(Boolean).slice(0, 6) });
+          rec.lastT = t(); rec.count++;
+          if (deny) pressed.push({ t: t(), surface: 'Privacy alert (denied at the end)', bundle: bundle, text: key, err: press(dont) });
+          else if (mode === 'observe') { /* observe only: nothing is pressed */ }
+          else {
+            // mode always: Always Allow once per kind of alert (the numbers in the text do not make a new kind), Allow Once for a repeat
+            var kind = key.replace(/[0-9]+/g, 'N'), always = (mode === 'always' && op !== 'delete' && !alwaysDone[kind]) ? btn('Always Allow') : null;
+            if (mode === 'always' && !always && !alwaysDone[kind] && op !== 'delete' && !rec.noAlways) rec.noAlways = !btn('Always Allow');
+            var target = always || allow;
+            if (target) { if (always) alwaysDone[kind] = true; pressed.push({ t: t(), surface: 'Privacy alert', bundle: bundle, button: label(target), text: key, err: press(target) }); }
+          }
           return;
         }
         var share = btn('Share'), cancel = btn('Cancel');
@@ -681,7 +691,7 @@ var commands = {
     }
     sleep(0.5);
     for (var k = 0; k < 2; k++) { WATCHED.forEach(function (b) { scan(b, true); }); sleep(0.4); }
-    return { pressed: pressed, ended: reason, seconds: t() };
+    return { mode: mode, pressed: pressed, alertsSeen: alertsSeen, ended: reason, seconds: t() };
   },
   // restore <view mode> <search text> <sidebar row>
   restore: function (a) {

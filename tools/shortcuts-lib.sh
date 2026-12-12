@@ -17,6 +17,9 @@
 #   tools/shortcuts-lib.sh doctor                               Accessibility, the helper in the library, a run of delete on a name that does not exist
 #
 # --dry-run prints the payload the helper would get and exits before anything touches the library or the screen.
+# --no-press runs the watcher in observe-only mode: it records the alerts and presses nothing (a run that raises an alert then stops at its bound).
+# --always-allow makes the watcher press Always Allow, once per kind of alert, for the helper KidsMediaLib only (never on a delete run, never Delete Always).
+# KMLIB_RUN_LOG=<file> appends one JSON line per run: the alerts seen and answered, the clipboard change counts, whether public.url is present, the exit, the seconds.
 # Stdout is the result (the link for share, the setting for attrs get, else one status line). A failure prints "ERROR: ..." on stderr and exits 1; usage errors exit 2.
 # A name is matched exactly, twice: here against `shortcuts list`, and again inside the helper, which counts the shortcuts with that name and stops
 # unless the count is exactly 1. A name that is missing or that exists twice changes nothing.
@@ -39,11 +42,27 @@ case "$TIMEOUT" in ''|*[!0-9]*) TIMEOUT=100 ;; esac
 DRY=0
 WORK=""; WPID=""; PREV_FRONT=""
 CLIP_FILE=""; CLIP_WAS_TEXT=0; CLIP_TOUCHED=0
-usage() { sed -n '3,22p' "$0" >&2; exit 2; }
+WATCH_MODE=press; RUN_ACTIVE=0; RUN_T0=0; HELPER_RC=""; WATCH=""; RESULT=""; PB_BEFORE=""; PB_AFTER=""; PB_FINAL=""; PB_URL=""; PB_POLLS=0; LINK=""
+usage() { sed -n '3,26p' "$0" >&2; exit 2; }
 fail() { echo "ERROR: $*" >&2; exit 1; }
 bad() { echo "usage error: $*" >&2; exit 2; }
 
+write_run_log() { # one JSON line per run, when KMLIB_RUN_LOG names a file
+  [ -n "${KMLIB_RUN_LOG:-}" ] && [ "$RUN_ACTIVE" = 1 ] || return 0
+  node -e '
+const a = process.argv.slice(1); const o = {};
+for (const kv of a) { const i = kv.indexOf("="); o[kv.slice(0, i)] = kv.slice(i + 1); }
+let w = null; try { w = JSON.parse(o.watch); } catch (e) {}
+const line = { at: new Date().toISOString(), op: o.op, name: o.name, mode: o.mode, helperExit: o.helperRc === "" ? null : Number(o.helperRc), exit: Number(o.exit), seconds: Number(o.seconds),
+  result: o.result.slice(0, 160), link: o.link || null,
+  watcher: w && { mode: w.mode, endedBy: w.ended, seconds: w.seconds, alertsSeen: w.alertsSeen, pressed: w.pressed },
+  pasteboard: o.op === "share" ? { changeCountBeforeRun: o.pbBefore === "" ? null : Number(o.pbBefore), changeCountAfterRun: o.pbAfter === "" ? null : Number(o.pbAfter), changeCountFinal: o.pbFinal === "" ? null : Number(o.pbFinal), publicUrlPresent: o.pbUrl === "1", pollsNeeded: Number(o.pbPolls) } : null };
+require("fs").appendFileSync(o.file, JSON.stringify(line) + "\n");
+' "file=$KMLIB_RUN_LOG" "op=$HOP" "name=$F1" "mode=$WATCH_MODE" "helperRc=$HELPER_RC" "exit=$1" "seconds=$((SECONDS - RUN_T0))" "result=$RESULT" "link=$LINK" "watch=$WATCH" "pbBefore=$PB_BEFORE" "pbAfter=$PB_AFTER" "pbFinal=$PB_FINAL" "pbUrl=$PB_URL" "pbPolls=$PB_POLLS" 2>/dev/null
+}
 cleanup() {
+  local code=$?
+  write_run_log "$code"
   [ -n "$WPID" ] && kill "$WPID" 2>/dev/null
   if [ "$CLIP_TOUCHED" = 1 ]; then
     if [ "$CLIP_WAS_TEXT" = 1 ]; then /usr/bin/pbcopy < "$CLIP_FILE"; else printf '' | /usr/bin/pbcopy; fi
@@ -56,7 +75,14 @@ cleanup() {
 }
 trap cleanup EXIT
 
-[ "${1:-}" = "--dry-run" ] && { DRY=1; shift; }
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --dry-run) DRY=1; shift ;;
+    --no-press) WATCH_MODE=observe; shift ;;
+    --always-allow) WATCH_MODE=always; shift ;;
+    *) break ;;
+  esac
+done
 [ $# -ge 1 ] || usage
 OP="$1"; shift
 case "$OP" in -h|--help) usage ;; esac
@@ -99,6 +125,7 @@ fi
 shortcuts list >/dev/null 2>&1 || fail "'shortcuts list' does not work in this shell"
 [ -f "$JXA" ] || fail "missing $JXA"
 WORK=$(mktemp -d)
+RUN_T0=$SECONDS
 PREV_FRONT=$(osascript -e 'tell application "System Events" to get bundle identifier of first process whose frontmost is true' 2>/dev/null || true)
 osascript -e 'display notification "Shortcuts library tool running: hands off the keyboard and mouse" with title "KidsMediaLib"' >/dev/null 2>&1 || true
 
@@ -116,9 +143,9 @@ accessibility_ok() {
 run_helper() {
   local stop="$WORK/stop" in="$WORK/in.txt" outf="$WORK/out.txt" trace="${KMLIB_TRACE:-$WORK/trace.jsonl}" rc
   printf '%s\t%s\t%s\t%s' "$1" "$2" "$3" "$4" > "$in"
-  perl -e 'alarm(125); exec @ARGV' osascript -l JavaScript "$JXA" watch 120 "$stop" "$HELPER" "$trace" "$1" > "$WORK/watch.json" 2>&1 &
+  perl -e 'alarm(125); exec @ARGV' osascript -l JavaScript "$JXA" watch 120 "$stop" "$HELPER" "$trace" "$1" "$WATCH_MODE" > "$WORK/watch.json" 2>&1 &
   WPID=$!
-  perl -e "alarm($TIMEOUT); exec @ARGV" shortcuts run "$HELPER" --input-path "$in" --output-path "$outf" > "$WORK/run.log" 2>&1; rc=$?
+  perl -e "alarm($TIMEOUT); exec @ARGV" shortcuts run "$HELPER" --input-path "$in" --output-path "$outf" > "$WORK/run.log" 2>&1; rc=$?; HELPER_RC=$rc
   : > "$stop"
   for _ in $(seq 1 30); do kill -0 "$WPID" 2>/dev/null || break; sleep 0.5; done
   kill "$WPID" 2>/dev/null; wait "$WPID" 2>/dev/null; WPID=""
@@ -170,6 +197,7 @@ fi
 
 # ---- the library ops -------------------------------------------------------------------------------------------------------------
 case "$HOP" in attrget|attrset) fail "attrs get and attrs set are not available: Shortcuts on this Mac refuses to import a helper that holds Get or Set Shortcut Attributes (\"contains features not supported on this device\", macOS 27.0.1); see shortcuts/README.md" ;; esac
+RUN_ACTIVE=1
 helper_present || fail "$HELPER is not in the library exactly once; run: tools/shortcuts-lib.sh install"
 case "$NEEDS" in
   existing)  n=$(count_exact "$F1"); [ "$n" = 1 ] || fail "expected exactly 1 shortcut named '$F1' in 'shortcuts list', found $n; nothing was changed" ;;
@@ -178,21 +206,25 @@ case "$NEEDS" in
 esac
 [ "$HOP" = move ] && { n=$(count_folder "$F2"); [ "$n" = 1 ] || fail "expected exactly 1 folder named '$F2' in 'shortcuts list --folders', found $n; nothing was changed"; }
 
+pb_probe() { # pb_probe: sets PB_NOW (change count) and PB_NOW_URL (the public.url string when it is an iCloud link, else empty); prints no clipboard text
+  local o; o=$(jxa pasteboard 2>/dev/null | node -e 'try { const d = JSON.parse(require("fs").readFileSync(0, "utf8")); const t = d.types.find((x) => x.type === "public.url"); const u = t && t.string && /^https:\/\/www\.icloud\.com\/shortcuts\/[0-9a-f]{32}$/.test(t.string) ? t.string : ""; process.stdout.write(d.changeCount + " " + u); } catch (e) {}')
+  PB_NOW="${o%% *}"; PB_NOW_URL=""; [[ "$o" == *" "* ]] && PB_NOW_URL="${o#* }"
+}
 if [ "$HOP" = share ]; then   # the helper leaves the link on the clipboard: keep the old clipboard, put a sentinel there, restore at exit
   CLIP_FILE="$WORK/clip.txt"; /usr/bin/pbpaste > "$CLIP_FILE"
   if osascript -e 'clipboard info' 2>/dev/null | grep -Eq 'utf8|string|ut16|TEXT'; then CLIP_WAS_TEXT=1; fi
   printf '%s' "shortcuts-lib-pending-$$" | /usr/bin/pbcopy; CLIP_TOUCHED=1
+  pb_probe; PB_BEFORE="$PB_NOW"
 fi
-run_helper "$HOP" "$F1" "$F2" "$F3" || { echo "$RESULT" >&2; exit 1; }
+run_helper "$HOP" "$F1" "$F2" "$F3"; HRC=$?
+if [ "$HOP" = share ]; then pb_probe; PB_AFTER="$PB_NOW"; fi
+[ "$HRC" = 0 ] || { echo "$RESULT" >&2; exit 1; }
 case "$RESULT" in ERROR:*) echo "$RESULT" >&2; exit 1 ;; esac
 if [ "$HOP" = share ]; then
-  LINK=""
   # the link lands on the clipboard as a URL item (public.url) with no plain-text flavour, so pbpaste is empty: read the URL flavour
-  for _ in $(seq 1 10); do
-    cur=$(jxa pasteboard 2>/dev/null | node -e 'try { const d = JSON.parse(require("fs").readFileSync(0, "utf8")); const t = d.types.find((x) => x.type === "public.url"); process.stdout.write(t && t.string ? t.string : ""); } catch (e) {}')
-    if [[ "$cur" =~ $LINK_RE ]]; then LINK="$cur"; break; fi
-    sleep 1
-  done
+  PB_POLLS=1; PB_FINAL="$PB_NOW"
+  while [ -z "$PB_NOW_URL" ] && [ "$PB_POLLS" -lt 10 ]; do sleep 1; pb_probe; PB_POLLS=$((PB_POLLS + 1)); PB_FINAL="$PB_NOW"; done
+  [ -n "$PB_NOW_URL" ] && { LINK="$PB_NOW_URL"; PB_URL=1; }
   [ -n "$LINK" ] || fail "the helper reported '$RESULT' but no iCloud link reached the clipboard"
   echo "$LINK"
   exit 0
