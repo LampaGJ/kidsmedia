@@ -1,0 +1,1561 @@
+{
+ "tag": "before",
+ "base": "http://127.0.0.1:8732",
+ "trials": 4,
+ "sizes": {
+  "ipad-portrait": {
+   "viewport": [
+    820,
+    1180
+   ],
+   "dpr": 2,
+   "ready": {
+    ".round.close": {
+     "appears_ms": 7,
+     "ready_ms": 973,
+     "not_ready_for_ms": 966,
+     "max_centre_shift_px": 88.7,
+     "min_width_ratio": 0.26
+    },
+    ".bigplay": {
+     "appears_ms": 7,
+     "ready_ms": 2408,
+     "not_ready_for_ms": 2401,
+     "max_centre_shift_px": 0,
+     "min_width_ratio": 0.86
+    },
+    ".pmute": {
+     "appears_ms": 7,
+     "ready_ms": 941,
+     "not_ready_for_ms": 934,
+     "max_centre_shift_px": 89.9,
+     "min_width_ratio": 0.86
+    },
+    ".pscrub": {
+     "appears_ms": 7,
+     "ready_ms": 941,
+     "not_ready_for_ms": 934,
+     "max_centre_shift_px": 77.1,
+     "min_width_ratio": 0.86
+    },
+    ".pwand": {
+     "appears_ms": 7,
+     "ready_ms": 941,
+     "not_ready_for_ms": 934,
+     "max_centre_shift_px": 81,
+     "min_width_ratio": 0.86
+    }
+   },
+   "bar": {
+    "notFullscreen": {
+     "innerWidth": 820,
+     "innerHeight": 1180,
+     "videoElement": {
+      "top": 0,
+      "bottom": 1180
+     },
+     "picture": {
+      "top": 359.4,
+      "bottom": 820.6,
+      "left": 0,
+      "right": 820,
+      "aspect": 1.778
+     },
+     "pbar": {
+      "top": 1094,
+      "bottom": 1166,
+      "left": 14,
+      "right": 806,
+      "h": 72
+     },
+     "pscrub": {
+      "top": 1098,
+      "bottom": 1162,
+      "left": 110.1,
+      "right": 495.9,
+      "h": 64
+     },
+     "ptop": 0,
+     "stage": {
+      "top": 0,
+      "bottom": 1180,
+      "left": 0,
+      "right": 820,
+      "h": 1180
+     },
+     "gap_bar_to_viewport_bottom": 14,
+     "gap_scrub_to_viewport_bottom": 18,
+     "bar_overlaps_picture_px": 0,
+     "fullscreenElement": false,
+     "fullscreenEnabled": false
+    },
+    "withSafeArea34": {
+     "innerWidth": 820,
+     "innerHeight": 1180,
+     "videoElement": {
+      "top": 0,
+      "bottom": 1146
+     },
+     "picture": {
+      "top": 368.8,
+      "bottom": 777.2,
+      "left": 47,
+      "right": 773,
+      "aspect": 1.778
+     },
+     "pbar": {
+      "top": 1060,
+      "bottom": 1132,
+      "left": 61,
+      "right": 759,
+      "h": 72
+     },
+     "pscrub": {
+      "top": 1064,
+      "bottom": 1128,
+      "left": 157.1,
+      "right": 448.9,
+      "h": 64
+     },
+     "ptop": 0,
+     "stage": {
+      "top": 0,
+      "bottom": 1180,
+      "left": 0,
+      "right": 820,
+      "h": 1180
+     },
+     "gap_bar_to_viewport_bottom": 48,
+     "gap_scrub_to_viewport_bottom": 52,
+     "bar_overlaps_picture_px": 0,
+     "fullscreenElement": false,
+     "fullscreenEnabled": false
+    },
+    "fullscreenRequest": "no fullscreen button on this size (iPhone has none)",
+    "fullscreen": {
+     "innerWidth": 820,
+     "innerHeight": 1180,
+     "videoElement": {
+      "top": 0,
+      "bottom": 1180
+     },
+     "picture": {
+      "top": 359.4,
+      "bottom": 820.6,
+      "left": 0,
+      "right": 820,
+      "aspect": 1.778
+     },
+     "pbar": {
+      "top": 1094,
+      "bottom": 1166,
+      "left": 14,
+      "right": 806,
+      "h": 72
+     },
+     "pscrub": {
+      "top": 1098,
+      "bottom": 1162,
+      "left": 110.1,
+      "right": 495.9,
+      "h": 64
+     },
+     "ptop": 0,
+     "stage": {
+      "top": 0,
+      "bottom": 1180,
+      "left": 0,
+      "right": 820,
+      "h": 1180
+     },
+     "gap_bar_to_viewport_bottom": 14,
+     "gap_scrub_to_viewport_bottom": 18,
+     "bar_overlaps_picture_px": 0,
+     "fullscreenElement": false,
+     "fullscreenEnabled": false
+    },
+    "fullscreenEmulated": {
+     "innerWidth": 820,
+     "innerHeight": 1180,
+     "videoElement": {
+      "top": 0,
+      "bottom": 1180
+     },
+     "picture": {
+      "top": 359.4,
+      "bottom": 820.6,
+      "left": 0,
+      "right": 820,
+      "aspect": 1.778
+     },
+     "pbar": {
+      "top": 1094,
+      "bottom": 1166,
+      "left": 14,
+      "right": 806,
+      "h": 72
+     },
+     "pscrub": {
+      "top": 1098,
+      "bottom": 1162,
+      "left": 110.1,
+      "right": 495.9,
+      "h": 64
+     },
+     "ptop": 0,
+     "stage": {
+      "top": 0,
+      "bottom": 1180,
+      "left": 0,
+      "right": 820,
+      "h": 1180
+     },
+     "gap_bar_to_viewport_bottom": 14,
+     "gap_scrub_to_viewport_bottom": 18,
+     "bar_overlaps_picture_px": 0,
+     "fullscreenElement": false,
+     "fullscreenEnabled": false
+    }
+   },
+   "errors": [],
+   "quiet": {
+    "active": true,
+    "blockedConnects": 19,
+    "mutedPlays": 2,
+    "spokenPrompts": 0
+   }
+  },
+  "ipad-landscape": {
+   "viewport": [
+    1180,
+    820
+   ],
+   "dpr": 2,
+   "ready": {
+    ".round.close": {
+     "appears_ms": 8,
+     "ready_ms": 973,
+     "not_ready_for_ms": 965,
+     "max_centre_shift_px": 89.2,
+     "min_width_ratio": 0.26
+    },
+    ".bigplay": {
+     "appears_ms": 8,
+     "ready_ms": 2408,
+     "not_ready_for_ms": 2400,
+     "max_centre_shift_px": 0,
+     "min_width_ratio": 0.86
+    },
+    ".pmute": {
+     "appears_ms": 8,
+     "ready_ms": 924,
+     "not_ready_for_ms": 916,
+     "max_centre_shift_px": 89.5,
+     "min_width_ratio": 0.86
+    },
+    ".pscrub": {
+     "appears_ms": 8,
+     "ready_ms": 956,
+     "not_ready_for_ms": 948,
+     "max_centre_shift_px": 52.6,
+     "min_width_ratio": 0.86
+    },
+    ".pwand": {
+     "appears_ms": 8,
+     "ready_ms": 907,
+     "not_ready_for_ms": 899,
+     "max_centre_shift_px": 74.1,
+     "min_width_ratio": 0.86
+    }
+   },
+   "bar": {
+    "notFullscreen": {
+     "innerWidth": 1180,
+     "innerHeight": 820,
+     "videoElement": {
+      "top": 0,
+      "bottom": 820
+     },
+     "picture": {
+      "top": 78.1,
+      "bottom": 741.9,
+      "left": 0,
+      "right": 1180,
+      "aspect": 1.778
+     },
+     "pbar": {
+      "top": 734,
+      "bottom": 806,
+      "left": 14,
+      "right": 1166,
+      "h": 72
+     },
+     "pscrub": {
+      "top": 738,
+      "bottom": 802,
+      "left": 110.1,
+      "right": 855.9,
+      "h": 64
+     },
+     "ptop": 0,
+     "stage": {
+      "top": 0,
+      "bottom": 820,
+      "left": 0,
+      "right": 1180,
+      "h": 820
+     },
+     "gap_bar_to_viewport_bottom": 14,
+     "gap_scrub_to_viewport_bottom": 18,
+     "bar_overlaps_picture_px": 7.9,
+     "fullscreenElement": false,
+     "fullscreenEnabled": false
+    },
+    "withSafeArea34": {
+     "innerWidth": 1180,
+     "innerHeight": 820,
+     "videoElement": {
+      "top": 0,
+      "bottom": 786
+     },
+     "picture": {
+      "top": 87.6,
+      "bottom": 698.4,
+      "left": 47,
+      "right": 1133,
+      "aspect": 1.778
+     },
+     "pbar": {
+      "top": 700,
+      "bottom": 772,
+      "left": 61,
+      "right": 1119,
+      "h": 72
+     },
+     "pscrub": {
+      "top": 704,
+      "bottom": 768,
+      "left": 157.1,
+      "right": 808.9,
+      "h": 64
+     },
+     "ptop": 0,
+     "stage": {
+      "top": 0,
+      "bottom": 820,
+      "left": 0,
+      "right": 1180,
+      "h": 820
+     },
+     "gap_bar_to_viewport_bottom": 48,
+     "gap_scrub_to_viewport_bottom": 52,
+     "bar_overlaps_picture_px": 0,
+     "fullscreenElement": false,
+     "fullscreenEnabled": false
+    },
+    "fullscreenRequest": "no fullscreen button on this size (iPhone has none)",
+    "fullscreen": {
+     "innerWidth": 1180,
+     "innerHeight": 820,
+     "videoElement": {
+      "top": 0,
+      "bottom": 820
+     },
+     "picture": {
+      "top": 78.1,
+      "bottom": 741.9,
+      "left": 0,
+      "right": 1180,
+      "aspect": 1.778
+     },
+     "pbar": {
+      "top": 734,
+      "bottom": 806,
+      "left": 14,
+      "right": 1166,
+      "h": 72
+     },
+     "pscrub": {
+      "top": 738,
+      "bottom": 802,
+      "left": 110.1,
+      "right": 855.9,
+      "h": 64
+     },
+     "ptop": 0,
+     "stage": {
+      "top": 0,
+      "bottom": 820,
+      "left": 0,
+      "right": 1180,
+      "h": 820
+     },
+     "gap_bar_to_viewport_bottom": 14,
+     "gap_scrub_to_viewport_bottom": 18,
+     "bar_overlaps_picture_px": 7.9,
+     "fullscreenElement": false,
+     "fullscreenEnabled": false
+    },
+    "fullscreenEmulated": {
+     "innerWidth": 1180,
+     "innerHeight": 820,
+     "videoElement": {
+      "top": 0,
+      "bottom": 820
+     },
+     "picture": {
+      "top": 78.1,
+      "bottom": 741.9,
+      "left": 0,
+      "right": 1180,
+      "aspect": 1.778
+     },
+     "pbar": {
+      "top": 734,
+      "bottom": 806,
+      "left": 14,
+      "right": 1166,
+      "h": 72
+     },
+     "pscrub": {
+      "top": 738,
+      "bottom": 802,
+      "left": 110.1,
+      "right": 855.9,
+      "h": 64
+     },
+     "ptop": 0,
+     "stage": {
+      "top": 0,
+      "bottom": 820,
+      "left": 0,
+      "right": 1180,
+      "h": 820
+     },
+     "gap_bar_to_viewport_bottom": 14,
+     "gap_scrub_to_viewport_bottom": 18,
+     "bar_overlaps_picture_px": 7.9,
+     "fullscreenElement": false,
+     "fullscreenEnabled": false
+    }
+   },
+   "lat": {
+    "real": [
+     {
+      "press_to_release_ms": 0,
+      "press_to_click_ms": 1,
+      "clickTarget": "pctl",
+      "first_hit_testable_ms": 12,
+      "first_opacity_gt5_ms": 29,
+      "opacity_half_ms": 46,
+      "opacity_full_ms": 177,
+      "visible_and_hit_ms": 46,
+      "hit_while_opacity_lt_half_ms": 34
+     },
+     {
+      "press_to_release_ms": 0,
+      "press_to_click_ms": 0,
+      "clickTarget": "pctl",
+      "first_hit_testable_ms": 10,
+      "first_opacity_gt5_ms": 29,
+      "opacity_half_ms": 45,
+      "opacity_full_ms": 179,
+      "visible_and_hit_ms": 45,
+      "hit_while_opacity_lt_half_ms": 35
+     },
+     {
+      "press_to_release_ms": 0,
+      "press_to_click_ms": 0,
+      "clickTarget": "pctl",
+      "first_hit_testable_ms": 9,
+      "first_opacity_gt5_ms": 26,
+      "opacity_half_ms": 43,
+      "opacity_full_ms": 176,
+      "visible_and_hit_ms": 43,
+      "hit_while_opacity_lt_half_ms": 34
+     },
+     {
+      "press_to_release_ms": 0,
+      "press_to_click_ms": 1,
+      "clickTarget": "pctl",
+      "first_hit_testable_ms": 7,
+      "first_opacity_gt5_ms": 23,
+      "opacity_half_ms": 41,
+      "opacity_full_ms": 176,
+      "visible_and_hit_ms": 41,
+      "hit_while_opacity_lt_half_ms": 34
+     }
+    ],
+    "held": [
+     {
+      "press_to_release_ms": 121,
+      "press_to_click_ms": 121,
+      "clickTarget": "pctl",
+      "first_hit_testable_ms": 123,
+      "first_opacity_gt5_ms": 130,
+      "opacity_half_ms": 164,
+      "opacity_full_ms": 297,
+      "visible_and_hit_ms": 164,
+      "hit_while_opacity_lt_half_ms": 41
+     },
+     {
+      "press_to_release_ms": 120,
+      "press_to_click_ms": 120,
+      "clickTarget": "pctl",
+      "first_hit_testable_ms": 137,
+      "first_opacity_gt5_ms": 153,
+      "opacity_half_ms": 168,
+      "opacity_full_ms": 303,
+      "visible_and_hit_ms": 168,
+      "hit_while_opacity_lt_half_ms": 31
+     },
+     {
+      "press_to_release_ms": 122,
+      "press_to_click_ms": 122,
+      "clickTarget": "pctl",
+      "first_hit_testable_ms": 128,
+      "first_opacity_gt5_ms": 144,
+      "opacity_half_ms": 161,
+      "opacity_full_ms": 295,
+      "visible_and_hit_ms": 161,
+      "hit_while_opacity_lt_half_ms": 33
+     },
+     {
+      "press_to_release_ms": 121,
+      "press_to_click_ms": 121,
+      "clickTarget": "pctl",
+      "first_hit_testable_ms": 129,
+      "first_opacity_gt5_ms": 146,
+      "opacity_half_ms": 163,
+      "opacity_full_ms": 294,
+      "visible_and_hit_ms": 163,
+      "hit_while_opacity_lt_half_ms": 34
+     }
+    ],
+    "summary": {
+     "real": {
+      "visible_and_hit_ms": {
+       "n": 4,
+       "min": 41,
+       "p50": 45,
+       "max": 46,
+       "all": [
+        46,
+        45,
+        43,
+        41
+       ]
+      },
+      "first_hit_testable_ms": {
+       "n": 4,
+       "min": 7,
+       "p50": 10,
+       "max": 12,
+       "all": [
+        12,
+        10,
+        9,
+        7
+       ]
+      },
+      "first_opacity_gt5_ms": {
+       "n": 4,
+       "min": 23,
+       "p50": 29,
+       "max": 29,
+       "all": [
+        29,
+        29,
+        26,
+        23
+       ]
+      },
+      "opacity_full_ms": {
+       "n": 4,
+       "min": 176,
+       "p50": 177,
+       "max": 179,
+       "all": [
+        177,
+        179,
+        176,
+        176
+       ]
+      },
+      "press_to_release_ms": {
+       "n": 4,
+       "min": 0,
+       "p50": 0,
+       "max": 0,
+       "all": [
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "press_to_click_ms": {
+       "n": 4,
+       "min": 0,
+       "p50": 1,
+       "max": 1,
+       "all": [
+        1,
+        0,
+        0,
+        1
+       ]
+      },
+      "hit_while_opacity_lt_half_ms": {
+       "n": 4,
+       "min": 34,
+       "p50": 34,
+       "max": 35,
+       "all": [
+        34,
+        35,
+        34,
+        34
+       ]
+      }
+     },
+     "held": {
+      "visible_and_hit_ms": {
+       "n": 4,
+       "min": 161,
+       "p50": 164,
+       "max": 168,
+       "all": [
+        164,
+        168,
+        161,
+        163
+       ]
+      },
+      "first_hit_testable_ms": {
+       "n": 4,
+       "min": 123,
+       "p50": 129,
+       "max": 137,
+       "all": [
+        123,
+        137,
+        128,
+        129
+       ]
+      },
+      "first_opacity_gt5_ms": {
+       "n": 4,
+       "min": 130,
+       "p50": 146,
+       "max": 153,
+       "all": [
+        130,
+        153,
+        144,
+        146
+       ]
+      },
+      "opacity_full_ms": {
+       "n": 4,
+       "min": 294,
+       "p50": 297,
+       "max": 303,
+       "all": [
+        297,
+        303,
+        295,
+        294
+       ]
+      },
+      "press_to_release_ms": {
+       "n": 4,
+       "min": 120,
+       "p50": 121,
+       "max": 122,
+       "all": [
+        121,
+        120,
+        122,
+        121
+       ]
+      },
+      "press_to_click_ms": {
+       "n": 4,
+       "min": 120,
+       "p50": 121,
+       "max": 122,
+       "all": [
+        121,
+        120,
+        122,
+        121
+       ]
+      },
+      "hit_while_opacity_lt_half_ms": {
+       "n": 4,
+       "min": 31,
+       "p50": 34,
+       "max": 41,
+       "all": [
+        41,
+        31,
+        33,
+        34
+       ]
+      }
+     }
+    }
+   },
+   "centre": [
+    {
+     "before": {
+      "paused": false,
+      "show": "0"
+     },
+     "after": {
+      "paused": false,
+      "show": "1",
+      "clickTarget": "pctl"
+     },
+     "controlsShown": true,
+     "playStateUnchanged": true
+    },
+    {
+     "before": {
+      "paused": false,
+      "show": "0"
+     },
+     "after": {
+      "paused": false,
+      "show": "1",
+      "clickTarget": "pctl"
+     },
+     "controlsShown": true,
+     "playStateUnchanged": true
+    }
+   ],
+   "jank": {
+    "app": {
+     "label": "app css",
+     "frames": 335,
+     "p50": 17,
+     "p95": 18,
+     "p99": 20,
+     "max": 22,
+     "over_20ms": 2,
+     "over_30ms": 0
+    },
+    "appAgain": {
+     "label": "app css, second run",
+     "frames": 336,
+     "p50": 17,
+     "p95": 19,
+     "p99": 22,
+     "max": 31,
+     "over_20ms": 8,
+     "over_30ms": 1
+    },
+    "noBlur": {
+     "label": "backdrop-filter off on .pbar and the close button",
+     "frames": 336,
+     "p50": 17,
+     "p95": 18,
+     "p99": 21,
+     "max": 23,
+     "over_20ms": 4,
+     "over_30ms": 0
+    }
+   },
+   "gate": {
+    "radius_12": true,
+    "radius_25": true,
+    "radius_40": true,
+    "radius_46": true,
+    "radius_47": false,
+    "radius_60": false,
+    "radius_90": false,
+    "resting_second_finger_player_control": true
+   },
+   "errors": [],
+   "quiet": {
+    "active": true,
+    "blockedConnects": 19,
+    "mutedPlays": 4,
+    "spokenPrompts": 0
+   }
+  },
+  "iphone-portrait": {
+   "viewport": [
+    393,
+    852
+   ],
+   "dpr": 3,
+   "ready": {
+    ".round.close": {
+     "appears_ms": 11,
+     "ready_ms": 973,
+     "not_ready_for_ms": 962,
+     "max_centre_shift_px": 54.2,
+     "min_width_ratio": 0.26
+    },
+    ".bigplay": {
+     "appears_ms": 11,
+     "ready_ms": 2406,
+     "not_ready_for_ms": 2395,
+     "max_centre_shift_px": 0,
+     "min_width_ratio": 0.86
+    },
+    ".pmute": {
+     "appears_ms": 11,
+     "ready_ms": 904,
+     "not_ready_for_ms": 893,
+     "max_centre_shift_px": 55.9,
+     "min_width_ratio": 0.86
+    },
+    ".pscrub": {
+     "appears_ms": 11,
+     "ready_ms": 889,
+     "not_ready_for_ms": 878,
+     "max_centre_shift_px": 43.7,
+     "min_width_ratio": 0.86
+    },
+    ".pwand": {
+     "appears_ms": 11,
+     "ready_ms": 904,
+     "not_ready_for_ms": 893,
+     "max_centre_shift_px": 52.6,
+     "min_width_ratio": 0.86
+    }
+   },
+   "bar": {
+    "notFullscreen": {
+     "innerWidth": 393,
+     "innerHeight": 852,
+     "videoElement": {
+      "top": 0,
+      "bottom": 852
+     },
+     "picture": {
+      "top": 315.5,
+      "bottom": 536.5,
+      "left": 0,
+      "right": 393,
+      "aspect": 1.778
+     },
+     "pbar": {
+      "top": 702,
+      "bottom": 838,
+      "left": 14,
+      "right": 379,
+      "h": 136
+     },
+     "pscrub": {
+      "top": 706,
+      "bottom": 770,
+      "left": 110.1,
+      "right": 282.9,
+      "h": 64
+     },
+     "ptop": 0,
+     "stage": {
+      "top": 0,
+      "bottom": 852,
+      "left": 0,
+      "right": 393,
+      "h": 852
+     },
+     "gap_bar_to_viewport_bottom": 14,
+     "gap_scrub_to_viewport_bottom": 82,
+     "bar_overlaps_picture_px": 0,
+     "fullscreenElement": false,
+     "fullscreenEnabled": false
+    },
+    "withSafeArea34": {
+     "innerWidth": 393,
+     "innerHeight": 852,
+     "videoElement": {
+      "top": 0,
+      "bottom": 818
+     },
+     "picture": {
+      "top": 324.9,
+      "bottom": 493.1,
+      "left": 47,
+      "right": 346,
+      "aspect": 1.778
+     },
+     "pbar": {
+      "top": 668,
+      "bottom": 804,
+      "left": 61,
+      "right": 332,
+      "h": 136
+     },
+     "pscrub": {
+      "top": 672,
+      "bottom": 736,
+      "left": 157.1,
+      "right": 235.9,
+      "h": 64
+     },
+     "ptop": 0,
+     "stage": {
+      "top": 0,
+      "bottom": 852,
+      "left": 0,
+      "right": 393,
+      "h": 852
+     },
+     "gap_bar_to_viewport_bottom": 48,
+     "gap_scrub_to_viewport_bottom": 116,
+     "bar_overlaps_picture_px": 0,
+     "fullscreenElement": false,
+     "fullscreenEnabled": false
+    },
+    "fullscreenRequest": "no fullscreen button on this size (iPhone has none)",
+    "fullscreen": {
+     "innerWidth": 393,
+     "innerHeight": 852,
+     "videoElement": {
+      "top": 0,
+      "bottom": 852
+     },
+     "picture": {
+      "top": 315.5,
+      "bottom": 536.5,
+      "left": 0,
+      "right": 393,
+      "aspect": 1.778
+     },
+     "pbar": {
+      "top": 702,
+      "bottom": 838,
+      "left": 14,
+      "right": 379,
+      "h": 136
+     },
+     "pscrub": {
+      "top": 706,
+      "bottom": 770,
+      "left": 110.1,
+      "right": 282.9,
+      "h": 64
+     },
+     "ptop": 0,
+     "stage": {
+      "top": 0,
+      "bottom": 852,
+      "left": 0,
+      "right": 393,
+      "h": 852
+     },
+     "gap_bar_to_viewport_bottom": 14,
+     "gap_scrub_to_viewport_bottom": 82,
+     "bar_overlaps_picture_px": 0,
+     "fullscreenElement": false,
+     "fullscreenEnabled": false
+    },
+    "fullscreenEmulated": {
+     "innerWidth": 393,
+     "innerHeight": 852,
+     "videoElement": {
+      "top": 0,
+      "bottom": 852
+     },
+     "picture": {
+      "top": 315.5,
+      "bottom": 536.5,
+      "left": 0,
+      "right": 393,
+      "aspect": 1.778
+     },
+     "pbar": {
+      "top": 702,
+      "bottom": 838,
+      "left": 14,
+      "right": 379,
+      "h": 136
+     },
+     "pscrub": {
+      "top": 706,
+      "bottom": 770,
+      "left": 110.1,
+      "right": 282.9,
+      "h": 64
+     },
+     "ptop": 0,
+     "stage": {
+      "top": 0,
+      "bottom": 852,
+      "left": 0,
+      "right": 393,
+      "h": 852
+     },
+     "gap_bar_to_viewport_bottom": 14,
+     "gap_scrub_to_viewport_bottom": 82,
+     "bar_overlaps_picture_px": 0,
+     "fullscreenElement": false,
+     "fullscreenEnabled": false
+    }
+   },
+   "lat": {
+    "real": [
+     {
+      "press_to_release_ms": 2,
+      "press_to_click_ms": 4,
+      "clickTarget": "pctl",
+      "first_hit_testable_ms": 11,
+      "first_opacity_gt5_ms": 28,
+      "opacity_half_ms": 44,
+      "opacity_full_ms": 178,
+      "visible_and_hit_ms": 44,
+      "hit_while_opacity_lt_half_ms": 33
+     },
+     {
+      "press_to_release_ms": 0,
+      "press_to_click_ms": 2,
+      "clickTarget": "pctl",
+      "first_hit_testable_ms": 13,
+      "first_opacity_gt5_ms": 28,
+      "opacity_half_ms": 45,
+      "opacity_full_ms": 178,
+      "visible_and_hit_ms": 45,
+      "hit_while_opacity_lt_half_ms": 32
+     },
+     {
+      "press_to_release_ms": 0,
+      "press_to_click_ms": 0,
+      "clickTarget": "pctl",
+      "first_hit_testable_ms": 16,
+      "first_opacity_gt5_ms": 32,
+      "opacity_half_ms": 49,
+      "opacity_full_ms": 182,
+      "visible_and_hit_ms": 49,
+      "hit_while_opacity_lt_half_ms": 33
+     },
+     {
+      "press_to_release_ms": 0,
+      "press_to_click_ms": 0,
+      "clickTarget": "pctl",
+      "first_hit_testable_ms": 12,
+      "first_opacity_gt5_ms": 29,
+      "opacity_half_ms": 44,
+      "opacity_full_ms": 179,
+      "visible_and_hit_ms": 44,
+      "hit_while_opacity_lt_half_ms": 32
+     }
+    ],
+    "held": [
+     {
+      "press_to_release_ms": 120,
+      "press_to_click_ms": 120,
+      "clickTarget": "pctl",
+      "first_hit_testable_ms": 126,
+      "first_opacity_gt5_ms": 143,
+      "opacity_half_ms": 161,
+      "opacity_full_ms": 294,
+      "visible_and_hit_ms": 161,
+      "hit_while_opacity_lt_half_ms": 35
+     },
+     {
+      "press_to_release_ms": 120,
+      "press_to_click_ms": 120,
+      "clickTarget": "pctl",
+      "first_hit_testable_ms": 132,
+      "first_opacity_gt5_ms": 149,
+      "opacity_half_ms": 165,
+      "opacity_full_ms": 299,
+      "visible_and_hit_ms": 165,
+      "hit_while_opacity_lt_half_ms": 33
+     },
+     {
+      "press_to_release_ms": 122,
+      "press_to_click_ms": 122,
+      "clickTarget": "pctl",
+      "first_hit_testable_ms": 130,
+      "first_opacity_gt5_ms": 147,
+      "opacity_half_ms": 163,
+      "opacity_full_ms": 297,
+      "visible_and_hit_ms": 163,
+      "hit_while_opacity_lt_half_ms": 33
+     },
+     {
+      "press_to_release_ms": 122,
+      "press_to_click_ms": 122,
+      "clickTarget": "pctl",
+      "first_hit_testable_ms": 130,
+      "first_opacity_gt5_ms": 147,
+      "opacity_half_ms": 163,
+      "opacity_full_ms": 295,
+      "visible_and_hit_ms": 163,
+      "hit_while_opacity_lt_half_ms": 33
+     }
+    ],
+    "summary": {
+     "real": {
+      "visible_and_hit_ms": {
+       "n": 4,
+       "min": 44,
+       "p50": 45,
+       "max": 49,
+       "all": [
+        44,
+        45,
+        49,
+        44
+       ]
+      },
+      "first_hit_testable_ms": {
+       "n": 4,
+       "min": 11,
+       "p50": 13,
+       "max": 16,
+       "all": [
+        11,
+        13,
+        16,
+        12
+       ]
+      },
+      "first_opacity_gt5_ms": {
+       "n": 4,
+       "min": 28,
+       "p50": 29,
+       "max": 32,
+       "all": [
+        28,
+        28,
+        32,
+        29
+       ]
+      },
+      "opacity_full_ms": {
+       "n": 4,
+       "min": 178,
+       "p50": 179,
+       "max": 182,
+       "all": [
+        178,
+        178,
+        182,
+        179
+       ]
+      },
+      "press_to_release_ms": {
+       "n": 4,
+       "min": 0,
+       "p50": 0,
+       "max": 2,
+       "all": [
+        2,
+        0,
+        0,
+        0
+       ]
+      },
+      "press_to_click_ms": {
+       "n": 4,
+       "min": 0,
+       "p50": 2,
+       "max": 4,
+       "all": [
+        4,
+        2,
+        0,
+        0
+       ]
+      },
+      "hit_while_opacity_lt_half_ms": {
+       "n": 4,
+       "min": 32,
+       "p50": 33,
+       "max": 33,
+       "all": [
+        33,
+        32,
+        33,
+        32
+       ]
+      }
+     },
+     "held": {
+      "visible_and_hit_ms": {
+       "n": 4,
+       "min": 161,
+       "p50": 163,
+       "max": 165,
+       "all": [
+        161,
+        165,
+        163,
+        163
+       ]
+      },
+      "first_hit_testable_ms": {
+       "n": 4,
+       "min": 126,
+       "p50": 130,
+       "max": 132,
+       "all": [
+        126,
+        132,
+        130,
+        130
+       ]
+      },
+      "first_opacity_gt5_ms": {
+       "n": 4,
+       "min": 143,
+       "p50": 147,
+       "max": 149,
+       "all": [
+        143,
+        149,
+        147,
+        147
+       ]
+      },
+      "opacity_full_ms": {
+       "n": 4,
+       "min": 294,
+       "p50": 297,
+       "max": 299,
+       "all": [
+        294,
+        299,
+        297,
+        295
+       ]
+      },
+      "press_to_release_ms": {
+       "n": 4,
+       "min": 120,
+       "p50": 122,
+       "max": 122,
+       "all": [
+        120,
+        120,
+        122,
+        122
+       ]
+      },
+      "press_to_click_ms": {
+       "n": 4,
+       "min": 120,
+       "p50": 122,
+       "max": 122,
+       "all": [
+        120,
+        120,
+        122,
+        122
+       ]
+      },
+      "hit_while_opacity_lt_half_ms": {
+       "n": 4,
+       "min": 33,
+       "p50": 33,
+       "max": 35,
+       "all": [
+        35,
+        33,
+        33,
+        33
+       ]
+      }
+     }
+    }
+   },
+   "centre": [
+    {
+     "before": {
+      "paused": false,
+      "show": "0"
+     },
+     "after": {
+      "paused": false,
+      "show": "1",
+      "clickTarget": "pctl"
+     },
+     "controlsShown": true,
+     "playStateUnchanged": true
+    },
+    {
+     "before": {
+      "paused": false,
+      "show": "0"
+     },
+     "after": {
+      "paused": false,
+      "show": "1",
+      "clickTarget": "pctl"
+     },
+     "controlsShown": true,
+     "playStateUnchanged": true
+    }
+   ],
+   "jank": {
+    "app": {
+     "label": "app css",
+     "frames": 335,
+     "p50": 17,
+     "p95": 19,
+     "p99": 20,
+     "max": 22,
+     "over_20ms": 3,
+     "over_30ms": 0
+    },
+    "appAgain": {
+     "label": "app css, second run",
+     "frames": 335,
+     "p50": 17,
+     "p95": 19,
+     "p99": 21,
+     "max": 36,
+     "over_20ms": 5,
+     "over_30ms": 2
+    },
+    "noBlur": {
+     "label": "backdrop-filter off on .pbar and the close button",
+     "frames": 336,
+     "p50": 17,
+     "p95": 18,
+     "p99": 20,
+     "max": 23,
+     "over_20ms": 3,
+     "over_30ms": 0
+    }
+   },
+   "errors": [],
+   "quiet": {
+    "active": true,
+    "blockedConnects": 19,
+    "mutedPlays": 4,
+    "spokenPrompts": 0
+   }
+  },
+  "iphone-landscape": {
+   "viewport": [
+    852,
+    393
+   ],
+   "dpr": 3,
+   "ready": {
+    ".round.close": {
+     "appears_ms": 9,
+     "ready_ms": 975,
+     "not_ready_for_ms": 966,
+     "max_centre_shift_px": 55.2,
+     "min_width_ratio": 0.26
+    },
+    ".bigplay": {
+     "appears_ms": 9,
+     "ready_ms": 2376,
+     "not_ready_for_ms": 2367,
+     "max_centre_shift_px": 0,
+     "min_width_ratio": 0.86
+    },
+    ".pmute": {
+     "appears_ms": 9,
+     "ready_ms": 892,
+     "not_ready_for_ms": 883,
+     "max_centre_shift_px": 54.9,
+     "min_width_ratio": 0.86
+    },
+    ".pscrub": {
+     "appears_ms": 9,
+     "ready_ms": 909,
+     "not_ready_for_ms": 900,
+     "max_centre_shift_px": 25.4,
+     "min_width_ratio": 0.86
+    },
+    ".pwand": {
+     "appears_ms": 9,
+     "ready_ms": 843,
+     "not_ready_for_ms": 834,
+     "max_centre_shift_px": 37.5,
+     "min_width_ratio": 0.86
+    }
+   },
+   "bar": {
+    "notFullscreen": {
+     "innerWidth": 852,
+     "innerHeight": 393,
+     "videoElement": {
+      "top": 0,
+      "bottom": 393
+     },
+     "picture": {
+      "top": 0,
+      "bottom": 393,
+      "left": 76.7,
+      "right": 775.3,
+      "aspect": 1.778
+     },
+     "pbar": {
+      "top": 307,
+      "bottom": 379,
+      "left": 14,
+      "right": 838,
+      "h": 72
+     },
+     "pscrub": {
+      "top": 311,
+      "bottom": 375,
+      "left": 110.1,
+      "right": 527.9,
+      "h": 64
+     },
+     "ptop": 0,
+     "stage": {
+      "top": 0,
+      "bottom": 393,
+      "left": 0,
+      "right": 852,
+      "h": 393
+     },
+     "gap_bar_to_viewport_bottom": 14,
+     "gap_scrub_to_viewport_bottom": 18,
+     "bar_overlaps_picture_px": 72,
+     "fullscreenElement": false,
+     "fullscreenEnabled": false
+    },
+    "withSafeArea34": {
+     "innerWidth": 852,
+     "innerHeight": 393,
+     "videoElement": {
+      "top": 0,
+      "bottom": 359
+     },
+     "picture": {
+      "top": 0,
+      "bottom": 359,
+      "left": 106.9,
+      "right": 745.1,
+      "aspect": 1.778
+     },
+     "pbar": {
+      "top": 273,
+      "bottom": 345,
+      "left": 61,
+      "right": 791,
+      "h": 72
+     },
+     "pscrub": {
+      "top": 277,
+      "bottom": 341,
+      "left": 157.1,
+      "right": 480.9,
+      "h": 64
+     },
+     "ptop": 0,
+     "stage": {
+      "top": 0,
+      "bottom": 393,
+      "left": 0,
+      "right": 852,
+      "h": 393
+     },
+     "gap_bar_to_viewport_bottom": 48,
+     "gap_scrub_to_viewport_bottom": 52,
+     "bar_overlaps_picture_px": 72,
+     "fullscreenElement": false,
+     "fullscreenEnabled": false
+    },
+    "fullscreenRequest": "no fullscreen button on this size (iPhone has none)",
+    "fullscreen": {
+     "innerWidth": 852,
+     "innerHeight": 393,
+     "videoElement": {
+      "top": 0,
+      "bottom": 393
+     },
+     "picture": {
+      "top": 0,
+      "bottom": 393,
+      "left": 76.7,
+      "right": 775.3,
+      "aspect": 1.778
+     },
+     "pbar": {
+      "top": 307,
+      "bottom": 379,
+      "left": 14,
+      "right": 838,
+      "h": 72
+     },
+     "pscrub": {
+      "top": 311,
+      "bottom": 375,
+      "left": 110.1,
+      "right": 527.9,
+      "h": 64
+     },
+     "ptop": 0,
+     "stage": {
+      "top": 0,
+      "bottom": 393,
+      "left": 0,
+      "right": 852,
+      "h": 393
+     },
+     "gap_bar_to_viewport_bottom": 14,
+     "gap_scrub_to_viewport_bottom": 18,
+     "bar_overlaps_picture_px": 72,
+     "fullscreenElement": false,
+     "fullscreenEnabled": false
+    },
+    "fullscreenEmulated": {
+     "innerWidth": 852,
+     "innerHeight": 393,
+     "videoElement": {
+      "top": 0,
+      "bottom": 393
+     },
+     "picture": {
+      "top": 0,
+      "bottom": 393,
+      "left": 76.7,
+      "right": 775.3,
+      "aspect": 1.778
+     },
+     "pbar": {
+      "top": 307,
+      "bottom": 379,
+      "left": 14,
+      "right": 838,
+      "h": 72
+     },
+     "pscrub": {
+      "top": 311,
+      "bottom": 375,
+      "left": 110.1,
+      "right": 527.9,
+      "h": 64
+     },
+     "ptop": 0,
+     "stage": {
+      "top": 0,
+      "bottom": 393,
+      "left": 0,
+      "right": 852,
+      "h": 393
+     },
+     "gap_bar_to_viewport_bottom": 14,
+     "gap_scrub_to_viewport_bottom": 18,
+     "bar_overlaps_picture_px": 72,
+     "fullscreenElement": false,
+     "fullscreenEnabled": false
+    }
+   },
+   "errors": [],
+   "quiet": {
+    "active": true,
+    "blockedConnects": 19,
+    "mutedPlays": 2,
+    "spokenPrompts": 0
+   }
+  }
+ }
+}

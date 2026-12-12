@@ -1,0 +1,92 @@
+{
+ "tag": "before",
+ "base": "http://127.0.0.1:8732",
+ "sizes": {
+  "ipad-landscape": {
+   "realTapHidden": {
+    "before": {
+     "paused": false,
+     "show": "0"
+    },
+    "after": {
+     "paused": false,
+     "show": "1"
+    },
+    "clickLandedOn": [
+     "pctl"
+    ],
+    "controlsShown": true,
+    "playStateUnchanged": true
+   },
+   "secondTapOnPlayButton": {
+    "after": {
+     "paused": true,
+     "show": "1"
+    },
+    "clickLandedOn": [
+     "bigplay"
+    ],
+    "paused": true,
+    "ok": true
+   },
+   "heldPressHidden": {
+    "before": {
+     "paused": false,
+     "show": "0"
+    },
+    "after": {
+     "paused": false,
+     "show": "1"
+    },
+    "clickLandedOn": [
+     "pctl"
+    ],
+    "controlsShown": true,
+    "playStateUnchanged": true
+   }
+  },
+  "iphone-portrait": {
+   "realTapHidden": {
+    "before": {
+     "paused": false,
+     "show": "0"
+    },
+    "after": {
+     "paused": false,
+     "show": "1"
+    },
+    "clickLandedOn": [
+     "pctl"
+    ],
+    "controlsShown": true,
+    "playStateUnchanged": true
+   },
+   "secondTapOnPlayButton": {
+    "after": {
+     "paused": true,
+     "show": "1"
+    },
+    "clickLandedOn": [
+     "bigplay"
+    ],
+    "paused": true,
+    "ok": true
+   },
+   "heldPressHidden": {
+    "before": {
+     "paused": false,
+     "show": "0"
+    },
+    "after": {
+     "paused": false,
+     "show": "1"
+    },
+    "clickLandedOn": [
+     "pctl"
+    ],
+    "controlsShown": true,
+    "playStateUnchanged": true
+   }
+  }
+ }
+}

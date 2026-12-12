@@ -1,0 +1,70 @@
+== ipad-portrait 820x1180
+  bar bottom to viewport bottom, not fullscreen: 14 -> 14 px; timeline bottom: 18 -> 18 px
+  bar bottom to viewport bottom, fullscreen (emulated): 14 -> 14 px; timeline bottom: 18 -> 18 px
+  bar bottom to viewport bottom, safe area 34 px: 48 -> 34 px; timeline bottom: 52 -> 38 px
+  picture 359.4..820.6, video element 0..1180, bar 1094..1166
+  not ready for .round.close: 966 ms (shift 88.7 px, width ratio 0.26) -> 0 ms (shift 0 px, width ratio 1)
+  not ready for .bigplay: 2401 ms (shift 0 px, width ratio 0.86) -> 2394 ms (shift 0 px, width ratio 1)
+  not ready for .pmute: 934 ms (shift 89.9 px, width ratio 0.86) -> 0 ms (shift 0 px, width ratio 1)
+  not ready for .pscrub: 934 ms (shift 77.1 px, width ratio 0.86) -> 0 ms (shift 0 px, width ratio 1)
+  not ready for .pwand: 934 ms (shift 81 px, width ratio 0.86) -> 0 ms (shift 0 px, width ratio 1)
+  errors [] quiet {"active":true,"blockedConnects":19,"mutedPlays":2,"spokenPrompts":0}
+== ipad-landscape 1180x820
+  bar bottom to viewport bottom, not fullscreen: 14 -> 14 px; timeline bottom: 18 -> 18 px
+  bar bottom to viewport bottom, fullscreen (emulated): 14 -> 14 px; timeline bottom: 18 -> 18 px
+  bar bottom to viewport bottom, safe area 34 px: 48 -> 34 px; timeline bottom: 52 -> 38 px
+  picture 78.1..741.9, video element 0..820, bar 734..806
+  real visible_and_hit_ms: 45 (41..46) -> 12 (11..14)
+  real first_hit_testable_ms: 10 (7..12) -> 12 (11..14)
+  real opacity_full_ms: 177 (176..179) -> 12 (11..14)
+  real press_to_click_ms: 1 (0..1) -> 3 (1..5)
+  held visible_and_hit_ms: 164 (161..168) -> 13 (10..14)
+  held first_hit_testable_ms: 129 (123..137) -> 13 (10..14)
+  held opacity_full_ms: 297 (294..303) -> 13 (10..14)
+  held press_to_click_ms: 121 (120..122) -> 120 (120..121)
+  not ready for .round.close: 965 ms (shift 89.2 px, width ratio 0.26) -> 0 ms (shift 0 px, width ratio 1)
+  not ready for .bigplay: 2400 ms (shift 0 px, width ratio 0.86) -> 2398 ms (shift 0 px, width ratio 1)
+  not ready for .pmute: 916 ms (shift 89.5 px, width ratio 0.86) -> 0 ms (shift 0 px, width ratio 1)
+  not ready for .pscrub: 948 ms (shift 52.6 px, width ratio 0.86) -> 0 ms (shift 0 px, width ratio 1)
+  not ready for .pwand: 899 ms (shift 74.1 px, width ratio 0.86) -> 0 ms (shift 0 px, width ratio 1)
+  blank-layer tap at the centre: controls shown true,true -> true,true; play state unchanged true,true -> true,true
+  frames app: before p95 18 max 22 over20 2 | after p95 18 max 27 over20 3
+  frames appAgain: before p95 19 max 31 over20 8 | after p95 18 max 24 over20 1
+  frames noBlur: before p95 18 max 23 over20 4 | after p95 18 max 83 over20 5
+  gate before {"radius_12":true,"radius_25":true,"radius_40":true,"radius_46":true,"radius_47":false,"radius_60":false,"radius_90":false,"resting_second_finger_player_control":true} 
+  gate after  {"radius_12":true,"radius_25":true,"radius_40":true,"radius_46":true,"radius_47":false,"radius_60":false,"radius_90":false,"resting_second_finger_player_control":true}
+  errors [] quiet {"active":true,"blockedConnects":19,"mutedPlays":4,"spokenPrompts":0}
+== iphone-portrait 393x852
+  bar bottom to viewport bottom, not fullscreen: 14 -> 14 px; timeline bottom: 82 -> 18 px
+  bar bottom to viewport bottom, fullscreen (emulated): 14 -> 14 px; timeline bottom: 82 -> 18 px
+  bar bottom to viewport bottom, safe area 34 px: 48 -> 34 px; timeline bottom: 116 -> 38 px
+  picture 315.5..536.5, video element 0..852, bar 702..838
+  real visible_and_hit_ms: 45 (44..49) -> 14 (12..15)
+  real first_hit_testable_ms: 13 (11..16) -> 14 (12..15)
+  real opacity_full_ms: 179 (178..182) -> 14 (12..15)
+  real press_to_click_ms: 2 (0..4) -> 2 (1..4)
+  held visible_and_hit_ms: 163 (161..165) -> 14 (11..15)
+  held first_hit_testable_ms: 130 (126..132) -> 14 (11..15)
+  held opacity_full_ms: 297 (294..299) -> 14 (11..15)
+  held press_to_click_ms: 122 (120..122) -> 121 (121..121)
+  not ready for .round.close: 962 ms (shift 54.2 px, width ratio 0.26) -> 0 ms (shift 0 px, width ratio 1)
+  not ready for .bigplay: 2395 ms (shift 0 px, width ratio 0.86) -> 2399 ms (shift 0 px, width ratio 1)
+  not ready for .pmute: 893 ms (shift 55.9 px, width ratio 0.86) -> 0 ms (shift 0 px, width ratio 1)
+  not ready for .pscrub: 878 ms (shift 43.7 px, width ratio 0.86) -> 0 ms (shift 0 px, width ratio 1)
+  not ready for .pwand: 893 ms (shift 52.6 px, width ratio 0.86) -> 0 ms (shift 0 px, width ratio 1)
+  blank-layer tap at the centre: controls shown true,true -> true,true; play state unchanged true,true -> true,true
+  frames app: before p95 19 max 22 over20 3 | after p95 18 max 19 over20 0
+  frames appAgain: before p95 19 max 36 over20 5 | after p95 18 max 22 over20 2
+  frames noBlur: before p95 18 max 23 over20 3 | after p95 18 max 32 over20 1
+  errors [] quiet {"active":true,"blockedConnects":19,"mutedPlays":4,"spokenPrompts":0}
+== iphone-landscape 852x393
+  bar bottom to viewport bottom, not fullscreen: 14 -> 14 px; timeline bottom: 18 -> 18 px
+  bar bottom to viewport bottom, fullscreen (emulated): 14 -> 14 px; timeline bottom: 18 -> 18 px
+  bar bottom to viewport bottom, safe area 34 px: 48 -> 34 px; timeline bottom: 52 -> 38 px
+  picture 0..393, video element 0..393, bar 307..379
+  not ready for .round.close: 966 ms (shift 55.2 px, width ratio 0.26) -> 0 ms (shift 0 px, width ratio 1)
+  not ready for .bigplay: 2367 ms (shift 0 px, width ratio 0.86) -> 2366 ms (shift 0 px, width ratio 1)
+  not ready for .pmute: 883 ms (shift 54.9 px, width ratio 0.86) -> 0 ms (shift 0 px, width ratio 1)
+  not ready for .pscrub: 900 ms (shift 25.4 px, width ratio 0.86) -> 0 ms (shift 0 px, width ratio 1)
+  not ready for .pwand: 834 ms (shift 37.5 px, width ratio 0.86) -> 0 ms (shift 0 px, width ratio 1)
+  errors [] quiet {"active":true,"blockedConnects":19,"mutedPlays":2,"spokenPrompts":0}
