@@ -11,7 +11,7 @@ import {
   posEntryKey, posToWrite, posDue, fileProgress, startAt, clock, resumeTarget, unfinishedPaths, menuOptions, menuPosition, shouldCloseMenu, MENU_LABEL,
   motionMs, sameSequence, notchShouldShow, notchStep, PRESS_DOWN, pressSoundEvent, VIEWPORT_META, VIEWPORT_NUDGE, isZoomed, mashDue, isPalm, touchState, touchStep, tapAllowed, shouldReturnHome, anchorAction, GROWNUPS_HASH, SFX_LEVELS, sfxLevelOf, withSfxLevel,
   // the player's controls layer
-  ctlState, ctlStep, seekFraction, seekTime, keySeek, bufferedFraction,
+  ctlState, ctlStep, ctlReveals, clickSwallowed, seekFraction, seekTime, keySeek, bufferedFraction,
   // magic mode: the wand
   cutoutBox, cutoutFrame, magicEntryUrl, magicStep, magicLook, magicReleases, magicRateState, magicRateStep, MAGIC_RATE_WINDOW_MS, magicSaveDetail, emitMagicSave,
   // magic mode: the scenes
@@ -488,7 +488,7 @@ function openPlayer(m, path, link) {
   wand.addEventListener('click', () => magic.tap());
   cutBtn.addEventListener('click', () => { sfx('menu-choose'); magic.openControls(); });
   video.addEventListener('ended', () => magic.stop('ended'));
-  stage.addEventListener('animationend', (e) => { if (e.target === stage && e.animationName === 'stage-in') stage.classList.remove('in'); });   // the entrance is over: dropped, so the settle can never fall back into it
+  stage.addEventListener('animationend', (e) => { if (e.animationName === 'stage-in') stage.classList.remove('in'); });   // the entrance is over: dropped, so the settle can never fall back into it (#103: it runs on the media layers, never on the controls, and its end bubbles up to the stage)
   const toggle = () => {
     if (video.paused || video.ended) { err.hidden = true; const pr = video.play(); if (pr && pr.catch) pr.catch(playFail); } else video.pause();
   };
@@ -499,8 +499,21 @@ function openPlayer(m, path, link) {
     cs = ctlStep(cs, ev, performance.now()); ctl.dataset.show = cs.shown ? '1' : '0';
     clearTimeout(hideT); if (cs.hideAt != null) hideT = setTimeout(() => step('fade'), Math.max(0, cs.hideAt - performance.now()) + 20);
   };
-  ctl.addEventListener('click', (e) => { if (e.target === ctl) { if (ctl.dataset.show === '0') sfx('tap-poster'); step('tap'); } });   // a tap on blank layer: the controls come back (hidden, nothing under it is pressed)
-  ctl.addEventListener('pointerdown', (e) => { if (e.target !== ctl && ctl.dataset.show === '1') step('tap'); }, true);              // a press on any control restarts the clock
+  // #103: the layer answers the press itself, not the click after the release. A press on the hidden, blank layer shows the controls and plays its sound now; the click that ends
+  // that press is swallowed (ctlReveals and clickSwallowed in lib.js), so the Play button that appeared under the finger is not pressed by the tap that revealed it.
+  let reveal = null;   // { id, up }: the press that brought the controls back, and when its finger lifted (null while down)
+  ctl.addEventListener('pointerdown', (e) => {
+    reveal = ctlReveals(ctl.dataset.show === '1', e.target === ctl) ? { id: e.pointerId, up: null } : null;
+    if (reveal) sfx('tap-poster');
+    step('tap');   // any press shows the controls and restarts the clock (a press on a control that is still fading out brings them back too)
+  }, true);
+  const lifted = (e) => { if (reveal && e.pointerId === reveal.id) reveal.up = performance.now(); };
+  ctl.addEventListener('pointerup', lifted, true); ctl.addEventListener('pointercancel', lifted, true);
+  ctl.addEventListener('click', (e) => {
+    if (!reveal) return;
+    const swallow = clickSwallowed(true, reveal.up, performance.now()); reveal = null;
+    if (swallow) { e.preventDefault(); e.stopPropagation(); }   // capture phase on the layer: nothing under the finger sees this click
+  }, true);
   ctl.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') step('tap'); });                                       // a Mac pointer moving shows them too
   const paintPlay = () => { const on = !video.paused && !video.ended; big.dataset.state = on ? 'playing' : 'paused'; big.setAttribute('aria-label', on ? 'Pause' : 'Play'); };
   video.addEventListener('play', paintPlay);

@@ -319,9 +319,8 @@ html:has(body.playing) { background: #000; }   /* #92: the page canvas is black 
 .pposter { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; pointer-events: none; }
 /* layer 3: the controls. A dark scrim top and bottom keeps white text readable on a bright picture. They fade as one layer (opacity on this sibling of the video, never on the video, the stage or the player: H10);
    hidden, the children are visibility:hidden so nothing under a finger is pressed, and the layer itself still catches the tap that brings them back. */
-.pctl { position: absolute; inset: 0; z-index: var(--z-pctl); background: linear-gradient(180deg, rgba(0,0,0,.6), rgba(0,0,0,0) calc(var(--sat) + var(--ctop) + var(--sb) + 40px), rgba(0,0,0,0) 60%, rgba(0,0,0,.65));
-  transition: opacity var(--dur-fade) var(--ease-out); }
-.pctl[data-show="0"] { opacity: 0; }
+.pctl { position: absolute; inset: 0; z-index: var(--z-pctl); background: linear-gradient(180deg, rgba(0,0,0,.6), rgba(0,0,0,0) calc(var(--sat) + var(--ctop) + var(--sb) + 40px), rgba(0,0,0,0) 60%, rgba(0,0,0,.65)); }   /* #103: no transition here, so the layer is fully there on the frame after the press (the controls are never half-visible and already pressable) */
+.pctl[data-show="0"] { opacity: 0; transition: opacity var(--dur-fade) var(--ease-out); }   /* the fade out stays: the transition belongs to the hidden state only */
 .pctl[data-show="0"] > * { visibility: hidden; transition: visibility 0s linear var(--dur-fade); }   /* hidden after the fade, shown at once */
 .bigplay { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; display: grid; place-items: center; background: var(--sun); color: #2b1a00; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
 .bigplay svg { width: 60%; height: 60%; margin-left: 6%; }   /* #78: 15% bigger (52% before) */
@@ -330,10 +329,11 @@ html:has(body.playing) { background: #000; }   /* #92: the page canvas is black 
 .bigplay:active { transform: scale(.94); }
 .perr { position: absolute; left: 16px; right: 16px; bottom: calc(var(--sab) + 168px); padding: 18px 22px; border-radius: 26px; background: rgba(27,17,64,.92); text-align: center; color: var(--sun); font-size: var(--fs-big); line-height: 1.15; }
 /* the bottom bar: one row on a wide screen, two on a phone in portrait (the seek row takes its basis, the buttons wrap under it). Every target is at least 64 px; the seek bar's touch zone is 64 px tall, its track 20. */
-.pbar { position: absolute; left: var(--edgeL); right: var(--edgeR); bottom: calc(var(--sab) + 14px); display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 10px; padding: 4px 16px; border-radius: 44px;
+.pbar { position: absolute; left: var(--edgeL); right: var(--edgeR); bottom: max(14px, var(--sab)); display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 10px; padding: 4px 16px; border-radius: 44px;
   background: rgba(27,17,64,.78); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 6px 18px rgba(0,0,0,.5); }
 .pseek { flex: 1 1 340px; min-width: 0; display: flex; align-items: center; gap: 12px; }
 .pbtns { flex: none; display: flex; gap: 6px; }
+@media (max-width: 699px) { .pbtns { order: -1; } }   /* #103: the bar wraps in two rows on a phone in portrait: the buttons take the upper row, the timeline is the one against the bottom of the screen */
 .pclk { flex: none; min-width: 4.4ch; font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; }
 .pscrub { --p: 0; --b: 0; position: relative; flex: 1 1 0; min-width: 0; height: 64px; touch-action: none; cursor: pointer; border-radius: 12px; }   /* touch-action: none, so a finger on the bar scrubs and the page never takes the swipe */
 .pscrub::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 20px; margin-top: -10px; border-radius: 10px; background: rgba(255,255,255,.26); }
@@ -555,6 +555,7 @@ svg[data-g="dice"] path { fill-rule: evenodd; }   /* #81: the pips are holes: th
 @media (min-width: 700px) and (orientation: portrait) { .mrow .restart, .mrow .air { width: auto; padding: 0 26px; } .mrow .bl { display: inline; } }   /* landscape: the info column is narrow, so Play keeps the room */
 .restart[aria-disabled="true"], .air:disabled { opacity: .38; pointer-events: none; }
 .air.casting { color: var(--mint); }
+.pair:disabled { visibility: hidden; }   /* #103: in the player a button that cannot answer is not drawn (its slot stays, so the buttons beside it do not move) */
 /* an episode card's corner button: AirPlay, 56 px, beside the play link, not inside it, in the same corner it had (#34). The heart that sat beside it is gone (#68): favourites are the show's, not the episode's. */
 .epacts { position: absolute; right: 6px; bottom: 6px; display: flex; }
 .epair { width: 56px; height: 56px; display: grid; place-items: center; margin: 0; top: 0; }
@@ -919,10 +920,10 @@ body[data-search="open"] .sscrim { transition-delay: 0s; }
 @keyframes pill-pop { from { transform: scale(calc(1 - .2 * var(--mv)), calc(1 + .25 * var(--mv))); } }
 
 /* ---- rows 25-29: the player. No opacity, filter or will-change on .player, .pstage or video (iOS drops frames). */
-.pstage.in { animation: stage-in calc(var(--dur-page) * var(--spd)) var(--ease-spring-soft) backwards; }
-.player:not([hidden]) .round.close { animation: pop-in calc(var(--dur-pop) * var(--spd)) var(--ease-spring-big) 160ms backwards; }
+.pstage.in :is(.pmedia, .pcam) { animation: stage-in calc(var(--dur-page) * var(--spd)) var(--ease-spring-soft) backwards; }   /* #103: the video and its camera slot scale in; the controls above them never move (a moving button is a missed tap) */
+/* #103: the close button has no entrance (it had a 160 ms delay, then a spin from 26% size): it is there, in place and pressable, on the first frame the player is. */
 .player:not([hidden]) .ptitle { animation: rise calc(var(--dur-pop) * var(--spd)) var(--ease-spring) 120ms backwards; }
-.pstage.settle { animation: stage-settle calc(var(--dur-pop) * var(--spd)) var(--ease-spring); }
+.pstage.settle :is(.pmedia, .pcam) { animation: stage-settle calc(var(--dur-pop) * var(--spd)) var(--ease-spring); }
 @keyframes stage-in { from { transform: scale(calc(1 - .14 * var(--mv))); } }
 @keyframes stage-settle { from { transform: scale(calc(1 - .06 * var(--mv))); } }
 .bigplay { animation: bigplay-pulse calc(1400ms * var(--spd)) var(--ease-inout) 1; }     /* one breath, 2.8 s at half speed (three would run 8.4 s, over the 5 s that WCAG 2.2.2 allows without a stop control) */
@@ -974,7 +975,7 @@ body { transition: --c calc(var(--dur-glow) * var(--spd)) ease-in-out; }
    of the Home screen is off and the page simply appears, fully drawn, in place (v5.14, #46: the plain fade of the whole body is gone, because a body that starts at opacity 0 would hide the thin black top band for Safari's tint sampler). The list is the entrances only: presses, menus, hearts and the
    scroll-linked row tilt are untouched. The override is by selector and not on `*`, so the animations that are not intros keep running; the persistent `.enter` class is removed by endCalm()
    before the attribute goes, so that releasing it cannot start an entrance. A transition does not start when the override is lifted (no value changes), only an animation-name does. */
-html[data-calm] :is(.card.enter .poster, .tiles .ep.enter, .strip.arrive, .arrive .stplay, .arrive .mini, .hero, .page h1, .page h1 .heart, .pstage.in) { animation: none; }
+html[data-calm] :is(.card.enter .poster, .tiles .ep.enter, .strip.arrive, .arrive .stplay, .arrive .mini, .hero, .page h1, .page h1 .heart, .pstage.in :is(.pmedia, .pcam)) { animation: none; }
 html[data-calm] .arrive .mbar::before { animation: none; }
 html[data-calm] :is(.poster img, .poster img.hi, .hero img.hi, .hit .thumb img) { transition: none; }
 

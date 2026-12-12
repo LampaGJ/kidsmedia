@@ -1085,7 +1085,7 @@ test('player close X (#72): the Back button\'s twin: same size, same top and lef
   assert.equal(prop(close, 'position'), 'fixed'); assert.equal(prop(back, 'position'), 'fixed');
   assert.ok(/--z-pclose/.test(close), 'the X keeps the player\'s z order');
   assert.ok(/\.player \.round\.close:active svg \{ transform: rotate\(calc\(var\(--mv\) \* 90deg\)\); \}/.test(CSS), 'the press rotation stays');
-  assert.ok(/\.player:not\(\[hidden\]\) \.round\.close \{ animation: pop-in /.test(CSS), 'the pop-in stays');
+  assert.ok(!/\.round\.close \{ animation:/.test(CSS) && !/\.player[^{]*\.round\.close[^{]*\{[^}]*animation: pop-in/.test(CSS), '#103: the X has no entrance, so it is in place and pressable on the first frame');
   assert.ok(/\.player \.round\.close, \.player \.round\.close:active \{ transform: none; transition: none; \}/.test(CSS), 'a backdrop-filter surface is never transformed');
 });
 test('player title parts (#29): Show - Episode - S01E37, only the code is kept whole; a movie is its title', () => {
@@ -1115,7 +1115,7 @@ test('fullscreen routes (#73): the route list is for the STAGE: the video is nev
   assert.ok(/stage\[route\]\(\)/.test(src), 'the stage is what is called');
 });
 
-import { CTL_HIDE_MS, KEY_SEEK_S, ctlState, ctlStep, seekFraction, seekTime, keySeek, bufferedFraction } from '../web/lib.js';
+import { CTL_HIDE_MS, KEY_SEEK_S, REVEAL_CLICK_MS, ctlState, ctlStep, ctlReveals, clickSwallowed, seekFraction, seekTime, keySeek, bufferedFraction } from '../web/lib.js';
 test('player layers (#73): the stage holds the media layer, the camera slot and the controls layer, bottom to top, in one stacking order set by tokens', () => {
   const raw = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
   const p = raw.slice(raw.indexOf('function openPlayer('), raw.indexOf('function closePlayer('));
@@ -1172,8 +1172,10 @@ test('player controls state (#73): shown while paused; hide 3 s after play or th
   assert.equal(ctlStep(s, 'nonsense', 5000), s);
   const raw = readCss(new URL('../web/app.js', import.meta.url), 'utf8'), p = raw.slice(raw.indexOf('function openPlayer('), raw.indexOf('function closePlayer('));
   assert.ok(/video\.addEventListener\('playing', \(\) => \{ paintPlay\(\); step\('play'\); \}\)/.test(p) && /video\.addEventListener\('pause', \(\) => \{ paintPlay\(\); step\('pause'\); \}\)/.test(p));
-  assert.ok(/ctl\.addEventListener\('click', \(e\) => \{ if \(e\.target === ctl\)/.test(p), 'a tap on the blank layer brings them back');
-  assert.ok(/\.pctl\[data-show="0"\] > \* \{ visibility: hidden;/.test(CSS) && /\.pctl\[data-show="0"\] \{ opacity: 0; \}/.test(CSS), 'hidden controls press nothing; the layer itself still takes the tap');
+  assert.ok(/ctl\.addEventListener\('pointerdown', \(e\) => \{\s*reveal = ctlReveals\(ctl\.dataset\.show === '1', e\.target === ctl\)/.test(p) && /if \(reveal\) sfx\('tap-poster'\);\s*step\('tap'\);/.test(p), '#103: a press on the blank layer brings them back, with its sound, on the press');
+  assert.ok(!/ctl\.addEventListener\('click', \(e\) => \{ if \(e\.target === ctl\)/.test(p) && /clickSwallowed\(true, reveal\.up, performance\.now\(\)\)/.test(p), '#103: the release no longer brings them back; the click that ends the revealing press is swallowed');
+  assert.ok(/\.pctl\[data-show="0"\] > \* \{ visibility: hidden;/.test(CSS) && /\.pctl\[data-show="0"\] \{ opacity: 0; transition: opacity var\(--dur-fade\) var\(--ease-out\); \}/.test(CSS), 'hidden controls press nothing; the layer itself still takes the tap');
+  assert.ok(!/\.pctl \{[^}]*transition/.test(CSS), '#103: the layer has no transition when shown, so it fades out but never in');
   assert.ok(/'data-show': '1'/.test(p), 'shown at the start');
 });
 test('player seek bar (#73): the finger-to-time maths, the buffered fraction and the 10 s keys', () => {
@@ -1191,6 +1193,30 @@ test('player seek bar (#73): the finger-to-time maths, the buffered fraction and
   assert.ok(/scrub\.addEventListener\('pointercancel', \(e\) => endDrag\(e, false\)\)/.test(p) && /commit \? seekTime\(f, video\.duration\) : null/.test(p), 'a cancelled gesture seeks nothing; the seek is applied when the finger lifts');
   assert.ok(/if \(e\.key === ' '\) \{ if \(e\.target\.closest && e\.target\.closest\('button'\)\) return;/.test(raw) && /e\.key === 'ArrowLeft' \|\| e\.key === 'ArrowRight'/.test(raw), 'Space (a focused button keeps its own) and the arrows');
 });
+test('player controls answer the press (#103): a press on the blank, hidden layer reveals them and arms the click swallow; a press on a control or a shown layer does not', () => {
+  assert.equal(ctlReveals(false, true), true, 'hidden + blank layer: reveal on the press');
+  assert.equal(ctlReveals(false, false), false, 'hidden but fading out, finger on a control: that control is pressed as itself, the clock restarts');
+  assert.equal(ctlReveals(true, true), false, 'already shown: nothing to reveal');
+  assert.equal(ctlReveals(true, false), false);
+  assert.equal(ctlReveals(undefined, true), false, 'a bad state reveals nothing');
+  assert.equal(clickSwallowed(false, null, 100), false, 'no revealing press, no swallow');
+  assert.equal(clickSwallowed(true, null, 100), true, 'finger still down: the click that ends it is the reveal\'s');
+  assert.equal(clickSwallowed(true, 1000, 1000 + REVEAL_CLICK_MS), true, 'released: the click follows at once');
+  assert.equal(clickSwallowed(true, 1000, 1000 + REVEAL_CLICK_MS + 1), false, 'a click long after the release is a new tap');
+  assert.equal(clickSwallowed(true, NaN, 1000), false);
+  assert.equal(clickSwallowed(true, 1000, undefined), false);
+});
+
+test('player controls are never visible but not ready (#103): fade in is instant, the entrance moves the media only, the bar sits on the bottom edge, the timeline is the bottom row', () => {
+  const R = rulesOf(CSS), body = (sel) => (R.find((r) => r.sel === sel) || { body: '' }).body;
+  assert.ok(!/transition/.test(body('.pctl')) && /transition: opacity var\(--dur-fade\)/.test(body('.pctl[data-show="0"]')), 'the fade is on the way out only');
+  assert.ok(/animation: stage-in calc\(var\(--dur-page\) \* var\(--spd\)\)/.test(body('.pstage.in :is(.pmedia, .pcam)')), 'the entrance keeps its token and the speed multiplier');
+  assert.ok(!/animation/.test(body('.pctl')) && !/animation/.test(body('.pbar')) && !/animation/.test(body('.pbtn')), 'no entrance on the controls themselves');
+  assert.ok(/bottom: max\(14px, var\(--sab\)\)/.test(body('.pbar')), 'the bar is 14 px up, or on the safe area when that is more: the two are not stacked');
+  assert.ok(/@media \(max-width: 699px\) \{ \.pbtns \{ order: -1; \} \}/.test(CSS), 'phone portrait: buttons above, timeline on the bottom row');
+  assert.ok(/\.pair:disabled \{ visibility: hidden; \}/.test(CSS), 'no dimmed AirPlay button that ignores a tap in the player');
+});
+
 test('player controls CSS (#73): every target is at least 64 px, the seek bar\'s touch zone is 64 px and takes the touch itself, the bottom bar wraps on a phone', () => {
   const R = rulesOf(CSS), body = (sel) => (R.find((r) => r.sel === sel) || { body: '' }).body;
   assert.ok(/width: 64px; height: 64px/.test(body('.pbtn')) && /width: 120px; height: 120px/.test(body('.bigplay')), 'AirPlay, Mute and Full screen are 64 px; Play/Pause is 120');
@@ -1647,8 +1673,8 @@ test('restart fix: no animation name changes on a node that is already standing'
   const app = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
   assert.ok(/\$\('#' \+ kind\)\.dataset\.arrive = back \? 'back' : 'fwd'/.test(app));
   // the player stage: the entrance is a class that is dropped when it ends; the settle is a different class that wins; neither is selected by :not([hidden])
-  assert.ok(/\.pstage\.in \{ animation: stage-in/.test(CSS) && /\.pstage\.settle \{ animation: stage-settle/.test(CSS));
-  assert.ok(CSS.indexOf('.pstage.in {') < CSS.indexOf('.pstage.settle {'), 'settle comes after in at equal specificity, so it wins');
+  assert.ok(/\.pstage\.in :is\(\.pmedia, \.pcam\) \{ animation: stage-in/.test(CSS) && /\.pstage\.settle :is\(\.pmedia, \.pcam\) \{ animation: stage-settle/.test(CSS));
+  assert.ok(CSS.indexOf('.pstage.in :is(.pmedia, .pcam) {') < CSS.indexOf('.pstage.settle :is(.pmedia, .pcam) {'), 'settle comes after in at equal specificity, so it wins');
   assert.ok(!/\.player:not\(\[hidden\]\) \.pstage/.test(CSS));
   assert.ok(/class: 'pstage in'/.test(app) && /e\.animationName === 'stage-in'\) stage\.classList\.remove\('in'\)/.test(app) && /st\.classList\.remove\('in'\);/.test(app));
   // episode tiles and the progress wipe run only under a class JS adds for the moment they arrive

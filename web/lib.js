@@ -388,6 +388,16 @@ export function ctlStep(s, ev, now) {
   if (ev === 'fade') return s.playing && s.hideAt != null && now >= s.hideAt ? { shown: false, playing: true, hideAt: null } : s;
   return s;
 }
+/** After a press that only brought the hidden controls back, the click that ends it is still swallowed for this long after the finger lifts (ms). */
+export const REVEAL_CLICK_MS = 700;
+/**
+ * (#103) A press on the controls layer answers on the press itself, not on the release. shown: the controls are shown now; onLayer: the finger landed on the
+ * blank layer, not on a control. True = this press brings the hidden controls back, plays the tap sound, and arms the click swallow below (the big Play button
+ * sits under the screen centre and must not be pressed by the tap that revealed it). A press on a control, or on a shown layer, only restarts the clock.
+ */
+export const ctlReveals = (shown, onLayer) => shown === false && onLayer === true;
+/** Whether a click ends a press that only revealed the controls: armed (ctlReveals said so for this press), releasedAt (ms, null while the finger is still down), now (ms). */
+export const clickSwallowed = (armed, releasedAt, now, ms = REVEAL_CLICK_MS) => armed === true && (releasedAt == null || (Number.isFinite(releasedAt) && Number.isFinite(now) && now - releasedAt <= ms));
 /** Where a finger is on the seek bar: 0 at its left edge, 1 at its right, clamped; 0 for a bar with no width or a bad number. */
 export const seekFraction = (x, left, width) => (Number.isFinite(x) && Number.isFinite(left) && width > 0 ? Math.min(1, Math.max(0, (x - left) / width)) : 0);
 /** The time a bar fraction means; null while the duration is unknown (metadata not in yet, or a live stream): no seek then. */
