@@ -2112,8 +2112,8 @@
    "name": "the popup is there on the press (within 2 frames) and the first row answers a hit test at once, and does not move",
    "ok": true,
    "detail": {
-    "popup_ms": 7,
-    "first_row_hit_ms": 25,
+    "popup_ms": 11,
+    "first_row_hit_ms": 12,
     "row_moved_px": 0,
     "frames": 40
    }
@@ -2135,8 +2135,8 @@
    "detail": {
     "polls": 3,
     "gaps": [
-     2004,
-     2006
+     2003,
+     2002
     ]
    }
   },
@@ -2181,11 +2181,11 @@
    "detail": "0"
   },
   {
-   "name": "the polling stops by 25 s and nothing is asked after that",
+   "name": "the polling stops by 45 s and nothing is asked after that",
    "ok": true,
    "detail": {
-    "gets": 14,
-    "lastAskAtMs": 24115,
+    "gets": 24,
+    "lastAskAtMs": 44078,
     "view": {
      "msg": "No Apple TV found on this Wi-Fi",
      "more": "",
@@ -2195,7 +2195,7 @@
    }
   },
   {
-   "name": "after the 25 s with nothing found it says so in plain words (not a spinner forever)",
+   "name": "after the 45 s with nothing found it says so in plain words (not a spinner forever)",
    "ok": true,
    "detail": {
     "msg": "No Apple TV found on this Wi-Fi",
@@ -2286,7 +2286,7 @@
    "detail": [
     [
      "km.v1.p.mac-5.state",
-     "{\"pref:sort:all\":{\"v\":{\"key\":\"title\",\"dir\":\"desc\"},\"at\":1796953499666},\"recent:movie:m-test-film\":{\"v\":{\"t\":1797106612,\"p\":\"Movies/Test/Test.mp4\"},\"at\":1797106612452},\"pos:Movies/Test/Test.mp4\":{\"v\":{\"t\":44,\"d\":120},\"at\":1797106617454},\"played:Movies/Test/Test.mp4\":{\"v\":true,\"at\":1797106608022},\"recent:show:s-test-show\":{\"v\":{\"t\":1797106381,\"p\":\"TV Shows/Test Show/Season 1/01 First One.mp4\"},\"at\":"
+     "{\"pref:sort:all\":{\"v\":{\"key\":\"title\",\"dir\":\"desc\"},\"at\":1796953499666},\"recent:movie:m-test-film\":{\"v\":{\"t\":1797118835,\"p\":\"Movies/Test/Test.mp4\"},\"at\":1797118835981},\"pos:Movies/Test/Test.mp4\":{\"v\":{\"t\":44,\"d\":120},\"at\":1797118840970},\"played:Movies/Test/Test.mp4\":{\"v\":true,\"at\":1797118831648},\"recent:show:s-test-show\":{\"v\":{\"t\":1797106619,\"p\":\"TV Shows/Test Show/Season 1/01 First One.mp4\"},\"at\":"
     ]
    ]
   },
@@ -2303,11 +2303,11 @@
     },
     "before": 3,
     "starts": [
-     4763,
-     5068,
-     5582,
-     6288,
-     6290
+     4743,
+     5047,
+     5554,
+     6257,
+     6258
     ]
    }
   },
@@ -2357,7 +2357,7 @@
    "detail": [
     [
      "km.v1.p.mac-5.state",
-     "{\"pref:sort:all\":{\"v\":{\"key\":\"title\",\"dir\":\"desc\"},\"at\":1796953499666},\"recent:movie:m-test-film\":{\"v\":{\"t\":1797106612,\"p\":\"Movies/Test/Test.mp4\"},\"at\":1797106612452},\"pos:Movies/Test/Test.mp4\":{\"v\":{\"t\":44,\"d\":120},\"at\":1797106617454},\"played:Movies/Test/Test.mp4\":{\"v\":true,\"at\":1797106608022},\"recent:show:s-test-show\":{\"v\":{\"t\":1797106619,\"p\":\"TV Shows/Test Show/Season 1/01 First One.mp4\"},\"at\":"
+     "{\"pref:sort:all\":{\"v\":{\"key\":\"title\",\"dir\":\"desc\"},\"at\":1796953499666},\"recent:movie:m-test-film\":{\"v\":{\"t\":1797118835,\"p\":\"Movies/Test/Test.mp4\"},\"at\":1797118835981},\"pos:Movies/Test/Test.mp4\":{\"v\":{\"t\":44,\"d\":120},\"at\":1797118840970},\"played:Movies/Test/Test.mp4\":{\"v\":true,\"at\":1797118831648},\"recent:show:s-test-show\":{\"v\":{\"t\":1797118843,\"p\":\"TV Shows/Test Show/Season 1/01 First One.mp4\"},\"at\":"
     ]
    ]
   },
@@ -2366,27 +2366,27 @@
    "ok": true,
    "detail": {
     "sound": {
-     "webAudioConnectsSwallowedBefore": 19,
-     "after": 19,
+     "webAudioConnectsSwallowedBefore": 20,
+     "after": 20,
      "mutedPlays": 1,
      "spokenPrompts": 0,
      "active": true
     },
     "before": 3,
     "starts": [
-     4810,
-     5117,
-     5631,
-     6341,
-     6348
+     4740,
+     5042,
+     5548,
+     6254,
+     6255
     ]
    }
   },
   {
-   "name": "a box that never answers: failed at about 35 s, popup still open, film still playing, player still open",
+   "name": "a box that never answers: failed at about 50 s, popup still open, film still playing, player still open",
    "ok": true,
    "detail": {
-    "failedAfterMs": 35018,
+    "failedAfterMs": 50018,
     "view": {
      "msg": "",
      "more": "",
@@ -2430,8 +2430,8 @@
  "flow": {
   "requestsWhileOpeningPlayer": 0,
   "latency": {
-   "popup_ms": 7,
-   "first_row_hit_ms": 25,
+   "popup_ms": 11,
+   "first_row_hit_ms": 12,
    "row_moved_px": 0,
    "frames": 40
   },
@@ -2444,28 +2444,28 @@
     "n": 3
    },
    {
-    "t": 3,
+    "t": 2,
     "method": "GET",
     "url": "/state/v1/atv/devices?refresh=1",
     "scanning": true,
     "n": 3
    },
    {
-    "t": 2012,
+    "t": 2005,
     "method": "GET",
     "url": "/state/v1/atv/devices",
     "scanning": true,
     "n": 3
    },
    {
-    "t": 4016,
+    "t": 4008,
     "method": "GET",
     "url": "/state/v1/atv/devices",
     "scanning": true,
     "n": 3
    },
    {
-    "t": 6022,
+    "t": 6010,
     "method": "GET",
     "url": "/state/v1/atv/devices",
     "scanning": false,
@@ -2473,8 +2473,8 @@
    }
   ],
   "pollGapsMs": [
-   2004,
-   2006
+   2003,
+   2002
   ],
   "listAfter": {
    "msg": "",
@@ -2526,8 +2526,8 @@
   },
   "showAfterClose": "0",
   "capped": {
-   "gets": 14,
-   "lastAskAtMs": 24115,
+   "gets": 24,
+   "lastAskAtMs": 44078,
    "view": {
     "msg": "No Apple TV found on this Wi-Fi",
     "more": "",
@@ -2535,7 +2535,7 @@
     "rows": []
    }
   },
-  "cappedLater": 14
+  "cappedLater": 24
  },
  "handoff": {
   "position": {
@@ -2575,7 +2575,7 @@
   "movie": {
    "beforeSend": {
     "hash": "#/play/Movies%2FTest%2FTest.mp4?resume=1",
-    "t": 42.49,
+    "t": 42.5,
     "playing": true
    },
    "whileSending": {
@@ -2605,15 +2605,15 @@
    "savedPlace": [
     [
      "km.v1.p.mac-5.state",
-     "{\"pref:sort:all\":{\"v\":{\"key\":\"title\",\"dir\":\"desc\"},\"at\":1796953499666},\"recent:movie:m-test-film\":{\"v\":{\"t\":1797106612,\"p\":\"Movies/Test/Test.mp4\"},\"at\":1797106612452},\"pos:Movies/Test/Test.mp4\":{\"v\":{\"t\":44,\"d\":120},\"at\":1797106617454},\"played:Movies/Test/Test.mp4\":{\"v\":true,\"at\":1797106608022},\"recent:show:s-test-show\":{\"v\":{\"t\":1797106381,\"p\":\"TV Shows/Test Show/Season 1/01 First One.mp4\"},\"at\":"
+     "{\"pref:sort:all\":{\"v\":{\"key\":\"title\",\"dir\":\"desc\"},\"at\":1796953499666},\"recent:movie:m-test-film\":{\"v\":{\"t\":1797118835,\"p\":\"Movies/Test/Test.mp4\"},\"at\":1797118835981},\"pos:Movies/Test/Test.mp4\":{\"v\":{\"t\":44,\"d\":120},\"at\":1797118840970},\"played:Movies/Test/Test.mp4\":{\"v\":true,\"at\":1797118831648},\"recent:show:s-test-show\":{\"v\":{\"t\":1797106619,\"p\":\"TV Shows/Test Show/Season 1/01 First One.mp4\"},\"at\":"
     ]
    ],
    "startsAfterSuccess": [
-    4763,
-    5068,
-    5582,
-    6288,
-    6290
+    4743,
+    5047,
+    5554,
+    6257,
+    6258
    ],
    "sound": {
     "webAudioConnectsSwallowedBefore": 20,
@@ -2626,7 +2626,7 @@
   "show": {
    "beforeSend": {
     "hash": "#/play/TV%20Shows%2FTest%20Show%2FSeason%201%2F01%20First%20One.mp4?resume=1",
-    "t": 42.49,
+    "t": 42.5,
     "playing": true
    },
    "whileSending": {
@@ -2656,26 +2656,26 @@
    "savedPlace": [
     [
      "km.v1.p.mac-5.state",
-     "{\"pref:sort:all\":{\"v\":{\"key\":\"title\",\"dir\":\"desc\"},\"at\":1796953499666},\"recent:movie:m-test-film\":{\"v\":{\"t\":1797106612,\"p\":\"Movies/Test/Test.mp4\"},\"at\":1797106612452},\"pos:Movies/Test/Test.mp4\":{\"v\":{\"t\":44,\"d\":120},\"at\":1797106617454},\"played:Movies/Test/Test.mp4\":{\"v\":true,\"at\":1797106608022},\"recent:show:s-test-show\":{\"v\":{\"t\":1797106619,\"p\":\"TV Shows/Test Show/Season 1/01 First One.mp4\"},\"at\":"
+     "{\"pref:sort:all\":{\"v\":{\"key\":\"title\",\"dir\":\"desc\"},\"at\":1796953499666},\"recent:movie:m-test-film\":{\"v\":{\"t\":1797118835,\"p\":\"Movies/Test/Test.mp4\"},\"at\":1797118835981},\"pos:Movies/Test/Test.mp4\":{\"v\":{\"t\":44,\"d\":120},\"at\":1797118840970},\"played:Movies/Test/Test.mp4\":{\"v\":true,\"at\":1797118831648},\"recent:show:s-test-show\":{\"v\":{\"t\":1797118843,\"p\":\"TV Shows/Test Show/Season 1/01 First One.mp4\"},\"at\":"
     ]
    ],
    "startsAfterSuccess": [
-    4810,
-    5117,
-    5631,
-    6341,
-    6348
+    4740,
+    5042,
+    5548,
+    6254,
+    6255
    ],
    "sound": {
-    "webAudioConnectsSwallowedBefore": 19,
-    "after": 19,
+    "webAudioConnectsSwallowedBefore": 20,
+    "after": 20,
     "mutedPlays": 1,
     "spokenPrompts": 0,
     "active": true
    }
   },
   "timeout": {
-   "failedAfterMs": 35018,
+   "failedAfterMs": 50018,
    "view": {
     "msg": "",
     "more": "",

@@ -4294,17 +4294,17 @@ test('apple tv (#105): ready Apple TVs come first, then by name (case-blind, num
   assert.deepEqual(ATV.sortAtvDevices(list).map((d) => d.id), ['7', '1', '2', '5', '6', '4', '3']);
   assert.equal(JSON.stringify(list), before); assert.deepEqual(ATV.sortAtvDevices(null), []); assert.deepEqual(ATV.sortAtvDevices(undefined), []);
 });
-test('apple tv (#105): the list is asked again every 2 s while it scans and never past 25 s from the scan being asked for', () => {
-  assert.equal(ATV.atvPollDelay(0, true), 2000); assert.equal(ATV.atvPollDelay(23000, true), 2000, 'the last ask lands on 25 s');
-  assert.equal(ATV.atvPollDelay(23001, true), null, 'the next would land past 25 s'); assert.equal(ATV.atvPollDelay(25000, true), null);
+test('apple tv (#105): the list is asked again every 2 s while it scans and never past 45 s from the scan being asked for', () => {
+  assert.equal(ATV.atvPollDelay(0, true), 2000); assert.equal(ATV.atvPollDelay(43000, true), 2000, 'the last ask lands on 45 s');
+  assert.equal(ATV.atvPollDelay(43001, true), null, 'the next would land past 45 s'); assert.equal(ATV.atvPollDelay(45000, true), null);
   assert.equal(ATV.atvPollDelay(2000, false), null, 'the scan is done'); assert.equal(ATV.atvPollDelay(NaN, true), null); assert.equal(ATV.atvPollDelay(0, undefined), null);
-  assert.equal(ATV.ATV_PLAY_TIMEOUT_MS, 35000); assert.equal(ATV.ATV_DEVICES_URL, '/state/v1/atv/devices'); assert.equal(ATV.ATV_PLAY_URL, '/state/v1/atv/play');
+  assert.equal(ATV.ATV_PLAY_TIMEOUT_MS, 50000); assert.equal(ATV.ATV_DEVICES_URL, '/state/v1/atv/devices'); assert.equal(ATV.ATV_PLAY_URL, '/state/v1/atv/play');
 });
 test('apple tv (#105): the popup is looking, a list, empty or an error; a list with nothing ready is still a list', () => {
   const m = (s) => ATV.atvPopupModel({ loaded: true, failed: false, scanning: false, gaveUp: false, devices: [], sending: null, fails: {}, ...s });
   assert.deepEqual([m({ loaded: false }).kind, m({ loaded: false }).text], ['looking', 'Looking for Apple TVs...'], 'nothing has answered yet');
   assert.equal(m({ scanning: true }).kind, 'looking', 'a scan runs and found none yet');
-  assert.equal(m({ scanning: true, gaveUp: true }).kind, 'empty', 'the 25 s are over: stop looking');
+  assert.equal(m({ scanning: true, gaveUp: true }).kind, 'empty', 'the 45 s are over: stop looking');
   assert.deepEqual([m({}).kind, m({}).text], ['empty', 'No Apple TV found on this Wi-Fi']);
   assert.deepEqual([m({ failed: true, loaded: false }).kind, m({ failed: true }).text], ['error', 'Could not look for Apple TVs']);
   const one = m({ scanning: true, devices: [dev({ id: 'a', name: 'Den', ready: false, reason: 'not_paired' })] });

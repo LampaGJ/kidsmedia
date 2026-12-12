@@ -481,7 +481,7 @@ function atvPicker({ btn, bar, stage, video, path, hold }) {
     const poll = () => {
       const wait = atvPollDelay(performance.now() - t0, st.scanning);
       if (wait == null) { if (st.scanning) { st.gaveUp = true; st.scanning = false; } paint(); return; }
-      timer = setTimeout(async () => { await load(false, my); if (my !== gen) return; paint(); poll(); }, wait);   // 3. ask again every 2 s, for at most 25 s from the scan
+      timer = setTimeout(async () => { await load(false, my); if (my !== gen) return; paint(); poll(); }, wait);   // 3. ask again every 2 s, for at most 45 s from the scan
     };
     poll();
   };

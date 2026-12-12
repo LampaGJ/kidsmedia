@@ -1,6 +1,6 @@
 // @pocTriage: (#105) proof of the Apple TV button, its popup and the hand-off in Playwright WebKit with a MOCKED box API (page.route); the real box side (Part A) is not needed and no Apple TV is touched. Every context is wrapped with quiet() (no sound), the iOS Simulator is not used.
 // Usage: node proof.mjs <baseUrl> [outDir]. Sections: geometry (4 sizes: popup inside the viewport, rows >= 64 px, the bar against the #103 numbers), states (looking, list, more, empty, error, not set up, sending, refusal at 2 sizes, with screenshots),
-// flow (open from the cache at once, one scan only on the press, 2 s polling, the 25 s stop, the controls held, outside tap and second tap close), handoff (position rule, success closes onto the movie page and the show page, refusal keeps the film playing, timeout 35 s).
+// flow (open from the cache at once, one scan only on the press, 2 s polling, the 45 s stop, the controls held, outside tap and second tap close), handoff (position rule, success closes onto the movie page and the show page, refusal keeps the film playing, timeout 35 s).
 // Heartbeat: /tmp/p105/progress via the progress helper.
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
@@ -205,13 +205,13 @@ if (on('flow')) R.flow = await session('ipad-portrait', async ({ page, mock }) =
   out.afterOutside = { open: await popupOpen(page), playing: await playing(page) }; check('a tap outside closes it and does not pause the film', !out.afterOutside.open && out.afterOutside.playing === wasPlaying && wasPlaying, out.afterOutside);
   // after it closes, the controls fade 3 s later again
   await page.waitForTimeout(3800); out.showAfterClose = await page.evaluate(() => document.querySelector('.pctl').dataset.show); check('after it closes the controls fade again as before', out.showAfterClose === '0', out.showAfterClose);
-  // the stop: 25 s from the scan being asked for, then it shows what it has (the box never finishes)
+  // the stop: 45 s from the scan being asked for, then it shows what it has (the box never finishes)
   Object.assign(mock, { cache: [], found: null, hold: true, scanPolls: 99 }); mock.reset();
   await page.touchscreen.tap(50, 600); await page.waitForTimeout(300); await tap(page, '.ptv'); const t0 = performance.now();
-  await page.waitForTimeout(26500); const g2 = mock.log.filter((e) => e.method === 'GET'); out.capped = { gets: g2.length, lastAskAtMs: Math.round(g2.at(-1).t - g2[1].t), view: await texts(page) };
+  await page.waitForTimeout(46500); const g2 = mock.log.filter((e) => e.method === 'GET'); out.capped = { gets: g2.length, lastAskAtMs: Math.round(g2.at(-1).t - g2[1].t), view: await texts(page) };
   await page.waitForTimeout(3000); out.cappedLater = mock.log.filter((e) => e.method === 'GET').length;
-  check('the polling stops by 25 s and nothing is asked after that', out.capped.lastAskAtMs <= 25500 && out.cappedLater === out.capped.gets && out.capped.gets >= 12, out.capped);
-  check('after the 25 s with nothing found it says so in plain words (not a spinner forever)', out.capped.view.msg === 'No Apple TV found on this Wi-Fi' && out.capped.view.spin === 0, out.capped.view);
+  check('the polling stops by 45 s and nothing is asked after that', out.capped.lastAskAtMs <= 45500 && out.cappedLater === out.capped.gets && out.capped.gets >= 22, out.capped);
+  check('after the 45 s with nothing found it says so in plain words (not a spinner forever)', out.capped.view.msg === 'No Apple TV found on this Wi-Fi' && out.capped.view.spin === 0, out.capped.view);
   return out;
 });
 
@@ -257,16 +257,16 @@ for (const [what, hash, selector] of on('handoff') ? [['movie', '/movie/m-test-f
     check(`${what}: at the hand-off the app's own clips start (favorite-on, then the page-back of the route), swallowed by the test wrapper, no spoken prompt`, out.sound.active && out.sound.spokenPrompts === 0 && out.startsAfterSuccess.length - out.startsWhileSending >= 2, { sound: out.sound, before: out.startsWhileSending, starts: out.startsAfterSuccess });
   });
 }
-// a box that never answers: the client gives up at 35 s, the film plays on, the row says so
+// a box that never answers: the client gives up at 50 s, the film plays on, the row says so
 beat('timeout');
 if (on('timeout')) R.handoff.timeout = await session('iphone-portrait', async ({ page, mock }) => {
   const out = {}; await openFrom(page, '/movie/m-test-film', mock);
-  Object.assign(mock, { cache: THREE, found: THREE, scanPolls: 0, hold: false, playDelay: 40000, play: { ok: true, device: 'Living Room' } });
+  Object.assign(mock, { cache: THREE, found: THREE, scanPolls: 0, hold: false, playDelay: 60000, play: { ok: true, device: 'Living Room' } });
   await showControls(page); await tap(page, '.ptv'); await page.waitForTimeout(500); await page.evaluate(() => document.querySelector('.pstage video').play().catch(() => {})); mock.reset();
   await tap(page, '.patv-row[data-id="A1"]'); const t0 = performance.now();
-  await page.waitForFunction(() => { const r = document.querySelector('.patv-row[data-id="A1"]'); return r && r.dataset.state === 'failed'; }, null, { timeout: 40000 }); out.failedAfterMs = Math.round(performance.now() - t0);
+  await page.waitForFunction(() => { const r = document.querySelector('.patv-row[data-id="A1"]'); return r && r.dataset.state === 'failed'; }, null, { timeout: 60000 }); out.failedAfterMs = Math.round(performance.now() - t0);
   out.view = await texts(page); out.playing = await playing(page); out.playerOpen = !(await page.evaluate(() => document.querySelector('#player').hidden));
-  check('a box that never answers: failed at about 35 s, popup still open, film still playing, player still open', out.failedAfterMs >= 34500 && out.failedAfterMs <= 37500 && out.view.rows.find((r) => r.id === 'A1').fail === 'The Apple TV took too long to answer.' && out.playing && out.playerOpen, out);
+  check('a box that never answers: failed at about 50 s, popup still open, film still playing, player still open', out.failedAfterMs >= 49500 && out.failedAfterMs <= 52500 && out.view.rows.find((r) => r.id === 'A1').fail === 'The Apple TV took too long to answer.' && out.playing && out.playerOpen, out);
   await shot(page, 'state-timeout-iphone-portrait');
   return out;
 });

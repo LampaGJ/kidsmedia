@@ -1557,9 +1557,9 @@ export function shakeTarget(titles, last, rand = Math.random) {
 export const ATV_DEVICES_URL = '/state/v1/atv/devices';
 export const ATV_PLAY_URL = '/state/v1/atv/play';
 export const ATV_POLL_MS = 2000;            // while a scan runs the page asks again this often...
-export const ATV_SCAN_MAX_MS = 25000;       // ...for at most this long from the moment the scan was asked for, then it stops asking and shows what it has
+export const ATV_SCAN_MAX_MS = 45000;       // ...for at most this long from the moment the scan was asked for, then it stops asking and shows what it has
 export const ATV_GET_TIMEOUT_MS = 8000;     // one list request
-export const ATV_PLAY_TIMEOUT_MS = 35000;   // the hand-off request: the box waits for the Apple TV to answer
+export const ATV_PLAY_TIMEOUT_MS = 50000;   // the hand-off request: the box waits for the Apple TV to answer
 export const ATV_START_S = 5;               // under this far in, the Apple TV starts at the beginning
 export const ATV_END_S = 10;                // within this long of the end, it starts at the beginning too (a film that is about to finish does not resume on its last seconds)
 /** The place the Apple TV starts at, in whole seconds: where this device is (floored), except 0 under ATV_START_S in or within ATV_END_S of the end (a duration that is not known only counts the start rule). */
