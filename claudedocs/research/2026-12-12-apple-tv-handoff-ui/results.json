@@ -1,0 +1,2721 @@
+{
+ "base": "http://127.0.0.1:8757",
+ "sizes": {
+  "ipad-portrait": {
+   "viewport": [
+    820,
+    1180
+   ],
+   "fsHidden": true,
+   "buttons": [
+    {
+     "cls": "pcutbtn",
+     "hidden": true,
+     "w": 0,
+     "label": "Magic controls"
+    },
+    {
+     "cls": "pwand",
+     "hidden": false,
+     "w": 64,
+     "label": "Magic"
+    },
+    {
+     "cls": "ptv",
+     "hidden": false,
+     "w": 64,
+     "label": "Apple TV"
+    },
+    {
+     "cls": "air pair",
+     "hidden": false,
+     "w": 64,
+     "label": "Show on a TV with AirPlay"
+    },
+    {
+     "cls": "pmute",
+     "hidden": false,
+     "w": 64,
+     "label": "Sound off"
+    },
+    {
+     "cls": "pfs",
+     "hidden": true,
+     "w": 0,
+     "label": "Full screen"
+    }
+   ],
+   "barClosed": {
+    "left": 14,
+    "top": 1094,
+    "right": 806,
+    "bottom": 1166,
+    "width": 792,
+    "height": 72
+   },
+   "btn": {
+    "left": 586,
+    "top": 1098,
+    "right": 650,
+    "bottom": 1162,
+    "width": 64,
+    "height": 64
+   },
+   "pbtns": {
+    "left": 516,
+    "top": 1098,
+    "right": 790,
+    "bottom": 1162,
+    "width": 274,
+    "height": 64
+   },
+   "firstFrameBars": null,
+   "open_three": {
+    "pop": {
+     "left": 210,
+     "top": 786,
+     "right": 650,
+     "bottom": 1082,
+     "w": 440,
+     "h": 296
+    },
+    "bar": {
+     "left": 14,
+     "top": 1094,
+     "right": 806,
+     "bottom": 1166,
+     "w": 792,
+     "h": 72
+    },
+    "btn": {
+     "left": 586,
+     "top": 1098,
+     "right": 650,
+     "bottom": 1162,
+     "w": 64,
+     "h": 64
+    },
+    "rows": [
+     72,
+     72,
+     72
+    ],
+    "minRow": 72,
+    "scrolls": false,
+    "listScrollH": 232,
+    "listClientH": 232,
+    "innerWidth": 820,
+    "innerHeight": 1180,
+    "maxHeightStyle": "1066px",
+    "caret": "26px",
+    "show": "1",
+    "inside": true,
+    "aboveBar": true,
+    "rightEdgeToButton": 0
+   },
+   "open_six": {
+    "pop": {
+     "left": 210,
+     "top": 546,
+     "right": 650,
+     "bottom": 1082,
+     "w": 440,
+     "h": 536
+    },
+    "bar": {
+     "left": 14,
+     "top": 1094,
+     "right": 806,
+     "bottom": 1166,
+     "w": 792,
+     "h": 72
+    },
+    "btn": {
+     "left": 586,
+     "top": 1098,
+     "right": 650,
+     "bottom": 1162,
+     "w": 64,
+     "h": 64
+    },
+    "rows": [
+     72,
+     72,
+     72,
+     72,
+     72,
+     72
+    ],
+    "minRow": 72,
+    "scrolls": false,
+    "listScrollH": 472,
+    "listClientH": 472,
+    "innerWidth": 820,
+    "innerHeight": 1180,
+    "maxHeightStyle": "1066px",
+    "caret": "26px",
+    "show": "1",
+    "inside": true,
+    "aboveBar": true,
+    "rightEdgeToButton": 0
+   },
+   "barAfterClose": {
+    "left": 14,
+    "top": 1094,
+    "right": 806,
+    "bottom": 1166,
+    "width": 792,
+    "height": 72
+   },
+   "gapToBottom": 14,
+   "bar103": {
+    "top": 1094,
+    "bottom": 1166,
+    "left": 14,
+    "right": 806,
+    "h": 72
+   },
+   "barVs103": {
+    "left": 0,
+    "right": 0,
+    "top": 0,
+    "bottom": 0,
+    "h": 0
+   },
+   "fiveButtons": {
+    "barLeft": 14,
+    "barRight": 806,
+    "firstLeft": 446,
+    "lastRight": 790,
+    "insideBar": true,
+    "barH": 72
+   },
+   "pageErrors": [],
+   "states": {
+    "looking": {
+     "msg": "Looking for Apple TVs...",
+     "more": "",
+     "spin": 1,
+     "rows": []
+    },
+    "more": {
+     "msg": "",
+     "more": "Looking for more...",
+     "spin": 1,
+     "rows": [
+      {
+       "id": "B22",
+       "state": "ready",
+       "disabled": false,
+       "name": "Bedroom",
+       "model": "Apple TV HD",
+       "note": "",
+       "fail": ""
+      },
+      {
+       "id": "A1",
+       "state": "ready",
+       "disabled": false,
+       "name": "Living Room",
+       "model": "Apple TV 4K",
+       "note": "",
+       "fail": ""
+      },
+      {
+       "id": "C333",
+       "state": "unset",
+       "disabled": true,
+       "name": "Den",
+       "model": "Apple TV 4K",
+       "note": "Not set up",
+       "fail": ""
+      }
+     ]
+    },
+    "list": {
+     "msg": "",
+     "more": "",
+     "spin": 0,
+     "rows": [
+      {
+       "id": "B22",
+       "state": "ready",
+       "disabled": false,
+       "name": "Bedroom",
+       "model": "Apple TV HD",
+       "note": "",
+       "fail": ""
+      },
+      {
+       "id": "A1",
+       "state": "ready",
+       "disabled": false,
+       "name": "Living Room",
+       "model": "Apple TV 4K",
+       "note": "",
+       "fail": ""
+      },
+      {
+       "id": "C333",
+       "state": "unset",
+       "disabled": true,
+       "name": "Den",
+       "model": "Apple TV 4K",
+       "note": "Not set up",
+       "fail": ""
+      }
+     ]
+    },
+    "empty": {
+     "msg": "No Apple TV found on this Wi-Fi",
+     "more": "",
+     "spin": 0,
+     "rows": []
+    },
+    "error": {
+     "msg": "Could not look for Apple TVs",
+     "more": "",
+     "spin": 0,
+     "rows": []
+    },
+    "sending": {
+     "msg": "",
+     "more": "Looking for more...",
+     "spin": 1,
+     "rows": [
+      {
+       "id": "B22",
+       "state": "blocked",
+       "disabled": true,
+       "name": "Bedroom",
+       "model": "Apple TV HD",
+       "note": "",
+       "fail": ""
+      },
+      {
+       "id": "A1",
+       "state": "sending",
+       "disabled": false,
+       "name": "Living Room",
+       "model": "Apple TV 4K",
+       "note": "Sending...",
+       "fail": ""
+      },
+      {
+       "id": "C333",
+       "state": "unset",
+       "disabled": true,
+       "name": "Den",
+       "model": "Apple TV 4K",
+       "note": "Not set up",
+       "fail": ""
+      }
+     ]
+    },
+    "refusal": {
+     "msg": "",
+     "more": "Looking for more...",
+     "spin": 1,
+     "rows": [
+      {
+       "id": "B22",
+       "state": "ready",
+       "disabled": false,
+       "name": "Bedroom",
+       "model": "Apple TV HD",
+       "note": "",
+       "fail": ""
+      },
+      {
+       "id": "A1",
+       "state": "failed",
+       "disabled": false,
+       "name": "Living Room",
+       "model": "Apple TV 4K",
+       "note": "",
+       "fail": "Infuse is not on the Living Room Apple TV. Install it from the App Store."
+      },
+      {
+       "id": "C333",
+       "state": "unset",
+       "disabled": true,
+       "name": "Den",
+       "model": "Apple TV 4K",
+       "note": "Not set up",
+       "fail": ""
+      }
+     ]
+    }
+   }
+  },
+  "ipad-landscape": {
+   "viewport": [
+    1180,
+    820
+   ],
+   "fsHidden": true,
+   "buttons": [
+    {
+     "cls": "pcutbtn",
+     "hidden": true,
+     "w": 0,
+     "label": "Magic controls"
+    },
+    {
+     "cls": "pwand",
+     "hidden": false,
+     "w": 64,
+     "label": "Magic"
+    },
+    {
+     "cls": "ptv",
+     "hidden": false,
+     "w": 64,
+     "label": "Apple TV"
+    },
+    {
+     "cls": "air pair",
+     "hidden": false,
+     "w": 64,
+     "label": "Show on a TV with AirPlay"
+    },
+    {
+     "cls": "pmute",
+     "hidden": false,
+     "w": 64,
+     "label": "Sound off"
+    },
+    {
+     "cls": "pfs",
+     "hidden": true,
+     "w": 0,
+     "label": "Full screen"
+    }
+   ],
+   "barClosed": {
+    "left": 14,
+    "top": 734,
+    "right": 1166,
+    "bottom": 806,
+    "width": 1152,
+    "height": 72
+   },
+   "btn": {
+    "left": 946,
+    "top": 738,
+    "right": 1010,
+    "bottom": 802,
+    "width": 64,
+    "height": 64
+   },
+   "pbtns": {
+    "left": 876,
+    "top": 738,
+    "right": 1150,
+    "bottom": 802,
+    "width": 274,
+    "height": 64
+   },
+   "firstFrameBars": null,
+   "open_three": {
+    "pop": {
+     "left": 570,
+     "top": 426,
+     "right": 1010,
+     "bottom": 722,
+     "w": 440,
+     "h": 296
+    },
+    "bar": {
+     "left": 14,
+     "top": 734,
+     "right": 1166,
+     "bottom": 806,
+     "w": 1152,
+     "h": 72
+    },
+    "btn": {
+     "left": 946,
+     "top": 738,
+     "right": 1010,
+     "bottom": 802,
+     "w": 64,
+     "h": 64
+    },
+    "rows": [
+     72,
+     72,
+     72
+    ],
+    "minRow": 72,
+    "scrolls": false,
+    "listScrollH": 232,
+    "listClientH": 232,
+    "innerWidth": 1180,
+    "innerHeight": 820,
+    "maxHeightStyle": "706px",
+    "caret": "26px",
+    "show": "1",
+    "inside": true,
+    "aboveBar": true,
+    "rightEdgeToButton": 0
+   },
+   "open_six": {
+    "pop": {
+     "left": 570,
+     "top": 186,
+     "right": 1010,
+     "bottom": 722,
+     "w": 440,
+     "h": 536
+    },
+    "bar": {
+     "left": 14,
+     "top": 734,
+     "right": 1166,
+     "bottom": 806,
+     "w": 1152,
+     "h": 72
+    },
+    "btn": {
+     "left": 946,
+     "top": 738,
+     "right": 1010,
+     "bottom": 802,
+     "w": 64,
+     "h": 64
+    },
+    "rows": [
+     72,
+     72,
+     72,
+     72,
+     72,
+     72
+    ],
+    "minRow": 72,
+    "scrolls": false,
+    "listScrollH": 472,
+    "listClientH": 472,
+    "innerWidth": 1180,
+    "innerHeight": 820,
+    "maxHeightStyle": "706px",
+    "caret": "26px",
+    "show": "1",
+    "inside": true,
+    "aboveBar": true,
+    "rightEdgeToButton": 0
+   },
+   "barAfterClose": {
+    "left": 14,
+    "top": 734,
+    "right": 1166,
+    "bottom": 806,
+    "width": 1152,
+    "height": 72
+   },
+   "gapToBottom": 14,
+   "bar103": {
+    "top": 734,
+    "bottom": 806,
+    "left": 14,
+    "right": 1166,
+    "h": 72
+   },
+   "barVs103": {
+    "left": 0,
+    "right": 0,
+    "top": 0,
+    "bottom": 0,
+    "h": 0
+   },
+   "fiveButtons": {
+    "barLeft": 14,
+    "barRight": 1166,
+    "firstLeft": 806,
+    "lastRight": 1150,
+    "insideBar": true,
+    "barH": 72
+   },
+   "pageErrors": []
+  },
+  "iphone-portrait": {
+   "viewport": [
+    393,
+    852
+   ],
+   "fsHidden": true,
+   "buttons": [
+    {
+     "cls": "pcutbtn",
+     "hidden": true,
+     "w": 0,
+     "label": "Magic controls"
+    },
+    {
+     "cls": "pwand",
+     "hidden": false,
+     "w": 64,
+     "label": "Magic"
+    },
+    {
+     "cls": "ptv",
+     "hidden": false,
+     "w": 64,
+     "label": "Apple TV"
+    },
+    {
+     "cls": "air pair",
+     "hidden": false,
+     "w": 64,
+     "label": "Show on a TV with AirPlay"
+    },
+    {
+     "cls": "pmute",
+     "hidden": false,
+     "w": 64,
+     "label": "Sound off"
+    },
+    {
+     "cls": "pfs",
+     "hidden": true,
+     "w": 0,
+     "label": "Full screen"
+    }
+   ],
+   "barClosed": {
+    "left": 14,
+    "top": 702,
+    "right": 379,
+    "bottom": 838,
+    "width": 365,
+    "height": 136
+   },
+   "btn": {
+    "left": 159,
+    "top": 706,
+    "right": 223,
+    "bottom": 770,
+    "width": 64,
+    "height": 64
+   },
+   "pbtns": {
+    "left": 89,
+    "top": 706,
+    "right": 363,
+    "bottom": 770,
+    "width": 274,
+    "height": 64
+   },
+   "firstFrameBars": null,
+   "open_three": {
+    "pop": {
+     "left": 14,
+     "top": 394,
+     "right": 379,
+     "bottom": 690,
+     "w": 365,
+     "h": 296
+    },
+    "bar": {
+     "left": 14,
+     "top": 702,
+     "right": 379,
+     "bottom": 838,
+     "w": 365,
+     "h": 136
+    },
+    "btn": {
+     "left": 159,
+     "top": 706,
+     "right": 223,
+     "bottom": 770,
+     "w": 64,
+     "h": 64
+    },
+    "rows": [
+     72,
+     72,
+     72
+    ],
+    "minRow": 72,
+    "scrolls": false,
+    "listScrollH": 232,
+    "listClientH": 232,
+    "innerWidth": 393,
+    "innerHeight": 852,
+    "maxHeightStyle": "674px",
+    "caret": "179px",
+    "show": "1",
+    "inside": true,
+    "aboveBar": true,
+    "rightEdgeToButton": 156
+   },
+   "open_six": {
+    "pop": {
+     "left": 14,
+     "top": 154,
+     "right": 379,
+     "bottom": 690,
+     "w": 365,
+     "h": 536
+    },
+    "bar": {
+     "left": 14,
+     "top": 702,
+     "right": 379,
+     "bottom": 838,
+     "w": 365,
+     "h": 136
+    },
+    "btn": {
+     "left": 159,
+     "top": 706,
+     "right": 223,
+     "bottom": 770,
+     "w": 64,
+     "h": 64
+    },
+    "rows": [
+     72,
+     72,
+     72,
+     72,
+     72,
+     72
+    ],
+    "minRow": 72,
+    "scrolls": false,
+    "listScrollH": 472,
+    "listClientH": 472,
+    "innerWidth": 393,
+    "innerHeight": 852,
+    "maxHeightStyle": "674px",
+    "caret": "179px",
+    "show": "1",
+    "inside": true,
+    "aboveBar": true,
+    "rightEdgeToButton": 156
+   },
+   "barAfterClose": {
+    "left": 14,
+    "top": 702,
+    "right": 379,
+    "bottom": 838,
+    "width": 365,
+    "height": 136
+   },
+   "gapToBottom": 14,
+   "bar103": {
+    "top": 702,
+    "bottom": 838,
+    "left": 14,
+    "right": 379,
+    "h": 136
+   },
+   "barVs103": {
+    "left": 0,
+    "right": 0,
+    "top": 0,
+    "bottom": 0,
+    "h": 0
+   },
+   "fiveButtons": {
+    "barLeft": 14,
+    "barRight": 379,
+    "firstLeft": 19,
+    "lastRight": 363,
+    "insideBar": true,
+    "barH": 136
+   },
+   "pageErrors": [],
+   "states": {
+    "looking": {
+     "msg": "Looking for Apple TVs...",
+     "more": "",
+     "spin": 1,
+     "rows": []
+    },
+    "more": {
+     "msg": "",
+     "more": "Looking for more...",
+     "spin": 1,
+     "rows": [
+      {
+       "id": "B22",
+       "state": "ready",
+       "disabled": false,
+       "name": "Bedroom",
+       "model": "Apple TV HD",
+       "note": "",
+       "fail": ""
+      },
+      {
+       "id": "A1",
+       "state": "ready",
+       "disabled": false,
+       "name": "Living Room",
+       "model": "Apple TV 4K",
+       "note": "",
+       "fail": ""
+      },
+      {
+       "id": "C333",
+       "state": "unset",
+       "disabled": true,
+       "name": "Den",
+       "model": "Apple TV 4K",
+       "note": "Not set up",
+       "fail": ""
+      }
+     ]
+    },
+    "list": {
+     "msg": "",
+     "more": "",
+     "spin": 0,
+     "rows": [
+      {
+       "id": "B22",
+       "state": "ready",
+       "disabled": false,
+       "name": "Bedroom",
+       "model": "Apple TV HD",
+       "note": "",
+       "fail": ""
+      },
+      {
+       "id": "A1",
+       "state": "ready",
+       "disabled": false,
+       "name": "Living Room",
+       "model": "Apple TV 4K",
+       "note": "",
+       "fail": ""
+      },
+      {
+       "id": "C333",
+       "state": "unset",
+       "disabled": true,
+       "name": "Den",
+       "model": "Apple TV 4K",
+       "note": "Not set up",
+       "fail": ""
+      }
+     ]
+    },
+    "empty": {
+     "msg": "No Apple TV found on this Wi-Fi",
+     "more": "",
+     "spin": 0,
+     "rows": []
+    },
+    "error": {
+     "msg": "Could not look for Apple TVs",
+     "more": "",
+     "spin": 0,
+     "rows": []
+    },
+    "sending": {
+     "msg": "",
+     "more": "Looking for more...",
+     "spin": 1,
+     "rows": [
+      {
+       "id": "B22",
+       "state": "blocked",
+       "disabled": true,
+       "name": "Bedroom",
+       "model": "Apple TV HD",
+       "note": "",
+       "fail": ""
+      },
+      {
+       "id": "A1",
+       "state": "sending",
+       "disabled": false,
+       "name": "Living Room",
+       "model": "Apple TV 4K",
+       "note": "Sending...",
+       "fail": ""
+      },
+      {
+       "id": "C333",
+       "state": "unset",
+       "disabled": true,
+       "name": "Den",
+       "model": "Apple TV 4K",
+       "note": "Not set up",
+       "fail": ""
+      }
+     ]
+    },
+    "refusal": {
+     "msg": "",
+     "more": "Looking for more...",
+     "spin": 1,
+     "rows": [
+      {
+       "id": "B22",
+       "state": "ready",
+       "disabled": false,
+       "name": "Bedroom",
+       "model": "Apple TV HD",
+       "note": "",
+       "fail": ""
+      },
+      {
+       "id": "A1",
+       "state": "failed",
+       "disabled": false,
+       "name": "Living Room",
+       "model": "Apple TV 4K",
+       "note": "",
+       "fail": "Infuse is not on the Living Room Apple TV. Install it from the App Store."
+      },
+      {
+       "id": "C333",
+       "state": "unset",
+       "disabled": true,
+       "name": "Den",
+       "model": "Apple TV 4K",
+       "note": "Not set up",
+       "fail": ""
+      }
+     ]
+    }
+   }
+  },
+  "iphone-landscape": {
+   "viewport": [
+    852,
+    393
+   ],
+   "fsHidden": true,
+   "buttons": [
+    {
+     "cls": "pcutbtn",
+     "hidden": true,
+     "w": 0,
+     "label": "Magic controls"
+    },
+    {
+     "cls": "pwand",
+     "hidden": false,
+     "w": 64,
+     "label": "Magic"
+    },
+    {
+     "cls": "ptv",
+     "hidden": false,
+     "w": 64,
+     "label": "Apple TV"
+    },
+    {
+     "cls": "air pair",
+     "hidden": false,
+     "w": 64,
+     "label": "Show on a TV with AirPlay"
+    },
+    {
+     "cls": "pmute",
+     "hidden": false,
+     "w": 64,
+     "label": "Sound off"
+    },
+    {
+     "cls": "pfs",
+     "hidden": true,
+     "w": 0,
+     "label": "Full screen"
+    }
+   ],
+   "barClosed": {
+    "left": 14,
+    "top": 307,
+    "right": 838,
+    "bottom": 379,
+    "width": 824,
+    "height": 72
+   },
+   "btn": {
+    "left": 618,
+    "top": 311,
+    "right": 682,
+    "bottom": 375,
+    "width": 64,
+    "height": 64
+   },
+   "pbtns": {
+    "left": 548,
+    "top": 311,
+    "right": 822,
+    "bottom": 375,
+    "width": 274,
+    "height": 64
+   },
+   "firstFrameBars": null,
+   "open_three": {
+    "pop": {
+     "left": 242,
+     "top": 16,
+     "right": 682,
+     "bottom": 295,
+     "w": 440,
+     "h": 279
+    },
+    "bar": {
+     "left": 14,
+     "top": 307,
+     "right": 838,
+     "bottom": 379,
+     "w": 824,
+     "h": 72
+    },
+    "btn": {
+     "left": 618,
+     "top": 311,
+     "right": 682,
+     "bottom": 375,
+     "w": 64,
+     "h": 64
+    },
+    "rows": [
+     72,
+     72,
+     72
+    ],
+    "minRow": 72,
+    "scrolls": true,
+    "listScrollH": 232,
+    "listClientH": 215,
+    "innerWidth": 852,
+    "innerHeight": 393,
+    "maxHeightStyle": "279px",
+    "caret": "26px",
+    "show": "1",
+    "inside": true,
+    "aboveBar": true,
+    "rightEdgeToButton": 0
+   },
+   "open_six": {
+    "pop": {
+     "left": 242,
+     "top": 16,
+     "right": 682,
+     "bottom": 295,
+     "w": 440,
+     "h": 279
+    },
+    "bar": {
+     "left": 14,
+     "top": 307,
+     "right": 838,
+     "bottom": 379,
+     "w": 824,
+     "h": 72
+    },
+    "btn": {
+     "left": 618,
+     "top": 311,
+     "right": 682,
+     "bottom": 375,
+     "w": 64,
+     "h": 64
+    },
+    "rows": [
+     72,
+     72,
+     72,
+     72,
+     72,
+     72
+    ],
+    "minRow": 72,
+    "scrolls": true,
+    "listScrollH": 472,
+    "listClientH": 215,
+    "innerWidth": 852,
+    "innerHeight": 393,
+    "maxHeightStyle": "279px",
+    "caret": "26px",
+    "show": "1",
+    "inside": true,
+    "aboveBar": true,
+    "rightEdgeToButton": 0
+   },
+   "barAfterClose": {
+    "left": 14,
+    "top": 307,
+    "right": 838,
+    "bottom": 379,
+    "width": 824,
+    "height": 72
+   },
+   "gapToBottom": 14,
+   "bar103": {
+    "top": 307,
+    "bottom": 379,
+    "left": 14,
+    "right": 838,
+    "h": 72
+   },
+   "barVs103": {
+    "left": 0,
+    "right": 0,
+    "top": 0,
+    "bottom": 0,
+    "h": 0
+   },
+   "fiveButtons": {
+    "barLeft": 14,
+    "barRight": 838,
+    "firstLeft": 478,
+    "lastRight": 822,
+    "insideBar": true,
+    "barH": 72
+   },
+   "pageErrors": []
+  }
+ },
+ "checks": [
+  {
+   "name": "ipad-portrait three: popup inside the viewport",
+   "ok": true,
+   "detail": {
+    "left": 210,
+    "top": 786,
+    "right": 650,
+    "bottom": 1082,
+    "w": 440,
+    "h": 296
+   }
+  },
+  {
+   "name": "ipad-portrait three: popup above the bar",
+   "ok": true,
+   "detail": [
+    1082,
+    1094
+   ]
+  },
+  {
+   "name": "ipad-portrait three: every row at least 64 px",
+   "ok": true,
+   "detail": [
+    72,
+    72,
+    72
+   ]
+  },
+  {
+   "name": "ipad-portrait three: the bar is the same box with the popup open",
+   "ok": true,
+   "detail": [
+    {
+     "left": 14,
+     "top": 1094,
+     "right": 806,
+     "bottom": 1166,
+     "w": 792,
+     "h": 72
+    },
+    {
+     "left": 14,
+     "top": 1094,
+     "right": 806,
+     "bottom": 1166,
+     "width": 792,
+     "height": 72
+    }
+   ]
+  },
+  {
+   "name": "ipad-portrait three: the button again closes it",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "ipad-portrait six: popup inside the viewport",
+   "ok": true,
+   "detail": {
+    "left": 210,
+    "top": 546,
+    "right": 650,
+    "bottom": 1082,
+    "w": 440,
+    "h": 536
+   }
+  },
+  {
+   "name": "ipad-portrait six: popup above the bar",
+   "ok": true,
+   "detail": [
+    1082,
+    1094
+   ]
+  },
+  {
+   "name": "ipad-portrait six: every row at least 64 px",
+   "ok": true,
+   "detail": [
+    72,
+    72,
+    72,
+    72,
+    72,
+    72
+   ]
+  },
+  {
+   "name": "ipad-portrait six: the bar is the same box with the popup open",
+   "ok": true,
+   "detail": [
+    {
+     "left": 14,
+     "top": 1094,
+     "right": 806,
+     "bottom": 1166,
+     "w": 792,
+     "h": 72
+    },
+    {
+     "left": 14,
+     "top": 1094,
+     "right": 806,
+     "bottom": 1166,
+     "width": 792,
+     "height": 72
+    }
+   ]
+  },
+  {
+   "name": "ipad-portrait six: the button again closes it",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "ipad-portrait: the bar is unchanged after the popup closed",
+   "ok": true,
+   "detail": [
+    {
+     "left": 14,
+     "top": 1094,
+     "right": 806,
+     "bottom": 1166,
+     "width": 792,
+     "height": 72
+    },
+    {
+     "left": 14,
+     "top": 1094,
+     "right": 806,
+     "bottom": 1166,
+     "width": 792,
+     "height": 72
+    }
+   ]
+  },
+  {
+   "name": "ipad-portrait: the bar's box and bottom edge are the #103 numbers",
+   "ok": true,
+   "detail": {
+    "left": 0,
+    "right": 0,
+    "top": 0,
+    "bottom": 0,
+    "h": 0
+   }
+  },
+  {
+   "name": "ipad-portrait: with magic's button shown too, all buttons stay inside the bar",
+   "ok": true,
+   "detail": {
+    "barLeft": 14,
+    "barRight": 806,
+    "firstLeft": 446,
+    "lastRight": 790,
+    "insideBar": true,
+    "barH": 72
+   }
+  },
+  {
+   "name": "ipad-portrait: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "ipad-landscape three: popup inside the viewport",
+   "ok": true,
+   "detail": {
+    "left": 570,
+    "top": 426,
+    "right": 1010,
+    "bottom": 722,
+    "w": 440,
+    "h": 296
+   }
+  },
+  {
+   "name": "ipad-landscape three: popup above the bar",
+   "ok": true,
+   "detail": [
+    722,
+    734
+   ]
+  },
+  {
+   "name": "ipad-landscape three: every row at least 64 px",
+   "ok": true,
+   "detail": [
+    72,
+    72,
+    72
+   ]
+  },
+  {
+   "name": "ipad-landscape three: the bar is the same box with the popup open",
+   "ok": true,
+   "detail": [
+    {
+     "left": 14,
+     "top": 734,
+     "right": 1166,
+     "bottom": 806,
+     "w": 1152,
+     "h": 72
+    },
+    {
+     "left": 14,
+     "top": 734,
+     "right": 1166,
+     "bottom": 806,
+     "width": 1152,
+     "height": 72
+    }
+   ]
+  },
+  {
+   "name": "ipad-landscape three: the button again closes it",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "ipad-landscape six: popup inside the viewport",
+   "ok": true,
+   "detail": {
+    "left": 570,
+    "top": 186,
+    "right": 1010,
+    "bottom": 722,
+    "w": 440,
+    "h": 536
+   }
+  },
+  {
+   "name": "ipad-landscape six: popup above the bar",
+   "ok": true,
+   "detail": [
+    722,
+    734
+   ]
+  },
+  {
+   "name": "ipad-landscape six: every row at least 64 px",
+   "ok": true,
+   "detail": [
+    72,
+    72,
+    72,
+    72,
+    72,
+    72
+   ]
+  },
+  {
+   "name": "ipad-landscape six: the bar is the same box with the popup open",
+   "ok": true,
+   "detail": [
+    {
+     "left": 14,
+     "top": 734,
+     "right": 1166,
+     "bottom": 806,
+     "w": 1152,
+     "h": 72
+    },
+    {
+     "left": 14,
+     "top": 734,
+     "right": 1166,
+     "bottom": 806,
+     "width": 1152,
+     "height": 72
+    }
+   ]
+  },
+  {
+   "name": "ipad-landscape six: the button again closes it",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "ipad-landscape: the bar is unchanged after the popup closed",
+   "ok": true,
+   "detail": [
+    {
+     "left": 14,
+     "top": 734,
+     "right": 1166,
+     "bottom": 806,
+     "width": 1152,
+     "height": 72
+    },
+    {
+     "left": 14,
+     "top": 734,
+     "right": 1166,
+     "bottom": 806,
+     "width": 1152,
+     "height": 72
+    }
+   ]
+  },
+  {
+   "name": "ipad-landscape: the bar's box and bottom edge are the #103 numbers",
+   "ok": true,
+   "detail": {
+    "left": 0,
+    "right": 0,
+    "top": 0,
+    "bottom": 0,
+    "h": 0
+   }
+  },
+  {
+   "name": "ipad-landscape: with magic's button shown too, all buttons stay inside the bar",
+   "ok": true,
+   "detail": {
+    "barLeft": 14,
+    "barRight": 1166,
+    "firstLeft": 806,
+    "lastRight": 1150,
+    "insideBar": true,
+    "barH": 72
+   }
+  },
+  {
+   "name": "ipad-landscape: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "iphone-portrait three: popup inside the viewport",
+   "ok": true,
+   "detail": {
+    "left": 14,
+    "top": 394,
+    "right": 379,
+    "bottom": 690,
+    "w": 365,
+    "h": 296
+   }
+  },
+  {
+   "name": "iphone-portrait three: popup above the bar",
+   "ok": true,
+   "detail": [
+    690,
+    702
+   ]
+  },
+  {
+   "name": "iphone-portrait three: every row at least 64 px",
+   "ok": true,
+   "detail": [
+    72,
+    72,
+    72
+   ]
+  },
+  {
+   "name": "iphone-portrait three: the bar is the same box with the popup open",
+   "ok": true,
+   "detail": [
+    {
+     "left": 14,
+     "top": 702,
+     "right": 379,
+     "bottom": 838,
+     "w": 365,
+     "h": 136
+    },
+    {
+     "left": 14,
+     "top": 702,
+     "right": 379,
+     "bottom": 838,
+     "width": 365,
+     "height": 136
+    }
+   ]
+  },
+  {
+   "name": "iphone-portrait three: the button again closes it",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "iphone-portrait six: popup inside the viewport",
+   "ok": true,
+   "detail": {
+    "left": 14,
+    "top": 154,
+    "right": 379,
+    "bottom": 690,
+    "w": 365,
+    "h": 536
+   }
+  },
+  {
+   "name": "iphone-portrait six: popup above the bar",
+   "ok": true,
+   "detail": [
+    690,
+    702
+   ]
+  },
+  {
+   "name": "iphone-portrait six: every row at least 64 px",
+   "ok": true,
+   "detail": [
+    72,
+    72,
+    72,
+    72,
+    72,
+    72
+   ]
+  },
+  {
+   "name": "iphone-portrait six: the bar is the same box with the popup open",
+   "ok": true,
+   "detail": [
+    {
+     "left": 14,
+     "top": 702,
+     "right": 379,
+     "bottom": 838,
+     "w": 365,
+     "h": 136
+    },
+    {
+     "left": 14,
+     "top": 702,
+     "right": 379,
+     "bottom": 838,
+     "width": 365,
+     "height": 136
+    }
+   ]
+  },
+  {
+   "name": "iphone-portrait six: the button again closes it",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "iphone-portrait: the bar is unchanged after the popup closed",
+   "ok": true,
+   "detail": [
+    {
+     "left": 14,
+     "top": 702,
+     "right": 379,
+     "bottom": 838,
+     "width": 365,
+     "height": 136
+    },
+    {
+     "left": 14,
+     "top": 702,
+     "right": 379,
+     "bottom": 838,
+     "width": 365,
+     "height": 136
+    }
+   ]
+  },
+  {
+   "name": "iphone-portrait: the bar's box and bottom edge are the #103 numbers",
+   "ok": true,
+   "detail": {
+    "left": 0,
+    "right": 0,
+    "top": 0,
+    "bottom": 0,
+    "h": 0
+   }
+  },
+  {
+   "name": "iphone-portrait: with magic's button shown too, all buttons stay inside the bar",
+   "ok": true,
+   "detail": {
+    "barLeft": 14,
+    "barRight": 379,
+    "firstLeft": 19,
+    "lastRight": 363,
+    "insideBar": true,
+    "barH": 136
+   }
+  },
+  {
+   "name": "iphone-portrait: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "iphone-landscape three: popup inside the viewport",
+   "ok": true,
+   "detail": {
+    "left": 242,
+    "top": 16,
+    "right": 682,
+    "bottom": 295,
+    "w": 440,
+    "h": 279
+   }
+  },
+  {
+   "name": "iphone-landscape three: popup above the bar",
+   "ok": true,
+   "detail": [
+    295,
+    307
+   ]
+  },
+  {
+   "name": "iphone-landscape three: every row at least 64 px",
+   "ok": true,
+   "detail": [
+    72,
+    72,
+    72
+   ]
+  },
+  {
+   "name": "iphone-landscape three: the bar is the same box with the popup open",
+   "ok": true,
+   "detail": [
+    {
+     "left": 14,
+     "top": 307,
+     "right": 838,
+     "bottom": 379,
+     "w": 824,
+     "h": 72
+    },
+    {
+     "left": 14,
+     "top": 307,
+     "right": 838,
+     "bottom": 379,
+     "width": 824,
+     "height": 72
+    }
+   ]
+  },
+  {
+   "name": "iphone-landscape three: the button again closes it",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "iphone-landscape six: popup inside the viewport",
+   "ok": true,
+   "detail": {
+    "left": 242,
+    "top": 16,
+    "right": 682,
+    "bottom": 295,
+    "w": 440,
+    "h": 279
+   }
+  },
+  {
+   "name": "iphone-landscape six: popup above the bar",
+   "ok": true,
+   "detail": [
+    295,
+    307
+   ]
+  },
+  {
+   "name": "iphone-landscape six: every row at least 64 px",
+   "ok": true,
+   "detail": [
+    72,
+    72,
+    72,
+    72,
+    72,
+    72
+   ]
+  },
+  {
+   "name": "iphone-landscape six: the bar is the same box with the popup open",
+   "ok": true,
+   "detail": [
+    {
+     "left": 14,
+     "top": 307,
+     "right": 838,
+     "bottom": 379,
+     "w": 824,
+     "h": 72
+    },
+    {
+     "left": 14,
+     "top": 307,
+     "right": 838,
+     "bottom": 379,
+     "width": 824,
+     "height": 72
+    }
+   ]
+  },
+  {
+   "name": "iphone-landscape six: the button again closes it",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "iphone-landscape: the bar is unchanged after the popup closed",
+   "ok": true,
+   "detail": [
+    {
+     "left": 14,
+     "top": 307,
+     "right": 838,
+     "bottom": 379,
+     "width": 824,
+     "height": 72
+    },
+    {
+     "left": 14,
+     "top": 307,
+     "right": 838,
+     "bottom": 379,
+     "width": 824,
+     "height": 72
+    }
+   ]
+  },
+  {
+   "name": "iphone-landscape: the bar's box and bottom edge are the #103 numbers",
+   "ok": true,
+   "detail": {
+    "left": 0,
+    "right": 0,
+    "top": 0,
+    "bottom": 0,
+    "h": 0
+   }
+  },
+  {
+   "name": "iphone-landscape: with magic's button shown too, all buttons stay inside the bar",
+   "ok": true,
+   "detail": {
+    "barLeft": 14,
+    "barRight": 838,
+    "firstLeft": 478,
+    "lastRight": 822,
+    "insideBar": true,
+    "barH": 72
+   }
+  },
+  {
+   "name": "iphone-landscape: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "ipad-portrait looking: the words and a spinner",
+   "ok": true,
+   "detail": {
+    "msg": "Looking for Apple TVs...",
+    "more": "",
+    "spin": 1,
+    "rows": []
+   }
+  },
+  {
+   "name": "ipad-portrait list while scanning: ready ones first by name (Bedroom, Living Room), then Den greyed, and Looking for more...",
+   "ok": true,
+   "detail": {
+    "msg": "",
+    "more": "Looking for more...",
+    "spin": 1,
+    "rows": [
+     {
+      "id": "B22",
+      "state": "ready",
+      "disabled": false,
+      "name": "Bedroom",
+      "model": "Apple TV HD",
+      "note": "",
+      "fail": ""
+     },
+     {
+      "id": "A1",
+      "state": "ready",
+      "disabled": false,
+      "name": "Living Room",
+      "model": "Apple TV 4K",
+      "note": "",
+      "fail": ""
+     },
+     {
+      "id": "C333",
+      "state": "unset",
+      "disabled": true,
+      "name": "Den",
+      "model": "Apple TV 4K",
+      "note": "Not set up",
+      "fail": ""
+     }
+    ]
+   }
+  },
+  {
+   "name": "ipad-portrait list: Living Room and Bedroom ready, Den Not set up and disabled, the model small",
+   "ok": true,
+   "detail": {
+    "msg": "",
+    "more": "",
+    "spin": 0,
+    "rows": [
+     {
+      "id": "B22",
+      "state": "ready",
+      "disabled": false,
+      "name": "Bedroom",
+      "model": "Apple TV HD",
+      "note": "",
+      "fail": ""
+     },
+     {
+      "id": "A1",
+      "state": "ready",
+      "disabled": false,
+      "name": "Living Room",
+      "model": "Apple TV 4K",
+      "note": "",
+      "fail": ""
+     },
+     {
+      "id": "C333",
+      "state": "unset",
+      "disabled": true,
+      "name": "Den",
+      "model": "Apple TV 4K",
+      "note": "Not set up",
+      "fail": ""
+     }
+    ]
+   }
+  },
+  {
+   "name": "ipad-portrait empty: No Apple TV found on this Wi-Fi",
+   "ok": true,
+   "detail": {
+    "msg": "No Apple TV found on this Wi-Fi",
+    "more": "",
+    "spin": 0,
+    "rows": []
+   }
+  },
+  {
+   "name": "ipad-portrait error: Could not look for Apple TVs",
+   "ok": true,
+   "detail": {
+    "msg": "Could not look for Apple TVs",
+    "more": "",
+    "spin": 0,
+    "rows": []
+   }
+  },
+  {
+   "name": "ipad-portrait sending: Sending... on the row, the others disabled, the film plays on",
+   "ok": true,
+   "detail": {
+    "msg": "",
+    "more": "Looking for more...",
+    "spin": 1,
+    "rows": [
+     {
+      "id": "B22",
+      "state": "blocked",
+      "disabled": true,
+      "name": "Bedroom",
+      "model": "Apple TV HD",
+      "note": "",
+      "fail": ""
+     },
+     {
+      "id": "A1",
+      "state": "sending",
+      "disabled": false,
+      "name": "Living Room",
+      "model": "Apple TV 4K",
+      "note": "Sending...",
+      "fail": ""
+     },
+     {
+      "id": "C333",
+      "state": "unset",
+      "disabled": true,
+      "name": "Den",
+      "model": "Apple TV 4K",
+      "note": "Not set up",
+      "fail": ""
+     }
+    ]
+   }
+  },
+  {
+   "name": "ipad-portrait refusal: the box's message is on the row, the popup stays, the film plays on",
+   "ok": true,
+   "detail": {
+    "msg": "",
+    "more": "Looking for more...",
+    "spin": 1,
+    "rows": [
+     {
+      "id": "B22",
+      "state": "ready",
+      "disabled": false,
+      "name": "Bedroom",
+      "model": "Apple TV HD",
+      "note": "",
+      "fail": ""
+     },
+     {
+      "id": "A1",
+      "state": "failed",
+      "disabled": false,
+      "name": "Living Room",
+      "model": "Apple TV 4K",
+      "note": "",
+      "fail": "Infuse is not on the Living Room Apple TV. Install it from the App Store."
+     },
+     {
+      "id": "C333",
+      "state": "unset",
+      "disabled": true,
+      "name": "Den",
+      "model": "Apple TV 4K",
+      "note": "Not set up",
+      "fail": ""
+     }
+    ]
+   }
+  },
+  {
+   "name": "iphone-portrait looking: the words and a spinner",
+   "ok": true,
+   "detail": {
+    "msg": "Looking for Apple TVs...",
+    "more": "",
+    "spin": 1,
+    "rows": []
+   }
+  },
+  {
+   "name": "iphone-portrait list while scanning: ready ones first by name (Bedroom, Living Room), then Den greyed, and Looking for more...",
+   "ok": true,
+   "detail": {
+    "msg": "",
+    "more": "Looking for more...",
+    "spin": 1,
+    "rows": [
+     {
+      "id": "B22",
+      "state": "ready",
+      "disabled": false,
+      "name": "Bedroom",
+      "model": "Apple TV HD",
+      "note": "",
+      "fail": ""
+     },
+     {
+      "id": "A1",
+      "state": "ready",
+      "disabled": false,
+      "name": "Living Room",
+      "model": "Apple TV 4K",
+      "note": "",
+      "fail": ""
+     },
+     {
+      "id": "C333",
+      "state": "unset",
+      "disabled": true,
+      "name": "Den",
+      "model": "Apple TV 4K",
+      "note": "Not set up",
+      "fail": ""
+     }
+    ]
+   }
+  },
+  {
+   "name": "iphone-portrait list: Living Room and Bedroom ready, Den Not set up and disabled, the model small",
+   "ok": true,
+   "detail": {
+    "msg": "",
+    "more": "",
+    "spin": 0,
+    "rows": [
+     {
+      "id": "B22",
+      "state": "ready",
+      "disabled": false,
+      "name": "Bedroom",
+      "model": "Apple TV HD",
+      "note": "",
+      "fail": ""
+     },
+     {
+      "id": "A1",
+      "state": "ready",
+      "disabled": false,
+      "name": "Living Room",
+      "model": "Apple TV 4K",
+      "note": "",
+      "fail": ""
+     },
+     {
+      "id": "C333",
+      "state": "unset",
+      "disabled": true,
+      "name": "Den",
+      "model": "Apple TV 4K",
+      "note": "Not set up",
+      "fail": ""
+     }
+    ]
+   }
+  },
+  {
+   "name": "iphone-portrait empty: No Apple TV found on this Wi-Fi",
+   "ok": true,
+   "detail": {
+    "msg": "No Apple TV found on this Wi-Fi",
+    "more": "",
+    "spin": 0,
+    "rows": []
+   }
+  },
+  {
+   "name": "iphone-portrait error: Could not look for Apple TVs",
+   "ok": true,
+   "detail": {
+    "msg": "Could not look for Apple TVs",
+    "more": "",
+    "spin": 0,
+    "rows": []
+   }
+  },
+  {
+   "name": "iphone-portrait sending: Sending... on the row, the others disabled, the film plays on",
+   "ok": true,
+   "detail": {
+    "msg": "",
+    "more": "Looking for more...",
+    "spin": 1,
+    "rows": [
+     {
+      "id": "B22",
+      "state": "blocked",
+      "disabled": true,
+      "name": "Bedroom",
+      "model": "Apple TV HD",
+      "note": "",
+      "fail": ""
+     },
+     {
+      "id": "A1",
+      "state": "sending",
+      "disabled": false,
+      "name": "Living Room",
+      "model": "Apple TV 4K",
+      "note": "Sending...",
+      "fail": ""
+     },
+     {
+      "id": "C333",
+      "state": "unset",
+      "disabled": true,
+      "name": "Den",
+      "model": "Apple TV 4K",
+      "note": "Not set up",
+      "fail": ""
+     }
+    ]
+   }
+  },
+  {
+   "name": "iphone-portrait refusal: the box's message is on the row, the popup stays, the film plays on",
+   "ok": true,
+   "detail": {
+    "msg": "",
+    "more": "Looking for more...",
+    "spin": 1,
+    "rows": [
+     {
+      "id": "B22",
+      "state": "ready",
+      "disabled": false,
+      "name": "Bedroom",
+      "model": "Apple TV HD",
+      "note": "",
+      "fail": ""
+     },
+     {
+      "id": "A1",
+      "state": "failed",
+      "disabled": false,
+      "name": "Living Room",
+      "model": "Apple TV 4K",
+      "note": "",
+      "fail": "Infuse is not on the Living Room Apple TV. Install it from the App Store."
+     },
+     {
+      "id": "C333",
+      "state": "unset",
+      "disabled": true,
+      "name": "Den",
+      "model": "Apple TV 4K",
+      "note": "Not set up",
+      "fail": ""
+     }
+    ]
+   }
+  },
+  {
+   "name": "opening the player never asks the box for anything",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "the popup is there on the press (within 2 frames) and the first row answers a hit test at once, and does not move",
+   "ok": true,
+   "detail": {
+    "popup_ms": 7,
+    "first_row_hit_ms": 25,
+    "row_moved_px": 0,
+    "frames": 40
+   }
+  },
+  {
+   "name": "first the cached list (no refresh), then exactly one refresh=1",
+   "ok": true,
+   "detail": [
+    "/state/v1/atv/devices",
+    "/state/v1/atv/devices?refresh=1",
+    "/state/v1/atv/devices",
+    "/state/v1/atv/devices",
+    "/state/v1/atv/devices"
+   ]
+  },
+  {
+   "name": "polls every 2 s while it scans (two still scanning, the third done), then no more asks",
+   "ok": true,
+   "detail": {
+    "polls": 3,
+    "gaps": [
+     2004,
+     2006
+    ]
+   }
+  },
+  {
+   "name": "the scan found a fourth Apple TV and it joined the list, ready ones by name",
+   "ok": true,
+   "detail": [
+    "Bedroom",
+    "Guest Room",
+    "Living Room",
+    "Den"
+   ]
+  },
+  {
+   "name": "controls stay shown 8 s after the press while the popup is open and the film plays",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "name": "a press on the popup itself (its padding) keeps it open",
+   "ok": true,
+   "detail": {
+    "left": 210,
+    "top": 754,
+    "right": 650,
+    "bottom": 1082,
+    "width": 440,
+    "height": 328
+   }
+  },
+  {
+   "name": "a tap outside closes it and does not pause the film",
+   "ok": true,
+   "detail": {
+    "open": false,
+    "playing": true
+   }
+  },
+  {
+   "name": "after it closes the controls fade again as before",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "the polling stops by 25 s and nothing is asked after that",
+   "ok": true,
+   "detail": {
+    "gets": 14,
+    "lastAskAtMs": 24115,
+    "view": {
+     "msg": "No Apple TV found on this Wi-Fi",
+     "more": "",
+     "spin": 0,
+     "rows": []
+    }
+   }
+  },
+  {
+   "name": "after the 25 s with nothing found it says so in plain words (not a spinner forever)",
+   "ok": true,
+   "detail": {
+    "msg": "No Apple TV found on this Wi-Fi",
+    "more": "",
+    "spin": 0,
+    "rows": []
+   }
+  },
+  {
+   "name": "position rule at mid: the body is { id, path, position } with position 37",
+   "ok": true,
+   "detail": {
+    "id": "A1",
+    "path": "Movies/Test/Test.mp4",
+    "position": 37
+   }
+  },
+  {
+   "name": "position rule at under 5 s in: the body is { id, path, position } with position 0",
+   "ok": true,
+   "detail": {
+    "id": "A1",
+    "path": "Movies/Test/Test.mp4",
+    "position": 0
+   }
+  },
+  {
+   "name": "position rule at within the last 10 s: the body is { id, path, position } with position 0",
+   "ok": true,
+   "detail": {
+    "id": "A1",
+    "path": "Movies/Test/Test.mp4",
+    "position": 0
+   }
+  },
+  {
+   "name": "position rule at plain 30: the body is { id, path, position } with position 30",
+   "ok": true,
+   "detail": {
+    "id": "A1",
+    "path": "Movies/Test/Test.mp4",
+    "position": 30
+   }
+  },
+  {
+   "name": "movie: while it sends the film still plays and the player is still open",
+   "ok": true,
+   "detail": {
+    "video": {
+     "paused": false
+    },
+    "playerHidden": false,
+    "row": "Sending..."
+   }
+  },
+  {
+   "name": "movie: on success the film is paused, the player is gone, the page behind it is the movie page",
+   "ok": true,
+   "detail": {
+    "hash": "#/movie/m-test-film",
+    "playerHidden": true,
+    "playerEmpty": true,
+    "bodyPlaying": false,
+    "video": {
+     "paused": true,
+     "closed": "1"
+    },
+    "detailVisible": true,
+    "body": {
+     "id": "A1",
+     "path": "Movies/Test/Test.mp4",
+     "position": 43
+    }
+   }
+  },
+  {
+   "name": "movie: the body carries this path and the place (41 s)",
+   "ok": true,
+   "detail": {
+    "id": "A1",
+    "path": "Movies/Test/Test.mp4",
+    "position": 43
+   }
+  },
+  {
+   "name": "movie: the place was saved on this device before the player closed",
+   "ok": true,
+   "detail": [
+    [
+     "km.v1.p.mac-5.state",
+     "{\"pref:sort:all\":{\"v\":{\"key\":\"title\",\"dir\":\"desc\"},\"at\":1796953499666},\"recent:movie:m-test-film\":{\"v\":{\"t\":1797106612,\"p\":\"Movies/Test/Test.mp4\"},\"at\":1797106612452},\"pos:Movies/Test/Test.mp4\":{\"v\":{\"t\":44,\"d\":120},\"at\":1797106617454},\"played:Movies/Test/Test.mp4\":{\"v\":true,\"at\":1797106608022},\"recent:show:s-test-show\":{\"v\":{\"t\":1797106381,\"p\":\"TV Shows/Test Show/Season 1/01 First One.mp4\"},\"at\":"
+    ]
+   ]
+  },
+  {
+   "name": "movie: at the hand-off the app's own clips start (favorite-on, then the page-back of the route), swallowed by the test wrapper, no spoken prompt",
+   "ok": true,
+   "detail": {
+    "sound": {
+     "webAudioConnectsSwallowedBefore": 20,
+     "after": 20,
+     "mutedPlays": 1,
+     "spokenPrompts": 0,
+     "active": true
+    },
+    "before": 3,
+    "starts": [
+     4763,
+     5068,
+     5582,
+     6288,
+     6290
+    ]
+   }
+  },
+  {
+   "name": "show: while it sends the film still plays and the player is still open",
+   "ok": true,
+   "detail": {
+    "video": {
+     "paused": false
+    },
+    "playerHidden": false,
+    "row": "Sending..."
+   }
+  },
+  {
+   "name": "show: on success the film is paused, the player is gone, the page behind it is the show page",
+   "ok": true,
+   "detail": {
+    "hash": "#/show/s-test-show",
+    "playerHidden": true,
+    "playerEmpty": true,
+    "bodyPlaying": false,
+    "video": {
+     "paused": true,
+     "closed": "1"
+    },
+    "detailVisible": true,
+    "body": {
+     "id": "A1",
+     "path": "TV Shows/Test Show/Season 1/01 First One.mp4",
+     "position": 43
+    }
+   }
+  },
+  {
+   "name": "show: the body carries this path and the place (41 s)",
+   "ok": true,
+   "detail": {
+    "id": "A1",
+    "path": "TV Shows/Test Show/Season 1/01 First One.mp4",
+    "position": 43
+   }
+  },
+  {
+   "name": "show: the place was saved on this device before the player closed",
+   "ok": true,
+   "detail": [
+    [
+     "km.v1.p.mac-5.state",
+     "{\"pref:sort:all\":{\"v\":{\"key\":\"title\",\"dir\":\"desc\"},\"at\":1796953499666},\"recent:movie:m-test-film\":{\"v\":{\"t\":1797106612,\"p\":\"Movies/Test/Test.mp4\"},\"at\":1797106612452},\"pos:Movies/Test/Test.mp4\":{\"v\":{\"t\":44,\"d\":120},\"at\":1797106617454},\"played:Movies/Test/Test.mp4\":{\"v\":true,\"at\":1797106608022},\"recent:show:s-test-show\":{\"v\":{\"t\":1797106619,\"p\":\"TV Shows/Test Show/Season 1/01 First One.mp4\"},\"at\":"
+    ]
+   ]
+  },
+  {
+   "name": "show: at the hand-off the app's own clips start (favorite-on, then the page-back of the route), swallowed by the test wrapper, no spoken prompt",
+   "ok": true,
+   "detail": {
+    "sound": {
+     "webAudioConnectsSwallowedBefore": 19,
+     "after": 19,
+     "mutedPlays": 1,
+     "spokenPrompts": 0,
+     "active": true
+    },
+    "before": 3,
+    "starts": [
+     4810,
+     5117,
+     5631,
+     6341,
+     6348
+    ]
+   }
+  },
+  {
+   "name": "a box that never answers: failed at about 35 s, popup still open, film still playing, player still open",
+   "ok": true,
+   "detail": {
+    "failedAfterMs": 35018,
+    "view": {
+     "msg": "",
+     "more": "",
+     "spin": 0,
+     "rows": [
+      {
+       "id": "B22",
+       "state": "ready",
+       "disabled": false,
+       "name": "Bedroom",
+       "model": "Apple TV HD",
+       "note": "",
+       "fail": ""
+      },
+      {
+       "id": "A1",
+       "state": "failed",
+       "disabled": false,
+       "name": "Living Room",
+       "model": "Apple TV 4K",
+       "note": "",
+       "fail": "The Apple TV took too long to answer."
+      },
+      {
+       "id": "C333",
+       "state": "unset",
+       "disabled": true,
+       "name": "Den",
+       "model": "Apple TV 4K",
+       "note": "Not set up",
+       "fail": ""
+      }
+     ]
+    },
+    "playing": true,
+    "playerOpen": true
+   }
+  }
+ ],
+ "notes": [],
+ "flow": {
+  "requestsWhileOpeningPlayer": 0,
+  "latency": {
+   "popup_ms": 7,
+   "first_row_hit_ms": 25,
+   "row_moved_px": 0,
+   "frames": 40
+  },
+  "log": [
+   {
+    "t": 0,
+    "method": "GET",
+    "url": "/state/v1/atv/devices",
+    "scanning": false,
+    "n": 3
+   },
+   {
+    "t": 3,
+    "method": "GET",
+    "url": "/state/v1/atv/devices?refresh=1",
+    "scanning": true,
+    "n": 3
+   },
+   {
+    "t": 2012,
+    "method": "GET",
+    "url": "/state/v1/atv/devices",
+    "scanning": true,
+    "n": 3
+   },
+   {
+    "t": 4016,
+    "method": "GET",
+    "url": "/state/v1/atv/devices",
+    "scanning": true,
+    "n": 3
+   },
+   {
+    "t": 6022,
+    "method": "GET",
+    "url": "/state/v1/atv/devices",
+    "scanning": false,
+    "n": 4
+   }
+  ],
+  "pollGapsMs": [
+   2004,
+   2006
+  ],
+  "listAfter": {
+   "msg": "",
+   "more": "",
+   "spin": 0,
+   "rows": [
+    {
+     "id": "B22",
+     "state": "ready",
+     "disabled": false,
+     "name": "Bedroom",
+     "model": "Apple TV HD",
+     "note": "",
+     "fail": ""
+    },
+    {
+     "id": "G7",
+     "state": "ready",
+     "disabled": false,
+     "name": "Guest Room",
+     "model": "Apple TV 4K",
+     "note": "",
+     "fail": ""
+    },
+    {
+     "id": "A1",
+     "state": "ready",
+     "disabled": false,
+     "name": "Living Room",
+     "model": "Apple TV 4K",
+     "note": "",
+     "fail": ""
+    },
+    {
+     "id": "C333",
+     "state": "unset",
+     "disabled": true,
+     "name": "Den",
+     "model": "Apple TV 4K",
+     "note": "Not set up",
+     "fail": ""
+    }
+   ]
+  },
+  "showWhileOpen": "1",
+  "afterOutside": {
+   "open": false,
+   "playing": true
+  },
+  "showAfterClose": "0",
+  "capped": {
+   "gets": 14,
+   "lastAskAtMs": 24115,
+   "view": {
+    "msg": "No Apple TV found on this Wi-Fi",
+    "more": "",
+    "spin": 0,
+    "rows": []
+   }
+  },
+  "cappedLater": 14
+ },
+ "handoff": {
+  "position": {
+   "mid": {
+    "currentTime": 37.6,
+    "body": {
+     "id": "A1",
+     "path": "Movies/Test/Test.mp4",
+     "position": 37
+    }
+   },
+   "under 5 s in": {
+    "currentTime": 3.2,
+    "body": {
+     "id": "A1",
+     "path": "Movies/Test/Test.mp4",
+     "position": 0
+    }
+   },
+   "within the last 10 s": {
+    "currentTime": 115,
+    "body": {
+     "id": "A1",
+     "path": "Movies/Test/Test.mp4",
+     "position": 0
+    }
+   },
+   "plain 30": {
+    "currentTime": 30,
+    "body": {
+     "id": "A1",
+     "path": "Movies/Test/Test.mp4",
+     "position": 30
+    }
+   }
+  },
+  "movie": {
+   "beforeSend": {
+    "hash": "#/play/Movies%2FTest%2FTest.mp4?resume=1",
+    "t": 42.49,
+    "playing": true
+   },
+   "whileSending": {
+    "video": {
+     "paused": false
+    },
+    "playerHidden": false,
+    "row": "Sending..."
+   },
+   "startsWhileSending": 3,
+   "after": {
+    "hash": "#/movie/m-test-film",
+    "playerHidden": true,
+    "playerEmpty": true,
+    "bodyPlaying": false,
+    "video": {
+     "paused": true,
+     "closed": "1"
+    },
+    "detailVisible": true,
+    "body": {
+     "id": "A1",
+     "path": "Movies/Test/Test.mp4",
+     "position": 43
+    }
+   },
+   "savedPlace": [
+    [
+     "km.v1.p.mac-5.state",
+     "{\"pref:sort:all\":{\"v\":{\"key\":\"title\",\"dir\":\"desc\"},\"at\":1796953499666},\"recent:movie:m-test-film\":{\"v\":{\"t\":1797106612,\"p\":\"Movies/Test/Test.mp4\"},\"at\":1797106612452},\"pos:Movies/Test/Test.mp4\":{\"v\":{\"t\":44,\"d\":120},\"at\":1797106617454},\"played:Movies/Test/Test.mp4\":{\"v\":true,\"at\":1797106608022},\"recent:show:s-test-show\":{\"v\":{\"t\":1797106381,\"p\":\"TV Shows/Test Show/Season 1/01 First One.mp4\"},\"at\":"
+    ]
+   ],
+   "startsAfterSuccess": [
+    4763,
+    5068,
+    5582,
+    6288,
+    6290
+   ],
+   "sound": {
+    "webAudioConnectsSwallowedBefore": 20,
+    "after": 20,
+    "mutedPlays": 1,
+    "spokenPrompts": 0,
+    "active": true
+   }
+  },
+  "show": {
+   "beforeSend": {
+    "hash": "#/play/TV%20Shows%2FTest%20Show%2FSeason%201%2F01%20First%20One.mp4?resume=1",
+    "t": 42.49,
+    "playing": true
+   },
+   "whileSending": {
+    "video": {
+     "paused": false
+    },
+    "playerHidden": false,
+    "row": "Sending..."
+   },
+   "startsWhileSending": 3,
+   "after": {
+    "hash": "#/show/s-test-show",
+    "playerHidden": true,
+    "playerEmpty": true,
+    "bodyPlaying": false,
+    "video": {
+     "paused": true,
+     "closed": "1"
+    },
+    "detailVisible": true,
+    "body": {
+     "id": "A1",
+     "path": "TV Shows/Test Show/Season 1/01 First One.mp4",
+     "position": 43
+    }
+   },
+   "savedPlace": [
+    [
+     "km.v1.p.mac-5.state",
+     "{\"pref:sort:all\":{\"v\":{\"key\":\"title\",\"dir\":\"desc\"},\"at\":1796953499666},\"recent:movie:m-test-film\":{\"v\":{\"t\":1797106612,\"p\":\"Movies/Test/Test.mp4\"},\"at\":1797106612452},\"pos:Movies/Test/Test.mp4\":{\"v\":{\"t\":44,\"d\":120},\"at\":1797106617454},\"played:Movies/Test/Test.mp4\":{\"v\":true,\"at\":1797106608022},\"recent:show:s-test-show\":{\"v\":{\"t\":1797106619,\"p\":\"TV Shows/Test Show/Season 1/01 First One.mp4\"},\"at\":"
+    ]
+   ],
+   "startsAfterSuccess": [
+    4810,
+    5117,
+    5631,
+    6341,
+    6348
+   ],
+   "sound": {
+    "webAudioConnectsSwallowedBefore": 19,
+    "after": 19,
+    "mutedPlays": 1,
+    "spokenPrompts": 0,
+    "active": true
+   }
+  },
+  "timeout": {
+   "failedAfterMs": 35018,
+   "view": {
+    "msg": "",
+    "more": "",
+    "spin": 0,
+    "rows": [
+     {
+      "id": "B22",
+      "state": "ready",
+      "disabled": false,
+      "name": "Bedroom",
+      "model": "Apple TV HD",
+      "note": "",
+      "fail": ""
+     },
+     {
+      "id": "A1",
+      "state": "failed",
+      "disabled": false,
+      "name": "Living Room",
+      "model": "Apple TV 4K",
+      "note": "",
+      "fail": "The Apple TV took too long to answer."
+     },
+     {
+      "id": "C333",
+      "state": "unset",
+      "disabled": true,
+      "name": "Den",
+      "model": "Apple TV 4K",
+      "note": "Not set up",
+      "fail": ""
+     }
+    ]
+   },
+   "playing": true,
+   "playerOpen": true
+  }
+ },
+ "summary": {
+  "checks": 96,
+  "failed": []
+ }
+}
