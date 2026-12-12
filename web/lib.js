@@ -1552,3 +1552,88 @@ export function shakeTarget(titles, last, rand = Math.random) {
   else { const ep = pickRandomEpisode(t, last ? last.path : null, rand); path = ep && ep.path; }
   return path ? { kind: t.files ? 'movie' : 'show', id: t.id, key: key(t), path } : null;
 }
+
+// ---- the Apple TV hand-off (#105): the popup in the player and the pure rules under it. The contract is in the issue: the box serves the cached list at once, ?refresh=1 starts a background scan, and /play launches Infuse on the Apple TV.
+export const ATV_DEVICES_URL = '/state/v1/atv/devices';
+export const ATV_PLAY_URL = '/state/v1/atv/play';
+export const ATV_POLL_MS = 2000;            // while a scan runs the page asks again this often...
+export const ATV_SCAN_MAX_MS = 25000;       // ...for at most this long from the moment the scan was asked for, then it stops asking and shows what it has
+export const ATV_GET_TIMEOUT_MS = 8000;     // one list request
+export const ATV_PLAY_TIMEOUT_MS = 35000;   // the hand-off request: the box waits for the Apple TV to answer
+export const ATV_START_S = 5;               // under this far in, the Apple TV starts at the beginning
+export const ATV_END_S = 10;                // within this long of the end, it starts at the beginning too (a film that is about to finish does not resume on its last seconds)
+/** The place the Apple TV starts at, in whole seconds: where this device is (floored), except 0 under ATV_START_S in or within ATV_END_S of the end (a duration that is not known only counts the start rule). */
+export function atvHandoffPosition(t, d) {
+  if (!Number.isFinite(t) || t < ATV_START_S) return 0;
+  if (Number.isFinite(d) && d > 0 && d - t <= ATV_END_S) return 0;
+  return Math.floor(t);
+}
+const atvStr = (v) => (typeof v === 'string' ? v.trim() : '');
+/** The list answer, parsed at the boundary: { scanning, scannedAt, devices: [{ id, name, model, address, ready, reason }] }, or null when it is not the contract's shape. A device without an id is dropped, a repeated id keeps its first row, and only ready === true is ready. */
+export function parseAtvDevices(j) {
+  if (!j || typeof j !== 'object' || j.ok !== true || !Array.isArray(j.devices)) return null;
+  const seen = new Set(), devices = [];
+  for (const d of j.devices) {
+    const id = d && typeof d === 'object' ? atvStr(d.id) : '';
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    devices.push({ id, name: atvStr(d.name), model: atvStr(d.model), address: atvStr(d.address), ready: d.ready === true, reason: typeof d.reason === 'string' ? d.reason : null });
+  }
+  return { scanning: j.scanning === true, scannedAt: typeof j.scanned_at === 'string' ? j.scanned_at : null, devices };
+}
+/** The hand-off answer, parsed at the boundary: { ok: true, device } or { ok: false, error, message }; anything that is not the contract's shape is { ok: false, error: 'bad_response', message: '' }. */
+export function parseAtvPlay(j) {
+  if (!j || typeof j !== 'object') return { ok: false, error: 'bad_response', message: '' };
+  if (j.ok === true) return { ok: true, device: atvStr(j.device) };
+  return { ok: false, error: atvStr(j.error) || 'bad_response', message: atvStr(j.message).slice(0, 200) };
+}
+/** The body of the hand-off request: the device id, the media path the web app uses, and the start place in whole seconds. */
+export const atvPlayBody = (id, path, position) => ({ id, path, position });
+const atvName = (d) => d.name || d.model || 'Apple TV';
+/** Ready Apple TVs first, then by name (a fixed English, case-blind, number-aware order), then by id; a new array. */
+export const sortAtvDevices = (list) => [...(Array.isArray(list) ? list : [])].sort((a, b) =>
+  (b.ready ? 1 : 0) - (a.ready ? 1 : 0) || atvName(a).localeCompare(atvName(b), 'en', { sensitivity: 'base', numeric: true }) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+/** How long to wait before asking the list again, or null to stop: only while the box says it is scanning, and never past ATV_SCAN_MAX_MS since the scan was asked for. */
+export const atvPollDelay = (elapsedMs, scanning) => (scanning === true && Number.isFinite(elapsedMs) && elapsedMs + ATV_POLL_MS <= ATV_SCAN_MAX_MS ? ATV_POLL_MS : null);
+export const ATV_TEXT = { looking: 'Looking for Apple TVs...', empty: 'No Apple TV found on this Wi-Fi', error: 'Could not look for Apple TVs', more: 'Looking for more...', unset: 'Not set up', sending: 'Sending...' };
+const ATV_FAIL = {
+  not_found: 'That Apple TV was not found. Try again.', not_paired: 'This Apple TV is not set up yet.', unreachable: 'Could not reach that Apple TV.',
+  infuse_missing: 'Infuse is not on that Apple TV.', busy: 'The Apple TV is busy. Try again in a moment.', timeout: 'The Apple TV took too long to answer.',
+  bad_request: 'That did not work. Try again.', network: 'Could not reach the box. Try again.',
+};
+/** The plain words for a refused hand-off: the box's own message when it sent one, else the line for its error code, else a general one. */
+export const atvPlayFailText = (res) => (res && atvStr(res.message)) || (res && ATV_FAIL[res.error]) || 'That did not work. Try again.';
+/** One Apple TV row: its name (the model when it has no name), the small model line (only when the name is something else), a short note (Not set up, Sending...), the box's refusal text, and the state. s = { sending: id or null, fails: { id: text } }. */
+export function atvRowModel(d, s = {}) {
+  const sending = s.sending || null, fail = (s.fails && s.fails[d.id]) || '';
+  const row = { id: d.id, name: atvName(d), model: d.name && d.model ? d.model : '', note: '', fail: '', disabled: false, state: 'ready' };
+  if (!d.ready) return { ...row, note: ATV_TEXT.unset, disabled: true, state: 'unset' };
+  if (sending === d.id) return { ...row, note: ATV_TEXT.sending, state: 'sending' };
+  if (sending) return { ...row, disabled: true, state: 'blocked' };
+  if (fail) return { ...row, fail, state: 'failed' };
+  return row;
+}
+/**
+ * What the popup shows. s = { loaded, failed, scanning, gaveUp, devices, sending, fails }. kind: 'list' (any known Apple TV, ready ones first, with the Looking-for-more line while the scan runs),
+ * else 'error' (the list could not be had and nothing is known), else 'looking' (nothing answered yet, or the scan runs and found none), else 'empty' (a finished scan found none).
+ */
+export function atvPopupModel(s) {
+  const devices = sortAtvDevices(s.devices), scanning = s.scanning === true && s.gaveUp !== true;
+  const kind = devices.length ? 'list' : s.failed ? 'error' : !s.loaded || scanning ? 'looking' : 'empty';
+  return { kind, text: kind === 'list' ? '' : ATV_TEXT[kind], rows: kind === 'list' ? devices.map((d) => atvRowModel(d, s)) : [], more: kind === 'list' && scanning ? ATV_TEXT.more : '' };
+}
+export const ATV_POP_MAX_W = 440, ATV_POP_GAP = 12, ATV_POP_TOP = 16, ATV_POP_MIN_H = 136, ATV_CARET = 18, ATV_CARET_EDGE = 26;
+/**
+ * Where the popup sits, in the bar's own box (the popup is a child of the bar, above it): its right edge lines up with the button's, its width is at most ATV_POP_MAX_W and never wider than the bar,
+ * it never leaves the bar's left or right edge, and its height stops ATV_POP_TOP under the top limit (the stage). caret = how far the little pointer is from the popup's right edge, under the button's middle.
+ * All numbers are viewport pixels in, whole pixels out; null when an input is not a number.
+ */
+export function atvPopupPlace({ barLeft, barRight, barTop, btnLeft, btnRight, topLimit = 0 }) {
+  if (![barLeft, barRight, barTop, btnLeft, btnRight, topLimit].every(Number.isFinite)) return null;
+  const barW = barRight - barLeft, width = Math.max(0, Math.min(ATV_POP_MAX_W, barW));
+  const right = Math.min(Math.max(0, barRight - btnRight), Math.max(0, barW - width)), popRight = barRight - right;
+  const caret = Math.min(Math.max(popRight - (btnLeft + btnRight) / 2 - ATV_CARET / 2, ATV_CARET_EDGE), Math.max(ATV_CARET_EDGE, width - ATV_CARET_EDGE - ATV_CARET));
+  return { width: Math.floor(width), right: Math.round(right), caret: Math.round(caret), maxHeight: Math.max(ATV_POP_MIN_H, Math.floor(barTop - ATV_POP_GAP - ATV_POP_TOP - topLimit)) };
+}
+/** While the Apple TV popup is open the controls layer stays: shown, and no hide clock runs. The page steps through ctlStep as always and then passes the result through this. */
+export const ctlHold = (s, held) => (held === true ? { ...s, shown: true, hideAt: null } : s);
