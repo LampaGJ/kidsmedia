@@ -20,28 +20,35 @@ Magic-mode scene presets (issue #88) are the one piece of state that is shared, 
 profile: one list of { t, preset } keyframes per video path in one file,
 magic-presets.json, behind GET and PUT /v1/magic/presets?video=<media path>. It uses the
 same atomic write, .prev copy, daily snapshot and corrupt-file recovery as the profile files.
+
+Apple TV hand-off (issue #105): GET /v1/atv/devices (a cached scan, ?refresh=1 starts one) and POST
+/v1/atv/play (validate, build the URL, launch through tools/atv_bridge.py). See the AtvHub section and docs/apple-tv.md.
 """
 from __future__ import annotations
 
 import argparse
 import copy
+import fcntl
 import hashlib
 import ipaddress
 import json
 import math
 import os
+import posixpath
 import re
 import shutil
 import signal
 import socket
 import struct
+import subprocess
 import sys
+import tempfile
 import threading
 import time
 import traceback
 import unicodedata
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
 
 VERSION = 1
 MAX_BODY = 64 * 1024
@@ -1030,6 +1037,329 @@ class Store:
             return {"rev": st_to["rev"], "entries": dict(st_to["entries"]), "clamped": clamped}
 
 
+# ------------------------------------------------------ Apple TV hand-off (#105) --
+#
+# The player can hand a film to an Apple TV: the box tells Infuse on that Apple TV to play the file straight
+# from nginx (/media/), over the Companion protocol. The protocol work lives in tools/atv_bridge.py, which
+# runs under a separate venv (pyatv is not standard library) as a short subprocess, niced and killed on a
+# deadline, because the same Pi streams the film to the iPad at the same time. This section is the guard
+# around it: it validates everything, builds the URL itself, and passes on no client-supplied URL, app
+# or scheme. Contract and security note: docs/apple-tv.md.
+
+ATV_CACHE_S = 120                 # a scan is fresh for this long; an older one is refreshed in the background
+ATV_SCAN_TIMEOUT_S = 40           # hard limit on one scan subprocess (measured on the Zero W: importing pyatv alone takes 14 s)
+ATV_PLAY_TIMEOUT_S = 45           # hard limit on one launch subprocess; nginx waits 60 s for /state/v1/atv/
+ATV_MAX_DEVICES = 16
+ATV_MAX_PATH = 1024
+ATV_MAX_POSITION = 10_000_000.0   # seconds (about 115 days): a runaway number is clamped, not refused
+ATV_PLAY_EXTS = (".mp4", ".m4v")
+ATV_DEFAULT_PYTHON = "/opt/kidsmedia-atv/venv/bin/python"   # outside /opt/kidsmedia: deploy.sh rsyncs that with --delete
+ATV_DEFAULT_STORAGE = "/srv/state/pyatv.conf"               # pairing credentials, mode 600, never read by this file
+ATV_DEFAULT_MEDIA_ROOT = "/srv/media"                       # what nginx serves at /media/ (alias in the site file)
+ATV_ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9:._-]{3,63}")
+ATV_ENV = {"PATH": "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin", "LANG": "C.UTF-8", "PYTHONUNBUFFERED": "1"}
+ATV_MESSAGES = {
+    "bad_request": "That request is not valid.",
+    "not_found": "That Apple TV or that film was not found. Refresh the list and try again.",
+    "not_paired": "This Apple TV is not set up yet. A grown-up needs to pair it (see docs/apple-tv.md).",
+    "unreachable": "The box cannot reach that Apple TV. Check that it is on and on the same network.",
+    "infuse_missing": "Infuse is not installed on that Apple TV.",
+    "busy": "Another film is being sent to an Apple TV right now. Try again in a moment.",
+    "timeout": "The Apple TV did not answer in time. Try again.",
+}
+
+
+class AtvRefusal(Exception):
+    """A play request the service refuses; `code` is one of the contract's error codes."""
+
+    def __init__(self, code: str, message: str | None = None):
+        super().__init__(code)
+        self.code = code
+        self.message = message or ATV_MESSAGES[code]
+
+
+def atv_media_file(media_root: str, path) -> str:
+    """The clean relative path of one playable film under media_root, or AtvRefusal.
+
+    Refuses anything that is not already a plain relative path (no empty, '.', '..' or dot-prefixed
+    segment, no backslash or control character), that does not end in .mp4 or .m4v, or whose real
+    location (symlinks resolved) is not a file inside media_root."""
+    if not isinstance(path, str) or not path or len(path) > ATV_MAX_PATH:
+        raise AtvRefusal("bad_request", "path must be a text value of 1 to %d characters" % ATV_MAX_PATH)
+    try:
+        path.encode("utf-8")
+    except UnicodeEncodeError:
+        raise AtvRefusal("bad_request", "path is not valid text") from None
+    if path.startswith("/") or path != posixpath.normpath(path) or \
+            any(ord(c) < 32 or ord(c) == 127 or c == "\\" for c in path):
+        raise AtvRefusal("bad_request", "path must be a normal relative path")
+    if any(seg in ("", ".", "..") or seg.startswith(".") for seg in path.split("/")):
+        raise AtvRefusal("bad_request", "path must be a normal relative path")
+    if posixpath.splitext(path)[1].lower() not in ATV_PLAY_EXTS:
+        raise AtvRefusal("bad_request", "only .mp4 and .m4v files can be sent to an Apple TV")
+    root = os.path.realpath(media_root)
+    try:
+        real = os.path.realpath(os.path.join(root, path))
+    except (OSError, ValueError):
+        raise AtvRefusal("bad_request", "path cannot be resolved") from None
+    try:
+        inside = os.path.commonpath([root, real]) == root and real != root
+    except ValueError:
+        inside = False
+    if not inside:
+        raise AtvRefusal("bad_request", "path leaves the media folder")
+    rel_real = os.path.relpath(real, root)
+    if any(seg.startswith(".") for seg in rel_real.split(os.sep)) or \
+            posixpath.splitext(real)[1].lower() not in ATV_PLAY_EXTS:
+        raise AtvRefusal("bad_request", "path leaves the media folder")
+    if not os.path.isfile(real):
+        raise AtvRefusal("not_found", "That film is not on the box.")
+    return path
+
+
+def atv_media_url(host: str, rel_path: str, cache_bust: int | None = None) -> str:
+    """http://<host>/media/<each segment percent-encoded like web/lib.js mediaPath>; host is a dotted IPv4."""
+    url = "http://%s/media/%s" % (host, "/".join(quote(seg, safe="") for seg in rel_path.split("/")))
+    return url if cache_bust is None else "%s?t=%d" % (url, cache_bust)
+
+
+def atv_route_src(addr: str) -> str | None:
+    """The box's own IPv4 address on the route to addr (`ip route get`), or None."""
+    try:
+        ipaddress.IPv4Address(addr)
+        out = subprocess.run(["ip", "-4", "route", "get", addr], stdin=subprocess.DEVNULL, capture_output=True,
+                             text=True, timeout=3, close_fds=True, env=ATV_ENV, shell=False).stdout
+    except (ValueError, OSError, subprocess.SubprocessError):
+        return None
+    m = re.search(r"\bsrc (\d{1,3}(?:\.\d{1,3}){3})\b", out)
+    try:
+        src = ipaddress.IPv4Address(m.group(1)) if m else None
+    except ValueError:
+        return None
+    return None if src is None or src.is_loopback or src.is_unspecified else str(src)
+
+
+class AtvCancelled(Exception):
+    """A scan was stopped because a play request needs the one CPU."""
+
+
+def atv_run_bridge(argv: list, timeout: float, cancel: threading.Event | None = None):
+    """Run one bridge process; (exit code, stdout bytes). Kills its whole process group on timeout or cancel.
+
+    close_fds keeps the play lock and the listening socket out of the child, so a long-lived child can
+    never hold either (the lock bug in home-control docs/thx-clip.md)."""
+    p = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                         close_fds=True, start_new_session=True, env=ATV_ENV, shell=False)
+    deadline = time.monotonic() + timeout
+    try:
+        while True:
+            left = deadline - time.monotonic()
+            if left <= 0:
+                raise subprocess.TimeoutExpired(argv, timeout)
+            try:
+                out, _ = p.communicate(timeout=min(0.5, left))
+                break
+            except subprocess.TimeoutExpired:
+                if cancel is not None and cancel.is_set():
+                    raise AtvCancelled() from None
+    except (subprocess.TimeoutExpired, AtvCancelled):
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except OSError:
+            p.kill()
+        p.communicate()
+        raise
+    return p.returncode, out[:65536]
+
+
+def _atv_text(s, limit: int) -> str:
+    return "".join(ch for ch in str(s) if ch.isprintable())[:limit].strip()
+
+
+def atv_clean_devices(raw) -> list:
+    """The bridge's scan output as the contract's device list; anything malformed is dropped."""
+    out = []
+    for d in raw if isinstance(raw, list) else []:
+        if not isinstance(d, dict) or len(out) >= ATV_MAX_DEVICES:
+            continue
+        did, addr = d.get("id"), d.get("address")
+        try:
+            ipaddress.IPv4Address(addr)
+        except ValueError:
+            continue
+        if not isinstance(did, str) or not ATV_ID_RE.fullmatch(did):
+            continue
+        ready = d.get("ready") is True
+        out.append({"id": did, "name": _atv_text(d.get("name", ""), 80) or "Apple TV",
+                    "model": _atv_text(d.get("model", ""), 40) or "Apple TV", "address": addr,
+                    "ready": ready, "reason": None if ready else "not_paired"})
+    return out
+
+
+class AtvHub:
+    """The scan cache and the play guard. Every method is safe to call from any thread.
+
+    runner(argv, timeout, cancel=None) -> (exit code, stdout bytes) and route_src(addr) -> box address are
+    injectable so the tests use a stub in place of pyatv and open no network. A play request cancels a scan
+    in flight: one Zero W core cannot import pyatv twice at once and still answer in time."""
+
+    def __init__(self, media_root=ATV_DEFAULT_MEDIA_ROOT, python=ATV_DEFAULT_PYTHON, bridge=None,
+                 storage=ATV_DEFAULT_STORAGE, lock_path=None, runner=None, route_src=None, clock=time.monotonic,
+                 wall=time.time, log=None, cache_bust=False):
+        self.media_root = media_root
+        self.python = python
+        self.bridge = bridge or os.path.join(os.path.dirname(os.path.abspath(__file__)), "atv_bridge.py")
+        self.storage = storage
+        self.lock_path = lock_path or os.path.join(tempfile.gettempdir(), "kidsmedia-atv.lock")
+        self.runner = runner or atv_run_bridge
+        self.route_src = route_src or atv_route_src
+        self.clock = clock
+        self.wall = wall
+        self.log = log or _default_log
+        self.cache_bust = cache_bust
+        self._cv = threading.Condition()
+        self._devices: list = []
+        self._scanned_at: float | None = None   # wall time of the last scan that worked
+        self._attempt: float | None = None      # monotonic time of the last scan that started
+        self._scanning = False
+        self._cancel_scan = threading.Event()
+
+    def _argv(self, *args) -> list:
+        return ["nice", "-n", "19", self.python, "-I", self.bridge, *args]
+
+    # --- the list ---
+
+    def devices(self, refresh: bool = False) -> dict:
+        """The cached scan, at once. Starts one background scan when asked to, or when the cache is empty or stale."""
+        with self._cv:
+            stale = self._attempt is None or self.clock() - self._attempt >= ATV_CACHE_S
+            if (refresh or stale) and not self._scanning:
+                self._scanning = True
+                self._attempt = self.clock()
+                threading.Thread(target=self._scan, name="atv-scan", daemon=True).start()
+            at = None if self._scanned_at is None else time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(self._scanned_at))
+            return {"ok": True, "scanning": self._scanning, "scanned_at": at, "devices": [dict(d) for d in self._devices]}
+
+    def wait_idle(self, timeout: float = 10.0) -> bool:
+        """Block until no scan runs (tests, and nothing else)."""
+        with self._cv:
+            return self._cv.wait_for(lambda: not self._scanning, timeout)
+
+    def _scan(self) -> None:
+        found = None
+        self._cancel_scan.clear()
+        try:
+            if not os.path.exists(self.python):
+                raise OSError("the Apple TV helper is not installed (%s)" % self.python)
+            rc, out = self.runner(self._argv("scan", "--json", "--storage", self.storage), ATV_SCAN_TIMEOUT_S,
+                                  cancel=self._cancel_scan)
+            doc = json.loads(out.decode("utf-8", "replace")) if rc == 0 else None
+            if isinstance(doc, dict) and doc.get("ok") is True:
+                found = atv_clean_devices(doc.get("devices"))
+            else:
+                self.log("atv: scan failed (exit %s)" % rc)
+        except subprocess.TimeoutExpired:
+            self.log("atv: scan killed after %d s" % ATV_SCAN_TIMEOUT_S)
+        except AtvCancelled:
+            self.log("atv: scan stopped for a play request")
+        except (OSError, ValueError, subprocess.SubprocessError) as e:
+            self.log("atv: scan could not run: %s" % type(e).__name__)
+        except Exception:   # a thread must never die silently with the flag set
+            self.log("atv: internal error in scan:\n" + traceback.format_exc())
+        with self._cv:
+            if found is not None:
+                self._devices = found
+                self._scanned_at = self.wall()
+                self.log("atv: scan found %d (%d ready)" % (len(found), sum(1 for d in found if d["ready"])))
+            self._scanning = False
+            self._cv.notify_all()
+
+    # --- play ---
+
+    @staticmethod
+    def _position(v) -> float:
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+            raise AtvRefusal("bad_request", "position must be a finite number of seconds")
+        v = float(v)
+        return min(v, ATV_MAX_POSITION) if v > 0 else 0.0     # also turns -0.0 into 0.0
+
+    def play(self, body) -> tuple:
+        """(HTTP status, JSON body). A refusal is HTTP 200 with ok false and the contract's code, except bad_request (400)."""
+        try:
+            return 200, self._play(body)
+        except AtvRefusal as r:
+            return (400 if r.code == "bad_request" else 200), {"ok": False, "error": r.code, "message": r.message}
+
+    def _play(self, body) -> dict:
+        if not isinstance(body, dict) or not {"id", "path"} <= set(body) or set(body) - {"id", "path", "position"}:
+            raise AtvRefusal("bad_request", "body must be an object with id, path and position")
+        dev_id = body["id"]
+        if not isinstance(dev_id, str) or not ATV_ID_RE.fullmatch(dev_id):
+            raise AtvRefusal("bad_request", "id is not a valid Apple TV id")
+        position = self._position(body.get("position", 0))
+        rel = atv_media_file(self.media_root, body["path"])
+        with self._cv:
+            dev = next((dict(d) for d in self._devices if d["id"] == dev_id), None)
+        if dev is None:
+            raise AtvRefusal("not_found")
+        if not dev["ready"]:
+            raise AtvRefusal("not_paired")
+        if not os.path.exists(self.python):
+            self.log("atv: play refused, helper missing: %s" % self.python)
+            raise AtvRefusal("unreachable", "The Apple TV helper is not installed on the box.")
+        src = self.route_src(dev["address"])
+        if not src:
+            raise AtvRefusal("unreachable")
+        url = atv_media_url(src, rel, int(self.wall()) if self.cache_bust else None)
+        fd = self._take_lock()
+        self._cancel_scan.set()
+        try:
+            argv = self._argv("play", "--id", dev_id, "--address", dev["address"], "--url", url,
+                              "--position", "%.3f" % position, "--storage", self.storage)
+            try:
+                rc, out = self.runner(argv, ATV_PLAY_TIMEOUT_S)
+            except subprocess.TimeoutExpired:
+                self.log("atv: play killed after %d s (%s)" % (ATV_PLAY_TIMEOUT_S, dev_id))
+                raise AtvRefusal("timeout") from None
+            except (OSError, subprocess.SubprocessError) as e:
+                self.log("atv: play could not run: %s" % type(e).__name__)
+                raise AtvRefusal("unreachable") from None
+        finally:
+            self._drop_lock(fd)
+        try:
+            doc = json.loads(out.decode("utf-8", "replace"))
+        except ValueError:
+            doc = None
+        if rc == 0 and isinstance(doc, dict) and doc.get("ok") is True:
+            self.log("atv: play sent to %s" % dev_id)
+            return {"ok": True, "device": dev["name"]}
+        code = doc.get("error") if isinstance(doc, dict) else None
+        code = code if code in ATV_MESSAGES and code != "busy" else "unreachable"
+        self.log("atv: play to %s refused: %s (exit %s)" % (dev_id, code, rc))
+        raise AtvRefusal(code)
+
+    def _take_lock(self) -> int:
+        """The one-launch-at-a-time lock: a non-blocking flock on a file that no child inherits."""
+        try:
+            fd = os.open(self.lock_path, os.O_RDWR | os.O_CREAT | os.O_CLOEXEC, 0o600)
+        except OSError as e:
+            self.log("atv: lock file unusable: %s" % e)
+            raise AtvRefusal("unreachable") from None
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            os.close(fd)
+            raise AtvRefusal("busy") from None
+        return fd
+
+    @staticmethod
+    def _drop_lock(fd: int) -> None:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_UN)   # explicit, so a stray copy of the descriptor cannot keep the lock
+        finally:
+            os.close(fd)
+
+
 # ------------------------------------------------------------------------ HTTP --
 
 ROUTES = (
@@ -1041,6 +1371,8 @@ ROUTES = (
     (re.compile(r"/v1/setup/profile\.crt"), {"GET": "setup_crt", "HEAD": "setup_crt"}),
     (re.compile(r"/v1/setup/seen"), {"GET": "setup_seen", "POST": "setup_seen"}),
     (re.compile(r"/v1/magic/presets"), {"GET": "magic_get", "PUT": "magic_put"}),
+    (re.compile(r"/v1/atv/devices"), {"GET": "atv_devices"}),
+    (re.compile(r"/v1/atv/play"), {"POST": "atv_play"}),
     (re.compile(r"/v1/profiles/([^/]*)"), {"PUT": "put_profile"}),
     (re.compile(r"/v1/profiles/([^/]*)/state"), {"GET": "state"}),
     (re.compile(r"/v1/profiles/([^/]*)/merge"), {"POST": "merge"}),
@@ -1173,6 +1505,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._reply(200, store.get_state(pid))
             if action == "magic_get":
                 return self._reply(200, store.get_presets(self._query_param("video")))
+            if action == "atv_devices":
+                return self._reply(200, self.server.atv.devices(self._atv_refresh()))
             if action == "whoami":
                 ip = trusted_client_ip(self.client_address[0], self.headers.get("X-Real-IP"))
                 return self._reply(200, store.whoami(self._fp_param(), ip))
@@ -1188,6 +1522,8 @@ class Handler(BaseHTTPRequestHandler):
                 kind = "profile" if action == "setup_profile" else "crt"
                 return self._reply_bytes(*store.setup_file(ip, kind, record=method == "GET"))
             body = self._read_body()
+            if action == "atv_play":
+                return self._reply(*self.server.atv.play(body))
             if action == "magic_put":
                 return self._reply(200, store.put_presets(self._query_param("video"), body))
             if action == "put_profile":
@@ -1207,6 +1543,21 @@ class Handler(BaseHTTPRequestHandler):
         if len(values) != 1:
             raise ValidationError("%s is required, exactly once" % name)
         return values[0]
+
+    def _atv_refresh(self) -> bool:
+        """?refresh=1 asks for a new scan; absent means serve the cache. A page on another site may not ask."""
+        try:
+            values = parse_qs(urlsplit(self.path).query, keep_blank_values=True,
+                              max_num_fields=10, errors="strict").get("refresh", [])
+        except ValueError:
+            raise ValidationError("bad query string") from None
+        if not values:
+            return False
+        if values != ["1"]:
+            raise ValidationError("refresh must be 1")
+        if self.headers.get("Sec-Fetch-Site") == "cross-site":
+            raise ApiError(403, "cross-site request refused")
+        return True
 
     def _fp_param(self) -> str:
         """?fp=<percent-encoded fingerprint>, exactly once. A page on another site may not ask."""
@@ -1239,17 +1590,18 @@ class Server(ThreadingHTTPServer):
     request_queue_size = 16
     allow_reuse_address = True
 
-    def __init__(self, addr, store: Store, log=None):
+    def __init__(self, addr, store: Store, log=None, atv: AtvHub | None = None):
         self.store = store
         self.log = log or store.log
+        self.atv = atv or AtvHub(lock_path=os.path.join(store.root, "atv.lock"), log=self.log)
         super().__init__(addr, Handler)
 
     def handle_error(self, request, client_address):  # socket-level noise, one line
         self.log("connection error: %s" % (sys.exc_info()[1],))
 
 
-def make_server(store: Store, host: str = "127.0.0.1", port: int = 8081) -> Server:
-    return Server((host, port), store)
+def make_server(store: Store, host: str = "127.0.0.1", port: int = 8081, atv: AtvHub | None = None) -> Server:
+    return Server((host, port), store, atv=atv)
 
 
 def main(argv=None) -> int:
@@ -1257,6 +1609,9 @@ def main(argv=None) -> int:
     ap.add_argument("--state-dir", default="/srv/state/kidsmedia")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8081)
+    ap.add_argument("--media-root", default=ATV_DEFAULT_MEDIA_ROOT, help="what nginx serves at /media/ (Apple TV hand-off)")
+    ap.add_argument("--atv-python", default=ATV_DEFAULT_PYTHON, help="the venv python that runs tools/atv_bridge.py")
+    ap.add_argument("--atv-storage", default=ATV_DEFAULT_STORAGE, help="pyatv pairing file (mode 600)")
     args = ap.parse_args(argv)
     if args.host not in ("127.0.0.1", "::1", "localhost"):
         print("refusing to listen on %s: loopback only" % args.host, file=sys.stderr)
@@ -1267,7 +1622,10 @@ def main(argv=None) -> int:
     except OSError as e:
         print("cannot open state dir: %s" % e, file=sys.stderr)
         return 1
-    server = make_server(store, args.host, args.port)
+    atv = AtvHub(media_root=args.media_root, python=args.atv_python, storage=args.atv_storage,
+                 lock_path=os.path.join(args.state_dir, "atv.lock"), log=store.log,
+                 cache_bust=os.environ.get("KIDSMEDIA_ATV_CACHE_BUST") == "1")
+    server = make_server(store, args.host, args.port, atv=atv)
     signal.signal(signal.SIGTERM, lambda *_: threading.Thread(target=server.shutdown).start())
     store.log("kidsmedia-state listening on %s:%d, state in %s, %d profiles"
               % (args.host, args.port, args.state_dir, len(store._profiles)))
