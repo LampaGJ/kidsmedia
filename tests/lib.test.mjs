@@ -1074,19 +1074,26 @@ test('player (#29, #73): the same stage in portrait and landscape; the title is 
   const title = rulesOf(CSS).find((r) => r.sel === '.ptitle').body;
   assert.ok(/top: calc\(var\(--sat\) \+ var\(--ctop\)\)/.test(title) && /left: calc\(var\(--edgeL\) \+ var\(--sb\) \+ 14px\)/.test(title) && /height: var\(--sb\)/.test(title), '#72: the title is level with the X and starts 14 px right of it');
 });
-test('player close X (#72): the Back button\'s twin: same size, same top and left from the same variables, same glass and ring, the X keeps its press rotation and pop-in', () => {
+test('player close X (#72): the Back button\'s twin: same size, same top and left from the same variables, same fill and ring (no blur, #104), the X keeps its press rotation and pop-in', () => {
   const rules = rulesOf(CSS);
   const back = rules.filter((r) => r.sel === '.round.back').map((r) => r.body).join(' '), close = rules.find((r) => r.sel === '.player .round.close').body;
   const prop = (b, p) => [...b.matchAll(new RegExp('(?:^|[;\\s])' + p + ':\\s*([^;]+);', 'g'))].pop()?.[1].trim();   // the last declaration wins, as in the cascade
-  for (const p of ['width', 'height', 'top', 'left', 'background', 'backdrop-filter', 'box-shadow']) {
+  for (const p of ['width', 'height', 'top', 'left', 'background', 'box-shadow']) {
     assert.ok(prop(back, p), 'Back has ' + p);
     assert.equal(prop(close, p), prop(back, p), p + ' is the same declaration on the X and on Back (no copied numbers where Back has a variable)');
   }
+  assert.ok(!/backdrop-filter/.test(close), '#104: the X has no blur; Back keeps its own');
   assert.equal(prop(close, 'position'), 'fixed'); assert.equal(prop(back, 'position'), 'fixed');
   assert.ok(/--z-pclose/.test(close), 'the X keeps the player\'s z order');
   assert.ok(/\.player \.round\.close:active svg \{ transform: rotate\(calc\(var\(--mv\) \* 90deg\)\); \}/.test(CSS), 'the press rotation stays');
   assert.ok(!/\.round\.close \{ animation:/.test(CSS) && !/\.player[^{]*\.round\.close[^{]*\{[^}]*animation: pop-in/.test(CSS), '#103: the X has no entrance, so it is in place and pressable on the first frame');
-  assert.ok(/\.player \.round\.close, \.player \.round\.close:active \{ transform: none; transition: none; \}/.test(CSS), 'a backdrop-filter surface is never transformed');
+  assert.ok(/\.player \.round\.close, \.player \.round\.close:active \{ transform: none; transition: none; \}/.test(CSS), '#72, #104: the X stays still under a press');
+});
+test('player (#104): no backdrop-filter anywhere in the player layer; the bar and the X are solid fills', () => {
+  const rules = rulesOf(CSS).filter((r) => /^(\.player|\.pstage|\.pctl|\.pbar|\.pbtn|\.pseek|\.pscrub|\.pmedia|\.pcam|\.ptitle|\.bigplay)(?![\w-])/.test(r.sel));
+  assert.ok(rules.length >= 5, 'the player rules were found');
+  for (const r of rules) assert.ok(!/backdrop-filter/.test(r.body), r.sel + ' has no blur');
+  assert.ok(/background: rgba\(27,17,64,\.88\)/.test(rulesOf(CSS).find((r) => r.sel === '.pbar').body), 'the bar is a more opaque solid fill (.88) so the glyphs stay readable without the blur');
 });
 test('player title parts (#29): Show - Episode - S01E37, only the code is kept whole; a movie is its title', () => {
   const ep = { kind: 'show', rec: { title: 'Bluey' }, title: 'The Adventure', code: 'S01E37' };
