@@ -26,7 +26,43 @@ Owner, 2026-12-12, verbatim (the slash command `/mcp__rea__prepare_bounded_proce
 
 ## Result
 
-No entitlement-free, non-UI route to the 15 actions was found. The two routes that work stay as built in #99: run the helper shortcut with `shortcuts run`, and answer Apple's two prompts (the Privacy alert and the Create iCloud Link sheet) with the narrow accessibility watcher.
+First pass: no entitlement-free, non-UI route was found through the four routes examined above (linkd, the CloudKit container, writing the database file by hand, the URL scheme). The helper shortcut under `shortcuts run`, with the narrow accessibility watcher for Apple's two prompts, stays as built in #99 for link creation.
+
+**Corrected after the owner's challenge** ("private apis are usable right? do they not exist for our use without entitlements granted? none of them?"). The first pass never looked at calling the private frameworks in our own process, which is how the `shortcuts` command itself works. "No route" holds only for the four routes above. The second pass follows.
+
+## Second pass: private frameworks called in our own process
+
+Not static: it ran throwaway programs of mine (clang, ad-hoc signed; `codesign -dv` shows `adhoc,linker-signed`) in `/tmp/km-wk-probe`. It never opened the live library with WorkflowKit and never touched the Shortcuts app. The scratch copy of the library it used (made with SQLite's `.backup`) was removed afterwards.
+
+### Observations
+
+- **Loading needs no entitlement.** `dlopen` of `WorkflowKit` from the ad-hoc process succeeded: 1,156 classes in the image.
+- **The classes exist.** `WFDatabase` (316 instance methods, including `deleteReference:error:`, `deleteReference:tombstone:error:`, `createWorkflowWithOptions:nameCollisionBehavior:error:`, `createFolderWithName:icon:error:`, `duplicateReference:error:`, `moveReferences:toIndex:ofCollection:error:`, `initWithPersistenceMode:fileURL:error:`); `WFDatabaseProxy` (`uniqueVisibleReferenceForWorkflowName:`, `sortedVisibleWorkflowsByNameWithError:`); `WFShortcutiCloudLinkExporter` (one method, `exportWorkflowWithCompletion:`; its base class `WFShortcutExporter` has `initWithWorkflow:sharingOptions:` and `initWithWorkflowRecord:`); `WFSharedShortcut` (has `sharingURL`); `WFLinkShortcutsCreateiCloudLinkAction`; `WFLinkShortcutsDeleteWorkflowAction`.
+- **What Apple's CLI holds.** `/usr/bin/shortcuts` carries the CloudKit entitlements for `iCloud.is.workflow.my.workflows` (plus `com.apple.private.cloudkit.spi`, `.masquerade`, `.setEnvironment`), `com.apple.siri.VoiceShortcuts.xpc`, `com.apple.shortcuts.background-running`, `com.apple.sharing.Client` and the app group `group.com.apple.shortcuts.storage.ShortcutsCommandLine`. It binds `WFWorkflowCollection`, `WFWorkflowRunnerClient`, `WFWorkflowDescriptor`, `WFiCloudShortcutFileExporter` and `VCVoiceShortcutClient` (`nm -u`).
+- **The default entry is closed.** `+[WFDatabase defaultDatabase]` returned `nil` in the ad-hoc process.
+- **A file entry is open.** `-[WFDatabase initWithPersistenceMode:fileURL:error:]` on the scratch copy opened in modes 0, 1, 2 and 3, and `countOfAllVisibleWorkflows` read 422 each time. `shortcuts list` showed 422 lines at that moment.
+- **Delete works on a copy.** On four fresh copies (one per mode), `uniqueVisibleReferenceForWorkflowName:` returned a `WFWorkflowReference`, `deleteReference:error:` returned YES with no error, the count went 422 to 421 and `hasVisibleWorkflowsWithName:` turned false. The name used belonged to the owner's library and is not recorded here (37 characters).
+
+### Inferences
+
+1. **Being private does not block a call.** Loading and calling work in an unentitled process. Entitlements matter where the callee checks them: linkd (bundle override), CloudKit (the container), the VoiceShortcuts XPC service (the CLI holds the entitlement; whether it is checked was not tested). Confidence: high for loading, medium for where each check sits.
+2. **Library operations probably need no helper shortcut and no window.** Create, delete, duplicate, folder and move are file-level operations on a database we can open ourselves. Confidence: medium-high that they work on the file; unknown for the live library (see Unknowns). Rename and the seven attribute switches were not located yet.
+3. **Link creation probably still needs Apple's entitled process.** `WFShortcutiCloudLinkExporter` works through CloudKit in the Shortcuts container, which our process has no entitlement for and the CLI does. Not called, by design: a call from our process would either fail at CloudKit or publish a real link. Confidence: medium.
+
+### Result of the second pass
+
+Two kinds of work, two routes. Library operations: call WorkflowKit in our own process against the library file (works on copies). Link creation: Apple's own process, as in #99 (helper shortcut under `shortcuts run` and the two prompts).
+
+### Unknowns (second pass)
+
+- Behaviour on the **live** library: whether opening it from a second process coexists with the running app, and whether the deletion is written with the sync bookkeeping the app expects (`deleteReference:tombstone:error:` takes a tombstone argument).
+- Whether a deletion made this way reaches the iPad through iCloud. That was not tested and is the main risk.
+- Why `defaultDatabase` is `nil` (entitlement, app group, or location) and what the four persistence modes mean (all four read and deleted identically on copies).
+- The rename and attribute selectors.
+
+### Next probe for the second pass (after #99 reports, on the live library, with a throwaway shortcut only)
+
+Create the throwaway `KidsMediaLibProbe` through the helper, wait for it to reach the iPad, delete it with `deleteReference:tombstone:error:` through the direct route, and check three things: the Mac's list, the Shortcuts app's window and the iPad. If all three agree, move delete, create, folder and duplicate to the direct route and keep the helper for link creation only.
 
 ## Unknowns
 
