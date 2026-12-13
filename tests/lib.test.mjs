@@ -4358,7 +4358,7 @@ test('apple tv (#105): the button is the fourth in the group, after the wand, al
   assert.ok(/h\('div', \{ class: 'pbtns' \}, cutBtn, wand, tvBtn, air, mute, fsBtn\)/.test(APP105), 'order: cutBtn, wand, Apple TV, air, mute, full screen');
   const b = APP105.slice(APP105.indexOf("const tvBtn = h('button'"), APP105.indexOf("const tvBtn = h('button'") + 360);
   assert.ok(/class: 'pbtn ptv'/.test(b) && /'aria-label': 'Apple TV'/.test(b) && /icon\('appletv'\)/.test(b) && !/hidden/.test(b), 'class, label, glyph, not hidden');
-  assert.ok(/appletv: \['fill', '/.test(APP105), 'the glyph is in the icon table, solid-filled like the wand (#109: the Apple TV box, not the generic screen)');
+  assert.ok(/appletv: \['layers', \[\['M/.test(APP105), 'the glyph is in the icon table as a two-colour layers entry (the Apple TV badge, not the generic screen)');
   assert.ok(/btn\.addEventListener\('pointerdown', \(e\) => \{[^}]*toggle\(\)/.test(APP105.slice(APP105.indexOf('function pressToggle('))) && /pressToggle\(tvBtn, \(\) => atv\.toggle\(atvTarget\)\)/.test(APP105), 'the press opens it on the first frame, not the click after');
   assert.ok(!/video\.play\(|enterFullscreen/.test(APP105.slice(APP105.indexOf('function atvPicker('), APP105.indexOf('function openPlayer('))), 'the picker itself never starts or fullscreens the video');
 });
@@ -4389,10 +4389,17 @@ test('apple tv (#105): the popup and the button have no blur, no entrance, never
 test('#109 icons: the Apple TV button and the AirPlay buttons use the new glyphs; the generic screen and the screen-with-triangle are gone from the table', () => {
   const src = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
   const T = new Function('playPath', 'return ' + src.slice(src.indexOf('const ICONS = {') + 14, src.indexOf('};\nconst icon = ') + 1))(() => '');
-  for (const [name, subpaths] of [['appletv', 2], ['airplayaudio', 4]]) {
+  for (const [name, subpaths] of [['airplayaudio', 4]]) {
     assert.equal(T[name][0], 'fill', name + ' is a filled shape (the buttons force a stroke width that only strokes would feel)');
-    assert.ok(T[name][1].startsWith('M') && (T[name][1].match(/Z/g) || []).length === subpaths, name + ': ' + subpaths + ' closed sub-paths (the box and its light hole; the dot, two rings and the triangle)');
+    assert.ok(T[name][1].startsWith('M') && (T[name][1].match(/Z/g) || []).length === subpaths, name + ': ' + subpaths + ' closed sub-paths (the dot, two rings and the triangle)');
   }
+  // the Apple TV badge: two layers (the squircle with its rim, then the apple and the "tv"), each with its own paint, so no stroke width or currentColor of a button changes them
+  assert.equal(T.appletv[0], 'layers', 'appletv is a layers entry');
+  assert.equal(T.appletv[1].length, 2, 'two layers: the badge and the glyph pair');
+  const [badge, glyph] = T.appletv[1];
+  assert.ok(badge[0].startsWith('M') && badge[0].endsWith('Z') && badge[1] === '#1c1c1e' && /^rgba\(255,255,255,/.test(badge[2]) && badge[3] > 0, 'the badge: one closed shape, near-black, with a light hairline rim');
+  assert.ok(glyph[0].startsWith('M') && (glyph[0].match(/Z/g) || []).length === 4 && glyph[1] === '#e8e8ed' && glyph.length === 2, 'the glyph pair: four closed shapes (the apple, its leaf, the t, the v), light gray, no outline');
+  assert.ok(/const paths = cls === 'layers'/.test(src), 'icon() draws a layers entry with each layer\'s own paint');
   assert.ok(!('tv' in T) && !('airplay' in T), 'nothing else used the old two: they are out of the table');
   assert.ok(!/icon\('tv'\)|icon\('airplay'\)/.test(src), 'no call asks for them');
   assert.ok(/'aria-label': 'Apple TV'[^;]*icon\('appletv'\)/.test(src), 'the player\'s Apple TV button draws the Apple TV box');
