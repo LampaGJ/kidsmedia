@@ -1,0 +1,31 @@
+[20:02:05] real plays running: 0 (waited 0s)
+[20:02:05] == round 1: memory, keepalive, stop by SIGTERM
+[20:02:07] service pid 21798
+[20:02:07] idle service:
+[20:02:08] service pid=21798 rss_kb=11304 hwm_kb=11392 pss_kb=7583
+[20:02:08] child   none
+[20:02:08] system: MemAvailable: 313568 kB ; swap used kB: 23072
+[20:02:08] list request -> HTTP 000
+[20:02:55] child ready after about 45s of waiting; child pid 
+[20:02:55] service plus warm child:
+[20:02:56] service pid=21798 rss_kb=19848 hwm_kb=19848 pss_kb=12402
+[20:02:56] child   none
+[20:02:56] system: MemAvailable: 309292 kB ; swap used kB: 23072
+[20:02:56] two more list requests (keepalives) -> 200 200; children now: 1
+[20:02:56] a third list request 20 s later must keep the same child:
+[20:03:17] child before=21974 after=21974
+[20:03:20] after SIGTERM to the service: service='' child='' (both empty is the pass)
+[20:03:21] == round 2: the service is killed (SIGKILL); the child must see the end of its input
+[20:03:23] service pid 22022
+[20:03:23] child ready after about 0s of waiting; child pid 
+/srv/state/atv-play-spike/memory_probe.sh: line 73: 22016 Killed                  sudo -n -u "$USER_SVC" setsid nohup nice -n 5 /usr/bin/python3 -I "$HERE/state_service.py" --state-dir "$STATE" --port $PORT --atv-python "$PY" --atv-storage /srv/state/pyatv.conf >> "$LOG" 2>&1 < /dev/null
+[20:03:27] after SIGKILL to the service: service='' child='' (child was ; empty is the pass)
+[20:03:27] == round 3: nobody asks again; the child leaves by itself 45 s after the last list request
+[20:03:29] service pid 22087
+[20:04:16] child ready after about 45s of waiting; child pid 
+[20:04:17] child gone 132-132 = 0 s after it was ready (the idle limit is 45 s from the last request); child=''
+[20:04:18] service log lines about the launcher:
+[20:04:20] stopped. leftover service='' child=''
+[20:04:20] done
+
+[exited with code 0]

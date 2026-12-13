@@ -1,0 +1,33 @@
+== crypto
+{"case": "baseline", "import_s": 0.0, "modules": 35, "rss_kb": 7324, "run": 1}
+{"case": "baseline", "import_s": 0.0, "modules": 35, "rss_kb": 7324, "run": 2}
+{"case": "baseline", "import_s": 0.0, "modules": 35, "rss_kb": 7324, "run": 3}
+{"case": "x25519", "import_s": 0.386, "modules": 67, "rss_kb": 15128, "run": 1}
+{"case": "x25519", "import_s": 0.444, "modules": 67, "rss_kb": 15128, "run": 2}
+{"case": "x25519", "import_s": 0.386, "modules": 67, "rss_kb": 15128, "run": 3}
+{"case": "ed25519", "import_s": 0.4, "modules": 66, "rss_kb": 15072, "run": 1}
+{"case": "ed25519", "import_s": 0.437, "modules": 66, "rss_kb": 15072, "run": 2}
+{"case": "ed25519", "import_s": 0.439, "modules": 66, "rss_kb": 15072, "run": 3}
+{"case": "chacha20poly1305", "import_s": 0.48, "modules": 74, "rss_kb": 15108, "run": 1}
+{"case": "chacha20poly1305", "import_s": 0.428, "modules": 74, "rss_kb": 15108, "run": 2}
+{"case": "chacha20poly1305", "import_s": 0.452, "modules": 74, "rss_kb": 15068, "run": 3}
+{"case": "hkdf", "import_s": 0.417, "modules": 65, "rss_kb": 14976, "run": 1}
+{"case": "hkdf", "import_s": 0.377, "modules": 65, "rss_kb": 14976, "run": 2}
+{"case": "hkdf", "import_s": 0.427, "modules": 65, "rss_kb": 14976, "run": 3}
+{"case": "all_four", "import_s": 0.483, "modules": 81, "rss_kb": 15324, "run": 1}
+{"case": "all_four", "import_s": 0.51, "modules": 81, "rss_kb": 15324, "run": 2}
+{"case": "all_four", "import_s": 0.507, "modules": 81, "rss_kb": 15324, "run": 3}
+{"case": "pyatv_companion_lean", "import_s": 10.919, "modules": 675, "rss_kb": 46040, "run": 1}
+{"case": "pyatv_companion_lean", "import_s": 10.865, "modules": 675, "rss_kb": 46032, "run": 2}
+{"case": "pyatv_companion_lean", "import_s": 10.937, "modules": 675, "rss_kb": 46036, "run": 3}
+== warm find-only
+{"connection_no": 0, "detail": {"lookup": 0.04, "scan": 0.1}, "label": "warm-find-1", "max_rss_kb": 46820, "mem_kb_at_end": {"Pss": 38705, "VmHWM": 46820, "VmRSS": 46812}, "mem_kb_when_ready": {"Pss": 38209, "VmHWM": 46256, "VmRSS": 46256}, "mode": "warm", "no_record": false, "phases": {"find": 0.14}, "ready_s": 10.49, "request_s": 0.19, "result": "find", "rss_kb_when_ready": 46256, "stop": "find", "waited_for_real_play_s": 0, "warm": true}
+{"connection_no": 0, "detail": {"lookup": 0.08, "scan": 0.2}, "label": "warm-find-2", "max_rss_kb": 46812, "mem_kb_at_end": {"Pss": 38697, "VmHWM": 46812, "VmRSS": 46804}, "mem_kb_when_ready": {"Pss": 38209, "VmHWM": 46256, "VmRSS": 46256}, "mode": "warm", "no_record": false, "phases": {"find": 0.28}, "ready_s": 9.37, "request_s": 0.42, "result": "find", "rss_kb_when_ready": 46256, "stop": "find", "waited_for_real_play_s": 0, "warm": true}
+== service
+  PID   RSS CMD
+19576 20084 /usr/bin/python3 -I /opt/kidsmedia/tools/state_service.py --state-dir /srv/sta
+MemTotal:         437156 kB
+MemAvailable:     304148 kB
+20:00:42
+
+[exited with code 0]

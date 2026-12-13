@@ -1,0 +1,39 @@
+[20:04:35] real plays running: 0 (waited 0s)
+[20:04:35] == round 1: memory, keepalive, stop by SIGTERM
+[20:04:39] service pid 22300, answering after about 2s
+[20:04:39] idle service:
+[20:04:39] service pid=22300 rss_kb=20120 hwm_kb=20124 pss_kb=12546
+[20:04:39] child   none
+[20:04:40] system: MemAvailable: 305212 kB ; swap used kB: 23248
+[20:04:40] list request -> HTTP 200
+[20:04:55] child ready after about 15s of waiting; child pid 22339
+[20:04:55] service plus warm child:
+[20:04:56] service pid=22300 rss_kb=20184 hwm_kb=20188 pss_kb=11779
+[20:04:56] child   pid=22339 rss_kb=47244 hwm_kb=47244 pss_kb=38489
+[20:04:56] system: MemAvailable: 282456 kB ; swap used kB: 23248
+[20:04:57] two more list requests (keepalives) -> 200 200; children now: 1
+[20:04:57] a third list request 20 s later must keep the same child:
+[20:05:17] child before=22339 after=22339
+[20:05:17] service log:
+atv: scan found 3 (3 ready)
+atv: warm launcher ready in 15.4 s
+[20:05:21] after SIGTERM to the service: service='' child='' (both empty is the pass)
+[20:05:21] == round 2: the service is killed (SIGKILL); the child must see the end of its input
+[20:05:24] service pid 22468, answering after about 2s
+[20:05:25] list request -> HTTP 200
+[20:05:41] child ready after about 16s of waiting; child pid 22487
+/srv/state/atv-play-spike/memory_probe.sh: line 75: 22462 Killed                  sudo -n -u "$USER_SVC" setsid nohup nice -n 5 /usr/bin/python3 -I "$HERE/state_service.py" --state-dir "$STATE" --port $PORT --atv-python "$PY" --atv-storage /srv/state/pyatv.conf >> "$LOG" 2>&1 < /dev/null
+[20:05:45] after SIGKILL to the service: service='' child='' (child was 22487; empty is the pass)
+[20:05:45] == round 3: nobody asks again; the child leaves by itself 45 s after the last list request
+[20:05:49] service pid 22579, answering after about 2s
+[20:05:49] list request -> HTTP 200
+[20:06:04] child ready after about 14s of waiting; child pid 22598
+[20:06:49] child gone 134-89 = 45 s after it was ready (the idle limit is 45 s from the last request); child=''
+[20:06:50] service log lines about the launcher:
+atv: scan found 3 (3 ready)
+atv: warm launcher ready in 14.3 s
+atv: warm launcher left unused
+[20:06:53] stopped. leftover service='' child=''
+[20:06:53] done
+
+[exited with code 0]
