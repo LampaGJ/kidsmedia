@@ -118,6 +118,7 @@ atv_nginx_ok() { # the two routes wait longer than the rest of /state/ (a launch
 }
 ck "pyatv venv exists ($ATVPY)"            test -x $ATVPY
 ck "pyatv imports in the venv"             $ATVPY -c 'import pyatv'
+ck "companion_min imports without pyatv"   run_as_state $ATVPY -I -c 'import sys; sys.path.insert(0, "/opt/kidsmedia/tools"); import companion_min; companion_min.load_crypto(); assert "pyatv" not in sys.modules'
 ck "venv matches tools/atv-requirements.txt" atv_venv_current
 ck "atv_bridge.py scan --json parses"      atv_scan_ok
 ck "/state/v1/atv/devices answers"         atv_devices_ok
