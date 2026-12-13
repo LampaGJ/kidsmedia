@@ -2,7 +2,7 @@
 // A poster grid, a detail page per movie or show, episode tiles. State (favourites, what was played, sorts) belongs to a
 // PROFILE and lives on the Pi (/state/v1/); localStorage is the instant cache and an outbox feeds the sync (lib.js).
 import {
-  h, mediaPath, sortKey, runtime, epCode, durationOf,
+  h, mediaPath, sortKey, runtime, epCode, episodeTag, durationOf,
   makeStore, KEYS, favKey, toggleFavorite, pickRandomEpisode, allEpisodes, randomPool, randomLabel,
   defaultSort, sortRows, titleGet, showEpisodes, toggleSeason, scoreText, rtText, scoreParts, factGroups, playPath, episodeRows, nextScope, pressedTab, searchHits, hitMeta,
   sortMenuModel, pullReady, pullFrame, PULL_SPIN_MS, markRefresh, takeRefresh, calmRoute, pullAxis, pullMayStart, GRID_SORTS, SHOW_SORTS, readSort, chooseSort, flipSort, artUrl, playHash, parsePlayHash, parsePlayLink, withErrorMessage, mediaErrorText, fileEntry, stillOf, buildMediaIndex, playerTitleParts, playerTitleText, fullscreenRoutes,
@@ -368,13 +368,12 @@ function factNodes(parts) {
 }
 const metaSpans = (parts) => h('span', { class: 'epmeta' }, factNodes(parts));
 
-/** The movie page's facts line with the score chips inline at its end: the last fact and the chips share one nowrap piece, so the
- *  chips wrap together with it and never sit alone on a line. */
-function movieFacts(parts, chipNodes) {
-  const ps = parts.filter((x) => x !== null && x !== undefined && x !== '' && x !== 0);
-  const box = chipNodes.length ? [h('span', { class: 'factchips' }, ...chipNodes)] : [];   // #109: the chips share one box as tall as the facts line, centred in it, so they sit level with the words at any font size
-  const pieces = ps.map((x, i) => (i < ps.length - 1 ? [h('span', { class: 'nw' }, x + ' -'), ' '] : [h('span', { class: 'nw' }, String(x), ...box)])).flat();
-  return h('p', { class: 'meta mfacts' }, ...(pieces.length ? pieces : [h('span', { class: 'nw' }, ...box)]));
+/** The detail header's facts: ONE line of plain text, each fact a nowrap piece (the score leads, with its white star), so the line wraps only between facts. The dash between two
+ *  facts is not text: it hangs in the gap before the later fact (app.css .facts), so no line ever ends with a dash, and the dash of a fact that starts a line falls outside the clipped box. */
+function factLine(parts) {
+  return h('p', { class: 'meta facts' }, ...factGroups(parts).flat().map((x) => (typeof x === 'object'
+    ? h('span', { class: 'fact score', 'aria-label': x.label }, x.star ? icon('star') : null, x.text)
+    : h('span', { class: 'fact' }, String(x)))));
 }
 
 // ------------------------------------------------------------------ play --
@@ -967,7 +966,8 @@ function heartBtn(rec, extra = '') {
 /** The title with the heart at its end: the last word and the button share a nowrap span, so the heart never sits alone on a line. */
 function titleWithHeart(rec) {
   const words = rec.title.split(/\s+/).filter(Boolean), last = words.pop() || rec.title;
-  return h('h1', {}, ...(words.length ? [words.join(' ') + ' '] : []), h('span', { class: 'nw' }, last, heartBtn(rec)));
+  // --len: the title's length, which sets its size in the detail header (app.css .dinfo h1)
+  return h('h1', { style: `--len:${[...rec.title].length}` }, ...(words.length ? [words.join(' ') + ' '] : []), h('span', { class: 'nw' }, last, heartBtn(rec)));
 }
 
 // ------------------------------------------------------------------ AirPlay (v5.3, #34; v5.45, #74) --
@@ -1021,8 +1021,8 @@ function resumeNodes(rec) {
   if (!unfinishedPaths(rec, state).length) return { nodes: [], shown: false };
   const tg = resumeTarget('show', rec, state);
   const sub = `${epLabel(rec, tg.path)} - ${clock(tg.t)} in`;
-  const big = h('a', { class: 'resume', href: playHash(tg.path) + '?resume=1', draggable: 'false', 'aria-label': `Play, ${sub}` },
-    icon('play'), h('span', { class: 'rtext' }, h('b', {}, 'PLAY'), h('span', { class: 'rsub' }, sub)));
+  const big = h('a', { class: 'resume', href: playHash(tg.path) + '?resume=1', draggable: 'false', 'aria-label': `Play, ${sub}` },   // the label says it all; the button shows PLAY and the episode's code, which always fits (two lines, no ellipsis)
+    icon('play'), h('span', { class: 'rtext' }, h('b', {}, 'PLAY'), h('span', { class: 'rsub' }, episodeTag(rec, tg.path) || sub)));
   return { nodes: [big], shown: true };
 }
 
@@ -1030,12 +1030,12 @@ function resumeNodes(rec) {
 function openMovie(rec) {
   const page = $('#movie');
   const [f0, ...more] = rec.files;
-  // One row, always: [Play (grows) | Restart | Apple TV | AirPlay] (#36, #109). The nodes are built once; a paint only changes attributes and, when the state changes, the
-  // Play label, so a sync never re-inserts a node (and never restarts an entrance). Restart keeps its slot when there is nothing to restart (dimmed, no href).
+  // One action row: [Play (grows) | Restart | Apple TV | AirPlay]. The nodes are built once; a paint only changes attributes and, when the state changes, the
+  // Play label, so a sync never re-inserts a node (and never restarts an entrance). Restart exists only while there is something to restart: hidden, never faded.
   // The Apple TV button opens its popup from itself (never the player) and sends the file Play would play, from this page's saved place for it.
   const play = h('a', { class: 'mplay', draggable: 'false' });
-  const restart = h('a', { class: 'restart', draggable: 'false', 'aria-disabled': 'true', tabindex: '-1' }, icon('restart'), h('span', { class: 'bl' }, 'Restart'));
-  const air = airplayBtn(f0.path, 'airbtn');   // #109: icon only, like the Apple TV button before it: four buttons and a labelled pair would leave Play no room
+  const restart = h('a', { class: 'restart', draggable: 'false', hidden: true }, icon('restart'));
+  const air = airplayBtn(f0.path, 'airbtn');   // icon only, like the Apple TV button: the icon buttons are one size and shape
   let curPath = f0.path;
   const tvb = atvPageBtn(() => curPath, 'tvrow');
   const actions = h('div', { class: 'actions mrow' }, play, restart, tvb, air);
@@ -1049,18 +1049,18 @@ function openMovie(rec) {
     shown = key;
     play.href = playHash(tg ? tg.path : f0.path) + '?resume=1';
     play.setAttribute('aria-label', tg ? `Play, Continue at ${clock(tg.t)}` : 'Play');
-    play.replaceChildren(icon('play'), h('span', { class: 'rtext' }, h('b', {}, tg ? 'PLAY' : 'Play'), tg ? h('span', { class: 'rsub' }, `Continue at ${clock(tg.t)}`) : null));
-    if (tg) { restart.href = playHash(tg.path); restart.removeAttribute('aria-disabled'); restart.removeAttribute('tabindex'); restart.setAttribute('aria-label', 'Restart from the beginning'); }
-    else { restart.removeAttribute('href'); restart.setAttribute('aria-disabled', 'true'); restart.tabIndex = -1; restart.setAttribute('aria-label', 'Restart, nothing to restart yet'); }
+    play.replaceChildren(icon('play'), h('span', { class: 'rtext' }, h('b', {}, tg ? 'PLAY' : 'Play'), tg ? h('span', { class: 'rsub' }, `at ${clock(tg.t)}`) : null));
+    restart.hidden = !tg;
+    if (tg) { restart.href = playHash(tg.path); restart.setAttribute('aria-label', 'Restart from the beginning'); }
+    else { restart.removeAttribute('href'); restart.removeAttribute('aria-label'); }
   };
-  // .moviehead and .movieinfo are display: contents in portrait (the page is the single stacked column it always was); in landscape
-  // .moviehead is the same two-column grid as the show page's head: poster left, this column right.
-  page.replaceChildren(backBtn(), h('div', { class: 'moviehead' }, hero(rec), h('div', { class: 'movieinfo' }, ...[titleWithHeart(rec),
-    movieFacts([rec.year, runtime(f0.durationMin), rec.rating], chips(rec)),
-    actions,
-    more.length ? h('div', { class: 'alts' }, ...more.map((f) => h('div', { class: 'altrow' },      // one compact row each: the file's name, then its button; only this list scrolls, never the page (#75)
-      h('p', { class: 'fname' }, f.path.split('/').pop().replace(/\.[^.]+$/, '')),
-      h('a', { class: 'alt', href: playHash(f.path) + '?resume=1' }, icon('play'), 'Play this one')))) : null].filter(Boolean))));
+  // The header is the show page's: the poster, the info column (title with its heart, ONE line of facts) and the action row, with the other files of a movie under it (app.css, the detail header).
+  page.replaceChildren(backBtn(), h('div', { class: 'dhead' }, hero(rec),
+    h('div', { class: 'dinfo' }, titleWithHeart(rec), factLine([...scoreParts(rec.score, rec.rt), rec.year, runtime(f0.durationMin), rec.rating])),
+    h('div', { class: 'dact' }, actions,
+      more.length ? h('div', { class: 'alts' }, ...more.map((f) => h('div', { class: 'altrow' },      // one compact row each, in the info column under the actions: the file's name, then its button; only this list scrolls, never the page (#75)
+        h('p', { class: 'fname' }, f.path.split('/').pop().replace(/\.[^.]+$/, '')),
+        h('a', { class: 'alt', href: playHash(f.path) + '?resume=1' }, icon('play'), 'Play this one')))) : null)));
   paint(); S.paintDetail = paint;
 }
 
@@ -1120,10 +1120,11 @@ function openShow(rec, firstSeason) {
     }));
   }
   page.replaceChildren(backBtn(),
-    h('div', { class: 'showhead' }, hero(rec),
-      h('div', { class: 'showinfo' }, titleWithHeart(rec),      // #81: one column, top to bottom: title, facts, the Resume | Random row, then the controls row (seasons left, sort right) pinned to the poster's bottom edge
-        h('p', { class: 'meta' }, factNodes([...scoreParts(rec.score, rec.rt), `${n} ${n === 1 ? 'season' : 'seasons'}`, `${eps} ${eps === 1 ? 'episode' : 'episodes'}`])),   // #76: score and Rotten Tomatoes lead the line as plain text, no pills
-        srow, h('div', { class: 'ctrl' }, pills, sorts))),
+    h('div', { class: 'dhead' }, hero(rec),      // the movie page's header: poster, the info column (title, facts), the action row (Resume | Random)
+      h('div', { class: 'dinfo' }, titleWithHeart(rec),
+        factLine([...scoreParts(rec.score, rec.rt), `${n} ${n === 1 ? 'season' : 'seasons'}`, `${eps} ${eps === 1 ? 'episode' : 'episodes'}`])),   // #76: score and Rotten Tomatoes lead the line as plain text, no pills
+      h('div', { class: 'dact' }, srow)),
+    h('div', { class: 'ctrl' }, pills, sorts),      // the season buttons (left) and the sort control (right): one full-width row directly above the episode grid
     list);
   const paintResume = () => {                                // the big PLAY only while some episode is unfinished; 'Continue' on those tiles
     const r = resumeNodes(rec);

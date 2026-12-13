@@ -96,6 +96,12 @@ export function epCode(season, ep) {
   return season != null ? 'S' + String(season).padStart(2, '0') + e : e;
 }
 
+/** The short tag under PLAY on a show page: the episode's code ('S01E04'), else its title when it has no number; '' when the path is not in the show. */
+export function episodeTag(rec, path) {
+  for (const se of rec.seasons) for (const ep of se.episodes) if (ep.path === path) return epCode(se.number, ep) || ep.title || '';
+  return '';
+}
+
 // ------------------------------------------------------------- sort + filter --
 // Sort keys: 'order' (season, then episode: 1-2-3), 'title' (A-Z), 'year', 'score', 'duration' (#85: runtime).
 // Default direction per key: order, title and duration ascending (short first), year and score descending (newest / best first).

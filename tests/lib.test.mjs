@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   makeStore, toggleFavorite, favKey, pickRandomEpisode, randomPool, randomLabel,
-  epCode, runtime, KEYS,
+  epCode, episodeTag, runtime, KEYS,
 } from '../web/lib.js';
 
 const show = {
@@ -68,6 +68,9 @@ test('labels: episode code', () => {
   assert.equal(epCode(2, { episode: 5, episodeEnd: 6 }), 'S02E05-E06');
   assert.equal(epCode(null, { episode: 7 }), 'E07');
   assert.equal(epCode(1, { episode: null }), '');
+  // #113: the tag under PLAY is the code, else the title, else nothing
+  const show = { seasons: [{ number: 1, episodes: [{ path: 'a.mp4', episode: 4, title: 'Four' }] }, { number: 0, episodes: [{ path: 'sp.mp4', episode: null, title: 'The Special' }, { path: 'x.mp4', episode: null }] }] };
+  assert.equal(episodeTag(show, 'a.mp4'), 'S01E04'); assert.equal(episodeTag(show, 'sp.mp4'), 'The Special'); assert.equal(episodeTag(show, 'x.mp4'), ''); assert.equal(episodeTag(show, 'nope.mp4'), '');
 });
 
 // ------------------------------------------------------------ sort + filter --
@@ -988,15 +991,16 @@ test('pull to refresh (#34): fire threshold, direction and the places a pull may
   assert.ok(!/#home\s*\{[^}]*transform/.test(CSS));
 });
 
-test('movie row (#36): Play, Restart and AirPlay are one non-wrapping row, Play grows in the highlight colour, Restart keeps its slot', () => {
+test('movie row (#36, #113): Play, Restart, Apple TV and AirPlay are one non-wrapping row, Play grows in the highlight colour, Restart is there only while there is something to restart', () => {
   const row = rulesOf(CSS).find((x) => x.sel === '.mrow');
-  assert.ok(/display: flex; flex-wrap: nowrap; align-items: stretch/.test(row.body) && /--mh: clamp\(88px, 12vw, 120px\)/.test(row.body), 'same height, at least 88 px');
+  assert.ok(/display: flex; flex-wrap: nowrap; align-items: stretch/.test(row.body) && /--mh: clamp\(72px, 9vw, 88px\)/.test(row.body), 'same height, at least 72 px');
   const pl = rulesOf(CSS).find((x) => x.sel === '.mplay');
-  assert.ok(/flex: 1 1 0/.test(pl.body) && /background: var\(--sun\)/.test(pl.body));
-  assert.ok(/\.mrow \.bl \{ display: none; \}/.test(CSS) && /@media \(min-width: 700px\) and \(orientation: portrait\) \{ \.mrow \{ --sw: var\(--mh\); \} \.mrow \.restart \{ width: auto; padding: 0 26px; \} \.mrow \.bl \{ display: inline; \} \}/.test(CSS), 'icon only under 700 px and in landscape (#109: only Restart keeps its word; the Apple TV and AirPlay squares have none)');
+  assert.ok(/flex: 1 1 0/.test(pl.body) && /max-width: 420px/.test(pl.body) && /background: var\(--sun\)/.test(rulesOf(CSS).find((x) => x.sel === '.mplay, .resume').body), '#113: the primary grows, at most 420 px, in the highlight colour (the show page\'s PLAY shares the rule)');
+  assert.ok(/\.mrow \.bl \{ display: none; \}/.test(CSS) && !/@media \(min-width: 700px\) and \(orientation: portrait\) \{ \.mrow/.test(CSS), '#113: icon only at every size: the icon buttons are one size and shape, none carries a word');
+  assert.ok(/--sw: calc\(var\(--mh\) \* \.85\)/.test(row.body), '#113: the icon buttons share one width');
   const src = readCss(new URL('../web/app.js', import.meta.url), 'utf8'), mv = src.slice(src.indexOf('function openMovie('), src.indexOf('// ------------------------------------------------------------------- show --'));
   assert.ok(/h\('div', \{ class: 'actions mrow' \}, play, restart, tvb, air\)/.test(mv), '#109: Apple TV before AirPlay');
-  assert.ok(/restart\.removeAttribute\('href'\); restart\.setAttribute\('aria-disabled', 'true'\)/.test(mv), 'no progress: the slot stays, dimmed');
+  assert.ok(/restart\.hidden = !tg;/.test(mv) && !/restart[^;\n]*aria-disabled/.test(mv), '#113: nothing to restart: Restart is hidden, not dimmed');
   assert.ok(/if \(key === shown\) return;/.test(mv), 'a sync that changes nothing touches nothing');
   assert.ok(!/\.actions\.resuming/.test(CSS));
 });
@@ -1013,9 +1017,10 @@ test('AirPlay and the episode card buttons (#34): hidden without the WebKit API,
   assert.ok(!/<script/.test(src));
 });
 
-test('detail pages (#34): the poster starts at the screen edge and the page top; the Back button is ringed and sits on it', () => {
+test('detail pages (#34, #113): the page starts under the row of the Back and Search buttons, the header on the page margin; the Back button is ringed', () => {
   assert.ok(/#movie\.page, #show\.page \{ padding-top: var\(--ptop\); \}/.test(CSS));
-  assert.ok(/\.moviehead \{ margin-left: calc\(var\(--edgeL\) - var\(--lead\)\); \}/.test(CSS) && /\.showhead \{ display: grid;[^}]*margin-left: var\(--hdr-l\)/.test(CSS), '#69: the movie head starts at the screen edge; the show head lies between the button centres');
+  assert.ok(/--ptop: calc\(var\(--sat\) \+ var\(--ctop\) \+ var\(--sb\) \+ var\(--u\)\)/.test(CSS), '#113: one --u under the bottom edge of the Back and Search buttons');
+  assert.ok(/\.dhead \{[^}]*display: grid/.test(CSS) && !/--hdr-l|--hdr-r|--lead|margin-left: var\(--hdr/.test(CSS), '#113: the header has no margins of its own: its edges are the page margin');
   assert.ok(!/padding-left: var\(--clear-back\)/.test(CSS));
   const bk = rulesOf(CSS).filter((r) => r.sel === '.round.back').map((r) => r.body).join(' ');
   assert.ok(/z-index: var\(--z-back\)/.test(bk) && /0 0 0 3px rgba\(255,255,255,\.92\)/.test(bk) && /width: var\(--sb\); height: var\(--sb\)/.test(bk));
@@ -1046,15 +1051,14 @@ test('show page: opens at the top, no scroll-to-episode and no flash (#24)', () 
 });
 
 // ------------------------------------------------------------------ landscape heads (#22 movie, #23 show, movie player) --
-test('css: the movie page, the show page and the movie player share one set of two-column tokens, and portrait is untouched', () => {
+test('css (#113): the movie page and the show page share one header grid and one set of tokens', () => {
   const root = [...CSS.matchAll(/:root\s*\{([^}]*)\}/g)].map((m) => m[1]).join('\n');
-  for (const t of ['--pw:', '--pgap:', '--h1-2c:', '--meta-2c:', '--ptop:', '--mpw:']) assert.ok(root.includes(t), t);
-  assert.ok(/\.showhead\s*\{[^}]*grid-template-columns:\s*var\(--pw\) minmax\(0, 1fr\);[^}]*gap:\s*var\(--pgap\)/.test(CSS));
-  assert.ok(/\.moviehead\s*\{[^}]*grid-template-columns:\s*var\(--mpw\) minmax\(0, 1fr\);[^}]*gap:\s*var\(--pgap\)/.test(CSS));
-  assert.ok(/\.moviehead, \.movieinfo \{ display: contents; \}/.test(CSS));          // portrait: no box of their own
-  // the grid, the left-aligned title and the movie rules are all inside a landscape media query
-  const at = CSS.indexOf('.moviehead { display: grid');
-  assert.ok(at > CSS.lastIndexOf('@media (orientation: landscape) {', at) && CSS.lastIndexOf('@media (orientation: landscape) {', at) > CSS.lastIndexOf('\n}\n', at));
+  for (const t of ['--u:', '--ptop:', '--fs-dh1:', '--fs-dmeta:']) assert.ok(root.includes(t), t);
+  assert.ok(/\.dhead\s*\{[^}]*--pw: clamp\(120px, 15vw, 190px\); display: grid; grid-template-columns: var\(--pw\) minmax\(0, 1fr\);[^}]*column-gap: calc\(var\(--u\) \* 2\); row-gap: var\(--u\)/.test(CSS), 'one grid, one unit');
+  assert.ok(/grid-template-areas: "art info" "art act"/.test(CSS), 'the poster beside the info column and the action row');
+  assert.ok(/#movie \.dhead \{ --pw: min\(31vw,/.test(CSS) && /@media \(orientation: landscape\) \{ #movie \.dhead \{ --pw: min\(34vw,/.test(CSS), 'the movie poster is the larger, under the top row');
+  assert.ok(/@media \(orientation: portrait\) and \(max-width: 520px\) \{\s*\.dhead, #movie \.dhead \{ --pw: 25%; grid-template-areas: "art info" "act act";/.test(CSS), 'a phone: the action row takes the whole width under the poster and the title');
+  assert.ok(!/\.moviehead|\.showhead|\.movieinfo|\.showinfo/.test(CSS) && !/moviehead|showhead|movieinfo|showinfo/.test(readCss(new URL('../web/app.js', import.meta.url), 'utf8')), 'the old two heads are gone');
 });
 test('player (#29): one row and the video; nothing of the movie page is in it', () => {
   const src = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
@@ -1267,19 +1271,19 @@ test('AirPlay (#74): the picker opens on the player\'s own video and never on th
   assert.ok(!/disableRemotePlayback|noremoteplayback/i.test(src));
 });
 
-test('movie page (#26): the poster size comes from the shared tokens, and the score chips end the facts line', () => {
-  assert.ok(/--mscale-p:\s*1\.25/.test(CSS) && !/--mscale-l/.test(CSS));
-  assert.ok(/--mpw:\s*min\(44vw, calc\(\(100svh - var\(--ptop\) - 12px\) \* 2 \/ 3\)\)/.test(CSS), '#75: svh');
-  assert.ok(/\.moviehead \.hero \{ height: calc\(min\(40svh, 112vw\) \* var\(--mscale-p\)\); \}/.test(CSS), '#75: svh; the fit block overrides it on the movie page');
+test('movie page (#26, #113): the poster size comes from the shared tokens, and the score is plain text in the facts line like the show page', () => {
+  assert.ok(!/--mscale-p|--mpw|--mscale-l/.test(CSS));
+  assert.ok(/#movie \.dhead \{ --pw: min\(31vw, calc\(\(100svh - var\(--ptop\) - var\(--u\) \* 2\) \* 2 \/ 3\), 420px\); \}/.test(CSS), '#75: svh, and never taller than the screen under the top row');
   const src = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
-  assert.ok(/movieFacts\(\[rec\.year, runtime\(f0\.durationMin\), rec\.rating\], chips\(rec\)\)/.test(src) && !/chips center/.test(src));
+  assert.ok(/factLine\(\[\.\.\.scoreParts\(rec\.score, rec\.rt\), rec\.year, runtime\(f0\.durationMin\), rec\.rating\]\)/.test(src) && !/movieFacts|factchips|mfacts/.test(src + CSS), '#113: the same facts line as the show page, no pills');
 });
 
-test('detail titles (#27): no text-wrap balance, no page width cap on the movie page, full-size show title on tall landscape', () => {
+test('detail titles (#27, #113): no text-wrap balance, no page width cap on the movie page, the title is as large as its column allows', () => {
   assert.ok(!/text-wrap:\s*balance/.test(CSS));
   assert.ok(!/#movie\.page\s*\{[^}]*max-width/.test(CSS));
-  assert.ok(/\.showinfo h1 \{ margin: 0; \}/.test(CSS));                  // no font-size: the token decides (#81: the info column is a flex column, so the title's order and flex-basis are gone)
-  assert.ok(/max-height: 500px\) \{[^}]*\.moviehead h1, \.showinfo h1 \{ font-size: clamp\(44px, 5vw, 60px\)/s.test(CSS));
+  assert.ok(/\.dinfo h1 \{ margin: 0; text-align: left; font-size: max\(22px, min\(var\(--fs-dh1\), calc\(100cqw \* 2\.7 \/ \(var\(--len, 20\) \* \.6 \+ 4\)\)\)\); \}/.test(CSS), 'the base size, smaller only when the title would need more than about three rows');
+  assert.ok(/\.dinfo \{[^}]*container-type: inline-size/.test(CSS) && /--len:\$\{\[\.\.\.rec\.title\]\.length\}/.test(readCss(new URL('../web/app.js', import.meta.url), 'utf8')), 'the column is the container; the title carries its length');
+  assert.ok(/max-height: 500px\) \{[\s\S]*?\.dinfo h1 \{ font-size: clamp\(30px, 4vw, 44px\); \}/.test(CSS), 'a phone on its side: a compact base size');
 });
 
 // ------------------------------------------------------------------ the notch (#28) --
@@ -2968,19 +2972,20 @@ test('#67 show page (static): the Random button is in the action row beside the 
   const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8'), css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8');
   const show = app.slice(app.indexOf('function openShow('), app.indexOf('function buildTile('));
   assert.ok(/h\('a', \{ class: 'restart rnd', role: 'button', draggable: 'false' \}, icon\('dice'\), h\('span', \{ class: 'bl' \}, 'Random'\)\)/.test(show), 'a dice button labelled Random, the Restart look');
-  assert.ok(/const srow = h\('div', \{ class: 'mrow srow' \}, resumeBox, rnd\)/.test(show) && /srow, h\('div', \{ class: 'ctrl' \}, pills, sorts\)/.test(show), 'one row: the big PLAY and Random (#81: the controls row follows it in the info column)');
+  assert.ok(/const srow = h\('div', \{ class: 'mrow srow' \}, resumeBox, rnd\)/.test(show) && /h\('div', \{ class: 'dact' \}, srow\)\),\s*h\('div', \{ class: 'ctrl' \}, pills, sorts\)/.test(show), 'one row: the big PLAY and Random (#113: the controls row follows the header, above the list)');
   assert.ok(/const ep = pickRandomEpisode\(rec, lastPicks\(\)\[rec\.id\], Math\.random, active\)/.test(show), 'the existing pick, the last-pick memory, the pool of the active seasons');
   assert.ok(/store\.set\(pkey\(S\.ps\.id, 'lastpick'\), \{ \.\.\.lastPicks\(\), \[rec\.id\]: ep\.path \}\)/.test(show) && /location\.hash = playHash\(ep\.path\); route\(\);/.test(show) && /sfx\('menu-choose'\)/.test(show), 'remembered, played from 0 at once, with the recents\' Random sound');
   assert.ok(/paintRandom\(\);\s*sorts\.paint\(sort\)/.test(show) && /rnd\.setAttribute\('aria-label', label\)/.test(show) && /rnd\.removeAttribute\('href'\); rnd\.setAttribute\('aria-disabled', 'true'\)/.test(show), 'the label follows every redraw; nothing to pick: dimmed, no href');
-  assert.ok(/\.mrow \.restart, \.mrow \.air, \.mrow \.atvpick \{ flex: none;/.test(css) && /\.restart\[aria-disabled="true"\]/.test(css) && /\.srow \.resumebox\[hidden\] \+ \.rnd \{ flex: 1 1 auto;/.test(css), 'the Restart size, the dimmed look, and the fill when there is no PLAY');
+  assert.ok(/\.mrow \.restart, \.mrow \.air, \.mrow \.atvpick \{ flex: none;/.test(css) && /\.restart\[aria-disabled="true"\]/.test(css) && /\.mrow \.resumebox\[hidden\] \+ \.rnd \{ flex: 1 1 0;/.test(css), 'the Restart size, the dimmed look, and the fill when there is no PLAY');
   assert.ok(/\.alt, \.resume, \.restart,/.test(css) && !/\.play\b/.test(css), 'the press feel is the Restart\'s');
   assert.ok(/\.eplink, \.heart \{ transition: transform calc\(var\(--dur-release\) \* var\(--spd\)\)/.test(css) && /\.eplink:active, \.heart:active \{\s*transform: scale\(/.test(css) && /\.heart\s+\{ --sx: \.88;\s+--sy: \.88; \}/.test(css), 'a title heart takes the kit\'s release and press, and shrinks to .88 while held');
 });
-test('#67 show page (layout, #81): one row in every orientation (no portrait column), Random keeps a fixed slot and shows its word by a container query on the row, min-width 0 so the PLAY line ellipsizes', () => {
+test('#67 show page (layout, #81, #113): one row in every orientation, Random is one icon square beside PLAY (its word only as the primary), the PLAY label wraps and never ellipsizes', () => {
   const css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.ok(!/\.srow \{ flex-direction: column; \}/.test(css), 'portrait no longer stacks PLAY over Random');
-  assert.ok(/\.srow \{ margin: 0; container: srow \/ inline-size; \}/.test(css) && /@container srow \(min-width: 400px\) \{ \.srow \.restart\.rnd \{ width: auto; padding: 0 22px; \} \.srow \.rnd \.bl \{ display: inline; \} \}/.test(css), 'Random: the icon in a fixed slot, the word when the row is 400 px or wider');
-  assert.ok(/\.showinfo \.srow \.resume \.rtext \{ min-width: 0; \}/.test(css), 'min-width 0 so the PLAY line ellipsizes');
+  assert.ok(!/@container/.test(css) && !/container: (srow|rbox)/.test(css), 'no container query: the row is the movie page\'s flex row');
+  assert.ok(/\.mrow \.bl \{ display: none; \}/.test(css) && /\.mrow \.resumebox\[hidden\] \+ \.rnd \.bl \{ display: inline; \}/.test(css), 'Random: the icon in a square; the word only when it is the primary');
+  assert.ok(!/\.resume \.rsub \{[^}]*(text-overflow|nowrap)/.test(css) && /\.mplay \.rsub, \.resume \.rsub \{[^}]*overflow-wrap: anywhere;/.test(css), '#113: the line under PLAY wraps; no ellipsis anywhere in the primary');
 });
 test('#67 WebKit evidence (random.mjs): at four viewports the label names the pool, every roll lands in Season 1 with no repeat, the row fits, Random stays on screen, no console errors', () => {
   const r = JSON.parse(readFileSync(new URL('../claudedocs/research/2026-12-10-show-random/results.json', import.meta.url), 'utf8'));
@@ -3077,24 +3082,21 @@ test('#75 Parts B and C (WebKit): the movie page is never taller than the screen
     assert.equal(v.many.top.scrollY, 0, k); assert.deepEqual(v.errs, [], k);
   }
 });
-test('#75 Part B (static): the poster and the movie page are sized from svh, never dvh, and the movie page is exactly one small viewport tall', () => {
+test('#75 Part B (static, #113): the poster is sized from svh, never dvh; only the list of other files scrolls', () => {
   const css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.ok(/#movie\.page:not\(\[hidden\]\) \{ display: flex; flex-direction: column; height: 100svh; min-height: 0;/.test(css), 'the page: 100svh, and no min-height: 100dvh to follow the toolbar');
   const rule = (sel) => (css.match(new RegExp(sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' \\{[^}]*\\}')) || [''])[0];
-  for (const sel of ['.hero', '.moviehead .hero', '#movie .moviehead .hero']) assert.ok(!/dvh/.test(rule(sel)), sel + ' has no dvh');
-  assert.ok(/--mpw: min\(44vw, calc\(\(100svh - var\(--ptop\) - 12px\) \* 2 \/ 3\)\)/.test(css), 'the landscape poster width: svh');
-  assert.ok(/#movie \.movieinfo \{ display: flex; flex-direction: column; min-height: 0; height: calc\(100svh - var\(--ptop\) - 12px\); \}/.test(css), 'landscape: the info column is as tall as the poster');
-  assert.ok(/\.alts \{[^}]*overflow-y: auto; overscroll-behavior: contain;/.test(css) && /html:has\(body\[data-view="movie"\]\) \{ overscroll-behavior: none; \}/.test(css), 'only the list scrolls; no rubber band on the movie view');
+  for (const sel of ['.hero', '.dhead .hero', '#movie .dhead']) assert.ok(!/dvh/.test(rule(sel)), sel + ' has no dvh');
+  assert.ok(/#movie \.dhead \{ --pw: min\(31vw, calc\(\(100svh - var\(--ptop\) - var\(--u\) \* 2\) \* 2 \/ 3\), 420px\); \}/.test(css), 'the movie poster: svh');
+  assert.ok(/\.alts \{[^}]*overflow-y: auto; overscroll-behavior: contain;/.test(css) && !/#movie \.movieinfo|#movie\.page:not\(\[hidden\]\) \{[^}]*display: flex/.test(css), 'only the list scrolls');
   const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
   assert.ok(/h\('div', \{ class: 'alts' \}, \.\.\.more\.map\(\(f\) => h\('div', \{ class: 'altrow' \}/.test(app), 'the other files are one compact row each');
 });
 
 // ---- #69 (5.41.0): the show page's header lies between the centres of the Back and Search buttons
-test('#69 static: the header margins come from the buttons\' own inset and size variables; the movie head and the list are not touched', () => {
+test('#69 static (#113): the Back and Search buttons keep their own inset and size variables; the header no longer borrows them, it sits on the page margin', () => {
   const css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.ok(/--hdr-l: calc\(var\(--edgeL\) \+ var\(--sb\) \/ 2 - var\(--lead\)\);/.test(css) && /--hdr-r: calc\(var\(--edgeR\) \+ var\(--sb\) \/ 2 - var\(--lead\)\);/.test(css), 'no hard-coded copy of the buttons\' numbers');
   assert.ok(/\.round\.back \{ left: var\(--edgeL\);/.test(css) && /#searchBtn|right: var\(--edgeR\); height: var\(--sb\); width: var\(--sb\);/.test(css), 'the buttons use the same variables');
-  assert.ok(/\.showhead \{[^}]*margin-left: var\(--hdr-l\); margin-right: var\(--hdr-r\); \}/.test(css) && !/\.moviehead, \.showhead \{ margin-left/.test(css) && /\.moviehead \{ margin-left: calc\(var\(--edgeL\) - var\(--lead\)\); \}/.test(css), 'only the show head moved; the movie head keeps its margin');
+  assert.ok(!/--hdr-l|--hdr-r|--lead/.test(css) && !/\.dhead \{[^}]*margin-(left|right)/.test(css), 'the header has no margins of its own: poster, controls row and list share the page\'s padding');
 });
 test('#69 WebKit (header.mjs): the header\'s left edge is on the Back button\'s centre and its right edge on the Search button\'s, within 1 px, at the four sizes; the list keeps its edges; a long title overflows nothing on the page', () => {
   const b = JSON.parse(readFileSync(new URL('../claudedocs/research/2026-12-10-show-header-margins/results-before.json', import.meta.url), 'utf8')), a = JSON.parse(readFileSync(new URL('../claudedocs/research/2026-12-10-show-header-margins/results-after.json', import.meta.url), 'utf8'));
@@ -3109,11 +3111,11 @@ test('#69 WebKit (header.mjs): the header\'s left edge is on the Back button\'s 
 });
 
 // ---- #77 (5.41.1): portrait show page, the text beside the poster starts at the poster's top
-test('#77 static: portrait only: no top offset on the info column, the title pulled up by its leading, cleared from the search button by padding-right, the heart does not stretch the line', () => {
+test('#77 static (#113): the heart does not stretch the title\'s line; the title is the info column\'s first item, no top offset, no padding for the search button', () => {
   const css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.ok(/@media \(orientation: portrait\) \{\s*\.showhead h1 \{ margin-top: -\.2em; padding-right: calc\(var\(--sb\) \/ 2 \+ 8px\); min-height: calc\(var\(--sb\) \+ \.2em \+ 2px\); \}\s*\.showhead h1 \.heart \{ margin-block: calc\(\(1em - var\(--hbox\)\) \/ 2\); \}/.test(css));
-  assert.ok(!/\.showinfo \{ padding-top: calc\(var\(--sb\) \+ 4px\); \}/.test(css), 'the old top offset is gone');
-  assert.ok(/\.showinfo \{ display: flex; flex-direction: column;/.test(css), '#81: the info column is a flex column in both orientations (it was a wrapping row in landscape)');
+  assert.ok(/\.dinfo h1 \.heart \{ margin-block: calc\(\(1em - var\(--hbox\)\) \/ 2\); \}/.test(css));
+  assert.ok(!/\.showinfo \{ padding-top: calc\(var\(--sb\) \+ 4px\); \}/.test(css) && !/h1 \{[^}]*padding-right: calc\(var\(--sb\)/.test(css), 'the Back and Search buttons have their own row now: nothing is cleared');
+  assert.ok(/\.dinfo \{[^}]*display: flex; flex-direction: column; gap: var\(--u\);/.test(css), 'the info column is one flex column with one unit between its items');
 });
 // ------------------------------------------------------------------ show page header (#81) --
 test('#81 static: a white filled star before the score (one nowrap piece with the number), the facts line 14% smaller, the dice is one path with the pips as holes', () => {
@@ -3121,20 +3123,21 @@ test('#81 static: a white filled star before the score (one nowrap piece with th
   assert.equal(scoreParts(8.7)[0].star, true, 'the score carries the star'); assert.equal(scoreParts(8.7, 94)[1].star, undefined, 'Rotten Tomatoes does not');
   assert.ok(/x\.star \? icon\('star'\) : null, x\.text/.test(app) && /h\('span', \{ class: 'nw' \}, typeof x === 'object' \? h\('span', \{ class: 'score'/.test(app), 'the star is inside the .nw piece, before the number');
   assert.ok(/\.score svg \{[^}]*width: \.9em; height: \.9em;[^}]*color: #fff;/.test(css) && /svg\.solid \{ fill: currentColor; \}/.test(css), 'white, filled, .9 of the line\'s font size');
-  assert.ok(/--meta-show: clamp\(19px, 3\.44vw, 33px\)/.test(css) && /\.showhead \.meta \{[^}]*font-size: var\(--meta-show\)/.test(css) && /\.showinfo \.meta \{ font-size: clamp\(19px, 2\.24vw, 26px\); \}/.test(css), 'the sizes: 22 to 38 px becomes 19 to 33 px (portrait), 22 to 30 px becomes 19 to 26 px (landscape)');
+  assert.ok(/--fs-dmeta: clamp\(20px, 3\.2vw, 30px\)/.test(css) && /\.dinfo \.meta \{[^}]*font-size: var\(--fs-dmeta\)/.test(css), '#113: one facts size for both pages, 20 to 30 px');
   const dice = app.match(/dice: \['fill', '([^']+)'\]/); assert.ok(dice, 'the dice is a filled glyph');
   assert.equal((dice[1].match(/M/g) || []).length, 7, 'one path: the square and six pips'); assert.equal((dice[1].match(/z/gi) || []).length, 7);
   assert.ok(/svg\[data-g="dice"\] path \{ fill-rule: evenodd; \}/.test(css), 'evenodd: the pips are holes');
   assert.equal((app.match(/icon\('dice'\)/g) || []).length, 1); assert.ok(/random: 'dice'/.test(app), 'every use shares the one entry: the show page button and the recents menu row');
 });
-test('#81 static: one controls row (seasons left and scrolling, sort right and fixed), Random is the primary without Resume and capped, the info column is a flex column with the row pinned to the bottom', () => {
+test('#81 static (#113): one controls row (seasons left and scrolling, sort right and fixed) directly above the list on its margins, Random is the primary without Resume and capped, one header with the info column over the actions', () => {
   const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8'), css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.ok(/titleWithHeart\(rec\),[^\n]*\n\s*h\('p', \{ class: 'meta' \}[\s\S]*srow, h\('div', \{ class: 'ctrl' \}, pills, sorts\)/.test(app), 'title, facts, actions, then the one controls row');
-  assert.ok(/\.ctrl \{ --ch: 72px; margin-top: auto; display: flex; align-items: center; justify-content: space-between;/.test(css), 'space between, pinned to the column\'s bottom');
+  assert.ok(/h\('div', \{ class: 'dinfo' \}, titleWithHeart\(rec\),[^\n]*\n\s*factLine\([^\n]*\n?\s*h\('div', \{ class: 'dact' \}, srow\)\),\s*h\('div', \{ class: 'ctrl' \}, pills, sorts\),[^\n]*\n\s*list\)/.test(app), 'title, facts, actions, then the one controls row, then the list');
+  assert.ok(/\.ctrl \{ --ch: 72px; margin-top: var\(--u\); display: flex; align-items: center; justify-content: space-between;/.test(css), 'space between, one --u under the header');
   assert.ok(/\.ctrl \.pills \{ flex: 0 1 auto; flex-wrap: nowrap;[^}]*overflow-x: auto;/.test(css) && /\.ctrl \.sortseg\.inline \{ flex: none; margin: 0; \}/.test(css), 'the seasons scroll sideways inside their own area; the sort control never shrinks');
-  assert.ok(/\.showinfo \{ display: flex; flex-direction: column;[^}]*align-self: stretch;/.test(css), 'the column is as tall as the poster');
-  assert.ok(/\.srow \.resumebox\[hidden\] \+ \.rnd \{[^}]*max-width: 420px;[^}]*background: var\(--sun\);/.test(css), 'without Resume: Random is the gold primary, 420 px at most');
-  assert.ok(/@container srow \(min-width: 400px\)/.test(css) && /\.srow \.restart\.rnd \{ flex: none; width: var\(--mh\);/.test(css), 'Random: a fixed slot, its word by a container query on the row');
+  assert.ok(/#show \.tiles \{ margin-top: var\(--u\); \}/.test(css), 'the list starts one --u under the controls row');
+  assert.ok(/\.dinfo \{[^}]*align-self: end;/.test(css) && /\.dact \{[^}]*align-self: start;/.test(css), 'the stack stays together beside a taller poster: info bottom-aligned in the upper row, actions top-aligned in the lower');
+  assert.ok(/\.mrow \.resumebox\[hidden\] \+ \.rnd \{[^}]*max-width: 420px;[^}]*background: var\(--sun\);/.test(css), 'without Resume: Random is the gold primary, 420 px at most');
+  assert.ok(/\.mrow \.restart\.rnd \{ animation: rise/.test(css) && /\.mrow \.restart, \.mrow \.air, \.mrow \.atvpick \{ flex: none; width: var\(--sw\);/.test(css), 'Random: the same square as every icon button');
 });
 test('#81 WebKit (show-header.mjs): the star is white and filled before the score; the controls row is one line, seasons left and sort right; its bottom is the poster\'s bottom (2 px) except on a phone in portrait; Resume and Random share a row, Random is the gold primary without Resume, never wider than 420 px; the dice has holes; the facts line is 14% smaller', () => {
   const dir = '../claudedocs/research/2026-12-10-show-header/';
@@ -3237,17 +3240,17 @@ test('#76 static: no .chip in a show header or an episode row; the score is the 
   const tile = app.slice(app.indexOf('function buildTile('), app.indexOf('// ------------------------------------------------------------------ recents strip'));
   assert.ok(tile.length > 500 && !/chip/.test(tile.replace(/\/\/.*$/gm, '')), 'the episode row builds no chip');
   assert.ok(/metaSpans\(\[\.\.\.scoreParts\(ep\.score\), runtime\(ep\.durationMin\), ep\.year \|\| rec\.year, rec\.rating\]\)/.test(tile), 'the row\'s score is the first part of its meta line');
-  const head = app.slice(app.indexOf("h('div', { class: 'showhead' }"), app.indexOf('const paintResume'));
+  const head = app.slice(app.indexOf("h('div', { class: 'dhead' }", app.indexOf('function openShow(')), app.indexOf('const paintResume'));
   assert.ok(!/class: 'chips'/.test(head) && !/chips\(rec\)/.test(head), 'the show header builds no chips row');
-  assert.ok(/h\('p', \{ class: 'meta' \}, factNodes\(\[\.\.\.scoreParts\(rec\.score, rec\.rt\), /.test(head), 'the header\'s facts line starts with the score and Rotten Tomatoes');
+  assert.ok(/factLine\(\[\.\.\.scoreParts\(rec\.score, rec\.rt\), /.test(head), 'the header\'s facts line starts with the score and Rotten Tomatoes');
   assert.ok(/'aria-label': x\.label/.test(app), 'the inline piece keeps its aria-label');
-  assert.ok(/movieFacts\(\[rec\.year, runtime\(f0\.durationMin\), rec\.rating\], chips\(rec\)\)/.test(app), 'the movie page still ends its facts line with the chips');
+  assert.ok(/factLine\(\[\.\.\.scoreParts\(rec\.score, rec\.rt\), rec\.year, runtime\(f0\.durationMin\), rec\.rating\]\)/.test(app), '#113: the movie page\'s facts line starts with the score too: plain text, no chips');
   assert.ok(/\.\.\.chips\(rec\)\.slice\(0, 1\)/.test(app), 'search results keep their chip');
   assert.ok(/sort\.key === 'score' \? \[scoreText\(it\.score\), rtText\(it\.rt\)\]\.filter\(Boolean\)\.join\('  '\)/.test(app), 'the grid sort-by-score line is the same');
   assert.ok(!/(^|\n)\.chips \{/.test(css) && !/\.eptext \.chip/.test(css) && !/\.showinfo \.chips/.test(css), 'the rules for the removed row and pill are gone');
-  assert.ok(/\.chip \{ display: inline-flex;/.test(css) && /\.mfacts \.chip \{/.test(css), 'the chip itself stays for the movie page and search');
+  assert.ok(/\.chip \{ display: inline-flex;/.test(css) && !/\.mfacts/.test(css), 'the chip itself stays for search');
   assert.ok(/\.grp \{ display: inline-block; max-width: 100%; \}/.test(css) && /\.nw \{ white-space: nowrap; \}/.test(css), 'a score and the part after it are one inline-block of nowrap pieces');
-  assert.ok(/\.showinfo \.meta \{ font-size: clamp\(19px, 2\.24vw, 26px\); \}/.test(css), 'landscape: the facts line keeps its own row (#81: a flex column), 14% smaller than the old clamp(22px, 2.6vw, 30px)');
+  assert.ok(/\.dinfo \.meta \{ margin: 0; text-align: left; font-size: var\(--fs-dmeta\); \}/.test(css), '#113: one facts size for both pages');
   assert.ok(!/\.score \{/.test(css), 'the score has no style of its own: it is the line\'s colour, weight and size');
 });
 test('#76 WebKit (score.mjs): no pill in a show header or an episode row, the score is the first piece of the line in the line\'s own colour, weight and size, a missing score leaves the line as it was, nothing reaches past its column, at the four sizes', () => {
@@ -3293,7 +3296,7 @@ test('#70 static: one glass token set for the toggle and the pop-out; white glyp
   assert.ok(/svg\.solid \{ fill: currentColor; \}/.test(css));
   const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
   assert.ok(/star: \['solid', 'M12 3\.6l2\.6 5\.5/.test(app), 'the star icon is the solid one'); assert.equal((app.match(/\['solid',/g) || []).length, 2, 'only the star and (#85) the direction triangle');
-  assert.ok((app.match(/icon\('star'\)/g) || []).length === 1 && /x\.star \? icon\('star'\) : null/.test(app) && /score: 'star'/.test(app), 'the stars in the app: the sort UI\'s SORT_ICON, and (#81) the one before a score in the facts line');
+  assert.ok((app.match(/icon\('star'\)/g) || []).length === 2 && /x\.star \? icon\('star'\) : null/.test(app) && /score: 'star'/.test(app), 'the stars in the app: the sort UI\'s SORT_ICON, and (#81) the one before a score in an episode\'s facts and (#113) in the header\'s');
 });
 test('#70 contrast: white on the teal is under 3:1 (reported, the teal is not changed); the proposed teals are checkable', () => {
   const lum = (hex) => { const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((x) => (x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4)); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
@@ -3358,9 +3361,9 @@ test('#78: one path, one named shift; every icon(play) uses it; the notch keeps 
   assert.ok(Math.abs(NOTCH_PLAY_INK.width - 41.33) < .01 && NOTCH_PLAY_TRANSLATE === 9.38);
   // the growth, in each container's CSS
   const css = CSS, has = (re) => assert.ok(re.test(css), String(re));
-  has(/\.resume svg \{ flex: none; width: 46px; height: 46px; \}/); has(/\.mplay svg \{ flex: none; width: 41px; height: 41px; \}/); has(/\.alt svg \{ width: 1\.15em; height: 1\.15em; \}/);
+  has(/\.mplay svg, \.resume svg \{ flex: none; width: 44px; height: 44px; \}/); has(/\.alt svg \{ width: 1\.15em; height: 1\.15em; \}/);
   has(/\.playicon svg \{ width: 60%; height: 60%; margin-left: 6%; \}/); has(/\.bigplay svg \{ width: 60%; height: 60%; margin-left: 6%; \}/); has(/\.tmitem svg\[data-g="play"\] \{ width: 37px; height: 37px; margin: -2\.5px; \}/);
-  assert.ok(46 / 40 === 1.15 && Math.round(36 * 1.15) === 41 && Math.round(32 * 1.15) === 37 && Math.round(.52 * 1.15 * 100) === 60, 'each is the old size times 1.15');
+  assert.ok(Math.round(32 * 1.15) === 37 && Math.round(.52 * 1.15 * 100) === 60, 'each is the old size times 1.15 (#113: the primary button\'s glyph is one size, 44 px, between its old 46 and 41)');
   // the app icons: make-icon.py and the favicon carry the same rule (the PNGs are regenerated from the script)
   const py = readFileSync(new URL('../tools/make-icon.py', import.meta.url), 'utf8');
   assert.ok(/TRI_GROW = 1\.15/.test(py) && /TRI_SHIFT = 0\.2/.test(py));
@@ -4476,8 +4479,8 @@ test('#109 static: Apple TV before AirPlay on the movie row and in the card corn
   assert.ok(/air\.dataset\.path = curPath = tg \? tg\.path : f0\.path/.test(mv), 'the Apple TV button follows the file Play would play');
   assert.ok(/atvPageBtn\(\(\) => ep\.path, 'eptv'\), airplayBtn\(ep\.path, 'epair'\)/.test(APP105), 'the card corner: Apple TV, then AirPlay');
   assert.ok(/\.epair, \.eptv \{ width: 56px; height: 56px;/.test(bare), 'card buttons are 56 px');
-  assert.ok(/\.mrow \{ gap: 8px; --sw: 58px; \}/.test(bare) && /\.mrow \{ --sw: var\(--mh\); \}/.test(bare) && /--sw: calc\(var\(--mh\) \* \.73\)/.test(bare), 'the row\'s squares: 58 px on a phone, the row\'s height on a tall screen, .73 of it between');
-  assert.ok(58 >= 44 && 88 * 0.73 >= 44, 'every width of them is at least 44 px (the row is at least 88 px tall)');
+  assert.ok(/\.mrow \{ --mh: 72px; --sw: 52px; gap: 8px; \}/.test(bare) && /--sw: calc\(var\(--mh\) \* \.85\)/.test(bare), '#113: the row\'s icon buttons: 52 px wide on a phone, .85 of the row\'s height elsewhere');
+  assert.ok(52 >= 44 && 72 * 0.85 >= 44, 'every width of them is at least 44 px (the row is at least 72 px tall)');
   assert.ok(/\.epacts \{ position: absolute; right: calc\(var\(--ep-pad\) \+ 4px\); bottom: calc\(var\(--ep-pad\) \+ 4px\);/.test(bare), 'the corner buttons sit 4 px inside the CARD (the .ep box is --ep-pad wider on every side)');
   for (const r of rulesOf(CSS).filter((x) => /\.onpage|\.atvpick|\.eptv|\.patv-ok|data-state="sent"/.test(x.sel))) assert.ok(!/backdrop-filter/.test(r.body), r.sel + ' has no blur');
   assert.ok(/\.patv\.onpage \{ position: fixed;/.test(bare) && /\.patv-scrim\.onpage \{ position: fixed; z-index: var\(--z-patv-scrim\); \}/.test(bare), 'the page variant is fixed to the viewport, over the page, under the search layer');
@@ -4486,12 +4489,13 @@ test('#109 static: Apple TV before AirPlay on the movie row and in the card corn
 });
 
 // #109-C3: the rating pills
-test('#109 static: the movie page\'s score pills are one step bigger and centred on the facts line by a box as tall as the line', () => {
+test('#113 static: the detail header\'s facts are one line of nowrap pieces; the dash between two facts hangs in the gap, so no line ends with one; the chip stays in search results', () => {
   const css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8'), bare = css.replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.ok(/\.mfacts \.factchips \{ display: inline-flex; align-items: center; vertical-align: top; height: 1lh; \}/.test(bare), 'the box: one line tall, its chips centred, taking the line\'s top');
-  assert.ok(/\.mfacts \.chip \{ margin-left: 12px; padding: 6px 20px; font-size: calc\(var\(--fs-small\) \* 1\.25\); \}/.test(bare), 'a quarter more font, padding 6/20 (it was 4/16)');
+  assert.ok(/\.facts \{ display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 1\.5em; overflow: hidden; \}/.test(bare), 'wrapping only between facts; the box clips the dash of a fact that starts a line');
+  assert.ok(/\.facts \.fact \{ position: relative; white-space: nowrap; \}/.test(bare) && /\.facts \.fact \+ \.fact::before \{ content: "-"; position: absolute; left: -\.95em; \}/.test(bare), 'a fact is whole; its dash is drawn before it, in the gap');
   assert.ok(/\.chip \{ display: inline-flex; align-items: center; padding: 4px 16px;[^}]*font-size: var\(--fs-small\);/.test(bare), 'the chip in search results is as it was');
-  assert.ok(/class: 'factchips'/.test(APP105) && /const box = chipNodes\.length \? \[h\('span', \{ class: 'factchips' \}, \.\.\.chipNodes\)\] : \[\];/.test(APP105), 'the chips of the last fact share one box, still inside its nowrap piece');
+  assert.ok(/function factLine\(parts\)/.test(APP105) && /h\('p', \{ class: 'meta facts' \}/.test(APP105) && /class: 'fact score', 'aria-label': x\.label/.test(APP105), 'the score is a fact with its star and its label');
+  assert.ok(!/factchips|mfacts|movieFacts/.test(APP105 + bare), 'the movie page\'s pills and their box are gone');
 });
 
 // #109-C4: the footer toggle
@@ -4506,7 +4510,7 @@ test('#109 static: off Home the footer is hidden by visibility and a zero height
   assert.ok(!/\.dock \{[^}]*display: none/.test(bare), 'display: none would end the toggle\'s animations and start them again on every return to Home (measured: toggle-pop replayed)');
   assert.equal((APP105.match(/dataset\.view = /g) || []).length, 1, 'the view is written in one place (setView)');
   assert.ok(/function setView\(v\) \{ document\.body\.dataset\.view = v; syncDock\(\); \}/.test(APP105));
-  assert.ok(/\.page \{ min-height: 100dvh; padding: calc\(var\(--top\) \+ 10px\) var\(--padx\) calc\(var\(--sab\) \+ 32px\);/.test(bare) && /height: 100svh; min-height: 0; padding-bottom: calc\(var\(--sab\) \+ 12px\);/.test(bare), 'the pages no longer reserve the footer\'s height: no empty strip');
+  assert.ok(/\.page \{ min-height: 100dvh; padding: calc\(var\(--top\) \+ 10px\) var\(--padx\) calc\(var\(--sab\) \+ 32px\);/.test(bare) && !/#movie\.page:not\(\[hidden\]\) \{[^}]*height: 100svh/.test(bare), 'the pages no longer reserve the footer\'s height: no empty strip (#113: and the movie page is as tall as its content)');
   assert.ok(!/\.page \{[^}]*var\(--dock\)/.test(bare) && !/#movie\.page:not\(\[hidden\]\) \{[^}]*var\(--dock\)/.test(bare));
 });
 test('#109 static: the selected tab is a white-to-gray vertical gradient with black ink (13:1 on the gray end) and a darkened emoji; the unselected tab is as it was', () => {
