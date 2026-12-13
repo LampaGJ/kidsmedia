@@ -988,6 +988,507 @@ class Listen(unittest.TestCase):
             self.assertLessEqual(len(os.listdir("/dev/fd")), before + 2)    # the responder's own socket is the only new one
 
 
+# ---- the play on the small Companion client (issue #111) -----------------------------------------------------------
+
+MIN_PORT = 49153
+MIN_DEVICE = dict(LEAN_DEVICE, companion_port=MIN_PORT)
+
+
+class FakeMin:
+    """A stand-in for tools/companion_min.py: what the bridge does with the module is under test, not the module (its own tests do that).
+    `fail_at` names the step that raises CompanionFallback; `launch` is how the launch ends: ok, refused, timeout, lost, fallback_after_frame."""
+    STATE_ASLEEP = 1
+
+    class CompanionFallback(Exception):
+        def __init__(self, stage):
+            super().__init__(stage)
+            self.stage = stage
+
+    class LaunchRefused(Exception):
+        pass
+
+    class LaunchUnconfirmed(Exception):
+        def __init__(self, reason):
+            super().__init__(reason)
+            self.reason = reason
+
+    def __init__(self, state=3, apps=(B.INFUSE_BUNDLE_ID, "com.apple.TVMusic"), fail_at=None, launch="ok"):
+        self.state, self.apps, self.fail_at, self.launch_how = state, set(apps), fail_at, launch
+        self.calls, self.created, self.links, self.closed, self.crypto_loaded = [], [], [], 0, 0
+        outer = self
+
+        class Client:
+            def __init__(c, address, port, credentials, rp_id=None):
+                outer.created.append((address, port, credentials, rp_id))
+                c.launch_written = False
+                c.timings = {"tcp": 0.01, "verify": 0.02, "session": 0.03}
+
+            def step(c, name):
+                outer.calls.append(name)
+                if outer.fail_at == name:
+                    raise outer.CompanionFallback(name)
+
+            async def connect(c):
+                c.step("connect")
+
+            async def attention_state(c):
+                c.step("state")
+                return outer.state
+
+            async def app_ids(c):
+                c.step("apps")
+                return set(outer.apps)
+
+            async def wake(c):
+                c.step("wake")
+
+            async def wait_awake(c, seconds):
+                c.step("wait_awake")
+                return True
+
+            async def launch(c, link, pause):
+                c.step("launch")
+                outer.links.append(link)
+                c.launch_written = True
+                if outer.launch_how == "refused":
+                    raise outer.LaunchRefused()
+                if outer.launch_how in ("timeout", "lost"):
+                    raise outer.LaunchUnconfirmed(outer.launch_how)
+                if outer.launch_how == "fallback_after_frame":
+                    raise outer.CompanionFallback("launch")
+
+            async def aclose(c):
+                outer.closed += 1
+        self.CompanionClient = Client
+
+    def load_crypto(self):
+        self.crypto_loaded += 1
+
+
+class PlayMin(unittest.TestCase):
+    def setUp(self):
+        for name, value in (("RETRY_PAUSE_SECONDS", 0), ("WAKE_SECONDS", 0.2)):
+            p = mock.patch.object(B, name, value)
+            p.start()
+            self.addCleanup(p.stop)
+        p = mock.patch.object(B, "lean_lookup", mock.Mock(return_value=MIN_DEVICE))
+        p.start()
+        self.addCleanup(p.stop)
+        p = mock.patch.object(B, "read_companion_credentials", mock.Mock(return_value=(SECRET, "0a0b0c0d0e0f")))
+        self.creds = p.start()
+        self.addCleanup(p.stop)
+        self.atv = Atv()
+        self.pyatv = FakePyatv([Conf()], self.atv)           # what runs when the small client steps aside
+        p = mock.patch.object(B, "_load_pyatv_lean", mock.Mock(side_effect=lambda: self.pyatv()))
+        self.lean_loader = p.start()
+        self.addCleanup(p.stop)
+        p = mock.patch.object(B, "_load_pyatv", mock.Mock(side_effect=AssertionError("the full pyatv must not load")))
+        p.start()
+        self.addCleanup(p.stop)
+
+    def play(self, fake, argv=PLAY, loader=None):
+        with mock.patch.object(B, "_load_companion_min", loader or mock.Mock(return_value=fake)):
+            return run_cli(argv)
+
+    def phases(self):
+        lines = run_cli.err.splitlines()
+        self.assertEqual(len(lines), 1, lines)
+        return json.loads(lines[0])["phases"]
+
+    def test_a_play_on_the_small_client_never_loads_pyatv_and_sends_the_same_link(self):
+        fake = FakeMin()
+        rc, doc, raw = self.play(fake)
+        self.assertEqual((rc, doc), (0, {"ok": True, "device": "Living Room"}))
+        self.assertEqual(fake.links, [B.deep_link(URL, 123.9)])
+        self.assertEqual(fake.created, [("192.168.68.20", MIN_PORT, SECRET, "0a0b0c0d0e0f")])
+        self.assertEqual(fake.closed, 1)
+        self.lean_loader.assert_not_called()
+        self.assertEqual(list(self.phases()), ["import", "find", "connect", "apps", "wake", "launch"])
+        for text in (raw, run_cli.err):
+            self.assertNotIn(SECRET, text)
+        for private in ("7E:B5", "192.168", "http://", "infuse://", "Living Room"):
+            self.assertNotIn(private, run_cli.err)
+
+    def test_the_steps_run_in_the_order_connect_state_apps_wake_launch(self):
+        fake = FakeMin(state=1)
+        self.play(fake)
+        self.assertEqual(fake.calls, ["connect", "state", "apps", "wake", "wait_awake", "launch"])
+
+    def test_an_apple_tv_that_is_up_or_does_not_say_is_not_woken(self):
+        for state in (2, 3, 4, None):
+            fake = FakeMin(state=state)
+            rc, doc, _ = self.play(fake)
+            self.assertEqual((rc, doc["ok"]), (0, True))
+            self.assertEqual(fake.calls, ["connect", "state", "apps", "launch"], state)
+
+    def test_infuse_missing_is_answered_without_starting_pyatv(self):
+        fake = FakeMin(apps=("com.apple.TVMusic",))
+        rc, doc, _ = self.play(fake)
+        self.assertEqual((rc, doc["error"]), (1, "infuse_missing"))
+        self.assertEqual(fake.links, [])
+        self.assertEqual(fake.closed, 1)
+        self.lean_loader.assert_not_called()
+        self.assertEqual(list(self.phases()), ["import", "find", "connect", "apps"])
+
+    def test_every_step_before_the_launch_frame_that_fails_starts_the_pyatv_path_once(self):
+        for step in ("connect", "state", "apps", "wake"):
+            self.atv.launches.clear()
+            fake = FakeMin(state=1, fail_at=step)
+            rc, doc, _ = self.play(fake)
+            self.assertEqual((rc, doc), (0, {"ok": True, "device": "Living Room"}), step)
+            self.assertEqual(fake.links, [], step)
+            self.assertEqual(self.atv.launches, [B.deep_link(URL, 123.9)], step)       # pyatv launched, exactly once
+            self.assertEqual(fake.closed, 1, step)
+
+    def test_a_module_that_does_not_load_starts_the_pyatv_path(self):
+        rc, doc, _ = self.play(None, loader=mock.Mock(side_effect=B.LeanFallback("companion_min import failed")))
+        self.assertEqual((rc, doc["ok"]), (0, True))
+        self.assertEqual(len(self.atv.launches), 1)
+
+    def test_credentials_that_cannot_be_read_start_the_pyatv_path_and_the_client_is_never_built(self):
+        self.creds.side_effect = B.LeanUnsupported("no credentials")
+        fake = FakeMin()
+        rc, doc, _ = self.play(fake)
+        self.assertEqual((rc, doc["ok"]), (0, True))
+        self.assertEqual(fake.created, [])
+        self.assertEqual(len(self.atv.launches), 1)
+
+    def test_no_companion_port_in_the_record_means_no_small_client(self):
+        fake = FakeMin()
+        for record in (LEAN_DEVICE, dict(LEAN_DEVICE, companion_port=None), dict(LEAN_DEVICE, companion_port=0),
+                       dict(LEAN_DEVICE, companion_port=70000), dict(LEAN_DEVICE, companion_port="49153")):
+            self.atv.launches.clear()
+            with mock.patch.object(B, "lean_lookup", mock.Mock(return_value=record)):
+                rc, doc, _ = self.play(fake)
+            self.assertEqual((rc, doc["ok"]), (0, True), record.get("companion_port"))
+            self.assertEqual(len(self.atv.launches), 1)
+        self.assertEqual(fake.created, [])
+
+    def test_no_lookup_record_means_no_small_client(self):
+        fake = FakeMin()
+        self.atv.launches.clear()
+        with mock.patch.object(B, "lean_lookup", mock.Mock(return_value=None)), \
+                mock.patch.object(B, "_load_pyatv", FakePyatv([Conf()], self.atv)):
+            rc, doc, _ = self.play(fake)
+        self.assertEqual((rc, doc["ok"]), (0, True))
+        self.assertEqual(fake.created, [])
+
+    def test_after_the_launch_frame_there_is_no_fallback_and_no_second_launch(self):
+        for how, code in (("refused", "unreachable"), ("timeout", "timeout"), ("lost", "unreachable"), ("fallback_after_frame", "unreachable")):
+            self.atv.launches.clear()
+            fake = FakeMin(launch=how)
+            rc, doc, raw = self.play(fake)
+            self.assertEqual((rc, doc["ok"], doc["error"]), (1, False, code), how)
+            self.assertEqual(len(fake.links), 1, how)                 # the launch frame went out once
+            self.assertEqual(self.atv.launches, [], how)              # and pyatv never launched
+            self.assertEqual(fake.closed, 1, how)
+            self.assertNotIn(SECRET, raw + run_cli.err)
+        self.lean_loader.assert_not_called()
+
+    def test_a_refused_launch_says_so_in_the_plain_words_of_the_table(self):
+        rc, doc, _ = self.play(FakeMin(launch="refused"))
+        self.assertEqual(doc, {"ok": False, "error": "unreachable", "message": B.MIN_REFUSED_LAUNCH})
+
+    def test_the_budget_that_ends_the_play_after_the_launch_frame_does_not_start_pyatv(self):
+        fake = FakeMin()
+
+        async def slow_launch(self_, link, pause):
+            fake.links.append(link)
+            self_.launch_written = True
+            await asyncio.sleep(5)
+        fake.CompanionClient.launch = slow_launch
+        with mock.patch.object(B, "PLAY_BUDGET_SECONDS", 0.3):
+            rc, doc, _ = self.play(fake)
+        self.assertEqual((rc, doc["error"]), (1, "timeout"))
+        self.assertEqual(len(fake.links), 1)
+        self.assertEqual(self.atv.launches, [])
+        self.assertEqual(fake.closed, 1)
+
+    def test_a_stop_after_find_or_apps_ends_it_with_no_wake_and_no_launch(self):
+        for stop in ("find", "apps"):
+            fake = FakeMin(state=1)
+            args = types.SimpleNamespace(address="192.168.68.20", id="x", storage="s", stop_after=stop, url=URL, position=0.0)
+            timer = B.PhaseTimer()
+            with mock.patch.object(B, "_load_companion_min", mock.Mock(return_value=fake)):
+                out = asyncio.run(B._play_min(args, MIN_DEVICE, timer))
+            self.assertEqual(out["stopped_after"], stop)
+            self.assertNotIn("wake", fake.calls)
+            self.assertEqual(fake.links, [])
+
+    def test_the_connect_steps_are_kept_as_detail_numbers(self):
+        fake = FakeMin()
+        timer = B.PhaseTimer()
+        args = types.SimpleNamespace(address="192.168.68.20", id="x", storage="s", url=URL, position=0.0)
+        with mock.patch.object(B, "_load_companion_min", mock.Mock(return_value=fake)):
+            asyncio.run(B._play_min(args, MIN_DEVICE, timer))
+        self.assertEqual({"connect_tcp", "connect_verify", "connect_session", "state"} - set(timer.detail), set())
+
+
+class Probe(unittest.TestCase):
+    """`probe` is the read-only run of #111: connect, sleep state, app list, close. It has no path to a wake or a launch."""
+
+    ARGV = ["probe", "--id", "7E:B5:15:82:42:13", "--address", "192.168.68.20", "--storage", "/nonexistent/pyatv.conf"]
+
+    def setUp(self):
+        p = mock.patch.object(B, "lean_lookup", mock.Mock(return_value=MIN_DEVICE))
+        p.start()
+        self.addCleanup(p.stop)
+        p = mock.patch.object(B, "read_companion_credentials", mock.Mock(return_value=(SECRET, None)))
+        p.start()
+        self.addCleanup(p.stop)
+
+    def probe(self, fake, argv=None):
+        with mock.patch.object(B, "_load_companion_min", mock.Mock(return_value=fake)):
+            return run_cli(argv or self.ARGV)
+
+    def test_it_reports_the_state_the_app_count_and_the_numbers_and_never_wakes_or_launches(self):
+        for state, word in ((1, "asleep"), (3, "awake"), (None, "unknown")):
+            fake = FakeMin(state=state)
+            rc, doc, raw = self.probe(fake)
+            self.assertEqual((rc, doc["ok"], doc["state"], doc["apps"], doc["infuse"]), (0, True, word, 2, True))
+            self.assertEqual(fake.calls, ["connect", "state", "apps"])
+            self.assertEqual(fake.links, [])
+            self.assertEqual(fake.closed, 1)
+            self.assertTrue(all(type(v) in (int, float) for v in doc["detail"].values()))
+            for private in (SECRET, "7E:B5", "192.168", "Living Room"):
+                self.assertNotIn(private, raw + run_cli.err)
+
+    def test_the_probe_code_has_no_call_to_wake_or_launch(self):
+        import inspect
+        source = inspect.getsource(B.do_probe)
+        self.assertNotIn(".wake(", source)
+        self.assertNotIn(".launch(", source)
+        self.assertIn('stop_after = "apps"', source)
+
+    def test_a_missing_apple_tv_a_missing_infuse_and_a_fallback_are_plain_answers(self):
+        with mock.patch.object(B, "lean_lookup", mock.Mock(return_value=None)):
+            rc, doc, _ = self.probe(FakeMin())
+        self.assertEqual((rc, doc["error"]), (1, "not_found"))
+        rc, doc, _ = self.probe(FakeMin(apps=("com.apple.TVMusic",)))
+        self.assertEqual(doc["error"], "infuse_missing")
+        rc, doc, _ = self.probe(FakeMin(fail_at="apps"))
+        self.assertEqual((rc, doc["error"]), (1, "fallback"))
+
+    def test_the_arguments_are_checked(self):
+        for argv in (["probe", "--id", "7E:B5:15:82:42:13"], ["probe", "--id", "x", "--address", "192.168.68.20"],
+                     ["probe", "--id", "7E:B5:15:82:42:13", "--address", "not-an-address"]):
+            rc, doc, _ = self.probe(FakeMin(), argv)
+            self.assertEqual((rc, doc["error"]), (1, "bad_request"), argv)
+
+
+class CompanionCredentials(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+
+    def file(self, devices):
+        return write_pairing(self.tmp.name, devices)
+
+    def test_the_credentials_and_the_stored_rp_id_of_the_device_that_shares_an_id(self):
+        path = self.file([
+            {"info": {"rp_id": "aaaaaaaaaaaa"}, "protocols": {"companion": {"identifier": "OTHER", "credentials": "other-creds"}}},
+            {"info": {"rp_id": "0a0b0c0d0e0f"}, "protocols": {"airplay": {"identifier": "7E:B5:15:82:42:13"},
+                                                               "companion": {"identifier": "9B27F3A6C410", "credentials": "the-creds"}}}])
+        self.assertEqual(B.read_companion_credentials(path, ["7E:B5:15:82:42:13", "XX"]), ("the-creds", "0a0b0c0d0e0f"))
+        self.assertEqual(B.read_companion_credentials(path, {"OTHER"}), ("other-creds", "aaaaaaaaaaaa"))
+
+    def test_no_stored_rp_id_is_none(self):
+        path = self.file([{"protocols": {"companion": {"identifier": "A", "credentials": "c"}}}])
+        self.assertEqual(B.read_companion_credentials(path, ["A"]), ("c", None))
+        path = self.file([{"info": {"rp_id": 5}, "protocols": {"companion": {"identifier": "A", "credentials": "c"}}}])
+        self.assertEqual(B.read_companion_credentials(path, ["A"]), ("c", None))
+
+    def test_no_device_no_credentials_or_a_file_it_does_not_know_is_lean_unsupported_with_a_fixed_word(self):
+        path = self.file([{"protocols": {"companion": {"identifier": "A"}}}])
+        for ids in (["A"], ["B"]):
+            with self.assertRaises(B.LeanUnsupported) as cm:
+                B.read_companion_credentials(path, ids)
+            self.assertIn(str(cm.exception), ("no credentials", "no device"))
+        with self.assertRaises(B.LeanUnsupported):
+            B.read_companion_credentials(os.path.join(self.tmp.name, "absent.conf"), ["A"])
+        path = write_pairing(self.tmp.name, [], version=2)
+        with self.assertRaises(B.LeanUnsupported):
+            B.read_companion_credentials(path, ["A"])
+
+    def test_read_pairing_still_answers_the_ready_flag_as_before(self):
+        path = self.file([{"protocols": {"companion": {"identifier": "A", "credentials": "c"}}},
+                          {"protocols": {"companion": {"identifier": "B"}}}])
+        self.assertEqual(B.read_pairing(path), [({"A"}, True), ({"B"}, False)])
+
+
+class CompanionPort(unittest.TestCase):
+    def test_the_record_of_a_device_carries_the_port_of_its_companion_service(self):
+        import ipaddress
+        service = B.Service
+        address = ipaddress.IPv4Address("192.168.68.20")
+        listener = types.SimpleNamespace(responses=lambda: [([
+            service("_companion-link._tcp.local", "Living Room", address, MIN_PORT, {"rpmrtid": "7E:B5:15:82:42:13", "rpmd": "AppleTV11,1"}),
+            service("_airplay._tcp.local", "Living Room", address, 7000, {"deviceid": "7E:B5:15:82:42:13", "model": "AppleTV11,1"}),
+        ], False, None)])
+        (dev,) = B.discover(listener)
+        self.assertEqual((dev["companion"], dev["companion_port"]), (True, MIN_PORT))
+        listener = types.SimpleNamespace(responses=lambda: [([
+            service("_airplay._tcp.local", "Living Room", address, 7000, {"deviceid": "7E:B5:15:82:42:13", "model": "AppleTV11,1"})], False, None)])
+        (dev,) = B.discover(listener)
+        self.assertEqual((dev["companion"], dev["companion_port"]), (False, None))
+
+
+class MinModule(unittest.TestCase):
+    def test_the_module_loads_without_pyatv_or_its_dependencies_or_falls_back_when_cryptography_is_missing(self):
+        code = ("import sys; sys.path.insert(0, %r); import atv_bridge as B\n"
+                "try:\n    B._load_companion_min(); r = 'loaded'\nexcept B.LeanFallback: r = 'fallback'\n"
+                "print(r, sorted(m for m in ('pyatv', 'aiohttp', 'pydantic', 'zeroconf', 'srptools', 'google') if m in sys.modules))" % HERE)
+        out = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, timeout=60)
+        result = out.stdout.splitlines()[-1]
+        self.assertIn(result, ("loaded []", "fallback []"), out.stderr)
+        try:
+            import cryptography  # noqa: F401
+            self.assertEqual(result, "loaded []")
+        except ImportError:
+            self.assertEqual(result, "fallback []")
+
+
+try:
+    import cryptography  # noqa: F401
+    HAVE_CRYPTO = True
+except ImportError:
+    HAVE_CRYPTO = False
+
+
+class ServerThread:
+    """tools/fake_apple_tv.py on loopback, in its own thread and loop, so that the bridge's asyncio.run can talk to it."""
+
+    def __init__(self, **kw):
+        import fake_apple_tv
+        self.fake = fake_apple_tv
+        self.loop = asyncio.new_event_loop()
+        self.thread = threading.Thread(target=self.loop.run_forever, daemon=True)
+        self.thread.start()
+        self.server = fake_apple_tv.FakeAppleTV(**kw)
+        self.port = asyncio.run_coroutine_threadsafe(self.server.start(), self.loop).result(10)
+
+    def stop(self):
+        asyncio.run_coroutine_threadsafe(self.server.stop(), self.loop).result(10)
+        self.loop.call_soon_threadsafe(self.loop.stop)
+        self.thread.join(5)
+        self.loop.close()
+
+
+@unittest.skipUnless(HAVE_CRYPTO, "cryptography is not installed")
+class PlayMinEndToEnd(unittest.TestCase):
+    """The bridge, the real companion_min and the fake Apple TV on loopback, the pairing file read from disk."""
+
+    def setUp(self):
+        import fake_apple_tv
+        self.fake = fake_apple_tv
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.storage = write_pairing(self.tmp.name, [{"info": {"rp_id": "0a0b0c0d0e0f"}, "protocols": {
+            "companion": {"identifier": "9B27F3A6C410", "credentials": fake_apple_tv.CLIENT_CREDENTIALS}}}])
+        self.atv = Atv()
+        for name, value in (("RETRY_PAUSE_SECONDS", 0), ("WAKE_SECONDS", 1.0)):
+            p = mock.patch.object(B, name, value)
+            p.start()
+            self.addCleanup(p.stop)
+        import companion_min
+        self.cm = companion_min
+        for name, value in (("REPLY_SECONDS", 0.5), ("LAUNCH_REPLY_SECONDS", 0.5)):
+            p = mock.patch.object(companion_min, name, value)
+            p.start()
+            self.addCleanup(p.stop)
+        p = mock.patch.object(B, "_load_pyatv_lean", mock.Mock(side_effect=lambda: FakePyatv([Conf(address="127.0.0.1")], self.atv)()))
+        self.lean_loader = p.start()
+        self.addCleanup(p.stop)
+        p = mock.patch.object(B, "_load_pyatv", mock.Mock(side_effect=AssertionError("the full pyatv must not load")))
+        p.start()
+        self.addCleanup(p.stop)
+
+    def serve(self, **kw):
+        server = ServerThread(**kw)
+        self.addCleanup(server.stop)
+        record = dict(MIN_DEVICE, address="127.0.0.1", ids=["7E:B5:15:82:42:13", "9B27F3A6C410"], companion_port=server.port)
+        p = mock.patch.object(B, "lean_lookup", mock.Mock(return_value=record))
+        p.start()
+        self.addCleanup(p.stop)
+        return server.server
+
+    def argv(self):
+        return ["play", "--id", "7E:B5:15:82:42:13", "--address", "127.0.0.1", "--url", URL, "--position", "123.9", "--storage", self.storage]
+
+    def test_a_sleeping_apple_tv_is_woken_and_the_film_is_launched_once_without_pyatv(self):
+        server = self.serve(state=1)
+        rc, doc, raw = run_cli(self.argv())
+        self.assertEqual((rc, doc), (0, {"ok": True, "device": "Living Room"}))
+        self.assertEqual(server.launch_links, [B.deep_link(URL, 123.9)])
+        names = [n for n, _ in server.commands]
+        self.assertEqual(names[:5], ["_systemInfo", "_sessionStart", "TVRCSessionStart", "FetchAttentionState", "FetchLaunchableApplicationsEvent"])
+        self.assertIn("_hidC", names)
+        self.assertLess(names.index("_hidC"), names.index("_launchApp"))
+        self.lean_loader.assert_not_called()
+        self.assertEqual(self.atv.launches, [])
+        phases = json.loads(run_cli.err.splitlines()[-1])["phases"]
+        self.assertEqual(list(phases), ["import", "find", "connect", "apps", "wake", "launch"])
+        self.assertNotIn(self.fake.CLIENT_CREDENTIALS.split(":")[1], raw + run_cli.err)
+
+    def test_an_awake_apple_tv_is_not_woken(self):
+        server = self.serve(state=3)
+        rc, doc, _ = run_cli(self.argv())
+        self.assertEqual((rc, doc["ok"]), (0, True))
+        self.assertNotIn("_hidC", [n for n, _ in server.commands])
+        self.assertEqual(server.launches, 1)
+
+    def test_a_refused_pair_verify_runs_pyatv_and_the_small_client_launches_nothing(self):
+        server = self.serve(verify="error")
+        rc, doc, _ = run_cli(self.argv())
+        self.assertEqual((rc, doc["ok"]), (0, True))
+        self.assertEqual(server.launches, 0)
+        self.assertEqual(len(self.atv.launches), 1)
+
+    def test_an_apple_tv_without_infuse_is_refused_by_the_small_client(self):
+        server = self.serve(apps={"com.apple.TVMusic": "Music"})
+        rc, doc, _ = run_cli(self.argv())
+        self.assertEqual((rc, doc["error"]), (1, "infuse_missing"))
+        self.assertEqual((server.launches, self.atv.launches), (0, []))
+
+    def test_a_launch_that_gets_no_answer_is_a_timeout_and_is_neither_repeated_nor_handed_to_pyatv(self):
+        server = self.serve(state=3, launches=("silent", "ok"))
+        rc, doc, _ = run_cli(self.argv())
+        self.assertEqual((rc, doc["error"]), (1, "timeout"))
+        self.assertEqual(server.launches, 1)
+        self.assertEqual(self.atv.launches, [])
+        self.lean_loader.assert_not_called()
+
+    def test_a_connection_dropped_by_the_launch_is_unreachable_and_is_neither_repeated_nor_handed_to_pyatv(self):
+        server = self.serve(state=3, launches=("drop", "ok"))
+        rc, doc, _ = run_cli(self.argv())
+        self.assertEqual((rc, doc["error"]), (1, "unreachable"))
+        self.assertEqual((server.launches, self.atv.launches), (1, []))
+
+    def test_an_error_reply_to_the_launch_is_retried_once(self):
+        server = self.serve(state=3, launches=("error", "ok"))
+        rc, doc, _ = run_cli(self.argv())
+        self.assertEqual((rc, doc["ok"]), (0, True))
+        self.assertEqual(server.launches, 2)
+        rc, doc, _ = run_cli(self.argv())
+        self.assertEqual(doc["ok"], True)
+
+    def test_two_error_replies_are_refused_and_nothing_else_launches(self):
+        server = self.serve(state=3, launches=("error", "error", "ok"))
+        rc, doc, _ = run_cli(self.argv())
+        self.assertEqual((rc, doc["error"]), (1, "unreachable"))
+        self.assertEqual((server.launches, self.atv.launches), (2, []))
+
+    def test_the_probe_stops_after_the_app_list(self):
+        server = self.serve(state=1)
+        rc, doc, raw = run_cli(["probe", "--id", "7E:B5:15:82:42:13", "--address", "127.0.0.1", "--storage", self.storage])
+        self.assertEqual((rc, doc["ok"], doc["state"], doc["infuse"]), (0, True, "asleep", True))
+        names = [n for n, _ in server.commands]
+        self.assertNotIn("_hidC", names)
+        self.assertNotIn("_launchApp", names)
+        self.assertEqual(server.launches, 0)
+        self.assertEqual(server.state, 1)
+
+
 class Exit(unittest.TestCase):
     def test_the_script_prints_one_flushed_json_line_and_exits_with_the_code_without_the_interpreter_teardown(self):
         for argv, code, ok in (([], 1, False), (["play", "--id", "7EB515824213", "--url", "http://evil.example/x.mp4"], 1, False)):

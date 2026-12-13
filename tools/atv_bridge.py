@@ -8,6 +8,7 @@ the pairing file it reads is the owner's.
 
   atv_bridge.py scan --json [--storage FILE]
   atv_bridge.py play --id ID --url URL --position SECONDS [--address IP] [--storage FILE]
+  atv_bridge.py probe --id ID --address IP [--storage FILE]      (read only: connect, sleep state, app list, close; never wakes or launches)
 
 Both print exactly one JSON line and exit 0 when they could answer:
   scan: {"ok": true, "devices": [{id, name, model, address, ready, reason}]}
@@ -17,6 +18,10 @@ A play error code is one of not_found, not_paired, unreachable, infuse_missing, 
 After a play (and after a refusal, up to where it stopped) it also writes one JSON line on stderr with the seconds each phase took:
 {"phases": {"import": 10.9, "find": 4.6, "connect": 2.1, "apps": 1.2, "wake": 0.0, "launch": 0.4}} (issue #108). It holds numbers only:
 no id, address, url or credential. The service logs it.
+
+When the lean lookup found the Apple TV and its Companion port, a play first runs on tools/companion_min.py (issue #111: no pyatv
+import); any failure before its launch frame starts the pyatv path instead, and none after (a second launch could start the film
+twice). docs/apple-tv.md has the rule and the numbers.
 
 The launch is what home-control's `atvremote --id <id> --protocol companion "launch_app=<deep link>"` does
 (docs/thx-clip.md there): Infuse's x-callback-url, with the film's http URL percent-encoded inside it. The service
@@ -44,6 +49,7 @@ INFUSE_BUNDLE_ID = "com.firecore.infuse"
 SCAN_SECONDS = 6            # mDNS listening time of the pyatv scan (the fallback), after the 14 s it takes to import pyatv
 FIND_SECONDS = 4            # unicast lookup of one known address before a launch
 WAKE_SECONDS = 12           # a sleeping Apple TV refuses the deep link, so wake it and wait (home-control, 2026-12-02)
+PROBE_BUDGET_SECONDS = 20   # the read-only probe of #111
 PLAY_BUDGET_SECONDS = 42    # the whole launch, import included; the service kills the process at 45 s
 RETRY_PAUSE_SECONDS = 3
 MEDIA_URL_RE = re.compile(r"http://(\d{1,3}(?:\.\d{1,3}){3})/media/[A-Za-z0-9._~%-]+(?:/[A-Za-z0-9._~%-]+)*(?:\?t=\d{1,12})?")
@@ -479,7 +485,7 @@ def service_model(stype: str, props: dict):
 
 def discover(listener: Listener) -> list:
     """What pyatv.scan would return for these replies, reduced to what the bridge reports:
-    [{id, name, model (member name), model_text, address, services: {protocol: id}}]."""
+    [{id, name, model (member name), model_text, address, ids, companion, companion_port}]."""
     found, properties = {}, {}   # address -> {name, deep_sleep, internal model, services: [(protocol, id)]}; address -> {type: properties}
     for services, deep_sleep, model_text in listener.responses():
         for s in services:
@@ -488,8 +494,9 @@ def discover(listener: Listener) -> list:
             ident = service_identity(s.type, s.name, s.properties)
             if ident:
                 protocol, name, uid = ident
-                dev = found.setdefault(s.address, {"name": name, "internal": MODEL_BY_INTERNAL_NAME.get(model_text or ""), "services": {}})
+                dev = found.setdefault(s.address, {"name": name, "internal": MODEL_BY_INTERNAL_NAME.get(model_text or ""), "services": {}, "ports": {}})
                 dev["services"].setdefault(protocol, uid)   # a second service of one protocol merges into the first
+                dev["ports"].setdefault(protocol, s.port)
             properties.setdefault(s.address, {})[s.type] = s.properties
     out = []
     for address, dev in found.items():
@@ -505,13 +512,14 @@ def discover(listener: Listener) -> list:
         ident = next((dev["services"][p] for p in PROTOCOL_ORDER if dev["services"].get(p) is not None), None)
         out.append({"id": ident, "name": dev["name"], "model": model, "address": str(address),
                     "model_text": raw if model is None and raw else MODEL_TEXT.get(model, "Unknown"),
-                    "ids": ids, "companion": "companion" in dev["services"]})
+                    "ids": ids, "companion": "companion" in dev["services"], "companion_port": dev["ports"].get("companion")})
     return out
 
 
-def read_pairing(path: str) -> list:
-    """The pairing file as [(identifiers, has Companion credentials)], in file order. Reads JSON only: nothing is kept, printed or
-    saved. A missing file is an empty list; anything that is not the format pyatv 0.18.0 writes raises LeanUnsupported."""
+def _read_pairing_entries(path: str) -> list:
+    """The pairing file as [(identifiers, Companion credentials string or None, stored rp_id or None)], in file order. Reads JSON only:
+    nothing is kept, printed or saved. A missing file is an empty list; anything that is not the format pyatv 0.18.0 writes raises
+    LeanUnsupported (with a fixed word, never a value)."""
     try:
         with open(path, encoding="utf-8") as fh:
             doc = json.load(fh)
@@ -536,8 +544,27 @@ def read_pairing(path: str) -> list:
         creds = protocols.get("companion", {}).get("credentials")
         if creds is not None and not isinstance(creds, str):
             raise LeanUnsupported("pairing file format")
-        out.append((ids, bool(creds)))
+        info = dev.get("info")
+        rp_id = info.get("rp_id") if isinstance(info, dict) else None
+        out.append((ids, creds, rp_id if isinstance(rp_id, str) and rp_id else None))
     return out
+
+
+def read_pairing(path: str) -> list:
+    """The pairing file as [(identifiers, has Companion credentials)], in file order (see _read_pairing_entries)."""
+    return [(ids, bool(creds)) for ids, creds, _rp in _read_pairing_entries(path)]
+
+
+def read_companion_credentials(path: str, ids) -> tuple:
+    """(the Companion credentials string, the stored rp_id or None) of the first device in the pairing file that shares an identifier
+    with `ids`, the same device the ready flag looks at. For companion_min only: the string goes straight to it and is never printed,
+    logged or kept. LeanUnsupported when there is no such device or it has no credentials."""
+    for dev_ids, creds, rp_id in _read_pairing_entries(path):
+        if not dev_ids.isdisjoint(ids):
+            if not creds:
+                raise LeanUnsupported("no credentials")
+            return creds, rp_id
+    raise LeanUnsupported("no device")
 
 
 def lean_devices(listener: Listener, storage_file: str, pairing=None) -> dict:
@@ -694,12 +721,99 @@ async def _launch(atv, link: str, exc) -> None:
         await atv.apps.launch_app(link)
 
 
+# --- The play on the small Companion client (issue #111) ---------------------------------------------------------
+# tools/companion_min.py speaks just the Companion steps a play needs and imports only `cryptography` (about 0.5 s on the Pi Zero W,
+# against 9.5 s for pyatv). It runs first when the lean lookup gave an address and a Companion port. NO DOUBLE LAUNCH: every failure
+# before its launch frame raises CompanionFallback and the pyatv path starts again; once the launch frame is written there is no
+# fallback and no resend after a timeout or a lost connection (a second launch could start the film twice).
+
+MIN_REFUSED_LAUNCH = "the Apple TV refused the link twice"
+
+
+def _load_companion_min():
+    """tools/companion_min.py (it sits next to this file), with its crypto loaded. LeanFallback if that fails for any reason."""
+    try:
+        module = sys.modules.get("companion_min")
+        if module is None:
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("companion_min", os.path.join(os.path.dirname(os.path.abspath(__file__)), "companion_min.py"))
+            module = importlib.util.module_from_spec(spec)
+            sys.modules["companion_min"] = module
+            spec.loader.exec_module(module)
+        module.load_crypto()
+        return module
+    except Exception:  # noqa: BLE001
+        sys.modules.pop("companion_min", None)
+        raise LeanFallback("companion_min import failed") from None
+
+
+async def _play_min(args, record: dict, timer: PhaseTimer) -> dict:
+    """The play on companion_min. `record` is the lean lookup's record of the Apple TV (address, ids, name, Companion port).
+    Raises LeanFallback for every failure before the launch frame (nothing has been launched: pyatv starts again), Refusal for what
+    the Apple TV itself answered (Infuse is missing, the launch was refused twice) and for what is not known after the launch frame
+    went out (timeout, connection lost). `args.stop_after` (code only: "find", "apps") ends it early, as in _play_with."""
+    port = record.get("companion_port")
+    if type(port) is not int or not 0 < port < 65536:
+        raise LeanFallback("no companion port")
+    stop_after = getattr(args, "stop_after", None)
+    if stop_after == "find":
+        return {"ok": True, "device": record["name"], "stopped_after": "find"}
+    with timer.phase("import"):
+        cm = _load_companion_min()
+    try:
+        credentials, rp_id = read_companion_credentials(args.storage, record["ids"])
+    except LeanUnsupported:
+        raise LeanFallback("no readable credentials") from None
+    client = None
+    try:
+        client = cm.CompanionClient(args.address, port, credentials, rp_id)
+        del credentials
+        with timer.phase("connect"):
+            await client.connect()
+        with timer.phase("connect", "state"):
+            state = await client.attention_state()
+        with timer.phase("apps"):
+            apps = await client.app_ids()
+        if INFUSE_BUNDLE_ID not in apps:
+            raise Refusal("infuse_missing", "Infuse is not installed on this Apple TV")
+        if stop_after == "apps":
+            return {"ok": True, "device": record["name"], "stopped_after": "apps",
+                    "state": {1: "asleep", 2: "screensaver", 3: "awake", 4: "idle"}.get(state, "unknown"), "apps": len(apps), "infuse": True}
+        with timer.phase("wake"):
+            if state == cm.STATE_ASLEEP:
+                await client.wake()
+                await client.wait_awake(WAKE_SECONDS)
+        with timer.phase("launch"):
+            await client.launch(deep_link(args.url, args.position), RETRY_PAUSE_SECONDS)
+    except cm.CompanionFallback as e:
+        if client is not None and client.launch_written:   # the module never does this; the rule is held here as well
+            raise Refusal("unreachable", "the connection to the Apple TV failed after the launch was sent") from None
+        raise LeanFallback("companion_min " + e.stage) from None
+    except cm.LaunchRefused:
+        raise Refusal("unreachable", MIN_REFUSED_LAUNCH) from None
+    except cm.LaunchUnconfirmed as e:
+        if e.reason == "timeout":
+            raise Refusal("timeout", "the Apple TV did not confirm the launch in time") from None
+        raise Refusal("unreachable", "the connection to the Apple TV dropped after the launch was sent") from None
+    finally:
+        if client is not None:
+            for step, seconds in client.timings.items():
+                timer.detail["connect_" + step] = seconds
+            await client.aclose()
+    return {"ok": True, "device": record["name"]}
+
+
 async def _play(args, timer: PhaseTimer | None = None) -> dict:
-    """The play, timed phase by phase (issue #108)."""
+    """The play, timed phase by phase (issue #108): the small Companion client first (#111), then pyatv with only Companion, then
+    the full pyatv. Each step runs only when the one before it failed before anything reached the Apple TV's launch."""
     timer = PhaseTimer() if timer is None else timer
     with timer.phase("find", "lookup"):
         record = lean_lookup(args)
     if record is not None:
+        try:
+            return await _play_min(args, record, timer)
+        except LeanFallback:
+            pass
         try:
             with timer.phase("import"):
                 loaded = _load_pyatv_lean()
@@ -779,6 +893,30 @@ async def do_play(args, timer: PhaseTimer | None = None) -> dict:
         raise Refusal("timeout", "the Apple TV did not answer in time") from None
 
 
+async def do_probe(args, timer: PhaseTimer) -> dict:
+    """The read-only probe of #111: look the Apple TV up, connect on companion_min, read the sleep state and the app list, close.
+    No wake and no launch: _play_min is given stop_after="apps", and the launch is never reached. The answer holds numbers and words only."""
+    import asyncio
+    args.stop_after = "apps"
+    record = lean_lookup(args)
+    if record is None:
+        raise Refusal("not_found", "the Apple TV did not answer the lookup or has no credentials")
+    try:
+        out = await asyncio.wait_for(_play_min(args, record, timer), PROBE_BUDGET_SECONDS)
+    except LeanFallback as e:
+        raise Refusal("fallback", str(e)) from None
+    except asyncio.TimeoutError:
+        raise Refusal("timeout", "the probe did not finish in time") from None
+    out.pop("device", None)
+    out["detail"] = {k: round(v, 3) for k, v in sorted(timer.detail.items())}
+    try:
+        import resource
+        out["peak_rss_kb"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    except (ImportError, OSError):
+        pass
+    return out
+
+
 def classify(e: BaseException) -> Refusal:
     """A failure that is not already a Refusal, by exception class name only (no message: it could hold a secret)."""
     name = type(e).__name__
@@ -806,6 +944,10 @@ def parse_args(argv):
     pl.add_argument("--position", default="0")
     pl.add_argument("--address", default=None)
     pl.add_argument("--storage", default=DEFAULT_STORAGE)
+    pr = sub.add_parser("probe")
+    pr.add_argument("--id", required=True)
+    pr.add_argument("--address", required=True)
+    pr.add_argument("--storage", default=DEFAULT_STORAGE)
     return ap.parse_args(argv)
 
 
@@ -840,6 +982,12 @@ def run(argv, timer: PhaseTimer | None = None) -> dict:
             except Exception:  # noqa: BLE001 - whatever the lean scan could not do, the pyatv scan (14 s slower) answers
                 import asyncio
                 return asyncio.run(do_scan(args.storage))
+        if args.cmd == "probe":
+            if not ID_RE.fullmatch(args.id):
+                raise Refusal("bad_request", "id is not a valid Apple TV id")
+            ipaddress.IPv4Address(args.address)
+            import asyncio
+            return asyncio.run(do_probe(args, timer))
         check_play_args(args)
         import asyncio
         return asyncio.run(do_play(args, timer))
