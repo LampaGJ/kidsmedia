@@ -4548,7 +4548,7 @@ test('#109 the episode card: an opaque fill at least 1.3 times as far from the p
   assert.ok(/border-radius: var\(--rep\)/.test(css) && /--rep: clamp\(20px, 3\.4vw, 28px\)/.test(css), 'the corner radius is as it was');
 });
 
-// ======================================================================= #112 (build 5.65.0)
+// ======================================================================= #112 (build 5.66.0)
 test('#112 the player: nothing under it paints, listens or syncs while it plays; its own listeners and observer go with it; the Apple TV popup opens with the last list', () => {
   const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8'), css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8');
   assert.ok(/body\.playing > :not\(\.player\):not\(\.airv\) \{ visibility: hidden; \}/.test(css), 'the page under the player is visibility: hidden while body.playing (the player and the AirPlay probe stay)');
