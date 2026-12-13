@@ -107,7 +107,7 @@ class Base(unittest.TestCase):
         self.hub = S.AtvHub(media_root=self.media, python=sys.executable, bridge="/opt/kidsmedia/tools/atv_bridge.py",
                             storage="/srv/state/pyatv.conf", lock_path=os.path.join(self.tmp, "atv.lock"),
                             runner=self.bridge, route_src=lambda addr: BOX, clock=self.clock, wall=self.wall,
-                            log=self.logs.append)
+                            log=self.logs.append, warm=False)     # the warm launcher has its own tests (WarmLauncher); never a real child here
         self.addCleanup(self.hub.wait_idle, 5)
 
     def seed(self):
@@ -182,7 +182,7 @@ class UrlBuilding(Base):
         self.play()
         self.assertNotIn("?t=", self.bridge.plays()[0][0][self.bridge.plays()[0][0].index("--url") + 1])
         on = S.AtvHub(media_root=self.media, python=sys.executable, lock_path=os.path.join(self.tmp, "b.lock"),
-                      runner=self.bridge, route_src=lambda a: BOX, wall=self.wall, log=quiet, cache_bust=True)
+                      runner=self.bridge, route_src=lambda a: BOX, wall=self.wall, log=quiet, cache_bust=True, warm=False)
         on.devices(refresh=True)
         on.wait_idle(5)
         on.play({"id": LIVING["id"], "path": FILM})
