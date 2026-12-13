@@ -17,7 +17,7 @@ import threading
 import time
 import types
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -159,16 +159,21 @@ class FakePyatv:
 
 
 def run_cli(argv, fake=None):
-    out = io.StringIO()
-    with redirect_stdout(out):
+    """(exit code, the one JSON answer, raw stdout). What the run wrote on stderr is left in run_cli.err (issue #108)."""
+    out, err = io.StringIO(), io.StringIO()
+    with redirect_stdout(out), redirect_stderr(err):
         if fake is None:
             rc = B.main(argv)
         else:
             with mock.patch.object(B, "_load_pyatv", fake):
                 rc = B.main(argv)
+    run_cli.err = err.getvalue()
     lines = out.getvalue().splitlines()
     assert len(lines) == 1, lines          # exactly one JSON line, always
     return rc, json.loads(lines[0]), out.getvalue()
+
+
+run_cli.err = ""
 
 
 PLAY = ["play", "--id", "7E:B5:15:82:42:13", "--address", "192.168.68.20", "--url", URL, "--position", "123.9",
@@ -392,6 +397,118 @@ TV_FACTS = {
     "Apple TV 4K (gen 2)": ("AppleTV11,1", "9B27F3A6C410"),
     "Apple TV 4K (gen 3)": ("AppleTV14,1", "E1D4608B5F93"),
 }
+
+
+class Phases(unittest.TestCase):
+    """Every phase of a play is timed and reported on stderr as one line of numbers (issue #108)."""
+
+    def setUp(self):
+        p = mock.patch.object(B, "RETRY_PAUSE_SECONDS", 0)
+        p.start()
+        self.addCleanup(p.stop)
+        p = mock.patch.object(B, "lean_lookup", mock.Mock(return_value=None))
+        p.start()
+        self.addCleanup(p.stop)
+
+    def phases(self):
+        lines = run_cli.err.splitlines()
+        self.assertEqual(len(lines), 1, lines)
+        return json.loads(lines[0])
+
+    def test_a_play_reports_the_six_phases_in_order_as_numbers_only(self):
+        rc, doc, raw = run_cli(PLAY, FakePyatv([Conf()], Atv(state=Power.Off)))
+        self.assertEqual((rc, doc["ok"]), (0, True))
+        report = self.phases()
+        self.assertEqual(list(report), ["phases"])
+        self.assertEqual(list(report["phases"]), ["import", "find", "connect", "apps", "wake", "launch"])
+        self.assertTrue(all(type(v) in (int, float) and 0 <= v < 5 for v in report["phases"].values()))
+        for text in (run_cli.err, raw):
+            self.assertNotIn(SECRET, text)
+        for private in ("7E:B5", "192.168", "http://", "Living Room"):
+            self.assertNotIn(private, run_cli.err)
+
+    def test_stdout_stays_the_one_json_answer_it_was(self):
+        rc, doc, raw = run_cli(PLAY, FakePyatv([Conf()], Atv()))
+        self.assertEqual(raw, '{"ok":true,"device":"Living Room"}\n')
+
+    def test_a_refusal_reports_the_phases_up_to_where_it_stopped(self):
+        rc, doc, _ = run_cli(PLAY, FakePyatv([Conf()], Atv(installed=("com.apple.TVMusic",))))
+        self.assertEqual(doc["error"], "infuse_missing")
+        self.assertEqual(list(self.phases()["phases"]), ["import", "find", "connect", "apps"])
+        rc, doc, _ = run_cli(PLAY, FakePyatv([]))
+        self.assertEqual(doc["error"], "not_found")
+        self.assertEqual(list(self.phases()["phases"]), ["import", "find"])
+
+    def test_a_request_that_fails_before_any_work_reports_no_phases(self):
+        rc, doc, _ = run_cli(["play", "--id", "x", "--url", URL], FakePyatv([Conf()]))
+        self.assertEqual(doc["error"], "bad_request")
+        self.assertEqual(run_cli.err, "")
+        rc, doc, _ = run_cli(["scan", "--json", "--storage", "/nonexistent/pyatv.conf"], FakePyatv([Conf()]))
+        self.assertEqual(run_cli.err, "")
+
+    def test_a_budget_that_ends_the_play_still_reports_the_time_it_ran(self):
+        with mock.patch.object(B, "PLAY_BUDGET_SECONDS", 0.3):
+            rc, doc, _ = run_cli(PLAY, FakePyatv([Conf()], connect_delay=5))
+        self.assertEqual(doc["error"], "timeout")
+        phases = self.phases()["phases"]
+        self.assertEqual(list(phases), ["import", "find", "connect"])
+        self.assertGreaterEqual(phases["connect"], 0.2)
+
+    def test_the_lean_path_counts_the_lookup_and_the_lookup_by_address_as_find(self):
+        lean = FakePyatv([Conf()], Atv())
+        with mock.patch.object(B, "lean_lookup", mock.Mock(return_value=LEAN_DEVICE)), \
+                mock.patch.object(B, "_load_pyatv_lean", lean):
+            rc, doc, _ = run_cli(PLAY)
+        self.assertEqual((rc, doc["ok"]), (0, True))
+        self.assertEqual(list(self.phases()["phases"]), ["import", "find", "connect", "apps", "wake", "launch"])
+
+    def test_the_timer_adds_up_a_phase_that_runs_twice_and_keeps_the_detail(self):
+        ticks = iter([0.0, 1.0, 1.0, 3.5, 3.5, 4.0])
+        timer = B.PhaseTimer(clock=lambda: next(ticks))
+        with timer.phase("find", "lookup"):
+            pass
+        with timer.phase("find", "scan"):
+            pass
+        with timer.phase("connect"):
+            pass
+        self.assertEqual(timer.seconds, {"find": 3.5, "connect": 0.5})
+        self.assertEqual(timer.detail, {"lookup": 1.0, "scan": 2.5})
+        self.assertEqual(json.loads(timer.line()), {"phases": {"find": 3.5, "connect": 0.5}})
+
+    def test_a_phase_that_raises_is_still_recorded(self):
+        ticks = iter([0.0, 2.0])
+        timer = B.PhaseTimer(clock=lambda: next(ticks))
+        with self.assertRaises(KeyError):
+            with timer.phase("apps"):
+                raise KeyError("x")
+        self.assertEqual(timer.seconds, {"apps": 2.0})
+        self.assertEqual(B.PhaseTimer().line(), "")
+
+    def test_a_warm_play_says_so_and_has_no_import_phase(self):
+        timer = B.PhaseTimer()
+        timer.warm = True
+        timer.seconds = {"find": 1.0}
+        self.assertEqual(json.loads(timer.line()), {"phases": {"find": 1.0}, "warm": True})
+
+    def test_the_probe_hook_stops_before_the_wake_and_the_launch(self):
+        for stop, expected in (("find", []), ("apps", [])):
+            atv, fake = Atv(state=Power.Off), FakePyatv([Conf()])
+            fake.atv = atv
+            args = types.SimpleNamespace(id="7E:B5:15:82:42:13", address="192.168.68.20", url=URL, position=0.0,
+                                         storage="/nonexistent/pyatv.conf", stop_after=stop)
+            timer = B.PhaseTimer()
+            doc = asyncio.run(B._play_with(args, fake(), False, timer))
+            self.assertEqual(doc["stopped_after"], stop)
+            self.assertEqual((atv.launches, atv.woken), ([], 0))
+            self.assertEqual(atv.closed, 0 if stop == "find" else 1)
+            self.assertEqual(fake.connects, [] if stop == "find" else ["7E:B5:15:82:42:13"])
+            self.assertNotIn("wake", timer.seconds)
+            self.assertNotIn("launch", timer.seconds)
+
+    def test_the_command_line_has_no_way_to_set_the_probe_hook(self):
+        rc, doc, _ = run_cli(PLAY + ["--stop-after", "apps"], FakePyatv([Conf()]))
+        self.assertEqual((rc, doc["error"]), (1, "bad_request"))
+
 
 
 def _name(n):

@@ -14,6 +14,9 @@ Both print exactly one JSON line and exit 0 when they could answer:
   play: {"ok": true, "device": "<name>"} or {"ok": false, "error": "<code>", "message": "..."}
 `ready` is true only when the pairing file holds Companion credentials for that device.
 A play error code is one of not_found, not_paired, unreachable, infuse_missing, timeout, bad_request.
+After a play (and after a refusal, up to where it stopped) it also writes one JSON line on stderr with the seconds each phase took:
+{"phases": {"import": 10.9, "find": 4.6, "connect": 2.1, "apps": 1.2, "wake": 0.0, "launch": 0.4}} (issue #108). It holds numbers only:
+no id, address, url or credential. The service logs it.
 
 The launch is what home-control's `atvremote --id <id> --protocol companion "launch_app=<deep link>"` does
 (docs/thx-clip.md there): Infuse's x-callback-url, with the film's http URL percent-encoded inside it. The service
@@ -23,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import contextlib
 import ipaddress
 import json
 import math
@@ -51,6 +55,40 @@ class Refusal(Exception):
         super().__init__(code)
         self.code = code
         self.message = message
+
+
+class PhaseTimer:
+    """Seconds spent in each phase of a play (issue #108): import, find, connect, apps, wake, launch.
+
+    `find` adds the standard-library lookup and the pyatv lookup; `detail` keeps that split (and any other sub-step) for the research
+    probe. A phase that is cut short, by a refusal or by the budget, still records the time it ran. Numbers only."""
+    ORDER = ("import", "find", "connect", "apps", "wake", "launch")
+
+    def __init__(self, clock=time.monotonic):
+        self.clock = clock
+        self.seconds = {}
+        self.detail = {}
+        self.warm = False      # the library was already loaded when the request came (the warm launcher), so `import` is not in it
+
+    @contextlib.contextmanager
+    def phase(self, name: str, detail: str | None = None):
+        start = self.clock()
+        try:
+            yield
+        finally:
+            took = max(self.clock() - start, 0.0)
+            self.seconds[name] = self.seconds.get(name, 0.0) + took
+            if detail:
+                self.detail[detail] = self.detail.get(detail, 0.0) + took
+
+    def line(self) -> str:
+        """The one stderr line, or "" when no phase ran (a refusal before any work)."""
+        if not self.seconds:
+            return ""
+        doc = {"phases": {k: round(self.seconds[k], 2) for k in self.ORDER if k in self.seconds}}
+        if self.warm:
+            doc["warm"] = True
+        return json.dumps(doc, separators=(",", ":"))
 
 
 def deep_link(url: str, position: float) -> str:
@@ -659,51 +697,81 @@ async def _launch(atv, link: str, exc) -> None:
         await atv.apps.launch_app(link)
 
 
-async def _play(args) -> dict:
-    if lean_lookup(args) is not None:
+async def _play(args, timer: PhaseTimer | None = None, preloaded=None) -> dict:
+    """The play. `preloaded` is the lean library the warm launcher imported while the person was choosing (issue #108): the
+    import phase is then not part of this request."""
+    timer = PhaseTimer() if timer is None else timer
+    with timer.phase("find", "lookup"):
+        record = lean_lookup(args)
+    if record is not None:
         try:
-            return await _play_with(args, _load_pyatv_lean(), True)
+            if preloaded is not None:
+                timer.warm = True
+                loaded = preloaded
+            else:
+                with timer.phase("import"):
+                    loaded = _load_pyatv_lean()
+            return await _play_with(args, loaded, True, timer)
         except LeanFallback:
             _forget_pyatv()
-    return await _play_with(args, _load_pyatv(), False)
+    with timer.phase("import"):
+        loaded = _load_pyatv()
+    return await _play_with(args, loaded, False, timer)
 
 
-async def _play_with(args, loaded, lean: bool) -> dict:
+async def _play_with(args, loaded, lean: bool, timer: PhaseTimer | None = None) -> dict:
     """The launch. `lean`: pyatv holds only Companion, so the Apple TV is looked up by its address (the id was checked by
-    lean_lookup) and anything unexpected before the connect raises LeanFallback."""
+    lean_lookup) and anything unexpected before the connect raises LeanFallback.
+
+    `args.stop_after` (set only by code, never by the command line or the warm request: the research probe in
+    claudedocs/research/2026-12-12-atv-play-latency/) ends the play after that phase and closes the connection, so a probe can time
+    the import, find, connect and app list on a real Apple TV without a wake or a launch."""
     import asyncio
+    timer = PhaseTimer() if timer is None else timer
+    stop_after = getattr(args, "stop_after", None)
     pyatv, exc, Protocol, PowerState, FileStorage = loaded
     loop = asyncio.get_running_loop()
     storage = FileStorage(args.storage, loop)
     await storage.load()
+    with timer.phase("find", "scan"):
+        if lean:
+            confs = await pyatv.scan(loop, timeout=FIND_SECONDS, hosts=[args.address], storage=storage)
+            conf = next((c for c in confs if str(c.address) == args.address), None)
+        else:
+            confs = await pyatv.scan(loop, timeout=FIND_SECONDS, identifier=args.id,
+                                     hosts=[args.address] if args.address else None, storage=storage)
+            conf = next((c for c in confs if args.id in c.all_identifiers), None)
     if lean:
-        confs = await pyatv.scan(loop, timeout=FIND_SECONDS, hosts=[args.address], storage=storage)
-        conf = next((c for c in confs if str(c.address) == args.address), None)
         svc = conf.get_service(Protocol.Companion) if conf is not None else None
         if svc is None or not svc.credentials:
             raise LeanFallback("lean lookup found nothing to connect to")
     else:
-        confs = await pyatv.scan(loop, timeout=FIND_SECONDS, identifier=args.id,
-                                 hosts=[args.address] if args.address else None, storage=storage)
-        conf = next((c for c in confs if args.id in c.all_identifiers), None)
         if conf is None:
             raise Refusal("not_found", "the Apple TV did not answer the lookup")
         svc = conf.get_service(Protocol.Companion)
         if svc is None or not svc.credentials:
             raise Refusal("not_paired", "no Companion credentials for this Apple TV")
+    if stop_after == "find":
+        return {"ok": True, "device": conf.name, "stopped_after": "find"}
     try:
-        atv = await pyatv.connect(conf, loop, storage=storage)
+        with timer.phase("connect"):
+            atv = await pyatv.connect(conf, loop, storage=storage)
     except (exc.AuthenticationError, exc.NoCredentialsError, exc.InvalidCredentialsError):
         raise Refusal("not_paired", "the Apple TV did not accept the stored credentials") from None
     try:
         try:
-            apps = await atv.apps.app_list()
+            with timer.phase("apps"):
+                apps = await atv.apps.app_list()
         except exc.NotSupportedError:
             apps = None
         if apps is not None and not any(a.identifier == INFUSE_BUNDLE_ID for a in apps):
             raise Refusal("infuse_missing", "Infuse is not installed on this Apple TV")
-        await _wake(atv, PowerState)
-        await _launch(atv, deep_link(args.url, args.position), exc)
+        if stop_after == "apps":
+            return {"ok": True, "device": conf.name, "stopped_after": "apps"}
+        with timer.phase("wake"):
+            await _wake(atv, PowerState)
+        with timer.phase("launch"):
+            await _launch(atv, deep_link(args.url, args.position), exc)
     finally:
         pending = atv.close()
         if pending:
@@ -711,10 +779,10 @@ async def _play_with(args, loaded, lean: bool) -> dict:
     return {"ok": True, "device": conf.name}
 
 
-async def do_play(args) -> dict:
+async def do_play(args, timer: PhaseTimer | None = None, preloaded=None) -> dict:
     import asyncio
     try:
-        return await asyncio.wait_for(_play(args), PLAY_BUDGET_SECONDS)
+        return await asyncio.wait_for(_play(args, timer, preloaded), PLAY_BUDGET_SECONDS)
     except asyncio.TimeoutError:
         raise Refusal("timeout", "the Apple TV did not answer in time") from None
 
@@ -749,7 +817,29 @@ def parse_args(argv):
     return ap.parse_args(argv)
 
 
-def run(argv) -> dict:
+def check_play_args(args):
+    """The checks every play goes through, from the command line or from the warm launcher's request; raises Refusal or ValueError."""
+    if not ID_RE.fullmatch(args.id):
+        raise Refusal("bad_request", "id is not a valid Apple TV id")
+    args.url = check_url(args.url)
+    args.position = check_position(args.position)
+    if args.address is not None:
+        ipaddress.IPv4Address(args.address)
+    return args
+
+
+def answer_for(e: BaseException) -> dict:
+    """The one JSON answer for a play that ended in `e`: a refusal as it is, a bad address as bad_request, anything else by class name."""
+    if isinstance(e, Refusal):
+        return {"ok": False, "error": e.code, "message": e.message}
+    if isinstance(e, ValueError):
+        return {"ok": False, "error": "bad_request", "message": "address must be an IPv4 address"}
+    r = classify(e)   # one JSON line out, whatever went wrong; class name only
+    return {"ok": False, "error": r.code, "message": r.message}
+
+
+def run(argv, timer: PhaseTimer | None = None) -> dict:
+    timer = PhaseTimer() if timer is None else timer
     try:
         args = parse_args(argv)
         if args.cmd == "scan":
@@ -758,27 +848,26 @@ def run(argv) -> dict:
             except Exception:  # noqa: BLE001 - whatever the lean scan could not do, the pyatv scan (14 s slower) answers
                 import asyncio
                 return asyncio.run(do_scan(args.storage))
-        if not ID_RE.fullmatch(args.id):
-            raise Refusal("bad_request", "id is not a valid Apple TV id")
-        args.url = check_url(args.url)
-        args.position = check_position(args.position)
-        if args.address is not None:
-            ipaddress.IPv4Address(args.address)
+        check_play_args(args)
         import asyncio
-        return asyncio.run(do_play(args))
-    except Refusal as r:
-        return {"ok": False, "error": r.code, "message": r.message}
-    except ValueError:
-        return {"ok": False, "error": "bad_request", "message": "address must be an IPv4 address"}
-    except Exception as e:  # noqa: BLE001 - one JSON line out, whatever went wrong; class name only
-        r = classify(e)
-        return {"ok": False, "error": r.code, "message": r.message}
+        return asyncio.run(do_play(args, timer))
+    except Exception as e:  # noqa: BLE001
+        return answer_for(e)
+
+
+def write_answer(out: dict, timer: PhaseTimer) -> int:
+    """The JSON answer on stdout and, when a phase ran, the phase line on stderr. The exit code only says whether it worked."""
+    sys.stdout.write(json.dumps(out, separators=(",", ":")) + "\n")
+    line = timer.line()
+    if line:
+        sys.stderr.write(line + "\n")
+    return 0 if out.get("ok") else 1
 
 
 def main(argv=None) -> int:
-    out = run(sys.argv[1:] if argv is None else argv)
-    sys.stdout.write(json.dumps(out, separators=(",", ":")) + "\n")
-    return 0 if out.get("ok") else 1   # the JSON line carries the reason; the exit code only says whether it worked
+    timer = PhaseTimer()
+    out = run(sys.argv[1:] if argv is None else argv, timer)
+    return write_answer(out, timer)
 
 
 if __name__ == "__main__":
