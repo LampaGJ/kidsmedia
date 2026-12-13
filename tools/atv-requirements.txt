@@ -27,7 +27,9 @@ pycparser==3.12
 pydantic==2.14.4
 pydantic_core==2.50.5
 requests==2.34.2
-srptools==2.0.0
+# srptools stays below 2: 2.0 made "private" keyword-only, and pyatv 0.18.0 still passes it positionally, so pairing fails with
+# "SRPClientSession.__init__() takes 2 positional arguments but 3 were given". Playing is not affected (it does not use SRP).
+srptools==1.0.1
 tabulate==0.10.0
 tinytag==2.3.2
 typing-inspection==0.4.5
