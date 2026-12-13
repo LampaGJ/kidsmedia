@@ -370,8 +370,9 @@ const metaSpans = (parts) => h('span', { class: 'epmeta' }, factNodes(parts));
  *  chips wrap together with it and never sit alone on a line. */
 function movieFacts(parts, chipNodes) {
   const ps = parts.filter((x) => x !== null && x !== undefined && x !== '' && x !== 0);
-  const pieces = ps.map((x, i) => (i < ps.length - 1 ? [h('span', { class: 'nw' }, x + ' -'), ' '] : [h('span', { class: 'nw' }, String(x), ...chipNodes)])).flat();
-  return h('p', { class: 'meta mfacts' }, ...(pieces.length ? pieces : [h('span', { class: 'nw' }, ...chipNodes)]));
+  const box = chipNodes.length ? [h('span', { class: 'factchips' }, ...chipNodes)] : [];   // #109: the chips share one box as tall as the facts line, centred in it, so they sit level with the words at any font size
+  const pieces = ps.map((x, i) => (i < ps.length - 1 ? [h('span', { class: 'nw' }, x + ' -'), ' '] : [h('span', { class: 'nw' }, String(x), ...box)])).flat();
+  return h('p', { class: 'meta mfacts' }, ...(pieces.length ? pieces : [h('span', { class: 'nw' }, ...box)]));
 }
 
 // ------------------------------------------------------------------ play --

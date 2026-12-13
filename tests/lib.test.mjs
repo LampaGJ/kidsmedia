@@ -4396,3 +4396,12 @@ test('#109 icons: the Apple TV button and the AirPlay buttons use the new glyphs
   assert.ok(/icon\('airplayaudio'\), label \?/.test(src), 'airplayBtn (the player bar, the movie row, the episode cards) draws AirPlay Audio');
 });
 
+// #109-C3: the rating pills
+test('#109 static: the movie page\'s score pills are one step bigger and centred on the facts line by a box as tall as the line', () => {
+  const css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8'), bare = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.ok(/\.mfacts \.factchips \{ display: inline-flex; align-items: center; vertical-align: top; height: 1lh; \}/.test(bare), 'the box: one line tall, its chips centred, taking the line\'s top');
+  assert.ok(/\.mfacts \.chip \{ margin-left: 12px; padding: 6px 20px; font-size: calc\(var\(--fs-small\) \* 1\.25\); \}/.test(bare), 'a quarter more font, padding 6/20 (it was 4/16)');
+  assert.ok(/\.chip \{ display: inline-flex; align-items: center; padding: 4px 16px;[^}]*font-size: var\(--fs-small\);/.test(bare), 'the chip in search results is as it was');
+  assert.ok(/class: 'factchips'/.test(APP105) && /const box = chipNodes\.length \? \[h\('span', \{ class: 'factchips' \}, \.\.\.chipNodes\)\] : \[\];/.test(APP105), 'the chips of the last fact share one box, still inside its nowrap piece');
+});
+

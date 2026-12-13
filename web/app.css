@@ -641,7 +641,9 @@ svg[data-g="dice"] path { fill-rule: evenodd; }   /* #81: the pips are holes: th
   .showinfo .resume .rsub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* one line: the episode and the time */
   #show .tiles { margin-top: 18px; }
 }
-.mfacts .chip { margin-left: 10px; vertical-align: .1em; }                   /* the movie page: the score chips end the facts line */
+/* the movie page: the score chips end the facts line. #109: one size step up (a quarter more font, 5 px more padding each side). .chips is a box as tall as one line of the facts (1lh, taking the line's own top) that centres its chips, so a chip's middle is the line's middle whatever the font size is (it sat 5.5 px low at 768 px). */
+.mfacts .factchips { display: inline-flex; align-items: center; vertical-align: top; height: 1lh; }
+.mfacts .chip { margin-left: 12px; padding: 6px 20px; font-size: calc(var(--fs-small) * 1.25); }
 /* a phone on its side (about 390 px tall): the episode tiles lie down, still left and words right, two across, so the list starts
    in view instead of three screens of poster-sized cards below it */
 @media (orientation: landscape) and (max-height: 500px) {
