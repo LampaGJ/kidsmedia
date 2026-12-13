@@ -521,6 +521,14 @@ class LeanScan(unittest.TestCase):
             with self.assertRaises(B.LeanUnsupported, msg=text):
                 B.read_pairing(path)
 
+    def test_a_pairing_file_it_cannot_read_fails_before_any_listening(self):
+        path = os.path.join(self.tmp.name, "bad.conf")
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write("{broken")
+        with mock.patch.object(B, "listen", mock.Mock(side_effect=AssertionError("must not listen"))):
+            with self.assertRaises(B.LeanUnsupported):
+                B.lean_scan(path)
+
     def test_no_pairing_file_means_nothing_is_ready(self):
         self.assertEqual(B.read_pairing(self.nofile), [])
         self.assertEqual({d["ready"] for d in self.devices(whole_lan())}, {False})

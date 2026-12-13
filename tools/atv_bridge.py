@@ -505,9 +505,9 @@ def read_pairing(path: str) -> list:
     return out
 
 
-def lean_devices(listener: Listener, storage_file: str) -> dict:
+def lean_devices(listener: Listener, storage_file: str, pairing=None) -> dict:
     """The scan answer from what the listener heard and the pairing file. Same fields, same order, same rules as do_scan."""
-    pairing = read_pairing(storage_file)
+    pairing = read_pairing(storage_file) if pairing is None else pairing
     devices = []
     for dev in discover(listener):
         if not is_apple_tv_model(dev["model"]):
@@ -521,9 +521,10 @@ def lean_devices(listener: Listener, storage_file: str) -> dict:
 
 
 def lean_scan(storage_file: str, seconds: float = LEAN_SCAN_SECONDS) -> dict:
+    pairing = read_pairing(storage_file)    # first: a file this scan cannot read falls back at once, not after the listening
     listener = Listener()
     listen(seconds, listener)
-    return lean_devices(listener, storage_file)
+    return lean_devices(listener, storage_file, pairing)
 
 
 # --- The play without the whole of pyatv (issue #106) ------------------------------------------------------------
