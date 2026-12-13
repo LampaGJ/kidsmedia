@@ -14,7 +14,7 @@ import {
   ctlState, ctlStep, ctlReveals, clickSwallowed, seekFraction, seekTime, keySeek, bufferedFraction,
   // the Apple TV hand-off (#105)
   ctlHold, ATV_DEVICES_URL, ATV_PLAY_URL, ATV_GET_TIMEOUT_MS, ATV_PLAY_TIMEOUT_MS, atvHandoffPosition, parseAtvDevices, parseAtvPlay, atvPlayBody, atvPollDelay, atvPlayFailText, atvPopupModel, atvPopupPlace,
-  dockInert,
+  ATV_DONE_BEAT_MS, atvSavedPosition, atvAnchorPlace, dockInert,
   // magic mode: the wand
   cutoutBox, cutoutFrame, magicEntryUrl, magicStep, magicLook, magicReleases, magicRateState, magicRateStep, MAGIC_RATE_WINDOW_MS, magicSaveDetail, emitMagicSave,
   // magic mode: the scenes
@@ -423,30 +423,24 @@ function settleStage() {
   burst(st, 'settle', 480); sfx('fullscreen-enter');
 }
 /**
- * The Apple TV button's popup and the hand-off (#105). The popup is a child of the bar and sits above it, so the bar's own layout never changes. The PRESS on the button opens it at once: the cached list
- * first, then one scan asked for and polled by the rule in lib.js (atvPollDelay); nothing else on the page ever asks for a scan, so a player that merely opens never loads the box. A tap on a ready row posts
- * { id, path, position } to the box. Only an ok answer pauses the film, saves the place, makes a sound and closes the player onto the page it came from; a refusal leaves the film playing and the popup open
- * with the box's own words on that row. hold(true) keeps the controls shown while the popup is open; hold(false) lets the clock run again. Returns { stop } for the player's teardown.
+ * The Apple TV popup and the hand-off (#105, #109). ONE popup machine for the two places it hangs: the player's bar and a page's own button (the movie page's row, an episode card). It owns the list, the scan, the polling
+ * and the refusal rows; the place it lives in is injected: mount(pop, scrim) puts them in the DOM, place(pop, target) positions the popup, hold(on) keeps a screen's chrome shown while it is open (the player's controls),
+ * position(target) is the start place in seconds, canSend() says whether the screen under it is still there, and played({ id, close, mark }) is what a success means there. target = { btn, path() }: the button the popup hangs
+ * from and the file it sends. The PRESS opens the popup (the cached list first, then one scan asked for and polled by the rule in lib.js (atvPollDelay)); nothing else on the page ever asks for a scan. A tap on a ready row
+ * posts { id, path, position } to the box. Only an ok answer calls played; a refusal leaves the popup open with the box's own words on that row. Returns { toggle, open, close, place, stop, isOpen }.
  */
-function atvPicker({ btn, bar, stage, video, path, hold }) {
+function atvPicker({ id, mount, place: placeAt, hold = () => {}, position, canSend, played, scrimOn = 'pointerdown' }) {
   const msg = h('p', { class: 'patv-msg', role: 'status' }), rowsEl = h('div', { class: 'patv-list' }), more = h('p', { class: 'patv-more' });
-  const pop = h('div', { class: 'patv', id: 'patv', role: 'group', 'aria-label': 'Apple TVs', hidden: true }, msg, rowsEl, more);
-  const scrim = h('div', { class: 'patv-scrim', hidden: true });                   // an outside press closes the popup and goes no further; it sits under the bar and the X, over the picture
-  bar.append(pop); bar.before(scrim);
-  btn.setAttribute('aria-controls', 'patv'); btn.setAttribute('aria-expanded', 'false');
-  const st = { open: false, loaded: false, failed: false, scanning: false, gaveUp: false, devices: [], sending: null, fails: {} };
-  let gen = 0, timer = 0, abort = null, sig = '', lastDown = -1e9;
+  const pop = h('div', { class: 'patv', id, role: 'group', 'aria-label': 'Apple TVs', hidden: true }, msg, rowsEl, more);
+  const scrim = h('div', { class: 'patv-scrim', hidden: true });                   // an outside press closes the popup and goes no further
+  mount(pop, scrim);
+  const st = { open: false, loaded: false, failed: false, scanning: false, gaveUp: false, devices: [], sending: null, sent: null, fails: {} };
+  let gen = 0, timer = 0, abort = null, sig = '', target = null, beat = 0;
   const spin = () => h('i', { class: 'patv-spin', 'aria-hidden': 'true' });
-  const place = () => {
-    if (!st.open) return;
-    const b = bar.getBoundingClientRect(), t = btn.getBoundingClientRect(), s = stage.getBoundingClientRect();
-    const p = atvPopupPlace({ barLeft: b.left, barRight: b.right, barTop: b.top, btnLeft: t.left, btnRight: t.right, topLimit: s.top });
-    if (!p) return;
-    pop.style.width = p.width + 'px'; pop.style.right = p.right + 'px'; pop.style.maxHeight = p.maxHeight + 'px'; pop.style.setProperty('--caret', p.caret + 'px');
-  };
+  const place = () => { if (st.open && target) placeAt(pop, target); };
   const rowEl = (r) => h('button', { class: 'patv-row', type: 'button', 'data-id': r.id, 'data-state': r.state, disabled: r.disabled, 'aria-busy': r.state === 'sending' ? 'true' : null,
     onpointerdown: () => { if (!r.disabled) sfx('menu-choose'); }, onclick: () => pick(r.id) },
-  h('span', { class: 'patv-name' }, r.name), r.model ? h('span', { class: 'patv-model' }, r.model) : null, r.note ? h('span', { class: 'patv-note' }, r.note) : null, r.fail ? h('span', { class: 'patv-fail' }, r.fail) : null);
+  h('span', { class: 'patv-name' }, r.name), r.model ? h('span', { class: 'patv-model' }, r.model) : null, r.note ? h('span', { class: 'patv-note' }, r.note) : null, r.fail ? h('span', { class: 'patv-fail' }, r.fail) : null, r.ok ? h('span', { class: 'patv-ok' }, r.ok) : null);
   const paint = () => {                                                              // only when the words or rows changed: a row under a finger is never replaced by a poll that found nothing new
     const m = atvPopupModel(st), s = JSON.stringify(m);
     if (s === sig) return;
@@ -475,7 +469,7 @@ function atvPicker({ btn, bar, stage, video, path, hold }) {
   };
   const run = async () => {
     const my = ++gen; abort = new AbortController();
-    Object.assign(st, { loaded: false, failed: false, scanning: false, gaveUp: false, fails: st.sending ? st.fails : {} });
+    Object.assign(st, { loaded: false, failed: false, scanning: false, gaveUp: false, sent: null, fails: st.sending ? st.fails : {} });
     sig = ''; paint();
     await load(false, my); if (my !== gen) return;                                   // 1. the cached list, at once; a failure is not shown yet: the scan may still answer
     const t0 = performance.now();
@@ -490,37 +484,73 @@ function atvPicker({ btn, bar, stage, video, path, hold }) {
   };
   const close = () => {
     if (!st.open) return;
-    st.open = false; gen++; clearTimeout(timer); if (abort) abort.abort();
-    pop.hidden = true; scrim.hidden = true; btn.setAttribute('aria-expanded', 'false'); hold(false);
+    st.open = false; gen++; clearTimeout(timer); clearTimeout(beat); if (abort) abort.abort();
+    pop.hidden = true; scrim.hidden = true; if (target) target.btn.setAttribute('aria-expanded', 'false'); hold(false);
   };
-  const open = () => {
+  const open = (t) => {
     if (st.open) return;
-    st.open = true; sfx('menu-choose');
-    pop.hidden = false; scrim.hidden = false; btn.setAttribute('aria-expanded', 'true'); hold(true); place(); run();
+    target = t; st.open = true; sfx('menu-choose');
+    t.btn.setAttribute('aria-controls', id);
+    pop.hidden = false; scrim.hidden = false; t.btn.setAttribute('aria-expanded', 'true'); hold(true); place(); run();
   };
-  const pick = async (id) => {
-    const d = st.devices.find((x) => x.id === id);
-    if (!d || !d.ready || st.sending || video.dataset.closed) return;
-    st.sending = id; st.fails = {}; paint();
-    const position = atvHandoffPosition(video.currentTime, video.duration);          // taken now: the film plays on while the box talks to the Apple TV
-    const r = await call(ATV_PLAY_URL, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(atvPlayBody(id, path, position)) }, ATV_PLAY_TIMEOUT_MS, null);
+  const pick = async (rowId) => {
+    const d = st.devices.find((x) => x.id === rowId), t = target;
+    if (!d || !d.ready || st.sending || st.sent || !t || !canSend()) return;
+    st.sending = rowId; st.fails = {}; paint();
+    const at = position(t);                                                          // taken now: a film in the player plays on while the box talks to the Apple TV
+    const r = await call(ATV_PLAY_URL, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(atvPlayBody(rowId, t.path(), at)) }, ATV_PLAY_TIMEOUT_MS, null);
     st.sending = null;
     const res = r.error ? { ok: false, error: r.error, message: '' } : parseAtvPlay(r.json);
-    if (res.ok) {                                                                    // the Apple TV took the launch: only now does the film leave this screen
-      if (video.dataset.closed || !S.player || S.player.video !== video) return;     // the child already left the player: the Apple TV plays, nothing here is left to close
-      if (S.flushPos) S.flushPos();                                                  // this device's place is saved first
-      video.pause(); close(); sfx('favorite-on'); goBack();
+    if (res.ok) {                                                                    // the Apple TV took the launch
+      played({ id: rowId, close, mark: () => { gen++; clearTimeout(timer); if (abort) abort.abort(); st.sent = rowId; st.scanning = false; paint(); }, later: (ms) => { beat = setTimeout(close, ms); } });
       return;
     }
-    st.fails = { [id]: atvPlayFailText(res) }; sfx('error'); paint();                // the film plays on, the popup stays, the row says why in the box's words
+    st.fails = { [rowId]: atvPlayFailText(res) }; sfx('error'); paint();             // the popup stays, the row says why in the box's words
   };
-  const toggle = () => (st.open ? close() : open());
-  btn.addEventListener('pointerdown', (e) => { if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return; lastDown = performance.now(); toggle(); });   // the press itself, not the click after the release
-  btn.addEventListener('click', () => { if (performance.now() - lastDown >= 700) toggle(); });                                                                   // a keyboard or a screen reader sends a click and no press
-  scrim.addEventListener('pointerdown', (e) => { e.preventDefault(); close(); });
-  bar.addEventListener('keydown', (e) => { if (e.key === 'Escape' && st.open) { e.preventDefault(); close(); btn.focus(); } });
-  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(place).observe(stage);   // a turn, a resize or a full-screen change moves the bar: the popup follows it
-  return { stop: () => { st.open = false; gen++; clearTimeout(timer); if (abort) abort.abort(); } };
+  const toggle = (t) => (st.open && target && target.btn === t.btn ? close() : open(t));
+  scrim.addEventListener(scrimOn, (e) => { e.preventDefault(); close(); });   // on a page the scrim closes on the click, not the press: it must still be there for the click that ends the tap, or that click would land on the card under it
+  return { toggle, open, close, place, isOpen: () => st.open, contains: (n) => pop.contains(n) || n === scrim, stop: () => { st.open = false; gen++; clearTimeout(timer); clearTimeout(beat); if (abort) abort.abort(); } };
+}
+/** The press itself opens the popup, not the click after the release; a keyboard or a screen reader sends a click and no press (the player's rule, #105). */
+function pressToggle(btn, toggle) {
+  let lastDown = -1e9;
+  btn.addEventListener('pointerdown', (e) => { if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return; lastDown = performance.now(); toggle(); });
+  btn.addEventListener('click', () => { if (performance.now() - lastDown >= 700) toggle(); });
+}
+/**
+ * The Apple TV popup on a page (#109): one for the whole page, built on the first tap. It hangs from the tapped button, solid, over the page; the player is not opened. The start place is this page's own saved place for
+ * the file (0 when there is none). A success keeps the page, says "Playing on <name>" in the row, makes the player's success sound and closes the popup after a short beat (ATV_DONE_BEAT_MS).
+ */
+let pageAtv = null;
+function pageAtvPicker() {
+  if (pageAtv) return pageAtv;
+  const root = document.documentElement;
+  pageAtv = atvPicker({
+    id: 'patv-page', scrimOn: 'click',
+    mount: (pop, scrim) => { pop.classList.add('onpage'); scrim.classList.add('onpage'); document.body.append(scrim, pop); },
+    place: (pop, t) => {
+      const r = t.btn.getBoundingClientRect(), p = atvAnchorPlace({ btnLeft: r.left, btnRight: r.right, btnTop: r.top, btnBottom: r.bottom, vw: root.clientWidth, vh: root.clientHeight });
+      if (!p) return;
+      pop.dataset.side = p.side; pop.style.width = p.width + 'px'; pop.style.left = p.left + 'px'; pop.style.maxHeight = p.maxHeight + 'px'; pop.style.setProperty('--caret', p.caret + 'px');
+      pop.style.top = p.top != null ? p.top + 'px' : 'auto'; pop.style.bottom = p.bottom != null ? p.bottom + 'px' : 'auto';
+    },
+    position: (t) => atvSavedPosition(S.ps.state(), t.path()),
+    canSend: () => !S.playing,
+    played: ({ mark, later }) => { mark(); sfx('favorite-on'); later(ATV_DONE_BEAT_MS); },   // the page stays: nothing to close but the popup, and it waits a beat so the row's words are read
+  });
+  const replace = () => pageAtv.place();
+  addEventListener('scroll', replace, { passive: true }); addEventListener('resize', replace);
+  addEventListener('hashchange', () => pageAtv.close());   // a page change (Back, a swipe, a link) takes the popup with it
+  document.addEventListener('pointerdown', (e) => { if (pageAtv.isOpen() && !pageAtv.contains(e.target) && !(e.target.closest && e.target.closest('.atvpick'))) pageAtv.close(); }, true);   // a press anywhere else (the search button sits above the scrim) closes it
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pageAtv.isOpen()) { e.preventDefault(); pageAtv.close(); } });
+  return pageAtv;
+}
+/** An Apple TV button for a page (#109): opens the popup from itself, never the player. getPath() is the file it sends (the movie page's follows the resume target). */
+function atvPageBtn(getPath, cls, label) {
+  const b = h('button', { type: 'button', class: 'atvpick ' + cls, 'aria-label': 'Apple TV', 'aria-haspopup': 'true', 'aria-expanded': 'false' },
+    icon('appletv'), label ? h('span', { class: 'bl' }, label) : null);
+  b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); pageAtvPicker().toggle({ btn: b, path: getPath }); });
+  return b;
 }
 function openPlayer(m, path, link) {
   stopPrompt();
@@ -623,7 +653,30 @@ function openPlayer(m, path, link) {
     if (swallow) { e.preventDefault(); e.stopPropagation(); }   // capture phase on the layer: nothing under the finger sees this click
   }, true);
   // the Apple TV popup (#105): while it is open the controls stay shown (hold, as the seek bar does) and let go with a tap's clock when it closes
-  const atv = atvPicker({ btn: tvBtn, bar: ctl.querySelector('.pbar'), stage, video, path, hold: (on) => { atvHeld = on; step(on ? 'hold' : 'tap'); } });
+  const bar = ctl.querySelector('.pbar');
+  const atv = atvPicker({
+    id: 'patv',
+    mount: (pop, scrim) => { bar.append(pop); bar.before(scrim); },                  // the popup is a child of the bar and sits above it, so the bar's own layout never changes; the scrim sits under the bar and the X, over the picture
+    place: (pop, t) => {
+      const b = bar.getBoundingClientRect(), r = t.btn.getBoundingClientRect(), s = stage.getBoundingClientRect();
+      const p = atvPopupPlace({ barLeft: b.left, barRight: b.right, barTop: b.top, btnLeft: r.left, btnRight: r.right, topLimit: s.top });
+      if (!p) return;
+      pop.style.width = p.width + 'px'; pop.style.right = p.right + 'px'; pop.style.maxHeight = p.maxHeight + 'px'; pop.style.setProperty('--caret', p.caret + 'px');
+    },
+    hold: (on) => { atvHeld = on; step(on ? 'hold' : 'tap'); },
+    position: () => atvHandoffPosition(video.currentTime, video.duration),
+    canSend: () => !video.dataset.closed,
+    played: ({ close }) => {                                                          // the Apple TV took the launch: only now does the film leave this screen
+      if (video.dataset.closed || !S.player || S.player.video !== video) return;     // the child already left the player: the Apple TV plays, nothing here is left to close
+      if (S.flushPos) S.flushPos();                                                  // this device's place is saved first
+      video.pause(); close(); sfx('favorite-on'); goBack();
+    },
+  });
+  const atvTarget = { btn: tvBtn, path: () => path };
+  tvBtn.setAttribute('aria-controls', 'patv');
+  pressToggle(tvBtn, () => atv.toggle(atvTarget));
+  bar.addEventListener('keydown', (e) => { if (e.key === 'Escape' && atv.isOpen()) { e.preventDefault(); atv.close(); tvBtn.focus(); } });
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => atv.place()).observe(stage);   // a turn, a resize or a full-screen change moves the bar: the popup follows it
   ctl.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') step('tap'); });                                       // a Mac pointer moving shows them too
   const paintPlay = () => { const on = !video.paused && !video.ended; big.dataset.state = on ? 'playing' : 'paused'; big.setAttribute('aria-label', on ? 'Pause' : 'Play'); };
   video.addEventListener('play', paintPlay);
@@ -962,18 +1015,21 @@ function resumeNodes(rec) {
 function openMovie(rec) {
   const page = $('#movie');
   const [f0, ...more] = rec.files;
-  // One row, always: [Play (grows) | Restart | AirPlay] (#36). The three nodes are built once; a paint only changes attributes and, when the state changes, the
+  // One row, always: [Play (grows) | Restart | Apple TV | AirPlay] (#36, #109). The nodes are built once; a paint only changes attributes and, when the state changes, the
   // Play label, so a sync never re-inserts a node (and never restarts an entrance). Restart keeps its slot when there is nothing to restart (dimmed, no href).
+  // The Apple TV button opens its popup from itself (never the player) and sends the file Play would play, from this page's saved place for it.
   const play = h('a', { class: 'mplay', draggable: 'false' });
   const restart = h('a', { class: 'restart', draggable: 'false', 'aria-disabled': 'true', tabindex: '-1' }, icon('restart'), h('span', { class: 'bl' }, 'Restart'));
-  const air = airplayBtn(f0.path, 'airbtn', 'AirPlay');
-  const actions = h('div', { class: 'actions mrow' }, play, restart, air);
+  const air = airplayBtn(f0.path, 'airbtn');   // #109: icon only, like the Apple TV button before it: four buttons and a labelled pair would leave Play no room
+  let curPath = f0.path;
+  const tvb = atvPageBtn(() => curPath, 'tvrow');
+  const actions = h('div', { class: 'actions mrow' }, play, restart, tvb, air);
   let shown = null;
   const paint = () => {
     const state = S.ps.state();
     const tg = unfinishedPaths(rec, state).length ? resumeTarget('movie', rec, state) : null;
     const key = tg ? 'r' + tg.path + '|' + clock(tg.t) : 'p';
-    air.dataset.path = tg ? tg.path : f0.path;
+    air.dataset.path = curPath = tg ? tg.path : f0.path;
     if (key === shown) return;
     shown = key;
     play.href = playHash(tg ? tg.path : f0.path) + '?resume=1';
@@ -1078,7 +1134,7 @@ function buildTile(rec, { ep, season }) {
     h('div', { class: 'eptext' }, h('b', { class: 'eptitle' }, title),
       metaSpans([...scoreParts(ep.score), runtime(ep.durationMin), ep.year || rec.year, rec.rating]),   // #76: the score is plain text at the start of the facts line, no pill
       h('span', { class: 'contlabel' }, 'Continue'))),
-    h('div', { class: 'epacts' }, airplayBtn(ep.path, 'epair')));   // beside the link, not inside it: a tap here never plays. No heart here: favourites are the show's (and the movie's), so the only heart is the one at the end of the title (#68)
+    h('div', { class: 'epacts' }, atvPageBtn(() => ep.path, 'eptv'), airplayBtn(ep.path, 'epair')));   // beside the link, not inside it: a tap here never plays. Apple TV (#109) before AirPlay, as on the movie row. No heart here: favourites are the show's (and the movie's), so the only heart is the one at the end of the title (#68)
   return li;
 }
 
@@ -1563,6 +1619,11 @@ function route() {
   if (!back) { sfx('page-forward'); waitMotion(280, () => sfx('item-opened'), $('main.page:not([hidden]) .hero')); }   // the hero's first peak is 280 ms into its entrance at speed 1 (x the --spd the hero sees)
 }
 
+/** The footer toggle (#dock) is for Home only (#109): off Home it is display: none in CSS and inert here (no tap, no focus), and while search is open it is inert on Home too. One place decides, so a closing search never wakes a hidden toggle. */
+function syncDock() { $('#dock').inert = dockInert(document.body.dataset.view, document.body.dataset.search === 'open'); }
+/** The one place the view changes: the body's data-view, then the footer that follows it. */
+function setView(v) { document.body.dataset.view = v; syncDock(); }
+
 /** Make Home the visible page (used under the player for a file that has no title page). */
 function showHomeView() {
   setView('home'); S.under = null;
@@ -1620,11 +1681,6 @@ async function identify() {
     else { ID.fails++; ID.timer = setTimeout(() => { if (!document.hidden) identify(); }, backoffMs(ID.fails)); }
   } finally { ID.busy = false; }
 }
-/** The footer toggle (#dock) is for Home only (#109): off Home it is display: none in CSS and inert here (no tap, no focus), and while search is open it is inert on Home too. One place decides, so a closing search never wakes a hidden toggle. */
-function syncDock() { $('#dock').inert = dockInert(document.body.dataset.view, document.body.dataset.search === 'open'); }
-/** The one place the view changes: the body's data-view, then the footer that follows it. */
-function setView(v) { document.body.dataset.view = v; syncDock(); }
-
 
 // ----------------------------------------------------------- pull to refresh (v5.3, #34) --
 // A deliberate pull-down on the Home view, from scroll position 0, reloads the app for real (the boot watchdog's routine, window.__kmRefresh: re-fetch the

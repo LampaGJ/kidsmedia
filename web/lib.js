@@ -1607,6 +1607,7 @@ export const atvPlayFailText = (res) => (res && atvStr(res.message)) || (res && 
 export function atvRowModel(d, s = {}) {
   const sending = s.sending || null, fail = (s.fails && s.fails[d.id]) || '';
   const row = { id: d.id, name: atvName(d), model: d.name && d.model ? d.model : '', note: '', fail: '', disabled: false, state: 'ready' };
+  if (s.sent) return s.sent === d.id ? { ...row, ok: atvPlayedText(row.name), disabled: true, state: 'sent' } : { ...row, disabled: true, state: d.ready ? 'blocked' : 'unset', note: d.ready ? '' : ATV_TEXT.unset };   // #109: on a page the popup stays a beat after the Apple TV took the film: that row says so, the others wait
   if (!d.ready) return { ...row, note: ATV_TEXT.unset, disabled: true, state: 'unset' };
   if (sending === d.id) return { ...row, note: ATV_TEXT.sending, state: 'sending' };
   if (sending) return { ...row, disabled: true, state: 'blocked' };
@@ -1635,7 +1636,33 @@ export function atvPopupPlace({ barLeft, barRight, barTop, btnLeft, btnRight, to
   const caret = Math.min(Math.max(popRight - (btnLeft + btnRight) / 2 - ATV_CARET / 2, ATV_CARET_EDGE), Math.max(ATV_CARET_EDGE, width - ATV_CARET_EDGE - ATV_CARET));
   return { width: Math.floor(width), right: Math.round(right), caret: Math.round(caret), maxHeight: Math.max(ATV_POP_MIN_H, Math.floor(barTop - ATV_POP_GAP - ATV_POP_TOP - topLimit)) };
 }
-/** While the Apple TV popup is open the controls layer stays: shown, and no hide clock runs. The page steps through ctlStep as always and then passes the result through this. */
+export const ATV_DONE_BEAT_MS = 1600;   // #109: on a page (no player to close) the popup stays this long after the Apple TV took the film, so the row's "Playing on ..." is read
+/** The words on a row once the Apple TV took the film. */
+export const atvPlayedText = (name) => 'Playing on ' + (typeof name === 'string' && name.trim() ? name.trim() : 'Apple TV');
+/** Where a page's own saved place for a file starts the Apple TV, in whole seconds (#109): the unfinished file's saved t by the same start and end rules as the player (atvHandoffPosition); 0 when nothing is saved, the file is finished, or the entry is not a position. */
+export function atvSavedPosition(state, path) {
+  const p = state && typeof state === 'object' ? fileProgress(state, path) : null;
+  return p && p.status === 'unfinished' ? atvHandoffPosition(p.t, p.d) : 0;
+}
+export const ATV_ANCHOR_EDGE = 12;
+/**
+ * Where the popup sits when it hangs from a button on a page (the movie page's row, an episode card), in fixed viewport pixels (#109). It is at most ATV_POP_MAX_W wide and ATV_ANCHOR_EDGE inside the viewport's
+ * left and right edges, its right edge lines up with the button's (moved in when that would leave the viewport), and it opens on the side with more room: 'below' (top = the button's bottom + ATV_POP_GAP) when
+ * there is at least as much room under the button as over it, else 'above' (bottom = the viewport's bottom edge up to the button's top - ATV_POP_GAP). Its height stops ATV_ANCHOR_EDGE inside the viewport
+ * (never under ATV_POP_MIN_H). caret = how far the little pointer is from the popup's left edge, under the button's middle. Pixels out, rounded; null when an input is not a number.
+ */
+export function atvAnchorPlace({ btnLeft, btnRight, btnTop, btnBottom, vw, vh }) {
+  if (![btnLeft, btnRight, btnTop, btnBottom, vw, vh].every(Number.isFinite)) return null;
+  const width = Math.floor(Math.max(0, Math.min(ATV_POP_MAX_W, vw - 2 * ATV_ANCHOR_EDGE)));
+  const left = Math.max(ATV_ANCHOR_EDGE, Math.min(btnRight - width, vw - ATV_ANCHOR_EDGE - width));
+  const roomBelow = vh - btnBottom - ATV_POP_GAP - ATV_ANCHOR_EDGE, roomAbove = btnTop - ATV_POP_GAP - ATV_ANCHOR_EDGE;
+  const side = roomBelow >= roomAbove ? 'below' : 'above';
+  const caret = Math.min(Math.max((btnLeft + btnRight) / 2 - left - ATV_CARET / 2, ATV_CARET_EDGE), Math.max(ATV_CARET_EDGE, width - ATV_CARET_EDGE - ATV_CARET));
+  const out = { side, width, left: Math.round(left), caret: Math.round(caret), maxHeight: Math.max(ATV_POP_MIN_H, Math.floor(side === 'below' ? roomBelow : roomAbove)) };
+  if (side === 'below') out.top = Math.round(btnBottom + ATV_POP_GAP); else out.bottom = Math.round(vh - btnTop + ATV_POP_GAP);
+  return out;
+}
 /** Is the footer toggle (#dock) switched off, for no tap and no focus? Off the main view (a movie page, a show page) always; on Home only while search is open (#109). */
 export const dockInert = (view, searchOpen) => view !== 'home' || searchOpen === true;
+/** While the Apple TV popup is open the controls layer stays: shown, and no hide clock runs. The page steps through ctlStep as always and then passes the result through this. */
 export const ctlHold = (s, held) => (held === true ? { ...s, shown: true, hideAt: null } : s);

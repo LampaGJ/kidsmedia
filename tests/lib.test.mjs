@@ -993,9 +993,9 @@ test('movie row (#36): Play, Restart and AirPlay are one non-wrapping row, Play 
   assert.ok(/display: flex; flex-wrap: nowrap; align-items: stretch/.test(row.body) && /--mh: clamp\(88px, 12vw, 120px\)/.test(row.body), 'same height, at least 88 px');
   const pl = rulesOf(CSS).find((x) => x.sel === '.mplay');
   assert.ok(/flex: 1 1 0/.test(pl.body) && /background: var\(--sun\)/.test(pl.body));
-  assert.ok(/\.mrow \.bl \{ display: none; \}/.test(CSS) && /@media \(min-width: 700px\) and \(orientation: portrait\) \{ \.mrow \.restart, \.mrow \.air \{ width: auto; padding: 0 26px; \} \.mrow \.bl \{ display: inline; \} \}/.test(CSS), 'icon only under 700 px and in landscape');
+  assert.ok(/\.mrow \.bl \{ display: none; \}/.test(CSS) && /@media \(min-width: 700px\) and \(orientation: portrait\) \{ \.mrow \{ --sw: var\(--mh\); \} \.mrow \.restart \{ width: auto; padding: 0 26px; \} \.mrow \.bl \{ display: inline; \} \}/.test(CSS), 'icon only under 700 px and in landscape (#109: only Restart keeps its word; the Apple TV and AirPlay squares have none)');
   const src = readCss(new URL('../web/app.js', import.meta.url), 'utf8'), mv = src.slice(src.indexOf('function openMovie('), src.indexOf('// ------------------------------------------------------------------- show --'));
-  assert.ok(/h\('div', \{ class: 'actions mrow' \}, play, restart, air\)/.test(mv));
+  assert.ok(/h\('div', \{ class: 'actions mrow' \}, play, restart, tvb, air\)/.test(mv), '#109: Apple TV before AirPlay');
   assert.ok(/restart\.removeAttribute\('href'\); restart\.setAttribute\('aria-disabled', 'true'\)/.test(mv), 'no progress: the slot stays, dimmed');
   assert.ok(/if \(key === shown\) return;/.test(mv), 'a sync that changes nothing touches nothing');
   assert.ok(!/\.actions\.resuming/.test(CSS));
@@ -1007,8 +1007,8 @@ test('AirPlay and the episode card buttons (#34): hidden without the WebKit API,
   assert.ok(/hidden: !AIR\.ok/.test(src) && /b\.disabled = AIR\.avail === false/.test(src) && /webkitplaybacktargetavailabilitychanged/.test(src));
   assert.ok(/e\.preventDefault\(\); e\.stopPropagation\(\); airplay\(b\.dataset\.path\)/.test(src));
   assert.ok(/v\.webkitShowPlaybackTargetPicker\(\)/.test(src) && !/await[^;\n]*webkitShowPlaybackTargetPicker/.test(src));
-  assert.ok(/h\('div', \{ class: 'epacts' \}, airplayBtn\(ep\.path, 'epair'\)\)/.test(src), '#68: the card keeps AirPlay and no heart (favourites are the show\'s)');
-  assert.ok(/\.epair \{ width: 56px; height: 56px;/.test(CSS) && /\.ep \.eptext \{ padding-bottom: 64px; \}/.test(CSS));
+  assert.ok(/h\('div', \{ class: 'epacts' \}, atvPageBtn\(\(\) => ep\.path, 'eptv'\), airplayBtn\(ep\.path, 'epair'\)\)/.test(src), '#68, #109: the card keeps AirPlay (after the Apple TV button) and no heart (favourites are the show\'s)');
+  assert.ok(/\.epair, \.eptv \{ width: 56px; height: 56px;/.test(CSS) && /\.ep \.eptext \{ padding-bottom: 64px; \}/.test(CSS));
   assert.ok(/'\.heart\[data-key="' \+ key \+ '"\]'/.test(src), 'one favourite, every heart of it follows');
   assert.ok(!/<script/.test(src));
 });
@@ -2969,7 +2969,7 @@ test('#67 show page (static): the Random button is in the action row beside the 
   assert.ok(/const ep = pickRandomEpisode\(rec, lastPicks\(\)\[rec\.id\], Math\.random, active\)/.test(show), 'the existing pick, the last-pick memory, the pool of the active seasons');
   assert.ok(/store\.set\(pkey\(S\.ps\.id, 'lastpick'\), \{ \.\.\.lastPicks\(\), \[rec\.id\]: ep\.path \}\)/.test(show) && /location\.hash = playHash\(ep\.path\); route\(\);/.test(show) && /sfx\('menu-choose'\)/.test(show), 'remembered, played from 0 at once, with the recents\' Random sound');
   assert.ok(/paintRandom\(\);\s*sorts\.paint\(sort\)/.test(show) && /rnd\.setAttribute\('aria-label', label\)/.test(show) && /rnd\.removeAttribute\('href'\); rnd\.setAttribute\('aria-disabled', 'true'\)/.test(show), 'the label follows every redraw; nothing to pick: dimmed, no href');
-  assert.ok(/\.mrow \.restart, \.mrow \.air \{ flex: none;/.test(css) && /\.restart\[aria-disabled="true"\]/.test(css) && /\.srow \.resumebox\[hidden\] \+ \.rnd \{ flex: 1 1 auto;/.test(css), 'the Restart size, the dimmed look, and the fill when there is no PLAY');
+  assert.ok(/\.mrow \.restart, \.mrow \.air, \.mrow \.atvpick \{ flex: none;/.test(css) && /\.restart\[aria-disabled="true"\]/.test(css) && /\.srow \.resumebox\[hidden\] \+ \.rnd \{ flex: 1 1 auto;/.test(css), 'the Restart size, the dimmed look, and the fill when there is no PLAY');
   assert.ok(/\.alt, \.resume, \.restart,/.test(css) && !/\.play\b/.test(css), 'the press feel is the Restart\'s');
   assert.ok(/\.eplink, \.heart \{ transition: transform calc\(var\(--dur-release\) \* var\(--spd\)\)/.test(css) && /\.eplink:active, \.heart:active \{\s*transform: scale\(/.test(css) && /\.heart\s+\{ --sx: \.88;\s+--sy: \.88; \}/.test(css), 'a title heart takes the kit\'s release and press, and shrinks to .88 while held');
 });
@@ -3025,7 +3025,7 @@ test('#68 static: an episode card has no heart; the only heartBtn calls are the 
   assert.ok(/h\('span', \{ class: 'nw' \}, last, heartBtn\(rec\)\)/.test(app), 'the one heart is at the end of the title, for a show and a movie page alike');
   assert.ok(!/epheart/.test(css.replace(/\/\*[\s\S]*?\*\//g, '')) && !/\.epacts \.heart/.test(css), 'no episode heart rule is left');
   assert.equal(favKey('show', 's-bluey'), 'show:s-bluey'); assert.equal(favEntryKey('show:s-bluey'), 'fav:show:s-bluey');
-  assert.ok(/\.ep:not\(:has\(\.epair:not\(\[hidden\]\)\)\) \.eptext \{ padding-bottom: 16px; \}/.test(css), 'no room is kept for a corner button where AirPlay is not offered');
+  assert.ok(!/\.ep:not\(:has\(\.epair/.test(css), '#109: the Apple TV button is always on the card (AirPlay only in Safari), so the room for the corner buttons is always kept');
 });
 test('#68 WebKit evidence (hearts.mjs): one heart on a favourited show page, none on 149 cards, the saved favourite filled, AirPlay in the same corner, the title heart changes the Favorites row only', () => {
   const r = JSON.parse(readFileSync(new URL('../claudedocs/research/2026-12-10-favorites-show-level/results.json', import.meta.url), 'utf8'));
@@ -4359,15 +4359,17 @@ test('apple tv (#105): the button is the fourth in the group, after the wand, al
   const b = APP105.slice(APP105.indexOf("const tvBtn = h('button'"), APP105.indexOf("const tvBtn = h('button'") + 360);
   assert.ok(/class: 'pbtn ptv'/.test(b) && /'aria-label': 'Apple TV'/.test(b) && /icon\('appletv'\)/.test(b) && !/hidden/.test(b), 'class, label, glyph, not hidden');
   assert.ok(/appletv: \['fill', '/.test(APP105), 'the glyph is in the icon table, solid-filled like the wand (#109: the Apple TV box, not the generic screen)');
-  assert.ok(/btn\.addEventListener\('pointerdown', \(e\) => \{[^}]*toggle\(\)/.test(APP105.slice(APP105.indexOf('function atvPicker('))), 'the press opens it on the first frame, not the click after');
+  assert.ok(/btn\.addEventListener\('pointerdown', \(e\) => \{[^}]*toggle\(\)/.test(APP105.slice(APP105.indexOf('function pressToggle('))) && /pressToggle\(tvBtn, \(\) => atv\.toggle\(atvTarget\)\)/.test(APP105), 'the press opens it on the first frame, not the click after');
   assert.ok(!/video\.play\(|enterFullscreen/.test(APP105.slice(APP105.indexOf('function atvPicker('), APP105.indexOf('function openPlayer('))), 'the picker itself never starts or fullscreens the video');
 });
 test('apple tv (#105): the hand-off asks the box once, with the contract\'s body, and only a yes from the Apple TV stops the film', () => {
   const pk = APP105.slice(APP105.indexOf('function atvPicker('), APP105.indexOf('function openPlayer('));
-  assert.ok(/ATV_PLAY_URL/.test(pk) && /atvPlayBody\(/.test(pk) && /atvHandoffPosition\(video\.currentTime, video\.duration\)/.test(pk) && /ATV_PLAY_TIMEOUT_MS/.test(pk));
+  const pl = APP105.slice(APP105.indexOf('const atv = atvPicker({'), APP105.indexOf('const atvTarget'));   // #109: what a success means in the player is injected: played(), position()
+  assert.ok(/ATV_PLAY_URL/.test(pk) && /atvPlayBody\(/.test(pk) && /ATV_PLAY_TIMEOUT_MS/.test(pk) && /position: \(\) => atvHandoffPosition\(video\.currentTime, video\.duration\)/.test(pl));
   const ok = pk.indexOf('res.ok'); assert.ok(ok > 0, 'the answer is checked');
-  assert.ok(pk.indexOf('video.pause()') > ok && pk.indexOf('goBack()') > pk.indexOf('video.pause()') && pk.indexOf('flushPos') > ok, 'the film is paused, the place saved and the player closed only after the check');
-  assert.equal((pk.match(/video\.pause\(\)/g) || []).length, 1, 'one pause, on success only');
+  assert.ok(pk.indexOf('played(', ok) > ok && (pk.match(/played\(/g) || []).length === 1, 'only an ok answer calls played');
+  assert.ok(pl.indexOf('video.pause()') > 0 && pl.indexOf('goBack()') > pl.indexOf('video.pause()') && pl.indexOf('flushPos') > 0, 'the film is paused, the place saved and the player closed only in played()');
+  assert.equal((pl.match(/video\.pause\(\)/g) || []).length, 1, 'one pause, on success only'); assert.equal((pk.match(/video\.pause\(\)/g) || []).length, 0, 'the shared popup never touches a video');
   assert.ok(/\?refresh=1/.test(pk) && /atvPollDelay\(/.test(pk), 'the scan is asked for on the press and polled by the rule');
   assert.ok(!/refresh=1/.test(APP105.slice(APP105.indexOf('function openPlayer('), APP105.length).replace(/atvPicker\([\s\S]*?\}\);/, '')), 'nothing outside the picker asks for a scan: opening the player never scans');
 });
@@ -4395,6 +4397,82 @@ test('#109 icons: the Apple TV button and the AirPlay buttons use the new glyphs
   assert.ok(!/icon\('tv'\)|icon\('airplay'\)/.test(src), 'no call asks for them');
   assert.ok(/'aria-label': 'Apple TV'[^;]*icon\('appletv'\)/.test(src), 'the player\'s Apple TV button draws the Apple TV box');
   assert.ok(/icon\('airplayaudio'\), label \?/.test(src), 'airplayBtn (the player bar, the movie row, the episode cards) draws AirPlay Audio');
+});
+
+// #109-C2: the popup on a page
+test('#109 atvSavedPosition: the page\'s own saved place for the file, by the same start and end rules as the player; 0 for anything else', () => {
+  const E = (t, d, at = 1765540000000) => ({ v: { t, d }, at });
+  const st = (path, e) => ({ [posEntryKey(path)]: e });
+  assert.equal(ATV.atvSavedPosition(st('a.mp4', E(61, 3600)), 'a.mp4'), 61, 'unfinished: its place');
+  assert.equal(ATV.atvSavedPosition(st('a.mp4', E(61.9, 3600)), 'a.mp4'), 61, 'whole seconds, floored');
+  assert.equal(ATV.atvSavedPosition(st('a.mp4', E(9, 3600)), 'a.mp4'), 0, 'not started (under 10 s): the beginning');
+  assert.equal(ATV.atvSavedPosition(st('a.mp4', E(3500, 3600)), 'a.mp4'), 0, 'within 60 s of the end is finished: the beginning');
+  assert.equal(ATV.atvSavedPosition(st('a.mp4', E(115, 120)), 'a.mp4'), 0, 'a short film near its end: the beginning');
+  assert.equal(ATV.atvSavedPosition({}, 'a.mp4'), 0, 'nothing saved'); assert.equal(ATV.atvSavedPosition(null, 'a.mp4'), 0); assert.equal(ATV.atvSavedPosition(undefined, 'a.mp4'), 0);
+  assert.equal(ATV.atvSavedPosition({ [playedEntryKey('a.mp4')]: { v: true, at: 1 } }, 'a.mp4'), 0, 'played, no place: the beginning');
+  assert.equal(ATV.atvSavedPosition(st('a.mp4', { v: { t: 'x', d: 5 }, at: 1 }), 'a.mp4'), 0, 'a damaged entry is not a place');
+  assert.equal(ATV.atvSavedPosition(st('b.mp4', E(61, 3600)), 'a.mp4'), 0, 'another file\'s place is not this file\'s');
+});
+test('#109 atvAnchorPlace: the popup hangs from the tapped button, inside the viewport, on the side with more room', () => {
+  const A = ATV.atvAnchorPlace;
+  // a button high on the page: the popup opens below it
+  const lo = A({ btnLeft: 534, btnRight: 626, btnTop: 100, btnBottom: 192, vw: 768, vh: 1024 });
+  assert.equal(lo.side, 'below'); assert.equal(lo.top, 192 + 12); assert.equal(lo.width, 440); assert.equal(lo.left, 626 - 440); assert.ok(lo.bottom === undefined);
+  assert.equal(lo.maxHeight, 1024 - 192 - 12 - 12, 'its height stops 12 px inside the bottom edge');
+  // a button low on the page: above it
+  const hi = A({ btnLeft: 534, btnRight: 626, btnTop: 920, btnBottom: 1012, vw: 768, vh: 1024 });
+  assert.equal(hi.side, 'above'); assert.equal(hi.bottom, 1024 - 920 + 12); assert.ok(hi.top === undefined); assert.equal(hi.maxHeight, 920 - 12 - 12);
+  // narrow: the popup takes the viewport less 12 px each side, and a button at the right edge pulls it in
+  const ph = A({ btnLeft: 300, btnRight: 366, btnTop: 700, btnBottom: 788, vw: 390, vh: 844 });
+  assert.equal(ph.width, 366); assert.equal(ph.left, 12, 'full width: the left edge is the margin');
+  // the pointer sits under the button's middle, never nearer an edge than 26 px
+  assert.equal(A({ btnLeft: 534, btnRight: 626, btnTop: 100, btnBottom: 192, vw: 768, vh: 1024 }).caret, 580 - lo.left - 9);
+  const near = A({ btnLeft: 12, btnRight: 76, btnTop: 100, btnBottom: 188, vw: 768, vh: 1024 }); assert.equal(near.left, 12); assert.equal(near.caret, 26, 'a button at the far left: the pointer stops 26 px from the corner');
+  // no room either side: a floor of 136 px (it scrolls inside)
+  assert.equal(A({ btnLeft: 0, btnRight: 64, btnTop: 60, btnBottom: 120, vw: 400, vh: 160 }).maxHeight, 136);
+  assert.equal(A({ btnLeft: 0, btnRight: NaN, btnTop: 0, btnBottom: 1, vw: 100, vh: 100 }), null); assert.equal(A({}), null);
+});
+test('#109 the sent row: the one that was sent says Playing on its name, the others wait, and nothing else changes', () => {
+  const dev = (o) => ({ id: 'a', name: 'Living Room', model: 'Apple TV 4K', address: '', ready: true, reason: null, ...o });
+  const sent = ATV.atvRowModel(dev({ id: 'a' }), { sent: 'a' });
+  assert.deepEqual([sent.state, sent.ok, sent.disabled], ['sent', 'Playing on Living Room', true]);
+  const other = ATV.atvRowModel(dev({ id: 'b', name: 'Den' }), { sent: 'a' }); assert.deepEqual([other.state, other.disabled, 'ok' in other], ['blocked', true, false]);
+  const unset = ATV.atvRowModel(dev({ id: 'c', ready: false }), { sent: 'a' }); assert.deepEqual([unset.state, unset.note], ['unset', 'Not set up']);
+  assert.equal(ATV.atvRowModel(dev({ id: 'a', name: '', model: 'Apple TV HD' }), { sent: 'a' }).ok, 'Playing on Apple TV HD', 'the row\'s own name');
+  assert.equal(ATV.atvPlayedText('  Den '), 'Playing on Den'); assert.equal(ATV.atvPlayedText(''), 'Playing on Apple TV'); assert.equal(ATV.atvPlayedText(undefined), 'Playing on Apple TV');
+  assert.deepEqual(Object.keys(ATV.atvRowModel(dev({ id: 'a' }), {})).sort(), ['disabled', 'fail', 'id', 'model', 'name', 'note', 'state'], 'a row that was not sent has the keys it always had');
+  assert.ok(ATV.ATV_DONE_BEAT_MS >= 1000 && ATV.ATV_DONE_BEAT_MS <= 3000, 'a short beat: long enough to read, short enough not to hold the child');
+  const pop = ATV.atvPopupModel({ loaded: true, failed: false, scanning: true, gaveUp: false, devices: [dev({ id: 'a' }), dev({ id: 'b', name: 'Den' })], sending: null, sent: 'a', fails: {} });
+  assert.equal(pop.rows.length, 2, 'a model with a sent row still lists every Apple TV'); assert.deepEqual(pop.rows.map((r) => r.state).sort(), ['blocked', 'sent']);
+});
+test('#109 static: one popup machine for the player and for the pages; the pages\' button never opens the player; the beat, the sound, the saved place', () => {
+  const pk = APP105.slice(APP105.indexOf('function atvPicker('), APP105.indexOf('function openPlayer('));
+  assert.ok(/icon\('appletv'\), label \?/.test(APP105), 'the page buttons (the movie row, the episode cards) draw the Apple TV box too');
+  assert.ok(/function atvPicker\(\{ id, mount, place: placeAt, hold = \(\) => \{\}, position, canSend, played, scrimOn = 'pointerdown' \}\)/.test(pk), 'the player\'s parts are injected, not assumed');
+  assert.ok(!/video|S\.player|goBack|flushPos/.test(pk.slice(0, pk.indexOf('/** The press itself opens the popup'))), 'the shared machine never mentions a video, the player or a route');
+  const pg = pk.slice(pk.indexOf('function pageAtvPicker('));
+  assert.ok(/position: \(t\) => atvSavedPosition\(S\.ps\.state\(\), t\.path\(\)\)/.test(pg), 'the start place is this page\'s saved place for the file');
+  assert.ok(/played: \(\{ mark, later \}\) => \{ mark\(\); sfx\('favorite-on'\); later\(ATV_DONE_BEAT_MS\); \}/.test(pg), 'success: the row says so, the player\'s own clip (favorite-on, no new clip), close after the beat');
+  assert.ok(!/goBack|location\.hash|openPlayer|route\(\)/.test(pg), 'the page stays put: no route, no player');
+  assert.ok(/scrimOn: 'click'/.test(pg), 'on a page the scrim closes on the click, so the click that ends a tap never reaches the card under it');
+  assert.ok(/addEventListener\('hashchange', \(\) => pageAtv\.close\(\)\)/.test(pg) && /key === 'Escape'/.test(pg), 'a page change or Escape takes it away');
+  assert.ok(/e\.preventDefault\(\); e\.stopPropagation\(\); pageAtvPicker\(\)\.toggle\(/.test(pk), 'a page button\'s tap is its own: it never reaches the card link');
+  assert.ok(!/pointerdown/.test(pk.slice(pk.indexOf('function atvPageBtn('))), 'a page button opens on the click (a finger that starts a scroll on a card must not open it)');
+});
+test('#109 static: Apple TV before AirPlay on the movie row and in the card corner; every target at least 44 px; no blur on the popup\'s page variant', () => {
+  const css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8'), bare = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const mv = APP105.slice(APP105.indexOf('function openMovie('), APP105.indexOf('// ------------------------------------------------------------------- show --'));
+  assert.ok(/play, restart, tvb, air\)/.test(mv) && /atvPageBtn\(\(\) => curPath, 'tvrow'\)/.test(mv), 'the movie row: [Play | Restart | Apple TV | AirPlay]');
+  assert.ok(/air\.dataset\.path = curPath = tg \? tg\.path : f0\.path/.test(mv), 'the Apple TV button follows the file Play would play');
+  assert.ok(/atvPageBtn\(\(\) => ep\.path, 'eptv'\), airplayBtn\(ep\.path, 'epair'\)/.test(APP105), 'the card corner: Apple TV, then AirPlay');
+  assert.ok(/\.epair, \.eptv \{ width: 56px; height: 56px;/.test(bare), 'card buttons are 56 px');
+  assert.ok(/\.mrow \{ gap: 8px; --sw: 58px; \}/.test(bare) && /\.mrow \{ --sw: var\(--mh\); \}/.test(bare) && /--sw: calc\(var\(--mh\) \* \.73\)/.test(bare), 'the row\'s squares: 58 px on a phone, the row\'s height on a tall screen, .73 of it between');
+  assert.ok(58 >= 44 && 88 * 0.73 >= 44, 'every width of them is at least 44 px (the row is at least 88 px tall)');
+  assert.ok(/\.epacts \{ position: absolute; right: calc\(var\(--ep-pad\) \+ 4px\); bottom: calc\(var\(--ep-pad\) \+ 4px\);/.test(bare), 'the corner buttons sit 4 px inside the CARD (the .ep box is --ep-pad wider on every side)');
+  for (const r of rulesOf(CSS).filter((x) => /\.onpage|\.atvpick|\.eptv|\.patv-ok|data-state="sent"/.test(x.sel))) assert.ok(!/backdrop-filter/.test(r.body), r.sel + ' has no blur');
+  assert.ok(/\.patv\.onpage \{ position: fixed;/.test(bare) && /\.patv-scrim\.onpage \{ position: fixed; z-index: var\(--z-patv-scrim\); \}/.test(bare), 'the page variant is fixed to the viewport, over the page, under the search layer');
+  const z = Object.fromEntries([...css.slice(css.indexOf(':root'), css.indexOf('}', css.indexOf(':root'))).matchAll(/--z-([a-z-]+):\s*(-?\d+)/g)].map((m) => [m[1], +m[2]]));
+  assert.ok(z['patv-page'] > z['patv-scrim'] && z['patv-scrim'] > z.back && z['patv-scrim'] > z.dock && z['patv-scrim'] < z.scrim, 'over the Back button and the footer, under the search layer (the search button stays above it)');
 });
 
 // #109-C3: the rating pills
