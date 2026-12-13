@@ -1,0 +1,6307 @@
+{
+ "provenance": {
+  "pyatv": "0.18.0",
+  "generator": "claudedocs/research/2026-12-12-atv-minimal-client/gen_fixtures.py",
+  "generator_sha256": "5d493a14f8a1771fbaeffc6fa5de2aed6b684c8d4ce749157373e435fde97959",
+  "note": "generated; do not edit by hand. tools/test_companion_min_live.py rebuilds the data part and compares."
+ },
+ "opack": {
+  "pack": [
+   {
+    "name": "null",
+    "value": [
+     "null"
+    ],
+    "packed": "04",
+    "unpacked": [
+     "null"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "true",
+    "value": [
+     "bool",
+     true
+    ],
+    "packed": "01",
+    "unpacked": [
+     "bool",
+     true
+    ],
+    "rest": ""
+   },
+   {
+    "name": "false",
+    "value": [
+     "bool",
+     false
+    ],
+    "packed": "02",
+    "unpacked": [
+     "bool",
+     false
+    ],
+    "rest": ""
+   },
+   {
+    "name": "int-0",
+    "value": [
+     "int",
+     "0"
+    ],
+    "packed": "08",
+    "unpacked": [
+     "int",
+     "0"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "int-1",
+    "value": [
+     "int",
+     "1"
+    ],
+    "packed": "09",
+    "unpacked": [
+     "int",
+     "1"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "int-7",
+    "value": [
+     "int",
+     "7"
+    ],
+    "packed": "0f",
+    "unpacked": [
+     "int",
+     "7"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "int-27",
+    "value": [
+     "int",
+     "39"
+    ],
+    "packed": "2f",
+    "unpacked": [
+     "int",
+     "39"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "int-28",
+    "value": [
+     "int",
+     "40"
+    ],
+    "packed": "3028",
+    "unpacked": [
+     "int",
+     "40"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "int-29",
+    "value": [
+     "int",
+     "41"
+    ],
+    "packed": "3029",
+    "unpacked": [
+     "int",
+     "41"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "int-ff",
+    "value": [
+     "int",
+     "255"
+    ],
+    "packed": "30ff",
+    "unpacked": [
+     "int",
+     "255"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "int-100",
+    "value": [
+     "int",
+     "256"
+    ],
+    "packed": "310001",
+    "unpacked": [
+     "int",
+     "256"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "int-ffff",
+    "value": [
+     "int",
+     "65535"
+    ],
+    "packed": "31ffff",
+    "unpacked": [
+     "int",
+     "65535"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "int-10000",
+    "value": [
+     "int",
+     "65536"
+    ],
+    "packed": "3200000100",
+    "unpacked": [
+     "int",
+     "65536"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "int-ffffff",
+    "value": [
+     "int",
+     "16777215"
+    ],
+    "packed": "32ffffff00",
+    "unpacked": [
+     "int",
+     "16777215"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "int-1000000",
+    "value": [
+     "int",
+     "16777216"
+    ],
+    "packed": "3200000001",
+    "unpacked": [
+     "int",
+     "16777216"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "int-ffffffff",
+    "value": [
+     "int",
+     "4294967295"
+    ],
+    "packed": "32ffffffff",
+    "unpacked": [
+     "int",
+     "4294967295"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "int-100000000",
+    "value": [
+     "int",
+     "4294967296"
+    ],
+    "packed": "330000000001000000",
+    "unpacked": [
+     "int",
+     "4294967296"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "int-ffffffffffffffff",
+    "value": [
+     "int",
+     "18446744073709551615"
+    ],
+    "packed": "33ffffffffffffffff",
+    "unpacked": [
+     "int",
+     "18446744073709551615"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "float-0.0",
+    "value": [
+     "float",
+     "0000000000000000"
+    ],
+    "packed": "360000000000000000",
+    "unpacked": [
+     "float",
+     "0000000000000000"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "float-1.5",
+    "value": [
+     "float",
+     "000000000000f83f"
+    ],
+    "packed": "36000000000000f83f",
+    "unpacked": [
+     "float",
+     "000000000000f83f"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "float--2.25",
+    "value": [
+     "float",
+     "00000000000002c0"
+    ],
+    "packed": "3600000000000002c0",
+    "unpacked": [
+     "float",
+     "00000000000002c0"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "float-3.141592653589793",
+    "value": [
+     "float",
+     "182d4454fb210940"
+    ],
+    "packed": "36182d4454fb210940",
+    "unpacked": [
+     "float",
+     "182d4454fb210940"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "float-1e+300",
+    "value": [
+     "float",
+     "9c7500883ce4377e"
+    ],
+    "packed": "369c7500883ce4377e",
+    "unpacked": [
+     "float",
+     "9c7500883ce4377e"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "str-len-0",
+    "value": [
+     "str",
+     ""
+    ],
+    "packed": "40",
+    "unpacked": [
+     "str",
+     ""
+    ],
+    "rest": ""
+   },
+   {
+    "name": "str-len-1",
+    "value": [
+     "str",
+     "a"
+    ],
+    "packed": "4161",
+    "unpacked": [
+     "str",
+     "a"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "str-len-31",
+    "value": [
+     "str",
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    "packed": "5f61616161616161616161616161616161616161616161616161616161616161",
+    "unpacked": [
+     "str",
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "str-len-32",
+    "value": [
+     "str",
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    "packed": "606161616161616161616161616161616161616161616161616161616161616161",
+    "unpacked": [
+     "str",
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "str-len-33",
+    "value": [
+     "str",
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    "packed": "6121616161616161616161616161616161616161616161616161616161616161616161",
+    "unpacked": [
+     "str",
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "str-len-255",
+    "value": [
+     "str",
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    "packed": "61ff616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161",
+    "unpacked": [
+     "str",
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "str-len-256",
+    "value": [
+     "str",
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    "packed": "62000161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161",
+    "unpacked": [
+     "str",
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "str-len-65535",
+    "value": [
+     "str-repeat",
+     "a",
+     65535
+    ],
+    "packed_len": 65538,
+    "packed_sha256": "5ddb65a96d459d822df6555916cf3ac566deb479c1b9d02219ab17b2732a0c55",
+    "packed_head": "62ffff61616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161"
+   },
+   {
+    "name": "str-len-65536",
+    "value": [
+     "str-repeat",
+     "a",
+     65536
+    ],
+    "packed_len": 65540,
+    "packed_sha256": "caa6d75c763bcfcd390d7ef5faa751f9d4c7e7637ce1e4bfc36b22a3407f5327",
+    "packed_head": "63000001616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161"
+   },
+   {
+    "name": "str-len-70000",
+    "value": [
+     "str-repeat",
+     "a",
+     70000
+    ],
+    "packed_len": 70004,
+    "packed_sha256": "e948acde132fcdb47aab5227d73cda84c934a6097695503a700f77af4b8b2ed3",
+    "packed_head": "63701101616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161"
+   },
+   {
+    "name": "str-unicode",
+    "value": [
+     "str",
+     "h\u00e9llo \u2713 \ud83c\udfac"
+    ],
+    "packed": "4f68c3a96c6c6f20e29c9320f09f8eac",
+    "unpacked": [
+     "str",
+     "h\u00e9llo \u2713 \ud83c\udfac"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "bytes-len-0",
+    "value": [
+     "bytes",
+     ""
+    ],
+    "packed": "70",
+    "unpacked": [
+     "bytes",
+     ""
+    ],
+    "rest": ""
+   },
+   {
+    "name": "bytes-len-1",
+    "value": [
+     "bytes",
+     "00"
+    ],
+    "packed": "7100",
+    "unpacked": [
+     "bytes",
+     "00"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "bytes-len-31",
+    "value": [
+     "bytes",
+     "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e"
+    ],
+    "packed": "8f000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e",
+    "unpacked": [
+     "bytes",
+     "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "bytes-len-32",
+    "value": [
+     "bytes",
+     "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    ],
+    "packed": "90000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "unpacked": [
+     "bytes",
+     "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "bytes-len-33",
+    "value": [
+     "bytes",
+     "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20"
+    ],
+    "packed": "9121000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20",
+    "unpacked": [
+     "bytes",
+     "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "bytes-len-255",
+    "value": [
+     "bytes",
+     "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfe"
+    ],
+    "packed": "91ff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfe",
+    "unpacked": [
+     "bytes",
+     "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfe"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "bytes-len-256",
+    "value": [
+     "bytes",
+     "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"
+    ],
+    "packed": "920001000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+    "unpacked": [
+     "bytes",
+     "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "bytes-len-65535",
+    "value": [
+     "bytes-pattern",
+     65535
+    ],
+    "packed_len": 65538,
+    "packed_sha256": "f3c5f17b75bf9e3f65a40cc969dcd6690ea61267a116f5e635db8191a80f7f3b",
+    "packed_head": "92ffff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c"
+   },
+   {
+    "name": "bytes-len-65536",
+    "value": [
+     "bytes-pattern",
+     65536
+    ],
+    "packed_len": 65541,
+    "packed_sha256": "270715dbb363802434021c3dc8ead6c171b56c9755db8063172a5fbbe99e94d8",
+    "packed_head": "9300000100000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a"
+   },
+   {
+    "name": "uuid",
+    "value": [
+     "uuid",
+     "12345678123456781234567812345678"
+    ],
+    "packed": "0512345678123456781234567812345678",
+    "unpacked": [
+     "uuid",
+     "12345678123456781234567812345678"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "list-len-0",
+    "value": [
+     "list",
+     []
+    ],
+    "packed": "d0",
+    "unpacked": [
+     "list",
+     []
+    ],
+    "rest": ""
+   },
+   {
+    "name": "list-len-1",
+    "value": [
+     "list",
+     [
+      [
+       "int",
+       "0"
+      ]
+     ]
+    ],
+    "packed": "d108",
+    "unpacked": [
+     "list",
+     [
+      [
+       "int",
+       "0"
+      ]
+     ]
+    ],
+    "rest": ""
+   },
+   {
+    "name": "list-len-3",
+    "value": [
+     "list",
+     [
+      [
+       "int",
+       "0"
+      ],
+      [
+       "int",
+       "3"
+      ],
+      [
+       "int",
+       "6"
+      ]
+     ]
+    ],
+    "packed": "d3080b0e",
+    "unpacked": [
+     "list",
+     [
+      [
+       "int",
+       "0"
+      ],
+      [
+       "int",
+       "3"
+      ],
+      [
+       "int",
+       "6"
+      ]
+     ]
+    ],
+    "rest": ""
+   },
+   {
+    "name": "list-len-14",
+    "value": [
+     "list",
+     [
+      [
+       "int",
+       "0"
+      ],
+      [
+       "int",
+       "3"
+      ],
+      [
+       "int",
+       "6"
+      ],
+      [
+       "int",
+       "9"
+      ],
+      [
+       "int",
+       "12"
+      ],
+      [
+       "int",
+       "15"
+      ],
+      [
+       "int",
+       "18"
+      ],
+      [
+       "int",
+       "21"
+      ],
+      [
+       "int",
+       "24"
+      ],
+      [
+       "int",
+       "27"
+      ],
+      [
+       "int",
+       "30"
+      ],
+      [
+       "int",
+       "33"
+      ],
+      [
+       "int",
+       "36"
+      ],
+      [
+       "int",
+       "39"
+      ]
+     ]
+    ],
+    "packed": "de080b0e1114171a1d202326292c2f",
+    "unpacked": [
+     "list",
+     [
+      [
+       "int",
+       "0"
+      ],
+      [
+       "int",
+       "3"
+      ],
+      [
+       "int",
+       "6"
+      ],
+      [
+       "int",
+       "9"
+      ],
+      [
+       "int",
+       "12"
+      ],
+      [
+       "int",
+       "15"
+      ],
+      [
+       "int",
+       "18"
+      ],
+      [
+       "int",
+       "21"
+      ],
+      [
+       "int",
+       "24"
+      ],
+      [
+       "int",
+       "27"
+      ],
+      [
+       "int",
+       "30"
+      ],
+      [
+       "int",
+       "33"
+      ],
+      [
+       "int",
+       "36"
+      ],
+      [
+       "int",
+       "39"
+      ]
+     ]
+    ],
+    "rest": ""
+   },
+   {
+    "name": "list-len-15",
+    "value": [
+     "list",
+     [
+      [
+       "int",
+       "0"
+      ],
+      [
+       "int",
+       "3"
+      ],
+      [
+       "int",
+       "6"
+      ],
+      [
+       "int",
+       "9"
+      ],
+      [
+       "int",
+       "12"
+      ],
+      [
+       "int",
+       "15"
+      ],
+      [
+       "int",
+       "18"
+      ],
+      [
+       "int",
+       "21"
+      ],
+      [
+       "int",
+       "24"
+      ],
+      [
+       "int",
+       "27"
+      ],
+      [
+       "int",
+       "30"
+      ],
+      [
+       "int",
+       "33"
+      ],
+      [
+       "int",
+       "36"
+      ],
+      [
+       "int",
+       "39"
+      ],
+      [
+       "int",
+       "42"
+      ]
+     ]
+    ],
+    "packed": "df080b0e1114171a1d202326292c2f302a03",
+    "unpacked": [
+     "list",
+     [
+      [
+       "int",
+       "0"
+      ],
+      [
+       "int",
+       "3"
+      ],
+      [
+       "int",
+       "6"
+      ],
+      [
+       "int",
+       "9"
+      ],
+      [
+       "int",
+       "12"
+      ],
+      [
+       "int",
+       "15"
+      ],
+      [
+       "int",
+       "18"
+      ],
+      [
+       "int",
+       "21"
+      ],
+      [
+       "int",
+       "24"
+      ],
+      [
+       "int",
+       "27"
+      ],
+      [
+       "int",
+       "30"
+      ],
+      [
+       "int",
+       "33"
+      ],
+      [
+       "int",
+       "36"
+      ],
+      [
+       "int",
+       "39"
+      ],
+      [
+       "int",
+       "42"
+      ]
+     ]
+    ],
+    "rest": ""
+   },
+   {
+    "name": "list-len-16",
+    "value": [
+     "list",
+     [
+      [
+       "int",
+       "0"
+      ],
+      [
+       "int",
+       "3"
+      ],
+      [
+       "int",
+       "6"
+      ],
+      [
+       "int",
+       "9"
+      ],
+      [
+       "int",
+       "12"
+      ],
+      [
+       "int",
+       "15"
+      ],
+      [
+       "int",
+       "18"
+      ],
+      [
+       "int",
+       "21"
+      ],
+      [
+       "int",
+       "24"
+      ],
+      [
+       "int",
+       "27"
+      ],
+      [
+       "int",
+       "30"
+      ],
+      [
+       "int",
+       "33"
+      ],
+      [
+       "int",
+       "36"
+      ],
+      [
+       "int",
+       "39"
+      ],
+      [
+       "int",
+       "42"
+      ],
+      [
+       "int",
+       "45"
+      ]
+     ]
+    ],
+    "packed": "df080b0e1114171a1d202326292c2f302a302d03",
+    "unpacked": [
+     "list",
+     [
+      [
+       "int",
+       "0"
+      ],
+      [
+       "int",
+       "3"
+      ],
+      [
+       "int",
+       "6"
+      ],
+      [
+       "int",
+       "9"
+      ],
+      [
+       "int",
+       "12"
+      ],
+      [
+       "int",
+       "15"
+      ],
+      [
+       "int",
+       "18"
+      ],
+      [
+       "int",
+       "21"
+      ],
+      [
+       "int",
+       "24"
+      ],
+      [
+       "int",
+       "27"
+      ],
+      [
+       "int",
+       "30"
+      ],
+      [
+       "int",
+       "33"
+      ],
+      [
+       "int",
+       "36"
+      ],
+      [
+       "int",
+       "39"
+      ],
+      [
+       "int",
+       "42"
+      ],
+      [
+       "int",
+       "45"
+      ]
+     ]
+    ],
+    "rest": ""
+   },
+   {
+    "name": "list-len-20",
+    "value": [
+     "list",
+     [
+      [
+       "int",
+       "0"
+      ],
+      [
+       "int",
+       "3"
+      ],
+      [
+       "int",
+       "6"
+      ],
+      [
+       "int",
+       "9"
+      ],
+      [
+       "int",
+       "12"
+      ],
+      [
+       "int",
+       "15"
+      ],
+      [
+       "int",
+       "18"
+      ],
+      [
+       "int",
+       "21"
+      ],
+      [
+       "int",
+       "24"
+      ],
+      [
+       "int",
+       "27"
+      ],
+      [
+       "int",
+       "30"
+      ],
+      [
+       "int",
+       "33"
+      ],
+      [
+       "int",
+       "36"
+      ],
+      [
+       "int",
+       "39"
+      ],
+      [
+       "int",
+       "42"
+      ],
+      [
+       "int",
+       "45"
+      ],
+      [
+       "int",
+       "48"
+      ],
+      [
+       "int",
+       "51"
+      ],
+      [
+       "int",
+       "54"
+      ],
+      [
+       "int",
+       "57"
+      ]
+     ]
+    ],
+    "packed": "df080b0e1114171a1d202326292c2f302a302d303030333036303903",
+    "unpacked": [
+     "list",
+     [
+      [
+       "int",
+       "0"
+      ],
+      [
+       "int",
+       "3"
+      ],
+      [
+       "int",
+       "6"
+      ],
+      [
+       "int",
+       "9"
+      ],
+      [
+       "int",
+       "12"
+      ],
+      [
+       "int",
+       "15"
+      ],
+      [
+       "int",
+       "18"
+      ],
+      [
+       "int",
+       "21"
+      ],
+      [
+       "int",
+       "24"
+      ],
+      [
+       "int",
+       "27"
+      ],
+      [
+       "int",
+       "30"
+      ],
+      [
+       "int",
+       "33"
+      ],
+      [
+       "int",
+       "36"
+      ],
+      [
+       "int",
+       "39"
+      ],
+      [
+       "int",
+       "42"
+      ],
+      [
+       "int",
+       "45"
+      ],
+      [
+       "int",
+       "48"
+      ],
+      [
+       "int",
+       "51"
+      ],
+      [
+       "int",
+       "54"
+      ],
+      [
+       "int",
+       "57"
+      ]
+     ]
+    ],
+    "rest": ""
+   },
+   {
+    "name": "dict-len-0",
+    "value": [
+     "dict",
+     []
+    ],
+    "packed": "e0",
+    "unpacked": [
+     "dict",
+     []
+    ],
+    "rest": ""
+   },
+   {
+    "name": "dict-len-1",
+    "value": [
+     "dict",
+     [
+      [
+       [
+        "str",
+        "k0"
+       ],
+       [
+        "int",
+        "0"
+       ]
+      ]
+     ]
+    ],
+    "packed": "e1426b3008",
+    "unpacked": [
+     "dict",
+     [
+      [
+       [
+        "str",
+        "k0"
+       ],
+       [
+        "int",
+        "0"
+       ]
+      ]
+     ]
+    ],
+    "rest": ""
+   },
+   {
+    "name": "dict-len-3",
+    "value": [
+     "dict",
+     [
+      [
+       [
+        "str",
+        "k0"
+       ],
+       [
+        "int",
+        "0"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k1"
+       ],
+       [
+        "int",
+        "1"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k2"
+       ],
+       [
+        "int",
+        "2"
+       ]
+      ]
+     ]
+    ],
+    "packed": "e3426b3008426b3109426b320a",
+    "unpacked": [
+     "dict",
+     [
+      [
+       [
+        "str",
+        "k0"
+       ],
+       [
+        "int",
+        "0"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k1"
+       ],
+       [
+        "int",
+        "1"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k2"
+       ],
+       [
+        "int",
+        "2"
+       ]
+      ]
+     ]
+    ],
+    "rest": ""
+   },
+   {
+    "name": "dict-len-14",
+    "value": [
+     "dict",
+     [
+      [
+       [
+        "str",
+        "k0"
+       ],
+       [
+        "int",
+        "0"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k1"
+       ],
+       [
+        "int",
+        "1"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k2"
+       ],
+       [
+        "int",
+        "2"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k3"
+       ],
+       [
+        "int",
+        "3"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k4"
+       ],
+       [
+        "int",
+        "4"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k5"
+       ],
+       [
+        "int",
+        "5"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k6"
+       ],
+       [
+        "int",
+        "6"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k7"
+       ],
+       [
+        "int",
+        "7"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k8"
+       ],
+       [
+        "int",
+        "8"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k9"
+       ],
+       [
+        "int",
+        "9"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k10"
+       ],
+       [
+        "int",
+        "10"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k11"
+       ],
+       [
+        "int",
+        "11"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k12"
+       ],
+       [
+        "int",
+        "12"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k13"
+       ],
+       [
+        "int",
+        "13"
+       ]
+      ]
+     ]
+    ],
+    "packed": "ee426b3008426b3109426b320a426b330b426b340c426b350d426b360e426b370f426b3810426b3911436b313012436b313113436b313214436b313315",
+    "unpacked": [
+     "dict",
+     [
+      [
+       [
+        "str",
+        "k0"
+       ],
+       [
+        "int",
+        "0"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k1"
+       ],
+       [
+        "int",
+        "1"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k2"
+       ],
+       [
+        "int",
+        "2"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k3"
+       ],
+       [
+        "int",
+        "3"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k4"
+       ],
+       [
+        "int",
+        "4"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k5"
+       ],
+       [
+        "int",
+        "5"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k6"
+       ],
+       [
+        "int",
+        "6"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k7"
+       ],
+       [
+        "int",
+        "7"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k8"
+       ],
+       [
+        "int",
+        "8"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k9"
+       ],
+       [
+        "int",
+        "9"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k10"
+       ],
+       [
+        "int",
+        "10"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k11"
+       ],
+       [
+        "int",
+        "11"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k12"
+       ],
+       [
+        "int",
+        "12"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k13"
+       ],
+       [
+        "int",
+        "13"
+       ]
+      ]
+     ]
+    ],
+    "rest": ""
+   },
+   {
+    "name": "dict-len-15",
+    "value": [
+     "dict",
+     [
+      [
+       [
+        "str",
+        "k0"
+       ],
+       [
+        "int",
+        "0"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k1"
+       ],
+       [
+        "int",
+        "1"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k2"
+       ],
+       [
+        "int",
+        "2"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k3"
+       ],
+       [
+        "int",
+        "3"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k4"
+       ],
+       [
+        "int",
+        "4"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k5"
+       ],
+       [
+        "int",
+        "5"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k6"
+       ],
+       [
+        "int",
+        "6"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k7"
+       ],
+       [
+        "int",
+        "7"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k8"
+       ],
+       [
+        "int",
+        "8"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k9"
+       ],
+       [
+        "int",
+        "9"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k10"
+       ],
+       [
+        "int",
+        "10"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k11"
+       ],
+       [
+        "int",
+        "11"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k12"
+       ],
+       [
+        "int",
+        "12"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k13"
+       ],
+       [
+        "int",
+        "13"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k14"
+       ],
+       [
+        "int",
+        "14"
+       ]
+      ]
+     ]
+    ],
+    "packed": "ef426b3008426b3109426b320a426b330b426b340c426b350d426b360e426b370f426b3810426b3911436b313012436b313113436b313214436b313315436b31341603",
+    "unpacked": [
+     "dict",
+     [
+      [
+       [
+        "str",
+        "k0"
+       ],
+       [
+        "int",
+        "0"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k1"
+       ],
+       [
+        "int",
+        "1"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k2"
+       ],
+       [
+        "int",
+        "2"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k3"
+       ],
+       [
+        "int",
+        "3"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k4"
+       ],
+       [
+        "int",
+        "4"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k5"
+       ],
+       [
+        "int",
+        "5"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k6"
+       ],
+       [
+        "int",
+        "6"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k7"
+       ],
+       [
+        "int",
+        "7"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k8"
+       ],
+       [
+        "int",
+        "8"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k9"
+       ],
+       [
+        "int",
+        "9"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k10"
+       ],
+       [
+        "int",
+        "10"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k11"
+       ],
+       [
+        "int",
+        "11"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k12"
+       ],
+       [
+        "int",
+        "12"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k13"
+       ],
+       [
+        "int",
+        "13"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k14"
+       ],
+       [
+        "int",
+        "14"
+       ]
+      ]
+     ]
+    ],
+    "rest": ""
+   },
+   {
+    "name": "dict-len-16",
+    "value": [
+     "dict",
+     [
+      [
+       [
+        "str",
+        "k0"
+       ],
+       [
+        "int",
+        "0"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k1"
+       ],
+       [
+        "int",
+        "1"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k2"
+       ],
+       [
+        "int",
+        "2"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k3"
+       ],
+       [
+        "int",
+        "3"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k4"
+       ],
+       [
+        "int",
+        "4"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k5"
+       ],
+       [
+        "int",
+        "5"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k6"
+       ],
+       [
+        "int",
+        "6"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k7"
+       ],
+       [
+        "int",
+        "7"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k8"
+       ],
+       [
+        "int",
+        "8"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k9"
+       ],
+       [
+        "int",
+        "9"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k10"
+       ],
+       [
+        "int",
+        "10"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k11"
+       ],
+       [
+        "int",
+        "11"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k12"
+       ],
+       [
+        "int",
+        "12"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k13"
+       ],
+       [
+        "int",
+        "13"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k14"
+       ],
+       [
+        "int",
+        "14"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k15"
+       ],
+       [
+        "int",
+        "15"
+       ]
+      ]
+     ]
+    ],
+    "packed": "ef426b3008426b3109426b320a426b330b426b340c426b350d426b360e426b370f426b3810426b3911436b313012436b313113436b313214436b313315436b313416436b31351703",
+    "unpacked": [
+     "dict",
+     [
+      [
+       [
+        "str",
+        "k0"
+       ],
+       [
+        "int",
+        "0"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k1"
+       ],
+       [
+        "int",
+        "1"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k2"
+       ],
+       [
+        "int",
+        "2"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k3"
+       ],
+       [
+        "int",
+        "3"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k4"
+       ],
+       [
+        "int",
+        "4"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k5"
+       ],
+       [
+        "int",
+        "5"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k6"
+       ],
+       [
+        "int",
+        "6"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k7"
+       ],
+       [
+        "int",
+        "7"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k8"
+       ],
+       [
+        "int",
+        "8"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k9"
+       ],
+       [
+        "int",
+        "9"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k10"
+       ],
+       [
+        "int",
+        "10"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k11"
+       ],
+       [
+        "int",
+        "11"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k12"
+       ],
+       [
+        "int",
+        "12"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k13"
+       ],
+       [
+        "int",
+        "13"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k14"
+       ],
+       [
+        "int",
+        "14"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k15"
+       ],
+       [
+        "int",
+        "15"
+       ]
+      ]
+     ]
+    ],
+    "rest": ""
+   },
+   {
+    "name": "dict-len-20",
+    "value": [
+     "dict",
+     [
+      [
+       [
+        "str",
+        "k0"
+       ],
+       [
+        "int",
+        "0"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k1"
+       ],
+       [
+        "int",
+        "1"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k2"
+       ],
+       [
+        "int",
+        "2"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k3"
+       ],
+       [
+        "int",
+        "3"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k4"
+       ],
+       [
+        "int",
+        "4"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k5"
+       ],
+       [
+        "int",
+        "5"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k6"
+       ],
+       [
+        "int",
+        "6"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k7"
+       ],
+       [
+        "int",
+        "7"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k8"
+       ],
+       [
+        "int",
+        "8"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k9"
+       ],
+       [
+        "int",
+        "9"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k10"
+       ],
+       [
+        "int",
+        "10"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k11"
+       ],
+       [
+        "int",
+        "11"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k12"
+       ],
+       [
+        "int",
+        "12"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k13"
+       ],
+       [
+        "int",
+        "13"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k14"
+       ],
+       [
+        "int",
+        "14"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k15"
+       ],
+       [
+        "int",
+        "15"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k16"
+       ],
+       [
+        "int",
+        "16"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k17"
+       ],
+       [
+        "int",
+        "17"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k18"
+       ],
+       [
+        "int",
+        "18"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k19"
+       ],
+       [
+        "int",
+        "19"
+       ]
+      ]
+     ]
+    ],
+    "packed": "ef426b3008426b3109426b320a426b330b426b340c426b350d426b360e426b370f426b3810426b3911436b313012436b313113436b313214436b313315436b313416436b313517436b313618436b313719436b31381a436b31391b03",
+    "unpacked": [
+     "dict",
+     [
+      [
+       [
+        "str",
+        "k0"
+       ],
+       [
+        "int",
+        "0"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k1"
+       ],
+       [
+        "int",
+        "1"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k2"
+       ],
+       [
+        "int",
+        "2"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k3"
+       ],
+       [
+        "int",
+        "3"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k4"
+       ],
+       [
+        "int",
+        "4"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k5"
+       ],
+       [
+        "int",
+        "5"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k6"
+       ],
+       [
+        "int",
+        "6"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k7"
+       ],
+       [
+        "int",
+        "7"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k8"
+       ],
+       [
+        "int",
+        "8"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k9"
+       ],
+       [
+        "int",
+        "9"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k10"
+       ],
+       [
+        "int",
+        "10"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k11"
+       ],
+       [
+        "int",
+        "11"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k12"
+       ],
+       [
+        "int",
+        "12"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k13"
+       ],
+       [
+        "int",
+        "13"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k14"
+       ],
+       [
+        "int",
+        "14"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k15"
+       ],
+       [
+        "int",
+        "15"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k16"
+       ],
+       [
+        "int",
+        "16"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k17"
+       ],
+       [
+        "int",
+        "17"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k18"
+       ],
+       [
+        "int",
+        "18"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k19"
+       ],
+       [
+        "int",
+        "19"
+       ]
+      ]
+     ]
+    ],
+    "rest": ""
+   },
+   {
+    "name": "nested",
+    "value": [
+     "dict",
+     [
+      [
+       [
+        "str",
+        "a"
+       ],
+       [
+        "list",
+        [
+         [
+          "int",
+          "1"
+         ],
+         [
+          "int",
+          "2"
+         ],
+         [
+          "dict",
+          [
+           [
+            [
+             "str",
+             "b"
+            ],
+            [
+             "list",
+             [
+              [
+               "bool",
+               true
+              ],
+              [
+               "bool",
+               false
+              ],
+              [
+               "null"
+              ],
+              [
+               "float",
+               "0000000000000440"
+              ],
+              [
+               "str",
+               "x"
+              ],
+              [
+               "bytes",
+               "797a"
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       [
+        "str",
+        "c"
+       ],
+       [
+        "dict",
+        [
+         [
+          [
+           "str",
+           "d"
+          ],
+          [
+           "dict",
+           [
+            [
+             [
+              "str",
+              "e"
+             ],
+             [
+              "list",
+              []
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "packed": "e24161d3090ae14162d6010204360000000000000440417872797a4163e14164e14165d0",
+    "unpacked": [
+     "dict",
+     [
+      [
+       [
+        "str",
+        "a"
+       ],
+       [
+        "list",
+        [
+         [
+          "int",
+          "1"
+         ],
+         [
+          "int",
+          "2"
+         ],
+         [
+          "dict",
+          [
+           [
+            [
+             "str",
+             "b"
+            ],
+            [
+             "list",
+             [
+              [
+               "bool",
+               true
+              ],
+              [
+               "bool",
+               false
+              ],
+              [
+               "null"
+              ],
+              [
+               "float",
+               "0000000000000440"
+              ],
+              [
+               "str",
+               "x"
+              ],
+              [
+               "bytes",
+               "797a"
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       [
+        "str",
+        "c"
+       ],
+       [
+        "dict",
+        [
+         [
+          [
+           "str",
+           "d"
+          ],
+          [
+           "dict",
+           [
+            [
+             [
+              "str",
+              "e"
+             ],
+             [
+              "list",
+              []
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "rest": ""
+   },
+   {
+    "name": "uid-string-repeat",
+    "value": [
+     "list",
+     [
+      [
+       "str",
+       "abc"
+      ],
+      [
+       "str",
+       "abc"
+      ],
+      [
+       "str",
+       "abc"
+      ],
+      [
+       "str",
+       "xyz"
+      ],
+      [
+       "str",
+       "abc"
+      ],
+      [
+       "str",
+       "xyz"
+      ]
+     ]
+    ],
+    "packed": "d643616263a0a04378797aa0a1",
+    "unpacked": [
+     "list",
+     [
+      [
+       "str",
+       "abc"
+      ],
+      [
+       "str",
+       "abc"
+      ],
+      [
+       "str",
+       "abc"
+      ],
+      [
+       "str",
+       "xyz"
+      ],
+      [
+       "str",
+       "abc"
+      ],
+      [
+       "str",
+       "xyz"
+      ]
+     ]
+    ],
+    "rest": ""
+   },
+   {
+    "name": "uid-in-dict",
+    "value": [
+     "dict",
+     [
+      [
+       [
+        "str",
+        "_i"
+       ],
+       [
+        "str",
+        "_hidC"
+       ]
+      ],
+      [
+       [
+        "str",
+        "_t"
+       ],
+       [
+        "int",
+        "2"
+       ]
+      ],
+      [
+       [
+        "str",
+        "_c"
+       ],
+       [
+        "dict",
+        [
+         [
+          [
+           "str",
+           "_hidC"
+          ],
+          [
+           "int",
+           "13"
+          ]
+         ],
+         [
+          [
+           "str",
+           "_hBtS"
+          ],
+          [
+           "int",
+           "2"
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       [
+        "str",
+        "k1"
+       ],
+       [
+        "str",
+        "_hidC"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k2"
+       ],
+       [
+        "dict",
+        [
+         [
+          [
+           "str",
+           "_hidC"
+          ],
+          [
+           "int",
+           "13"
+          ]
+         ],
+         [
+          [
+           "str",
+           "_hBtS"
+          ],
+          [
+           "int",
+           "2"
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "packed": "e5425f69455f68696443425f740a425f63e2a115455f684274530a426b31a1426b32e2a115a40a",
+    "unpacked": [
+     "dict",
+     [
+      [
+       [
+        "str",
+        "_i"
+       ],
+       [
+        "str",
+        "_hidC"
+       ]
+      ],
+      [
+       [
+        "str",
+        "_t"
+       ],
+       [
+        "int",
+        "2"
+       ]
+      ],
+      [
+       [
+        "str",
+        "_c"
+       ],
+       [
+        "dict",
+        [
+         [
+          [
+           "str",
+           "_hidC"
+          ],
+          [
+           "int",
+           "13"
+          ]
+         ],
+         [
+          [
+           "str",
+           "_hBtS"
+          ],
+          [
+           "int",
+           "2"
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       [
+        "str",
+        "k1"
+       ],
+       [
+        "str",
+        "_hidC"
+       ]
+      ],
+      [
+       [
+        "str",
+        "k2"
+       ],
+       [
+        "dict",
+        [
+         [
+          [
+           "str",
+           "_hidC"
+          ],
+          [
+           "int",
+           "13"
+          ]
+         ],
+         [
+          [
+           "str",
+           "_hBtS"
+          ],
+          [
+           "int",
+           "2"
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "rest": ""
+   },
+   {
+    "name": "uid-index-over-32",
+    "value": [
+     "list",
+     [
+      [
+       "str",
+       "item-000"
+      ],
+      [
+       "str",
+       "item-001"
+      ],
+      [
+       "str",
+       "item-002"
+      ],
+      [
+       "str",
+       "item-003"
+      ],
+      [
+       "str",
+       "item-004"
+      ],
+      [
+       "str",
+       "item-005"
+      ],
+      [
+       "str",
+       "item-006"
+      ],
+      [
+       "str",
+       "item-007"
+      ],
+      [
+       "str",
+       "item-008"
+      ],
+      [
+       "str",
+       "item-009"
+      ],
+      [
+       "str",
+       "item-010"
+      ],
+      [
+       "str",
+       "item-011"
+      ],
+      [
+       "str",
+       "item-012"
+      ],
+      [
+       "str",
+       "item-013"
+      ],
+      [
+       "str",
+       "item-014"
+      ],
+      [
+       "str",
+       "item-015"
+      ],
+      [
+       "str",
+       "item-016"
+      ],
+      [
+       "str",
+       "item-017"
+      ],
+      [
+       "str",
+       "item-018"
+      ],
+      [
+       "str",
+       "item-019"
+      ],
+      [
+       "str",
+       "item-020"
+      ],
+      [
+       "str",
+       "item-021"
+      ],
+      [
+       "str",
+       "item-022"
+      ],
+      [
+       "str",
+       "item-023"
+      ],
+      [
+       "str",
+       "item-024"
+      ],
+      [
+       "str",
+       "item-025"
+      ],
+      [
+       "str",
+       "item-026"
+      ],
+      [
+       "str",
+       "item-027"
+      ],
+      [
+       "str",
+       "item-028"
+      ],
+      [
+       "str",
+       "item-029"
+      ],
+      [
+       "str",
+       "item-030"
+      ],
+      [
+       "str",
+       "item-031"
+      ],
+      [
+       "str",
+       "item-032"
+      ],
+      [
+       "str",
+       "item-033"
+      ],
+      [
+       "str",
+       "item-034"
+      ],
+      [
+       "str",
+       "item-035"
+      ],
+      [
+       "str",
+       "item-036"
+      ],
+      [
+       "str",
+       "item-037"
+      ],
+      [
+       "str",
+       "item-038"
+      ],
+      [
+       "str",
+       "item-039"
+      ],
+      [
+       "str",
+       "item-035"
+      ],
+      [
+       "str",
+       "item-039"
+      ],
+      [
+       "str",
+       "item-000"
+      ]
+     ]
+    ],
+    "packed": "df486974656d2d303030486974656d2d303031486974656d2d303032486974656d2d303033486974656d2d303034486974656d2d303035486974656d2d303036486974656d2d303037486974656d2d303038486974656d2d303039486974656d2d303130486974656d2d303131486974656d2d303132486974656d2d303133486974656d2d303134486974656d2d303135486974656d2d303136486974656d2d303137486974656d2d303138486974656d2d303139486974656d2d303230486974656d2d303231486974656d2d303232486974656d2d303233486974656d2d303234486974656d2d303235486974656d2d303236486974656d2d303237486974656d2d303238486974656d2d303239486974656d2d303330486974656d2d303331486974656d2d303332486974656d2d303333486974656d2d303334486974656d2d303335486974656d2d303336486974656d2d303337486974656d2d303338486974656d2d303339c123c127a003",
+    "unpacked": [
+     "list",
+     [
+      [
+       "str",
+       "item-000"
+      ],
+      [
+       "str",
+       "item-001"
+      ],
+      [
+       "str",
+       "item-002"
+      ],
+      [
+       "str",
+       "item-003"
+      ],
+      [
+       "str",
+       "item-004"
+      ],
+      [
+       "str",
+       "item-005"
+      ],
+      [
+       "str",
+       "item-006"
+      ],
+      [
+       "str",
+       "item-007"
+      ],
+      [
+       "str",
+       "item-008"
+      ],
+      [
+       "str",
+       "item-009"
+      ],
+      [
+       "str",
+       "item-010"
+      ],
+      [
+       "str",
+       "item-011"
+      ],
+      [
+       "str",
+       "item-012"
+      ],
+      [
+       "str",
+       "item-013"
+      ],
+      [
+       "str",
+       "item-014"
+      ],
+      [
+       "str",
+       "item-015"
+      ],
+      [
+       "str",
+       "item-016"
+      ],
+      [
+       "str",
+       "item-017"
+      ],
+      [
+       "str",
+       "item-018"
+      ],
+      [
+       "str",
+       "item-019"
+      ],
+      [
+       "str",
+       "item-020"
+      ],
+      [
+       "str",
+       "item-021"
+      ],
+      [
+       "str",
+       "item-022"
+      ],
+      [
+       "str",
+       "item-023"
+      ],
+      [
+       "str",
+       "item-024"
+      ],
+      [
+       "str",
+       "item-025"
+      ],
+      [
+       "str",
+       "item-026"
+      ],
+      [
+       "str",
+       "item-027"
+      ],
+      [
+       "str",
+       "item-028"
+      ],
+      [
+       "str",
+       "item-029"
+      ],
+      [
+       "str",
+       "item-030"
+      ],
+      [
+       "str",
+       "item-031"
+      ],
+      [
+       "str",
+       "item-032"
+      ],
+      [
+       "str",
+       "item-033"
+      ],
+      [
+       "str",
+       "item-034"
+      ],
+      [
+       "str",
+       "item-035"
+      ],
+      [
+       "str",
+       "item-036"
+      ],
+      [
+       "str",
+       "item-037"
+      ],
+      [
+       "str",
+       "item-038"
+      ],
+      [
+       "str",
+       "item-039"
+      ],
+      [
+       "str",
+       "item-035"
+      ],
+      [
+       "str",
+       "item-039"
+      ],
+      [
+       "str",
+       "item-000"
+      ]
+     ]
+    ],
+    "rest": ""
+   },
+   {
+    "name": "uid-index-over-255",
+    "value": [
+     "list",
+     [
+      [
+       "str",
+       "item-0000"
+      ],
+      [
+       "str",
+       "item-0001"
+      ],
+      [
+       "str",
+       "item-0002"
+      ],
+      [
+       "str",
+       "item-0003"
+      ],
+      [
+       "str",
+       "item-0004"
+      ],
+      [
+       "str",
+       "item-0005"
+      ],
+      [
+       "str",
+       "item-0006"
+      ],
+      [
+       "str",
+       "item-0007"
+      ],
+      [
+       "str",
+       "item-0008"
+      ],
+      [
+       "str",
+       "item-0009"
+      ],
+      [
+       "str",
+       "item-0010"
+      ],
+      [
+       "str",
+       "item-0011"
+      ],
+      [
+       "str",
+       "item-0012"
+      ],
+      [
+       "str",
+       "item-0013"
+      ],
+      [
+       "str",
+       "item-0014"
+      ],
+      [
+       "str",
+       "item-0015"
+      ],
+      [
+       "str",
+       "item-0016"
+      ],
+      [
+       "str",
+       "item-0017"
+      ],
+      [
+       "str",
+       "item-0018"
+      ],
+      [
+       "str",
+       "item-0019"
+      ],
+      [
+       "str",
+       "item-0020"
+      ],
+      [
+       "str",
+       "item-0021"
+      ],
+      [
+       "str",
+       "item-0022"
+      ],
+      [
+       "str",
+       "item-0023"
+      ],
+      [
+       "str",
+       "item-0024"
+      ],
+      [
+       "str",
+       "item-0025"
+      ],
+      [
+       "str",
+       "item-0026"
+      ],
+      [
+       "str",
+       "item-0027"
+      ],
+      [
+       "str",
+       "item-0028"
+      ],
+      [
+       "str",
+       "item-0029"
+      ],
+      [
+       "str",
+       "item-0030"
+      ],
+      [
+       "str",
+       "item-0031"
+      ],
+      [
+       "str",
+       "item-0032"
+      ],
+      [
+       "str",
+       "item-0033"
+      ],
+      [
+       "str",
+       "item-0034"
+      ],
+      [
+       "str",
+       "item-0035"
+      ],
+      [
+       "str",
+       "item-0036"
+      ],
+      [
+       "str",
+       "item-0037"
+      ],
+      [
+       "str",
+       "item-0038"
+      ],
+      [
+       "str",
+       "item-0039"
+      ],
+      [
+       "str",
+       "item-0040"
+      ],
+      [
+       "str",
+       "item-0041"
+      ],
+      [
+       "str",
+       "item-0042"
+      ],
+      [
+       "str",
+       "item-0043"
+      ],
+      [
+       "str",
+       "item-0044"
+      ],
+      [
+       "str",
+       "item-0045"
+      ],
+      [
+       "str",
+       "item-0046"
+      ],
+      [
+       "str",
+       "item-0047"
+      ],
+      [
+       "str",
+       "item-0048"
+      ],
+      [
+       "str",
+       "item-0049"
+      ],
+      [
+       "str",
+       "item-0050"
+      ],
+      [
+       "str",
+       "item-0051"
+      ],
+      [
+       "str",
+       "item-0052"
+      ],
+      [
+       "str",
+       "item-0053"
+      ],
+      [
+       "str",
+       "item-0054"
+      ],
+      [
+       "str",
+       "item-0055"
+      ],
+      [
+       "str",
+       "item-0056"
+      ],
+      [
+       "str",
+       "item-0057"
+      ],
+      [
+       "str",
+       "item-0058"
+      ],
+      [
+       "str",
+       "item-0059"
+      ],
+      [
+       "str",
+       "item-0060"
+      ],
+      [
+       "str",
+       "item-0061"
+      ],
+      [
+       "str",
+       "item-0062"
+      ],
+      [
+       "str",
+       "item-0063"
+      ],
+      [
+       "str",
+       "item-0064"
+      ],
+      [
+       "str",
+       "item-0065"
+      ],
+      [
+       "str",
+       "item-0066"
+      ],
+      [
+       "str",
+       "item-0067"
+      ],
+      [
+       "str",
+       "item-0068"
+      ],
+      [
+       "str",
+       "item-0069"
+      ],
+      [
+       "str",
+       "item-0070"
+      ],
+      [
+       "str",
+       "item-0071"
+      ],
+      [
+       "str",
+       "item-0072"
+      ],
+      [
+       "str",
+       "item-0073"
+      ],
+      [
+       "str",
+       "item-0074"
+      ],
+      [
+       "str",
+       "item-0075"
+      ],
+      [
+       "str",
+       "item-0076"
+      ],
+      [
+       "str",
+       "item-0077"
+      ],
+      [
+       "str",
+       "item-0078"
+      ],
+      [
+       "str",
+       "item-0079"
+      ],
+      [
+       "str",
+       "item-0080"
+      ],
+      [
+       "str",
+       "item-0081"
+      ],
+      [
+       "str",
+       "item-0082"
+      ],
+      [
+       "str",
+       "item-0083"
+      ],
+      [
+       "str",
+       "item-0084"
+      ],
+      [
+       "str",
+       "item-0085"
+      ],
+      [
+       "str",
+       "item-0086"
+      ],
+      [
+       "str",
+       "item-0087"
+      ],
+      [
+       "str",
+       "item-0088"
+      ],
+      [
+       "str",
+       "item-0089"
+      ],
+      [
+       "str",
+       "item-0090"
+      ],
+      [
+       "str",
+       "item-0091"
+      ],
+      [
+       "str",
+       "item-0092"
+      ],
+      [
+       "str",
+       "item-0093"
+      ],
+      [
+       "str",
+       "item-0094"
+      ],
+      [
+       "str",
+       "item-0095"
+      ],
+      [
+       "str",
+       "item-0096"
+      ],
+      [
+       "str",
+       "item-0097"
+      ],
+      [
+       "str",
+       "item-0098"
+      ],
+      [
+       "str",
+       "item-0099"
+      ],
+      [
+       "str",
+       "item-0100"
+      ],
+      [
+       "str",
+       "item-0101"
+      ],
+      [
+       "str",
+       "item-0102"
+      ],
+      [
+       "str",
+       "item-0103"
+      ],
+      [
+       "str",
+       "item-0104"
+      ],
+      [
+       "str",
+       "item-0105"
+      ],
+      [
+       "str",
+       "item-0106"
+      ],
+      [
+       "str",
+       "item-0107"
+      ],
+      [
+       "str",
+       "item-0108"
+      ],
+      [
+       "str",
+       "item-0109"
+      ],
+      [
+       "str",
+       "item-0110"
+      ],
+      [
+       "str",
+       "item-0111"
+      ],
+      [
+       "str",
+       "item-0112"
+      ],
+      [
+       "str",
+       "item-0113"
+      ],
+      [
+       "str",
+       "item-0114"
+      ],
+      [
+       "str",
+       "item-0115"
+      ],
+      [
+       "str",
+       "item-0116"
+      ],
+      [
+       "str",
+       "item-0117"
+      ],
+      [
+       "str",
+       "item-0118"
+      ],
+      [
+       "str",
+       "item-0119"
+      ],
+      [
+       "str",
+       "item-0120"
+      ],
+      [
+       "str",
+       "item-0121"
+      ],
+      [
+       "str",
+       "item-0122"
+      ],
+      [
+       "str",
+       "item-0123"
+      ],
+      [
+       "str",
+       "item-0124"
+      ],
+      [
+       "str",
+       "item-0125"
+      ],
+      [
+       "str",
+       "item-0126"
+      ],
+      [
+       "str",
+       "item-0127"
+      ],
+      [
+       "str",
+       "item-0128"
+      ],
+      [
+       "str",
+       "item-0129"
+      ],
+      [
+       "str",
+       "item-0130"
+      ],
+      [
+       "str",
+       "item-0131"
+      ],
+      [
+       "str",
+       "item-0132"
+      ],
+      [
+       "str",
+       "item-0133"
+      ],
+      [
+       "str",
+       "item-0134"
+      ],
+      [
+       "str",
+       "item-0135"
+      ],
+      [
+       "str",
+       "item-0136"
+      ],
+      [
+       "str",
+       "item-0137"
+      ],
+      [
+       "str",
+       "item-0138"
+      ],
+      [
+       "str",
+       "item-0139"
+      ],
+      [
+       "str",
+       "item-0140"
+      ],
+      [
+       "str",
+       "item-0141"
+      ],
+      [
+       "str",
+       "item-0142"
+      ],
+      [
+       "str",
+       "item-0143"
+      ],
+      [
+       "str",
+       "item-0144"
+      ],
+      [
+       "str",
+       "item-0145"
+      ],
+      [
+       "str",
+       "item-0146"
+      ],
+      [
+       "str",
+       "item-0147"
+      ],
+      [
+       "str",
+       "item-0148"
+      ],
+      [
+       "str",
+       "item-0149"
+      ],
+      [
+       "str",
+       "item-0150"
+      ],
+      [
+       "str",
+       "item-0151"
+      ],
+      [
+       "str",
+       "item-0152"
+      ],
+      [
+       "str",
+       "item-0153"
+      ],
+      [
+       "str",
+       "item-0154"
+      ],
+      [
+       "str",
+       "item-0155"
+      ],
+      [
+       "str",
+       "item-0156"
+      ],
+      [
+       "str",
+       "item-0157"
+      ],
+      [
+       "str",
+       "item-0158"
+      ],
+      [
+       "str",
+       "item-0159"
+      ],
+      [
+       "str",
+       "item-0160"
+      ],
+      [
+       "str",
+       "item-0161"
+      ],
+      [
+       "str",
+       "item-0162"
+      ],
+      [
+       "str",
+       "item-0163"
+      ],
+      [
+       "str",
+       "item-0164"
+      ],
+      [
+       "str",
+       "item-0165"
+      ],
+      [
+       "str",
+       "item-0166"
+      ],
+      [
+       "str",
+       "item-0167"
+      ],
+      [
+       "str",
+       "item-0168"
+      ],
+      [
+       "str",
+       "item-0169"
+      ],
+      [
+       "str",
+       "item-0170"
+      ],
+      [
+       "str",
+       "item-0171"
+      ],
+      [
+       "str",
+       "item-0172"
+      ],
+      [
+       "str",
+       "item-0173"
+      ],
+      [
+       "str",
+       "item-0174"
+      ],
+      [
+       "str",
+       "item-0175"
+      ],
+      [
+       "str",
+       "item-0176"
+      ],
+      [
+       "str",
+       "item-0177"
+      ],
+      [
+       "str",
+       "item-0178"
+      ],
+      [
+       "str",
+       "item-0179"
+      ],
+      [
+       "str",
+       "item-0180"
+      ],
+      [
+       "str",
+       "item-0181"
+      ],
+      [
+       "str",
+       "item-0182"
+      ],
+      [
+       "str",
+       "item-0183"
+      ],
+      [
+       "str",
+       "item-0184"
+      ],
+      [
+       "str",
+       "item-0185"
+      ],
+      [
+       "str",
+       "item-0186"
+      ],
+      [
+       "str",
+       "item-0187"
+      ],
+      [
+       "str",
+       "item-0188"
+      ],
+      [
+       "str",
+       "item-0189"
+      ],
+      [
+       "str",
+       "item-0190"
+      ],
+      [
+       "str",
+       "item-0191"
+      ],
+      [
+       "str",
+       "item-0192"
+      ],
+      [
+       "str",
+       "item-0193"
+      ],
+      [
+       "str",
+       "item-0194"
+      ],
+      [
+       "str",
+       "item-0195"
+      ],
+      [
+       "str",
+       "item-0196"
+      ],
+      [
+       "str",
+       "item-0197"
+      ],
+      [
+       "str",
+       "item-0198"
+      ],
+      [
+       "str",
+       "item-0199"
+      ],
+      [
+       "str",
+       "item-0200"
+      ],
+      [
+       "str",
+       "item-0201"
+      ],
+      [
+       "str",
+       "item-0202"
+      ],
+      [
+       "str",
+       "item-0203"
+      ],
+      [
+       "str",
+       "item-0204"
+      ],
+      [
+       "str",
+       "item-0205"
+      ],
+      [
+       "str",
+       "item-0206"
+      ],
+      [
+       "str",
+       "item-0207"
+      ],
+      [
+       "str",
+       "item-0208"
+      ],
+      [
+       "str",
+       "item-0209"
+      ],
+      [
+       "str",
+       "item-0210"
+      ],
+      [
+       "str",
+       "item-0211"
+      ],
+      [
+       "str",
+       "item-0212"
+      ],
+      [
+       "str",
+       "item-0213"
+      ],
+      [
+       "str",
+       "item-0214"
+      ],
+      [
+       "str",
+       "item-0215"
+      ],
+      [
+       "str",
+       "item-0216"
+      ],
+      [
+       "str",
+       "item-0217"
+      ],
+      [
+       "str",
+       "item-0218"
+      ],
+      [
+       "str",
+       "item-0219"
+      ],
+      [
+       "str",
+       "item-0220"
+      ],
+      [
+       "str",
+       "item-0221"
+      ],
+      [
+       "str",
+       "item-0222"
+      ],
+      [
+       "str",
+       "item-0223"
+      ],
+      [
+       "str",
+       "item-0224"
+      ],
+      [
+       "str",
+       "item-0225"
+      ],
+      [
+       "str",
+       "item-0226"
+      ],
+      [
+       "str",
+       "item-0227"
+      ],
+      [
+       "str",
+       "item-0228"
+      ],
+      [
+       "str",
+       "item-0229"
+      ],
+      [
+       "str",
+       "item-0230"
+      ],
+      [
+       "str",
+       "item-0231"
+      ],
+      [
+       "str",
+       "item-0232"
+      ],
+      [
+       "str",
+       "item-0233"
+      ],
+      [
+       "str",
+       "item-0234"
+      ],
+      [
+       "str",
+       "item-0235"
+      ],
+      [
+       "str",
+       "item-0236"
+      ],
+      [
+       "str",
+       "item-0237"
+      ],
+      [
+       "str",
+       "item-0238"
+      ],
+      [
+       "str",
+       "item-0239"
+      ],
+      [
+       "str",
+       "item-0240"
+      ],
+      [
+       "str",
+       "item-0241"
+      ],
+      [
+       "str",
+       "item-0242"
+      ],
+      [
+       "str",
+       "item-0243"
+      ],
+      [
+       "str",
+       "item-0244"
+      ],
+      [
+       "str",
+       "item-0245"
+      ],
+      [
+       "str",
+       "item-0246"
+      ],
+      [
+       "str",
+       "item-0247"
+      ],
+      [
+       "str",
+       "item-0248"
+      ],
+      [
+       "str",
+       "item-0249"
+      ],
+      [
+       "str",
+       "item-0250"
+      ],
+      [
+       "str",
+       "item-0251"
+      ],
+      [
+       "str",
+       "item-0252"
+      ],
+      [
+       "str",
+       "item-0253"
+      ],
+      [
+       "str",
+       "item-0254"
+      ],
+      [
+       "str",
+       "item-0255"
+      ],
+      [
+       "str",
+       "item-0256"
+      ],
+      [
+       "str",
+       "item-0257"
+      ],
+      [
+       "str",
+       "item-0258"
+      ],
+      [
+       "str",
+       "item-0259"
+      ],
+      [
+       "str",
+       "item-0260"
+      ],
+      [
+       "str",
+       "item-0261"
+      ],
+      [
+       "str",
+       "item-0262"
+      ],
+      [
+       "str",
+       "item-0263"
+      ],
+      [
+       "str",
+       "item-0264"
+      ],
+      [
+       "str",
+       "item-0265"
+      ],
+      [
+       "str",
+       "item-0266"
+      ],
+      [
+       "str",
+       "item-0267"
+      ],
+      [
+       "str",
+       "item-0268"
+      ],
+      [
+       "str",
+       "item-0269"
+      ],
+      [
+       "str",
+       "item-0270"
+      ],
+      [
+       "str",
+       "item-0271"
+      ],
+      [
+       "str",
+       "item-0272"
+      ],
+      [
+       "str",
+       "item-0273"
+      ],
+      [
+       "str",
+       "item-0274"
+      ],
+      [
+       "str",
+       "item-0275"
+      ],
+      [
+       "str",
+       "item-0276"
+      ],
+      [
+       "str",
+       "item-0277"
+      ],
+      [
+       "str",
+       "item-0278"
+      ],
+      [
+       "str",
+       "item-0279"
+      ],
+      [
+       "str",
+       "item-0280"
+      ],
+      [
+       "str",
+       "item-0281"
+      ],
+      [
+       "str",
+       "item-0282"
+      ],
+      [
+       "str",
+       "item-0283"
+      ],
+      [
+       "str",
+       "item-0284"
+      ],
+      [
+       "str",
+       "item-0285"
+      ],
+      [
+       "str",
+       "item-0286"
+      ],
+      [
+       "str",
+       "item-0287"
+      ],
+      [
+       "str",
+       "item-0288"
+      ],
+      [
+       "str",
+       "item-0289"
+      ],
+      [
+       "str",
+       "item-0290"
+      ],
+      [
+       "str",
+       "item-0291"
+      ],
+      [
+       "str",
+       "item-0292"
+      ],
+      [
+       "str",
+       "item-0293"
+      ],
+      [
+       "str",
+       "item-0294"
+      ],
+      [
+       "str",
+       "item-0295"
+      ],
+      [
+       "str",
+       "item-0296"
+      ],
+      [
+       "str",
+       "item-0297"
+      ],
+      [
+       "str",
+       "item-0298"
+      ],
+      [
+       "str",
+       "item-0299"
+      ],
+      [
+       "str",
+       "item-0299"
+      ],
+      [
+       "str",
+       "item-0256"
+      ],
+      [
+       "str",
+       "item-0001"
+      ],
+      [
+       "str",
+       "item-0033"
+      ]
+     ]
+    ],
+    "packed_len": 3011,
+    "packed_sha256": "e4a0b569c4ad326954c32015d73886f764fb65d3b9493b5a24a2b85c325b35b2",
+    "packed_head": "df496974656d2d30303030496974656d2d30303031496974656d2d30303032496974656d2d30303033496974656d2d30303034496974656d2d30303035496974"
+   },
+   {
+    "name": "uid-bytes",
+    "value": [
+     "list",
+     [
+      [
+       "bytes",
+       "010203"
+      ],
+      [
+       "bytes",
+       "010203"
+      ],
+      [
+       "bytes",
+       "04"
+      ]
+     ]
+    ],
+    "packed": "d373010203a07104",
+    "unpacked": [
+     "list",
+     [
+      [
+       "bytes",
+       "010203"
+      ],
+      [
+       "bytes",
+       "010203"
+      ],
+      [
+       "bytes",
+       "04"
+      ]
+     ]
+    ],
+    "rest": ""
+   },
+   {
+    "name": "uid-nested-dict",
+    "value": [
+     "list",
+     [
+      [
+       "dict",
+       [
+        [
+         [
+          "str",
+          "a"
+         ],
+         [
+          "int",
+          "1"
+         ]
+        ],
+        [
+         [
+          "str",
+          "b"
+         ],
+         [
+          "int",
+          "2"
+         ]
+        ]
+       ]
+      ],
+      [
+       "dict",
+       [
+        [
+         [
+          "str",
+          "a"
+         ],
+         [
+          "int",
+          "1"
+         ]
+        ],
+        [
+         [
+          "str",
+          "b"
+         ],
+         [
+          "int",
+          "2"
+         ]
+        ]
+       ]
+      ],
+      [
+       "dict",
+       [
+        [
+         [
+          "str",
+          "b"
+         ],
+         [
+          "int",
+          "2"
+         ]
+        ],
+        [
+         [
+          "str",
+          "a"
+         ],
+         [
+          "int",
+          "1"
+         ]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "packed": "d3e241610941620ae2a009a10ae2a10aa009",
+    "unpacked": [
+     "list",
+     [
+      [
+       "dict",
+       [
+        [
+         [
+          "str",
+          "a"
+         ],
+         [
+          "int",
+          "1"
+         ]
+        ],
+        [
+         [
+          "str",
+          "b"
+         ],
+         [
+          "int",
+          "2"
+         ]
+        ]
+       ]
+      ],
+      [
+       "dict",
+       [
+        [
+         [
+          "str",
+          "a"
+         ],
+         [
+          "int",
+          "1"
+         ]
+        ],
+        [
+         [
+          "str",
+          "b"
+         ],
+         [
+          "int",
+          "2"
+         ]
+        ]
+       ]
+      ],
+      [
+       "dict",
+       [
+        [
+         [
+          "str",
+          "b"
+         ],
+         [
+          "int",
+          "2"
+         ]
+        ],
+        [
+         [
+          "str",
+          "a"
+         ],
+         [
+          "int",
+          "1"
+         ]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "rest": ""
+   },
+   {
+    "name": "frame-launch",
+    "value": [
+     "dict",
+     [
+      [
+       [
+        "str",
+        "_i"
+       ],
+       [
+        "str",
+        "_launchApp"
+       ]
+      ],
+      [
+       [
+        "str",
+        "_t"
+       ],
+       [
+        "int",
+        "2"
+       ]
+      ],
+      [
+       [
+        "str",
+        "_c"
+       ],
+       [
+        "dict",
+        [
+         [
+          [
+           "str",
+           "_urlS"
+          ],
+          [
+           "str",
+           "infuse://x-callback-url/play?url=http%3A%2F%2F192.168.68.54%2Fmedia%2FMovies%2FUp%2FUp%2520%25281080p%2520HD%2529.mp4&position=123"
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       [
+        "str",
+        "_x"
+       ],
+       [
+        "int",
+        "4101"
+       ]
+      ]
+     ]
+    ],
+    "packed": "e4425f694a5f6c61756e6368417070425f740a425f63e1455f75726c536182696e667573653a2f2f782d63616c6c6261636b2d75726c2f706c61793f75726c3d687474702533412532462532463139322e3136382e36382e35342532466d656469612532464d6f76696573253246557025324655702532353230253235323831303830702532353230484425323532392e6d703426706f736974696f6e3d313233425f78310510",
+    "unpacked": [
+     "dict",
+     [
+      [
+       [
+        "str",
+        "_i"
+       ],
+       [
+        "str",
+        "_launchApp"
+       ]
+      ],
+      [
+       [
+        "str",
+        "_t"
+       ],
+       [
+        "int",
+        "2"
+       ]
+      ],
+      [
+       [
+        "str",
+        "_c"
+       ],
+       [
+        "dict",
+        [
+         [
+          [
+           "str",
+           "_urlS"
+          ],
+          [
+           "str",
+           "infuse://x-callback-url/play?url=http%3A%2F%2F192.168.68.54%2Fmedia%2FMovies%2FUp%2FUp%2520%25281080p%2520HD%2529.mp4&position=123"
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       [
+        "str",
+        "_x"
+       ],
+       [
+        "int",
+        "4101"
+       ]
+      ]
+     ]
+    ],
+    "rest": ""
+   },
+   {
+    "name": "frame-hid-wake",
+    "value": [
+     "dict",
+     [
+      [
+       [
+        "str",
+        "_i"
+       ],
+       [
+        "str",
+        "_hidC"
+       ]
+      ],
+      [
+       [
+        "str",
+        "_t"
+       ],
+       [
+        "int",
+        "2"
+       ]
+      ],
+      [
+       [
+        "str",
+        "_c"
+       ],
+       [
+        "dict",
+        [
+         [
+          [
+           "str",
+           "_hBtS"
+          ],
+          [
+           "int",
+           "2"
+          ]
+         ],
+         [
+          [
+           "str",
+           "_hidC"
+          ],
+          [
+           "int",
+           "13"
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       [
+        "str",
+        "_x"
+       ],
+       [
+        "int",
+        "4100"
+       ]
+      ]
+     ]
+    ],
+    "packed": "e4425f69455f68696443425f740a425f63e2455f684274530aa115425f78310410",
+    "unpacked": [
+     "dict",
+     [
+      [
+       [
+        "str",
+        "_i"
+       ],
+       [
+        "str",
+        "_hidC"
+       ]
+      ],
+      [
+       [
+        "str",
+        "_t"
+       ],
+       [
+        "int",
+        "2"
+       ]
+      ],
+      [
+       [
+        "str",
+        "_c"
+       ],
+       [
+        "dict",
+        [
+         [
+          [
+           "str",
+           "_hBtS"
+          ],
+          [
+           "int",
+           "2"
+          ]
+         ],
+         [
+          [
+           "str",
+           "_hidC"
+          ],
+          [
+           "int",
+           "13"
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       [
+        "str",
+        "_x"
+       ],
+       [
+        "int",
+        "4100"
+       ]
+      ]
+     ]
+    ],
+    "rest": ""
+   },
+   {
+    "name": "frame-system-info",
+    "value": [
+     "dict",
+     [
+      [
+       [
+        "str",
+        "_i"
+       ],
+       [
+        "str",
+        "_systemInfo"
+       ]
+      ],
+      [
+       [
+        "str",
+        "_t"
+       ],
+       [
+        "int",
+        "2"
+       ]
+      ],
+      [
+       [
+        "str",
+        "_c"
+       ],
+       [
+        "dict",
+        [
+         [
+          [
+           "str",
+           "_bf"
+          ],
+          [
+           "int",
+           "0"
+          ]
+         ],
+         [
+          [
+           "str",
+           "_cf"
+          ],
+          [
+           "int",
+           "512"
+          ]
+         ],
+         [
+          [
+           "str",
+           "_clFl"
+          ],
+          [
+           "int",
+           "128"
+          ]
+         ],
+         [
+          [
+           "str",
+           "_i"
+          ],
+          [
+           "str",
+           "0a0b0c0d0e0f"
+          ]
+         ],
+         [
+          [
+           "str",
+           "_idsID"
+          ],
+          [
+           "bytes",
+           "34443739374644332d333533382d343237452d413437422d413332464336434633413641"
+          ]
+         ],
+         [
+          [
+           "str",
+           "_pubID"
+          ],
+          [
+           "str",
+           "FF:70:79:61:74:76"
+          ]
+         ],
+         [
+          [
+           "str",
+           "_sf"
+          ],
+          [
+           "int",
+           "256"
+          ]
+         ],
+         [
+          [
+           "str",
+           "_sv"
+          ],
+          [
+           "str",
+           "170.18"
+          ]
+         ],
+         [
+          [
+           "str",
+           "model"
+          ],
+          [
+           "str",
+           "iPhone10,6"
+          ]
+         ],
+         [
+          [
+           "str",
+           "name"
+          ],
+          [
+           "str",
+           "pyatv"
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       [
+        "str",
+        "_x"
+       ],
+       [
+        "int",
+        "4098"
+       ]
+      ]
+     ]
+    ],
+    "packed": "e4425f694b5f73797374656d496e666f425f740a425f63ea435f626608435f6366310002455f636c466c3080a04c306130623063306430653066465f6964734944912434443739374644332d333533382d343237452d413437422d413332464336434633413641465f70756249445146463a37303a37393a36313a37343a3736435f7366310001435f7376463137302e3138456d6f64656c4a6950686f6e6531302c36446e616d65457079617476425f78310210",
+    "unpacked": [
+     "dict",
+     [
+      [
+       [
+        "str",
+        "_i"
+       ],
+       [
+        "str",
+        "_systemInfo"
+       ]
+      ],
+      [
+       [
+        "str",
+        "_t"
+       ],
+       [
+        "int",
+        "2"
+       ]
+      ],
+      [
+       [
+        "str",
+        "_c"
+       ],
+       [
+        "dict",
+        [
+         [
+          [
+           "str",
+           "_bf"
+          ],
+          [
+           "int",
+           "0"
+          ]
+         ],
+         [
+          [
+           "str",
+           "_cf"
+          ],
+          [
+           "int",
+           "512"
+          ]
+         ],
+         [
+          [
+           "str",
+           "_clFl"
+          ],
+          [
+           "int",
+           "128"
+          ]
+         ],
+         [
+          [
+           "str",
+           "_i"
+          ],
+          [
+           "str",
+           "0a0b0c0d0e0f"
+          ]
+         ],
+         [
+          [
+           "str",
+           "_idsID"
+          ],
+          [
+           "bytes",
+           "34443739374644332d333533382d343237452d413437422d413332464336434633413641"
+          ]
+         ],
+         [
+          [
+           "str",
+           "_pubID"
+          ],
+          [
+           "str",
+           "FF:70:79:61:74:76"
+          ]
+         ],
+         [
+          [
+           "str",
+           "_sf"
+          ],
+          [
+           "int",
+           "256"
+          ]
+         ],
+         [
+          [
+           "str",
+           "_sv"
+          ],
+          [
+           "str",
+           "170.18"
+          ]
+         ],
+         [
+          [
+           "str",
+           "model"
+          ],
+          [
+           "str",
+           "iPhone10,6"
+          ]
+         ],
+         [
+          [
+           "str",
+           "name"
+          ],
+          [
+           "str",
+           "pyatv"
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       [
+        "str",
+        "_x"
+       ],
+       [
+        "int",
+        "4098"
+       ]
+      ]
+     ]
+    ],
+    "rest": ""
+   }
+  ],
+  "unpack": [
+   {
+    "name": "float32",
+    "input": "350000c03f",
+    "value": [
+     "float",
+     "000000000000f83f"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "absolute-time",
+    "input": "06d202964900000000",
+    "value": [
+     "int",
+     "1234567890"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "int-2-byte",
+    "input": "312c01",
+    "value": [
+     "int",
+     "300"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "int-4-byte-small",
+    "input": "3205000000",
+    "value": [
+     "int",
+     "5"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "int-8-byte-small",
+    "input": "330500000000000000",
+    "value": [
+     "int",
+     "5"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "int-16-byte",
+    "input": "3400000000000000000000000010000000",
+    "value": [
+     "int",
+     "1267650600228229401496703205376"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "str-2-byte-len",
+    "input": "620300616263",
+    "value": [
+     "str",
+     "abc"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "str-3-byte-len",
+    "input": "63030000616263",
+    "value": [
+     "str",
+     "abc"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "str-4-byte-len",
+    "input": "6403000000616263",
+    "value": [
+     "str",
+     "abc"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "bytes-2-byte-len",
+    "input": "920300010203",
+    "value": [
+     "bytes",
+     "010203"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "bytes-4-byte-len",
+    "input": "9303000000010203",
+    "value": [
+     "bytes",
+     "010203"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "bytes-8-byte-len",
+    "input": "940300000000000000010203",
+    "value": [
+     "bytes",
+     "010203"
+    ],
+    "rest": ""
+   },
+   {
+    "name": "endless-list",
+    "input": "df090a0b03",
+    "value": [
+     "list",
+     [
+      [
+       "int",
+       "1"
+      ],
+      [
+       "int",
+       "2"
+      ],
+      [
+       "int",
+       "3"
+      ]
+     ]
+    ],
+    "rest": ""
+   },
+   {
+    "name": "endless-dict",
+    "input": "ef41610941620a03",
+    "value": [
+     "dict",
+     [
+      [
+       [
+        "str",
+        "a"
+       ],
+       [
+        "int",
+        "1"
+       ]
+      ],
+      [
+       [
+        "str",
+        "b"
+       ],
+       [
+        "int",
+        "2"
+       ]
+      ]
+     ]
+    ],
+    "rest": ""
+   },
+   {
+    "name": "uid-direct",
+    "input": "d343616263a0a0",
+    "value": [
+     "list",
+     [
+      [
+       "str",
+       "abc"
+      ],
+      [
+       "str",
+       "abc"
+      ],
+      [
+       "str",
+       "abc"
+      ]
+     ]
+    ],
+    "rest": ""
+   },
+   {
+    "name": "uid-one-byte-index",
+    "input": "e241614162a004",
+    "value": [
+     "dict",
+     [
+      [
+       [
+        "str",
+        "a"
+       ],
+       [
+        "null"
+       ]
+      ]
+     ]
+    ],
+    "rest": ""
+   },
+   {
+    "name": "remainder",
+    "input": "090404",
+    "value": [
+     "int",
+     "1"
+    ],
+    "rest": "0404"
+   },
+   {
+    "name": "list-then-bytes",
+    "input": "d20971ff03",
+    "value": [
+     "list",
+     [
+      [
+       "int",
+       "1"
+      ],
+      [
+       "bytes",
+       "ff"
+      ]
+     ]
+    ],
+    "rest": "03"
+   },
+   {
+    "name": "float-after-uid",
+    "input": "d3360000000000000440a0360000000000000440",
+    "value": [
+     "list",
+     [
+      [
+       "float",
+       "0000000000000440"
+      ],
+      [
+       "float",
+       "0000000000000440"
+      ],
+      [
+       "float",
+       "0000000000000440"
+      ]
+     ]
+    ],
+    "rest": ""
+   },
+   {
+    "name": "error-empty",
+    "input": "",
+    "error": true
+   },
+   {
+    "name": "error-stray-terminator",
+    "input": "03",
+    "error": true
+   },
+   {
+    "name": "error-unknown-tag",
+    "input": "07",
+    "error": true
+   },
+   {
+    "name": "error-endless-unterminated",
+    "input": "df09",
+    "error": true
+   }
+  ]
+ },
+ "tlv": {
+  "write": [
+   {
+    "name": "one",
+    "items": [
+     [
+      6,
+      "01"
+     ]
+    ],
+    "tlv": "060101"
+   },
+   {
+    "name": "two",
+    "items": [
+     [
+      6,
+      "01"
+     ],
+     [
+      3,
+      "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+     ]
+    ],
+    "tlv": "0601010320000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+   },
+   {
+    "name": "empty-value",
+    "items": [
+     [
+      6,
+      ""
+     ],
+     [
+      3,
+      "09"
+     ]
+    ],
+    "tlv": "030109"
+   },
+   {
+    "name": "long-300",
+    "items": [
+     [
+      5,
+      "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b"
+     ]
+    ],
+    "tlv": "05ff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfe052dff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b"
+   },
+   {
+    "name": "long-510",
+    "items": [
+     [
+      5,
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     ],
+     [
+      6,
+      "03"
+     ]
+    ],
+    "tlv": "05ffaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa05ffaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa060103"
+   },
+   {
+    "name": "long-511",
+    "items": [
+     [
+      5,
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+     ]
+    ],
+    "tlv": "05ffbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb05ffbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb0501bb"
+   }
+  ],
+  "read": [
+   {
+    "name": "joined-chunks",
+    "tlv": "05ffcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc05ffcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc055acccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc060102",
+    "items": {
+     "5": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+     "6": "02"
+    }
+   },
+   {
+    "name": "error",
+    "tlv": "060102070102",
+    "items": {
+     "6": "02",
+     "7": "02"
+    }
+   },
+   {
+    "name": "repeat-tag",
+    "tlv": "0102aabb0101cc",
+    "items": {
+     "1": "aabbcc"
+    }
+   }
+  ]
+ },
+ "frames": {
+  "out_key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "in_key": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+  "send_plain": [
+   {
+    "name": "NoOp",
+    "type": 1,
+    "payload": "",
+    "wire": "01000000"
+   },
+   {
+    "name": "PV_Start",
+    "type": 5,
+    "payload": "010203",
+    "wire": "05000003010203"
+   },
+   {
+    "name": "E_OPACK",
+    "type": 8,
+    "payload": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7",
+    "wire": "080000c8000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7"
+   },
+   {
+    "name": "E_OPACK-empty",
+    "type": 8,
+    "payload": "",
+    "wire": "08000000"
+   },
+   {
+    "name": "E_OPACK-300",
+    "type": 8,
+    "payload": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b",
+    "wire": "0800012c000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b"
+   },
+   {
+    "name": "U_OPACK",
+    "type": 7,
+    "payload": "e141614162",
+    "wire": "07000005e141614162"
+   }
+  ],
+  "send_sealed": [
+   {
+    "name": "NoOp",
+    "type": 1,
+    "payload": "",
+    "wire": "01000000"
+   },
+   {
+    "name": "PV_Start",
+    "type": 5,
+    "payload": "010203",
+    "wire": "0500001319ba414616540561544bcd1a0f40738023ce45"
+   },
+   {
+    "name": "E_OPACK",
+    "type": 8,
+    "payload": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7",
+    "wire": "080000d8943e79edc0e69a2d7f52d9f86132d35431a9e2cb39eccf2a8d59ed420bbc0fd2418f7e0564a2450e133aaff92e9b003f702e4fa8c527761a5fc570685e09e965091aa1fe594d110b8e2edf3a01c557bf0df9e11a431ce8d116bc261261edddcf266f0ad7ed1d3c0e30a77fb3642427064373f25b265647ee73a7e9afa687bae6cf61346f4383b61a1609506bef7b406683567222ea1f253b8672cacb1eb017d53239c356dc67c3f360f923157a47db2fc07e73e21234469843e8cecd14cfa04c0088a24d2721328a7f2837b720e4424dcd3507535440231c"
+   },
+   {
+    "name": "E_OPACK-empty",
+    "type": 8,
+    "payload": "",
+    "wire": "08000000"
+   },
+   {
+    "name": "E_OPACK-300",
+    "type": 8,
+    "payload": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b",
+    "wire": "0800013c8febe22b46e22e31245178997dd8260ccffe5b292b705bb2511b111e3f88a1bddf9f9f73fb5b98f60a00e5eb117a25ce0520df521a9e9f559af986876461c106939da5fc9b90f9241994739eaa90ca00f9e55106da3f62badee1931e4e77a66a1d51ac981a72c19701692e2276c5667a2e5087d04db28aa85cc14fd2d5065a14252aa9b50b3b7acf1754be202824061ed87f51caf15459c3953a60b6cadf2530201904079fbf0b6d3369d4d9680d07574e7f7793e1a9aa386db6924c07f3e82d0325abd374ee7e8d55b013e68ea548dab75248a8768b9c0a17f3acd2ff97d44a3de0272f736a860c35a59dadac78ab93602b7bf1cc8e7892d4315b1d28857cb2e0f4d8227c0def3c676d67ef85b57f2f1ae52042795038ab7b2811febd4013a568d9455fd50ec91b9ce7a362dd8d38307343adafdb5d79d666cc207c"
+   },
+   {
+    "name": "U_OPACK",
+    "type": 7,
+    "payload": "e141614162",
+    "wire": "070000151d50853e6dd2611e5eaa9b7ad8cf985d9bc333ece9"
+   }
+  ],
+  "receive_plain": {
+   "chunks": [
+    "01",
+    "000000",
+    "0500000301",
+    "0203",
+    "080000c8000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20212223",
+    "2425262728292a",
+    "2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7080000000800012c000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f80818283848586",
+    "87",
+    "88898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b07000005e141614162"
+   ],
+   "frames": [
+    [
+     1,
+     ""
+    ],
+    [
+     5,
+     "010203"
+    ],
+    [
+     8,
+     "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7"
+    ],
+    [
+     8,
+     ""
+    ],
+    [
+     8,
+     "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b"
+    ],
+    [
+     7,
+     "e141614162"
+    ]
+   ]
+  },
+  "receive_sealed": {
+   "chunks": [
+    "01",
+    "000000",
+    "0500001381",
+    "615c",
+    "6c283cd4c31f7d9240b2323af8281ad3080000d8c5af133f06f08d9fe39ff6adc042d70db999f5a7",
+    "d31ef3befbcce3",
+    "28d1a99da2fc202c630796204828cc4f049b9e2402064c442abe7151ec7569888fda132700bcfcf46e03930bbbd8f0fe41120d5a847959411ac0280daa6184434a4cfa3cee297ec0b7f889d0750e94ae83f3b7f9b8f77244585b1ff93032e9eda9aabab5f380f361a7220ee8017dd1e3d59300efc20e818510ca18b063464efe90c7b7f67987c03a4b2b7644e214d1fe9cc43d567b082335e1a7797931b4e709333cba49ed63029d3a233ca68e4b900a02c1f72ac11f5e6f169fcb5b34080000000800013c93a63eb68c826a4120b9f0f4fcf5d0fa9b296299affd24dec0e3e82da658e8560734875c2a0170f3bb5fe0ddc38abbeb6c63ec1ca0fe0f8a67b36e0f46a120872dc72f4adc50df2688273fbc5e8262c1bdc5622744533bf286aadf88ca9f497894bc35462a8404",
+    "a7",
+    "3c49b3c2de9238215300e1ddebd88a38350a7e1649b79b6c8c97ef900298f2f1d9406e56f221d6882623864bc85de14ab95b2d493bc3b6cd73e97d7f0a4072d503935218209ff5aa2f2b633b5199153b617fc3a5698e2c2683b6ea4e439221a69887b12eabc9fc4ce3b0de8bfd990a8e71b205c0ba3f7d71ce698fce8c12a5a4dcc04e61fcb5cdb4f81875ca5843c70d8c2e400cd819a23fded664d1eb2b4d5dea2b80ef87c1c836c939802cfae78ce4a000ea07b8f163bc2372f71ee5b675ba9e2af74f7188b6deadba0021dec9df044075b22607000015cf23cda902c369649c83360038ffedba34ad2f7b78"
+   ],
+   "frames": [
+    [
+     1,
+     ""
+    ],
+    [
+     5,
+     "010203"
+    ],
+    [
+     8,
+     "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7"
+    ],
+    [
+     8,
+     ""
+    ],
+    [
+     8,
+     "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b"
+    ],
+    [
+     7,
+     "e141614162"
+    ]
+   ]
+  }
+ },
+ "session": {
+  "credentials": "E734EA6C2B6257DE72355E472AA05A4C487E6B463C029ED306DF2F01B5636B58:80FD8265B0748DA90BC5C5294DABE394D3D47199994AE96AC73EE45C783537B1:35443739374644332D333533382D343237452D413437422D413332464336434633413641:34443739374644332D333533382D343237452D413437422D413332464336434633413641",
+  "server_seed": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "server_identifier": "5D797FD3-3538-427E-A47B-A32FC6CF3A6A",
+  "rp_id": "0a0b0c0d0e0f",
+  "verify_seed": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20",
+  "xid_start": 4096,
+  "local_sid": 16909060,
+  "remote_sid": 287454020,
+  "link": "infuse://x-callback-url/play?url=http%3A%2F%2F192.168.68.54%2Fmedia%2FMovies%2FUp%2FUp%2520%25281080p%2520HD%2529.mp4&position=123",
+  "apps": [
+   "com.apple.TVMusic",
+   "com.apple.TVSettings",
+   "com.firecore.infuse"
+  ],
+  "log": [
+   {
+    "dir": "in",
+    "type": 5,
+    "payload": "e3435f70649125060101032007a37cbc142093c8b755dc1b10e86cb426374ad16aa853ed0bdfc0b2b86d1c7c455f617554790c425f78310010"
+   },
+   {
+    "dir": "out",
+    "type": 6,
+    "payload": "e1435f7064919f060102032014ca9e4d387bccf35746e0407daaacc6b28a4f8445ef5a5158894db983e240700578a7c2c0059d3ae22f5ed41fd822c3c5aa51a51ff8dca62d5045e3c35949b7e250b05837835da645a75063e0147c33ee701c9fecc38b308ee5fca9d8ec01e3d712babe629efac4dbf243487f1f497b213407112dce6cd25e5cf8c7ddc52a946165078f15183d03d942feb21d0d1411c82dd190f0306717880f"
+   },
+   {
+    "dir": "in",
+    "type": 6,
+    "payload": "e2435f7064917d060103057876a7f48e0d464585b78e861d845222fb9748e389ec7acee39b1d202a46e65bc038095ae1d33efe75a6eaeda019d5edf4222b9f89aa8d287da10e6f85a22b58afa1894ee09db7f027fa66c2e21fbfec2a94adc02277f888ad9e775bd84ff2a2f9ffc8f369c98809790ee5bd2cbf26e65d2c8c516925ab243b425f78310110"
+   },
+   {
+    "dir": "out",
+    "type": 6,
+    "payload": "e1435f706473060104"
+   },
+   {
+    "dir": "in",
+    "type": 8,
+    "payload": "e4425f694b5f73797374656d496e666f425f740a425f63ea435f626608435f6366310002455f636c466c3080a04c306130623063306430653066465f6964734944912434443739374644332d333533382d343237452d413437422d413332464336434633413641465f70756249445146463a37303a37393a36313a37343a3736435f7366310001435f7376463137302e3138456d6f64656c4a6950686f6e6531302c36446e616d65457079617476425f78310210"
+   },
+   {
+    "dir": "out",
+    "type": 8,
+    "payload": "e3425f740b425f78310210425f63e0"
+   },
+   {
+    "dir": "in",
+    "type": 8,
+    "payload": "e4425f694b5f746f7563685374617274425f740a425f63e3475f686569676874360000000000408f40445f74466c08465f7769647468a5425f78310310"
+   },
+   {
+    "dir": "out",
+    "type": 8,
+    "payload": "e3425f740b425f78310310425f63e0"
+   },
+   {
+    "dir": "in",
+    "type": 8,
+    "payload": "e4425f694d5f73657373696f6e5374617274425f740a425f63e2455f737276545a636f6d2e6170706c652e747672656d6f74657365727669636573445f7369643204030201425f78310410"
+   },
+   {
+    "dir": "out",
+    "type": 8,
+    "payload": "e3425f740b425f78310410425f63e1445f7369643244332211"
+   },
+   {
+    "dir": "in",
+    "type": 8,
+    "payload": "e4425f69505456524353657373696f6e5374617274425f740a425f63e15250726f746f636f6c56657273696f6e4b657943312e32425f78310510"
+   },
+   {
+    "dir": "out",
+    "type": 8,
+    "payload": "e3425f740b425f78310510425f63e0"
+   },
+   {
+    "dir": "in",
+    "type": 8,
+    "payload": "e4425f69485f74695374617274425f740a425f63e0425f78310610"
+   },
+   {
+    "dir": "out",
+    "type": 8,
+    "payload": "e3425f740b425f78310610425f63e0"
+   },
+   {
+    "dir": "in",
+    "type": 8,
+    "payload": "e4425f69495f696e746572657374425f7409425f63e14a5f7265674576656e7473d1445f694d43425f78310710"
+   },
+   {
+    "dir": "in",
+    "type": 8,
+    "payload": "e4425f69534665746368417474656e74696f6e5374617465425f740a425f63e0425f78310810"
+   },
+   {
+    "dir": "out",
+    "type": 8,
+    "payload": "e3425f740b425f78310810425f63e145737461746509"
+   },
+   {
+    "dir": "in",
+    "type": 8,
+    "payload": "e4425f69495f696e746572657374425f7409425f63e14a5f7265674576656e7473d14c53797374656d537461747573425f78310910"
+   },
+   {
+    "dir": "in",
+    "type": 8,
+    "payload": "e4425f69495f696e746572657374425f7409425f63e14a5f7265674576656e7473d14e545653797374656d537461747573425f78310a10"
+   },
+   {
+    "dir": "in",
+    "type": 8,
+    "payload": "e4425f696046657463684c61756e636861626c654170706c69636174696f6e734576656e74425f740a425f63e0425f78310b10"
+   },
+   {
+    "dir": "out",
+    "type": 8,
+    "payload": "e3425f740b425f78310b10425f63e353636f6d2e66697265636f72652e696e6675736546496e6675736551636f6d2e6170706c652e54564d75736963454d7573696354636f6d2e6170706c652e545653657474696e67734853657474696e6773"
+   },
+   {
+    "dir": "in",
+    "type": 8,
+    "payload": "e4425f69455f68696443425f740a425f63e2455f684274530aa115425f78310c10"
+   },
+   {
+    "dir": "out",
+    "type": 8,
+    "payload": "e3425f740b425f78310c10425f63e0"
+   },
+   {
+    "dir": "in",
+    "type": 8,
+    "payload": "e4425f694a5f6c61756e6368417070425f740a425f63e1455f75726c536182696e667573653a2f2f782d63616c6c6261636b2d75726c2f706c61793f75726c3d687474702533412532462532463139322e3136382e36382e35342532466d656469612532464d6f76696573253246557025324655702532353230253235323831303830702532353230484425323532392e6d703426706f736974696f6e3d313233425f78310d10"
+   },
+   {
+    "dir": "out",
+    "type": 8,
+    "payload": "e3425f740b425f78310d10425f63e0"
+   },
+   {
+    "dir": "in",
+    "type": 8,
+    "payload": "e4425f69495f696e746572657374425f7409425f63e14c5f64657265674576656e7473d1445f694d43425f78310e10"
+   },
+   {
+    "dir": "in",
+    "type": 8,
+    "payload": "e4425f69495f696e746572657374425f7409425f63e14c5f64657265674576656e7473d14e545653797374656d537461747573425f78310f10"
+   },
+   {
+    "dir": "in",
+    "type": 8,
+    "payload": "e4425f694c5f73657373696f6e53746f70425f740a425f63e2455f737276545a636f6d2e6170706c652e747672656d6f74657365727669636573445f736964330403020144332211425f78311010"
+   },
+   {
+    "dir": "out",
+    "type": 8,
+    "payload": "e3425f740b425f78311010425f63e0"
+   },
+   {
+    "dir": "in",
+    "type": 8,
+    "payload": "e4425f694a5f746f75636853746f70425f740a425f63e1a009425f78311110"
+   },
+   {
+    "dir": "out",
+    "type": 8,
+    "payload": "e3425f740b425f78311110425f63e0"
+   },
+   {
+    "dir": "in",
+    "type": 8,
+    "payload": "e4425f69475f746953746f70425f740a425f63e0425f78311210"
+   },
+   {
+    "dir": "out",
+    "type": 8,
+    "payload": "e3425f740b425f78311210425f63e0"
+   }
+  ],
+  "commands": [
+   {
+    "name": "_systemInfo",
+    "x": 4098,
+    "payload": "e4425f694b5f73797374656d496e666f425f740a425f63ea435f626608435f6366310002455f636c466c3080a04c306130623063306430653066465f6964734944912434443739374644332d333533382d343237452d413437422d413332464336434633413641465f70756249445146463a37303a37393a36313a37343a3736435f7366310001435f7376463137302e3138456d6f64656c4a6950686f6e6531302c36446e616d65457079617476425f78310210"
+   },
+   {
+    "name": "_touchStart",
+    "x": 4099,
+    "payload": "e4425f694b5f746f7563685374617274425f740a425f63e3475f686569676874360000000000408f40445f74466c08465f7769647468a5425f78310310"
+   },
+   {
+    "name": "_sessionStart",
+    "x": 4100,
+    "payload": "e4425f694d5f73657373696f6e5374617274425f740a425f63e2455f737276545a636f6d2e6170706c652e747672656d6f74657365727669636573445f7369643204030201425f78310410"
+   },
+   {
+    "name": "TVRCSessionStart",
+    "x": 4101,
+    "payload": "e4425f69505456524353657373696f6e5374617274425f740a425f63e15250726f746f636f6c56657273696f6e4b657943312e32425f78310510"
+   },
+   {
+    "name": "_tiStart",
+    "x": 4102,
+    "payload": "e4425f69485f74695374617274425f740a425f63e0425f78310610"
+   },
+   {
+    "name": "_interest",
+    "x": 4103,
+    "payload": "e4425f69495f696e746572657374425f7409425f63e14a5f7265674576656e7473d1445f694d43425f78310710"
+   },
+   {
+    "name": "FetchAttentionState",
+    "x": 4104,
+    "payload": "e4425f69534665746368417474656e74696f6e5374617465425f740a425f63e0425f78310810"
+   },
+   {
+    "name": "_interest",
+    "x": 4105,
+    "payload": "e4425f69495f696e746572657374425f7409425f63e14a5f7265674576656e7473d14c53797374656d537461747573425f78310910"
+   },
+   {
+    "name": "_interest",
+    "x": 4106,
+    "payload": "e4425f69495f696e746572657374425f7409425f63e14a5f7265674576656e7473d14e545653797374656d537461747573425f78310a10"
+   },
+   {
+    "name": "FetchLaunchableApplicationsEvent",
+    "x": 4107,
+    "payload": "e4425f696046657463684c61756e636861626c654170706c69636174696f6e734576656e74425f740a425f63e0425f78310b10"
+   },
+   {
+    "name": "_hidC",
+    "x": 4108,
+    "payload": "e4425f69455f68696443425f740a425f63e2455f684274530aa115425f78310c10"
+   },
+   {
+    "name": "_launchApp",
+    "x": 4109,
+    "payload": "e4425f694a5f6c61756e6368417070425f740a425f63e1455f75726c536182696e667573653a2f2f782d63616c6c6261636b2d75726c2f706c61793f75726c3d687474702533412532462532463139322e3136382e36382e35342532466d656469612532464d6f76696573253246557025324655702532353230253235323831303830702532353230484425323532392e6d703426706f736974696f6e3d313233425f78310d10"
+   },
+   {
+    "name": "_interest",
+    "x": 4110,
+    "payload": "e4425f69495f696e746572657374425f7409425f63e14c5f64657265674576656e7473d1445f694d43425f78310e10"
+   },
+   {
+    "name": "_interest",
+    "x": 4111,
+    "payload": "e4425f69495f696e746572657374425f7409425f63e14c5f64657265674576656e7473d14e545653797374656d537461747573425f78310f10"
+   },
+   {
+    "name": "_sessionStop",
+    "x": 4112,
+    "payload": "e4425f694c5f73657373696f6e53746f70425f740a425f63e2455f737276545a636f6d2e6170706c652e747672656d6f74657365727669636573445f736964330403020144332211425f78311010"
+   },
+   {
+    "name": "_touchStop",
+    "x": 4113,
+    "payload": "e4425f694a5f746f75636853746f70425f740a425f63e1a009425f78311110"
+   },
+   {
+    "name": "_tiStop",
+    "x": 4114,
+    "payload": "e4425f69475f746953746f70425f740a425f63e0425f78311210"
+   }
+  ]
+ }
+}
