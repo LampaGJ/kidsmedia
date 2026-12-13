@@ -8,7 +8,13 @@ import asyncio
 import io
 import json
 import os
+import socket
+import struct
+import subprocess
 import sys
+import tempfile
+import threading
+import time
 import types
 import unittest
 from contextlib import redirect_stdout
@@ -228,6 +234,13 @@ class Cli(unittest.TestCase):
 
 
 class Scan(unittest.TestCase):
+    """The pyatv scan: the answer when the scan without pyatv (LeanScan below) cannot give one."""
+
+    def setUp(self):
+        p = mock.patch.object(B, "lean_scan", mock.Mock(side_effect=OSError("no network in the tests")))
+        p.start()
+        self.addCleanup(p.stop)
+
     def scan(self, fake):
         rc, doc, _ = run_cli(["scan", "--json", "--storage", "/nonexistent/pyatv.conf"], fake)
         self.assertEqual(rc, 0)
@@ -361,6 +374,314 @@ class Play(unittest.TestCase):
         self.assertEqual(doc["error"], "unreachable")
         self.assertNotIn(SECRET, raw)
         self.assertEqual(doc["message"], "RuntimeError")
+
+
+# ---- the scan without pyatv (issue #106) ---------------------------------------------------------------------------
+
+GROUND_TRUTH = os.path.join(HERE, "..", "claudedocs", "research", "2026-12-12-apple-tv-handoff", "raw", "bridge-scan.json")
+FAKE_CREDENTIALS = "FAKE-COMPANION-CREDENTIALS-0123456789"
+
+# what each real Apple TV advertises (ids, names, addresses and models are the saved pyatv scan; the rest is made up but shaped like it)
+TV_FACTS = {
+    "Apple TV 4": ("AppleTV5,3", "5C0A8E41D2B7"),
+    "Apple TV 4K (gen 2)": ("AppleTV11,1", "9B27F3A6C410"),
+    "Apple TV 4K (gen 3)": ("AppleTV14,1", "E1D4608B5F93"),
+}
+
+
+def _name(n):
+    return b"".join(bytes([len(label.encode())]) + label.encode() for label in n.split(".")) + b"\0"
+
+
+def _rr(name, rtype, rdata, ttl=120):
+    return _name(name) + struct.pack("!HHIH", rtype, 0x8001, ttl, len(rdata)) + rdata
+
+
+def _txt(props):
+    return b"".join(bytes([len(kv)]) + kv for kv in (k.encode() + b"=" + v.encode() for k, v in props.items()))
+
+
+def _reply(answers, additional=()):
+    return struct.pack("!6H", 0, 0x8400, 0, len(answers), 0, len(additional)) + b"".join(answers) + b"".join(additional)
+
+
+def advertise(stype, instance, host, address, port, props, with_records=True):
+    """One reply the way an Apple device sends it: the PTR as answer, SRV, TXT and A as additional records."""
+    full = instance + "." + stype
+    ptr = _rr(stype, 12, _name(full))
+    if not with_records:
+        return _reply([ptr])
+    return _reply([ptr], [_rr(full, 33, struct.pack("!3H", 0, 0, port) + _name(host)), _rr(full, 16, _txt(props)),
+                          _rr(host, 1, socket.inet_aton(address))])
+
+
+def apple_tv_packets(dev, with_companion=True):
+    model, rtid = TV_FACTS[dev["model"]]
+    host = dev["name"].replace(" ", "-") + ".local"
+    out = [advertise("_airplay._tcp.local", dev["name"], host, dev["address"], 7000, {"deviceid": dev["id"], "model": model, "osvers": "18.1"}),
+           advertise("_raop._tcp.local", dev["id"].replace(":", "") + "@" + dev["name"], host, dev["address"], 7000, {"am": model, "ov": "18.1"})]
+    if with_companion:
+        out.append(advertise("_companion-link._tcp.local", dev["name"], host, dev["address"], 49153, {"rpmrtid": rtid, "rpmd": model, "rpfl": "0x36782"}))
+    return out
+
+
+OTHER_PACKETS = [   # the rest of the home: a HomePod mini, a Mac and an AV receiver (all in the saved scan, none an Apple TV)
+    advertise("_airplay._tcp.local", "Kids Room", "Kids-Room.local", "192.168.68.68", 7000, {"deviceid": "C6:87:B0:6D:BC:5C", "model": "AudioAccessory5,1"}),
+    advertise("_companion-link._tcp.local", "macstudio", "macstudio.local", "192.168.68.74", 49174, {"rpmrtid": "3220A40D93AE", "rpmd": "Mac14,13"}),
+    advertise("_airplay._tcp.local", "Receiver", "Receiver.local", "192.168.68.70", 7000, {"deviceid": "94:6A:B0:3A:B8:74", "model": "RX-V685"}),
+]
+
+
+def ground_truth():
+    with open(GROUND_TRUTH, encoding="utf-8") as fh:
+        return json.load(fh)["devices"]
+
+
+def heard(packets_by_source):
+    """A Listener that has been fed these packets: [(source address, datagram)]."""
+    listener = B.Listener()
+    for source, data in packets_by_source:
+        listener.feed(source, data)
+    return listener
+
+
+def whole_lan(with_companion=True):
+    out = []
+    for dev in ground_truth():
+        out += [(dev["address"], p) for p in apple_tv_packets(dev, with_companion)]
+    return out + [("192.168.68.99", p) for p in OTHER_PACKETS]
+
+
+def write_pairing(folder, entries, version=1):
+    path = os.path.join(folder, "pyatv.conf")
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump({"version": version, "devices": entries}, fh)
+    return path
+
+
+class LeanScan(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.nofile = os.path.join(self.tmp.name, "absent.conf")
+
+    def devices(self, packets, storage=None):
+        return B.lean_devices(heard(packets), storage or self.nofile)["devices"]
+
+    def test_finds_the_same_apple_tvs_as_the_saved_pyatv_scan(self):
+        self.assertEqual(self.devices(whole_lan()), ground_truth())
+
+    def test_the_answer_does_not_depend_on_the_order_the_replies_arrive_in(self):
+        lan = whole_lan()
+        self.assertEqual(self.devices(list(reversed(lan))), ground_truth())
+
+    def test_a_homepod_a_mac_and_a_receiver_are_not_listed(self):
+        names = [d["name"] for d in self.devices(whole_lan())]
+        for other in ("Kids Room", "macstudio", "Receiver"):
+            self.assertNotIn(other, names)
+
+    def test_ready_needs_a_companion_entry_in_the_pairing_file_for_that_device(self):
+        projector = next(d for d in ground_truth() if d["name"] == "Projector Apple TV")
+        path = write_pairing(self.tmp.name, [
+            {"protocols": {"companion": {"identifier": TV_FACTS[projector["model"]][1], "credentials": FAKE_CREDENTIALS}}}])
+        got = {d["name"]: (d["ready"], d["reason"]) for d in self.devices(whole_lan(), path)}
+        self.assertEqual(got, {"Basement Apple TV": (False, "not_paired"), "Bedroom Apple TV": (False, "not_paired"),
+                               "Projector Apple TV": (True, None)})
+
+    def test_a_pairing_entry_is_found_by_the_airplay_id_too_as_pyatv_does(self):
+        path = write_pairing(self.tmp.name, [{"protocols": {
+            "airplay": {"identifier": "46:E4:CE:F7:C7:4A"}, "companion": {"identifier": "other", "credentials": FAKE_CREDENTIALS}}}])
+        got = {d["name"]: d["ready"] for d in self.devices(whole_lan(), path)}
+        self.assertEqual(got, {"Basement Apple TV": True, "Bedroom Apple TV": False, "Projector Apple TV": False})
+
+    def test_empty_credentials_or_no_companion_service_is_not_ready(self):
+        entry = lambda creds: [{"protocols": {"companion": {"identifier": TV_FACTS["Apple TV 4"][1], "credentials": creds}}}]
+        self.assertFalse(self.devices(whole_lan(), write_pairing(self.tmp.name, entry("")))[0]["ready"])
+        self.assertFalse(self.devices(whole_lan(), write_pairing(self.tmp.name, entry(None)))[0]["ready"])
+        # the Apple TV does not advertise Companion: the entry matches by its airplay id but there is nothing to connect to
+        path = write_pairing(self.tmp.name, [{"protocols": {"airplay": {"identifier": "46:E4:CE:F7:C7:4A"}, "companion": {"credentials": FAKE_CREDENTIALS}}}])
+        self.assertFalse(self.devices(whole_lan(with_companion=False), path)[0]["ready"])
+
+    def test_output_never_holds_a_credential(self):
+        path = write_pairing(self.tmp.name, [{"protocols": {"companion": {"identifier": TV_FACTS["Apple TV 4"][1], "credentials": FAKE_CREDENTIALS}}}])
+        self.assertNotIn(FAKE_CREDENTIALS, json.dumps(B.lean_devices(heard(whole_lan()), path)))
+
+    def test_pairing_file_that_is_not_the_format_raises_so_that_pyatv_decides(self):
+        for text in ("not json", "[]", '{"version": 2, "devices": []}', '{"version": true, "devices": []}', '{"version": 1}',
+                     '{"version": 1, "devices": [5]}', '{"version": 1, "devices": [{"protocols": {"companion": {"credentials": 7}}}]}',
+                     '{"version": 1, "devices": [{"protocols": {"companion": {"identifier": 7}}}]}'):
+            path = os.path.join(self.tmp.name, "bad.conf")
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(text)
+            with self.assertRaises(B.LeanUnsupported, msg=text):
+                B.read_pairing(path)
+
+    def test_no_pairing_file_means_nothing_is_ready(self):
+        self.assertEqual(B.read_pairing(self.nofile), [])
+        self.assertEqual({d["ready"] for d in self.devices(whole_lan())}, {False})
+
+    def test_an_older_apple_tv_with_mediaremote_takes_that_service_s_id_and_name(self):
+        host = "Den.local"
+        lan = [("192.168.68.30", advertise("_mediaremotetv._tcp.local", "Den", host, "192.168.68.30", 49152,
+                                           {"UniqueIdentifier": "11111111-2222-3333-4444-555555555555", "Name": "Den TV", "SystemBuildVersion": "18M60"})),
+               ("192.168.68.30", advertise("_airplay._tcp.local", "Den", host, "192.168.68.30", 7000, {"deviceid": "AA:BB:CC:DD:EE:01", "model": "AppleTV5,3"}))]
+        got = self.devices(lan)
+        self.assertEqual([(d["id"], d["name"], d["model"]) for d in got], [("11111111-2222-3333-4444-555555555555", "Den TV", "Apple TV 4")])
+
+    def test_a_third_generation_apple_tv_has_its_id_from_the_home_sharing_name(self):
+        lan = [("192.168.68.31", advertise("_appletv-v2._tcp.local", "0EBA55E6C1F2_ignored", "Hall.local", "192.168.68.31", 3689, {"Name": "Hall TV"})),
+               ("192.168.68.31", advertise("_airplay._tcp.local", "Hall TV", "Hall.local", "192.168.68.31", 7000, {"model": "AppleTV3,2"}))]
+        got = self.devices(lan)
+        self.assertEqual([(d["id"], d["name"], d["model"]) for d in got], [("0EBA55E6C1F2", "Hall TV", "Apple TV 3")])
+
+    def test_the_model_can_come_from_device_info_by_internal_name(self):
+        info = advertise("_device-info._tcp.local", "Loft", "Loft.local", "192.168.68.32", 0, {"model": "J305AP"})
+        air = advertise("_airplay._tcp.local", "Loft", "Loft.local", "192.168.68.32", 7000, {"deviceid": "AA:BB:CC:DD:EE:02"})
+        self.assertEqual(self.devices([("192.168.68.32", air)]), [])    # no model anywhere: not an Apple TV
+        got = self.devices([("192.168.68.32", air), ("192.168.68.32", info)])
+        self.assertEqual([(d["name"], d["model"]) for d in got], [("Loft", "Apple TV 4K (gen 2)")])
+
+    def test_a_reply_that_also_carries_another_service_is_ignored_like_pyatv_ignores_it(self):
+        dev = ground_truth()[0]
+        mixed = advertise("_homekit._tcp.local", "Basement", "x.local", dev["address"], 1234, {"id": "1"})
+        listener = B.Listener()
+        self.assertFalse(listener.feed(dev["address"], mixed))
+        self.assertEqual(listener.sources, {})
+
+    def test_a_broken_packet_is_dropped_without_an_error(self):
+        listener = B.Listener()
+        good = apple_tv_packets(ground_truth()[0])[0]
+        for bad in (b"", b"\x00" * 5, good[:40], good[:-3], struct.pack("!6H", 0, 0x0100, 1, 0, 0, 0) + _name("x._tcp.local") + b"\0\x0c\0\x01"):
+            self.assertFalse(listener.feed("192.168.68.5", bad))
+        self.assertEqual(listener.sources, {})
+
+    def test_compressed_names_are_followed(self):
+        # PTR _airplay._tcp.local -> "Cmp" + pointer to that same name; SRV/TXT/A named by pointers into the PTR's rdata
+        head = struct.pack("!6H", 0, 0x8400, 0, 1, 0, 3)
+        ptr_name = _name("_airplay._tcp.local")
+        ptr = ptr_name + struct.pack("!HHIH", 12, 1, 120, 1 + 3 + 2) + b"\x03Cmp" + b"\xc0\x0c"
+        inst_off = 12 + len(ptr_name) + 10                                    # where the instance name starts (inside the PTR rdata)
+        host = _name("Cmp-Host.local")
+        srv = b"\xc0" + bytes([inst_off]) + struct.pack("!HHIH", 33, 1, 120, 6 + len(host)) + struct.pack("!3H", 0, 0, 7000) + host
+        txt = b"\xc0" + bytes([inst_off]) + struct.pack("!HHIH", 16, 1, 120, len(_txt({"deviceid": "AA:BB:CC:DD:EE:03", "model": "AppleTV14,1"}))) + _txt({"deviceid": "AA:BB:CC:DD:EE:03", "model": "AppleTV14,1"})
+        a_rec = host + struct.pack("!HHIH", 1, 1, 120, 4) + socket.inet_aton("192.168.68.33")
+        got = self.devices([("192.168.68.33", head + ptr + srv + txt + a_rec)])
+        self.assertEqual([(d["id"], d["name"], d["address"]) for d in got], [("AA:BB:CC:DD:EE:03", "Cmp", "192.168.68.33")])
+
+    def test_a_host_that_answers_with_names_only_is_asked_for_them_one_by_one(self):
+        dev = ground_truth()[0]
+        listener = B.Listener()
+        names_only = advertise("_airplay._tcp.local", dev["name"], "h.local", dev["address"], 7000, {}, with_records=False)
+        self.assertTrue(listener.feed(dev["address"], names_only))
+        follow = listener.unicasts[dev["address"]]
+        asked, pos = [], 12
+        count = struct.unpack("!H", follow[0][4:6])[0]
+        for _ in range(count):
+            name, pos = B._dns_name(follow[0], pos)
+            asked.append((name, struct.unpack("!H", follow[0][pos:pos + 2])[0]))
+            pos += 4
+        self.assertEqual(asked, [(dev["name"] + "._airplay._tcp.local", B.T_ANY), ("_sleep-proxy._udp.local", B.T_ANY)])
+        self.assertEqual(B.lean_devices(listener, self.nofile)["devices"], [])    # nothing known yet: port 0 means "not here"
+        listener.feed(dev["address"], apple_tv_packets(dev)[0])                   # the answer to that question
+        self.assertEqual([d["name"] for d in B.lean_devices(listener, self.nofile)["devices"]], [dev["name"]])
+
+    def test_the_questions_are_the_ones_pyatv_asks(self):
+        qs = B.dns_queries(B.SERVICE_TYPES, B.T_PTR)
+        self.assertEqual(len(qs), 3)
+        names = []
+        for q in qs:
+            pos, n = 12, struct.unpack("!H", q[4:6])[0]
+            for _ in range(n):
+                name, pos = B._dns_name(q, pos)
+                qtype, qclass = struct.unpack("!HH", q[pos:pos + 4])
+                self.assertEqual((qtype, qclass), (B.T_PTR, 0x8001))      # PTR, unicast reply wanted
+                pos += 4
+                names.append(name)
+            self.assertEqual(names[-1], "_sleep-proxy._udp.local")
+        self.assertIn("_companion-link._tcp.local", names)
+        self.assertIn("_airplay._tcp.local", names)
+
+    def test_run_scan_uses_the_lean_answer_and_never_loads_pyatv(self):
+        boom = mock.Mock(side_effect=AssertionError("pyatv must not load"))
+        canned = {"ok": True, "devices": ground_truth()}
+        with mock.patch.object(B, "lean_scan", mock.Mock(return_value=canned)) as lean, mock.patch.object(B, "_load_pyatv", boom):
+            rc, doc, _ = run_cli(["scan", "--json", "--storage", "/nonexistent/pyatv.conf"])
+        self.assertEqual((rc, doc), (0, canned))
+        lean.assert_called_once_with("/nonexistent/pyatv.conf")
+        boom.assert_not_called()
+
+    def test_when_the_lean_scan_fails_the_pyatv_scan_answers(self):
+        fake = FakePyatv([Conf("46:E4:CE:F7:C7:4A", "Basement Apple TV", "Gen4", "Apple TV 4", "192.168.68.81", creds=None)])
+        for failure in (OSError("no multicast"), B.LeanUnsupported("pairing file format"), ValueError("odd packet"), KeyError("x")):
+            with mock.patch.object(B, "lean_scan", mock.Mock(side_effect=failure)):
+                rc, doc, _ = run_cli(["scan", "--json", "--storage", "/nonexistent/pyatv.conf"], fake)
+            self.assertEqual((rc, doc["ok"], [d["name"] for d in doc["devices"]]), (0, True, ["Basement Apple TV"]), repr(failure))
+
+    def test_the_scan_loads_neither_pyatv_nor_asyncio(self):
+        code = ("import sys; sys.path.insert(0, %r); import atv_bridge as B\n"
+                "B.listen = lambda *a, **k: None\n"
+                "rc = B.main(['scan', '--json', '--storage', '/nonexistent/x.conf'])\n"
+                "print(rc, sorted(m for m in ('asyncio', 'pyatv', 'aiohttp', 'pydantic', 'zeroconf') if m in sys.modules))" % HERE)
+        out = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, timeout=30)
+        self.assertEqual(out.stdout.splitlines()[-1], "0 []", out.stderr)
+
+
+class LoopbackResponder(threading.Thread):
+    """Stands in for the multicast group: answers every question from one datagram socket with canned replies."""
+
+    def __init__(self, packets, delay=0.0):
+        super().__init__(daemon=True)
+        self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self.sock.bind(("127.0.0.1", 0))
+        self.sock.settimeout(0.1)
+        self.packets, self.delay, self.questions, self.stop = packets, delay, 0, threading.Event()
+        self.group = self.sock.getsockname()
+
+    def run(self):
+        while not self.stop.is_set():
+            try:
+                _data, who = self.sock.recvfrom(9000)
+            except socket.timeout:
+                continue
+            self.questions += 1
+            time.sleep(self.delay)
+            for pkt in self.packets:
+                self.sock.sendto(pkt, who)
+
+
+class Listen(unittest.TestCase):
+    def run_listen(self, packets, **kw):
+        responder = LoopbackResponder(packets)
+        responder.start()
+        self.addCleanup(responder.sock.close)
+        self.addCleanup(responder.stop.set)
+        listener = B.Listener()
+        t = time.monotonic()
+        B.listen(kw.pop("seconds", 3), listener, addresses=["127.0.0.1"], group=responder.group, **kw)
+        return listener, time.monotonic() - t, responder
+
+    def test_the_questions_go_out_and_the_replies_come_back_and_it_stops_when_the_answer_is_quiet(self):
+        packets = [p for dev in ground_truth() for p in apple_tv_packets(dev)]
+        listener, took, responder = self.run_listen(packets, min_seconds=0.3, quiet=0.3, seconds=3)
+        self.assertEqual([d["name"] for d in B.lean_devices(listener, "/nonexistent")["devices"]],
+                         [d["name"] for d in ground_truth()])
+        self.assertLess(took, 1.5)
+        self.assertGreaterEqual(responder.questions, 3)    # one round is three messages
+
+    def test_silence_lasts_until_the_time_is_up_and_the_answer_is_empty(self):
+        listener, took, _ = self.run_listen([], seconds=0.8, min_seconds=0.2, quiet=0.2)
+        self.assertEqual(B.lean_devices(listener, "/nonexistent")["devices"], [])
+        self.assertLess(took, 1.5)
+
+    def test_it_never_stops_before_the_minimum_time(self):
+        _, took, _ = self.run_listen([], seconds=3, min_seconds=0.6, quiet=0.1)
+        self.assertGreaterEqual(took, 0.6)
+
+    def test_the_sockets_are_closed_when_it_ends(self):
+        before = len(os.listdir("/dev/fd")) if os.path.isdir("/dev/fd") else None
+        self.run_listen([], seconds=0.3, min_seconds=0.1, quiet=0.1)
+        if before is not None:
+            self.assertLessEqual(len(os.listdir("/dev/fd")), before + 2)    # the responder's own socket is the only new one
 
 
 class Hygiene(unittest.TestCase):

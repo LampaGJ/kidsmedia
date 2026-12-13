@@ -22,17 +22,21 @@ decides the URL; this program accepts only an http://<ipv4>/media/... URL and pa
 from __future__ import annotations
 
 import argparse
-import asyncio
+import collections
 import ipaddress
 import json
 import math
 import re
+import select
+import socket
+import struct
 import sys
+import time
 from urllib.parse import quote, unquote, urlsplit
 
 DEFAULT_STORAGE = "/srv/state/pyatv.conf"
 INFUSE_BUNDLE_ID = "com.firecore.infuse"
-SCAN_SECONDS = 6            # mDNS listening time for a full scan, after the 14 s it takes to import pyatv; the service kills the process at 40 s
+SCAN_SECONDS = 6            # mDNS listening time of the pyatv scan (the fallback), after the 14 s it takes to import pyatv
 FIND_SECONDS = 4            # unicast lookup of one known address before a launch
 WAKE_SECONDS = 12           # a sleeping Apple TV refuses the deep link, so wake it and wait (home-control, 2026-12-02)
 PLAY_BUDGET_SECONDS = 42    # the whole launch, import included; the service kills the process at 45 s
@@ -78,6 +82,445 @@ def check_position(text: str) -> float:
     return max(v, 0.0)
 
 
+# --- The scan without pyatv (issue #106) -------------------------------------------------------------------------
+# Importing pyatv costs 14 s of CPU on the Pi Zero W, so the scan asks the network itself, with the standard library
+# only: the same multicast DNS questions pyatv asks, the same reading of the answers, the same id, name and model rules
+# (pyatv 0.18.0: core/scan.py, core/mdns.py, helpers.get_unique_id, support/device_info.py), and a plain read of the pairing
+# file's JSON for the ready flag. Anything it does not understand raises, and run() then falls back to the pyatv scan.
+
+LEAN_SCAN_SECONDS = 4       # most the scan without pyatv listens; the questions go out at once and then every second, as pyatv sends them
+LEAN_MIN_SECONDS = 2.5      # it never stops before this (three rounds of questions), measured: every Apple TV answered within 0.7 s
+LEAN_QUIET_SECONDS = 1.5    # after that it stops once the answer has not changed for this long
+MDNS_GROUP = ("224.0.0.251", 5353)
+SERVICE_TYPES = (           # the services pyatv asks for, in its order (the _airport type is left out: it never belongs to an Apple TV)
+    "_device-info._tcp.local", "_sleep-proxy._udp.local",
+    "_airplay._tcp.local", "_companion-link._tcp.local",
+    "_appletv-v2._tcp.local", "_touch-able._tcp.local", "_hscp._tcp.local",
+    "_mediaremotetv._tcp.local", "_raop._tcp.local",
+)
+T_A, T_PTR, T_TXT, T_SRV, T_ANY = 1, 12, 16, 33, 255
+QUERIES_PER_MESSAGE = 3     # pyatv puts three service questions, and always the sleep-proxy one, in each message
+Service = collections.namedtuple("Service", "type name address port properties")
+
+# pyatv's device tables (support/device_info.py) and model names (convert.py), by the DeviceModel member name.
+MODEL_BY_ID = {
+    "AirPort4,107": "AirPortExpress", "AirPort10,115": "AirPortExpressGen2", "AppleTV1,1": "AppleTVGen1",
+    "AppleTV2,1": "Gen2", "AppleTV3,1": "Gen3", "AppleTV3,2": "Gen3", "AppleTV5,3": "Gen4", "AppleTV6,2": "Gen4K",
+    "AppleTV11,1": "AppleTV4KGen2", "AppleTV14,1": "AppleTV4KGen3", "AudioAccessory1,1": "HomePod",
+    "AudioAccessory1,2": "HomePod", "AudioAccessory5,1": "HomePodMini", "AudioAccessorySingle5,1": "HomePodMini",
+    "AudioAccessory6,1": "HomePodGen2",
+}
+MODEL_BY_INTERNAL_NAME = {
+    "K66AP": "Gen2", "J33AP": "Gen3", "J33IAP": "Gen3", "J42dAP": "Gen4", "J105aAP": "Gen4K",
+    "J305AP": "AppleTV4KGen2", "J255AP": "AppleTV4KGen3",
+}
+MODEL_TEXT = {
+    "AppleTVGen1": "Apple TV 1", "Gen2": "Apple TV 2", "Gen3": "Apple TV 3", "Gen4": "Apple TV 4", "Gen4K": "Apple TV 4K",
+    "HomePod": "HomePod", "HomePodMini": "HomePod Mini", "AirPortExpress": "AirPort Express (gen 1)",
+    "AirPortExpressGen2": "AirPort Express (gen 2)", "AppleTV4KGen2": "Apple TV 4K (gen 2)", "Music": "Music/iTunes",
+    "AppleTV4KGen3": "Apple TV 4K (gen 3)", "HomePodGen2": "HomePod (gen 2)",
+}
+PROTOCOL_ORDER = ("mrp", "dmap", "airplay", "raop", "companion")   # which service gives the device its id (BaseConfig.identifier)
+
+
+class LeanUnsupported(Exception):
+    """The lean scan met something it does not handle exactly as pyatv does: the pyatv scan decides instead."""
+
+
+def _dns_name(data: bytes, pos: int):
+    """One domain name, following compression pointers: (name, position after it)."""
+    labels, end, hops = [], None, 0
+    while True:
+        if pos >= len(data):
+            raise ValueError("truncated name")
+        n = data[pos]
+        if n == 0:
+            pos += 1
+            break
+        if n & 0xC0 == 0xC0:
+            if pos + 1 >= len(data):
+                raise ValueError("truncated pointer")
+            if end is None:
+                end = pos + 2
+            pos = ((n & 0x3F) << 8) | data[pos + 1]
+            hops += 1
+            if hops > 32:
+                raise ValueError("pointer loop")
+            continue
+        if n & 0xC0:
+            raise ValueError("reserved label type")
+        raw = data[pos + 1:pos + 1 + n]
+        if len(raw) < n:
+            raise ValueError("truncated label")
+        labels.append(raw.decode("idna") if raw[:4] == b"xn--" else raw.decode("utf-8"))
+        pos += 1 + n
+    return ".".join(labels), (end if end is not None else pos)
+
+
+def _dns_txt(raw: bytes) -> dict:
+    """TXT rdata as {lowercase key: bytes}; a key without = has an empty value, a nameless or non-ASCII key is skipped."""
+    out, pos = {}, 0
+    while pos < len(raw):
+        n = raw[pos]
+        chunk = raw[pos + 1:pos + 1 + n]
+        pos += 1 + n
+        if b"=" not in chunk:
+            out[chunk.decode("ascii").lower()] = b""
+            continue
+        key, value = chunk.split(b"=", 1)
+        if not key:
+            continue
+        try:
+            out[key.decode("ascii").lower()] = value
+        except UnicodeDecodeError:
+            continue
+    return out
+
+
+def dns_records(data: bytes) -> list:
+    """The answer and additional records of a reply: [(name, type, class, ttl, rdata)]. Raises ValueError on a broken packet.
+
+    Like pyatv, the authority section is not read; A, PTR, SRV and TXT data are decoded, other types are kept raw."""
+    if len(data) < 12:
+        raise ValueError("short packet")
+    _id, flags, qd, an, ns, ar = struct.unpack("!6H", data[:12])
+    if not flags & 0x8000:
+        raise ValueError("not a reply")
+    pos = 12
+    for _ in range(qd):
+        _name, pos = _dns_name(data, pos)
+        pos += 4
+    out = []
+    for i in range(an + ns + ar):
+        name, pos = _dns_name(data, pos)
+        if pos + 10 > len(data):
+            raise ValueError("truncated record")
+        rtype, rclass, ttl, rdlen = struct.unpack("!HHIH", data[pos:pos + 10])
+        pos += 10
+        if pos + rdlen > len(data):
+            raise ValueError("truncated rdata")
+        raw = data[pos:pos + rdlen]
+        if rtype == T_PTR:
+            rd = _dns_name(data, pos)[0]
+        elif rtype == T_SRV:
+            if rdlen < 7:
+                raise ValueError("short SRV")
+            priority, weight, port = struct.unpack("!3H", raw[:6])
+            rd = {"priority": priority, "weight": weight, "port": port, "target": _dns_name(data, pos + 6)[0]}
+        elif rtype == T_TXT:
+            rd = _dns_txt(raw)
+        elif rtype == T_A and rdlen == 4:
+            rd = socket.inet_ntoa(raw)
+        else:
+            rd = bytes(raw)
+        pos += rdlen
+        if i < an or i >= an + ns:
+            out.append((name, rtype, rclass, ttl, rd))
+    return out
+
+
+def _split_service_name(name: str):
+    """'Living Room._airplay._tcp.local' -> ('Living Room', '_airplay._tcp', 'local'); ValueError if it is not a service name."""
+    labels = name.split(".")
+    for i in range(len(labels) - 1):
+        if labels[i].startswith("_") and labels[i + 1].lower() in ("_tcp", "_udp"):
+            return ".".join(labels[:i]) or None, labels[i] + "." + labels[i + 1], ".".join(labels[i + 2:])
+    raise ValueError("not a service name")
+
+
+def _decode_value(value: bytes) -> str:
+    try:
+        return value.replace(b"\xc2\xa0", b" ").replace(b"\x00\xa0", b" ").decode("utf-8")
+    except Exception:  # noqa: BLE001 - pyatv falls back to the repr as well
+        return str(value)
+
+
+class ServiceParser:
+    """pyatv's mdns.ServiceParser: records in, services out (a service is a name, a port, properties and a host address)."""
+
+    def __init__(self):
+        self.table = {}   # record name -> {type: [record, ...]}
+        self.ptrs = {}    # service type -> instance name, for an answer that came without its SRV and TXT records
+
+    def add(self, records) -> "ServiceParser":
+        for rec in records:
+            name, rtype, rd = rec[0], rec[1], rec[4]
+            if rtype == T_PTR and name.startswith("_"):
+                self.ptrs[name] = rd
+            else:
+                entry = self.table.setdefault(name, {}).setdefault(rtype, [])
+                if rec not in entry:
+                    entry.append(rec)
+        return self
+
+    def parse(self) -> list:
+        results = {}
+        for name, device in self.table.items():
+            try:
+                instance, service, domain = _split_service_name(name)
+            except ValueError:
+                continue
+            srv = device[T_SRV][0][4] if T_SRV in device else None
+            target = self.table.get(srv["target"], {}).get(T_A, []) if srv else []
+            address = None
+            for rec in target:
+                candidate = ipaddress.IPv4Address(rec[4])
+                if not candidate.is_link_local:
+                    address = candidate
+                    break
+            txt = device[T_TXT][0][4] if T_TXT in device else {}
+            results[name] = Service(service + "." + domain, instance, address, srv["port"] if srv else 0,
+                                    {k: _decode_value(v) for k, v in txt.items()})
+        for qname, real in self.ptrs.items():
+            if real not in results:
+                results[real] = Service(qname, real.split(".")[0], None, 0, {})
+        return list(results.values())
+
+
+def _dns_question(name: str, qtype: int, qclass: int = 0x8001) -> bytes:
+    out = b""
+    for label in name.split("."):
+        raw = label.encode("utf-8")[:63]
+        out += bytes([len(raw)]) + raw
+    return out + b"\x00" + struct.pack("!HH", qtype, qclass)
+
+
+def dns_queries(names, qtype: int) -> list:
+    """The questions pyatv sends (create_service_queries): three names and the sleep-proxy name per message, QU bit set."""
+    out = []
+    for i in range(0, len(names), QUERIES_PER_MESSAGE):
+        chunk = list(names[i:i + QUERIES_PER_MESSAGE]) + ["_sleep-proxy._udp.local"]
+        out.append(struct.pack("!6H", 0x35FF, 0x0120, len(chunk), 0, 0, 0) + b"".join(_dns_question(n, qtype) for n in chunk))
+    return out
+
+
+class Listener:
+    """What the questions got back, kept the way pyatv keeps it: per answering host, plus who must be asked again by name."""
+
+    def __init__(self):
+        self.sources = {}    # answering ip -> [deep sleep flag, ServiceParser]
+        self.unicasts = {}   # answering ip -> follow-up questions (a host that answered with names only is asked for them one by one)
+        self.accepted = set(SERVICE_TYPES)
+
+    def feed(self, source: str, data: bytes) -> bool:
+        """One datagram. True if it was one of ours to keep."""
+        try:
+            records = dns_records(data)
+            services = ServiceParser().add(records).parse()
+        except (ValueError, UnicodeError, struct.error):
+            return False
+        if not services or any(s.type not in self.accepted for s in services):
+            return False    # a reply that also carries other services is not ours, as in pyatv
+        sleeping = all(s.port == 0 for s in services)
+        state = self.sources.setdefault(source, [False, ServiceParser()])
+        state[0] = state[0] or sleeping
+        state[1].add(records)
+        if sleeping:
+            self.unicasts[source] = dns_queries([s.name + "." + s.type for s in services], T_ANY)
+        return True
+
+    def answer(self) -> tuple:
+        """What the scan would say so far (the Apple TVs and their ids), to tell whether a new reply changed it."""
+        return tuple((d["id"], d["name"], d["model"], d["address"], d["companion"]) for d in discover(self) if is_apple_tv_model(d["model"]))
+
+    def responses(self) -> list:
+        """[(services, deep sleep, model text from _device-info)] in the order the hosts first answered."""
+        out = []
+        for deep_sleep, parser in self.sources.values():
+            services = parser.parse()
+            model = next((s.properties.get("model") for s in services if s.type == "_device-info._tcp.local"), None)
+            out.append((services, deep_sleep, model))
+        return out
+
+
+def local_addresses() -> list:
+    """The box's private IPv4 addresses (one question socket each), by the Linux interface address ioctl; [] if that fails."""
+    out = []
+    try:
+        import fcntl
+        probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        try:
+            for _index, name in socket.if_nameindex():
+                try:
+                    packed = fcntl.ioctl(probe.fileno(), 0x8915, struct.pack("256s", name.encode()[:15]))
+                except OSError:
+                    continue
+                ip = ipaddress.IPv4Address(socket.inet_ntoa(packed[20:24]))
+                if ip.is_private and not ip.is_loopback and not ip.is_link_local:
+                    out.append(str(ip))
+        finally:
+            probe.close()
+    except (ImportError, OSError, ValueError):
+        return []
+    return out
+
+
+def listen(seconds: float, listener: Listener, addresses=None, clock=time.monotonic, group=MDNS_GROUP,
+           min_seconds: float = LEAN_MIN_SECONDS, quiet: float = LEAN_QUIET_SECONDS) -> None:
+    """Ask the network for the Apple TV services and feed every reply to the listener.
+
+    Stops at `seconds`, or earlier: after `min_seconds`, once the answer has not changed for `quiet` seconds.
+    One socket per local address, each on its own ephemeral port (so a reply comes straight back, as the repo's mdns-probe
+    does, and avahi on the box keeps port 5353 to itself). The questions go out at once and then every second."""
+    queries = dns_queries(SERVICE_TYPES, T_PTR)
+    socks = []
+    try:
+        for addr in (local_addresses() if addresses is None else addresses) or [""]:
+            s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
+            socks.append(s)
+            s.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 255)
+            if addr:
+                s.bind((addr, 0))
+                s.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_IF, socket.inet_aton(addr))
+            else:
+                s.bind(("", 0))
+        start = clock()
+        deadline, next_send, last_change, seen = start + seconds, start, start, None
+        while True:
+            now = clock()
+            if now >= deadline or (now - start >= min_seconds and now - last_change >= quiet):
+                break
+            if now >= next_send:
+                for s in socks:
+                    for q in queries:
+                        s.sendto(q, group)
+                    for ip, follow_ups in list(listener.unicasts.items()):
+                        for q in follow_ups:
+                            s.sendto(q, (ip, group[1]))
+                next_send += 1.0
+            wake = min(next_send, deadline, max(start + min_seconds, last_change + quiet))
+            readable, _w, _x = select.select(socks, [], [], max(wake - now, 0))
+            for s in readable:
+                data, (source, _port) = s.recvfrom(9000)
+                if listener.feed(source, data):
+                    answer = listener.answer()
+                    if answer != seen:
+                        seen, last_change = answer, clock()
+    finally:
+        for s in socks:
+            s.close()
+
+
+def is_apple_tv_model(model) -> bool:
+    """By model, not by operating system, as is_apple_tv does: a HomePod reports tvOS too. `model` is a DeviceModel member name."""
+    return model in ("Gen2", "Gen3", "Gen4", "Gen4K") or (model or "").startswith("AppleTV")
+
+
+def service_identity(stype: str, name: str, props: dict):
+    """(protocol, device name, id) for one service, as pyatv's handlers and helpers.get_unique_id give them; None for a type that
+    names no device (_device-info, _sleep-proxy)."""
+    if stype == "_airplay._tcp.local":
+        return "airplay", name, props.get("deviceid")
+    if stype == "_companion-link._tcp.local":
+        return "companion", name, props.get("rpmrtid")
+    if stype == "_raop._tcp.local":
+        parts = name.split("@", 1)
+        return "raop", (parts[1] if len(parts) == 2 else parts[0]), (parts[0] if len(parts) == 2 else props.get("pk"))
+    if stype == "_mediaremotetv._tcp.local":
+        return "mrp", props.get("name", "Unknown"), props.get("uniqueidentifier")
+    if stype == "_appletv-v2._tcp.local":
+        return "dmap", props.get("name", "Unknown"), name.split("_")[0]
+    if stype == "_touch-able._tcp.local":
+        return "dmap", props.get("ctln", "Unknown"), name.split("_")[0]
+    if stype == "_hscp._tcp.local":
+        return "dmap", props.get("machine name", "Unknown"), props.get("machine id")
+    return None
+
+
+def service_model(stype: str, props: dict):
+    """(raw model text, DeviceModel member name) one service tells about its device, as pyatv's device_info functions do."""
+    key = {"_airplay._tcp.local": "model", "_companion-link._tcp.local": "rpmd", "_raop._tcp.local": "am"}.get(stype)
+    if key and key in props:
+        return props[key], MODEL_BY_ID.get(props[key])
+    if stype == "_hscp._tcp.local":
+        return None, "Music"
+    return None, None
+
+
+def discover(listener: Listener) -> list:
+    """What pyatv.scan would return for these replies, reduced to what the bridge reports:
+    [{id, name, model (member name), model_text, address, services: {protocol: id}}]."""
+    found, properties = {}, {}   # address -> {name, deep_sleep, internal model, services: [(protocol, id)]}; address -> {type: properties}
+    for services, deep_sleep, model_text in listener.responses():
+        for s in services:
+            if s.address is None or s.port == 0:
+                continue
+            ident = service_identity(s.type, s.name, s.properties)
+            if ident:
+                protocol, name, uid = ident
+                dev = found.setdefault(s.address, {"name": name, "internal": MODEL_BY_INTERNAL_NAME.get(model_text or ""), "services": {}})
+                dev["services"].setdefault(protocol, uid)   # a second service of one protocol merges into the first
+            properties.setdefault(s.address, {})[s.type] = s.properties
+    out = []
+    for address, dev in found.items():
+        raw, model = None, None
+        for stype, props in properties[address].items():
+            r, m = service_model(stype, props)
+            raw = raw if raw is not None else r
+            model = model if model is not None else m
+        model = model or dev["internal"]
+        ids = [i for i in dev["services"].values() if i is not None]
+        if not any(dev["services"].values()):
+            continue    # pyatv drops a device none of whose services carries an id
+        ident = next((dev["services"][p] for p in PROTOCOL_ORDER if dev["services"].get(p) is not None), None)
+        out.append({"id": ident, "name": dev["name"], "model": model, "address": str(address),
+                    "model_text": raw if model is None and raw else MODEL_TEXT.get(model, "Unknown"),
+                    "ids": ids, "companion": "companion" in dev["services"]})
+    return out
+
+
+def read_pairing(path: str) -> list:
+    """The pairing file as [(identifiers, has Companion credentials)], in file order. Reads JSON only: nothing is kept, printed or
+    saved. A missing file is an empty list; anything that is not the format pyatv 0.18.0 writes raises LeanUnsupported."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            doc = json.load(fh)
+    except FileNotFoundError:
+        return []
+    except (OSError, ValueError) as e:
+        raise LeanUnsupported(type(e).__name__) from None
+    if not isinstance(doc, dict) or type(doc.get("version")) is not int or doc["version"] != 1 or not isinstance(doc.get("devices"), list):
+        raise LeanUnsupported("pairing file format")
+    out = []
+    for dev in doc["devices"]:
+        protocols = dev.get("protocols", {}) if isinstance(dev, dict) else None
+        if not isinstance(protocols, dict) or not all(isinstance(v, dict) for v in protocols.values()):
+            raise LeanUnsupported("pairing file format")
+        ids = set()
+        for name in ("airplay", "companion", "dmap", "mrp", "raop"):
+            ident = protocols.get(name, {}).get("identifier")
+            if ident is not None and not isinstance(ident, str):
+                raise LeanUnsupported("pairing file format")
+            if ident is not None:
+                ids.add(ident)
+        creds = protocols.get("companion", {}).get("credentials")
+        if creds is not None and not isinstance(creds, str):
+            raise LeanUnsupported("pairing file format")
+        out.append((ids, bool(creds)))
+    return out
+
+
+def lean_devices(listener: Listener, storage_file: str) -> dict:
+    """The scan answer from what the listener heard and the pairing file. Same fields, same order, same rules as do_scan."""
+    pairing = read_pairing(storage_file)
+    devices = []
+    for dev in discover(listener):
+        if not is_apple_tv_model(dev["model"]):
+            continue
+        settings = next((creds for ids, creds in pairing if not ids.isdisjoint(dev["ids"])), False)
+        ready = bool(dev["companion"] and settings)
+        devices.append({"id": dev["id"], "name": dev["name"], "model": dev["model_text"], "address": dev["address"],
+                        "ready": ready, "reason": None if ready else "not_paired"})
+    devices.sort(key=lambda d: (d["name"].lower(), d["id"]))
+    return {"ok": True, "devices": devices}
+
+
+def lean_scan(storage_file: str, seconds: float = LEAN_SCAN_SECONDS) -> dict:
+    listener = Listener()
+    listen(seconds, listener)
+    return lean_devices(listener, storage_file)
+
+
 def _load_pyatv():
     """Import pyatv late, so this file loads (and its pure functions are tested) without it."""
     import pyatv
@@ -101,6 +544,7 @@ def device_record(conf, Protocol) -> dict:
 
 
 async def do_scan(storage_file: str) -> dict:
+    import asyncio
     pyatv, _exc, Protocol, _ps, FileStorage = _load_pyatv()
     loop = asyncio.get_running_loop()
     storage = FileStorage(storage_file, loop)
@@ -113,6 +557,7 @@ async def do_scan(storage_file: str) -> dict:
 
 async def _wake(atv, PowerState) -> None:
     """If the Apple TV reports Off, wake it and wait for On; Unknown or On goes straight on."""
+    import asyncio
     if atv.power.power_state != PowerState.Off:
         return
     await atv.power.turn_on()
@@ -124,6 +569,7 @@ async def _wake(atv, PowerState) -> None:
 
 async def _launch(atv, link: str, exc) -> None:
     """Send the deep link; one retry after a pause, as home-control does."""
+    import asyncio
     refused = (exc.ProtocolError, exc.CommandError, exc.ConnectionLostError, exc.OperationTimeoutError)
     try:
         await atv.apps.launch_app(link)
@@ -133,6 +579,7 @@ async def _launch(atv, link: str, exc) -> None:
 
 
 async def _play(args) -> dict:
+    import asyncio
     pyatv, exc, Protocol, PowerState, FileStorage = _load_pyatv()
     loop = asyncio.get_running_loop()
     storage = FileStorage(args.storage, loop)
@@ -166,6 +613,7 @@ async def _play(args) -> dict:
 
 
 async def do_play(args) -> dict:
+    import asyncio
     try:
         return await asyncio.wait_for(_play(args), PLAY_BUDGET_SECONDS)
     except asyncio.TimeoutError:
@@ -177,7 +625,7 @@ def classify(e: BaseException) -> Refusal:
     name = type(e).__name__
     if name in ("AuthenticationError", "NoCredentialsError", "InvalidCredentialsError"):
         return Refusal("not_paired", name)
-    if isinstance(e, (asyncio.TimeoutError, TimeoutError)) or name == "OperationTimeoutError":
+    if isinstance(e, TimeoutError) or name == "OperationTimeoutError":
         return Refusal("timeout", name)
     return Refusal("unreachable", name)
 
@@ -206,13 +654,18 @@ def run(argv) -> dict:
     try:
         args = parse_args(argv)
         if args.cmd == "scan":
-            return asyncio.run(do_scan(args.storage))
+            try:
+                return lean_scan(args.storage)
+            except Exception:  # noqa: BLE001 - whatever the lean scan could not do, the pyatv scan (14 s slower) answers
+                import asyncio
+                return asyncio.run(do_scan(args.storage))
         if not ID_RE.fullmatch(args.id):
             raise Refusal("bad_request", "id is not a valid Apple TV id")
         args.url = check_url(args.url)
         args.position = check_position(args.position)
         if args.address is not None:
             ipaddress.IPv4Address(args.address)
+        import asyncio
         return asyncio.run(do_play(args))
     except Refusal as r:
         return {"ok": False, "error": r.code, "message": r.message}
