@@ -8,6 +8,7 @@ import asyncio
 import io
 import json
 import os
+import signal
 import socket
 import struct
 import subprocess
@@ -507,6 +508,192 @@ class Phases(unittest.TestCase):
 
     def test_the_command_line_has_no_way_to_set_the_probe_hook(self):
         rc, doc, _ = run_cli(PLAY + ["--stop-after", "apps"], FakePyatv([Conf()]))
+        self.assertEqual((rc, doc["error"]), (1, "bad_request"))
+
+
+
+class Warm(unittest.TestCase):
+    """The warm launcher: import ahead, say ready, wait for one request on stdin (issue #108)."""
+
+    def setUp(self):
+        p = mock.patch.object(B, "RETRY_PAUSE_SECONDS", 0)
+        p.start()
+        self.addCleanup(p.stop)
+        self.full_loader = mock.Mock(side_effect=AssertionError("the full pyatv must not load"))
+        p = mock.patch.object(B, "_load_pyatv", self.full_loader)
+        p.start()
+        self.addCleanup(p.stop)
+        p = mock.patch.object(B, "lean_lookup", mock.Mock(return_value=LEAN_DEVICE))
+        p.start()
+        self.addCleanup(p.stop)
+        p = mock.patch.object(B, "_forget_pyatv", mock.Mock())
+        self.forget = p.start()
+        self.addCleanup(p.stop)
+        self.rfd, self.wfd = os.pipe()
+        self.addCleanup(self.close_pipe)
+        self.out, self.err = io.StringIO(), io.StringIO()
+
+    def close_pipe(self):
+        for fd in (self.rfd, self.wfd):
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+
+    def serve(self, loader, idle=5.0):
+        """warm_serve on a thread, so the test can write to its stdin while it waits; (thread, result list)."""
+        result = []
+        th = threading.Thread(target=lambda: result.append(B.warm_serve(self.rfd, self.out, self.err, loader=loader, idle=idle)))
+        th.start()
+        self.addCleanup(th.join, 10)
+        return th, result
+
+    def send(self, data: bytes):
+        os.write(self.wfd, data)
+
+    def request(self, **over):
+        doc = {"id": "7E:B5:15:82:42:13", "address": "192.168.68.20", "url": URL, "position": 123.9,
+               "storage": "/nonexistent/pyatv.conf"}
+        doc.update(over)
+        return (json.dumps(doc) + "\n").encode()
+
+    def wait_for_ready(self):
+        for _ in range(500):
+            if self.out.getvalue().endswith("\n"):
+                return
+            time.sleep(0.01)
+        self.fail("no ready line")
+
+    def test_it_says_ready_after_the_import_and_touches_no_apple_tv_and_no_file_until_a_request_comes(self):
+        fake = FakePyatv([Conf()], Atv())
+        th, result = self.serve(fake)
+        self.wait_for_ready()
+        ready = json.loads(self.out.getvalue())
+        self.assertEqual(list(ready), ["ready", "import"])
+        self.assertTrue(ready["ready"])
+        self.send(b"\n\n")                       # the list was asked for again: nothing happens
+        time.sleep(0.15)
+        self.assertEqual((fake.scans, fake.connects, fake.loaded, fake.atv.launches), ([], [], [], []))
+        self.assertEqual(result, [])
+        os.close(self.wfd)                      # the service is gone
+        th.join(5)
+        self.assertEqual(result, [0])
+        self.assertEqual((fake.scans, fake.connects, fake.loaded, fake.atv.launches), ([], [], [], []))
+
+    def test_a_request_is_played_like_the_command_line_and_the_process_is_done(self):
+        atv = Atv()
+        fake = FakePyatv([Conf()], atv)
+        th, result = self.serve(fake)
+        self.wait_for_ready()
+        self.send(self.request())
+        th.join(5)
+        self.assertEqual(result, [0])
+        lines = self.out.getvalue().splitlines()
+        self.assertEqual([json.loads(x) for x in lines][1:], [{"ok": True, "device": "Living Room"}])
+        self.assertEqual(atv.launches, [B.deep_link(URL, 123.9)])
+        self.assertEqual(atv.closed, 1)
+        self.assertEqual(fake.loaded, ["/nonexistent/pyatv.conf"])       # the pairing file is read when the request comes
+        self.assertEqual((fake.scans[0]["identifier"], fake.scans[0]["hosts"]), (None, ["192.168.68.20"]))
+        phases = json.loads(self.err.getvalue())
+        self.assertTrue(phases["warm"])
+        self.assertEqual(list(phases["phases"]), ["find", "connect", "apps", "wake", "launch"])    # no import: it was done ahead
+        self.assertNotIn(SECRET, self.out.getvalue() + self.err.getvalue())
+        self.full_loader.assert_not_called()
+
+    def test_only_the_first_request_is_played(self):
+        atv = Atv()
+        th, result = self.serve(FakePyatv([Conf()], atv))
+        self.wait_for_ready()
+        self.send(self.request() + self.request(position=5))
+        th.join(5)
+        self.assertEqual(len(atv.launches), 1)
+
+    def test_a_refusal_is_answered_as_the_play_answers_it(self):
+        th, result = self.serve(FakePyatv([Conf()], Atv(installed=("com.apple.TVMusic",))))
+        self.wait_for_ready()
+        self.send(self.request())
+        th.join(5)
+        self.assertEqual(result, [1])
+        self.assertEqual(json.loads(self.out.getvalue().splitlines()[1])["error"], "infuse_missing")
+        self.assertEqual(list(json.loads(self.err.getvalue())["phases"]), ["find", "connect", "apps"])
+
+    def test_a_request_that_is_not_exactly_what_the_service_sends_is_bad_request_and_connects_to_nothing(self):
+        bad = [b"not json\n", b"[1]\n", b"{}\n", self.request(extra=1), self.request(url="http://evil.example/x.mp4"),
+               self.request(id="x"), self.request(address="999.1.1.1"), self.request(position="12"), self.request(position=True),
+               self.request(position=float("nan")), self.request(storage=5), self.request(url=URL + "/../x")]
+        for line in bad:
+            out, err = io.StringIO(), io.StringIO()
+            rfd, wfd = os.pipe()
+            fake = FakePyatv([Conf()], Atv())
+            os.write(wfd, b"\n" + line)
+            code = B.warm_serve(rfd, out, err, loader=fake, idle=2)
+            os.close(rfd)
+            os.close(wfd)
+            self.assertEqual((code, json.loads(out.getvalue().splitlines()[1])["error"]), (1, "bad_request"), line)
+            self.assertEqual((fake.scans, fake.connects, fake.atv.launches), ([], [], []), line)
+
+    def test_it_leaves_when_nothing_is_said_for_the_idle_limit_and_a_blank_line_starts_the_limit_over(self):
+        atv = Atv()
+        t0 = time.monotonic()
+        th, result = self.serve(FakePyatv([Conf()], atv), idle=0.5)
+        self.wait_for_ready()
+        time.sleep(0.3)
+        self.send(b"\n")
+        time.sleep(0.3)                         # 0.6 s after the start: past the first limit, inside the second
+        self.assertEqual(result, [])
+        th.join(5)
+        self.assertEqual(result, [0])
+        self.assertGreaterEqual(time.monotonic() - t0, 0.75)
+        self.assertEqual((atv.launches, self.err.getvalue()), ([], ""))
+
+    def test_a_lean_import_that_fails_says_not_ready_and_leaves(self):
+        th, result = self.serve(mock.Mock(side_effect=B.LeanFallback("lean import failed")))
+        th.join(5)
+        self.assertEqual((result, self.out.getvalue()), ([1], '{"ready":false}\n'))
+
+    def test_an_apple_tv_the_lean_path_cannot_play_gets_the_full_library_as_before(self):
+        atv = Atv()
+        full = FakePyatv([Conf()], atv)
+        lean = FakePyatv([Conf()], Atv())
+        with mock.patch.object(B, "lean_lookup", mock.Mock(return_value=None)), mock.patch.object(B, "_load_pyatv", full):
+            th, result = self.serve(lean)
+            self.wait_for_ready()
+            self.send(self.request())
+            th.join(5)
+        self.assertEqual((result, atv.launches), ([0], [B.deep_link(URL, 123.9)]))
+        self.assertEqual((lean.scans, lean.connects), ([], []))
+        self.forget.assert_called()
+        phases = json.loads(self.err.getvalue())
+        self.assertTrue(phases["warm"] and "import" in phases["phases"])
+
+    def test_the_script_runs_as_a_process_that_exits_on_end_of_input_and_on_sigterm(self):
+        code = ("import sys; sys.path.insert(0, %r); import atv_bridge as B; "
+                "sys.exit(B.warm_serve(0, sys.stdout, sys.stderr, loader=lambda: 'lib', idle=30))" % HERE)
+        for how, expected in (("eof", 0), ("term", -signal.SIGTERM)):
+            p = subprocess.Popen([sys.executable, "-I", "-c", code], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                 stderr=subprocess.PIPE)
+            try:
+                self.assertTrue(json.loads(p.stdout.readline())["ready"])
+                p.stdin.write(b"\n")
+                p.stdin.flush()
+                if how == "eof":
+                    p.stdin.close()
+                else:
+                    p.send_signal(signal.SIGTERM)
+                self.assertEqual(p.wait(10), expected)
+            finally:
+                p.kill()
+                p.wait()
+                p.stdout.close()
+                p.stderr.close()
+                if p.stdin and not p.stdin.closed:
+                    p.stdin.close()
+
+    def test_the_command_is_warm_and_nothing_else_reaches_it_and_it_is_not_a_play(self):
+        with mock.patch.object(B, "warm_serve", mock.Mock(return_value=0)) as serve:
+            self.assertEqual(B.main(["warm"]), 0)
+        self.assertEqual(serve.call_count, 1)
+        rc, doc, _ = run_cli(["warm", "--id", "x"])
         self.assertEqual((rc, doc["error"]), (1, "bad_request"))
 
 

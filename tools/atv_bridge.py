@@ -8,6 +8,7 @@ the pairing file it reads is the owner's.
 
   atv_bridge.py scan --json [--storage FILE]
   atv_bridge.py play --id ID --url URL --position SECONDS [--address IP] [--storage FILE]
+  atv_bridge.py warm      (started by the service while the Apple TV list is open; see "The warm launcher" below)
 
 Both print exactly one JSON line and exit 0 when they could answer:
   scan: {"ok": true, "devices": [{id, name, model, address, ready, reason}]}
@@ -37,6 +38,7 @@ import socket
 import struct
 import sys
 import time
+import types
 from urllib.parse import quote, unquote, urlsplit
 
 DEFAULT_STORAGE = "/srv/state/pyatv.conf"
@@ -714,6 +716,8 @@ async def _play(args, timer: PhaseTimer | None = None, preloaded=None) -> dict:
             return await _play_with(args, loaded, True, timer)
         except LeanFallback:
             _forget_pyatv()
+    elif preloaded is not None:
+        _forget_pyatv()    # the warm launcher holds the Companion-only library; this Apple TV needs the full one, as before
     with timer.phase("import"):
         loaded = _load_pyatv()
     return await _play_with(args, loaded, False, timer)
@@ -787,6 +791,81 @@ async def do_play(args, timer: PhaseTimer | None = None, preloaded=None) -> dict
         raise Refusal("timeout", "the Apple TV did not answer in time") from None
 
 
+# --- The warm launcher (issue #108) ------------------------------------------------------------------------------
+# The lean import costs about 11 s on the Pi Zero W. The service starts `atv_bridge.py warm` when the Apple TV list is asked for
+# (the popup is open), so the import happens while the person is still choosing. The process imports the Companion-only library,
+# prints {"ready":true,"import":<seconds>}, and then waits on stdin. It never touches an Apple TV before a request arrives.
+#   a blank line         = "the list was asked for again": the idle limit starts over
+#   one JSON object line = the one play request {id, address, url, position, storage}; it is answered like `play` (one JSON line on
+#                          stdout, the phase line on stderr with "warm": true) and the process exits. The pairing file is read now,
+#                          not at the import, so a change to it between the import and the tap is seen.
+# It exits, without playing, when WARM_IDLE_SECONDS pass with no line, when stdin closes (the service is gone), or on SIGTERM.
+
+WARM_IDLE_SECONDS = 45      # the service sends a blank line on every list request, so an open popup keeps it alive
+WARM_REQUEST_KEYS = {"id", "address", "url", "position", "storage"}
+
+
+def warm_args(request):
+    """The play arguments from the one request line, checked exactly as the command line's are; Refusal for anything else."""
+    if not isinstance(request, dict) or not {"id", "address", "url"} <= set(request) or set(request) - WARM_REQUEST_KEYS:
+        raise Refusal("bad_request", "bad arguments")
+    position = request.get("position", 0)
+    if any(not isinstance(request[k], str) for k in ("id", "address", "url", "storage") if k in request) or \
+            isinstance(position, bool) or not isinstance(position, (int, float)):
+        raise Refusal("bad_request", "bad arguments")
+    return check_play_args(types.SimpleNamespace(cmd="play", id=request["id"], url=request["url"], position=str(position),
+                                                 address=request["address"], storage=request.get("storage", DEFAULT_STORAGE)))
+
+
+def warm_request(line: bytes, loaded, stdout, stderr) -> int:
+    """Play the one request and write its answer; the exit code."""
+    import asyncio
+    timer = PhaseTimer()
+    try:
+        try:
+            request = json.loads(line.decode("utf-8"))
+        except ValueError:
+            raise Refusal("bad_request", "bad arguments") from None
+        result = asyncio.run(do_play(warm_args(request), timer, loaded))
+    except Exception as e:  # noqa: BLE001
+        result = answer_for(e)
+    timer.warm = True
+    return write_answer(result, timer, stdout, stderr)
+
+
+def warm_serve(fd_in: int, stdout, stderr, loader=None, idle: float = WARM_IDLE_SECONDS, clock=time.monotonic) -> int:
+    """Import ahead, say ready, then wait for one request on file descriptor `fd_in`. The exit code: 0 for idle, end of input or an
+    answered play, 1 when the library could not be imported (the service then plays the ordinary way) or the play was refused."""
+    started = clock()
+    try:
+        loaded = (_load_pyatv_lean if loader is None else loader)()
+    except LeanFallback:
+        stdout.write('{"ready":false}\n')
+        stdout.flush()
+        return 1
+    stdout.write(json.dumps({"ready": True, "import": round(clock() - started, 2)}, separators=(",", ":")) + "\n")
+    stdout.flush()
+    pending, deadline = b"", clock() + idle
+    while True:
+        while b"\n" in pending:
+            line, pending = pending.split(b"\n", 1)
+            if line.strip():
+                code = warm_request(line, loaded, stdout, stderr)
+                stdout.flush()
+                stderr.flush()
+                return code
+            deadline = clock() + idle
+        left = deadline - clock()
+        if left <= 0 or not select.select([fd_in], [], [], left)[0]:
+            if deadline - clock() > 0:
+                continue
+            return 0
+        chunk = os.read(fd_in, 65536)
+        if not chunk or len(pending) + len(chunk) > 65536:
+            return 0
+        pending += chunk
+
+
 def classify(e: BaseException) -> Refusal:
     """A failure that is not already a Refusal, by exception class name only (no message: it could hold a secret)."""
     name = type(e).__name__
@@ -855,18 +934,22 @@ def run(argv, timer: PhaseTimer | None = None) -> dict:
         return answer_for(e)
 
 
-def write_answer(out: dict, timer: PhaseTimer) -> int:
+def write_answer(out: dict, timer: PhaseTimer, stdout=None, stderr=None) -> int:
     """The JSON answer on stdout and, when a phase ran, the phase line on stderr. The exit code only says whether it worked."""
-    sys.stdout.write(json.dumps(out, separators=(",", ":")) + "\n")
+    stdout, stderr = stdout or sys.stdout, stderr or sys.stderr
+    stdout.write(json.dumps(out, separators=(",", ":")) + "\n")
     line = timer.line()
     if line:
-        sys.stderr.write(line + "\n")
+        stderr.write(line + "\n")
     return 0 if out.get("ok") else 1
 
 
 def main(argv=None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv == ["warm"]:
+        return warm_serve(sys.stdin.fileno(), sys.stdout, sys.stderr)
     timer = PhaseTimer()
-    out = run(sys.argv[1:] if argv is None else argv, timer)
+    out = run(argv, timer)
     return write_answer(out, timer)
 
 
