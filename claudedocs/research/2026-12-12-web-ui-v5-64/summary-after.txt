@@ -1,0 +1,31 @@
+######## after
+== 768x1024 errors 0
+ dock home flex false 768x79.95 tabs 544x67.95 | movie flex inert true 768x0 | show flex inert true 768x0 | home again flex false 768x79.95 tabs 544x67.95
+ tab shows {"pressed":"true","fillImage":"linear-gradient(rgb(255, 255, 255), rgb(207, 207, 214))","fillColor":"rgba(0, 0, 0, 0)","label":"rgb(0, 0, 0)","labelEl":"rgb(0, 0, 0)","emojiFilter":"grayscale(1) brightness(0.35)","otherPressed":"false","otherLabel":"rgb(214, 207, 255)"}
+ tab movies {"pressed":"true","fillImage":"linear-gradient(rgb(255, 255, 255), rgb(207, 207, 214))","fillColor":"rgba(0, 0, 0, 0)","label":"rgb(0, 0, 0)","labelEl":"rgb(0, 0, 0)","emojiFilter":"grayscale(1) brightness(0.35)","otherPressed":"false","otherLabel":"rgb(214, 207, 255)"}
+ movie buttons mplay(play):264.11x92.16 restart(restart):206.8x92.16 tvrow(appletv):92.16x92.16 airbtn(airplayaudio):92.16x92.16 | overlaps 0 | minTarget 92.16 | row 38.39-729.61 h 92.16
+ chips ★ 7.5 h44.5 w109.3 25px pad 6px 20px | 🍅 90% h44.5 w132.8 25px pad 6px 20px | text centre 880.9 chip centres 880.89,880.89 OFFSET -0.01,-0.01 | facts 39.936001px lines 1
+ page bottom gap 0 scrollH 1024 innerH 1024
+ cards 2 ratios 2.266,2.304 min 2.266 mean 2.285 fill [88,69,172] bg [32,20,75] shadow darker 0.084,0.088 text {"title":{"css":"rgb(255, 255, 255)","ratioOnCard":7.338},"meta":{"css":"rgb(214, 207, 255)","ratioOnCard":4.972},"cont":{"css":"rgb(255, 210, 63)","ratioOnCard":5.081},"score":{"css":"rgb(214, 207, 255)","ratioOnCard":4.972}}
+ card 331.78x416.22 btns appletv:56x56@254.17-310.17 airplayaudio:56x56@310.17-366.17 overlaps 0 outsideCard [] overText [] minTarget 56
+ card 331.8x416.22 btns appletv:56x56@613.61-669.61 airplayaudio:56x56@669.61-725.61 overlaps 0 outsideCard [] overText [] minTarget 56
+== 1024x768 errors 0
+ dock home flex false 1024x98.39 tabs 544x86.39 | movie flex inert true 1024x0 | show flex inert true 1024x0 | home again flex false 1024x98.39 tabs 544x86.39
+ tab shows {"pressed":"true","fillImage":"linear-gradient(rgb(255, 255, 255), rgb(207, 207, 214))","fillColor":"rgba(0, 0, 0, 0)","label":"rgb(0, 0, 0)","labelEl":"rgb(0, 0, 0)","emojiFilter":"grayscale(1) brightness(0.35)","otherPressed":"false","otherLabel":"rgb(214, 207, 255)"}
+ tab movies {"pressed":"true","fillImage":"linear-gradient(rgb(255, 255, 255), rgb(207, 207, 214))","fillColor":"rgba(0, 0, 0, 0)","label":"rgb(0, 0, 0)","labelEl":"rgb(0, 0, 0)","emojiFilter":"grayscale(1) brightness(0.35)","otherPressed":"false","otherLabel":"rgb(214, 207, 255)"}
+ movie buttons mplay(play):189.95x120 restart(restart):87.59x120 tvrow(appletv):87.59x120 airbtn(airplayaudio):87.59x120 | overlaps 0 | minTarget 87.59 | row 495.27-984 h 120
+ chips ★ 7.5 h54.25 w129.52 32.5px pad 6px 20px | 🍅 90% h54.25 w160.77 32.5px pad 6px 20px | text centre 193.09 chip centres 193.09,193.09 OFFSET 0,0 | facts 38px lines 2
+ page bottom gap 0 scrollH 768 innerH 768
+ cards 3 ratios 2.332,2.347,2.309 min 2.309 mean 2.329 fill [88,69,172] bg [29,18,70] shadow darker 0,0,0 text {"title":{"css":"rgb(255, 255, 255)","ratioOnCard":7.338},"meta":{"css":"rgb(214, 207, 255)","ratioOnCard":4.972},"cont":{"css":"rgb(255, 210, 63)","ratioOnCard":5.081},"score":{"css":"rgb(214, 207, 255)","ratioOnCard":4.972}}
+ card 292.66x463.73 btns appletv:56x56@216.66-272.66 airplayaudio:56x56@272.66-328.66 overlaps 0 outsideCard [] overText [] minTarget 56
+ card 292.67x463.73 btns appletv:56x56@542.33-598.33 airplayaudio:56x56@598.33-654.33 overlaps 0 outsideCard [] overText [] minTarget 56
+== 390x844 errors 0
+ dock home flex false 390x75.98 tabs 366x63.98 | movie flex inert true 390x0 | show flex inert true 390x0 | home again flex false 390x75.98 tabs 366x63.98
+ tab shows {"pressed":"true","fillImage":"linear-gradient(rgb(255, 255, 255), rgb(207, 207, 214))","fillColor":"rgba(0, 0, 0, 0)","label":"rgb(0, 0, 0)","labelEl":"rgb(0, 0, 0)","emojiFilter":"grayscale(1) brightness(0.35)","otherPressed":"false","otherLabel":"rgb(214, 207, 255)"}
+ tab movies {"pressed":"true","fillImage":"linear-gradient(rgb(255, 255, 255), rgb(207, 207, 214))","fillColor":"rgba(0, 0, 0, 0)","label":"rgb(0, 0, 0)","labelEl":"rgb(0, 0, 0)","emojiFilter":"grayscale(1) brightness(0.35)","otherPressed":"false","otherLabel":"rgb(214, 207, 255)"}
+ movie buttons mplay(play):144x88 restart(restart):58x88 tvrow(appletv):58x88 airbtn(airplayaudio):58x88 | overlaps 0 | minTarget 58 | row 24-366 h 88
+ chips ★ 7.5 h44.5 w109.2 25px pad 6px 20px | 🍅 90% h44.5 w132.7 25px pad 6px 20px | text centre 673.75 chip centres 673.75,673.75 OFFSET 0,0 | facts 26px lines 2
+ page bottom gap 0 scrollH 844 innerH 844
+ cards 2 ratios 2.245,2.273 min 2.245 mean 2.259 fill [88,69,172] bg [33,20,78] shadow darker 0.089,0.089 text {"title":{"css":"rgb(255, 255, 255)","ratioOnCard":7.338},"meta":{"css":"rgb(214, 207, 255)","ratioOnCard":4.972},"cont":{"css":"rgb(255, 210, 63)","ratioOnCard":5.081},"score":{"css":"rgb(214, 207, 255)","ratioOnCard":4.972}}
+ card 160.5x357.28 btns appletv:56x56@68.5-124.5 airplayaudio:56x56@124.5-180.5 overlaps 0 outsideCard [] overText [] minTarget 56
+ card 160.5x357.28 btns appletv:56x56@250-306 airplayaudio:56x56@306-362 overlaps 0 outsideCard [] overText [] minTarget 56

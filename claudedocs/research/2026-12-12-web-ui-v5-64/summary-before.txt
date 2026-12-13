@@ -1,0 +1,31 @@
+######## before
+== 768x1024 errors 0
+ dock home flex false 768x79.95 tabs 526.42x65.76 | movie flex inert false 768x79.95 | show flex inert false 768x79.95 | home again flex false 768x79.95 tabs 565.76x70.67
+ tab shows {"pressed":"true","fillImage":"none","fillColor":"rgb(255, 255, 255)","label":"rgb(27, 17, 64)","labelEl":"rgb(27, 17, 64)","emojiFilter":"none","otherPressed":"false","otherLabel":"rgb(214, 207, 255)"}
+ tab movies {"pressed":"true","fillImage":"none","fillColor":"rgb(255, 255, 255)","label":"rgb(27, 17, 64)","labelEl":"rgb(27, 17, 64)","emojiFilter":"none","otherPressed":"false","otherLabel":"rgb(214, 207, 255)"}
+ movie buttons mplay(play):257.06x92.16 restart(restart):206.8x92.16 airbtn(airplay):203.36x92.16 | overlaps 0 | minTarget 92.16 | row 38.39-729.61 h 92.16
+ chips ★ 7.5 h34 w87.97 20px pad 4px 16px | 🍅 90% h34 w109.28 20px pad 4px 16px | text centre 800.95 chip centres 806.48,806.48 OFFSET 5.53,5.53 | facts 39.936001px lines 1
+ page bottom gap 0 scrollH 1024 innerH 1024
+ cards 2 ratios 1.45,1.456 min 1.45 mean 1.453 fill [61,50,98] bg [32,20,75] shadow darker 0,0 text {"title":{"css":"rgb(255, 255, 255)","ratioOnCard":11.469},"meta":{"css":"rgb(214, 207, 255)","ratioOnCard":7.771},"cont":{"css":"rgb(255, 210, 63)","ratioOnCard":7.942},"score":{"css":"rgb(214, 207, 255)","ratioOnCard":7.771}}
+ card 331.78x387.22 btns airplay:56x56@318.17-374.17 overlaps 0 outsideCard ["air epair"] overText [] minTarget 56
+ card 331.8x387.22 btns airplay:56x56@677.61-733.61 overlaps 0 outsideCard ["air epair"] overText [] minTarget 56
+== 1024x768 errors 0
+ dock home flex false 1024x98.39 tabs 526.21x83.57 | movie flex inert false 1024x98.39 | show flex inert false 1024x98.39 | home again flex false 1024x98.39 tabs 566.67x89.99
+ tab shows {"pressed":"true","fillImage":"none","fillColor":"rgb(255, 255, 255)","label":"rgb(27, 17, 64)","labelEl":"rgb(27, 17, 64)","emojiFilter":"none","otherPressed":"false","otherLabel":"rgb(214, 207, 255)"}
+ tab movies {"pressed":"true","fillImage":"none","fillColor":"rgb(255, 255, 255)","label":"rgb(27, 17, 64)","labelEl":"rgb(27, 17, 64)","emojiFilter":"none","otherPressed":"false","otherLabel":"rgb(214, 207, 255)"}
+ movie buttons mplay(play):224.73x120 restart(restart):120x120 airbtn(airplay):120x120 | overlaps 0 | minTarget 120 | row 495.27-984 h 120
+ chips ★ 7.5 h41.8 w104.08 26px pad 4px 16px | 🍅 90% h41.8 w129.42 26px pad 4px 16px | text centre 193.09 chip centres 195.02,195.02 OFFSET 1.93,1.93 | facts 38px lines 2
+ page bottom gap 0 scrollH 768 innerH 768
+ cards 0 ratios  min null mean null fill undefined bg undefined shadow darker  text undefined
+ card 292.66x427.23 btns airplay:56x56@280.66-336.66 overlaps 0 outsideCard ["air epair"] overText [] minTarget 56
+ card 292.67x427.23 btns airplay:56x56@606.33-662.33 overlaps 0 outsideCard ["air epair"] overText [] minTarget 56
+== 390x844 errors 0
+ dock home flex false 390x75.98 tabs 354.77x62.02 | movie flex inert false 390x75.98 | show flex inert false 390x75.98 | home again flex false 390x75.98 tabs 370.47x64.77
+ tab shows {"pressed":"true","fillImage":"none","fillColor":"rgb(255, 255, 255)","label":"rgb(27, 17, 64)","labelEl":"rgb(27, 17, 64)","emojiFilter":"none","otherPressed":"false","otherLabel":"rgb(214, 207, 255)"}
+ tab movies {"pressed":"true","fillImage":"none","fillColor":"rgb(255, 255, 255)","label":"rgb(27, 17, 64)","labelEl":"rgb(27, 17, 64)","emojiFilter":"none","otherPressed":"false","otherLabel":"rgb(214, 207, 255)"}
+ movie buttons mplay(play):142x88 restart(restart):88x88 airbtn(airplay):88x88 | overlaps 0 | minTarget 88 | row 24-366 h 88
+ chips ★ 7.5 h34 w87.86 20px pad 4px 16px | 🍅 90% h34 w109.19 20px pad 4px 16px | text centre 636.72 chip centres 637,637 OFFSET 0.28,0.28 | facts 26px lines 2
+ page bottom gap 0 scrollH 844 innerH 844
+ cards 2 ratios 1.45,1.45 min 1.45 mean 1.45 fill [62,50,101] bg [33,20,78] shadow darker 0,0 text {"title":{"css":"rgb(255, 255, 255)","ratioOnCard":11.358},"meta":{"css":"rgb(214, 207, 255)","ratioOnCard":7.695},"cont":{"css":"rgb(255, 210, 63)","ratioOnCard":7.865},"score":{"css":"rgb(214, 207, 255)","ratioOnCard":7.695}}
+ card 160.5x328.28 btns airplay:56x56@132.5-188.5 overlaps 0 outsideCard ["air epair"] overText [] minTarget 56
+ card 160.5x328.28 btns airplay:56x56@314-370 overlaps 0 outsideCard ["air epair"] overText [] minTarget 56

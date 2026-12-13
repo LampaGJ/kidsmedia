@@ -1,0 +1,2327 @@
+{
+ "base": "http://127.0.0.1:8761",
+ "checks": [
+  {
+   "name": "768x1024 movie row order: Play, Restart, Apple TV, AirPlay",
+   "ok": true,
+   "detail": [
+    "mplay",
+    "restart",
+    "tvrow",
+    "airbtn"
+   ]
+  },
+  {
+   "name": "768x1024 movie row glyphs: appletv before airplayaudio",
+   "ok": true,
+   "detail": [
+    "play",
+    "restart",
+    "appletv",
+    "airplayaudio"
+   ]
+  },
+  {
+   "name": "768x1024 movie row targets >= 44 px",
+   "ok": true,
+   "detail": [
+    [
+     264.109375,
+     92.15625
+    ],
+    [
+     206.796875,
+     92.15625
+    ],
+    [
+     92.15625,
+     92.15625
+    ],
+    [
+     92.15625,
+     92.15625
+    ]
+   ]
+  },
+  {
+   "name": "768x1024 movie row: nothing overlaps",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "768x1024 movie row: every button inside the row",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "768x1024 movie: the popup is open",
+   "ok": true,
+   "detail": false
+  },
+  {
+   "name": "768x1024 movie: the player did not open (hash unchanged, no <video>)",
+   "ok": true,
+   "detail": [
+    {
+     "hash": "#/movie/m-test-film",
+     "videos": 1,
+     "playerShown": false,
+     "scrollY": 0,
+     "view": "movie"
+    },
+    {
+     "hash": "#/movie/m-test-film",
+     "videos": 1,
+     "playerShown": false,
+     "scrollY": 0,
+     "view": "movie"
+    }
+   ]
+  },
+  {
+   "name": "768x1024 movie: popup is solid (no backdrop blur), inside the viewport",
+   "ok": true,
+   "detail": [
+    "none",
+    185,
+    612,
+    625,
+    908
+   ]
+  },
+  {
+   "name": "768x1024 movie: popup hangs from the button (above)",
+   "ok": true,
+   "detail": [
+    "above",
+    612,
+    908,
+    919.8,
+    1012
+   ]
+  },
+  {
+   "name": "768x1024 movie: rows are at least 44 px (72 px)",
+   "ok": true,
+   "detail": [
+    72,
+    72,
+    72
+   ]
+  },
+  {
+   "name": "768x1024 movie: one scan, asked for by the press",
+   "ok": true,
+   "detail": [
+    "/state/v1/atv/devices",
+    "/state/v1/atv/devices?refresh=1"
+   ]
+  },
+  {
+   "name": "768x1024 movie: the row says Playing on Living Room",
+   "ok": true,
+   "detail": {
+    "id": "A1",
+    "state": "sent",
+    "disabled": true,
+    "h": 102.1,
+    "name": "Living Room",
+    "ok": "Playing on Living Room",
+    "fail": ""
+   }
+  },
+  {
+   "name": "768x1024 movie: POST body is { id, path, position } at the saved place (61)",
+   "ok": true,
+   "detail": {
+    "id": "A1",
+    "path": "Movies/Test/Test.mp4",
+    "position": 61
+   }
+  },
+  {
+   "name": "768x1024 movie: exactly one POST",
+   "ok": true,
+   "detail": 1
+  },
+  {
+   "name": "768x1024 movie: the success clip of the app started (a Web Audio source started; quiet() kept it off the speakers)",
+   "ok": true,
+   "detail": [
+    4,
+    6
+   ]
+  },
+  {
+   "name": "768x1024 movie: a second tap during the beat sends nothing",
+   "ok": true,
+   "detail": 1
+  },
+  {
+   "name": "768x1024 movie: the popup closed after a beat; the page stayed (same hash, no <video>, same scroll, button in place)",
+   "ok": true,
+   "detail": [
+    true,
+    {
+     "hash": "#/movie/m-test-film",
+     "videos": 1,
+     "playerShown": false,
+     "scrollY": 0,
+     "view": "movie"
+    },
+    {
+     "left": 533.3,
+     "top": 919.8,
+     "right": 625.5,
+     "bottom": 1012,
+     "width": 92.2,
+     "height": 92.2
+    },
+    {
+     "left": 533.3,
+     "top": 919.8,
+     "right": 625.5,
+     "bottom": 1012,
+     "width": 92.2,
+     "height": 92.2
+    }
+   ]
+  },
+  {
+   "name": "768x1024 movie: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "768x1024 movie: a refusal keeps the popup open with its line, the page as it was",
+   "ok": true,
+   "detail": [
+    false,
+    {
+     "id": "A1",
+     "state": "failed",
+     "disabled": false,
+     "h": 98.5,
+     "name": "Living Room",
+     "ok": "",
+     "fail": "Infuse is not on that Apple TV."
+    },
+    {
+     "hash": "#/movie/m-test-film",
+     "videos": 1,
+     "playerShown": false,
+     "scrollY": 0,
+     "view": "movie"
+    }
+   ]
+  },
+  {
+   "name": "768x1024 movie: the refusal popup is still open 2 s later (no beat close)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "768x1024 movie: a tap outside closes it, the player does not open",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "768x1024 cards: Apple TV then AirPlay in the corner, each >= 44 px, no overlap, inside the card",
+   "ok": true,
+   "detail": {
+    "card": {
+     "left": 38.390625,
+     "right": 370.171875,
+     "top": 517.5,
+     "bottom": 933.71875
+    },
+    "bs": [
+     {
+      "g": "appletv",
+      "left": 254.171875,
+      "right": 310.171875,
+      "top": 873.71875,
+      "bottom": 929.71875,
+      "w": 56,
+      "h": 56
+     },
+     {
+      "g": "airplayaudio",
+      "left": 310.171875,
+      "right": 366.171875,
+      "top": 873.71875,
+      "bottom": 929.71875,
+      "w": 56,
+      "h": 56
+     }
+    ]
+   }
+  },
+  {
+   "name": "768x1024 card: the popup is open; the player did not open (hash unchanged, no <video>)",
+   "ok": true,
+   "detail": [
+    false,
+    {
+     "hash": "#/show/s-test-show",
+     "videos": 1,
+     "playerShown": false,
+     "scrollY": 215,
+     "view": "show"
+    },
+    {
+     "hash": "#/show/s-test-show",
+     "videos": 1,
+     "playerShown": false,
+     "scrollY": 215,
+     "view": "show"
+    }
+   ]
+  },
+  {
+   "name": "768x1024 card: popup solid, inside the viewport, rows >= 44 px",
+   "ok": true,
+   "detail": [
+    "none",
+    228,
+    351,
+    668,
+    647,
+    [
+     72,
+     72,
+     72
+    ]
+   ]
+  },
+  {
+   "name": "768x1024 card: POST body has this episode's path and its saved place (45)",
+   "ok": true,
+   "detail": {
+    "id": "B22",
+    "path": "TV Shows/Test Show/Season 1/02 Second One With A Much Longer Name Than The Others.mp4",
+    "position": 45
+   }
+  },
+  {
+   "name": "768x1024 card: the row says Playing on Bedroom",
+   "ok": true,
+   "detail": [
+    {
+     "id": "B22",
+     "state": "sent",
+     "disabled": true,
+     "h": 102.1,
+     "name": "Bedroom",
+     "ok": "Playing on Bedroom",
+     "fail": ""
+    },
+    {
+     "id": "A1",
+     "state": "blocked",
+     "disabled": true,
+     "h": 72,
+     "name": "Living Room",
+     "ok": "",
+     "fail": ""
+    },
+    {
+     "id": "C333",
+     "state": "unset",
+     "disabled": true,
+     "h": 72,
+     "name": "Den",
+     "ok": "",
+     "fail": ""
+    }
+   ]
+  },
+  {
+   "name": "768x1024 card: closed after a beat, page unchanged (hash, no <video>, scroll, button in place)",
+   "ok": true,
+   "detail": [
+    {
+     "hash": "#/show/s-test-show",
+     "videos": 1,
+     "playerShown": false,
+     "scrollY": 215,
+     "view": "show"
+    },
+    {
+     "hash": "#/show/s-test-show",
+     "videos": 1,
+     "playerShown": false,
+     "scrollY": 215,
+     "view": "show"
+    },
+    {
+     "left": 611.6,
+     "top": 658.7,
+     "right": 667.6,
+     "bottom": 714.7,
+     "width": 56,
+     "height": 56
+    },
+    {
+     "left": 611.6,
+     "top": 658.7,
+     "right": 667.6,
+     "bottom": 714.7,
+     "width": 56,
+     "height": 56
+    }
+   ]
+  },
+  {
+   "name": "768x1024 card: a place under 5 s starts at 0",
+   "ok": true,
+   "detail": {
+    "id": "A1",
+    "path": "TV Shows/Test Show/Season 1/01 First One.mp4",
+    "position": 0
+   }
+  },
+  {
+   "name": "768x1024 card: found a card link under the scrim to tap",
+   "ok": true,
+   "detail": [
+    60,
+    304
+   ]
+  },
+  {
+   "name": "768x1024 card: a tap on a card while the popup is open only closes it (no player)",
+   "ok": true,
+   "detail": {
+    "hash": "#/show/s-test-show",
+    "videos": 1,
+    "playerShown": false,
+    "scrollY": 215,
+    "view": "show"
+   }
+  },
+  {
+   "name": "768x1024 card: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "1024x768 movie row order: Play, Restart, Apple TV, AirPlay",
+   "ok": true,
+   "detail": [
+    "mplay",
+    "restart",
+    "tvrow",
+    "airbtn"
+   ]
+  },
+  {
+   "name": "1024x768 movie row glyphs: appletv before airplayaudio",
+   "ok": true,
+   "detail": [
+    "play",
+    "restart",
+    "appletv",
+    "airplayaudio"
+   ]
+  },
+  {
+   "name": "1024x768 movie row targets >= 44 px",
+   "ok": true,
+   "detail": [
+    [
+     189.953125,
+     129.984375
+    ],
+    [
+     87.59375,
+     129.984375
+    ],
+    [
+     87.59375,
+     129.984375
+    ],
+    [
+     87.59375,
+     129.984375
+    ]
+   ]
+  },
+  {
+   "name": "1024x768 movie row: nothing overlaps",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "1024x768 movie row: every button inside the row",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "1024x768 movie: the popup is open",
+   "ok": true,
+   "detail": false
+  },
+  {
+   "name": "1024x768 movie: the player did not open (hash unchanged, no <video>)",
+   "ok": true,
+   "detail": [
+    {
+     "hash": "#/movie/m-test-film",
+     "videos": 1,
+     "playerShown": false,
+     "scrollY": 0,
+     "view": "movie"
+    },
+    {
+     "hash": "#/movie/m-test-film",
+     "videos": 1,
+     "playerShown": false,
+     "scrollY": 0,
+     "view": "movie"
+    }
+   ]
+  },
+  {
+   "name": "1024x768 movie: popup is solid (no backdrop blur), inside the viewport",
+   "ok": true,
+   "detail": [
+    "none",
+    444,
+    373,
+    884,
+    669
+   ]
+  },
+  {
+   "name": "1024x768 movie: popup hangs from the button (below)",
+   "ok": true,
+   "detail": [
+    "below",
+    373,
+    669,
+    230.8,
+    360.8
+   ]
+  },
+  {
+   "name": "1024x768 movie: rows are at least 44 px (72 px)",
+   "ok": true,
+   "detail": [
+    72,
+    72,
+    72
+   ]
+  },
+  {
+   "name": "1024x768 movie: one scan, asked for by the press",
+   "ok": true,
+   "detail": [
+    "/state/v1/atv/devices",
+    "/state/v1/atv/devices?refresh=1"
+   ]
+  },
+  {
+   "name": "1024x768 movie: the row says Playing on Living Room",
+   "ok": true,
+   "detail": {
+    "id": "A1",
+    "state": "sent",
+    "disabled": true,
+    "h": 102.1,
+    "name": "Living Room",
+    "ok": "Playing on Living Room",
+    "fail": ""
+   }
+  },
+  {
+   "name": "1024x768 movie: POST body is { id, path, position } at the saved place (61)",
+   "ok": true,
+   "detail": {
+    "id": "A1",
+    "path": "Movies/Test/Test.mp4",
+    "position": 61
+   }
+  },
+  {
+   "name": "1024x768 movie: exactly one POST",
+   "ok": true,
+   "detail": 1
+  },
+  {
+   "name": "1024x768 movie: the success clip of the app started (a Web Audio source started; quiet() kept it off the speakers)",
+   "ok": true,
+   "detail": [
+    4,
+    6
+   ]
+  },
+  {
+   "name": "1024x768 movie: a second tap during the beat sends nothing",
+   "ok": true,
+   "detail": 1
+  },
+  {
+   "name": "1024x768 movie: the popup closed after a beat; the page stayed (same hash, no <video>, same scroll, button in place)",
+   "ok": true,
+   "detail": [
+    true,
+    {
+     "hash": "#/movie/m-test-film",
+     "videos": 1,
+     "playerShown": false,
+     "scrollY": 0,
+     "view": "movie"
+    },
+    {
+     "left": 796.8,
+     "top": 230.8,
+     "right": 884.4,
+     "bottom": 360.8,
+     "width": 87.6,
+     "height": 130
+    },
+    {
+     "left": 796.8,
+     "top": 230.8,
+     "right": 884.4,
+     "bottom": 360.8,
+     "width": 87.6,
+     "height": 130
+    }
+   ]
+  },
+  {
+   "name": "1024x768 movie: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "1024x768 movie: a refusal keeps the popup open with its line, the page as it was",
+   "ok": true,
+   "detail": [
+    false,
+    {
+     "id": "A1",
+     "state": "failed",
+     "disabled": false,
+     "h": 98.5,
+     "name": "Living Room",
+     "ok": "",
+     "fail": "Infuse is not on that Apple TV."
+    },
+    {
+     "hash": "#/movie/m-test-film",
+     "videos": 1,
+     "playerShown": false,
+     "scrollY": 0,
+     "view": "movie"
+    }
+   ]
+  },
+  {
+   "name": "1024x768 movie: the refusal popup is still open 2 s later (no beat close)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "1024x768 movie: a tap outside closes it, the player does not open",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "1024x768 cards: Apple TV then AirPlay in the corner, each >= 44 px, no overlap, inside the card",
+   "ok": true,
+   "detail": {
+    "card": {
+     "left": 40,
+     "right": 332.65625,
+     "top": 381.890625,
+     "bottom": 845.625
+    },
+    "bs": [
+     {
+      "g": "appletv",
+      "left": 216.65625,
+      "right": 272.65625,
+      "top": 785.625,
+      "bottom": 841.625,
+      "w": 56,
+      "h": 56
+     },
+     {
+      "g": "airplayaudio",
+      "left": 272.65625,
+      "right": 328.65625,
+      "top": 785.625,
+      "bottom": 841.625,
+      "w": 56,
+      "h": 56
+     }
+    ]
+   }
+  },
+  {
+   "name": "1024x768 card: the popup is open; the player did not open (hash unchanged, no <video>)",
+   "ok": true,
+   "detail": [
+    false,
+    {
+     "hash": "#/show/s-test-show",
+     "videos": 1,
+     "playerShown": false,
+     "scrollY": 230,
+     "view": "show"
+    },
+    {
+     "hash": "#/show/s-test-show",
+     "videos": 1,
+     "playerShown": false,
+     "scrollY": 230,
+     "view": "show"
+    }
+   ]
+  },
+  {
+   "name": "1024x768 card: popup solid, inside the viewport, rows >= 44 px",
+   "ok": true,
+   "detail": [
+    "none",
+    158,
+    248,
+    598,
+    544,
+    [
+     72,
+     72,
+     72
+    ]
+   ]
+  },
+  {
+   "name": "1024x768 card: POST body has this episode's path and its saved place (45)",
+   "ok": true,
+   "detail": {
+    "id": "B22",
+    "path": "TV Shows/Test Show/Season 1/02 Second One With A Much Longer Name Than The Others.mp4",
+    "position": 45
+   }
+  },
+  {
+   "name": "1024x768 card: the row says Playing on Bedroom",
+   "ok": true,
+   "detail": [
+    {
+     "id": "B22",
+     "state": "sent",
+     "disabled": true,
+     "h": 102.1,
+     "name": "Bedroom",
+     "ok": "Playing on Bedroom",
+     "fail": ""
+    },
+    {
+     "id": "A1",
+     "state": "blocked",
+     "disabled": true,
+     "h": 72,
+     "name": "Living Room",
+     "ok": "",
+     "fail": ""
+    },
+    {
+     "id": "C333",
+     "state": "unset",
+     "disabled": true,
+     "h": 72,
+     "name": "Den",
+     "ok": "",
+     "fail": ""
+    }
+   ]
+  },
+  {
+   "name": "1024x768 card: closed after a beat, page unchanged (hash, no <video>, scroll, button in place)",
+   "ok": true,
+   "detail": [
+    {
+     "hash": "#/show/s-test-show",
+     "videos": 1,
+     "playerShown": false,
+     "scrollY": 230,
+     "view": "show"
+    },
+    {
+     "hash": "#/show/s-test-show",
+     "videos": 1,
+     "playerShown": false,
+     "scrollY": 230,
+     "view": "show"
+    },
+    {
+     "left": 542.3,
+     "top": 555.6,
+     "right": 598.3,
+     "bottom": 611.6,
+     "width": 56,
+     "height": 56
+    },
+    {
+     "left": 542.3,
+     "top": 555.6,
+     "right": 598.3,
+     "bottom": 611.6,
+     "width": 56,
+     "height": 56
+    }
+   ]
+  },
+  {
+   "name": "1024x768 card: a place under 5 s starts at 0",
+   "ok": true,
+   "detail": {
+    "id": "A1",
+    "path": "TV Shows/Test Show/Season 1/01 First One.mp4",
+    "position": 0
+   }
+  },
+  {
+   "name": "1024x768 card: found a card link under the scrim to tap",
+   "ok": true,
+   "detail": [
+    60,
+    160
+   ]
+  },
+  {
+   "name": "1024x768 card: a tap on a card while the popup is open only closes it (no player)",
+   "ok": true,
+   "detail": {
+    "hash": "#/show/s-test-show",
+    "videos": 1,
+    "playerShown": false,
+    "scrollY": 230,
+    "view": "show"
+   }
+  },
+  {
+   "name": "1024x768 card: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "390x844 movie row order: Play, Restart, Apple TV, AirPlay",
+   "ok": true,
+   "detail": [
+    "mplay",
+    "restart",
+    "tvrow",
+    "airbtn"
+   ]
+  },
+  {
+   "name": "390x844 movie row glyphs: appletv before airplayaudio",
+   "ok": true,
+   "detail": [
+    "play",
+    "restart",
+    "appletv",
+    "airplayaudio"
+   ]
+  },
+  {
+   "name": "390x844 movie row targets >= 44 px",
+   "ok": true,
+   "detail": [
+    [
+     144,
+     113.75
+    ],
+    [
+     58,
+     113.75
+    ],
+    [
+     58,
+     113.75
+    ],
+    [
+     58,
+     113.75
+    ]
+   ]
+  },
+  {
+   "name": "390x844 movie row: nothing overlaps",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "390x844 movie row: every button inside the row",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "390x844 movie: the popup is open",
+   "ok": true,
+   "detail": false
+  },
+  {
+   "name": "390x844 movie: the player did not open (hash unchanged, no <video>)",
+   "ok": true,
+   "detail": [
+    {
+     "hash": "#/movie/m-test-film",
+     "videos": 1,
+     "playerShown": false,
+     "scrollY": 0,
+     "view": "movie"
+    },
+    {
+     "hash": "#/movie/m-test-film",
+     "videos": 1,
+     "playerShown": false,
+     "scrollY": 0,
+     "view": "movie"
+    }
+   ]
+  },
+  {
+   "name": "390x844 movie: popup is solid (no backdrop blur), inside the viewport",
+   "ok": true,
+   "detail": [
+    "none",
+    12,
+    396,
+    378,
+    692
+   ]
+  },
+  {
+   "name": "390x844 movie: popup hangs from the button (above)",
+   "ok": true,
+   "detail": [
+    "above",
+    396,
+    692,
+    704,
+    817.8
+   ]
+  },
+  {
+   "name": "390x844 movie: rows are at least 44 px (72 px)",
+   "ok": true,
+   "detail": [
+    72,
+    72,
+    72
+   ]
+  },
+  {
+   "name": "390x844 movie: one scan, asked for by the press",
+   "ok": true,
+   "detail": [
+    "/state/v1/atv/devices",
+    "/state/v1/atv/devices?refresh=1"
+   ]
+  },
+  {
+   "name": "390x844 movie: the row says Playing on Living Room",
+   "ok": true,
+   "detail": {
+    "id": "A1",
+    "state": "sent",
+    "disabled": true,
+    "h": 102.1,
+    "name": "Living Room",
+    "ok": "Playing on Living Room",
+    "fail": ""
+   }
+  },
+  {
+   "name": "390x844 movie: POST body is { id, path, position } at the saved place (61)",
+   "ok": true,
+   "detail": {
+    "id": "A1",
+    "path": "Movies/Test/Test.mp4",
+    "position": 61
+   }
+  },
+  {
+   "name": "390x844 movie: exactly one POST",
+   "ok": true,
+   "detail": 1
+  },
+  {
+   "name": "390x844 movie: the success clip of the app started (a Web Audio source started; quiet() kept it off the speakers)",
+   "ok": true,
+   "detail": [
+    5,
+    7
+   ]
+  },
+  {
+   "name": "390x844 movie: a second tap during the beat sends nothing",
+   "ok": true,
+   "detail": 1
+  },
+  {
+   "name": "390x844 movie: the popup closed after a beat; the page stayed (same hash, no <video>, same scroll, button in place)",
+   "ok": true,
+   "detail": [
+    true,
+    {
+     "hash": "#/movie/m-test-film",
+     "videos": 1,
+     "playerShown": false,
+     "scrollY": 0,
+     "view": "movie"
+    },
+    {
+     "left": 242,
+     "top": 704,
+     "right": 300,
+     "bottom": 817.8,
+     "width": 58,
+     "height": 113.8
+    },
+    {
+     "left": 242,
+     "top": 704,
+     "right": 300,
+     "bottom": 817.8,
+     "width": 58,
+     "height": 113.8
+    }
+   ]
+  },
+  {
+   "name": "390x844 movie: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "390x844 movie: a refusal keeps the popup open with its line, the page as it was",
+   "ok": true,
+   "detail": [
+    false,
+    {
+     "id": "A1",
+     "state": "failed",
+     "disabled": false,
+     "h": 98.5,
+     "name": "Living Room",
+     "ok": "",
+     "fail": "Infuse is not on that Apple TV."
+    },
+    {
+     "hash": "#/movie/m-test-film",
+     "videos": 1,
+     "playerShown": false,
+     "scrollY": 0,
+     "view": "movie"
+    }
+   ]
+  },
+  {
+   "name": "390x844 movie: the refusal popup is still open 2 s later (no beat close)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "390x844 movie: a tap outside closes it, the player does not open",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "390x844 cards: Apple TV then AirPlay in the corner, each >= 44 px, no overlap, inside the card",
+   "ok": true,
+   "detail": {
+    "card": {
+     "left": 24,
+     "right": 184.5,
+     "top": 371.25,
+     "bottom": 728.53125
+    },
+    "bs": [
+     {
+      "g": "appletv",
+      "left": 68.5,
+      "right": 124.5,
+      "top": 668.53125,
+      "bottom": 724.53125,
+      "w": 56,
+      "h": 56
+     },
+     {
+      "g": "airplayaudio",
+      "left": 124.5,
+      "right": 180.5,
+      "top": 668.53125,
+      "bottom": 724.53125,
+      "w": 56,
+      "h": 56
+     }
+    ]
+   }
+  },
+  {
+   "name": "390x844 card: the popup is open; the player did not open (hash unchanged, no <video>)",
+   "ok": true,
+   "detail": [
+    false,
+    {
+     "hash": "#/show/s-test-show",
+     "videos": 1,
+     "playerShown": false,
+     "scrollY": 128,
+     "view": "show"
+    },
+    {
+     "hash": "#/show/s-test-show",
+     "videos": 1,
+     "playerShown": false,
+     "scrollY": 128,
+     "view": "show"
+    }
+   ]
+  },
+  {
+   "name": "390x844 card: popup solid, inside the viewport, rows >= 44 px",
+   "ok": true,
+   "detail": [
+    "none",
+    12,
+    233,
+    378,
+    529,
+    [
+     72,
+     72,
+     72
+    ]
+   ]
+  },
+  {
+   "name": "390x844 card: POST body has this episode's path and its saved place (45)",
+   "ok": true,
+   "detail": {
+    "id": "B22",
+    "path": "TV Shows/Test Show/Season 1/02 Second One With A Much Longer Name Than The Others.mp4",
+    "position": 45
+   }
+  },
+  {
+   "name": "390x844 card: the row says Playing on Bedroom",
+   "ok": true,
+   "detail": [
+    {
+     "id": "B22",
+     "state": "sent",
+     "disabled": true,
+     "h": 102.1,
+     "name": "Bedroom",
+     "ok": "Playing on Bedroom",
+     "fail": ""
+    },
+    {
+     "id": "A1",
+     "state": "blocked",
+     "disabled": true,
+     "h": 72,
+     "name": "Living Room",
+     "ok": "",
+     "fail": ""
+    },
+    {
+     "id": "C333",
+     "state": "unset",
+     "disabled": true,
+     "h": 72,
+     "name": "Den",
+     "ok": "",
+     "fail": ""
+    }
+   ]
+  },
+  {
+   "name": "390x844 card: closed after a beat, page unchanged (hash, no <video>, scroll, button in place)",
+   "ok": true,
+   "detail": [
+    {
+     "hash": "#/show/s-test-show",
+     "videos": 1,
+     "playerShown": false,
+     "scrollY": 128,
+     "view": "show"
+    },
+    {
+     "hash": "#/show/s-test-show",
+     "videos": 1,
+     "playerShown": false,
+     "scrollY": 128,
+     "view": "show"
+    },
+    {
+     "left": 234,
+     "top": 540.5,
+     "right": 290,
+     "bottom": 596.5,
+     "width": 56,
+     "height": 56
+    },
+    {
+     "left": 234,
+     "top": 540.5,
+     "right": 290,
+     "bottom": 596.5,
+     "width": 56,
+     "height": 56
+    }
+   ]
+  },
+  {
+   "name": "390x844 card: a place under 5 s starts at 0",
+   "ok": true,
+   "detail": {
+    "id": "A1",
+    "path": "TV Shows/Test Show/Season 1/01 First One.mp4",
+    "position": 0
+   }
+  },
+  {
+   "name": "390x844 card: found a card link under the scrim to tap",
+   "ok": true,
+   "detail": [
+    12,
+    520
+   ]
+  },
+  {
+   "name": "390x844 card: a tap on a card while the popup is open only closes it (no player)",
+   "ok": true,
+   "detail": {
+    "hash": "#/show/s-test-show",
+    "videos": 1,
+    "playerShown": false,
+    "scrollY": 128,
+    "view": "show"
+   }
+  },
+  {
+   "name": "390x844 card: no page errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "two-file movie: sends the unfinished file (part 2) at its place (77)",
+   "ok": true,
+   "detail": {
+    "id": "A1",
+    "path": "Movies/Long/The Very Long Adventures of a Brave Little Toaster Part 2.mp4",
+    "position": 77
+   }
+  },
+  {
+   "name": "no saved place at all: position 0 and the first file",
+   "ok": true,
+   "detail": {
+    "id": "A1",
+    "path": "Movies/Long/The Very Long Adventures of a Brave Little Toaster Part 1.mp4",
+    "position": 0
+   }
+  },
+  {
+   "name": "768x1024 dock: Home is drawn and live",
+   "ok": true,
+   "detail": {
+    "view": "home",
+    "inert": false,
+    "visibility": "visible",
+    "w": 768,
+    "h": 79.95,
+    "tabs": [
+     544,
+     67.95,
+     944.05
+    ],
+    "anims": [],
+    "canFocus": true,
+    "docH": 1024,
+    "innerH": 1024
+   }
+  },
+  {
+   "name": "768x1024 dock on the movie page: 0 px tall, hidden, inert, cannot take focus",
+   "ok": true,
+   "detail": {
+    "view": "movie",
+    "inert": true,
+    "visibility": "hidden",
+    "w": 768,
+    "h": 0,
+    "tabs": [
+     544,
+     9.59,
+     1024
+    ],
+    "anims": [],
+    "canFocus": false,
+    "docH": 1024,
+    "innerH": 1024
+   }
+  },
+  {
+   "name": "768x1024 dock on the movie page after search opened and closed: still inert and 0 px",
+   "ok": true,
+   "detail": {
+    "view": "movie",
+    "inert": true,
+    "visibility": "hidden",
+    "w": 768,
+    "h": 0,
+    "tabs": [
+     544,
+     9.59,
+     1024
+    ],
+    "anims": [],
+    "canFocus": false,
+    "docH": 1024,
+    "innerH": 1024
+   }
+  },
+  {
+   "name": "768x1024 dock on the show page: 0 px tall, hidden, inert, cannot take focus",
+   "ok": true,
+   "detail": {
+    "view": "show",
+    "inert": true,
+    "visibility": "hidden",
+    "w": 768,
+    "h": 0,
+    "tabs": [
+     544,
+     9.59,
+     1024
+    ],
+    "anims": [],
+    "canFocus": false,
+    "docH": 1655,
+    "innerH": 1024
+   }
+  },
+  {
+   "name": "768x1024 dock on the show page after search opened and closed: still inert and 0 px",
+   "ok": true,
+   "detail": {
+    "view": "show",
+    "inert": true,
+    "visibility": "hidden",
+    "w": 768,
+    "h": 0,
+    "tabs": [
+     544,
+     9.59,
+     1024
+    ],
+    "anims": [],
+    "canFocus": false,
+    "docH": 1655,
+    "innerH": 1024
+   }
+  },
+  {
+   "name": "768x1024 dock back on Home: same box as before (w, h, toggle size and place), live again",
+   "ok": true,
+   "detail": [
+    {
+     "view": "home",
+     "inert": false,
+     "visibility": "visible",
+     "w": 768,
+     "h": 79.95,
+     "tabs": [
+      544,
+      67.95,
+      944.05
+     ],
+     "anims": [],
+     "canFocus": true,
+     "docH": 1024,
+     "innerH": 1024
+    },
+    {
+     "view": "home",
+     "inert": false,
+     "visibility": "visible",
+     "w": 768,
+     "h": 79.95,
+     "tabs": [
+      544,
+      67.95,
+      944.05
+     ],
+     "anims": [],
+     "canFocus": true,
+     "docH": 1024,
+     "innerH": 1024
+    }
+   ]
+  },
+  {
+   "name": "768x1024 dock back on Home: the pop-in (toggle-pop, #49) does not replay 0.3 s after the return",
+   "ok": true,
+   "detail": [
+    "blob-in",
+    "jelly",
+    "emoji-hop"
+   ]
+  },
+  {
+   "name": "768x1024 dock on Home: inert while search is open, live after it closes",
+   "ok": true,
+   "detail": [
+    true,
+    false
+   ]
+  },
+  {
+   "name": "768x1024 dock: opening on a movie page, then Home, shows the toggle whole",
+   "ok": true,
+   "detail": [
+    {
+     "view": "home",
+     "inert": false,
+     "visibility": "visible",
+     "w": 768,
+     "h": 79.95,
+     "tabs": [
+      544,
+      67.95,
+      944.05
+     ],
+     "anims": [],
+     "canFocus": true,
+     "docH": 1024,
+     "innerH": 1024
+    },
+    "1"
+   ]
+  },
+  {
+   "name": "1024x768 dock: Home is drawn and live",
+   "ok": true,
+   "detail": {
+    "view": "home",
+    "inert": false,
+    "visibility": "visible",
+    "w": 1024,
+    "h": 98.39,
+    "tabs": [
+     544,
+     86.39,
+     669.61
+    ],
+    "anims": [],
+    "canFocus": true,
+    "docH": 768,
+    "innerH": 768
+   }
+  },
+  {
+   "name": "1024x768 dock on the movie page: 0 px tall, hidden, inert, cannot take focus",
+   "ok": true,
+   "detail": {
+    "view": "movie",
+    "inert": true,
+    "visibility": "hidden",
+    "w": 1024,
+    "h": 0,
+    "tabs": [
+     544,
+     9.59,
+     768
+    ],
+    "anims": [],
+    "canFocus": false,
+    "docH": 768,
+    "innerH": 768
+   }
+  },
+  {
+   "name": "1024x768 dock on the movie page after search opened and closed: still inert and 0 px",
+   "ok": true,
+   "detail": {
+    "view": "movie",
+    "inert": true,
+    "visibility": "hidden",
+    "w": 1024,
+    "h": 0,
+    "tabs": [
+     544,
+     9.59,
+     768
+    ],
+    "anims": [],
+    "canFocus": false,
+    "docH": 768,
+    "innerH": 768
+   }
+  },
+  {
+   "name": "1024x768 dock on the show page: 0 px tall, hidden, inert, cannot take focus",
+   "ok": true,
+   "detail": {
+    "view": "show",
+    "inert": true,
+    "visibility": "hidden",
+    "w": 1024,
+    "h": 0,
+    "tabs": [
+     544,
+     9.59,
+     768
+    ],
+    "anims": [],
+    "canFocus": false,
+    "docH": 1346,
+    "innerH": 768
+   }
+  },
+  {
+   "name": "1024x768 dock on the show page after search opened and closed: still inert and 0 px",
+   "ok": true,
+   "detail": {
+    "view": "show",
+    "inert": true,
+    "visibility": "hidden",
+    "w": 1024,
+    "h": 0,
+    "tabs": [
+     544,
+     9.59,
+     768
+    ],
+    "anims": [],
+    "canFocus": false,
+    "docH": 1346,
+    "innerH": 768
+   }
+  },
+  {
+   "name": "1024x768 dock back on Home: same box as before (w, h, toggle size and place), live again",
+   "ok": true,
+   "detail": [
+    {
+     "view": "home",
+     "inert": false,
+     "visibility": "visible",
+     "w": 1024,
+     "h": 98.39,
+     "tabs": [
+      544,
+      86.39,
+      669.61
+     ],
+     "anims": [],
+     "canFocus": true,
+     "docH": 768,
+     "innerH": 768
+    },
+    {
+     "view": "home",
+     "inert": false,
+     "visibility": "visible",
+     "w": 1024,
+     "h": 98.39,
+     "tabs": [
+      544,
+      86.39,
+      669.61
+     ],
+     "anims": [],
+     "canFocus": true,
+     "docH": 768,
+     "innerH": 768
+    }
+   ]
+  },
+  {
+   "name": "1024x768 dock back on Home: the pop-in (toggle-pop, #49) does not replay 0.3 s after the return",
+   "ok": true,
+   "detail": [
+    "blob-in",
+    "jelly",
+    "emoji-hop"
+   ]
+  },
+  {
+   "name": "1024x768 dock on Home: inert while search is open, live after it closes",
+   "ok": true,
+   "detail": [
+    true,
+    false
+   ]
+  },
+  {
+   "name": "1024x768 dock: opening on a movie page, then Home, shows the toggle whole",
+   "ok": true,
+   "detail": [
+    {
+     "view": "home",
+     "inert": false,
+     "visibility": "visible",
+     "w": 1024,
+     "h": 98.39,
+     "tabs": [
+      544,
+      86.39,
+      669.61
+     ],
+     "anims": [],
+     "canFocus": true,
+     "docH": 768,
+     "innerH": 768
+    },
+    "1"
+   ]
+  },
+  {
+   "name": "390x844 dock: Home is drawn and live",
+   "ok": true,
+   "detail": {
+    "view": "home",
+    "inert": false,
+    "visibility": "visible",
+    "w": 390,
+    "h": 75.98,
+    "tabs": [
+     366,
+     63.98,
+     768.02
+    ],
+    "anims": [],
+    "canFocus": true,
+    "docH": 844,
+    "innerH": 844
+   }
+  },
+  {
+   "name": "390x844 dock on the movie page: 0 px tall, hidden, inert, cannot take focus",
+   "ok": true,
+   "detail": {
+    "view": "movie",
+    "inert": true,
+    "visibility": "hidden",
+    "w": 390,
+    "h": 0,
+    "tabs": [
+     366,
+     9.59,
+     844
+    ],
+    "anims": [],
+    "canFocus": false,
+    "docH": 844,
+    "innerH": 844
+   }
+  },
+  {
+   "name": "390x844 dock on the movie page after search opened and closed: still inert and 0 px",
+   "ok": true,
+   "detail": {
+    "view": "movie",
+    "inert": true,
+    "visibility": "hidden",
+    "w": 390,
+    "h": 0,
+    "tabs": [
+     366,
+     9.59,
+     844
+    ],
+    "anims": [],
+    "canFocus": false,
+    "docH": 844,
+    "innerH": 844
+   }
+  },
+  {
+   "name": "390x844 dock on the show page: 0 px tall, hidden, inert, cannot take focus",
+   "ok": true,
+   "detail": {
+    "view": "show",
+    "inert": true,
+    "visibility": "hidden",
+    "w": 390,
+    "h": 0,
+    "tabs": [
+     366,
+     9.59,
+     844
+    ],
+    "anims": [],
+    "canFocus": false,
+    "docH": 1439,
+    "innerH": 844
+   }
+  },
+  {
+   "name": "390x844 dock on the show page after search opened and closed: still inert and 0 px",
+   "ok": true,
+   "detail": {
+    "view": "show",
+    "inert": true,
+    "visibility": "hidden",
+    "w": 390,
+    "h": 0,
+    "tabs": [
+     366,
+     9.59,
+     844
+    ],
+    "anims": [],
+    "canFocus": false,
+    "docH": 1439,
+    "innerH": 844
+   }
+  },
+  {
+   "name": "390x844 dock back on Home: same box as before (w, h, toggle size and place), live again",
+   "ok": true,
+   "detail": [
+    {
+     "view": "home",
+     "inert": false,
+     "visibility": "visible",
+     "w": 390,
+     "h": 75.98,
+     "tabs": [
+      366,
+      63.98,
+      768.02
+     ],
+     "anims": [],
+     "canFocus": true,
+     "docH": 844,
+     "innerH": 844
+    },
+    {
+     "view": "home",
+     "inert": false,
+     "visibility": "visible",
+     "w": 390,
+     "h": 75.98,
+     "tabs": [
+      366,
+      63.98,
+      768.02
+     ],
+     "anims": [],
+     "canFocus": true,
+     "docH": 844,
+     "innerH": 844
+    }
+   ]
+  },
+  {
+   "name": "390x844 dock back on Home: the pop-in (toggle-pop, #49) does not replay 0.3 s after the return",
+   "ok": true,
+   "detail": [
+    "blob-in",
+    "jelly",
+    "emoji-hop"
+   ]
+  },
+  {
+   "name": "390x844 dock on Home: inert while search is open, live after it closes",
+   "ok": true,
+   "detail": [
+    true,
+    false
+   ]
+  },
+  {
+   "name": "390x844 dock: opening on a movie page, then Home, shows the toggle whole",
+   "ok": true,
+   "detail": [
+    {
+     "view": "home",
+     "inert": false,
+     "visibility": "visible",
+     "w": 390,
+     "h": 75.98,
+     "tabs": [
+      366,
+      63.98,
+      768.02
+     ],
+     "anims": [],
+     "canFocus": true,
+     "docH": 844,
+     "innerH": 844
+    },
+    "1"
+   ]
+  },
+  {
+   "name": "icon paths found",
+   "ok": true,
+   "detail": [
+    "appletv",
+    "airplayaudio"
+   ]
+  }
+ ],
+ "data": {
+  "entry-768x1024": {
+   "row": [
+    {
+     "cls": "mplay",
+     "g": "play",
+     "w": 264.1,
+     "h": 92.2
+    },
+    {
+     "cls": "restart",
+     "g": "restart",
+     "w": 206.8,
+     "h": 92.2
+    },
+    {
+     "cls": "tvrow",
+     "g": "appletv",
+     "w": 92.2,
+     "h": 92.2
+    },
+    {
+     "cls": "airbtn",
+     "g": "airplayaudio",
+     "w": 92.2,
+     "h": 92.2
+    }
+   ],
+   "moviePopup": {
+    "side": "above",
+    "rect": [
+     185,
+     612,
+     625,
+     908
+    ],
+    "rows": [
+     72,
+     72,
+     72
+    ]
+   },
+   "clipsStarted": [
+    4,
+    6
+   ],
+   "cardButtons": [
+    {
+     "g": "appletv",
+     "w": 56,
+     "h": 56,
+     "fromCardRight": 60,
+     "fromCardBottom": 4
+    },
+    {
+     "g": "airplayaudio",
+     "w": 56,
+     "h": 56,
+     "fromCardRight": 4,
+     "fromCardBottom": 4
+    }
+   ],
+   "cardPopup": {
+    "side": "above",
+    "rect": [
+     228,
+     351,
+     668,
+     647
+    ]
+   }
+  },
+  "entry-1024x768": {
+   "row": [
+    {
+     "cls": "mplay",
+     "g": "play",
+     "w": 190,
+     "h": 130
+    },
+    {
+     "cls": "restart",
+     "g": "restart",
+     "w": 87.6,
+     "h": 130
+    },
+    {
+     "cls": "tvrow",
+     "g": "appletv",
+     "w": 87.6,
+     "h": 130
+    },
+    {
+     "cls": "airbtn",
+     "g": "airplayaudio",
+     "w": 87.6,
+     "h": 130
+    }
+   ],
+   "moviePopup": {
+    "side": "below",
+    "rect": [
+     444,
+     373,
+     884,
+     669
+    ],
+    "rows": [
+     72,
+     72,
+     72
+    ]
+   },
+   "clipsStarted": [
+    4,
+    6
+   ],
+   "cardButtons": [
+    {
+     "g": "appletv",
+     "w": 56,
+     "h": 56,
+     "fromCardRight": 60,
+     "fromCardBottom": 4
+    },
+    {
+     "g": "airplayaudio",
+     "w": 56,
+     "h": 56,
+     "fromCardRight": 4,
+     "fromCardBottom": 4
+    }
+   ],
+   "cardPopup": {
+    "side": "above",
+    "rect": [
+     158,
+     248,
+     598,
+     544
+    ]
+   }
+  },
+  "entry-390x844": {
+   "row": [
+    {
+     "cls": "mplay",
+     "g": "play",
+     "w": 144,
+     "h": 113.8
+    },
+    {
+     "cls": "restart",
+     "g": "restart",
+     "w": 58,
+     "h": 113.8
+    },
+    {
+     "cls": "tvrow",
+     "g": "appletv",
+     "w": 58,
+     "h": 113.8
+    },
+    {
+     "cls": "airbtn",
+     "g": "airplayaudio",
+     "w": 58,
+     "h": 113.8
+    }
+   ],
+   "moviePopup": {
+    "side": "above",
+    "rect": [
+     12,
+     396,
+     378,
+     692
+    ],
+    "rows": [
+     72,
+     72,
+     72
+    ]
+   },
+   "clipsStarted": [
+    5,
+    7
+   ],
+   "cardButtons": [
+    {
+     "g": "appletv",
+     "w": 56,
+     "h": 56,
+     "fromCardRight": 60,
+     "fromCardBottom": 4
+    },
+    {
+     "g": "airplayaudio",
+     "w": 56,
+     "h": 56,
+     "fromCardRight": 4,
+     "fromCardBottom": 4
+    }
+   ],
+   "cardPopup": {
+    "side": "above",
+    "rect": [
+     12,
+     233,
+     378,
+     529
+    ]
+   }
+  },
+  "dock-768x1024": {
+   "home": {
+    "view": "home",
+    "inert": false,
+    "visibility": "visible",
+    "w": 768,
+    "h": 79.95,
+    "tabs": [
+     544,
+     67.95,
+     944.05
+    ],
+    "anims": [],
+    "canFocus": true,
+    "docH": 1024,
+    "innerH": 1024
+   },
+   "homeSelected": {
+    "view": "home",
+    "inert": false,
+    "visibility": "visible",
+    "w": 768,
+    "h": 79.95,
+    "tabs": [
+     544,
+     67.95,
+     944.05
+    ],
+    "anims": [],
+    "canFocus": true,
+    "docH": 1024,
+    "innerH": 1024
+   },
+   "movie": {
+    "view": "movie",
+    "inert": true,
+    "visibility": "hidden",
+    "w": 768,
+    "h": 0,
+    "tabs": [
+     544,
+     9.59,
+     1024
+    ],
+    "anims": [],
+    "canFocus": false,
+    "docH": 1024,
+    "innerH": 1024
+   },
+   "moviePageBottom": {
+    "top": 0,
+    "bottom": 1024,
+    "padBottom": "12px",
+    "innerH": 1024
+   },
+   "show": {
+    "view": "show",
+    "inert": true,
+    "visibility": "hidden",
+    "w": 768,
+    "h": 0,
+    "tabs": [
+     544,
+     9.59,
+     1024
+    ],
+    "anims": [],
+    "canFocus": false,
+    "docH": 1655,
+    "innerH": 1024
+   },
+   "showPageBottom": {
+    "top": 0,
+    "bottom": 1647.4,
+    "padBottom": "32px",
+    "innerH": 1024
+   },
+   "homeAgain": {
+    "view": "home",
+    "inert": false,
+    "visibility": "visible",
+    "w": 768,
+    "h": 79.95,
+    "tabs": [
+     544,
+     67.95,
+     944.05
+    ],
+    "anims": [],
+    "canFocus": true,
+    "docH": 1024,
+    "innerH": 1024
+   },
+   "deepLinkThenHome": {
+    "view": "home",
+    "inert": false,
+    "visibility": "visible",
+    "w": 768,
+    "h": 79.95,
+    "tabs": [
+     544,
+     67.95,
+     944.05
+    ],
+    "anims": [],
+    "canFocus": true,
+    "docH": 1024,
+    "innerH": 1024
+   }
+  },
+  "dock-1024x768": {
+   "home": {
+    "view": "home",
+    "inert": false,
+    "visibility": "visible",
+    "w": 1024,
+    "h": 98.39,
+    "tabs": [
+     544,
+     86.39,
+     669.61
+    ],
+    "anims": [],
+    "canFocus": true,
+    "docH": 768,
+    "innerH": 768
+   },
+   "homeSelected": {
+    "view": "home",
+    "inert": false,
+    "visibility": "visible",
+    "w": 1024,
+    "h": 98.39,
+    "tabs": [
+     544,
+     86.39,
+     669.61
+    ],
+    "anims": [],
+    "canFocus": true,
+    "docH": 768,
+    "innerH": 768
+   },
+   "movie": {
+    "view": "movie",
+    "inert": true,
+    "visibility": "hidden",
+    "w": 1024,
+    "h": 0,
+    "tabs": [
+     544,
+     9.59,
+     768
+    ],
+    "anims": [],
+    "canFocus": false,
+    "docH": 768,
+    "innerH": 768
+   },
+   "moviePageBottom": {
+    "top": 0,
+    "bottom": 768,
+    "padBottom": "0px",
+    "innerH": 768
+   },
+   "show": {
+    "view": "show",
+    "inert": true,
+    "visibility": "hidden",
+    "w": 1024,
+    "h": 0,
+    "tabs": [
+     544,
+     9.59,
+     768
+    ],
+    "anims": [],
+    "canFocus": false,
+    "docH": 1346,
+    "innerH": 768
+   },
+   "showPageBottom": {
+    "top": 0,
+    "bottom": 1337.9,
+    "padBottom": "32px",
+    "innerH": 768
+   },
+   "homeAgain": {
+    "view": "home",
+    "inert": false,
+    "visibility": "visible",
+    "w": 1024,
+    "h": 98.39,
+    "tabs": [
+     544,
+     86.39,
+     669.61
+    ],
+    "anims": [],
+    "canFocus": true,
+    "docH": 768,
+    "innerH": 768
+   },
+   "deepLinkThenHome": {
+    "view": "home",
+    "inert": false,
+    "visibility": "visible",
+    "w": 1024,
+    "h": 98.39,
+    "tabs": [
+     544,
+     86.39,
+     669.61
+    ],
+    "anims": [],
+    "canFocus": true,
+    "docH": 768,
+    "innerH": 768
+   }
+  },
+  "dock-390x844": {
+   "home": {
+    "view": "home",
+    "inert": false,
+    "visibility": "visible",
+    "w": 390,
+    "h": 75.98,
+    "tabs": [
+     366,
+     63.98,
+     768.02
+    ],
+    "anims": [],
+    "canFocus": true,
+    "docH": 844,
+    "innerH": 844
+   },
+   "homeSelected": {
+    "view": "home",
+    "inert": false,
+    "visibility": "visible",
+    "w": 390,
+    "h": 75.98,
+    "tabs": [
+     366,
+     63.98,
+     768.02
+    ],
+    "anims": [],
+    "canFocus": true,
+    "docH": 844,
+    "innerH": 844
+   },
+   "movie": {
+    "view": "movie",
+    "inert": true,
+    "visibility": "hidden",
+    "w": 390,
+    "h": 0,
+    "tabs": [
+     366,
+     9.59,
+     844
+    ],
+    "anims": [],
+    "canFocus": false,
+    "docH": 844,
+    "innerH": 844
+   },
+   "moviePageBottom": {
+    "top": 0,
+    "bottom": 844,
+    "padBottom": "12px",
+    "innerH": 844
+   },
+   "show": {
+    "view": "show",
+    "inert": true,
+    "visibility": "hidden",
+    "w": 390,
+    "h": 0,
+    "tabs": [
+     366,
+     9.59,
+     844
+    ],
+    "anims": [],
+    "canFocus": false,
+    "docH": 1439,
+    "innerH": 844
+   },
+   "showPageBottom": {
+    "top": 0,
+    "bottom": 1430.8,
+    "padBottom": "32px",
+    "innerH": 844
+   },
+   "homeAgain": {
+    "view": "home",
+    "inert": false,
+    "visibility": "visible",
+    "w": 390,
+    "h": 75.98,
+    "tabs": [
+     366,
+     63.98,
+     768.02
+    ],
+    "anims": [],
+    "canFocus": true,
+    "docH": 844,
+    "innerH": 844
+   },
+   "deepLinkThenHome": {
+    "view": "home",
+    "inert": false,
+    "visibility": "visible",
+    "w": 390,
+    "h": 75.98,
+    "tabs": [
+     366,
+     63.98,
+     768.02
+    ],
+    "anims": [],
+    "canFocus": true,
+    "docH": 844,
+    "innerH": 844
+   }
+  }
+ },
+ "pass": true,
+ "counts": {
+  "checks": 123,
+  "passed": 123
+ }
+}

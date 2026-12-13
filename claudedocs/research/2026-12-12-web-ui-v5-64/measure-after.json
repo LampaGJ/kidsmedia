@@ -1,0 +1,1814 @@
+{
+ "label": "after",
+ "base": "http://127.0.0.1:8761",
+ "sizes": {
+  "768x1024": {
+   "homeDock": {
+    "display": "flex",
+    "visibility": "visible",
+    "inert": false,
+    "w": 768,
+    "h": 79.95,
+    "tabs": {
+     "w": 544,
+     "h": 67.95,
+     "top": 944.05
+    },
+    "view": "home"
+   },
+   "tabs": {
+    "movies": {
+     "pressed": "true",
+     "fillImage": "linear-gradient(rgb(255, 255, 255), rgb(207, 207, 214))",
+     "fillColor": "rgba(0, 0, 0, 0)",
+     "label": "rgb(0, 0, 0)",
+     "labelEl": "rgb(0, 0, 0)",
+     "emojiFilter": "grayscale(1) brightness(0.35)",
+     "otherPressed": "false",
+     "otherLabel": "rgb(214, 207, 255)"
+    },
+    "shows": {
+     "pressed": "true",
+     "fillImage": "linear-gradient(rgb(255, 255, 255), rgb(207, 207, 214))",
+     "fillColor": "rgba(0, 0, 0, 0)",
+     "label": "rgb(0, 0, 0)",
+     "labelEl": "rgb(0, 0, 0)",
+     "emojiFilter": "grayscale(1) brightness(0.35)",
+     "otherPressed": "false",
+     "otherLabel": "rgb(214, 207, 255)"
+    }
+   },
+   "movieDock": {
+    "display": "flex",
+    "visibility": "hidden",
+    "inert": true,
+    "w": 768,
+    "h": 0,
+    "tabs": {
+     "w": 544,
+     "h": 9.59,
+     "top": 1024
+    },
+    "view": "movie"
+   },
+   "movie": {
+    "row": {
+     "left": 38.39,
+     "right": 729.61,
+     "top": 919.84,
+     "bottom": 1012,
+     "h": 92.16
+    },
+    "buttons": [
+     {
+      "cls": "mplay",
+      "label": "Play",
+      "left": 38.39,
+      "right": 302.5,
+      "top": 919.84,
+      "bottom": 1012,
+      "w": 264.11,
+      "h": 92.16,
+      "svg": {
+       "g": "play",
+       "w": 41
+      }
+     },
+     {
+      "cls": "restart",
+      "label": "Restart, nothing to restart yet",
+      "left": 314.5,
+      "right": 521.3,
+      "top": 919.84,
+      "bottom": 1012,
+      "w": 206.8,
+      "h": 92.16,
+      "svg": {
+       "g": "restart",
+       "w": 40
+      }
+     },
+     {
+      "cls": "atvpick tvrow",
+      "label": "Apple TV",
+      "left": 533.3,
+      "right": 625.45,
+      "top": 919.84,
+      "bottom": 1012,
+      "w": 92.16,
+      "h": 92.16,
+      "svg": {
+       "g": "appletv",
+       "w": 40
+      }
+     },
+     {
+      "cls": "air airbtn",
+      "label": "Show on a TV with AirPlay",
+      "left": 637.45,
+      "right": 729.61,
+      "top": 919.84,
+      "bottom": 1012,
+      "w": 92.16,
+      "h": 92.16,
+      "svg": {
+       "g": "airplayaudio",
+       "w": 40
+      }
+     }
+    ],
+    "overlaps": [],
+    "minTarget": 92.16,
+    "facts": {
+     "fontSize": "39.936001px",
+     "h": 49.89,
+     "top": 855.95,
+     "lines": 1
+    },
+    "text": {
+     "top": 857.38,
+     "bottom": 904.42,
+     "centre": 880.9,
+     "h": 47.03,
+     "text": "G"
+    },
+    "chips": [
+     {
+      "text": "★ 7.5",
+      "top": 858.64,
+      "bottom": 903.14,
+      "centre": 880.89,
+      "h": 44.5,
+      "w": 109.3,
+      "fontSize": "25px",
+      "padding": "6px 20px",
+      "verticalAlign": "baseline"
+     },
+     {
+      "text": "🍅 90%",
+      "top": 858.64,
+      "bottom": 903.14,
+      "centre": 880.89,
+      "h": 44.5,
+      "w": 132.8,
+      "fontSize": "25px",
+      "padding": "6px 20px",
+      "verticalAlign": "baseline"
+     }
+    ],
+    "chipOffsets": [
+     -0.01,
+     -0.01
+    ],
+    "pageBottomGap": 0,
+    "docScrollH": 1024,
+    "innerH": 1024
+   },
+   "showDock": {
+    "display": "flex",
+    "visibility": "hidden",
+    "inert": true,
+    "w": 768,
+    "h": 0,
+    "tabs": {
+     "w": 544,
+     "h": 9.59,
+     "top": 1024
+    },
+    "view": "show"
+   },
+   "show": {
+    "eps": [
+     {
+      "card": {
+       "left": 38.39,
+       "top": 517.5,
+       "right": 370.17,
+       "bottom": 933.72,
+       "w": 331.78,
+       "h": 416.22
+      },
+      "eptext": {
+       "left": 38.39,
+       "top": 704.13,
+       "bottom": 843.94
+      },
+      "btns": [
+       {
+        "cls": "atvpick eptv",
+        "label": "Apple TV",
+        "left": 254.17,
+        "right": 310.17,
+        "top": 873.72,
+        "bottom": 929.72,
+        "w": 56,
+        "h": 56,
+        "svg": "appletv"
+       },
+       {
+        "cls": "air epair",
+        "label": "Show on a TV with AirPlay",
+        "left": 310.17,
+        "right": 366.17,
+        "top": 873.72,
+        "bottom": 929.72,
+        "w": 56,
+        "h": 56,
+        "svg": "airplayaudio"
+       }
+      ],
+      "overlaps": [],
+      "outside": [],
+      "textVsBtn": [],
+      "minTarget": 56,
+      "bg": "rgb(88, 69, 172)",
+      "bgImage": "none",
+      "shadow": "rgba(255, 255, 255, 0.12) 0px 0px 0px 1px, rgba(6, 2, 24, 0.6) 0px 2px 4px 0px, rgba(6, 2, 24, 0.78) 0px 16px 30px -6px",
+      "radius": "26.112px",
+      "inView": true
+     },
+     {
+      "card": {
+       "left": 397.81,
+       "top": 517.5,
+       "right": 729.61,
+       "bottom": 933.72,
+       "w": 331.8,
+       "h": 416.22
+      },
+      "eptext": {
+       "left": 397.81,
+       "top": 704.13,
+       "bottom": 933.72
+      },
+      "btns": [
+       {
+        "cls": "atvpick eptv",
+        "label": "Apple TV",
+        "left": 613.61,
+        "right": 669.61,
+        "top": 873.72,
+        "bottom": 929.72,
+        "w": 56,
+        "h": 56,
+        "svg": "appletv"
+       },
+       {
+        "cls": "air epair",
+        "label": "Show on a TV with AirPlay",
+        "left": 669.61,
+        "right": 725.61,
+        "top": 873.72,
+        "bottom": 929.72,
+        "w": 56,
+        "h": 56,
+        "svg": "airplayaudio"
+       }
+      ],
+      "overlaps": [],
+      "outside": [],
+      "textVsBtn": [],
+      "minTarget": 56,
+      "bg": "rgb(88, 69, 172)",
+      "bgImage": "none",
+      "shadow": "rgba(255, 255, 255, 0.12) 0px 0px 0px 1px, rgba(6, 2, 24, 0.6) 0px 2px 4px 0px, rgba(6, 2, 24, 0.78) 0px 16px 30px -6px",
+      "radius": "26.112px",
+      "inView": true
+     },
+     {
+      "card": {
+       "left": 38.39,
+       "top": 961.36,
+       "right": 370.17,
+       "bottom": 1287.8,
+       "w": 331.78,
+       "h": 326.44
+      },
+      "eptext": {
+       "left": 38.39,
+       "top": 1147.98,
+       "bottom": 1287.8
+      },
+      "btns": [
+       {
+        "cls": "atvpick eptv",
+        "label": "Apple TV",
+        "left": 254.17,
+        "right": 310.17,
+        "top": 1227.8,
+        "bottom": 1283.8,
+        "w": 56,
+        "h": 56,
+        "svg": "appletv"
+       },
+       {
+        "cls": "air epair",
+        "label": "Show on a TV with AirPlay",
+        "left": 310.17,
+        "right": 366.17,
+        "top": 1227.8,
+        "bottom": 1283.8,
+        "w": 56,
+        "h": 56,
+        "svg": "airplayaudio"
+       }
+      ],
+      "overlaps": [],
+      "outside": [],
+      "textVsBtn": [],
+      "minTarget": 56,
+      "bg": "rgb(88, 69, 172)",
+      "bgImage": "none",
+      "shadow": "rgba(255, 255, 255, 0.12) 0px 0px 0px 1px, rgba(6, 2, 24, 0.6) 0px 2px 4px 0px, rgba(6, 2, 24, 0.78) 0px 16px 30px -6px",
+      "radius": "26.112px",
+      "inView": false
+     },
+     {
+      "card": {
+       "left": 397.81,
+       "top": 961.36,
+       "right": 729.61,
+       "bottom": 1287.8,
+       "w": 331.8,
+       "h": 326.44
+      },
+      "eptext": {
+       "left": 397.81,
+       "top": 1147.98,
+       "bottom": 1287.8
+      },
+      "btns": [
+       {
+        "cls": "atvpick eptv",
+        "label": "Apple TV",
+        "left": 613.61,
+        "right": 669.61,
+        "top": 1227.8,
+        "bottom": 1283.8,
+        "w": 56,
+        "h": 56,
+        "svg": "appletv"
+       },
+       {
+        "cls": "air epair",
+        "label": "Show on a TV with AirPlay",
+        "left": 669.61,
+        "right": 725.61,
+        "top": 1227.8,
+        "bottom": 1283.8,
+        "w": 56,
+        "h": 56,
+        "svg": "airplayaudio"
+       }
+      ],
+      "overlaps": [],
+      "outside": [],
+      "textVsBtn": [],
+      "minTarget": 56,
+      "bg": "rgb(88, 69, 172)",
+      "bgImage": "none",
+      "shadow": "rgba(255, 255, 255, 0.12) 0px 0px 0px 1px, rgba(6, 2, 24, 0.6) 0px 2px 4px 0px, rgba(6, 2, 24, 0.78) 0px 16px 30px -6px",
+      "radius": "26.112px",
+      "inView": false
+     },
+     {
+      "card": {
+       "left": 38.39,
+       "top": 1315.44,
+       "right": 370.17,
+       "bottom": 1615.44,
+       "w": 331.78,
+       "h": 300
+      },
+      "eptext": {
+       "left": 38.39,
+       "top": 1445.23,
+       "bottom": 1615.44
+      },
+      "btns": [
+       {
+        "cls": "atvpick eptv",
+        "label": "Apple TV",
+        "left": 254.17,
+        "right": 310.17,
+        "top": 1555.44,
+        "bottom": 1611.44,
+        "w": 56,
+        "h": 56,
+        "svg": "appletv"
+       },
+       {
+        "cls": "air epair",
+        "label": "Show on a TV with AirPlay",
+        "left": 310.17,
+        "right": 366.17,
+        "top": 1555.44,
+        "bottom": 1611.44,
+        "w": 56,
+        "h": 56,
+        "svg": "airplayaudio"
+       }
+      ],
+      "overlaps": [],
+      "outside": [],
+      "textVsBtn": [],
+      "minTarget": 56,
+      "bg": "rgb(88, 69, 172)",
+      "bgImage": "none",
+      "shadow": "rgba(255, 255, 255, 0.12) 0px 0px 0px 1px, rgba(6, 2, 24, 0.6) 0px 2px 4px 0px, rgba(6, 2, 24, 0.78) 0px 16px 30px -6px",
+      "radius": "26.112px",
+      "inView": false
+     },
+     {
+      "card": {
+       "left": 397.81,
+       "top": 1315.44,
+       "right": 729.61,
+       "bottom": 1615.44,
+       "w": 331.8,
+       "h": 300
+      },
+      "eptext": {
+       "left": 397.81,
+       "top": 1475.63,
+       "bottom": 1615.44
+      },
+      "btns": [
+       {
+        "cls": "atvpick eptv",
+        "label": "Apple TV",
+        "left": 613.61,
+        "right": 669.61,
+        "top": 1555.44,
+        "bottom": 1611.44,
+        "w": 56,
+        "h": 56,
+        "svg": "appletv"
+       },
+       {
+        "cls": "air epair",
+        "label": "Show on a TV with AirPlay",
+        "left": 669.61,
+        "right": 725.61,
+        "top": 1555.44,
+        "bottom": 1611.44,
+        "w": 56,
+        "h": 56,
+        "svg": "airplayaudio"
+       }
+      ],
+      "overlaps": [],
+      "outside": [],
+      "textVsBtn": [],
+      "minTarget": 56,
+      "bg": "rgb(88, 69, 172)",
+      "bgImage": "none",
+      "shadow": "rgba(255, 255, 255, 0.12) 0px 0px 0px 1px, rgba(6, 2, 24, 0.6) 0px 2px 4px 0px, rgba(6, 2, 24, 0.78) 0px 16px 30px -6px",
+      "radius": "26.112px",
+      "inView": false
+     }
+    ],
+    "colours": {
+     "title": "rgb(255, 255, 255)",
+     "meta": "rgb(214, 207, 255)",
+     "cont": "rgb(255, 210, 63)",
+     "score": "rgb(214, 207, 255)"
+    },
+    "docScrollH": 1655,
+    "innerH": 1024
+   },
+   "cardContrast": {
+    "samples": [
+     {
+      "at": [
+       45,
+       774
+      ],
+      "cardPx": [
+       88,
+       69,
+       172
+      ],
+      "bgPx": [
+       32,
+       20,
+       75
+      ],
+      "ratio": 2.266,
+      "lumCard": 0.0931,
+      "lumBg": 0.0132,
+      "shadowBelow": {
+       "at": [
+        204,
+        940
+       ],
+       "with": [
+        18,
+        11,
+        47
+       ],
+       "without": [
+        28,
+        18,
+        67
+       ],
+       "lumWith": 0.0057,
+       "lumWithout": 0.0108,
+       "darker": 0.084
+      }
+     },
+     {
+      "at": [
+       405,
+       819
+      ],
+      "cardPx": [
+       88,
+       69,
+       172
+      ],
+      "bgPx": [
+       30,
+       19,
+       72
+      ],
+      "ratio": 2.304,
+      "lumCard": 0.0931,
+      "lumBg": 0.0121,
+      "shadowBelow": {
+       "at": [
+        564,
+        940
+       ],
+       "with": [
+        18,
+        11,
+        47
+       ],
+       "without": [
+        29,
+        18,
+        68
+       ],
+       "lumWith": 0.0057,
+       "lumWithout": 0.0111,
+       "darker": 0.088
+      }
+     }
+    ],
+    "min": 2.266,
+    "mean": 2.285
+   },
+   "cardText": {
+    "title": {
+     "css": "rgb(255, 255, 255)",
+     "ratioOnCard": 7.338
+    },
+    "meta": {
+     "css": "rgb(214, 207, 255)",
+     "ratioOnCard": 4.972
+    },
+    "cont": {
+     "css": "rgb(255, 210, 63)",
+     "ratioOnCard": 5.081
+    },
+    "score": {
+     "css": "rgb(214, 207, 255)",
+     "ratioOnCard": 4.972
+    }
+   },
+   "homeAgain": {
+    "display": "flex",
+    "visibility": "visible",
+    "inert": false,
+    "w": 768,
+    "h": 79.95,
+    "tabs": {
+     "w": 544,
+     "h": 67.95,
+     "top": 944.05
+    },
+    "view": "home"
+   },
+   "errors": []
+  },
+  "1024x768": {
+   "homeDock": {
+    "display": "flex",
+    "visibility": "visible",
+    "inert": false,
+    "w": 1024,
+    "h": 98.39,
+    "tabs": {
+     "w": 544,
+     "h": 86.39,
+     "top": 669.61
+    },
+    "view": "home"
+   },
+   "tabs": {
+    "movies": {
+     "pressed": "true",
+     "fillImage": "linear-gradient(rgb(255, 255, 255), rgb(207, 207, 214))",
+     "fillColor": "rgba(0, 0, 0, 0)",
+     "label": "rgb(0, 0, 0)",
+     "labelEl": "rgb(0, 0, 0)",
+     "emojiFilter": "grayscale(1) brightness(0.35)",
+     "otherPressed": "false",
+     "otherLabel": "rgb(214, 207, 255)"
+    },
+    "shows": {
+     "pressed": "true",
+     "fillImage": "linear-gradient(rgb(255, 255, 255), rgb(207, 207, 214))",
+     "fillColor": "rgba(0, 0, 0, 0)",
+     "label": "rgb(0, 0, 0)",
+     "labelEl": "rgb(0, 0, 0)",
+     "emojiFilter": "grayscale(1) brightness(0.35)",
+     "otherPressed": "false",
+     "otherLabel": "rgb(214, 207, 255)"
+    }
+   },
+   "movieDock": {
+    "display": "flex",
+    "visibility": "hidden",
+    "inert": true,
+    "w": 1024,
+    "h": 0,
+    "tabs": {
+     "w": 544,
+     "h": 9.59,
+     "top": 768
+    },
+    "view": "movie"
+   },
+   "movie": {
+    "row": {
+     "left": 495.27,
+     "right": 984,
+     "top": 230.84,
+     "bottom": 350.84,
+     "h": 120
+    },
+    "buttons": [
+     {
+      "cls": "mplay",
+      "label": "Play",
+      "left": 495.27,
+      "right": 685.22,
+      "top": 230.84,
+      "bottom": 350.84,
+      "w": 189.95,
+      "h": 120,
+      "svg": {
+       "g": "play",
+       "w": 41
+      }
+     },
+     {
+      "cls": "restart",
+      "label": "Restart, nothing to restart yet",
+      "left": 697.22,
+      "right": 784.81,
+      "top": 230.84,
+      "bottom": 350.84,
+      "w": 87.59,
+      "h": 120,
+      "svg": {
+       "g": "restart",
+       "w": 40
+      }
+     },
+     {
+      "cls": "atvpick tvrow",
+      "label": "Apple TV",
+      "left": 796.81,
+      "right": 884.41,
+      "top": 230.84,
+      "bottom": 350.84,
+      "w": 87.59,
+      "h": 120,
+      "svg": {
+       "g": "appletv",
+       "w": 40
+      }
+     },
+     {
+      "cls": "air airbtn",
+      "label": "Show on a TV with AirPlay",
+      "left": 896.41,
+      "right": 984,
+      "top": 230.84,
+      "bottom": 350.84,
+      "w": 87.59,
+      "h": 120,
+      "svg": {
+       "g": "airplayaudio",
+       "w": 40
+      }
+     }
+    ],
+    "overlaps": [],
+    "minTarget": 87.59,
+    "facts": {
+     "fontSize": "38px",
+     "h": 95,
+     "top": 121.84,
+     "lines": 2
+    },
+    "text": {
+     "top": 170.72,
+     "bottom": 215.47,
+     "centre": 193.09,
+     "h": 44.75,
+     "text": "G"
+    },
+    "chips": [
+     {
+      "text": "★ 7.5",
+      "top": 165.97,
+      "bottom": 220.22,
+      "centre": 193.09,
+      "h": 54.25,
+      "w": 129.52,
+      "fontSize": "32.5px",
+      "padding": "6px 20px",
+      "verticalAlign": "baseline"
+     },
+     {
+      "text": "🍅 90%",
+      "top": 165.97,
+      "bottom": 220.22,
+      "centre": 193.09,
+      "h": 54.25,
+      "w": 160.77,
+      "fontSize": "32.5px",
+      "padding": "6px 20px",
+      "verticalAlign": "baseline"
+     }
+    ],
+    "chipOffsets": [
+     0,
+     0
+    ],
+    "pageBottomGap": 0,
+    "docScrollH": 768,
+    "innerH": 768
+   },
+   "showDock": {
+    "display": "flex",
+    "visibility": "hidden",
+    "inert": true,
+    "w": 1024,
+    "h": 0,
+    "tabs": {
+     "w": 544,
+     "h": 9.59,
+     "top": 768
+    },
+    "view": "show"
+   },
+   "show": {
+    "eps": [
+     {
+      "card": {
+       "left": 40,
+       "top": 381.89,
+       "right": 332.66,
+       "bottom": 845.63,
+       "w": 292.66,
+       "h": 463.73
+      },
+      "eptext": {
+       "left": 40,
+       "top": 546.5,
+       "bottom": 771.72
+      },
+      "btns": [
+       {
+        "cls": "atvpick eptv",
+        "label": "Apple TV",
+        "left": 216.66,
+        "right": 272.66,
+        "top": 785.63,
+        "bottom": 841.63,
+        "w": 56,
+        "h": 56,
+        "svg": "appletv"
+       },
+       {
+        "cls": "air epair",
+        "label": "Show on a TV with AirPlay",
+        "left": 272.66,
+        "right": 328.66,
+        "top": 785.63,
+        "bottom": 841.63,
+        "w": 56,
+        "h": 56,
+        "svg": "airplayaudio"
+       }
+      ],
+      "overlaps": [],
+      "outside": [],
+      "textVsBtn": [],
+      "minTarget": 56,
+      "bg": "rgb(88, 69, 172)",
+      "bgImage": "none",
+      "shadow": "rgba(255, 255, 255, 0.12) 0px 0px 0px 1px, rgba(6, 2, 24, 0.6) 0px 2px 4px 0px, rgba(6, 2, 24, 0.78) 0px 16px 30px -6px",
+      "radius": "28px",
+      "inView": false
+     },
+     {
+      "card": {
+       "left": 365.66,
+       "top": 381.89,
+       "right": 658.33,
+       "bottom": 845.63,
+       "w": 292.67,
+       "h": 463.73
+      },
+      "eptext": {
+       "left": 365.66,
+       "top": 546.52,
+       "bottom": 845.63
+      },
+      "btns": [
+       {
+        "cls": "atvpick eptv",
+        "label": "Apple TV",
+        "left": 542.33,
+        "right": 598.33,
+        "top": 785.63,
+        "bottom": 841.63,
+        "w": 56,
+        "h": 56,
+        "svg": "appletv"
+       },
+       {
+        "cls": "air epair",
+        "label": "Show on a TV with AirPlay",
+        "left": 598.33,
+        "right": 654.33,
+        "top": 785.63,
+        "bottom": 841.63,
+        "w": 56,
+        "h": 56,
+        "svg": "airplayaudio"
+       }
+      ],
+      "overlaps": [],
+      "outside": [],
+      "textVsBtn": [],
+      "minTarget": 56,
+      "bg": "rgb(88, 69, 172)",
+      "bgImage": "none",
+      "shadow": "rgba(255, 255, 255, 0.12) 0px 0px 0px 1px, rgba(6, 2, 24, 0.6) 0px 2px 4px 0px, rgba(6, 2, 24, 0.78) 0px 16px 30px -6px",
+      "radius": "28px",
+      "inView": false
+     },
+     {
+      "card": {
+       "left": 691.33,
+       "top": 381.89,
+       "right": 984,
+       "bottom": 845.63,
+       "w": 292.67,
+       "h": 463.73
+      },
+      "eptext": {
+       "left": 691.33,
+       "top": 546.52,
+       "bottom": 734.34
+      },
+      "btns": [
+       {
+        "cls": "atvpick eptv",
+        "label": "Apple TV",
+        "left": 868,
+        "right": 924,
+        "top": 785.63,
+        "bottom": 841.63,
+        "w": 56,
+        "h": 56,
+        "svg": "appletv"
+       },
+       {
+        "cls": "air epair",
+        "label": "Show on a TV with AirPlay",
+        "left": 924,
+        "right": 980,
+        "top": 785.63,
+        "bottom": 841.63,
+        "w": 56,
+        "h": 56,
+        "svg": "airplayaudio"
+       }
+      ],
+      "overlaps": [],
+      "outside": [],
+      "textVsBtn": [],
+      "minTarget": 56,
+      "bg": "rgb(88, 69, 172)",
+      "bgImage": "none",
+      "shadow": "rgba(255, 255, 255, 0.12) 0px 0px 0px 1px, rgba(6, 2, 24, 0.6) 0px 2px 4px 0px, rgba(6, 2, 24, 0.78) 0px 16px 30px -6px",
+      "radius": "28px",
+      "inView": false
+     },
+     {
+      "card": {
+       "left": 40,
+       "top": 878.63,
+       "right": 332.66,
+       "bottom": 1305.86,
+       "w": 292.66,
+       "h": 427.23
+      },
+      "eptext": {
+       "left": 40,
+       "top": 1043.23,
+       "bottom": 1268.45
+      },
+      "btns": [
+       {
+        "cls": "atvpick eptv",
+        "label": "Apple TV",
+        "left": 216.66,
+        "right": 272.66,
+        "top": 1245.86,
+        "bottom": 1301.86,
+        "w": 56,
+        "h": 56,
+        "svg": "appletv"
+       },
+       {
+        "cls": "air epair",
+        "label": "Show on a TV with AirPlay",
+        "left": 272.66,
+        "right": 328.66,
+        "top": 1245.86,
+        "bottom": 1301.86,
+        "w": 56,
+        "h": 56,
+        "svg": "airplayaudio"
+       }
+      ],
+      "overlaps": [],
+      "outside": [],
+      "textVsBtn": [],
+      "minTarget": 56,
+      "bg": "rgb(88, 69, 172)",
+      "bgImage": "none",
+      "shadow": "rgba(255, 255, 255, 0.12) 0px 0px 0px 1px, rgba(6, 2, 24, 0.6) 0px 2px 4px 0px, rgba(6, 2, 24, 0.78) 0px 16px 30px -6px",
+      "radius": "28px",
+      "inView": false
+     },
+     {
+      "card": {
+       "left": 365.66,
+       "top": 878.63,
+       "right": 658.33,
+       "bottom": 1305.86,
+       "w": 292.67,
+       "h": 427.23
+      },
+      "eptext": {
+       "left": 365.66,
+       "top": 1043.25,
+       "bottom": 1305.86
+      },
+      "btns": [
+       {
+        "cls": "atvpick eptv",
+        "label": "Apple TV",
+        "left": 542.33,
+        "right": 598.33,
+        "top": 1245.86,
+        "bottom": 1301.86,
+        "w": 56,
+        "h": 56,
+        "svg": "appletv"
+       },
+       {
+        "cls": "air epair",
+        "label": "Show on a TV with AirPlay",
+        "left": 598.33,
+        "right": 654.33,
+        "top": 1245.86,
+        "bottom": 1301.86,
+        "w": 56,
+        "h": 56,
+        "svg": "airplayaudio"
+       }
+      ],
+      "overlaps": [],
+      "outside": [],
+      "textVsBtn": [],
+      "minTarget": 56,
+      "bg": "rgb(88, 69, 172)",
+      "bgImage": "none",
+      "shadow": "rgba(255, 255, 255, 0.12) 0px 0px 0px 1px, rgba(6, 2, 24, 0.6) 0px 2px 4px 0px, rgba(6, 2, 24, 0.78) 0px 16px 30px -6px",
+      "radius": "28px",
+      "inView": false
+     },
+     {
+      "card": {
+       "left": 691.33,
+       "top": 878.63,
+       "right": 984,
+       "bottom": 1305.86,
+       "w": 292.67,
+       "h": 427.23
+      },
+      "eptext": {
+       "left": 691.33,
+       "top": 1043.25,
+       "bottom": 1231.08
+      },
+      "btns": [
+       {
+        "cls": "atvpick eptv",
+        "label": "Apple TV",
+        "left": 868,
+        "right": 924,
+        "top": 1245.86,
+        "bottom": 1301.86,
+        "w": 56,
+        "h": 56,
+        "svg": "appletv"
+       },
+       {
+        "cls": "air epair",
+        "label": "Show on a TV with AirPlay",
+        "left": 924,
+        "right": 980,
+        "top": 1245.86,
+        "bottom": 1301.86,
+        "w": 56,
+        "h": 56,
+        "svg": "airplayaudio"
+       }
+      ],
+      "overlaps": [],
+      "outside": [],
+      "textVsBtn": [],
+      "minTarget": 56,
+      "bg": "rgb(88, 69, 172)",
+      "bgImage": "none",
+      "shadow": "rgba(255, 255, 255, 0.12) 0px 0px 0px 1px, rgba(6, 2, 24, 0.6) 0px 2px 4px 0px, rgba(6, 2, 24, 0.78) 0px 16px 30px -6px",
+      "radius": "28px",
+      "inView": false
+     }
+    ],
+    "colours": {
+     "title": "rgb(255, 255, 255)",
+     "meta": "rgb(214, 207, 255)",
+     "cont": "rgb(255, 210, 63)",
+     "score": "rgb(214, 207, 255)"
+    },
+    "docScrollH": 1346,
+    "innerH": 768
+   },
+   "cardContrast": {
+    "samples": [
+     {
+      "at": [
+       47,
+       659
+      ],
+      "cardPx": [
+       88,
+       69,
+       172
+      ],
+      "bgPx": [
+       29,
+       18,
+       70
+      ],
+      "ratio": 2.332,
+      "lumCard": 0.0931,
+      "lumBg": 0.0114,
+      "shadowBelow": {
+       "at": [
+        186,
+        852
+       ],
+       "with": [
+        0,
+        0,
+        0
+       ],
+       "without": [
+        0,
+        0,
+        0
+       ],
+       "lumWith": 0,
+       "lumWithout": 0,
+       "darker": 0
+      }
+     },
+     {
+      "at": [
+       373,
+       696
+      ],
+      "cardPx": [
+       88,
+       69,
+       172
+      ],
+      "bgPx": [
+       28,
+       18,
+       68
+      ],
+      "ratio": 2.347,
+      "lumCard": 0.0931,
+      "lumBg": 0.011,
+      "shadowBelow": {
+       "at": [
+        512,
+        852
+       ],
+       "with": [
+        0,
+        0,
+        0
+       ],
+       "without": [
+        0,
+        0,
+        0
+       ],
+       "lumWith": 0,
+       "lumWithout": 0,
+       "darker": 0
+      }
+     },
+     {
+      "at": [
+       698,
+       640
+      ],
+      "cardPx": [
+       88,
+       69,
+       172
+      ],
+      "bgPx": [
+       30,
+       19,
+       71
+      ],
+      "ratio": 2.309,
+      "lumCard": 0.0931,
+      "lumBg": 0.012,
+      "shadowBelow": {
+       "at": [
+        838,
+        852
+       ],
+       "with": [
+        0,
+        0,
+        0
+       ],
+       "without": [
+        0,
+        0,
+        0
+       ],
+       "lumWith": 0,
+       "lumWithout": 0,
+       "darker": 0
+      }
+     }
+    ],
+    "min": 2.309,
+    "mean": 2.329
+   },
+   "cardText": {
+    "title": {
+     "css": "rgb(255, 255, 255)",
+     "ratioOnCard": 7.338
+    },
+    "meta": {
+     "css": "rgb(214, 207, 255)",
+     "ratioOnCard": 4.972
+    },
+    "cont": {
+     "css": "rgb(255, 210, 63)",
+     "ratioOnCard": 5.081
+    },
+    "score": {
+     "css": "rgb(214, 207, 255)",
+     "ratioOnCard": 4.972
+    }
+   },
+   "homeAgain": {
+    "display": "flex",
+    "visibility": "visible",
+    "inert": false,
+    "w": 1024,
+    "h": 98.39,
+    "tabs": {
+     "w": 544,
+     "h": 86.39,
+     "top": 669.61
+    },
+    "view": "home"
+   },
+   "errors": []
+  },
+  "390x844": {
+   "homeDock": {
+    "display": "flex",
+    "visibility": "visible",
+    "inert": false,
+    "w": 390,
+    "h": 75.98,
+    "tabs": {
+     "w": 366,
+     "h": 63.98,
+     "top": 768.02
+    },
+    "view": "home"
+   },
+   "tabs": {
+    "movies": {
+     "pressed": "true",
+     "fillImage": "linear-gradient(rgb(255, 255, 255), rgb(207, 207, 214))",
+     "fillColor": "rgba(0, 0, 0, 0)",
+     "label": "rgb(0, 0, 0)",
+     "labelEl": "rgb(0, 0, 0)",
+     "emojiFilter": "grayscale(1) brightness(0.35)",
+     "otherPressed": "false",
+     "otherLabel": "rgb(214, 207, 255)"
+    },
+    "shows": {
+     "pressed": "true",
+     "fillImage": "linear-gradient(rgb(255, 255, 255), rgb(207, 207, 214))",
+     "fillColor": "rgba(0, 0, 0, 0)",
+     "label": "rgb(0, 0, 0)",
+     "labelEl": "rgb(0, 0, 0)",
+     "emojiFilter": "grayscale(1) brightness(0.35)",
+     "otherPressed": "false",
+     "otherLabel": "rgb(214, 207, 255)"
+    }
+   },
+   "movieDock": {
+    "display": "flex",
+    "visibility": "hidden",
+    "inert": true,
+    "w": 390,
+    "h": 0,
+    "tabs": {
+     "w": 366,
+     "h": 9.59,
+     "top": 844
+    },
+    "view": "movie"
+   },
+   "movie": {
+    "row": {
+     "left": 24,
+     "right": 366,
+     "top": 704,
+     "bottom": 792,
+     "h": 88
+    },
+    "buttons": [
+     {
+      "cls": "mplay",
+      "label": "Play",
+      "left": 24,
+      "right": 168,
+      "top": 704,
+      "bottom": 792,
+      "w": 144,
+      "h": 88,
+      "svg": {
+       "g": "play",
+       "w": 41
+      }
+     },
+     {
+      "cls": "restart",
+      "label": "Restart, nothing to restart yet",
+      "left": 176,
+      "right": 234,
+      "top": 704,
+      "bottom": 792,
+      "w": 58,
+      "h": 88,
+      "svg": {
+       "g": "restart",
+       "w": 40
+      }
+     },
+     {
+      "cls": "atvpick tvrow",
+      "label": "Apple TV",
+      "left": 242,
+      "right": 300,
+      "top": 704,
+      "bottom": 792,
+      "w": 58,
+      "h": 88,
+      "svg": {
+       "g": "appletv",
+       "w": 40
+      }
+     },
+     {
+      "cls": "air airbtn",
+      "label": "Show on a TV with AirPlay",
+      "left": 308,
+      "right": 366,
+      "top": 704,
+      "bottom": 792,
+      "w": 58,
+      "h": 88,
+      "svg": {
+       "g": "airplayaudio",
+       "w": 40
+      }
+     }
+    ],
+    "overlaps": [],
+    "minTarget": 58,
+    "facts": {
+     "fontSize": "26px",
+     "h": 65,
+     "top": 625,
+     "lines": 2
+    },
+    "text": {
+     "top": 658.44,
+     "bottom": 689.06,
+     "centre": 673.75,
+     "h": 30.62,
+     "text": "G"
+    },
+    "chips": [
+     {
+      "text": "★ 7.5",
+      "top": 651.5,
+      "bottom": 696,
+      "centre": 673.75,
+      "h": 44.5,
+      "w": 109.2,
+      "fontSize": "25px",
+      "padding": "6px 20px",
+      "verticalAlign": "baseline"
+     },
+     {
+      "text": "🍅 90%",
+      "top": 651.5,
+      "bottom": 696,
+      "centre": 673.75,
+      "h": 44.5,
+      "w": 132.7,
+      "fontSize": "25px",
+      "padding": "6px 20px",
+      "verticalAlign": "baseline"
+     }
+    ],
+    "chipOffsets": [
+     0,
+     0
+    ],
+    "pageBottomGap": 0,
+    "docScrollH": 844,
+    "innerH": 844
+   },
+   "showDock": {
+    "display": "flex",
+    "visibility": "hidden",
+    "inert": true,
+    "w": 390,
+    "h": 0,
+    "tabs": {
+     "w": 366,
+     "h": 9.59,
+     "top": 844
+    },
+    "view": "show"
+   },
+   "show": {
+    "eps": [
+     {
+      "card": {
+       "left": 24,
+       "top": 371.25,
+       "right": 184.5,
+       "bottom": 728.53,
+       "w": 160.5,
+       "h": 357.28
+      },
+      "eptext": {
+       "left": 24,
+       "top": 461.53,
+       "bottom": 673.14
+      },
+      "btns": [
+       {
+        "cls": "atvpick eptv",
+        "label": "Apple TV",
+        "left": 68.5,
+        "right": 124.5,
+        "top": 668.53,
+        "bottom": 724.53,
+        "w": 56,
+        "h": 56,
+        "svg": "appletv"
+       },
+       {
+        "cls": "air epair",
+        "label": "Show on a TV with AirPlay",
+        "left": 124.5,
+        "right": 180.5,
+        "top": 668.53,
+        "bottom": 724.53,
+        "w": 56,
+        "h": 56,
+        "svg": "airplayaudio"
+       }
+      ],
+      "overlaps": [],
+      "outside": [],
+      "textVsBtn": [],
+      "minTarget": 56,
+      "bg": "rgb(88, 69, 172)",
+      "bgImage": "none",
+      "shadow": "rgba(255, 255, 255, 0.12) 0px 0px 0px 1px, rgba(6, 2, 24, 0.6) 0px 2px 4px 0px, rgba(6, 2, 24, 0.78) 0px 16px 30px -6px",
+      "radius": "20px",
+      "inView": true
+     },
+     {
+      "card": {
+       "left": 205.5,
+       "top": 371.25,
+       "right": 366,
+       "bottom": 728.53,
+       "w": 160.5,
+       "h": 357.28
+      },
+      "eptext": {
+       "left": 205.5,
+       "top": 461.53,
+       "bottom": 728.53
+      },
+      "btns": [
+       {
+        "cls": "atvpick eptv",
+        "label": "Apple TV",
+        "left": 250,
+        "right": 306,
+        "top": 668.53,
+        "bottom": 724.53,
+        "w": 56,
+        "h": 56,
+        "svg": "appletv"
+       },
+       {
+        "cls": "air epair",
+        "label": "Show on a TV with AirPlay",
+        "left": 306,
+        "right": 362,
+        "top": 668.53,
+        "bottom": 724.53,
+        "w": 56,
+        "h": 56,
+        "svg": "airplayaudio"
+       }
+      ],
+      "overlaps": [],
+      "outside": [],
+      "textVsBtn": [],
+      "minTarget": 56,
+      "bg": "rgb(88, 69, 172)",
+      "bgImage": "none",
+      "shadow": "rgba(255, 255, 255, 0.12) 0px 0px 0px 1px, rgba(6, 2, 24, 0.6) 0px 2px 4px 0px, rgba(6, 2, 24, 0.78) 0px 16px 30px -6px",
+      "radius": "20px",
+      "inView": true
+     },
+     {
+      "card": {
+       "left": 24,
+       "top": 749.53,
+       "right": 184.5,
+       "bottom": 1077.81,
+       "w": 160.5,
+       "h": 328.28
+      },
+      "eptext": {
+       "left": 24,
+       "top": 839.81,
+       "bottom": 1051.42
+      },
+      "btns": [
+       {
+        "cls": "atvpick eptv",
+        "label": "Apple TV",
+        "left": 68.5,
+        "right": 124.5,
+        "top": 1017.81,
+        "bottom": 1073.81,
+        "w": 56,
+        "h": 56,
+        "svg": "appletv"
+       },
+       {
+        "cls": "air epair",
+        "label": "Show on a TV with AirPlay",
+        "left": 124.5,
+        "right": 180.5,
+        "top": 1017.81,
+        "bottom": 1073.81,
+        "w": 56,
+        "h": 56,
+        "svg": "airplayaudio"
+       }
+      ],
+      "overlaps": [],
+      "outside": [],
+      "textVsBtn": [],
+      "minTarget": 56,
+      "bg": "rgb(88, 69, 172)",
+      "bgImage": "none",
+      "shadow": "rgba(255, 255, 255, 0.12) 0px 0px 0px 1px, rgba(6, 2, 24, 0.6) 0px 2px 4px 0px, rgba(6, 2, 24, 0.78) 0px 16px 30px -6px",
+      "radius": "20px",
+      "inView": false
+     },
+     {
+      "card": {
+       "left": 205.5,
+       "top": 749.53,
+       "right": 366,
+       "bottom": 1077.81,
+       "w": 160.5,
+       "h": 328.28
+      },
+      "eptext": {
+       "left": 205.5,
+       "top": 839.81,
+       "bottom": 1077.81
+      },
+      "btns": [
+       {
+        "cls": "atvpick eptv",
+        "label": "Apple TV",
+        "left": 250,
+        "right": 306,
+        "top": 1017.81,
+        "bottom": 1073.81,
+        "w": 56,
+        "h": 56,
+        "svg": "appletv"
+       },
+       {
+        "cls": "air epair",
+        "label": "Show on a TV with AirPlay",
+        "left": 306,
+        "right": 362,
+        "top": 1017.81,
+        "bottom": 1073.81,
+        "w": 56,
+        "h": 56,
+        "svg": "airplayaudio"
+       }
+      ],
+      "overlaps": [],
+      "outside": [],
+      "textVsBtn": [],
+      "minTarget": 56,
+      "bg": "rgb(88, 69, 172)",
+      "bgImage": "none",
+      "shadow": "rgba(255, 255, 255, 0.12) 0px 0px 0px 1px, rgba(6, 2, 24, 0.6) 0px 2px 4px 0px, rgba(6, 2, 24, 0.78) 0px 16px 30px -6px",
+      "radius": "20px",
+      "inView": false
+     },
+     {
+      "card": {
+       "left": 24,
+       "top": 1098.81,
+       "right": 184.5,
+       "bottom": 1398.81,
+       "w": 160.5,
+       "h": 300
+      },
+      "eptext": {
+       "left": 24,
+       "top": 1160.81,
+       "bottom": 1398.81
+      },
+      "btns": [
+       {
+        "cls": "atvpick eptv",
+        "label": "Apple TV",
+        "left": 68.5,
+        "right": 124.5,
+        "top": 1338.81,
+        "bottom": 1394.81,
+        "w": 56,
+        "h": 56,
+        "svg": "appletv"
+       },
+       {
+        "cls": "air epair",
+        "label": "Show on a TV with AirPlay",
+        "left": 124.5,
+        "right": 180.5,
+        "top": 1338.81,
+        "bottom": 1394.81,
+        "w": 56,
+        "h": 56,
+        "svg": "airplayaudio"
+       }
+      ],
+      "overlaps": [],
+      "outside": [],
+      "textVsBtn": [],
+      "minTarget": 56,
+      "bg": "rgb(88, 69, 172)",
+      "bgImage": "none",
+      "shadow": "rgba(255, 255, 255, 0.12) 0px 0px 0px 1px, rgba(6, 2, 24, 0.6) 0px 2px 4px 0px, rgba(6, 2, 24, 0.78) 0px 16px 30px -6px",
+      "radius": "20px",
+      "inView": false
+     },
+     {
+      "card": {
+       "left": 205.5,
+       "top": 1098.81,
+       "right": 366,
+       "bottom": 1398.81,
+       "w": 160.5,
+       "h": 300
+      },
+      "eptext": {
+       "left": 205.5,
+       "top": 1187.2,
+       "bottom": 1398.81
+      },
+      "btns": [
+       {
+        "cls": "atvpick eptv",
+        "label": "Apple TV",
+        "left": 250,
+        "right": 306,
+        "top": 1338.81,
+        "bottom": 1394.81,
+        "w": 56,
+        "h": 56,
+        "svg": "appletv"
+       },
+       {
+        "cls": "air epair",
+        "label": "Show on a TV with AirPlay",
+        "left": 306,
+        "right": 362,
+        "top": 1338.81,
+        "bottom": 1394.81,
+        "w": 56,
+        "h": 56,
+        "svg": "airplayaudio"
+       }
+      ],
+      "overlaps": [],
+      "outside": [],
+      "textVsBtn": [],
+      "minTarget": 56,
+      "bg": "rgb(88, 69, 172)",
+      "bgImage": "none",
+      "shadow": "rgba(255, 255, 255, 0.12) 0px 0px 0px 1px, rgba(6, 2, 24, 0.6) 0px 2px 4px 0px, rgba(6, 2, 24, 0.78) 0px 16px 30px -6px",
+      "radius": "20px",
+      "inView": false
+     }
+    ],
+    "colours": {
+     "title": "rgb(255, 255, 255)",
+     "meta": "rgb(214, 207, 255)",
+     "cont": "rgb(255, 210, 63)",
+     "score": "rgb(214, 207, 255)"
+    },
+    "docScrollH": 1439,
+    "innerH": 844
+   },
+   "cardContrast": {
+    "samples": [
+     {
+      "at": [
+       31,
+       567
+      ],
+      "cardPx": [
+       88,
+       69,
+       172
+      ],
+      "bgPx": [
+       33,
+       20,
+       78
+      ],
+      "ratio": 2.245,
+      "lumCard": 0.0931,
+      "lumBg": 0.0137,
+      "shadowBelow": {
+       "at": [
+        104,
+        735
+       ],
+       "with": [
+        18,
+        11,
+        48
+       ],
+       "without": [
+        29,
+        18,
+        69
+       ],
+       "lumWith": 0.0058,
+       "lumWithout": 0.0112,
+       "darker": 0.089
+      }
+     },
+     {
+      "at": [
+       213,
+       595
+      ],
+      "cardPx": [
+       88,
+       69,
+       172
+      ],
+      "bgPx": [
+       32,
+       19,
+       76
+      ],
+      "ratio": 2.273,
+      "lumCard": 0.0931,
+      "lumBg": 0.0129,
+      "shadowBelow": {
+       "at": [
+        286,
+        735
+       ],
+       "with": [
+        18,
+        11,
+        48
+       ],
+       "without": [
+        29,
+        18,
+        69
+       ],
+       "lumWith": 0.0058,
+       "lumWithout": 0.0112,
+       "darker": 0.089
+      }
+     }
+    ],
+    "min": 2.245,
+    "mean": 2.259
+   },
+   "cardText": {
+    "title": {
+     "css": "rgb(255, 255, 255)",
+     "ratioOnCard": 7.338
+    },
+    "meta": {
+     "css": "rgb(214, 207, 255)",
+     "ratioOnCard": 4.972
+    },
+    "cont": {
+     "css": "rgb(255, 210, 63)",
+     "ratioOnCard": 5.081
+    },
+    "score": {
+     "css": "rgb(214, 207, 255)",
+     "ratioOnCard": 4.972
+    }
+   },
+   "homeAgain": {
+    "display": "flex",
+    "visibility": "visible",
+    "inert": false,
+    "w": 390,
+    "h": 75.98,
+    "tabs": {
+     "w": 366,
+     "h": 63.98,
+     "top": 768.02
+    },
+    "view": "home"
+   },
+   "errors": []
+  }
+ }
+}
