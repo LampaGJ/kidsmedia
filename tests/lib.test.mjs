@@ -4435,3 +4435,23 @@ test('#109 static: the selected tab is a white-to-gray vertical gradient with bl
   assert.ok(/-webkit-backdrop-filter: var\(--glass-blur\); backdrop-filter: var\(--glass-blur\);/.test(bare.slice(bare.indexOf('.toggle {'), bare.indexOf('.toggle button {'))), 'the toggle keeps its own blurred dark container');
 });
 
+// #109-C5: the episode cards
+test('#109 the episode card: an opaque fill at least 1.3 times as far from the page as before, text still 4.5:1, a tight and a wide shadow, room for it', () => {
+  const css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8'), root = css.slice(css.indexOf(':root'), css.indexOf('}', css.indexOf(':root')));
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const lum = (c) => { const v = c.map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+  const bg = hex((/--bg: (#[0-9a-f]{6})/.exec(root) || [])[1]), bg2 = hex((/--bg2: (#[0-9a-f]{6})/.exec(root) || [])[1]);
+  const card = hex((/--card-bg: (#[0-9a-f]{6});/.exec(root) || [])[1]);
+  const old = (b) => b.map((x) => x + (255 - x) * 0.13);   // the old fill: 13% white over the page
+  for (const [name, page] of [['bottom of the page', bg], ['top of the page', bg2]]) assert.ok(ratio(card, page) / ratio(old(page), page) >= 1.3, name + ': ' + (ratio(card, page) / ratio(old(page), page)).toFixed(2) + 'x the old contrast (at least 1.3x)');
+  for (const [name, c] of [['white title', [255, 255, 255]], ['muted facts', hex('#d6cfff')], ['gold Continue', hex('#ffd23f')]]) assert.ok(ratio(card, c) >= 4.5, name + ' on the card: ' + ratio(card, c).toFixed(2) + ':1');
+  const sh = (/--card-shadow: ([^;]+);/.exec(root) || [])[1].split(/,(?![^(]*\))/).map((x) => x.trim());
+  const blur = (x) => +(/^0 (-?\d+)px (\d+)px/.exec(x) || [])[2];
+  assert.ok(sh.length >= 3 && sh.some((x) => /^0 \d+px (\d|1\d)px/.test(x) && blur(x) <= 6) && sh.some((x) => blur(x) >= 24), 'a ring, a tight shadow for the edge and a wide soft one for the lift: ' + sh.join(' | '));
+  const wide = sh.find((x) => blur(x) >= 24), m = /^0 (\d+)px (\d+)px (-?\d+)px/.exec(wide), reach = +m[1] + +m[2] + +m[3], pad = +(/--ep-pad: (\d+)px/.exec(root) || [])[1];
+  assert.ok(pad >= reach, 'the .ep box (' + pad + ' px each side) holds the wide shadow\'s reach (' + reach + ' px): content-visibility would clip it');
+  assert.ok(/\.eplink \{[^}]*background: var\(--card-bg\); box-shadow: var\(--card-shadow\);/.test(css) && !/\.eplink \{[^}]*backdrop-filter/.test(css), 'no blur on the card');
+  assert.ok(/\.ep \{ padding: var\(--ep-pad\); margin: calc\(-1 \* var\(--ep-pad\)\); pointer-events: none; \}/.test(css) && /\.eplink \{ pointer-events: auto; \}/.test(css), 'the wider box takes no tap: its neighbours\' cards stay tappable to their edges');
+  assert.ok(/border-radius: var\(--rep\)/.test(css) && /--rep: clamp\(20px, 3\.4vw, 28px\)/.test(css), 'the corner radius is as it was');
+});
