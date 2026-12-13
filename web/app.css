@@ -106,8 +106,14 @@ svg.solid { fill: currentColor; }   /* filled and still stroked (round joins), s
 .toggle button + button { margin-left: calc(-.5 * var(--tp)); }      /* TAB_OVERLAP (web/lib.js) of the end padding */
 .toggle button[aria-pressed="true"] { z-index: var(--z-pressed); }
 .toggle .lbl { display: inline-flex; align-items: center; gap: .3em; white-space: nowrap; }
-.toggle button[aria-pressed="true"] { color: var(--bg); }   /* #82: the selected tab is white (its ::before, below) with the dark ink the search field uses on white (--bg); gold is kept for what is to be tapped next (Play, Resume, a primary Random, the open search outline). The kit clears the button's own background */
-.toggle button[data-tab]::before { background: #fff; }   /* #82: the highlight is the button's ::before (the motion kit below draws it with --sun and pops it in); this one has the higher specificity, so the kit text stays byte for byte and the fill is white */
+.toggle button[aria-pressed="true"] { color: #000; }   /* #82, #109: the selected tab is white-gray (its ::before, below) with black ink; gold is kept for what is to be tapped next (Play, Resume, a primary Random, the open search outline). The kit clears the button's own background */
+.toggle button[data-tab]::before { background: linear-gradient(180deg, #fff, #cfcfd6); }   /* #82, #109: the highlight is the button's ::before (the motion kit below draws it with --sun and pops it in); this one has the higher specificity, so the kit text stays byte for byte; the fill is near white at the top and a light gray (#cfcfd6) at the bottom, and the label (currentColor) is black: 13.4:1 against the gray end */
+.toggle button[aria-pressed="true"] .e { filter: grayscale(1) brightness(.35); }   /* #109: the emoji is a colour glyph and ignores currentColor, so it is darkened to follow the black label: near black, but with its details (a flat brightness(0) turned the television into a black square and the popcorn into a blob) */
+/* #109: the TV Shows / Movies toggle is for Home only. On a movie page and on a show page it is not drawn and takes no room (a 0 px tall box: no strip, no layout) and app.js makes it inert (no tap, no focus), so going back to
+   Home puts back the very same toggle. It is hidden with visibility and a zero height, not display: none, because display: none ends every animation under it and they start again when it comes back: measured, the
+   whole pill popped in again (toggle-pop, #49) on every return to Home. The pages that reserved the footer's height under their content (.page and #movie.page, below) keep only the safe area and their own margin. */
+body:not([data-view="home"]) .dock { visibility: hidden; height: 0; padding-block: 0; overflow: hidden; }
+
 .toggle .e { font-size: 1.1em; }
 @media (max-height: 520px) { .toggle button { min-height: calc(64px * var(--ts)); } }
 @media (max-width: 422px) { .toggle { --w1: 6.65; --w2: 5.27; } }                     /* below 423 px the label is at its 22 px minimum, where the emoji advance is relatively wider (measured 6.65 and 5.27 em at 17.6 px) */
@@ -234,7 +240,7 @@ body[data-strip="row"]:not([data-notch="off"]) #home { padding-top: calc(var(--s
 .heart[aria-pressed="true"] svg { fill: currentColor; filter: drop-shadow(0 0 .22em rgba(255,122,184,.7)); }
 
 /* ------------------------------------------------------------------ detail pages */
-.page { min-height: 100dvh; padding: calc(var(--top) + 10px) var(--padx) calc(var(--dock) + 32px); max-width: 1100px; margin: 0 auto; }
+.page { min-height: 100dvh; padding: calc(var(--top) + 10px) var(--padx) calc(var(--sab) + 32px); max-width: 1100px; margin: 0 auto; }   /* #109: the page is only ever shown with no footer, so it keeps the safe area and 32 px, not the footer's height too */
 #movie.page, #show.page { padding-top: var(--ptop); }   /* v5.3: the page starts at the top; the Back button sits on the poster instead of pushing it down */
 .hero {
   position: relative; isolation: isolate; margin: 0 auto 20px; aspect-ratio: 2 / 3; overflow: hidden; border-radius: clamp(20px, 4vw, 32px);
@@ -668,7 +674,7 @@ svg[data-g="dice"] path { fill-rule: evenodd; }   /* #81: the pips are holes: th
    The page is exactly the small viewport tall (100svh, never dvh: it does not change while Safari's toolbar collapses), so there is nothing to scroll and nothing to shift.
    Portrait: the poster takes the height that is left under the title, facts and action row (2:3, it shrinks, never cropped); landscape: the two columns of #22 and #26, the info
    column as tall as the poster. A movie with several files lists the others in .alts: one compact row each, and only that list scrolls, inside its own box. */
-#movie.page:not([hidden]) { display: flex; flex-direction: column; height: 100svh; min-height: 0; padding-bottom: calc(var(--dock) + 12px); }
+#movie.page:not([hidden]) { display: flex; flex-direction: column; height: 100svh; min-height: 0; padding-bottom: calc(var(--sab) + 12px); }   /* #109: no footer to clear */
 html:has(body[data-view="movie"]) { overscroll-behavior: none; }   /* no rubber band: there is no scroll to bounce */
 #movie .moviehead .hero { flex: 1 1 0; min-height: 0; width: auto; height: auto; align-self: center; margin-bottom: 14px;
   max-height: min(140vw, calc((min(100vw, 1100px) - 2 * var(--padx)) * 1.5)); }   /* the cap keeps the 2:3 poster inside the column on a narrow screen */

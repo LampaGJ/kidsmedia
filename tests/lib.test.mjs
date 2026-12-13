@@ -1712,7 +1712,8 @@ test('#33: search is modal: one full-viewport blur layer between the footer and 
   const html = readCss(new URL('../web/index.html', import.meta.url), 'utf8');
   assert.ok(/<\/nav>\s*<div class="sortfix"[^>]*><\/div>\s*<div class="sscrim" id="sscrim" aria-hidden="true"><\/div>/.test(html) || /<div class="sscrim" id="sscrim" aria-hidden="true"><\/div>\s*<form class="sbar"/.test(html), 'a direct child of body, not inside a page');
   const app = readCss(new URL('../web/app.js', import.meta.url), 'utf8');
-  assert.ok(/\$\('#dock'\)\.inert = true/.test(app) && /\$\('#dock'\)\.inert = false/.test(app), 'the footer takes no tap and no focus while search is open');
+  assert.ok(/function syncDock\(\) \{ \$\('#dock'\)\.inert = dockInert\(document\.body\.dataset\.view, document\.body\.dataset\.search === 'open'\); \}/.test(app) && (app.match(/\$\('#dock'\)\.inert =/g) || []).length === 1, 'the footer takes no tap and no focus while search is open (#109: one function decides, from the view and the search state)');
+  assert.ok(/dataset\.search = 'open';\s*syncDock\(\);/.test(app) && /delete document\.body\.dataset\.search; syncDock\(\);/.test(app), 'opening and closing search both go through it');
 });
 
 test('#33: the sync light is gone from the footer; the sync itself still runs', () => {
@@ -3163,8 +3164,8 @@ test('#81 WebKit (show-header.mjs): the star is white and filled before the scor
 // ------------------------------------------------------------------ toggle, pop-outs and search outline (#82) --
 test('#82 static: the selected tab is white with the dark ink, the kit text is untouched, the open search ring is one solid gold line on top of the plain black drop shadow, the pop-out reads the toggle\'s glass tokens', () => {
   const css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8'), bare = css.replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.ok(/\.toggle button\[aria-pressed="true"\] \{ color: var\(--bg\); \}/.test(bare) && !/\.toggle button\[aria-pressed="true"\] \{[^}]*background: #fff/.test(bare), 'the ink the search field uses on white, and no white background of its own on the button');
-  assert.ok(/\.toggle button\[aria-pressed="true"\] \{ background: none; \}/.test(bare) && /\.toggle button\[data-tab\]::before \{ background: #fff; \}/.test(bare), 'the kit clears the button\'s own background and the white comes from the ::before');
+  assert.ok(/\.toggle button\[aria-pressed="true"\] \{ color: #000; \}/.test(bare) && !/\.toggle button\[aria-pressed="true"\] \{[^}]*background: #fff/.test(bare), '#109: black ink on the white-gray tab, and no white background of its own on the button');
+  assert.ok(/\.toggle button\[aria-pressed="true"\] \{ background: none; \}/.test(bare) && /\.toggle button\[data-tab\]::before \{ background: linear-gradient\(180deg, #fff, #cfcfd6\); \}/.test(bare), 'the kit clears the button\'s own background and the white-gray gradient comes from the ::before (#109)');
   assert.ok([...bare.matchAll(/\.toggle button\[aria-pressed="true"\] \{[^}]*\}/g)].every((m) => !/var\(--sun\)|#2b1a00/.test(m[0])), 'no gold, no brown on the selected tab');
   assert.ok(/\.toggle button::before \{ content: ""; position: absolute; inset: 0; z-index: var\(--z-under\); border-radius: inherit; background: var\(--sun\); opacity: 0; \}/.test(bare), 'the motion kit\'s own line is as it was (the .toggle rule at the top of the file leaves the kit text alone); the white comes from the higher specificity');
   const open = bare.match(/\.sbar\[data-open="true"\], \.sbar\[data-open="true"\]:focus-within \{[^}]*\}/)[0];
@@ -4403,5 +4404,34 @@ test('#109 static: the movie page\'s score pills are one step bigger and centred
   assert.ok(/\.mfacts \.chip \{ margin-left: 12px; padding: 6px 20px; font-size: calc\(var\(--fs-small\) \* 1\.25\); \}/.test(bare), 'a quarter more font, padding 6/20 (it was 4/16)');
   assert.ok(/\.chip \{ display: inline-flex; align-items: center; padding: 4px 16px;[^}]*font-size: var\(--fs-small\);/.test(bare), 'the chip in search results is as it was');
   assert.ok(/class: 'factchips'/.test(APP105) && /const box = chipNodes\.length \? \[h\('span', \{ class: 'factchips' \}, \.\.\.chipNodes\)\] : \[\];/.test(APP105), 'the chips of the last fact share one box, still inside its nowrap piece');
+});
+
+// #109-C4: the footer toggle
+test('#109 dockInert: the footer toggle is live on Home only, and inert there while search is open', () => {
+  assert.equal(ATV.dockInert('home', false), false); assert.equal(ATV.dockInert('home', true), true);
+  assert.equal(ATV.dockInert('movie', false), true); assert.equal(ATV.dockInert('show', false), true); assert.equal(ATV.dockInert('movie', true), true, 'a closing search never wakes it off Home');
+  assert.equal(ATV.dockInert(undefined, false), true, 'a view nobody named is not Home'); assert.equal(ATV.dockInert('home', undefined), false);
+});
+test('#109 static: off Home the footer is hidden by visibility and a zero height (not display: none, which restarts its pop-in), and views go through one function', () => {
+  const css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8'), bare = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.ok(/body:not\(\[data-view="home"\]\) \.dock \{ visibility: hidden; height: 0; padding-block: 0; overflow: hidden; \}/.test(bare), 'not drawn, 0 px tall');
+  assert.ok(!/\.dock \{[^}]*display: none/.test(bare), 'display: none would end the toggle\'s animations and start them again on every return to Home (measured: toggle-pop replayed)');
+  assert.equal((APP105.match(/dataset\.view = /g) || []).length, 1, 'the view is written in one place (setView)');
+  assert.ok(/function setView\(v\) \{ document\.body\.dataset\.view = v; syncDock\(\); \}/.test(APP105));
+  assert.ok(/\.page \{ min-height: 100dvh; padding: calc\(var\(--top\) \+ 10px\) var\(--padx\) calc\(var\(--sab\) \+ 32px\);/.test(bare) && /height: 100svh; min-height: 0; padding-bottom: calc\(var\(--sab\) \+ 12px\);/.test(bare), 'the pages no longer reserve the footer\'s height: no empty strip');
+  assert.ok(!/\.page \{[^}]*var\(--dock\)/.test(bare) && !/#movie\.page:not\(\[hidden\]\) \{[^}]*var\(--dock\)/.test(bare));
+});
+test('#109 static: the selected tab is a white-to-gray vertical gradient with black ink (13:1 on the gray end) and a darkened emoji; the unselected tab is as it was', () => {
+  const css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8'), bare = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const full = (h) => (h.length === 4 ? '#' + [...h.slice(1)].map((x) => x + x).join('') : h);
+  const lin = (h) => { h = full(h); const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const ratio = (a, b) => (Math.max(lin(a), lin(b)) + 0.05) / (Math.min(lin(a), lin(b)) + 0.05);
+  const m = /\.toggle button\[data-tab\]::before \{ background: linear-gradient\(180deg, (#[0-9a-f]{3,6}), (#[0-9a-f]{3,6})\); \}/.exec(bare); assert.ok(m, 'the gradient');
+  assert.ok(lin(m[1]) > lin(m[2]) && lin(m[1]) === 1, 'near white at the top, lighter gray below');
+  assert.ok(ratio('#000000', m[2]) >= 7, 'black on the darker end: ' + ratio('#000000', m[2]).toFixed(2) + ':1 (at least 7:1)'); assert.ok(ratio('#000000', m[1]) > ratio('#000000', m[2]));
+  assert.ok(/\.toggle button\[aria-pressed="true"\] \.e \{ filter: grayscale\(1\) brightness\(\.35\); \}/.test(bare), 'the emoji follows the black label and keeps its details');
+  assert.ok(/\.toggle button \{[^}]*color: var\(--muted\);/.test(bare), 'the unselected label is as it was');
+  assert.ok(/\.toggle button::before \{ content: ""; position: absolute; inset: 0; z-index: var\(--z-under\); border-radius: inherit; background: var\(--sun\); opacity: 0; \}/.test(bare), 'the kit\'s own line (the press animation\'s fill) is untouched');
+  assert.ok(/-webkit-backdrop-filter: var\(--glass-blur\); backdrop-filter: var\(--glass-blur\);/.test(bare.slice(bare.indexOf('.toggle {'), bare.indexOf('.toggle button {'))), 'the toggle keeps its own blurred dark container');
 });
 

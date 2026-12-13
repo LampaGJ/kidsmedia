@@ -14,6 +14,7 @@ import {
   ctlState, ctlStep, ctlReveals, clickSwallowed, seekFraction, seekTime, keySeek, bufferedFraction,
   // the Apple TV hand-off (#105)
   ctlHold, ATV_DEVICES_URL, ATV_PLAY_URL, ATV_GET_TIMEOUT_MS, ATV_PLAY_TIMEOUT_MS, atvHandoffPosition, parseAtvDevices, parseAtvPlay, atvPlayBody, atvPollDelay, atvPlayFailText, atvPopupModel, atvPopupPlace,
+  dockInert,
   // magic mode: the wand
   cutoutBox, cutoutFrame, magicEntryUrl, magicStep, magicLook, magicReleases, magicRateState, magicRateStep, MAGIC_RATE_WINDOW_MS, magicSaveDetail, emitMagicSave,
   // magic mode: the scenes
@@ -1365,14 +1366,14 @@ function initSearch() {
     sfx('search-open'); playPrompt();                                   // inside the tap, before anything else can await
     for (const el of inner) el.inert = false;       // before focus(): an inert box cannot take focus, and iOS wants it inside the tap
     bar.dataset.open = 'true'; document.body.dataset.search = 'open';
-    $('#dock').inert = true;                        // search is modal: the footer under the blur takes no tap and no focus
+    syncDock();                                      // search is modal: the footer under the blur takes no tap and no focus
     btn.setAttribute('aria-expanded', 'true');
     q.focus({ preventScroll: true });
   };
   closeSearch = () => {
     if (!isOpen()) return;
     sfx('search-close'); stopPrompt();
-    bar.dataset.open = 'false'; delete document.body.dataset.search; $('#dock').inert = false;
+    bar.dataset.open = 'false'; delete document.body.dataset.search; syncDock();
     btn.setAttribute('aria-expanded', 'false');
     q.blur(); q.value = ''; out.replaceChildren(); res.hidden = true;
     for (const el of inner) el.inert = true;
@@ -1551,7 +1552,7 @@ function route() {
   if (wasPlaying && rec && S.under === kind + ':' + id) { scrollTo(0, 0); return; }   // Back from the player: the page underneath is as it was, shown from its top (#75)
   const prev = document.body.dataset.view;
   if (!rec) {
-    document.body.dataset.view = 'home'; S.under = null;
+    setView('home'); S.under = null;
     for (const [k, el] of Object.entries({ home: $('#home'), movie: $('#movie'), show: $('#show') })) el.hidden = k !== 'home';
     updateTabs(); setColor(); renderRows(); scrollTo(0, 0);   // #75: every arrival is at the top. To give Back its old place again, scrollTo(0, S.homeY) here and save S.homeY = scrollY before leaving Home (one assignment each)
     if (prev !== 'home') renderStrip();                      // back on Home: the notch drops in if this is its first appearance, else it is simply there
@@ -1564,7 +1565,7 @@ function route() {
 
 /** Make Home the visible page (used under the player for a file that has no title page). */
 function showHomeView() {
-  document.body.dataset.view = 'home'; S.under = null;
+  setView('home'); S.under = null;
   for (const [k, el] of Object.entries({ home: $('#home'), movie: $('#movie'), show: $('#show') })) el.hidden = k !== 'home';
   updateTabs(); setColor(); renderRows(); renderStrip();
 }
@@ -1572,7 +1573,7 @@ function showHomeView() {
 /** Draw a movie or show page and make it the visible one. */
 function showDetail(kind, rec, seasonIdx, back = false) {
   $('#' + kind).dataset.arrive = back ? 'back' : 'fwd';      // the hero's entrance direction, set with the page it belongs to and never changed on a standing page (a changed animation name restarts it)
-  document.body.dataset.view = kind; S.under = kind + ':' + rec.id;
+  setView(kind); S.under = kind + ':' + rec.id;
   for (const [k, el] of Object.entries({ home: $('#home'), movie: $('#movie'), show: $('#show') })) el.hidden = k !== kind;
   updateTabs(); scrollTo(0, 0); setColor(rec.color);
   if (kind === 'movie') openMovie(rec); else openShow(rec, seasonIdx);
@@ -1619,6 +1620,11 @@ async function identify() {
     else { ID.fails++; ID.timer = setTimeout(() => { if (!document.hidden) identify(); }, backoffMs(ID.fails)); }
   } finally { ID.busy = false; }
 }
+/** The footer toggle (#dock) is for Home only (#109): off Home it is display: none in CSS and inert here (no tap, no focus), and while search is open it is inert on Home too. One place decides, so a closing search never wakes a hidden toggle. */
+function syncDock() { $('#dock').inert = dockInert(document.body.dataset.view, document.body.dataset.search === 'open'); }
+/** The one place the view changes: the body's data-view, then the footer that follows it. */
+function setView(v) { document.body.dataset.view = v; syncDock(); }
+
 
 // ----------------------------------------------------------- pull to refresh (v5.3, #34) --
 // A deliberate pull-down on the Home view, from scroll position 0, reloads the app for real (the boot watchdog's routine, window.__kmRefresh: re-fetch the

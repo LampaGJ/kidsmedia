@@ -1636,4 +1636,6 @@ export function atvPopupPlace({ barLeft, barRight, barTop, btnLeft, btnRight, to
   return { width: Math.floor(width), right: Math.round(right), caret: Math.round(caret), maxHeight: Math.max(ATV_POP_MIN_H, Math.floor(barTop - ATV_POP_GAP - ATV_POP_TOP - topLimit)) };
 }
 /** While the Apple TV popup is open the controls layer stays: shown, and no hide clock runs. The page steps through ctlStep as always and then passes the result through this. */
+/** Is the footer toggle (#dock) switched off, for no tap and no focus? Off the main view (a movie page, a show page) always; on Home only while search is open (#109). */
+export const dockInert = (view, searchOpen) => view !== 'home' || searchOpen === true;
 export const ctlHold = (s, held) => (held === true ? { ...s, shown: true, hideAt: null } : s);
