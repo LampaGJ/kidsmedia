@@ -26,6 +26,7 @@ import collections
 import ipaddress
 import json
 import math
+import os
 import re
 import select
 import socket
@@ -356,10 +357,12 @@ def local_addresses() -> list:
 
 
 def listen(seconds: float, listener: Listener, addresses=None, clock=time.monotonic, group=MDNS_GROUP,
-           min_seconds: float = LEAN_MIN_SECONDS, quiet: float = LEAN_QUIET_SECONDS) -> None:
+           min_seconds: float = LEAN_MIN_SECONDS, quiet: float = LEAN_QUIET_SECONDS, until=None) -> None:
     """Ask the network for the Apple TV services and feed every reply to the listener.
 
-    Stops at `seconds`, or earlier: after `min_seconds`, once the answer has not changed for `quiet` seconds.
+    Stops at `seconds`, or earlier: after `min_seconds`, once the answer has not changed for `quiet` seconds, or as soon as
+    until(listener) is true (checked after each reply that was kept). `group` is where the questions go: the multicast group,
+    or one host's address for a unicast lookup.
     One socket per local address, each on its own ephemeral port (so a reply comes straight back, as the repo's mdns-probe
     does, and avahi on the box keeps port 5353 to itself). The questions go out at once and then every second."""
     queries = dns_queries(SERVICE_TYPES, T_PTR)
@@ -393,6 +396,8 @@ def listen(seconds: float, listener: Listener, addresses=None, clock=time.monoto
             for s in readable:
                 data, (source, _port) = s.recvfrom(9000)
                 if listener.feed(source, data):
+                    if until is not None and until(listener):
+                        return
                     answer = listener.answer()
                     if answer != seen:
                         seen, last_change = answer, clock()
@@ -521,6 +526,81 @@ def lean_scan(storage_file: str, seconds: float = LEAN_SCAN_SECONDS) -> dict:
     return lean_devices(listener, storage_file)
 
 
+# --- The play without the whole of pyatv (issue #106) ------------------------------------------------------------
+# A play needs only the Companion protocol, but `import pyatv` loads all five protocols and costs 14 s on the Pi Zero W.
+# When this program can already tell, with the standard library, that the Apple TV answers at its address, is the one asked
+# for, advertises Companion and has credentials in the pairing file, it imports pyatv with only Companion registered (a
+# stub parent package: pyatv/__init__.py runs for real, its protocol list holds one entry). Anything that goes wrong before a
+# command reaches the Apple TV starts again with the full import, so a mistake here cannot leave the feature dead.
+
+LOOKUP_SECONDS = 2.5        # most the unicast lookup of one known Apple TV listens before a play; it stops at once when it has the answer
+
+
+class LeanFallback(Exception):
+    """The lean play cannot go on and has sent nothing to the Apple TV: start again with the full pyatv."""
+
+
+def lookup_device(address: str, device_id: str, seconds: float = LOOKUP_SECONDS):
+    """Ask the one Apple TV at `address` for its services (unicast mDNS, standard library). Its record as discover() gives it,
+    or None if nothing at that address answered. Stops as soon as the record holds `device_id` and Companion."""
+    listener = Listener()
+    listen(seconds, listener, addresses=[""], group=(address, MDNS_GROUP[1]), min_seconds=seconds, quiet=seconds,
+           until=lambda l: any(d["address"] == address and device_id in d["ids"] and d["companion"] for d in discover(l)))
+    return next((d for d in discover(listener) if d["address"] == address), None)
+
+
+def lean_lookup(args):
+    """The record of the Apple TV at --address when a play can take the lean path, else None. It can, when the Apple TV answers
+    the lookup, holds the id asked for, advertises Companion and the pairing file has Companion credentials for it (the same
+    rule as the scan's ready flag). Never raises: if this cannot tell, the full pyatv decides, as before."""
+    if not args.address:
+        return None
+    try:
+        dev = lookup_device(args.address, args.id)
+        if dev is None or args.id not in dev["ids"] or not dev["companion"]:
+            return None
+        has_credentials = next((creds for ids, creds in read_pairing(args.storage) if not ids.isdisjoint(dev["ids"])), False)
+        return dev if has_credentials else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _forget_pyatv() -> None:
+    """Drop every pyatv module, so that the next `import pyatv` starts clean (third-party modules stay loaded: that is the saving)."""
+    for name in [m for m in sys.modules if m == "pyatv" or m.startswith("pyatv.")]:
+        del sys.modules[name]
+
+
+def _load_pyatv_lean():
+    """The same five things as _load_pyatv, from pyatv with only the Companion protocol registered.
+
+    pyatv/__init__.py is run for real, so scan() and connect() are pyatv's own; only `pyatv.protocols` is a stub whose
+    PROTOCOLS has the one entry. The other four protocols, and what only they need, never load. Raises LeanFallback on any
+    failure, after removing what it loaded."""
+    import importlib
+    import importlib.util
+    import types
+    try:
+        spec = importlib.util.find_spec("pyatv")
+        pkg = importlib.util.module_from_spec(spec)
+        sys.modules["pyatv"] = pkg
+        protocols = types.ModuleType("pyatv.protocols")
+        protocols.__path__ = [os.path.join(os.path.dirname(spec.origin), "protocols")]
+        sys.modules["pyatv.protocols"] = protocols
+        from pyatv.const import PowerState, Protocol
+        companion = importlib.import_module("pyatv.protocols.companion")
+        protocols.PROTOCOLS = {Protocol.Companion: types.SimpleNamespace(
+            setup=companion.setup, scan=companion.scan, pair=companion.pair,
+            device_info=companion.device_info, service_info=companion.service_info)}
+        spec.loader.exec_module(pkg)
+        from pyatv import exceptions
+        from pyatv.storage.file_storage import FileStorage
+        return pkg, exceptions, Protocol, PowerState, FileStorage
+    except Exception:  # noqa: BLE001
+        _forget_pyatv()
+        raise LeanFallback("lean import failed") from None
+
+
 def _load_pyatv():
     """Import pyatv late, so this file loads (and its pure functions are tested) without it."""
     import pyatv
@@ -579,19 +659,37 @@ async def _launch(atv, link: str, exc) -> None:
 
 
 async def _play(args) -> dict:
+    if lean_lookup(args) is not None:
+        try:
+            return await _play_with(args, _load_pyatv_lean(), True)
+        except LeanFallback:
+            _forget_pyatv()
+    return await _play_with(args, _load_pyatv(), False)
+
+
+async def _play_with(args, loaded, lean: bool) -> dict:
+    """The launch. `lean`: pyatv holds only Companion, so the Apple TV is looked up by its address (the id was checked by
+    lean_lookup) and anything unexpected before the connect raises LeanFallback."""
     import asyncio
-    pyatv, exc, Protocol, PowerState, FileStorage = _load_pyatv()
+    pyatv, exc, Protocol, PowerState, FileStorage = loaded
     loop = asyncio.get_running_loop()
     storage = FileStorage(args.storage, loop)
     await storage.load()
-    confs = await pyatv.scan(loop, timeout=FIND_SECONDS, identifier=args.id,
-                             hosts=[args.address] if args.address else None, storage=storage)
-    conf = next((c for c in confs if args.id in c.all_identifiers), None)
-    if conf is None:
-        raise Refusal("not_found", "the Apple TV did not answer the lookup")
-    svc = conf.get_service(Protocol.Companion)
-    if svc is None or not svc.credentials:
-        raise Refusal("not_paired", "no Companion credentials for this Apple TV")
+    if lean:
+        confs = await pyatv.scan(loop, timeout=FIND_SECONDS, hosts=[args.address], storage=storage)
+        conf = next((c for c in confs if str(c.address) == args.address), None)
+        svc = conf.get_service(Protocol.Companion) if conf is not None else None
+        if svc is None or not svc.credentials:
+            raise LeanFallback("lean lookup found nothing to connect to")
+    else:
+        confs = await pyatv.scan(loop, timeout=FIND_SECONDS, identifier=args.id,
+                                 hosts=[args.address] if args.address else None, storage=storage)
+        conf = next((c for c in confs if args.id in c.all_identifiers), None)
+        if conf is None:
+            raise Refusal("not_found", "the Apple TV did not answer the lookup")
+        svc = conf.get_service(Protocol.Companion)
+        if svc is None or not svc.credentials:
+            raise Refusal("not_paired", "no Companion credentials for this Apple TV")
     try:
         atv = await pyatv.connect(conf, loop, storage=storage)
     except (exc.AuthenticationError, exc.NoCredentialsError, exc.InvalidCredentialsError):
@@ -683,4 +781,7 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    code = main()
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(code)   # the answer is out and flushed; skip the interpreter's teardown of ~700 modules, which takes 2 to 3 s on the Pi Zero W

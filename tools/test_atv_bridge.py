@@ -287,11 +287,16 @@ class Scan(unittest.TestCase):
 
 
 class Play(unittest.TestCase):
+    """The play with the full pyatv: what runs when the lean play (PlayLean below) cannot tell enough to start."""
+
     def setUp(self):
         for name in ("RETRY_PAUSE_SECONDS",):
             p = mock.patch.object(B, name, 0)
             p.start()
             self.addCleanup(p.stop)
+        p = mock.patch.object(B, "lean_lookup", mock.Mock(return_value=None))
+        p.start()
+        self.addCleanup(p.stop)
 
     def play(self, fake, argv=PLAY):
         return run_cli(argv, fake)
@@ -625,6 +630,186 @@ class LeanScan(unittest.TestCase):
         out = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, timeout=30)
         self.assertEqual(out.stdout.splitlines()[-1], "0 []", out.stderr)
 
+# ---- the play without the whole of pyatv (issue #106) --------------------------------------------------------------
+
+REAL_FORGET = B._forget_pyatv
+LEAN_DEVICE = {"id": "7E:B5:15:82:42:13", "name": "Living Room", "model": "AppleTV11,1", "address": "192.168.68.20",
+               "model_text": "Apple TV 4K (gen 2)", "ids": ["7E:B5:15:82:42:13", "9B27F3A6C410"], "companion": True}
+
+
+class PlayLean(unittest.TestCase):
+    def setUp(self):
+        p = mock.patch.object(B, "RETRY_PAUSE_SECONDS", 0)
+        p.start()
+        self.addCleanup(p.stop)
+        self.full_loader = mock.Mock(side_effect=AssertionError("the full pyatv must not load"))
+        p = mock.patch.object(B, "_load_pyatv", self.full_loader)
+        p.start()
+        self.addCleanup(p.stop)
+        p = mock.patch.object(B, "lean_lookup", mock.Mock(return_value=LEAN_DEVICE))
+        p.start()
+        self.addCleanup(p.stop)
+        p = mock.patch.object(B, "_forget_pyatv", mock.Mock())
+        self.forget = p.start()
+        self.addCleanup(p.stop)
+
+    def play(self, lean, full=None, argv=PLAY):
+        loader = mock.Mock(side_effect=lean) if isinstance(lean, BaseException) else lean
+        with mock.patch.object(B, "_load_pyatv_lean", loader):
+            if full is not None:
+                with mock.patch.object(B, "_load_pyatv", full):
+                    return run_cli(argv)
+            return run_cli(argv)
+
+    def test_the_launch_is_the_same_and_pyatv_is_asked_for_the_address_only(self):
+        atv = Atv()
+        lean = FakePyatv([Conf()], atv)
+        rc, doc, raw = self.play(lean)
+        self.assertEqual((rc, doc), (0, {"ok": True, "device": "Living Room"}))
+        self.assertEqual(atv.launches, [B.deep_link(URL, 123.9)])
+        self.assertEqual(atv.closed, 1)
+        self.assertEqual((lean.scans[0]["identifier"], lean.scans[0]["hosts"]), (None, ["192.168.68.20"]))
+        self.assertEqual(lean.connects, ["7E:B5:15:82:42:13"])
+        self.full_loader.assert_not_called()
+        self.assertNotIn(SECRET, raw)
+
+    def test_a_failed_lean_import_starts_again_with_the_full_pyatv(self):
+        atv = Atv()
+        full = FakePyatv([Conf()], atv)
+        rc, doc, _ = self.play(B.LeanFallback("lean import failed"), full)
+        self.assertEqual((rc, doc), (0, {"ok": True, "device": "Living Room"}))
+        self.assertEqual(atv.launches, [B.deep_link(URL, 123.9)])
+        self.assertEqual(full.scans[0]["identifier"], "7E:B5:15:82:42:13")
+
+    def test_nothing_found_by_address_starts_again_with_the_full_pyatv_and_forgets_the_lean_modules(self):
+        lean, atv = FakePyatv([]), Atv()
+        full = FakePyatv([Conf()], atv)
+        rc, doc, _ = self.play(lean, full)
+        self.assertEqual((rc, doc["ok"]), (0, True))
+        self.assertEqual(lean.connects, [])
+        self.forget.assert_called()
+        self.assertEqual(len(atv.launches), 1)
+
+    def test_no_credentials_in_the_lean_conf_is_never_answered_not_paired_by_the_lean_path(self):
+        lean = FakePyatv([Conf(creds=None)])
+        atv = Atv()
+        full = FakePyatv([Conf()], atv)
+        rc, doc, _ = self.play(lean, full)
+        self.assertEqual((rc, doc["ok"]), (0, True))
+        self.assertEqual(lean.connects, [])
+        self.assertEqual(len(atv.launches), 1)
+
+    def test_a_full_pyatv_that_also_finds_nothing_says_not_found_as_before(self):
+        rc, doc, _ = self.play(FakePyatv([]), FakePyatv([]))
+        self.assertEqual((rc, doc["error"]), (1, "not_found"))
+
+    def test_after_the_connect_started_there_is_no_second_try_with_the_full_pyatv(self):
+        for error, expected in ((Err.AuthenticationError("x"), "not_paired"), (RuntimeError("boom"), "unreachable")):
+            rc, doc, _ = self.play(FakePyatv([Conf()], connect_error=error))
+            self.assertEqual((rc, doc["error"]), (1, expected))
+        atv = Atv(refuse_first=2)
+        rc, doc, _ = self.play(FakePyatv([Conf()], atv))
+        self.assertEqual((rc, doc["error"]), (1, "unreachable"))
+        self.assertEqual(len(atv.launches), 2)
+        self.full_loader.assert_not_called()
+
+    def test_infuse_missing_is_answered_by_the_lean_path_too(self):
+        rc, doc, _ = self.play(FakePyatv([Conf()], Atv(installed=("com.apple.TVMusic",))))
+        self.assertEqual((rc, doc["error"]), (1, "infuse_missing"))
+
+    def test_a_lookup_that_cannot_tell_leaves_everything_to_the_full_pyatv(self):
+        full = FakePyatv([Conf()], Atv())
+        lean_loader = mock.Mock(side_effect=AssertionError("the lean pyatv must not load"))
+        with mock.patch.object(B, "lean_lookup", mock.Mock(return_value=None)), mock.patch.object(B, "_load_pyatv_lean", lean_loader):
+            with mock.patch.object(B, "_load_pyatv", full):
+                rc, doc, _ = run_cli(PLAY)
+        self.assertEqual((rc, doc["ok"]), (0, True))
+        lean_loader.assert_not_called()
+
+    def test_a_failed_lean_import_forgets_what_it_loaded_and_says_so(self):
+        loaded = {"pyatv": types.ModuleType("pyatv"), "pyatv.core": types.ModuleType("pyatv.core"),
+                  "pyatv_other": types.ModuleType("pyatv_other"), "aiohttp": types.ModuleType("aiohttp")}
+        with mock.patch.dict(sys.modules, loaded), mock.patch("importlib.util.find_spec", side_effect=ImportError("no pyatv")), \
+                mock.patch.object(B, "_forget_pyatv", REAL_FORGET):
+            with self.assertRaises(B.LeanFallback):
+                B._load_pyatv_lean()
+            self.assertNotIn("pyatv", sys.modules)
+            self.assertNotIn("pyatv.core", sys.modules)
+            self.assertIn("pyatv_other", sys.modules)
+            self.assertIn("aiohttp", sys.modules)
+
+
+class LeanLookup(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.args = types.SimpleNamespace(address="192.168.68.20", id="7E:B5:15:82:42:13", storage=os.path.join(self.tmp.name, "pyatv.conf"))
+
+    def pair(self, creds=FAKE_CREDENTIALS, ident="9B27F3A6C410"):
+        write_pairing(self.tmp.name, [{"protocols": {"companion": {"identifier": ident, "credentials": creds}}}])
+
+    def lookup(self, device=LEAN_DEVICE):
+        with mock.patch.object(B, "lookup_device", mock.Mock(return_value=device)) as m:
+            return B.lean_lookup(self.args), m
+
+    def test_a_device_that_answers_with_its_id_and_companion_and_credentials_is_lean(self):
+        self.pair()
+        dev, m = self.lookup()
+        self.assertEqual(dev, LEAN_DEVICE)
+        m.assert_called_once_with("192.168.68.20", "7E:B5:15:82:42:13")
+
+    def test_every_thing_that_is_missing_leaves_it_to_the_full_pyatv(self):
+        self.pair()
+        self.assertIsNone(self.lookup(None)[0])                                              # nothing answered
+        self.assertIsNone(self.lookup(dict(LEAN_DEVICE, ids=["AA:BB:CC:DD:EE:FF"]))[0])      # another device is there now
+        self.assertIsNone(self.lookup(dict(LEAN_DEVICE, companion=False))[0])                # no Companion service
+        self.pair(creds="")
+        self.assertIsNone(self.lookup()[0])                                                  # no credentials
+        self.pair(ident="0000")
+        self.assertIsNone(self.lookup()[0])                                                  # credentials are for another device
+        os.remove(self.args.storage)
+        self.assertIsNone(self.lookup()[0])                                                  # no pairing file at all
+        self.args.address = None
+        self.assertIsNone(self.lookup()[0])                                                  # no address to ask
+
+    def test_it_never_raises(self):
+        self.pair()
+        with mock.patch.object(B, "lookup_device", mock.Mock(side_effect=OSError("Errno 65"))):
+            self.assertIsNone(B.lean_lookup(self.args))
+        with open(self.args.storage, "w", encoding="utf-8") as fh:
+            fh.write("{broken")
+        self.assertIsNone(self.lookup()[0])
+
+    def test_lookup_device_asks_one_host_and_stops_when_it_has_the_id_and_companion(self):
+        dev = dict(ground_truth()[1], address="127.0.0.1")
+        packets = apple_tv_packets(dev)
+        responder = LoopbackResponder(packets)
+        responder.start()
+        self.addCleanup(responder.sock.close)
+        self.addCleanup(responder.stop.set)
+        t = time.monotonic()
+        with mock.patch.object(B, "MDNS_GROUP", ("224.0.0.251", responder.group[1])), mock.patch.object(B, "local_addresses", return_value=[]):
+            got = B.lookup_device("127.0.0.1", dev["id"], seconds=3)
+        self.assertLess(time.monotonic() - t, 1.5)
+        self.assertEqual((got["id"], got["name"], got["companion"]), (dev["id"], dev["name"], True))
+        self.assertIn(dev["id"], got["ids"])
+
+    def test_lookup_device_returns_none_when_nobody_answers(self):
+        responder = LoopbackResponder([])
+        responder.start()
+        self.addCleanup(responder.sock.close)
+        self.addCleanup(responder.stop.set)
+        with mock.patch.object(B, "MDNS_GROUP", ("224.0.0.251", responder.group[1])):
+            self.assertIsNone(B.lookup_device("127.0.0.1", "7E:B5:15:82:42:13", seconds=0.4))
+
+    def test_forget_pyatv_leaves_the_other_modules_alone(self):
+        keep = {"pyatv_x": types.ModuleType("pyatv_x"), "aiohttp": types.ModuleType("aiohttp")}
+        gone = {"pyatv": types.ModuleType("pyatv"), "pyatv.interface": types.ModuleType("pyatv.interface")}
+        with mock.patch.dict(sys.modules, {**keep, **gone}):
+            B._forget_pyatv()
+            self.assertEqual(sorted(m for m in sys.modules if m.startswith("pyatv")), ["pyatv_x"])
+            self.assertIn("aiohttp", sys.modules)
+
 
 class LoopbackResponder(threading.Thread):
     """Stands in for the multicast group: answers every question from one datagram socket with canned replies."""
@@ -682,6 +867,15 @@ class Listen(unittest.TestCase):
         self.run_listen([], seconds=0.3, min_seconds=0.1, quiet=0.1)
         if before is not None:
             self.assertLessEqual(len(os.listdir("/dev/fd")), before + 2)    # the responder's own socket is the only new one
+
+
+class Exit(unittest.TestCase):
+    def test_the_script_prints_one_flushed_json_line_and_exits_with_the_code_without_the_interpreter_teardown(self):
+        for argv, code, ok in (([], 1, False), (["play", "--id", "7EB515824213", "--url", "http://evil.example/x.mp4"], 1, False)):
+            out = subprocess.run([sys.executable, "-I", os.path.join(HERE, "atv_bridge.py"), *argv], capture_output=True, text=True, timeout=30)
+            lines = out.stdout.splitlines()
+            self.assertEqual((out.returncode, len(lines), json.loads(lines[0])["ok"]), (code, 1, ok), out.stderr)
+            self.assertEqual(out.stderr, "")
 
 
 class Hygiene(unittest.TestCase):
