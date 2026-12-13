@@ -101,8 +101,9 @@ protobuf, zeroconf, requests and pyatv's own protocol modules.
   imports only the Companion protocol through a stand-in parent package. Any failure before the connect falls back to the full
   import. This saves about 1 s of the import (12.0 s to 10.9 s, median of five interleaved runs). The bridge also ends with
   `os._exit` after flushing its output, so the process no longer spends about 3 s winding down after the launch (about 1.8 s now).
-- **Not proven:** a real play. The launch path is tested against a stub only, because the box has no pairing file yet. The owner's
-  first real play shows whether the Companion-only path connects; if it does not, the fallback runs the old path.
+- **Not proven:** a real play. The launch path is tested against a stub only. The box has pairings for the Projector and Basement
+  Apple TVs since 2026-12-12, but nothing has been played yet. The owner's first real play shows whether the Companion-only path
+  connects; if it does not, the fallback runs the old path.
 
 ## Turning it on (the owner, two commands)
 
@@ -111,6 +112,18 @@ protobuf, zeroconf, requests and pyatv's own protocol modules.
 2. `tools/atv-credentials.sh copy-from <user@host-of-the-Pi-that-already-paired>` copies that Pi's `~/.pyatv.conf` to the box.
    Or pair fresh: `tools/atv-credentials.sh pair <id>` (the id is in the player's list or in `atvremote scan` output), then type the
    PIN the Apple TV shows. Run both on the Mac.
+
+**Reading the PIN without the remote (measured 2026-12-12).** Xcode on the Mac already knows every Apple TV that was ever paired
+with it, so `xcrun devicectl device capture screenshot --device "<name>" --destination <file>.png` takes a screenshot of that TV
+(`xcrun devicectl list devices` names them). Start `tools/atv-credentials.sh pair <id>`; when it prints "Enter PIN on screen:" the
+TV shows "Authenticate, your authentication code is:" and four digits; a screenshot shows them and you type them in. The capture
+fails while the TV sleeps or its HDMI output is off ("Display reports zero-sized native size"); a pairing wakes the TV, which took
+up to 25 s for the Basement one. A tvOS keyboard (a "Password" field) left open on the TV hides the PIN screen: press Back on its
+remote first. The PNG is 4K and about 19 MB, so shrink it before looking at it (`sips -Z 1400 -s format jpeg in.png --out out.jpg`).
+
+**Pinned for a reason:** `tools/atv-requirements.txt` holds `srptools==1.0.1`. srptools 2.0 made an argument keyword-only that pyatv
+0.18.0 passes positionally, so a pairing with 2.0 fails after the PIN with "SRPClientSession.__init__() takes 2 positional
+arguments but 3 were given". Playing does not use SRP. `tools/test_atv_requirements.py` fails if the pin moves to 2.x.
 
 The file lands at `/srv/state/pyatv.conf`, owner `kidsmediastate`, mode 600. It is never printed. `./deploy.sh --verify` then runs
 the read-only checks (the venv, a real scan, the endpoint). Nothing in the checks plays a film.
