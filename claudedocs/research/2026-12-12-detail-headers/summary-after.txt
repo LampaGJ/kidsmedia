@@ -1,0 +1,269 @@
+ok   R1 no overlap                            768x1024 show-short          none
+ok   R2 one left edge                         768x1024 show-short          margin 38.4, {"poster":38.39,"controls":38.39,"firstCard":38.39,"alts":null,"actions":207.34}
+ok   R2 one right edge                        768x1024 show-short          margin 729.6, {"controls":729.61,"grid":729.61,"alts":null,"actions":729.61}
+ok   R3 facts whole, plain text               768x1024 show-short          lines 1, inside [], dangling dash [], pills 0
+ok   R4 primary label whole                   768x1024 show-short          resume "PLAYS01E02" 420x74.25 sub {"text":"S01E02","lines":1} []
+ok   R4 icon buttons one size, none faded     768x1024 show-short          sizes [[61.2,74.3]], faded 0, restart absent
+ok   R5 controls row above the grid on its margins 768x1024 show-short          ctrl 38.39-729.61 top 344.06, grid 38.39-729.61, poster bottom 328.7
+ok   R6 gaps <= 2 units                       768x1024 show-short          unit 15.36, max 29.4; title>facts 15.4, facts>actions 15.4, actions>controls 29.4, controls>firstRow 15.4; header-to-next 15.4; slack beside poster 28.1
+ok   title lines (info: <= 3)                 768x1024 show-short          1 lines at 38.400002px
+ok   R1 no overlap                            768x1024 show-trek           none
+ok   R2 one left edge                         768x1024 show-trek           margin 38.4, {"poster":38.39,"controls":38.39,"firstCard":38.39,"alts":null,"actions":207.34}
+ok   R2 one right edge                        768x1024 show-trek           margin 729.6, {"controls":729.61,"grid":729.61,"alts":null,"actions":729.61}
+ok   R3 facts whole, plain text               768x1024 show-trek           lines 1, inside [], dangling dash [], pills 0
+ok   R4 primary label whole                   768x1024 show-trek           resume "PLAYS02E01" 420x74.25 sub {"text":"S02E01","lines":1} []
+ok   R4 icon buttons one size, none faded     768x1024 show-trek           sizes [[61.2,74.3]], faded 0, restart absent
+ok   R5 controls row above the grid on its margins 768x1024 show-trek           ctrl 38.39-729.61 top 356.28, grid 38.39-729.61, poster bottom 334.81
+ok   R6 gaps <= 2 units                       768x1024 show-trek           unit 15.36, max 15.4; title>facts 15.4, facts>actions 15.4, actions>controls 15.4, controls>firstRow 15.4; header-to-next 15.4; slack beside poster -12.2
+ok   title lines (info: <= 3)                 768x1024 show-trek           2 lines at 38.400002px
+ok   R1 no overlap                            768x1024 show-tmnt           none
+ok   R2 one left edge                         768x1024 show-tmnt           margin 38.4, {"poster":38.39,"controls":38.39,"firstCard":38.39,"alts":null,"actions":207.34}
+ok   R2 one right edge                        768x1024 show-tmnt           margin 729.6, {"controls":729.61,"grid":729.61,"alts":null,"actions":729.61}
+ok   R3 facts whole, plain text               768x1024 show-tmnt           lines 1, inside [], dangling dash [], pills 0
+ok   R4 primary label whole                   768x1024 show-tmnt           resume "PLAYS01E03" 420x74.25 sub {"text":"S01E03","lines":1} []
+ok   R4 icon buttons one size, none faded     768x1024 show-tmnt           sizes [[61.2,74.3]], faded 0, restart absent
+ok   R5 controls row above the grid on its margins 768x1024 show-tmnt           ctrl 38.39-729.61 top 389.94, grid 38.39-729.61, poster bottom 351.64
+ok   R6 gaps <= 2 units                       768x1024 show-tmnt           unit 15.36, max 15.4; title>facts 15.4, facts>actions 15.4, actions>controls 15.4, controls>firstRow 15.4; header-to-next 15.4; slack beside poster -45.9
+ok   title lines (info: <= 3)                 768x1024 show-tmnt           3 lines at 36.343227px
+ok   R1 no overlap                            768x1024 movie-short         none
+ok   R2 one left edge                         768x1024 movie-short         margin 38.4, {"poster":38.39,"controls":null,"firstCard":null,"alts":null,"actions":307.19}
+ok   R2 one right edge                        768x1024 movie-short         margin 729.6, {"controls":null,"grid":null,"alts":null,"actions":729.61}
+ok   R3 facts whole, plain text               768x1024 movie-short         lines 1, inside [], dangling dash [], pills 0
+ok   R4 primary label whole                   768x1024 movie-short         mplay "PLAYat 1:01" 202.86x74.25 sub {"text":"at 1:01","lines":1} []
+ok   R4 icon buttons one size, none faded     768x1024 movie-short         sizes [[61.2,74.3],[61.2,74.3],[61.2,74.3]], faded 0, restart shown
+ok   R6 gaps <= 2 units                       768x1024 movie-short         unit 15.36, max 15.4; title>facts 15.4, facts>actions 15.4; header-to-next null; slack beside poster 177.8
+ok   title lines (info: <= 3)                 768x1024 movie-short         1 lines at 38.400002px
+ok   R1 no overlap                            768x1024 movie-toaster       none
+ok   R2 one left edge                         768x1024 movie-toaster       margin 38.4, {"poster":38.39,"controls":null,"firstCard":null,"alts":307.19,"actions":307.19}
+ok   R2 one right edge                        768x1024 movie-toaster       margin 729.6, {"controls":null,"grid":null,"alts":729.61,"actions":729.61}
+ok   R2 movie other files: left = actions left, right = page margin 768x1024 movie-toaster       alts 307.19-729.61, actions 307.19, margin 729.6
+ok   R3 facts whole, plain text               768x1024 movie-toaster       lines 2, inside [], dangling dash [], pills 0
+ok   R4 primary label whole                   768x1024 movie-toaster       mplay "PLAYat 1:01" 202.86x74.25 sub {"text":"at 1:01","lines":1} []
+ok   R4 icon buttons one size, none faded     768x1024 movie-toaster       sizes [[61.2,74.3],[61.2,74.3],[61.2,74.3]], faded 0, restart shown
+ok   R6 gaps <= 2 units                       768x1024 movie-toaster       unit 15.36, max 15.4; title>facts 15.4, facts>actions 15.4, actions>alts 15.4; header-to-next -67.4; slack beside poster 82.2
+ok   title lines (info: <= 3)                 768x1024 movie-toaster       3 lines at 33.545265px
+ok   R1 no overlap                            768x1024 movie-narnia        none
+ok   R2 one left edge                         768x1024 movie-narnia        margin 38.4, {"poster":38.39,"controls":null,"firstCard":null,"alts":null,"actions":307.19}
+ok   R2 one right edge                        768x1024 movie-narnia        margin 729.6, {"controls":null,"grid":null,"alts":null,"actions":729.61}
+ok   R3 facts whole, plain text               768x1024 movie-narnia        lines 2, inside [], dangling dash [], pills 0
+ok   R4 primary label whole                   768x1024 movie-narnia        mplay "PLAYat 1:01" 202.86x74.25 sub {"text":"at 1:01","lines":1} []
+ok   R4 icon buttons one size, none faded     768x1024 movie-narnia        sizes [[61.2,74.3],[61.2,74.3],[61.2,74.3]], faded 0, restart shown
+ok   R6 gaps <= 2 units                       768x1024 movie-narnia        unit 15.36, max 15.4; title>facts 15.4, facts>actions 15.4; header-to-next null; slack beside poster 101.2
+ok   title lines (info: <= 3)                 768x1024 movie-narnia        3 lines at 27.682987px
+ok   R1 no overlap                            768x1024 show-tmnt-fresh     none
+ok   R2 one left edge                         768x1024 show-tmnt-fresh     margin 38.4, {"poster":38.39,"controls":38.39,"firstCard":38.39,"alts":null,"actions":207.34}
+ok   R2 one right edge                        768x1024 show-tmnt-fresh     margin 729.6, {"controls":729.61,"grid":729.61,"alts":null,"actions":729.61}
+ok   R3 facts whole, plain text               768x1024 show-tmnt-fresh     lines 1, inside [], dangling dash [], pills 0
+ok   R4 primary label whole                   768x1024 show-tmnt-fresh     restart "Random" 420x72 sub null []
+ok   R4 icon buttons one size, none faded     768x1024 show-tmnt-fresh     sizes [], faded 0, restart absent
+ok   R5 controls row above the grid on its margins 768x1024 show-tmnt-fresh     ctrl 38.39-729.61 top 387.69, grid 38.39-729.61, poster bottom 350.52
+ok   R6 gaps <= 2 units                       768x1024 show-tmnt-fresh     unit 15.36, max 15.4; title>facts 15.4, facts>actions 15.4, actions>controls 15.4, controls>firstRow 15.4; header-to-next 15.4; slack beside poster -43.6
+ok   title lines (info: <= 3)                 768x1024 show-tmnt-fresh     3 lines at 36.343227px
+ok   R1 no overlap                            768x1024 movie-short-fresh   none
+ok   R2 one left edge                         768x1024 movie-short-fresh   margin 38.4, {"poster":38.39,"controls":null,"firstCard":null,"alts":null,"actions":307.19}
+ok   R2 one right edge                        768x1024 movie-short-fresh   margin 729.6, {"controls":null,"grid":null,"alts":null,"actions":729.61}
+ok   R3 facts whole, plain text               768x1024 movie-short-fresh   lines 1, inside [], dangling dash [], pills 0
+ok   R4 primary label whole                   768x1024 movie-short-fresh   mplay "Play" 276.05x72 sub null []
+ok   R4 icon buttons one size, none faded     768x1024 movie-short-fresh   sizes [[61.2,72],[61.2,72]], faded 0, restart absent
+ok   R4 Restart hidden when nothing to restart 768x1024 movie-short-fresh   restartPresent false
+ok   R6 gaps <= 2 units                       768x1024 movie-short-fresh   unit 15.36, max 15.4; title>facts 15.4, facts>actions 15.4; header-to-next null; slack beside poster 180.1
+ok   title lines (info: <= 3)                 768x1024 movie-short-fresh   1 lines at 38.400002px
+ok   R1 no overlap                            1024x768 show-short          none
+ok   R2 one left edge                         1024x768 show-short          margin 40, {"poster":40,"controls":40,"firstCard":40,"alts":null,"actions":225.59}
+ok   R2 one right edge                        1024x768 show-short          margin 984, {"controls":984,"grid":984,"alts":null,"actions":984}
+ok   R3 facts whole, plain text               1024x768 show-short          lines 1, inside [], dangling dash [], pills 0
+ok   R4 primary label whole                   1024x768 show-short          resume "PLAYS01E02" 420x91.89 sub {"text":"S01E02","lines":1} []
+ok   R4 icon buttons one size, none faded     1024x768 show-short          sizes [[74.8,91.9]], faded 0, restart absent
+ok   R5 controls row above the grid on its margins 1024x768 show-short          ctrl 40-984 top 368.39, grid 40-984, poster bottom 352.39
+ok   R6 gaps <= 2 units                       1024x768 show-short          unit 16, max 21.4; title>facts 16, facts>actions 16, actions>controls 21.4, controls>firstRow 16; header-to-next 16; slack beside poster 10.9
+ok   first episode row visible at 1024x768    1024x768 show-short          card top 456.39 of 768; visible 312 px
+ok   title lines (info: <= 3)                 1024x768 show-short          1 lines at 51.200001px
+ok   R1 no overlap                            1024x768 show-trek           none
+ok   R2 one left edge                         1024x768 show-trek           margin 40, {"poster":40,"controls":40,"firstCard":40,"alts":null,"actions":225.59}
+ok   R2 one right edge                        1024x768 show-trek           margin 984, {"controls":984,"grid":984,"alts":null,"actions":984}
+ok   R3 facts whole, plain text               1024x768 show-trek           lines 1, inside [], dangling dash [], pills 0
+ok   R4 primary label whole                   1024x768 show-trek           resume "PLAYS02E01" 420x91.89 sub {"text":"S02E01","lines":1} []
+ok   R4 icon buttons one size, none faded     1024x768 show-trek           sizes [[74.8,91.9]], faded 0, restart absent
+ok   R5 controls row above the grid on its margins 1024x768 show-trek           ctrl 40-984 top 411.27, grid 40-984, poster bottom 373.83
+ok   R6 gaps <= 2 units                       1024x768 show-trek           unit 16, max 16.0; title>facts 16, facts>actions 16, actions>controls 16, controls>firstRow 16; header-to-next 16; slack beside poster -42.9
+ok   first episode row visible at 1024x768    1024x768 show-trek           card top 499.27 of 768; visible 269 px
+ok   title lines (info: <= 3)                 1024x768 show-trek           2 lines at 51.200001px
+ok   R1 no overlap                            1024x768 show-tmnt           none
+ok   R2 one left edge                         1024x768 show-tmnt           margin 40, {"poster":40,"controls":40,"firstCard":40,"alts":null,"actions":225.59}
+ok   R2 one right edge                        1024x768 show-tmnt           margin 984, {"controls":984,"grid":984,"alts":null,"actions":984}
+ok   R3 facts whole, plain text               1024x768 show-tmnt           lines 1, inside [], dangling dash [], pills 0
+ok   R4 primary label whole                   1024x768 show-tmnt           resume "PLAYS01E03" 420x91.89 sub {"text":"S01E03","lines":1} []
+ok   R4 icon buttons one size, none faded     1024x768 show-tmnt           sizes [[74.8,91.9]], faded 0, restart absent
+ok   R5 controls row above the grid on its margins 1024x768 show-tmnt           ctrl 40-984 top 411.27, grid 40-984, poster bottom 373.83
+ok   R6 gaps <= 2 units                       1024x768 show-tmnt           unit 16, max 16.0; title>facts 16, facts>actions 16, actions>controls 16, controls>firstRow 16; header-to-next 16; slack beside poster -42.9
+ok   first episode row visible at 1024x768    1024x768 show-tmnt           card top 499.27 of 768; visible 269 px
+ok   title lines (info: <= 3)                 1024x768 show-tmnt           2 lines at 51.200001px
+ok   R1 no overlap                            1024x768 movie-short         none
+ok   R2 one left edge                         1024x768 movie-short         margin 40, {"poster":40,"controls":null,"firstCard":null,"alts":null,"actions":420.16}
+ok   R2 one right edge                        1024x768 movie-short         margin 984, {"controls":null,"grid":null,"alts":null,"actions":984}
+ok   R3 facts whole, plain text               1024x768 movie-short         lines 1, inside [], dangling dash [], pills 0
+ok   R4 primary label whole                   1024x768 movie-short         mplay "PLAYat 1:01" 303.45x91.89 sub {"text":"at 1:01","lines":1} []
+ok   R4 icon buttons one size, none faded     1024x768 movie-short         sizes [[74.8,91.9],[74.8,91.9],[74.8,91.9]], faded 0, restart shown
+ok   R6 gaps <= 2 units                       1024x768 movie-short         unit 16, max 16.0; title>facts 16, facts>actions 16; header-to-next null; slack beside poster 302.7
+ok   title lines (info: <= 3)                 1024x768 movie-short         1 lines at 51.200001px
+ok   R1 no overlap                            1024x768 movie-toaster       none
+ok   R2 one left edge                         1024x768 movie-toaster       margin 40, {"poster":40,"controls":null,"firstCard":null,"alts":420.16,"actions":420.16}
+ok   R2 one right edge                        1024x768 movie-toaster       margin 984, {"controls":null,"grid":null,"alts":984,"actions":984}
+ok   R2 movie other files: left = actions left, right = page margin 1024x768 movie-toaster       alts 420.16-984, actions 420.16, margin 984
+ok   R3 facts whole, plain text               1024x768 movie-toaster       lines 1, inside [], dangling dash [], pills 0
+ok   R4 primary label whole                   1024x768 movie-toaster       mplay "PLAYat 1:01" 303.45x91.89 sub {"text":"at 1:01","lines":1} []
+ok   R4 icon buttons one size, none faded     1024x768 movie-toaster       sizes [[74.8,91.9],[74.8,91.9],[74.8,91.9]], faded 0, restart shown
+ok   R6 gaps <= 2 units                       1024x768 movie-toaster       unit 16, max 16.0; title>facts 16, facts>actions 16, actions>alts 16; header-to-next -157.5; slack beside poster 263
+ok   title lines (info: <= 3)                 1024x768 movie-toaster       2 lines at 44.775826px
+ok   R1 no overlap                            1024x768 movie-narnia        none
+ok   R2 one left edge                         1024x768 movie-narnia        margin 40, {"poster":40,"controls":null,"firstCard":null,"alts":null,"actions":420.16}
+ok   R2 one right edge                        1024x768 movie-narnia        margin 984, {"controls":null,"grid":null,"alts":null,"actions":984}
+ok   R3 facts whole, plain text               1024x768 movie-narnia        lines 1, inside [], dangling dash [], pills 0
+ok   R4 primary label whole                   1024x768 movie-narnia        mplay "PLAYat 1:01" 303.45x91.89 sub {"text":"at 1:01","lines":1} []
+ok   R4 icon buttons one size, none faded     1024x768 movie-narnia        sizes [[74.8,91.9],[74.8,91.9],[74.8,91.9]], faded 0, restart shown
+ok   R6 gaps <= 2 units                       1024x768 movie-narnia        unit 16, max 16.0; title>facts 16, facts>actions 16; header-to-next null; slack beside poster 241.3
+ok   title lines (info: <= 3)                 1024x768 movie-narnia        3 lines at 36.950924px
+ok   R1 no overlap                            1024x768 show-tmnt-fresh     none
+ok   R2 one left edge                         1024x768 show-tmnt-fresh     margin 40, {"poster":40,"controls":40,"firstCard":40,"alts":null,"actions":225.59}
+ok   R2 one right edge                        1024x768 show-tmnt-fresh     margin 984, {"controls":984,"grid":984,"alts":null,"actions":984}
+ok   R3 facts whole, plain text               1024x768 show-tmnt-fresh     lines 1, inside [], dangling dash [], pills 0
+ok   R4 primary label whole                   1024x768 show-tmnt-fresh     restart "Random" 420x88 sub null []
+ok   R4 icon buttons one size, none faded     1024x768 show-tmnt-fresh     sizes [], faded 0, restart absent
+ok   R5 controls row above the grid on its margins 1024x768 show-tmnt-fresh     ctrl 40-984 top 407.38, grid 40-984, poster bottom 371.88
+ok   R6 gaps <= 2 units                       1024x768 show-tmnt-fresh     unit 16, max 16.0; title>facts 16, facts>actions 16, actions>controls 16, controls>firstRow 16; header-to-next 16; slack beside poster -39
+ok   first episode row visible at 1024x768    1024x768 show-tmnt-fresh     card top 495.38 of 768; visible 273 px
+ok   title lines (info: <= 3)                 1024x768 show-tmnt-fresh     2 lines at 51.200001px
+ok   R1 no overlap                            1024x768 movie-short-fresh   none
+ok   R2 one left edge                         1024x768 movie-short-fresh   margin 40, {"poster":40,"controls":null,"firstCard":null,"alts":null,"actions":420.16}
+ok   R2 one right edge                        1024x768 movie-short-fresh   margin 984, {"controls":null,"grid":null,"alts":null,"actions":984}
+ok   R3 facts whole, plain text               1024x768 movie-short-fresh   lines 1, inside [], dangling dash [], pills 0
+ok   R4 primary label whole                   1024x768 movie-short-fresh   mplay "Play" 390.25x88 sub null []
+ok   R4 icon buttons one size, none faded     1024x768 movie-short-fresh   sizes [[74.8,88],[74.8,88]], faded 0, restart absent
+ok   R4 Restart hidden when nothing to restart 1024x768 movie-short-fresh   restartPresent false
+ok   R6 gaps <= 2 units                       1024x768 movie-short-fresh   unit 16, max 16.0; title>facts 16, facts>actions 16; header-to-next null; slack beside poster 306.6
+ok   title lines (info: <= 3)                 1024x768 movie-short-fresh   1 lines at 51.200001px
+ok   R1 no overlap                            390x844 show-short           none
+ok   R2 one left edge                         390x844 show-short           margin 24, {"poster":24,"controls":24,"firstCard":24,"alts":null,"actions":24}
+ok   R2 one right edge                        390x844 show-short           margin 366, {"controls":366,"grid":366,"alts":null,"actions":366}
+ok   R3 facts whole, plain text               390x844 show-short           lines 2, inside [], dangling dash [], pills 0
+ok   R4 primary label whole                   390x844 show-short           resume "PLAYS01E02" 282x72 sub {"text":"S01E02","lines":1} []
+ok   R4 icon buttons one size, none faded     390x844 show-short           sizes [[52,72]], faded 0, restart absent
+ok   R5 controls row above the grid on its margins 390x844 show-short           ctrl 24-366 top 343.11, grid 24-366, poster bottom 243.11
+ok   R6 gaps <= 2 units                       390x844 show-short           unit 14, max 26.5; title>facts 14, facts>actions 26.5, actions>controls 14, controls>firstRow 14; header-to-next 14; slack beside poster -73.5
+ok   title lines (info: <= 3)                 390x844 show-short           1 lines at 30px
+ok   R1 no overlap                            390x844 show-trek            none
+ok   R2 one left edge                         390x844 show-trek            margin 24, {"poster":24,"controls":24,"firstCard":24,"alts":null,"actions":24}
+ok   R2 one right edge                        390x844 show-trek            margin 366, {"controls":366,"grid":366,"alts":null,"actions":366}
+ok   R3 facts whole, plain text               390x844 show-trek            lines 2, inside [], dangling dash [], pills 0
+ok   R4 primary label whole                   390x844 show-trek            resume "PLAYS02E01" 282x72 sub {"text":"S02E01","lines":1} []
+ok   R4 icon buttons one size, none faded     390x844 show-trek            sizes [[52,72]], faded 0, restart absent
+ok   R5 controls row above the grid on its margins 390x844 show-trek            ctrl 24-366 top 381.03, grid 24-366, poster bottom 262.06
+ok   R6 gaps <= 2 units                       390x844 show-trek            unit 14, max 14.0; title>facts 14, facts>actions 14, actions>controls 14, controls>firstRow 14; header-to-next 14; slack beside poster -123.9
+ok   title lines (info: <= 3)                 390x844 show-trek            3 lines at 30px
+ok   R1 no overlap                            390x844 show-tmnt            none
+ok   R2 one left edge                         390x844 show-tmnt            margin 24, {"poster":24,"controls":24,"firstCard":24,"alts":null,"actions":24}
+ok   R2 one right edge                        390x844 show-tmnt            margin 366, {"controls":366,"grid":366,"alts":null,"actions":366}
+ok   R3 facts whole, plain text               390x844 show-tmnt            lines 2, inside [], dangling dash [], pills 0
+ok   R4 primary label whole                   390x844 show-tmnt            resume "PLAYS01E03" 282x72 sub {"text":"S01E03","lines":1} []
+ok   R4 icon buttons one size, none faded     390x844 show-tmnt            sizes [[52,72]], faded 0, restart absent
+ok   R5 controls row above the grid on its margins 390x844 show-tmnt            ctrl 24-366 top 355.17, grid 24-366, poster bottom 249.14
+ok   R6 gaps <= 2 units                       390x844 show-tmnt            unit 14, max 14.0; title>facts 14, facts>actions 14, actions>controls 14, controls>firstRow 14; header-to-next 14; slack beside poster -98.1
+ok   title lines (info: <= 3)                 390x844 show-tmnt            3 lines at 22px
+ok   R1 no overlap                            390x844 movie-short          none
+ok   R2 one left edge                         390x844 movie-short          margin 24, {"poster":24,"controls":null,"firstCard":null,"alts":null,"actions":24}
+ok   R2 one right edge                        390x844 movie-short          margin 366, {"controls":null,"grid":null,"alts":null,"actions":366}
+ok   R3 facts whole, plain text               390x844 movie-short          lines 2, inside [], dangling dash [], pills 0
+ok   R4 primary label whole                   390x844 movie-short          mplay "PLAYat 1:01" 162x72 sub {"text":"at 1:01","lines":1} []
+ok   R4 icon buttons one size, none faded     390x844 movie-short          sizes [[52,72],[52,72],[52,72]], faded 0, restart shown
+ok   R6 gaps <= 2 units                       390x844 movie-short          unit 14, max 26.5; title>facts 14, facts>actions 26.5; header-to-next null; slack beside poster -73.5
+ok   title lines (info: <= 3)                 390x844 movie-short          1 lines at 30px
+ok   R1 no overlap                            390x844 movie-toaster        none
+ok   R2 one left edge                         390x844 movie-toaster        margin 24, {"poster":24,"controls":null,"firstCard":null,"alts":24,"actions":24}
+ok   R2 one right edge                        390x844 movie-toaster        margin 366, {"controls":null,"grid":null,"alts":366,"actions":366}
+ok   R2 movie other files: left = actions left, right = page margin 390x844 movie-toaster        alts 24-366, actions 24, margin 366
+ok   R3 facts whole, plain text               390x844 movie-toaster        lines 2, inside [], dangling dash [], pills 0
+ok   R4 primary label whole                   390x844 movie-toaster        mplay "PLAYat 1:01" 162x72 sub {"text":"at 1:01","lines":1} []
+ok   R4 icon buttons one size, none faded     390x844 movie-toaster        sizes [[52,72],[52,72],[52,72]], faded 0, restart shown
+ok   R6 gaps <= 2 units                       390x844 movie-toaster        unit 14, max 14.0; title>facts 14, facts>actions 14, actions>alts 14; header-to-next 14; slack beside poster -98.1
+ok   title lines (info: <= 3)                 390x844 movie-toaster        3 lines at 22px
+ok   R1 no overlap                            390x844 movie-narnia         none
+ok   R2 one left edge                         390x844 movie-narnia         margin 24, {"poster":24,"controls":null,"firstCard":null,"alts":null,"actions":24}
+ok   R2 one right edge                        390x844 movie-narnia         margin 366, {"controls":null,"grid":null,"alts":null,"actions":366}
+ok   R3 facts whole, plain text               390x844 movie-narnia         lines 2, inside [], dangling dash [], pills 0
+ok   R4 primary label whole                   390x844 movie-narnia         mplay "PLAYat 1:01" 162x72 sub {"text":"at 1:01","lines":1} []
+ok   R4 icon buttons one size, none faded     390x844 movie-narnia         sizes [[52,72],[52,72],[52,72]], faded 0, restart shown
+ok   R6 gaps <= 2 units                       390x844 movie-narnia         unit 14, max 14.0; title>facts 14, facts>actions 14; header-to-next null; slack beside poster -121.2
+FAIL title lines (info: <= 3)                 390x844 movie-narnia         4 lines at 22px
+ok   R1 no overlap                            390x844 show-tmnt-fresh      none
+ok   R2 one left edge                         390x844 show-tmnt-fresh      margin 24, {"poster":24,"controls":24,"firstCard":24,"alts":null,"actions":24}
+ok   R2 one right edge                        390x844 show-tmnt-fresh      margin 366, {"controls":366,"grid":366,"alts":null,"actions":366}
+ok   R3 facts whole, plain text               390x844 show-tmnt-fresh      lines 2, inside [], dangling dash [], pills 0
+ok   R4 primary label whole                   390x844 show-tmnt-fresh      restart "Random" 342x72 sub null []
+ok   R4 icon buttons one size, none faded     390x844 show-tmnt-fresh      sizes [], faded 0, restart absent
+ok   R5 controls row above the grid on its margins 390x844 show-tmnt-fresh      ctrl 24-366 top 355.17, grid 24-366, poster bottom 249.14
+ok   R6 gaps <= 2 units                       390x844 show-tmnt-fresh      unit 14, max 14.0; title>facts 14, facts>actions 14, actions>controls 14, controls>firstRow 14; header-to-next 14; slack beside poster -98.1
+ok   title lines (info: <= 3)                 390x844 show-tmnt-fresh      3 lines at 22px
+ok   R1 no overlap                            390x844 movie-short-fresh    none
+ok   R2 one left edge                         390x844 movie-short-fresh    margin 24, {"poster":24,"controls":null,"firstCard":null,"alts":null,"actions":24}
+ok   R2 one right edge                        390x844 movie-short-fresh    margin 366, {"controls":null,"grid":null,"alts":null,"actions":366}
+ok   R3 facts whole, plain text               390x844 movie-short-fresh    lines 2, inside [], dangling dash [], pills 0
+ok   R4 primary label whole                   390x844 movie-short-fresh    mplay "Play" 222x72 sub null []
+ok   R4 icon buttons one size, none faded     390x844 movie-short-fresh    sizes [[52,72],[52,72]], faded 0, restart absent
+ok   R4 Restart hidden when nothing to restart 390x844 movie-short-fresh    restartPresent false
+ok   R6 gaps <= 2 units                       390x844 movie-short-fresh    unit 14, max 26.5; title>facts 14, facts>actions 26.5; header-to-next null; slack beside poster -73.5
+ok   title lines (info: <= 3)                 390x844 movie-short-fresh    1 lines at 30px
+ok   P1 player title: 2 rows, no 1-row ellipsis 768x1024 short               1 rows at 30.719999px, box [108,26,646,80], ellipsis false: Test Film
+ok   P3 player buttons do not move            768x1024 short               11 controls identical to the 1-row title
+ok   P1 player title: 2 rows, no 1-row ellipsis 768x1024 trek                2 rows at 30.719999px, box [108,26,646,80], ellipsis false: Star Trek: The Next Generation - The Child-S02E01
+ok   P2 episode code whole                    768x1024 trek                "S02E01" pieces 1 clipped false
+ok   P3 player buttons do not move            768x1024 trek                11 controls identical to the 1-row title
+ok   P1 player title: 2 rows, no 1-row ellipsis 768x1024 tmnt-long           2 rows at 30.719999px, box [108,26,646,80], ellipsis true: Teenage Mutant Ninja Turtles: The Complete Original Series - The Incredibly Long Episode Title That Keeps Going On and On Until the Very End of the Line-S01E03
+ok   P2 episode code whole                    768x1024 tmnt-long           "S01E03" pieces 1 clipped false
+ok   P3 player buttons do not move            768x1024 tmnt-long           11 controls identical to the 1-row title
+ok   P1 player title: 2 rows, no 1-row ellipsis 768x1024 narnia              2 rows at 30.719999px, box [108,26,646,80], ellipsis false: The Chronicles of Narnia: The Lion, the Witch and the Wardrobe
+ok   P3 player buttons do not move            768x1024 narnia              11 controls identical to the 1-row title
+ok   P1 player title: 2 rows, no 1-row ellipsis 768x1024 test-ep2            2 rows at 30.719999px, box [108,26,646,80], ellipsis true: Test Show - Second One With A Much Longer Name Than The Others-S01E02
+ok   P2 episode code whole                    768x1024 test-ep2            "S01E02" pieces 1 clipped false
+ok   P3 player buttons do not move            768x1024 test-ep2            11 controls identical to the 1-row title
+ok   P1 player title: 2 rows, no 1-row ellipsis 1024x768 short               1 rows at 40px, box [108,26,902,80], ellipsis false: Test Film
+ok   P3 player buttons do not move            1024x768 short               11 controls identical to the 1-row title
+ok   P1 player title: 2 rows, no 1-row ellipsis 1024x768 trek                2 rows at 40px, box [108,26,902,92], ellipsis false: Star Trek: The Next Generation - The Child-S02E01
+ok   P2 episode code whole                    1024x768 trek                "S02E01" pieces 1 clipped false
+ok   P3 player buttons do not move            1024x768 trek                11 controls identical to the 1-row title
+ok   P1 player title: 2 rows, no 1-row ellipsis 1024x768 tmnt-long           2 rows at 40px, box [108,26,902,92], ellipsis true: Teenage Mutant Ninja Turtles: The Complete Original Series - The Incredibly Long Episode Title That Keeps Going On and On Until the Very End of the Line-S01E03
+ok   P2 episode code whole                    1024x768 tmnt-long           "S01E03" pieces 1 clipped false
+ok   P3 player buttons do not move            1024x768 tmnt-long           11 controls identical to the 1-row title
+ok   P1 player title: 2 rows, no 1-row ellipsis 1024x768 narnia              2 rows at 40px, box [108,26,902,92], ellipsis false: The Chronicles of Narnia: The Lion, the Witch and the Wardrobe
+ok   P3 player buttons do not move            1024x768 narnia              11 controls identical to the 1-row title
+ok   P1 player title: 2 rows, no 1-row ellipsis 1024x768 test-ep2            2 rows at 40px, box [108,26,902,92], ellipsis true: Test Show - Second One With A Much Longer Name Than The Others-S01E02
+ok   P2 episode code whole                    1024x768 test-ep2            "S01E02" pieces 1 clipped false
+ok   P3 player buttons do not move            1024x768 test-ep2            11 controls identical to the 1-row title
+ok   P1 player title: 2 rows, no 1-row ellipsis 390x844 short                1 rows at 22px, box [108,26,268,80], ellipsis false: Test Film
+ok   P3 player buttons do not move            390x844 short                11 controls identical to the 1-row title
+ok   P1 player title: 2 rows, no 1-row ellipsis 390x844 trek                 2 rows at 22px, box [108,26,268,80], ellipsis true: Star Trek: The Next Generation - The Child-S02E01
+ok   P2 episode code whole                    390x844 trek                 "S02E01" pieces 1 clipped false
+ok   P3 player buttons do not move            390x844 trek                 11 controls identical to the 1-row title
+ok   P1 player title: 2 rows, no 1-row ellipsis 390x844 tmnt-long            2 rows at 22px, box [108,26,268,80], ellipsis true: Teenage Mutant Ninja Turtles: The Complete Original Series - The Incredibly Long Episode Title That Keeps Going On and On Until the Very End of the Line-S01E03
+ok   P2 episode code whole                    390x844 tmnt-long            "S01E03" pieces 1 clipped false
+ok   P3 player buttons do not move            390x844 tmnt-long            11 controls identical to the 1-row title
+ok   P1 player title: 2 rows, no 1-row ellipsis 390x844 narnia               2 rows at 22px, box [108,26,268,80], ellipsis true: The Chronicles of Narnia: The Lion, the Witch and the Wardrobe
+ok   P3 player buttons do not move            390x844 narnia               11 controls identical to the 1-row title
+ok   P1 player title: 2 rows, no 1-row ellipsis 390x844 test-ep2             2 rows at 22px, box [108,26,268,80], ellipsis true: Test Show - Second One With A Much Longer Name Than The Others-S01E02
+ok   P2 episode code whole                    390x844 test-ep2             "S01E02" pieces 1 clipped false
+ok   P3 player buttons do not move            390x844 test-ep2             11 controls identical to the 1-row title
+
+R1 no overlap: 24/24
+R2 one left edge: 24/24
+R2 one right edge: 24/24
+R3 facts whole, plain text: 24/24
+R4 primary label whole: 24/24
+R4 icon buttons one size, none faded: 24/24
+R5 controls row above the grid on its margins: 12/12
+R6 gaps <= 2 units: 24/24
+title lines (info: <= 3): 23/24
+R2 movie other files: left = actions left, right = page margin: 3/3
+R4 Restart hidden when nothing to restart: 3/3
+first episode row visible at 1024x768: 4/4
+P1 player title: 2 rows, no 1-row ellipsis: 15/15
+P3 player buttons do not move: 15/15
+P2 episode code whole: 9/9

@@ -1,0 +1,186 @@
+{
+ "844x390 show-trek": {
+  "overlap": false,
+  "poster": {
+   "l": 40.1,
+   "t": 124.2,
+   "r": 149.7,
+   "b": 288.5
+  },
+  "margin": [
+   40,
+   804
+  ],
+  "ctrl": {
+   "l": 40,
+   "t": 306.1,
+   "r": 804,
+   "b": 370.1
+  },
+  "card": {
+   "l": 40,
+   "t": 386.1,
+   "r": 415,
+   "b": 516.7
+  },
+  "firstCardTop": 386.1,
+  "docW": 844,
+  "vw": 844
+ },
+ "844x390 movie-narnia": {
+  "overlap": false,
+  "poster": {
+   "l": 40.1,
+   "t": 141.9,
+   "r": 149.7,
+   "b": 306.3
+  },
+  "margin": [
+   40,
+   804
+  ],
+  "ctrl": null,
+  "card": null,
+  "firstCardTop": null,
+  "docW": 844,
+  "vw": 844
+ },
+ "834x1194 show-trek": {
+  "overlap": false,
+  "poster": {
+   "l": 40.1,
+   "t": 125.7,
+   "r": 190,
+   "b": 350.5
+  },
+  "margin": [
+   40,
+   794
+  ],
+  "ctrl": {
+   "l": 40,
+   "t": 369.5,
+   "r": 794,
+   "b": 441.5
+  },
+  "card": {
+   "l": 40,
+   "t": 457.5,
+   "r": 402,
+   "b": 839.1
+  },
+  "firstCardTop": 457.5,
+  "docW": 834,
+  "vw": 834
+ },
+ "834x1194 movie-narnia": {
+  "overlap": false,
+  "poster": {
+   "l": 40.1,
+   "t": 122.6,
+   "r": 298.4,
+   "b": 509.9
+  },
+  "margin": [
+   40,
+   794
+  ],
+  "ctrl": null,
+  "card": null,
+  "firstCardTop": null,
+  "docW": 834,
+  "vw": 834
+ },
+ "1194x834 show-trek": {
+  "overlap": false,
+  "poster": {
+   "l": 87.1,
+   "t": 128.2,
+   "r": 266,
+   "b": 396.4
+  },
+  "margin": [
+   87,
+   1107
+  ],
+  "ctrl": {
+   "l": 87,
+   "t": 417.9,
+   "r": 1107,
+   "b": 489.9
+  },
+  "card": {
+   "l": 87,
+   "t": 505.9,
+   "r": 405,
+   "b": 947.4
+  },
+  "firstCardTop": 505.9,
+  "docW": 1194,
+  "vw": 1194
+ },
+ "1194x834 movie-narnia": {
+  "overlap": false,
+  "poster": {
+   "l": 87.2,
+   "t": 122.8,
+   "r": 492.7,
+   "b": 730.8
+  },
+  "margin": [
+   87,
+   1107
+  ],
+  "ctrl": null,
+  "card": null,
+  "firstCardTop": null,
+  "docW": 1194,
+  "vw": 1194
+ },
+ "1366x1024 show-trek": {
+  "overlap": false,
+  "poster": {
+   "l": 173.1,
+   "t": 122.5,
+   "r": 362.9,
+   "b": 407.1
+  },
+  "margin": [
+   173,
+   1193
+  ],
+  "ctrl": {
+   "l": 173,
+   "t": 423,
+   "r": 1193,
+   "b": 495
+  },
+  "card": {
+   "l": 173,
+   "t": 511,
+   "r": 491,
+   "b": 952.5
+  },
+  "firstCardTop": 511,
+  "docW": 1366,
+  "vw": 1366
+ },
+ "1366x1024 movie-narnia": {
+  "overlap": false,
+  "poster": {
+   "l": 173.2,
+   "t": 122.8,
+   "r": 592.8,
+   "b": 751.9
+  },
+  "margin": [
+   173,
+   1193
+  ],
+  "ctrl": null,
+  "card": null,
+  "firstCardTop": null,
+  "docW": 1366,
+  "vw": 1366
+ }
+}

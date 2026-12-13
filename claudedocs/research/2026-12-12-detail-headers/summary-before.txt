@@ -5,7 +5,7 @@ FAIL R3 facts whole, plain text               768x1024 show-short          lines
 FAIL R4 primary label whole                   768x1024 show-short          resume "PLAYS01E02 - Second One With A Much Longer Name Than The Others - 0:45 in" 233.34x87.92 sub {"text":"S01E02 - Second One With A Much Longer Name Than The Others - 0:45 in","lines":1} [{"el":"A.resume","scrollW":233,"clientW":233,"ellipsis":false},{"el":"SPAN.rtext","scrollW":113,"clientW":113,"ellipsis":false},{"el":"SPAN.rsub","scrollW":888,"clientW":113,"ellipsis":true}]
 ok   R4 icon buttons one size, none faded     768x1024 show-short          sizes [[84.5,87.9]], faded 0, restart absent
 FAIL R5 controls row above the grid on its margins 768x1024 show-short          ctrl 384.2-714.02 top 414.78, grid 38.39-729.61, poster bottom 486.78
-FAIL R6 gaps <= 2 units (32 px)               768x1024 show-short          max 103.6; title>facts 9.2, facts>actions 9.2, actions>controls 103.6, controls>firstRow 30.7; header-to-next -72; slack beside poster 164.2
+FAIL R6 gaps <= 2 units                       768x1024 show-short          unit 16, max 103.6; title>facts 9.2, facts>actions 9.2, actions>controls 103.6, controls>firstRow 30.7; header-to-next -72; slack beside poster 164.2
 ok   title lines (info: <= 3)                 768x1024 show-short          2 lines at 56.832001px
 FAIL R1 no overlap                            768x1024 show-trek           back x poster; search x title
 FAIL R2 one left edge                         768x1024 show-trek           margin 38.4, {"poster":53.98,"controls":384.2,"firstCard":38.39,"alts":null,"actions":384.2}
@@ -14,7 +14,7 @@ FAIL R3 facts whole, plain text               768x1024 show-trek           lines
 FAIL R4 primary label whole                   768x1024 show-trek           resume "PLAYS02E01 - The Child - 0:45 in" 233.34x87.92 sub {"text":"S02E01 - The Child - 0:45 in","lines":1} [{"el":"A.resume","scrollW":233,"clientW":233,"ellipsis":false},{"el":"SPAN.rtext","scrollW":113,"clientW":113,"ellipsis":false},{"el":"SPAN.rsub","scrollW":334,"clientW":113,"ellipsis":true}]
 ok   R4 icon buttons one size, none faded     768x1024 show-trek           sizes [[84.5,87.9]], faded 0, restart absent
 FAIL R5 controls row above the grid on its margins 768x1024 show-trek           ctrl 384.2-714.02 top 414.78, grid 38.39-729.61, poster bottom 486.78
-FAIL R6 gaps <= 2 units (32 px)               768x1024 show-trek           max 43.9; title>facts 9.2, facts>actions 9.2, actions>controls 43.9, controls>firstRow 30.7; header-to-next -72; slack beside poster 104.6
+FAIL R6 gaps <= 2 units                       768x1024 show-trek           unit 16, max 43.9; title>facts 9.2, facts>actions 9.2, actions>controls 43.9, controls>firstRow 30.7; header-to-next -72; slack beside poster 104.6
 ok   title lines (info: <= 3)                 768x1024 show-trek           3 lines at 56.832001px
 FAIL R1 no overlap                            768x1024 show-tmnt           back x poster; search x title
 FAIL R2 one left edge                         768x1024 show-tmnt           margin 38.4, {"poster":53.98,"controls":384.2,"firstCard":38.39,"alts":null,"actions":384.2}
@@ -23,7 +23,7 @@ FAIL R3 facts whole, plain text               768x1024 show-tmnt           lines
 FAIL R4 primary label whole                   768x1024 show-tmnt           resume "PLAYS01E03 - The Incredibly Long Episode Title That Keeps Going On and On Until the Very End of the Line - 0:45 in" 233.34x87.92 sub {"text":"S01E03 - The Incredibly Long Episode Title That Keeps Going On and On Until the Very End of the Line - 0:45 in","lines":1} [{"el":"A.resume","scrollW":233,"clientW":233,"ellipsis":false},{"el":"SPAN.rtext","scrollW":113,"clientW":113,"ellipsis":false},{"el":"SPAN.rsub","scrollW":1304,"clientW":113,"ellipsis":true}]
 ok   R4 icon buttons one size, none faded     768x1024 show-tmnt           sizes [[84.5,87.9]], faded 0, restart absent
 FAIL R5 controls row above the grid on its margins 768x1024 show-tmnt           ctrl 384.2-714.02 top 678.31, grid 38.39-729.61, poster bottom 486.78
-ok   R6 gaps <= 2 units (32 px)               768x1024 show-tmnt           max 30.7; title>facts 9.2, facts>actions 9.2, actions>controls 9.2, controls>firstRow 30.7; header-to-next 9.2; slack beside poster -193.7
+ok   R6 gaps <= 2 units                       768x1024 show-tmnt           unit 16, max 30.7; title>facts 9.2, facts>actions 9.2, actions>controls 9.2, controls>firstRow 30.7; header-to-next 9.2; slack beside poster -193.7
 FAIL title lines (info: <= 3)                 768x1024 show-tmnt           8 lines at 56.832001px
 ok   R1 no overlap                            768x1024 movie-short         none
 FAIL R2 one left edge                         768x1024 movie-short         margin 38.4, {"poster":140.17,"controls":null,"firstCard":null,"alts":null,"actions":38.39}
@@ -31,15 +31,16 @@ ok   R2 one right edge                        768x1024 movie-short         margi
 FAIL R3 facts whole, plain text               768x1024 movie-short         lines 1, inside [], dangling dash [], pills 2
 ok   R4 primary label whole                   768x1024 movie-short         mplay "PLAYContinue at 1:01" 264.11x92.16 sub {"text":"Continue at 1:01","lines":1} []
 FAIL R4 icon buttons one size, none faded     768x1024 movie-short         sizes [[206.8,92.2],[92.2,92.2],[92.2,92.2]], faded 0, restart shown
-ok   R6 gaps <= 2 units (32 px)               768x1024 movie-short         max 14.0; title>facts 8, facts>actions 14; header-to-next null; slack beside poster 490.9
+ok   R6 gaps <= 2 units                       768x1024 movie-short         unit 16, max 14.0; title>facts 8, facts>actions 14; header-to-next null; slack beside poster 490.9
 ok   title lines (info: <= 3)                 768x1024 movie-short         1 lines at 64.512001px
 ok   R1 no overlap                            768x1024 movie-toaster       none
 FAIL R2 one left edge                         768x1024 movie-toaster       margin 38.4, {"poster":211.98,"controls":null,"firstCard":null,"alts":38.39,"actions":38.39}
 ok   R2 one right edge                        768x1024 movie-toaster       margin 729.6, {"controls":null,"grid":null,"alts":729.61,"actions":729.61}
+ok   R2 movie other files: left = actions left, right = page margin 768x1024 movie-toaster       alts 38.39-729.61, actions 38.39, margin 729.6
 FAIL R3 facts whole, plain text               768x1024 movie-toaster       lines 1, inside [], dangling dash [], pills 2
 ok   R4 primary label whole                   768x1024 movie-toaster       mplay "PLAYContinue at 1:01" 264.11x92.16 sub {"text":"Continue at 1:01","lines":1} []
 FAIL R4 icon buttons one size, none faded     768x1024 movie-toaster       sizes [[206.8,92.2],[92.2,92.2],[92.2,92.2]], faded 0, restart shown
-ok   R6 gaps <= 2 units (32 px)               768x1024 movie-toaster       max 14.0; title>facts 8, facts>actions 14, actions>alts 12; header-to-next 12; slack beside poster 140.1
+ok   R6 gaps <= 2 units                       768x1024 movie-toaster       unit 16, max 14.0; title>facts 8, facts>actions 14, actions>alts 12; header-to-next 12; slack beside poster 140.1
 ok   title lines (info: <= 3)                 768x1024 movie-toaster       3 lines at 64.512001px
 ok   R1 no overlap                            768x1024 movie-narnia        none
 FAIL R2 one left edge                         768x1024 movie-narnia        margin 38.4, {"poster":207.89,"controls":null,"firstCard":null,"alts":null,"actions":38.39}
@@ -47,7 +48,7 @@ ok   R2 one right edge                        768x1024 movie-narnia        margi
 FAIL R3 facts whole, plain text               768x1024 movie-narnia        lines 1, inside [], dangling dash [], pills 2
 ok   R4 primary label whole                   768x1024 movie-narnia        mplay "PLAYContinue at 1:01" 264.11x92.16 sub {"text":"Continue at 1:01","lines":1} []
 FAIL R4 icon buttons one size, none faded     768x1024 movie-narnia        sizes [[206.8,92.2],[92.2,92.2],[92.2,92.2]], faded 0, restart shown
-ok   R6 gaps <= 2 units (32 px)               768x1024 movie-narnia        max 14.0; title>facts 8, facts>actions 14; header-to-next null; slack beside poster 84.6
+ok   R6 gaps <= 2 units                       768x1024 movie-narnia        unit 16, max 14.0; title>facts 8, facts>actions 14; header-to-next null; slack beside poster 84.6
 FAIL title lines (info: <= 3)                 768x1024 movie-narnia        4 lines at 64.512001px
 FAIL R1 no overlap                            768x1024 show-tmnt-fresh     back x poster; search x title
 FAIL R2 one left edge                         768x1024 show-tmnt-fresh     margin 38.4, {"poster":53.98,"controls":384.2,"firstCard":38.39,"alts":null,"actions":384.2}
@@ -56,7 +57,7 @@ FAIL R3 facts whole, plain text               768x1024 show-tmnt-fresh     lines
 ok   R4 primary label whole                   768x1024 show-tmnt-fresh     restart "Random" 329.81x84.47 sub null []
 ok   R4 icon buttons one size, none faded     768x1024 show-tmnt-fresh     sizes [], faded 0, restart absent
 FAIL R5 controls row above the grid on its margins 768x1024 show-tmnt-fresh     ctrl 384.2-714.02 top 674.86, grid 38.39-729.61, poster bottom 486.78
-ok   R6 gaps <= 2 units (32 px)               768x1024 show-tmnt-fresh     max 30.7; title>facts 9.2, facts>actions 9.2, actions>controls 9.2, controls>firstRow 30.7; header-to-next 9.2; slack beside poster -190.2
+ok   R6 gaps <= 2 units                       768x1024 show-tmnt-fresh     unit 16, max 30.7; title>facts 9.2, facts>actions 9.2, actions>controls 9.2, controls>firstRow 30.7; header-to-next 9.2; slack beside poster -190.2
 FAIL title lines (info: <= 3)                 768x1024 show-tmnt-fresh     8 lines at 56.832001px
 ok   R1 no overlap                            768x1024 movie-short-fresh   none
 FAIL R2 one left edge                         768x1024 movie-short-fresh   margin 38.4, {"poster":140.17,"controls":null,"firstCard":null,"alts":null,"actions":38.39}
@@ -65,7 +66,7 @@ FAIL R3 facts whole, plain text               768x1024 movie-short-fresh   lines
 ok   R4 primary label whole                   768x1024 movie-short-fresh   mplay "Play" 264.11x92.16 sub null []
 FAIL R4 icon buttons one size, none faded     768x1024 movie-short-fresh   sizes [[206.8,92.2],[92.2,92.2],[92.2,92.2]], faded 1, restart shown (disabled)
 FAIL R4 Restart hidden when nothing to restart 768x1024 movie-short-fresh   restartPresent true
-ok   R6 gaps <= 2 units (32 px)               768x1024 movie-short-fresh   max 14.0; title>facts 8, facts>actions 14; header-to-next null; slack beside poster 490.9
+ok   R6 gaps <= 2 units                       768x1024 movie-short-fresh   unit 16, max 14.0; title>facts 8, facts>actions 14; header-to-next null; slack beside poster 490.9
 ok   title lines (info: <= 3)                 768x1024 movie-short-fresh   1 lines at 64.512001px
 FAIL R1 no overlap                            1024x768 show-short          back x poster; search x title
 FAIL R2 one left edge                         1024x768 show-short          margin 40, {"poster":54,"controls":309.98,"firstCard":40,"alts":null,"actions":309.98}
@@ -74,7 +75,7 @@ ok   R3 facts whole, plain text               1024x768 show-short          lines
 FAIL R4 primary label whole                   1024x768 show-short          resume "PLAYS01E02 - Second One With A Much Longer Name Than The Others - 0:45 in" 437.63x89.58 sub {"text":"S01E02 - Second One With A Much Longer Name Than The Others - 0:45 in","lines":1} [{"el":"A.resume","scrollW":438,"clientW":438,"ellipsis":false},{"el":"SPAN.rtext","scrollW":318,"clientW":318,"ellipsis":false},{"el":"SPAN.rsub","scrollW":939,"clientW":318,"ellipsis":true}]
 ok   R4 icon buttons one size, none faded     1024x768 show-short          sizes [[210.4,89.6]], faded 0, restart absent
 FAIL R5 controls row above the grid on its margins 1024x768 show-short          ctrl 309.98-970 top 291.89, grid 40-984, poster bottom 363.89
-FAIL R6 gaps <= 2 units (32 px)               1024x768 show-short          max 33.8; title>facts 12, facts>actions 12, actions>controls 33.8, controls>firstRow 18; header-to-next -72; slack beside poster 105.8
+FAIL R6 gaps <= 2 units                       1024x768 show-short          unit 16, max 33.8; title>facts 12, facts>actions 12, actions>controls 33.8, controls>firstRow 18; header-to-next -72; slack beside poster 105.8
 ok   first episode row visible at 1024x768    1024x768 show-short          card top 381.89 of 768; visible 386 px
 ok   title lines (info: <= 3)                 1024x768 show-short          1 lines at 75.776001px
 FAIL R1 no overlap                            1024x768 show-trek           back x poster; search x title
@@ -84,7 +85,7 @@ ok   R3 facts whole, plain text               1024x768 show-trek           lines
 FAIL R4 primary label whole                   1024x768 show-trek           resume "PLAYS02E01 - The Child - 0:45 in" 437.63x89.58 sub {"text":"S02E01 - The Child - 0:45 in","lines":1} [{"el":"A.resume","scrollW":438,"clientW":438,"ellipsis":false},{"el":"SPAN.rtext","scrollW":318,"clientW":318,"ellipsis":false},{"el":"SPAN.rsub","scrollW":353,"clientW":318,"ellipsis":true}]
 ok   R4 icon buttons one size, none faded     1024x768 show-trek           sizes [[210.4,89.6]], faded 0, restart absent
 FAIL R5 controls row above the grid on its margins 1024x768 show-trek           ctrl 309.98-970 top 429.19, grid 40-984, poster bottom 363.89
-ok   R6 gaps <= 2 units (32 px)               1024x768 show-trek           max 18.0; title>facts 12, facts>actions 12, actions>controls 12, controls>firstRow 18; header-to-next 12; slack beside poster -53.3
+ok   R6 gaps <= 2 units                       1024x768 show-trek           unit 16, max 18.0; title>facts 12, facts>actions 12, actions>controls 12, controls>firstRow 18; header-to-next 12; slack beside poster -53.3
 ok   first episode row visible at 1024x768    1024x768 show-trek           card top 519.19 of 768; visible 249 px
 ok   title lines (info: <= 3)                 1024x768 show-trek           3 lines at 75.776001px
 FAIL R1 no overlap                            1024x768 show-tmnt           back x poster; search x title
@@ -94,7 +95,7 @@ ok   R3 facts whole, plain text               1024x768 show-tmnt           lines
 FAIL R4 primary label whole                   1024x768 show-tmnt           resume "PLAYS01E03 - The Incredibly Long Episode Title That Keeps Going On and On Until the Very End of the Line - 0:45 in" 437.63x89.58 sub {"text":"S01E03 - The Incredibly Long Episode Title That Keeps Going On and On Until the Very End of the Line - 0:45 in","lines":1} [{"el":"A.resume","scrollW":438,"clientW":438,"ellipsis":false},{"el":"SPAN.rtext","scrollW":318,"clientW":318,"ellipsis":false},{"el":"SPAN.rsub","scrollW":1380,"clientW":318,"ellipsis":true}]
 ok   R4 icon buttons one size, none faded     1024x768 show-tmnt           sizes [[210.4,89.6]], faded 0, restart absent
 FAIL R5 controls row above the grid on its margins 1024x768 show-tmnt           ctrl 309.98-970 top 588.28, grid 40-984, poster bottom 363.89
-ok   R6 gaps <= 2 units (32 px)               1024x768 show-tmnt           max 18.0; title>facts 12, facts>actions 12, actions>controls 12, controls>firstRow 18; header-to-next 12; slack beside poster -212.4
+ok   R6 gaps <= 2 units                       1024x768 show-tmnt           unit 16, max 18.0; title>facts 12, facts>actions 12, actions>controls 12, controls>firstRow 18; header-to-next 12; slack beside poster -212.4
 ok   first episode row visible at 1024x768    1024x768 show-tmnt           card top 678.28 of 768; visible 90 px
 FAIL title lines (info: <= 3)                 1024x768 show-tmnt           5 lines at 75.776001px
 FAIL R1 no overlap                            1024x768 movie-short         back x poster; search x title
@@ -103,15 +104,16 @@ ok   R2 one right edge                        1024x768 movie-short         margi
 FAIL R3 facts whole, plain text               1024x768 movie-short         lines 2, inside [], dangling dash ["2 min -"], pills 2
 FAIL R4 primary label whole                   1024x768 movie-short         mplay "PLAYContinue at 1:01" 189.95x129.98 sub {"text":"Continue at 1:01","lines":2} [{"el":"A.mplay","scrollW":212,"clientW":190,"ellipsis":false},{"el":"SPAN.rtext","scrollW":147,"clientW":111,"ellipsis":false},{"el":"B.","scrollW":147,"clientW":111,"ellipsis":false}]
 ok   R4 icon buttons one size, none faded     1024x768 movie-short         sizes [[87.6,130],[87.6,130],[87.6,130]], faded 0, restart shown
-ok   R6 gaps <= 2 units (32 px)               1024x768 movie-short         max 14.0; title>facts 6, facts>actions 14; header-to-next null; slack beside poster 341
+ok   R6 gaps <= 2 units                       1024x768 movie-short         unit 16, max 14.0; title>facts 6, facts>actions 14; header-to-next null; slack beside poster 341
 ok   title lines (info: <= 3)                 1024x768 movie-short         1 lines at 75.776001px
 FAIL R1 no overlap                            1024x768 movie-toaster       back x poster; search x title
 FAIL R2 one left edge                         1024x768 movie-toaster       margin 40, {"poster":14,"controls":null,"firstCard":null,"alts":495.27,"actions":495.27}
 ok   R2 one right edge                        1024x768 movie-toaster       margin 984, {"controls":null,"grid":null,"alts":984,"actions":984}
+ok   R2 movie other files: left = actions left, right = page margin 1024x768 movie-toaster       alts 495.27-984, actions 495.27, margin 984
 FAIL R3 facts whole, plain text               1024x768 movie-toaster       lines 2, inside [], dangling dash ["2 min -"], pills 2
 FAIL R4 primary label whole                   1024x768 movie-toaster       mplay "PLAYContinue at 1:01" 189.95x129.98 sub {"text":"Continue at 1:01","lines":2} [{"el":"A.mplay","scrollW":212,"clientW":190,"ellipsis":false},{"el":"SPAN.rtext","scrollW":147,"clientW":111,"ellipsis":false},{"el":"B.","scrollW":147,"clientW":111,"ellipsis":false}]
 ok   R4 icon buttons one size, none faded     1024x768 movie-toaster       sizes [[87.6,130],[87.6,130],[87.6,130]], faded 0, restart shown
-ok   R6 gaps <= 2 units (32 px)               1024x768 movie-toaster       max 14.0; title>facts 6, facts>actions 14, actions>alts 12; header-to-next 12; slack beside poster -56.8
+ok   R6 gaps <= 2 units                       1024x768 movie-toaster       unit 16, max 14.0; title>facts 6, facts>actions 14, actions>alts 12; header-to-next 12; slack beside poster -56.8
 FAIL title lines (info: <= 3)                 1024x768 movie-toaster       6 lines at 75.776001px
 FAIL R1 no overlap                            1024x768 movie-narnia        back x poster; search x title
 FAIL R2 one left edge                         1024x768 movie-narnia        margin 40, {"poster":14,"controls":null,"firstCard":null,"alts":null,"actions":495.27}
@@ -119,7 +121,7 @@ ok   R2 one right edge                        1024x768 movie-narnia        margi
 FAIL R3 facts whole, plain text               1024x768 movie-narnia        lines 2, inside [], dangling dash ["2 min -"], pills 2
 FAIL R4 primary label whole                   1024x768 movie-narnia        mplay "PLAYContinue at 1:01" 189.95x129.98 sub {"text":"Continue at 1:01","lines":2} [{"el":"A.mplay","scrollW":212,"clientW":190,"ellipsis":false},{"el":"SPAN.rtext","scrollW":147,"clientW":111,"ellipsis":false},{"el":"B.","scrollW":147,"clientW":111,"ellipsis":false}]
 ok   R4 icon buttons one size, none faded     1024x768 movie-narnia        sizes [[87.6,130],[87.6,130],[87.6,130]], faded 0, restart shown
-ok   R6 gaps <= 2 units (32 px)               1024x768 movie-narnia        max 14.0; title>facts 6, facts>actions 14; header-to-next null; slack beside poster -136.3
+ok   R6 gaps <= 2 units                       1024x768 movie-narnia        unit 16, max 14.0; title>facts 6, facts>actions 14; header-to-next null; slack beside poster -136.3
 FAIL title lines (info: <= 3)                 1024x768 movie-narnia        7 lines at 75.776001px
 FAIL R1 no overlap                            1024x768 show-tmnt-fresh     back x poster; search x title
 FAIL R2 one left edge                         1024x768 show-tmnt-fresh     margin 40, {"poster":54,"controls":309.98,"firstCard":40,"alts":null,"actions":309.98}
@@ -128,7 +130,7 @@ ok   R3 facts whole, plain text               1024x768 show-tmnt-fresh     lines
 ok   R4 primary label whole                   1024x768 show-tmnt-fresh     restart "Random" 420x76 sub null []
 ok   R4 icon buttons one size, none faded     1024x768 show-tmnt-fresh     sizes [], faded 0, restart absent
 FAIL R5 controls row above the grid on its margins 1024x768 show-tmnt-fresh     ctrl 309.98-970 top 574.7, grid 40-984, poster bottom 363.89
-ok   R6 gaps <= 2 units (32 px)               1024x768 show-tmnt-fresh     max 18.0; title>facts 12, facts>actions 12, actions>controls 12, controls>firstRow 18; header-to-next 12; slack beside poster -198.8
+ok   R6 gaps <= 2 units                       1024x768 show-tmnt-fresh     unit 16, max 18.0; title>facts 12, facts>actions 12, actions>controls 12, controls>firstRow 18; header-to-next 12; slack beside poster -198.8
 ok   first episode row visible at 1024x768    1024x768 show-tmnt-fresh     card top 664.7 of 768; visible 103 px
 FAIL title lines (info: <= 3)                 1024x768 show-tmnt-fresh     5 lines at 75.776001px
 FAIL R1 no overlap                            1024x768 movie-short-fresh   back x poster; search x title
@@ -138,7 +140,7 @@ FAIL R3 facts whole, plain text               1024x768 movie-short-fresh   lines
 FAIL R4 primary label whole                   1024x768 movie-short-fresh   mplay "Play" 189.95x120 sub null [{"el":"SPAN.rtext","scrollW":121,"clientW":111,"ellipsis":false},{"el":"B.","scrollW":121,"clientW":111,"ellipsis":false}]
 FAIL R4 icon buttons one size, none faded     1024x768 movie-short-fresh   sizes [[87.6,120],[87.6,120],[87.6,120]], faded 1, restart shown (disabled)
 FAIL R4 Restart hidden when nothing to restart 1024x768 movie-short-fresh   restartPresent true
-ok   R6 gaps <= 2 units (32 px)               1024x768 movie-short-fresh   max 14.0; title>facts 6, facts>actions 14; header-to-next null; slack beside poster 351
+ok   R6 gaps <= 2 units                       1024x768 movie-short-fresh   unit 16, max 14.0; title>facts 6, facts>actions 14; header-to-next null; slack beside poster 351
 ok   title lines (info: <= 3)                 1024x768 movie-short-fresh   1 lines at 75.776001px
 FAIL R1 no overlap                            390x844 show-short           back x poster; search x title
 FAIL R2 one left edge                         390x844 show-short           margin 24, {"poster":54,"controls":54,"firstCard":24,"alts":null,"actions":177.16}
@@ -147,7 +149,7 @@ FAIL R3 facts whole, plain text               390x844 show-short           lines
 FAIL R4 primary label whole                   390x844 show-short           resume "PLAYS01E02 - Second One With A Much Longer Name Than The Others - 0:45 in" 86.84x64 sub {"text":"S01E02 - Second One With A Much Longer Name Than The Others - 0:45 in","lines":0} [{"el":"A.resume","scrollW":87,"clientW":87,"ellipsis":false},{"el":"SPAN.rtext","scrollW":0,"clientW":0,"ellipsis":false},{"el":"B.","scrollW":0,"clientW":0,"ellipsis":false},{"el":"SPAN.rsub","scrollW":0,"clientW":0,"ellipsis":false}]
 ok   R4 icon buttons one size, none faded     390x844 show-short           sizes [[64,64]], faded 0, restart absent
 FAIL R5 controls row above the grid on its margins 390x844 show-short           ctrl 54-336 top 279.25, grid 24-366, poster bottom 186.73
-ok   R6 gaps <= 2 units (32 px)               390x844 show-short           max 20.0; title>facts 10, facts>actions 10, actions>controls 16, controls>firstRow 20; header-to-next 16; slack beside poster -83.3
+ok   R6 gaps <= 2 units                       390x844 show-short           unit 16, max 20.0; title>facts 10, facts>actions 10, actions>controls 16, controls>firstRow 20; header-to-next 16; slack beside poster -83.3
 ok   title lines (info: <= 3)                 390x844 show-short           2 lines at 34px
 FAIL R1 no overlap                            390x844 show-trek            back x poster; search x title
 FAIL R2 one left edge                         390x844 show-trek            margin 24, {"poster":54,"controls":54,"firstCard":24,"alts":null,"actions":177.16}
@@ -156,8 +158,8 @@ FAIL R3 facts whole, plain text               390x844 show-trek            lines
 FAIL R4 primary label whole                   390x844 show-trek            resume "PLAYS02E01 - The Child - 0:45 in" 86.84x64 sub {"text":"S02E01 - The Child - 0:45 in","lines":0} [{"el":"A.resume","scrollW":87,"clientW":87,"ellipsis":false},{"el":"SPAN.rtext","scrollW":0,"clientW":0,"ellipsis":false},{"el":"B.","scrollW":0,"clientW":0,"ellipsis":false},{"el":"SPAN.rsub","scrollW":0,"clientW":0,"ellipsis":false}]
 ok   R4 icon buttons one size, none faded     390x844 show-trek            sizes [[64,64]], faded 0, restart absent
 FAIL R5 controls row above the grid on its margins 390x844 show-trek            ctrl 54-336 top 371.81, grid 24-366, poster bottom 186.73
-ok   R6 gaps <= 2 units (32 px)               390x844 show-trek            max 20.0; title>facts 10, facts>actions 10, actions>controls 16, controls>firstRow 20; header-to-next 16; slack beside poster -175.9
-FAIL title lines (info: <= 3)                 390x844 show-trek            5 lines at 34px (clamped)
+ok   R6 gaps <= 2 units                       390x844 show-trek            unit 16, max 20.0; title>facts 10, facts>actions 10, actions>controls 16, controls>firstRow 20; header-to-next 16; slack beside poster -175.9
+FAIL title lines (info: <= 3)                 390x844 show-trek            5 lines at 34px
 FAIL R1 no overlap                            390x844 show-tmnt            back x poster; search x title
 FAIL R2 one left edge                         390x844 show-tmnt            margin 24, {"poster":54,"controls":54,"firstCard":24,"alts":null,"actions":177.16}
 FAIL R2 one right edge                        390x844 show-tmnt            margin 366, {"controls":336,"grid":366,"alts":null,"actions":336}
@@ -165,23 +167,24 @@ FAIL R3 facts whole, plain text               390x844 show-tmnt            lines
 FAIL R4 primary label whole                   390x844 show-tmnt            resume "PLAYS01E03 - The Incredibly Long Episode Title That Keeps Going On and On Until the Very End of the Line - 0:45 in" 86.84x64 sub {"text":"S01E03 - The Incredibly Long Episode Title That Keeps Going On and On Until the Very End of the Line - 0:45 in","lines":0} [{"el":"A.resume","scrollW":87,"clientW":87,"ellipsis":false},{"el":"SPAN.rtext","scrollW":0,"clientW":0,"ellipsis":false},{"el":"B.","scrollW":0,"clientW":0,"ellipsis":false},{"el":"SPAN.rsub","scrollW":0,"clientW":0,"ellipsis":false}]
 ok   R4 icon buttons one size, none faded     390x844 show-tmnt            sizes [[64,64]], faded 0, restart absent
 FAIL R5 controls row above the grid on its margins 390x844 show-tmnt            ctrl 54-336 top 585.94, grid 24-366, poster bottom 186.73
-ok   R6 gaps <= 2 units (32 px)               390x844 show-tmnt            max 20.0; title>facts 10, facts>actions 10, actions>controls 16, controls>firstRow 20; header-to-next 16; slack beside poster -390
-FAIL title lines (info: <= 3)                 390x844 show-tmnt            11 lines at 34px (clamped)
+ok   R6 gaps <= 2 units                       390x844 show-tmnt            unit 16, max 20.0; title>facts 10, facts>actions 10, actions>controls 16, controls>firstRow 20; header-to-next 16; slack beside poster -390
+FAIL title lines (info: <= 3)                 390x844 show-tmnt            11 lines at 34px
 FAIL R1 no overlap                            390x844 movie-short          back x poster; search x poster
 ok   R2 one left edge                         390x844 movie-short          margin 24, {"poster":24,"controls":null,"firstCard":null,"alts":null,"actions":24}
 ok   R2 one right edge                        390x844 movie-short          margin 366, {"controls":null,"grid":null,"alts":null,"actions":366}
 FAIL R3 facts whole, plain text               390x844 movie-short          lines 2, inside [], dangling dash ["2 min -"], pills 2
 FAIL R4 primary label whole                   390x844 movie-short          mplay "PLAYContinue at 1:01" 144x113.75 sub {"text":"Continue at 1:01","lines":3} [{"el":"A.mplay","scrollW":155,"clientW":144,"ellipsis":false},{"el":"SPAN.rtext","scrollW":90,"clientW":65,"ellipsis":false},{"el":"B.","scrollW":90,"clientW":65,"ellipsis":false}]
 ok   R4 icon buttons one size, none faded     390x844 movie-short          sizes [[58,113.8],[58,113.8],[58,113.8]], faded 0, restart shown
-ok   R6 gaps <= 2 units (32 px)               390x844 movie-short          max 14.0; title>facts 8, facts>actions 14; header-to-next null; slack beside poster 248.3
+ok   R6 gaps <= 2 units                       390x844 movie-short          unit 16, max 14.0; title>facts 8, facts>actions 14; header-to-next null; slack beside poster 248.3
 ok   title lines (info: <= 3)                 390x844 movie-short          1 lines at 40px
 FAIL R1 no overlap                            390x844 movie-toaster        back x poster; search x poster
 FAIL R2 one left edge                         390x844 movie-toaster        margin 24, {"poster":87.92,"controls":null,"firstCard":null,"alts":24,"actions":24}
 ok   R2 one right edge                        390x844 movie-toaster        margin 366, {"controls":null,"grid":null,"alts":366,"actions":366}
+ok   R2 movie other files: left = actions left, right = page margin 390x844 movie-toaster        alts 24-366, actions 24, margin 366
 FAIL R3 facts whole, plain text               390x844 movie-toaster        lines 2, inside [], dangling dash ["2 min -"], pills 2
 FAIL R4 primary label whole                   390x844 movie-toaster        mplay "PLAYContinue at 1:01" 144x113.75 sub {"text":"Continue at 1:01","lines":3} [{"el":"A.mplay","scrollW":155,"clientW":144,"ellipsis":false},{"el":"SPAN.rtext","scrollW":90,"clientW":65,"ellipsis":false},{"el":"B.","scrollW":90,"clientW":65,"ellipsis":false}]
 ok   R4 icon buttons one size, none faded     390x844 movie-toaster        sizes [[58,113.8],[58,113.8],[58,113.8]], faded 0, restart shown
-ok   R6 gaps <= 2 units (32 px)               390x844 movie-toaster        max 14.0; title>facts 8, facts>actions 14, actions>alts 12; header-to-next 12; slack beside poster -69.5
+ok   R6 gaps <= 2 units                       390x844 movie-toaster        unit 16, max 14.0; title>facts 8, facts>actions 14, actions>alts 12; header-to-next 12; slack beside poster -69.5
 FAIL title lines (info: <= 3)                 390x844 movie-toaster        4 lines at 40px
 FAIL R1 no overlap                            390x844 movie-narnia         back x poster; search x poster
 FAIL R2 one left edge                         390x844 movie-narnia         margin 24, {"poster":61.25,"controls":null,"firstCard":null,"alts":null,"actions":24}
@@ -189,7 +192,7 @@ ok   R2 one right edge                        390x844 movie-narnia         margi
 FAIL R3 facts whole, plain text               390x844 movie-narnia         lines 2, inside [], dangling dash ["2 min -"], pills 2
 FAIL R4 primary label whole                   390x844 movie-narnia         mplay "PLAYContinue at 1:01" 144x113.75 sub {"text":"Continue at 1:01","lines":3} [{"el":"A.mplay","scrollW":155,"clientW":144,"ellipsis":false},{"el":"SPAN.rtext","scrollW":90,"clientW":65,"ellipsis":false},{"el":"B.","scrollW":90,"clientW":65,"ellipsis":false}]
 ok   R4 icon buttons one size, none faded     390x844 movie-narnia         sizes [[58,113.8],[58,113.8],[58,113.8]], faded 0, restart shown
-ok   R6 gaps <= 2 units (32 px)               390x844 movie-narnia         max 14.0; title>facts 8, facts>actions 14; header-to-next null; slack beside poster 10.5
+ok   R6 gaps <= 2 units                       390x844 movie-narnia         unit 16, max 14.0; title>facts 8, facts>actions 14; header-to-next null; slack beside poster 10.5
 FAIL title lines (info: <= 3)                 390x844 movie-narnia         4 lines at 40px
 FAIL R1 no overlap                            390x844 show-tmnt-fresh      back x poster; search x title
 FAIL R2 one left edge                         390x844 show-tmnt-fresh      margin 24, {"poster":54,"controls":54,"firstCard":24,"alts":null,"actions":177.16}
@@ -198,8 +201,8 @@ FAIL R3 facts whole, plain text               390x844 show-tmnt-fresh      lines
 ok   R4 primary label whole                   390x844 show-tmnt-fresh      restart "Random" 158.84x64 sub null []
 ok   R4 icon buttons one size, none faded     390x844 show-tmnt-fresh      sizes [], faded 0, restart absent
 FAIL R5 controls row above the grid on its margins 390x844 show-tmnt-fresh      ctrl 54-336 top 585.94, grid 24-366, poster bottom 186.73
-ok   R6 gaps <= 2 units (32 px)               390x844 show-tmnt-fresh      max 20.0; title>facts 10, facts>actions 10, actions>controls 16, controls>firstRow 20; header-to-next 16; slack beside poster -390
-FAIL title lines (info: <= 3)                 390x844 show-tmnt-fresh      11 lines at 34px (clamped)
+ok   R6 gaps <= 2 units                       390x844 show-tmnt-fresh      unit 16, max 20.0; title>facts 10, facts>actions 10, actions>controls 16, controls>firstRow 20; header-to-next 16; slack beside poster -390
+FAIL title lines (info: <= 3)                 390x844 show-tmnt-fresh      11 lines at 34px
 FAIL R1 no overlap                            390x844 movie-short-fresh    back x poster; search x poster
 ok   R2 one left edge                         390x844 movie-short-fresh    margin 24, {"poster":24,"controls":null,"firstCard":null,"alts":null,"actions":24}
 ok   R2 one right edge                        390x844 movie-short-fresh    margin 366, {"controls":null,"grid":null,"alts":null,"actions":366}
@@ -207,7 +210,7 @@ FAIL R3 facts whole, plain text               390x844 movie-short-fresh    lines
 FAIL R4 primary label whole                   390x844 movie-short-fresh    mplay "Play" 144x88 sub null [{"el":"SPAN.rtext","scrollW":74,"clientW":65,"ellipsis":false},{"el":"B.","scrollW":74,"clientW":65,"ellipsis":false}]
 FAIL R4 icon buttons one size, none faded     390x844 movie-short-fresh    sizes [[58,88],[58,88],[58,88]], faded 1, restart shown (disabled)
 FAIL R4 Restart hidden when nothing to restart 390x844 movie-short-fresh    restartPresent true
-ok   R6 gaps <= 2 units (32 px)               390x844 movie-short-fresh    max 14.0; title>facts 8, facts>actions 14; header-to-next null; slack beside poster 274
+ok   R6 gaps <= 2 units                       390x844 movie-short-fresh    unit 16, max 14.0; title>facts 8, facts>actions 14; header-to-next null; slack beside poster 274
 ok   title lines (info: <= 3)                 390x844 movie-short-fresh    1 lines at 40px
 ok   P1 player title: 2 rows, no 1-row ellipsis 768x1024 short               1 rows at 30.719999px, box [108,26,646,80], ellipsis false: Test Film
 ok   P3 player buttons do not move            768x1024 short               11 controls identical to the 1-row title
@@ -256,8 +259,9 @@ R3 facts whole, plain text: 4/24
 R4 primary label whole: 7/24
 R4 icon buttons one size, none faded: 18/24
 R5 controls row above the grid on its margins: 0/12
-R6 gaps <= 2 units (32 px): 21/24
+R6 gaps <= 2 units: 21/24
 title lines (info: <= 3): 12/24
+R2 movie other files: left = actions left, right = page margin: 3/3
 R4 Restart hidden when nothing to restart: 0/3
 first episode row visible at 1024x768: 4/4
 P1 player title: 2 rows, no 1-row ellipsis: 3/15

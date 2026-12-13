@@ -10,18 +10,19 @@ for (const [id, d] of Object.entries(R.pages)) {
   const show = id.includes(' show-'), size = id.split(' ')[0], fresh = id.endsWith('-fresh');
   rec('R1 no overlap', id, d.r1.length === 0, d.r1.join('; ') || 'none');
   const L = [d.lefts.poster, d.lefts.controls, d.lefts.firstCard, d.lefts.alts].filter((x) => x != null), Rr = [d.rights.controls, d.rights.grid, d.rights.alts, d.rights.actions].filter((x) => x != null);
-  const left = [d.lefts.poster, ...(show ? [d.lefts.controls, d.lefts.firstCard] : [d.lefts.alts].filter((x) => x != null))], right = show ? [d.rights.controls, d.rights.grid] : [d.rights.actions, ...[d.rights.alts].filter((x) => x != null)];
+  const left = [d.lefts.poster, ...(show ? [d.lefts.controls, d.lefts.firstCard] : [])]   /* a movie's other files sit in the info column under the actions: their left edge is the actions' */, right = show ? [d.rights.controls, d.rights.grid] : [d.rights.actions, ...[d.rights.alts].filter((x) => x != null)];
   rec('R2 one left edge', id, eq([...left, d.marginL]), `margin ${d.marginL}, ${JSON.stringify(d.lefts)}`);
   rec('R2 one right edge', id, eq([...right, d.marginR]), `margin ${d.marginR}, ${JSON.stringify(d.rights)}`);
+  if (!show && d.alts) rec('R2 movie other files: left = actions left, right = page margin', id, Math.abs(d.lefts.alts - d.lefts.actions) < 0.51 && Math.abs(d.rights.alts - d.marginR) < 0.51, `alts ${d.lefts.alts}-${d.rights.alts}, actions ${d.lefts.actions}, margin ${d.marginR}`);
   rec('R3 facts whole, plain text', id, d.factsWrapInside.length === 0 && d.pills === 0 && d.factsDanglingDash.length === 0, `lines ${d.factLines}, inside ${JSON.stringify(d.factsWrapInside)}, dangling dash ${JSON.stringify(d.factsDanglingDash)}, pills ${d.pills}`);
   if (d.primary) rec('R4 primary label whole', id, d.primary.clipped.length === 0, `${d.primary.cls.split(' ')[0]} "${d.primary.text}" ${d.primary.rect.w}x${d.primary.rect.h} sub ${JSON.stringify(d.primary.sub || null)} ${JSON.stringify(d.primary.clipped)}`);
   else rec('R4 primary label whole', id, false, 'no primary button visible');
   rec('R4 icon buttons one size, none faded', id, d.iconsSameSize && d.fadedVisible === 0 && !d.restartFadedOrDisabledVisible, `sizes ${JSON.stringify(d.iconSizes)}, faded ${d.fadedVisible}, restart ${d.restartPresent ? 'shown' : 'absent'}${d.restartFadedOrDisabledVisible ? ' (disabled)' : ''}`);
   if (fresh && !show) rec('R4 Restart hidden when nothing to restart', id, !d.restartPresent, `restartPresent ${d.restartPresent}`);
   if (show) rec('R5 controls row above the grid on its margins', id, d.ctrl && d.firstCard && Math.abs(d.ctrl.l - d.firstCard.l) < 0.51 && Math.abs(d.ctrl.r - d.gridRight) < 0.51 && d.ctrl.t > d.hero.b - 0.5, `ctrl ${d.ctrl && d.ctrl.l}-${d.ctrl && d.ctrl.r} top ${d.ctrl && d.ctrl.t}, grid ${d.firstCard && d.firstCard.l}-${d.gridRight}, poster bottom ${d.hero.b}`);
-  rec('R6 gaps <= 2 units (32 px)', id, d.maxGap <= 2 * R.unit + 0.01, `max ${d.maxGap.toFixed(1)}; ${d.gaps.map((g) => g.from + '>' + g.to + ' ' + g.px).join(', ')}; header-to-next ${d.headerToNext}; slack beside poster ${d.slack}`);
+  rec('R6 gaps <= 2 units', id, d.maxGap <= 2 * (d.unit || R.unit) + 0.01, `unit ${d.unit}, max ${d.maxGap.toFixed(1)}; ${d.gaps.map((g) => g.from + '>' + g.to + ' ' + g.px).join(', ')}; header-to-next ${d.headerToNext}; slack beside poster ${d.slack}`);
   if (size === '1024x768' && show) rec('first episode row visible at 1024x768', id, d.firstCard && d.firstCard.t < d.vh - 60, `card top ${d.firstCard && d.firstCard.t} of ${d.vh}; visible ${d.firstCard ? Math.max(0, Math.min(d.firstCard.b, d.vh) - d.firstCard.t).toFixed(0) : 0} px`);
-  rec('title lines (info: <= 3)', id, d.titleLines <= 3, `${d.titleLines} lines at ${d.titleFont}${d.titleClamped ? ' (clamped)' : ''}`);
+  rec('title lines (info: <= 3)', id, d.titleLines <= 3, `${d.titleLines} lines at ${d.titleFont}`);
 }
 const sizes = Object.keys(R.player).map((k) => k.split(' ')[0]);
 for (const size of [...new Set(sizes)]) {

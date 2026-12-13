@@ -71,11 +71,12 @@ const inPage = ([sel, unit]) => {
   const rights = { controls: ctrlr && ctrlr.r, grid: out.gridRight, alts: alts && R(alts).r, actions: actr && actr.r };
   out.lefts = lefts; out.rights = rights;
   // R3
-  const nws = meta ? [...meta.querySelectorAll('.nw')] : [];
+  const nws = meta ? [...meta.querySelectorAll('.fact, .nw')] : [];   // .fact: the header's pieces (the dash between facts is a hanging ::before, not text); .nw: the old pieces with their own trailing dash
   out.factPieces = nws.map((e) => e.textContent.trim());
   out.factsWrapInside = nws.filter((e) => e.getClientRects().length > 1).map((e) => e.textContent.trim());
   const tops = [...new Set(nws.map((e) => Math.round(e.getBoundingClientRect().top)))]; out.factLines = tops.length;
   out.factsDanglingDash = nws.filter((e, i) => /-\s*$/.test(e.textContent) && nws[i + 1] && nws[i + 1].getBoundingClientRect().top > e.getBoundingClientRect().top + 4).map((e) => e.textContent.trim());
+  out.factsClip = meta ? getComputedStyle(meta).overflow : null;
   out.pills = meta ? meta.querySelectorAll('.chip').length : 0;
   out.factsText = meta ? meta.textContent.replace(/\s+/g, ' ').trim() : null;
   // R4
@@ -101,7 +102,8 @@ const inPage = ([sel, unit]) => {
   const headerBottom = Math.max(hero ? hero.b : 0, actr ? actr.b : 0), next = ctrlr || card0 || R(alts);
   out.headerBottom = +headerBottom.toFixed(1); out.headerToNext = next ? +(next.t - headerBottom).toFixed(1) : null;
   out.slack = hero && h1r && actr ? +(hero.h - (actr.b - h1r.t)).toFixed(1) : null;   // poster height minus the info stack's height: whitespace beside the poster
-  out.maxGap = Math.max(0, ...out.gaps.map((g) => g.px), out.headerToNext || 0); out.unit = unit;
+  out.maxGap = Math.max(0, ...out.gaps.map((g) => g.px), out.headerToNext || 0);
+  const probe = document.createElement('div'); probe.style.cssText = 'position:absolute;visibility:hidden;width:var(--u,16px)'; document.body.append(probe); out.unit = +probe.getBoundingClientRect().width.toFixed(2); probe.remove();   // the page's own spacing unit at this size (--u; 16 where a page has none)
   // title lines
   if (h1) { const rg = document.createRange(); rg.selectNodeContents(h1); out.titleLines = new Set([...rg.getClientRects()].filter((r) => r.height > 8 && r.width > 2 && !(r.height > 60 && r.width <= 70)).map((r) => Math.round(r.top / 8))).size; out.titleFont = getComputedStyle(h1).fontSize; out.titleText = h1.textContent; out.titleClamped = h1.scrollHeight > h1.clientHeight + 2; }
   out.spacingUnit = getComputedStyle(document.documentElement).getPropertyValue('--u').trim() || null;
