@@ -5,7 +5,7 @@
 #   tools/atv-credentials.sh pair <apple-tv-id>     pair one Apple TV from the box: type the PIN the Apple TV shows
 #
 # The pairing file is a secret. copy-from streams it through this Mac straight into the box (no copy on the Mac, nothing
-# printed); pair shows only pyatv's own prompt. On the box the file ends up at /srv/state/pyatv.conf, owner kidsmediastate,
+# printed); pair shows pyatv's own prompt and hides the credentials line it prints. On the box the file ends up at /srv/state/pyatv.conf, owner kidsmediastate,
 # mode 600. A file that is not a pyatv pairing file (not JSON with a "devices" list) is refused and the old file stays.
 # To undo: ssh to the box and delete /srv/state/pyatv.conf; every Apple TV then reads "Not set up".
 #
@@ -55,7 +55,28 @@ dir=$(mktemp -d) || exit 1
 trap "rm -rf \"$dir\"" EXIT
 work=$dir/pyatv.conf
 [ -e "$conf" ] && sudo cat "$conf" > "$work"
-"$venv/bin/atvremote" --storage file --storage-filename "$work" --id "$id" --protocol companion pair || { echo "pairing failed (nothing was changed)" >&2; exit 1; }
+# atvremote prints the new credentials after it has saved them. They are a secret, so this filter swaps that one line for a
+# note (the PIN prompt still shows at once, because the filter passes everything else through as it arrives).
+cat > "$dir/hide.pl" <<"PLEOF"
+$| = 1;
+my $M = "You may now use these credentials:";
+my ($carry, $drop) = ("", 0);
+while (sysread(STDIN, my $b, 8192)) {
+  my @p = split /(?<=\n)/, $carry . $b;
+  $carry = "";
+  $carry = pop @p if @p && $p[-1] !~ /\n/ && length($p[-1]) <= length($M) && index($M, $p[-1]) == 0;
+  my $o = "";
+  for my $l (@p) {
+    if ($drop) { $drop = 0 if $l =~ /\n/; next; }
+    if ($l =~ /\Q$M\E/) { $o .= "(the credentials were saved to the pairing file; not shown)\n"; $drop = 1 if $l !~ /\n/; next; }
+    $o .= $l;
+  }
+  print $o;
+}
+print $carry;
+PLEOF
+set -o pipefail
+"$venv/bin/atvremote" --storage file --storage-filename "$work" --id "$id" --protocol companion pair 2>&1 | perl "$dir/hide.pl" || { echo "pairing failed (nothing was changed)" >&2; exit 1; }
 python3 -c "import json, sys
 d = json.load(open(sys.argv[1]))
 assert isinstance(d, dict) and isinstance(d.get(\"devices\"), list)" "$work" 2>/dev/null || { echo "pairing wrote no usable file" >&2; exit 1; }

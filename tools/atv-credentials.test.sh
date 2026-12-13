@@ -43,10 +43,14 @@ while [ $# -gt 0 ]; do [ "$1" = "--storage-filename" ] && f=$2; shift; done
 [ -s "$f" ] && echo "preloaded: $(cat "$f")" >> "$KM_TEST_LOG"
 [ -n "${KM_TEST_PAIR_FAIL:-}" ] && exit 1
 printf '%s' "$KM_TEST_PAIRED" > "$f"
+# what the real atvremote prints: the PIN prompt (no newline), then the credentials it also saved
+printf 'Enter PIN on screen: '
+echo "Pairing seems to have succeeded, yey!"
+echo "You may now use these credentials: $KM_TEST_SECRET:$KM_TEST_SECRET"
 EOF
 chmod +x "$d/bin/ssh" "$d/bin/sudo" "$d/bin/chown" "$d/venv/bin/atvremote"
 
-export KM_TEST_LOG="$d/log" KM_TEST_SRCHOME="$d/srchome" KM_TEST_PAIRED="$GOOD"
+export KM_TEST_SECRET="$SECRET" KM_TEST_LOG="$d/log" KM_TEST_SRCHOME="$d/srchome" KM_TEST_PAIRED="$GOOD"
 export KIDSMEDIA_HOST=kidsmedia@box.test KIDSMEDIA_SSH="$d/bin/ssh" KIDSMEDIA_ATV_CONF="$d/box/pyatv.conf"
 export KIDSMEDIA_ATV_VENV="$d/venv" PATH="$d/bin:$PATH"
 
@@ -94,6 +98,8 @@ check "pair installs what atvremote wrote" "$(cat "$d/box/pyatv.conf")" "$GOOD"
 check "pair mode" "$(mode "$d/box/pyatv.conf")" 600
 check "pair asks companion pairing for that id" "$(grep -c 'atvremote .*--id 7EB515824213 --protocol companion pair' "$KM_TEST_LOG")" 1
 check "pair says it finished" "$(echo "$out" | grep -c 'paired 7EB515824213')" 1
+check "pair still shows the PIN prompt and the success line" "$(echo "$out" | grep -c -e 'Enter PIN on screen:' -e 'Pairing seems to have succeeded')" 1
+check "pair says the credentials were kept and does not show them" "$(echo "$out" | grep -c 'not shown')" 1
 # pairing adds to what is there: atvremote saw the old pairings
 reset; printf '%s' "$OLD" > "$d/box/pyatv.conf"
 run pair 8A:43:EA:33:BE:68
