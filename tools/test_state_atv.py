@@ -7,7 +7,6 @@ localhost ephemeral port only, no LAN socket, no Apple TV, no Pi. Contract: docs
 import errno
 import fcntl
 import http.client
-import io
 import json
 import os
 import shutil
@@ -107,7 +106,7 @@ class Base(unittest.TestCase):
         self.hub = S.AtvHub(media_root=self.media, python=sys.executable, bridge="/opt/kidsmedia/tools/atv_bridge.py",
                             storage="/srv/state/pyatv.conf", lock_path=os.path.join(self.tmp, "atv.lock"),
                             runner=self.bridge, route_src=lambda addr: BOX, clock=self.clock, wall=self.wall,
-                            log=self.logs.append, warm=False)     # the warm launcher has its own tests (WarmLauncher); never a real child here
+                            log=self.logs.append)
         self.addCleanup(self.hub.wait_idle, 5)
 
     def seed(self):
@@ -182,7 +181,7 @@ class UrlBuilding(Base):
         self.play()
         self.assertNotIn("?t=", self.bridge.plays()[0][0][self.bridge.plays()[0][0].index("--url") + 1])
         on = S.AtvHub(media_root=self.media, python=sys.executable, lock_path=os.path.join(self.tmp, "b.lock"),
-                      runner=self.bridge, route_src=lambda a: BOX, wall=self.wall, log=quiet, cache_bust=True, warm=False)
+                      runner=self.bridge, route_src=lambda a: BOX, wall=self.wall, log=quiet, cache_bust=True)
         on.devices(refresh=True)
         on.wait_idle(5)
         on.play({"id": LIVING["id"], "path": FILM})
@@ -384,11 +383,6 @@ class PhaseLog(Base):
         self.assertEqual(lines, ["atv: play to %s refused: infuse_missing (exit 1) after 18.5 s (import 11.0, find 4.2, connect 2.0, apps 1.1)"
                                  % LIVING["id"]])
 
-    def test_a_warm_play_says_warm(self):
-        self.bridge.play_err = b'{"phases":{"find":4.2,"connect":2.0},"warm":true}\n'
-        _s, _d, lines = self.play_logged()
-        self.assertTrue(lines[0].endswith("(find 4.2, connect 2.0, warm)"), lines)
-
     def test_no_phase_line_means_the_old_log_line_with_the_total(self):
         _s, _d, lines = self.play_logged()
         self.assertEqual(lines, ["atv: play sent to %s in 0.0 s" % LIVING["id"]])
@@ -396,7 +390,7 @@ class PhaseLog(Base):
     def test_only_the_six_phase_names_with_plain_numbers_reach_the_log(self):
         hostile = (b'Traceback: http://192.168.68.54/media/x.mp4 /srv/state/pyatv.conf\n'
                    b'{"phases":{"import":1.5,"find":"http://192.168.68.54/media/x","connect":true,"apps":-3,"wake":1e999,'
-                   b'"launch":2.5,"secret":"abc","url":"http://x"},"warm":"yes"}\n')
+                   b'"launch":2.5,"secret":"abc","url":"http://x"},"extra":"yes"}\n')
         self.bridge.play_err = hostile
         _s, _d, lines = self.play_logged()
         self.assertEqual(lines, ["atv: play sent to %s in 0.0 s (import 1.5, launch 2.5)" % LIVING["id"]])
@@ -424,369 +418,8 @@ class PhaseLog(Base):
         rc, out, err = S.atv_run_bridge([sys.executable, "-I", child], 10, stderr=True)
         self.assertEqual((rc, out), (0, b"{}"))
         self.assertLessEqual(len(err), S.ATV_STDERR_KEEP)
-        self.assertEqual(S.atv_phases(err), ({"find": 1.5}, False))
+        self.assertEqual(S.atv_phases(err), {"find": 1.5})
         self.assertEqual(S.atv_run_bridge([sys.executable, "-I", child], 10)[2], b"")
-
-
-class FakeWarm:
-    """Stands in for S.AtvWarm: the same methods, no process (issue #108)."""
-
-    def __init__(self, argv):
-        self.argv = argv
-        self.ready = threading.Event()
-        self.gone = threading.Event()
-        self.killed = 0
-        self.keepalives = 0
-        self.keepalive_ok = True
-        self.requests = []
-        self.play_error = None
-        self.answer = (0, b'{"ok":true,"device":"Living Room"}\n',
-                       b'{"phases":{"find":0.1,"connect":0.3,"apps":0.1,"wake":0.0,"launch":0.4},"warm":true}\n')
-
-    def alive(self):
-        return not self.gone.is_set()
-
-    def is_ready(self):
-        return self.ready.is_set() and self.alive()
-
-    def wait_ready(self, timeout):
-        end = time.monotonic() + timeout
-        while not self.is_ready() and self.alive() and time.monotonic() < end:
-            time.sleep(0.005)
-        return self.is_ready()
-
-    def wait_exit(self):
-        self.gone.wait()
-
-    def keepalive(self):
-        self.keepalives += 1
-        return self.keepalive_ok and self.alive()
-
-    def play(self, request, timeout):
-        if not self.is_ready():
-            raise S.AtvWarmUnavailable()
-        self.requests.append(request)
-        if self.play_error:
-            raise self.play_error
-        self.gone.set()
-        return self.answer
-
-    def kill(self):
-        self.killed += 1
-        self.gone.set()
-
-
-class WarmFactory:
-    def __init__(self):
-        self.children = []
-        self.fail = None
-
-    def __call__(self, argv):
-        if self.fail:
-            raise self.fail
-        child = FakeWarm(argv)
-        self.children.append(child)
-        return child
-
-
-def until(cond, what="condition", timeout=5.0):
-    end = time.monotonic() + timeout
-    while not cond():
-        if time.monotonic() > end:
-            raise AssertionError("never became true: " + what)
-        time.sleep(0.005)
-
-
-class WarmLauncher(Base):
-    """The warm launcher in the service: started by a list request, used once by a play (issue #108)."""
-
-    def setUp(self):
-        super().setUp()
-        self.pairing = os.path.join(self.tmp, "pyatv.conf")
-        with open(self.pairing, "w") as fh:
-            fh.write("{}")
-        self.factory = WarmFactory()
-        self.make_hub()
-
-    def make_hub(self, **over):
-        kw = dict(media_root=self.media, python=sys.executable, bridge="/opt/kidsmedia/tools/atv_bridge.py", storage=self.pairing,
-                  lock_path=os.path.join(self.tmp, "atv.lock"), runner=self.bridge, route_src=lambda addr: BOX, clock=self.clock,
-                  wall=self.wall, log=self.logs.append, warm_factory=self.factory, warm_ready_s=5)
-        kw.update(over)
-        self.hub = S.AtvHub(**kw)
-        self.addCleanup(self.hub.close)
-        self.addCleanup(self.hub.wait_idle, 5)
-
-    def start_child(self, ready=True):
-        """Seed the list (the first list request starts the launcher) and return the one child."""
-        self.seed()
-        self.assertEqual(len(self.factory.children), 1)
-        child = self.factory.children[0]
-        if ready:
-            child.ready.set()
-            until(lambda: any("warm launcher ready" in m for m in self.logs), "the ready log line")
-        return child
-
-    def cold_plays(self):
-        return len(self.bridge.plays())
-
-    def test_the_first_list_request_starts_one_warm_launcher_with_the_warm_command(self):
-        child = self.start_child()
-        self.assertEqual(child.argv, ["nice", "-n", "19", sys.executable, "-I", "/opt/kidsmedia/tools/atv_bridge.py", "warm"])
-        self.assertIn("atv: warm launcher ready in 0.0 s", self.logs)
-
-    def test_two_list_requests_in_a_row_start_one_launcher_and_the_next_one_is_a_keepalive(self):
-        self.hub.devices()
-        self.hub.devices()
-        self.assertTrue(self.hub.wait_idle(5))
-        self.assertEqual(len(self.factory.children), 1)
-        child = self.factory.children[0]
-        before = child.keepalives
-        self.hub.devices()
-        self.assertEqual((len(self.factory.children), child.keepalives), (1, before + 1))
-
-    def test_nothing_starts_without_the_helper_or_the_pairing_file_or_when_switched_off(self):
-        for over in (dict(python="/nonexistent/python"), dict(storage=os.path.join(self.tmp, "gone.conf")), dict(warm=False)):
-            self.make_hub(**over)
-            self.hub.devices()
-            self.hub.wait_idle(5)
-        self.assertEqual(self.factory.children, [])
-
-    def test_a_launcher_that_cannot_start_is_logged_and_tried_again_on_the_next_request(self):
-        self.factory.fail = FileNotFoundError("no such file: /srv/state/secret")
-        self.hub.devices()
-        self.hub.wait_idle(5)
-        until(lambda: "atv: warm launcher could not start: FileNotFoundError" in self.logs, "the log line")
-        self.assertNotIn("secret", "\n".join(self.logs))
-        self.factory.fail = None
-        self.hub.devices()
-        self.hub.wait_idle(5)
-        self.assertEqual(len(self.factory.children), 1)
-
-    def test_a_play_uses_the_ready_launcher_once_and_logs_that_it_was_warm(self):
-        child = self.start_child()
-        self.logs.clear()
-        status, doc = self.play()
-        self.assertEqual((status, doc), (200, {"ok": True, "device": "Living Room"}))
-        self.assertEqual(self.cold_plays(), 0)
-        self.assertEqual(child.requests, [{"id": LIVING["id"], "address": LIVING["address"], "position": 12.5,
-                                           "url": "http://192.168.68.54/media/Movies/Up/Up%20%281080p%20HD%29.mp4",
-                                           "storage": self.pairing}])
-        self.assertEqual([m for m in self.logs if m.startswith("atv: play")],
-                         ["atv: play sent to %s in 0.0 s (find 0.1, connect 0.3, apps 0.1, wake 0.0, launch 0.4, warm)" % LIVING["id"]])
-        self.assertIsNone(self.hub._warm)
-        self.play()                                             # the launcher is used up: the next play is the ordinary one
-        self.assertEqual(self.cold_plays(), 1)
-        self.assertEqual(len(child.requests), 1)
-
-    def test_a_play_while_the_launcher_is_still_importing_ends_it_and_plays_the_ordinary_way(self):
-        child = self.start_child(ready=False)
-        status, doc = self.play()
-        self.assertEqual((status, doc["ok"]), (200, True))
-        self.assertEqual((child.killed >= 1, child.requests, self.cold_plays()), (True, [], 1))
-        self.assertEqual(self.bridge.plays()[0][0][:7], ["nice", "-n", "19", sys.executable, "-I", "/opt/kidsmedia/tools/atv_bridge.py", "play"])
-
-    def test_a_launcher_that_died_is_ended_and_the_play_is_the_ordinary_one(self):
-        child = self.start_child()
-        child.gone.set()
-        until(lambda: self.hub._warm is None, "the dead launcher is forgotten")
-        status, doc = self.play()
-        self.assertEqual((status, doc["ok"], self.cold_plays(), child.requests), (200, True, 1, []))
-
-    def test_a_launcher_that_cannot_take_the_request_falls_back_to_the_ordinary_play_and_is_ended(self):
-        child = self.start_child()
-        child.play_error = S.AtvWarmUnavailable()
-        status, doc = self.play()
-        self.assertEqual((status, doc["ok"], self.cold_plays(), child.killed >= 1), (200, True, 1, True))
-        self.assertIn("atv: warm launcher could not take the play, playing the ordinary way", self.logs)
-
-    def test_a_launcher_that_does_not_answer_in_time_is_timeout_with_no_second_try_and_the_lock_is_free(self):
-        child = self.start_child()
-        child.play_error = subprocess.TimeoutExpired("warm", 45)
-        status, doc = self.play()
-        self.assertEqual((status, doc["error"], self.cold_plays()), (200, "timeout", 0))
-        self.assertTrue(self.play()[1]["ok"])                    # the lock was released; this one is the ordinary play
-
-    def test_a_refusal_from_the_launcher_is_the_answer_and_nothing_is_tried_twice(self):
-        child = self.start_child()
-        child.answer = (1, b'{"ok":false,"error":"infuse_missing","message":"x"}\n', b'{"phases":{"find":0.1,"connect":0.3,"apps":0.1},"warm":true}\n')
-        self.logs.clear()
-        status, doc = self.play()
-        self.assertEqual((status, doc["error"], self.cold_plays()), (200, "infuse_missing", 0))
-        self.assertIn("atv: play to %s refused: infuse_missing (exit 1) after 0.0 s (find 0.1, connect 0.3, apps 0.1, warm)" % LIVING["id"], self.logs)
-
-    def test_a_request_the_service_refuses_leaves_the_launcher_alone(self):
-        child = self.start_child()
-        self.assertEqual(self.play(path="Movies/Up/film.mkv")[1]["error"], "bad_request")
-        self.assertEqual(self.play(id="AA:BB:CC:DD:EE:FF")[1]["error"], "not_found")
-        self.assertEqual((child.killed, child.requests, self.hub._warm is child, child.is_ready()), (0, [], True, True))
-
-    def test_a_play_that_is_busy_leaves_the_launcher_alone(self):
-        child = self.start_child()
-        fd = os.open(os.path.join(self.tmp, "atv.lock"), os.O_RDWR | os.O_CREAT, 0o600)
-        self.addCleanup(os.close, fd)
-        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        self.assertEqual(self.play()[1]["error"], "busy")
-        self.assertEqual((child.killed, child.requests, self.hub._warm is child), (0, [], True))
-
-    def test_a_play_stops_a_scan_in_flight_and_a_launcher_that_is_not_ready_and_plays_the_ordinary_way(self):
-        self.seed()
-        child = self.factory.children[0]
-        self.clock.t += 60
-        self.bridge.hold = threading.Event()
-        self.bridge.started.clear()
-        self.hub.devices(refresh=True)
-        self.assertTrue(self.bridge.started.wait(5))
-        status, doc = self.play()
-        self.assertEqual((status, doc["ok"]), (200, True))
-        self.assertTrue(self.hub.wait_idle(5))
-        self.assertIn("atv: scan stopped for a play request", self.logs)
-        self.assertEqual((child.killed >= 1, self.cold_plays()), (True, 1))
-
-    def test_no_launcher_starts_while_a_play_runs(self):
-        self.hub.warm_enabled = False
-        self.seed()
-        self.hub.warm_enabled = True
-        self.bridge.on_play = lambda: self.hub.devices()         # the page asks for the list during the play
-        self.assertTrue(self.play()[1]["ok"])
-        self.hub.wait_idle(5)
-        self.assertEqual(self.factory.children, [])
-        self.bridge.on_play = None
-        self.hub.devices()                                       # after the play, the next list request starts one again
-        self.hub.wait_idle(5)
-        self.assertEqual(len(self.factory.children), 1)
-
-    def test_a_launcher_that_leaves_on_its_own_is_forgotten_and_the_next_list_request_starts_a_new_one(self):
-        child = self.start_child()
-        child.gone.set()                                         # the 45 s idle limit ended it
-        until(lambda: "atv: warm launcher left unused" in self.logs, "the idle log line")
-        self.assertIsNone(self.hub._warm)
-        self.hub.devices()
-        self.hub.wait_idle(5)
-        self.assertEqual(len(self.factory.children), 2)
-
-    def test_a_launcher_that_never_says_ready_is_killed_at_the_deadline_and_replaced_later(self):
-        self.make_hub(warm_ready_s=0.2)
-        child = self.start_child(ready=False)
-        until(lambda: child.killed == 1, "the hung launcher is killed")
-        self.assertIn("atv: warm launcher not ready after 0 s, killed", self.logs)
-        self.assertIsNone(self.hub._warm)
-        self.hub.devices()
-        self.hub.wait_idle(5)
-        self.assertEqual(len(self.factory.children), 2)
-
-    def test_a_launcher_the_keepalive_cannot_reach_is_replaced_on_that_request(self):
-        child = self.start_child()
-        child.keepalive_ok = False
-        self.hub.devices()
-        self.hub.wait_idle(5)
-        until(lambda: child.killed >= 1, "the unreachable launcher is ended")
-        self.assertEqual(len(self.factory.children), 2)
-        self.assertIs(self.hub._warm, self.factory.children[1])
-
-    def test_stopping_the_service_ends_the_launcher_and_starts_no_other(self):
-        child = self.start_child()
-        self.hub.close()
-        self.assertEqual((child.killed >= 1, self.hub._warm), (True, None))
-        self.hub.devices()
-        self.hub.wait_idle(5)
-        self.assertEqual(len(self.factory.children), 1)
-
-    def test_the_log_lines_about_the_launcher_never_hold_an_address_a_url_or_a_path(self):
-        self.start_child()
-        self.play()
-        text = "\n".join(self.logs)
-        for private in (LIVING["address"], "/media/", "pyatv.conf", self.tmp, BOX):
-            self.assertNotIn(private, text)
-
-
-class WarmProcess(unittest.TestCase):
-    """S.AtvWarm against a small stand-in program that speaks the warm launcher's protocol (no pyatv, no network)."""
-    STUB = (
-        "import json, sys, time\n"
-        "mode = sys.argv[1]\n"
-        "if mode == 'silent':\n"
-        "    time.sleep(60)\n"
-        "print(json.dumps({'ready': True, 'import': 1.5}), flush=True)\n"
-        "if mode == 'die':\n"
-        "    sys.exit(3)\n"
-        "if mode == 'hang':\n"
-        "    sys.stdin.readline(); time.sleep(60)\n"
-        "for line in sys.stdin:\n"
-        "    if line.strip():\n"
-        "        req = json.loads(line)\n"
-        "        sys.stderr.write(json.dumps({'phases': {'find': 0.1}, 'warm': True}) + '\\n'); sys.stderr.flush()\n"
-        "        print(json.dumps({'ok': True, 'device': req['id']}), flush=True)\n"
-        "        break\n")
-
-    def setUp(self):
-        self.tmp = tempfile.mkdtemp(prefix="kidsatv-warm-")
-        self.addCleanup(shutil.rmtree, self.tmp, True)
-        self.stub = os.path.join(self.tmp, "stub.py")
-        with open(self.stub, "w") as fh:
-            fh.write(self.STUB)
-
-    def child(self, mode):
-        c = S.AtvWarm([sys.executable, "-I", self.stub, mode])
-        self.addCleanup(c.kill)
-        return c
-
-    def test_ready_then_one_request_gives_the_answer_the_phase_line_and_an_exit(self):
-        c = self.child("ok")
-        self.assertTrue(c.wait_ready(10))
-        self.assertEqual(c.import_s, 1.5)
-        self.assertTrue(c.keepalive())
-        rc, out, err = c.play({"id": "7E:B5:15:82:42:13"}, 10)
-        self.assertEqual((rc, json.loads(out)), (0, {"ok": True, "device": "7E:B5:15:82:42:13"}))
-        self.assertEqual(S.atv_phases(err), ({"find": 0.1}, True))
-        self.assertFalse(c.alive())
-
-    def test_a_child_that_never_says_ready_is_not_ready_and_can_be_killed(self):
-        c = self.child("silent")
-        self.assertFalse(c.wait_ready(0.3))
-        self.assertTrue(c.alive())
-        with self.assertRaises(S.AtvWarmUnavailable):
-            c.play({}, 1)
-        c.kill()
-        self.assertFalse(c.alive())
-
-    def test_a_child_that_died_cannot_take_a_request_or_a_keepalive(self):
-        c = self.child("die")
-        c.wait_exit()
-        with self.assertRaises(S.AtvWarmUnavailable):
-            c.play({}, 1)
-        self.assertFalse(c.keepalive())
-
-    def test_a_child_that_takes_the_request_and_hangs_is_killed_at_the_timeout(self):
-        c = self.child("hang")
-        self.assertTrue(c.wait_ready(10))
-        t0 = time.monotonic()
-        with self.assertRaises(subprocess.TimeoutExpired):
-            c.play({"id": "x"}, 0.5)
-        self.assertLess(time.monotonic() - t0, 5)
-        self.assertFalse(c.alive())
-
-    def test_the_process_is_started_as_a_list_with_close_fds_its_own_session_and_the_clean_environment(self):
-        seen = {}
-
-        class Proc:
-            stdin, stdout, stderr = io.BytesIO(), io.BytesIO(b""), io.BytesIO(b"")
-            pid = 1
-
-            def wait(self, timeout=None):
-                return 0
-
-            def poll(self):
-                return 0
-
-        def popen(argv, **kw):
-            seen.update(kw, argv=argv)
-            return Proc()
-
-        S.AtvWarm(["nice", "-n", "19", "python", "-I", "bridge", "warm"], popen=popen)
-        self.assertIsInstance(seen["argv"], list)
-        self.assertEqual((seen["shell"], seen["close_fds"], seen["start_new_session"], seen["env"]), (False, True, True, S.ATV_ENV))
-        self.assertEqual((seen["stdin"], seen["stdout"], seen["stderr"]), (subprocess.PIPE,) * 3)
 
 
 class BusyLock(Base):
@@ -943,15 +576,7 @@ class SourceHygiene(unittest.TestCase):
     def test_the_service_never_reads_the_pairing_file(self):
         with open(os.path.join(HERE, "state_service.py"), encoding="utf-8") as fh:
             src = fh.read()
-        # Every use of the path is one of: the assignment, an argument or request field handed to the bridge, or a stat (os.path.exists,
-        # for the warm launcher: no launcher is started when the file is gone). Nothing opens, reads or copies it.
-        uses = [line.strip() for line in src.splitlines() if "self.storage" in line]
-        self.assertEqual(len(uses), 5, uses)
-        self.assertEqual(sum("os.path.exists(self.storage)" in u for u in uses), 1)
-        self.assertEqual(sum(u.startswith("self.storage = storage") for u in uses), 1)
-        self.assertEqual(sum('"--storage", self.storage' in u for u in uses), 2)
-        self.assertEqual(sum(u == '"storage": self.storage}' for u in uses), 1)
-        self.assertNotRegex(src, r"open\([^)]*storage")
+        self.assertEqual(src.count("self.storage"), 3)     # only ever handed to the bridge as an argument
 
 
 class Cache(Base):

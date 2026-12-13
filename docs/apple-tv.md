@@ -30,10 +30,6 @@ scan imports nothing from pyatv, and a play imports only the Companion part.
   `infuse://x-callback-url/play?url=<the film's http URL, percent-encoded>&position=<whole seconds>`. It retries the launch once.
   This is what `atvremote --id <id> --protocol companion "launch_app=<link>"` does in home-control.
 - The service guards the bridge (`AtvHub` in `tools/state_service.py`): it validates, builds the URL itself, and takes a lock.
-- **The warm launcher (issue #108).** The page asks for the list while the popup is open, and that request also starts one
-  `atv_bridge.py warm` process, which does the 10 s import while the person is still choosing. Each later list request is a blank
-  line to it (the idle limit starts over); it leaves by itself 45 s after the last one. A tap on an Apple TV sends the play request
-  to that process instead of starting a new one. It never connects to an Apple TV before a play request arrives. Details below.
 
 ## Contract (same origin, through nginx)
 
@@ -51,8 +47,6 @@ scan imports nothing from pyatv, and a play imports only the Companion part.
   a finished scan returns the cache with `scanning` false, because the page asks on every press of the button and a scan still holds
   the box's one core (about 4 s now, about 20 s before #106, and about 20 s again if the scan falls back to pyatv). `scanning` goes
   false in the same instant the list is replaced.
-- A list request that finds no warm launcher running (and none being started) starts one; see "The warm launcher" below. The answer
-  itself does not change and is not delayed by it.
 - Any other `refresh` value is HTTP 400. A page on another site (`Sec-Fetch-Site: cross-site`) may not ask for a refresh (403).
 
 `POST /state/v1/atv/play` with exactly `{ "id": "...", "path": "<the app's media path>", "position": 123.4 }` (`position` may be left
@@ -86,31 +80,30 @@ Raw numbers: `claudedocs/research/2026-12-12-apple-tv-handoff/` (the install, th
 | one scan | about 4 s as a bare process, 11 MB peak (was 20 to 23 s, 48 MB, before #106); the pyatv fallback still costs 20 s |
 | a play, by phase, on a quiet box (3 runs on the Projector, #108) | import 9.5 to 9.75 s, find 0.10 to 0.12 s, connect 0.24 to 0.30 s, app list 0.02 to 0.05 s: 10.0 to 10.3 s up to the launch. Wake (up to 12 s when the Apple TV sleeps) and launch were not measured: nothing may wake or launch a real Apple TV in a probe |
 | the same import on a busier box | 15.8, 20.1 and 18.3 s in three runs a few minutes earlier (the owner had just played a film to another Apple TV from the box; the cause was not established) |
-| a play through the warm launcher (#108) | the process is ready 9.4 to 10.5 s after it starts; from the request to the end of the find 0.2 to 0.4 s. So the import (10 s or more) moves from after the tap to before it |
-| the service itself | 20 MB |
-| the warm launcher | 47 MB resident (38 MB proportional share) once ready; none while no list was asked for in the last 45 s. It is ready 14 to 16 s after the list request (the scan runs beside the import) |
+| the service itself | 20 MB resident; a play process adds about 46 MB while it runs |
+| the imports a small Companion client would need (#111) | 0.48 to 0.51 s, 15 MB: X25519, Ed25519, ChaCha20-Poly1305 and HKDF-SHA512 from `cryptography` (`probe_crypto.py`) |
 
-So a tap on a film took about 10 s to reach the launch step before #108, and that is the import and nothing else: connect and app
+So a tap on a film takes about 10 s to reach the launch step, and that is the import and nothing else: connect and app
 list together take about 0.3 s, and the find takes 0.1 s (not the 4 s of `FIND_SECONDS`: pyatv's lookup of one address returns when
-the host answers, and the constant is only its ceiling). The page shows a spinner meanwhile. A play request cancels a running
+the host answers, and the constant is only its ceiling). Issue #111 (a small Companion client that imports only `cryptography`) is
+the planned fix for the import. The page shows a spinner meanwhile. A play request cancels a running
 scan, because one core cannot import pyatv twice and still answer in time. The two limits are `ATV_SCAN_TIMEOUT_S` (40) and
 `ATV_PLAY_TIMEOUT_S` (45) in `tools/state_service.py`. They stay where they were because they have to cover the fallbacks (the pyatv
 scan, and the play with the full import), which cost what they always cost.
 
 **The 160M memory limit of the unit is not enforced on this box.** The kernel runs with `cgroup_disable=memory` in `/proc/cmdline`,
 so `MemoryMax=160M` has no effect and `systemctl show -p MemoryCurrent` says "[not set]". The numbers above are resident sizes read
-from `/proc/<pid>/status` and `smaps_rollup`. Service plus one warm launcher is about 67 MB resident (50 MB proportional), of 437 MB in the box.
+from `/proc/<pid>/status` and `smaps_rollup`. The service plus one play process is about 67 MB resident, of 437 MB in the box.
 
 ## The log line of a play (issue #108)
 
 The bridge writes one line of numbers on stderr after a play, and after a refusal up to where it stopped
-(`{"phases":{"import":9.59,"find":0.1,"connect":0.25,"apps":0.02,"wake":0.0,"launch":0.4}}`, plus `"warm":true` when the launcher
-did the import ahead). It holds no id, address, url or credential. The service reads the end of that stderr, lets only the six
+(`{"phases":{"import":9.59,"find":0.1,"connect":0.25,"apps":0.02,"wake":0.0,"launch":0.4}}`). It holds no id, address, url or
+credential. The service reads the end of that stderr, lets only the six
 phase names with plain numbers through, and logs one line:
 
 ```
 atv: play sent to 7E:B5:15:82:42:13 in 12.4 s (import 9.6, find 0.1, connect 0.3, apps 0.0, wake 0.0, launch 0.4)
-atv: play sent to 7E:B5:15:82:42:13 in 2.6 s (find 0.2, connect 0.3, apps 0.0, wake 0.0, launch 0.4, warm)
 atv: play to 7E:B5:15:82:42:13 refused: infuse_missing (exit 1) after 10.2 s (import 9.6, find 0.1, connect 0.3, apps 0.0)
 ```
 
@@ -118,32 +111,20 @@ atv: play to 7E:B5:15:82:42:13 refused: infuse_missing (exit 1) after 10.2 s (im
 and exit. Read it with `journalctl -u kidsmedia-state | grep "atv: play"`. The first real play after this lands shows where the
 wake and the launch put their time.
 
-## The warm launcher (issue #108)
+## The warm launcher was built, measured and removed (issue #108)
 
-The goal: a tap should reach the Apple TV sooner. The only large cost before the launch is the import (above), so it moves to the
-time the person spends choosing.
+The idea: start one helper process when the popup opens, so the 10 s import happens while the person is still choosing. It was built
+(commits `5935e24`, `df0eb85`, `d9c7f46`, since reverted; they stay in the history) and measured on the box:
 
-- **Start.** A list request, when no launcher is running or starting, no play is running, and the helper and the pairing file exist
-  (a stat, never a read). One process at most. It runs `nice -n 19 atv_bridge.py warm`, imports the Companion-only library, and prints
-  `{"ready":true,"import":9.6}`. The service logs `atv: warm launcher ready in N s`.
-- **Keep.** Every later list request writes a blank line to it (the page polls the list only while a scan runs). It leaves
-  by itself after 45 s with no line (`atv: warm launcher left unused`), on end of input (the service died: it sees the pipe close)
-  and on SIGTERM. The service ends it when it stops, when a play arrives and the launcher is not ready, and when it has not said
-  ready after 30 s (`atv: warm launcher not ready after 30 s, killed`).
-- **Use.** A play that finds the launcher ready sends it one JSON line `{id, address, url, position, storage}` on its stdin. The
-  launcher checks it exactly as the command line is checked, reads the pairing file now (not at the import, so a change in between is
-  seen), plays, answers with the same one JSON line, writes the phase line, and exits. One play per launcher.
-- **Not ready, or gone.** A play while the launcher is still importing, or after it died, ends it and runs the ordinary path
-  exactly as before (same refusals, same codes, same 45 s limit): one core cannot import twice at once. If the launcher could not
-  take the request, nothing was sent and the ordinary path runs. If it took the request and does not answer in 45 s, the answer is
-  `timeout` with no second try, because a second launch could double-play.
-- **Never before a tap.** The launcher opens no connection and reads no credential until a play request arrives. A refused or busy
-  play request leaves it alone.
-- **Cost.** About 10 s of niced CPU every time a popup is opened after a quiet 45 s, on the core that also streams the film, and
-  47 MB while it waits. That is what the saved 10 s costs. A tap in the first 14 to 16 s after the popup opens finds it still
-  importing and takes the ordinary path. If the Companion client is rewritten to import only the cryptography
-  library (about 0.5 s, 15 MB, measured in `probe_crypto.py`), the launcher stops paying for itself and can be removed: it is its
-  own commits (`feat(box): a warm bridge launcher ...` and `feat(box): the service keeps one warm bridge launcher ...`).
+- The helper is ready 9.4 to 10.5 s after it starts when it runs alone, and 14 to 16 s after the list request when the scan runs beside
+  it. A tap earlier than that (the usual case: the list shows after about 4 s) finds it still importing and takes the ordinary path.
+- The page polls the list only while a scan runs, so the 45 s idle limit starts a few seconds after the popup opens; a later tap finds
+  the helper gone.
+- It costs 10 s of niced CPU on the core that also streams the film, and 47 MB while it waits, every time a popup opens after a quiet 45 s.
+
+So it helps only a slow tap and costs a process and a pipe protocol that must never double-launch. A small Companion client that
+imports only `cryptography` (about 0.5 s, 15 MB: issue #111) removes the import for every tap, so the launcher was dropped in its
+favour. The numbers are in `claudedocs/research/2026-12-12-atv-play-latency/`.
 
 ## Skipping the find was measured and not built (issue #108)
 
@@ -226,22 +207,18 @@ Apple TV must be on the same network as the box. The URL uses the box's own addr
 - To run the bridge by hand on the box: `sudo -u kidsmediastate nice -n 19 /opt/kidsmedia-atv/venv/bin/python -I
   /opt/kidsmedia/tools/atv_bridge.py scan --json`.
 
-## Not proven (issue #108)
+## Proven on a real Apple TV, and what is still open
 
-- The wake and the launch were never timed on a real Apple TV (the probe stops after the app list). The wake can take up to 12 s.
-- The warm launcher is proven by tests (a stub bridge in the service tests, a stub pyatv in the bridge tests, real processes for the
-  start, keepalive, stop and idle rules) and by the Pi measurements in `claudedocs/research/2026-12-12-atv-play-latency/`, which run
-  the same bridge functions but send no play through the pipe. A real play through a warm launcher has not happened yet.
-- How long the launcher stays alive in real use. The page asks for the list when the popup opens, then asks for a scan and polls
-  only while it runs (`atvPollDelay` in `web/lib.js`, read in `web/app.js`, not watched live). So the 45 s counts from a few
-  seconds after the popup opened, and a tap later than that takes the ordinary path (the launcher has left). The page does not
-  need to change; if the real taps come later than 45 s, raise `WARM_IDLE_SECONDS` in `tools/atv_bridge.py`.
+Proven on 2026-12-12 (the owner played a film from the iPad to the Projector Apple TV: "started at right place and left player yes"):
+the Companion launch reaches Infuse, Infuse starts at the iPad's place, and the iPad's player closes onto the page it came from. The
+per-play address change (`KIDSMEDIA_ATV_CACHE_BUST=1`) stays off because it was not needed. The service did not log which import
+path ran (Companion-only or the full fallback) for that play; the phase line above shows it from the next play on.
 
-## Two things only a real Apple TV can show
+Still open:
 
-1. **Resume position.** The link carries `position=<seconds>`. Home-control found that Infuse keys its resume history by the URL
-   text and kept resuming at its own place even with `position=0` (2026-11-26). If the first real play starts at the wrong
-   place, set `KIDSMEDIA_ATV_CACHE_BUST=1` in the service's environment: the URL then ends in `?t=<epoch seconds>`, which nginx
-   ignores and which makes Infuse treat every launch as a new file. It is off by default.
-2. **The launch itself.** The play path is proven only against a stub. The first real play shows whether Infuse accepts the link
-   from a Companion launch on that tvOS, and how long the wake takes.
+- **The wake and the launch were never timed** (the probe stops after the app list; nothing may wake or launch a real Apple TV in a
+  probe). The wake can take up to 12 s. The first real play after the phase line is deployed shows both.
+- **A film the iPad had not played, sent to the Bedroom Apple TV, did not start** (issue #110): the service logged "play sent", Infuse
+  was installed, and the cause is not known. Home-control found that Infuse keys its resume history by the URL text and kept resuming at
+  its own place even with `position=0` (2026-11-26), which may bear on it.
+- **Infuse's own resume** with `position=0` is as home-control found it; the cache-bust switch above is the tool if it matters.
