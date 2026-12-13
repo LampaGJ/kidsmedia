@@ -113,8 +113,9 @@ const inPage = ([sel, unit]) => {
 const inPlayer = () => {
   const h1 = document.querySelector('.ptitle'); if (!h1) return null;
   const R = (e) => { const r = e.getBoundingClientRect(); return [+r.left.toFixed(1), +r.top.toFixed(1), +r.width.toFixed(1), +r.height.toFixed(1)]; };
-  const rg = document.createRange(); rg.selectNodeContents(h1);
-  const rows = new Set([...rg.getClientRects()].filter((r) => r.width > 1 && r.height > 8).map((r) => Math.round(r.top / 6))).size;
+  const names = h1.querySelector('.pnames') || h1, rg = document.createRange(); rg.selectNodeContents(names);   // the rows of the names; the episode code sits beside them
+  const nb = names.getBoundingClientRect();   // only the rows inside the box count: a clamped box still has rects for the rows it hides
+  const rows = new Set([...rg.getClientRects()].filter((r) => r.width > 1 && r.height > 8 && r.top >= nb.top - 2 && r.bottom <= nb.bottom + 2).map((r) => Math.round(r.top / 6))).size;
   const keep = h1.querySelector('.pt.keep'), kr = keep ? keep.getClientRects().length : 0, hb = h1.getBoundingClientRect();
   const pbtns = [...document.querySelectorAll('.pctl .round.close, .pctl .pbtn, .pctl .pscrub, .pctl .pclk, .pctl .bigplay')].map((e) => [e.className.split(' ').slice(0, 2).join('.'), ...R(e)]);
   const cs = getComputedStyle(h1);
@@ -142,7 +143,7 @@ for (const key of Object.keys(SIZES)) {
   // the player title: a short title (one row) and the long ones; the controls must not move
   await session(key, false, async ({ page, errs }) => {
     for (const [n, path] of [['short', P.film], ['trek', `TV Shows/${TREK}/Season 2/01 The Child.mp4`], ['tmnt-long', P.tmnt3], ['narnia', P.narnia], ['test-ep2', P.test2]]) {
-      await page.goto(BASE + '/#/play/' + encodeURIComponent(path)); await page.waitForSelector('.ptitle', { timeout: 20000 }); await page.waitForTimeout(1500);
+      await page.goto(BASE + '/#/play/' + encodeURIComponent(path)); await page.waitForSelector('.ptitle', { timeout: 20000 }); await page.waitForTimeout(2500);
       R.player[key + ' ' + n] = await page.evaluate(inPlayer);
       if (n === 'tmnt-long' || n === 'short') await page.screenshot({ path: HERE + `screenshots/${LABEL}-${key}-player-${n}.jpg`, type: 'jpeg', quality: 80, scale: 'css' });
       await page.goto(BASE + '/#/'); await page.waitForTimeout(300);

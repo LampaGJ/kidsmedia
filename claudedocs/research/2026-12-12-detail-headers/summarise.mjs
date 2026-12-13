@@ -30,8 +30,8 @@ for (const size of [...new Set(sizes)]) {
     if (!id.startsWith(size + ' ')) continue;
     rec('P1 player title: 2 rows, no 1-row ellipsis', id, d.rows <= 2 && d.inViewport && !(d.rows === 1 && d.ellipsisSomewhere), `${d.rows} rows at ${d.fontSize}, box ${JSON.stringify(d.titleBox)}, ellipsis ${d.ellipsisSomewhere}: ${d.text}`);
     if (d.codeText) rec('P2 episode code whole', id, d.codePieces === 1 && !d.codeClipped, `"${d.codeText}" pieces ${d.codePieces} clipped ${d.codeClipped}`);
-    const same = JSON.stringify(d.buttons) === JSON.stringify(base.buttons);
-    rec('P3 player buttons do not move', id, same, same ? `${d.buttons.length} controls identical to the 1-row title` : 'moved: ' + d.buttons.filter((x, i) => JSON.stringify(x) !== JSON.stringify(base.buttons[i])).map((x) => x[0]).join(','));
+    const near = (a, c) => a.length === c.length && a.every((x, i) => (typeof x === 'number' ? Math.abs(x - c[i]) <= 0.6 : x === c[i])), same = d.buttons.length === base.buttons.length && d.buttons.every((x, i) => near(x, base.buttons[i]));   // 0.6 px: the big play button is still settling from its pop when the page is read
+    rec('P3 player buttons do not move', id, same, same ? `${d.buttons.length} controls identical to the 1-row title` : 'moved: ' + d.buttons.filter((x, i) => !near(x, base.buttons[i])).map((x) => x[0]).join(','));
   }
 }
 for (const r of rows) if (!failsOnly || !r.ok) console.log((r.ok ? 'ok   ' : 'FAIL ') + r.rule.padEnd(40) + ' ' + r.id.padEnd(28) + ' ' + r.detail);

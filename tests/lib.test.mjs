@@ -1061,18 +1061,20 @@ test('player (#29): one row and the video; nothing of the movie page is in it', 
   const p = src.slice(src.indexOf('function openPlayer('), src.indexOf('function closePlayer('));
   assert.ok(!/pinfo|pshot|pcol|pplay|factsLine|isMovie/.test(p));
   assert.ok(/class: 'ptitle'/.test(p) && /playerTitleParts\(m\)/.test(p) && /class: 'pstage in'/.test(p));
+  assert.ok(/class: 'pnames'/.test(p) && /class: 'pt keep'/.test(p), '#113: the names are one wrapping run, the episode code a separate piece');
   assert.ok(!/pinfo|pshot|pcol|pplay|--z-pinfo/.test(CSS));
 });
-test('player (#29, #73): the same stage in portrait and landscape; the title is one line; the page is locked; the stage fills the viewport and clips nothing but the picture', () => {
+test('player (#29, #73): the same stage in portrait and landscape; the title takes at most two rows and its episode code stays whole; the page is locked; the stage fills the viewport and clips nothing but the picture', () => {
   assert.ok(!/@media \(orientation: portrait\) \{\s*\.player/.test(CSS));              // no second layout for portrait
-  assert.ok(/\.ptitle \{[^}]*white-space:\s*nowrap/.test(CSS) && /\.ptitle \.pt\.keep \{ flex: none;/.test(CSS) && /\.ptitle \.pt \{ min-width: 4ch;/.test(CSS));
+  assert.ok(/\.ptitle \.pnames \{[^}]*-webkit-line-clamp: 2;[^}]*overflow: hidden;/.test(CSS) && !/\.ptitle \{[^}]*white-space:\s*nowrap/.test(CSS), 'the names wrap over two rows, then an ellipsis');
+  assert.ok(/\.ptitle \.pt\.keep \{ flex: none; white-space: nowrap;/.test(CSS), 'the episode code is one whole piece beside the names');
   assert.ok(/body\.playing \{ position: fixed;[^}]*overflow: hidden;[^}]*\}/.test(CSS));
   assert.ok(/\.pstage video \{ position: absolute; inset: 0; width: 100%; height: 100%;/.test(CSS));
   assert.ok(/\.pstage \{ position: fixed; inset: 0; isolation: isolate; overflow: hidden; background: #000;/.test(CSS), '#73: the stage is fixed to all edges, black behind, one stacking context (and it is the fullscreen element)');
   assert.ok(/\.pmedia, \.pcam \{ position: absolute; inset: var\(--sat\) var\(--sar\) var\(--sab\) var\(--sal\); \}/.test(CSS), 'the safe areas are respected, by the video and the camera slot alike');
   assert.ok(/\.player \.round\.close \{[^}]*width: var\(--sb\); height: var\(--sb\)/.test(CSS));  // 80 px tap target (#72: it was 64 px)
   const title = rulesOf(CSS).find((r) => r.sel === '.ptitle').body;
-  assert.ok(/top: calc\(var\(--sat\) \+ var\(--ctop\)\)/.test(title) && /left: calc\(var\(--edgeL\) \+ var\(--sb\) \+ 14px\)/.test(title) && /height: var\(--sb\)/.test(title), '#72: the title is level with the X and starts 14 px right of it');
+  assert.ok(/top: calc\(var\(--sat\) \+ var\(--ctop\)\)/.test(title) && /left: calc\(var\(--edgeL\) \+ var\(--sb\) \+ 14px\)/.test(title) && /min-height: var\(--sb\)/.test(title) && !/[^-]height: var\(--sb\)/.test(title), '#72: the title is level with the X (one row centred on it, two rows share its centre line) and starts 14 px right of it');
 });
 test('player close X (#72): the Back button\'s twin: same size, same top and left from the same variables, same fill and ring (no blur, #104), the X keeps its press rotation and pop-in', () => {
   const rules = rulesOf(CSS);

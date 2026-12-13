@@ -615,7 +615,11 @@ function openPlayer(m, path, link) {
   // ---- the controls layer (#73): ours, always on top. All state is the video's; the layer only paints it and calls play, pause and currentTime.
   const parts = playerTitleParts(m);
   const close = h('button', { class: 'round close', type: 'button', 'aria-label': 'Close the player', onclick: goBack }, icon('close'));
-  const title = h('h1', { class: 'ptitle', 'aria-label': playerTitleText(m) }, ...parts.flatMap((p, k) => [k ? h('span', { class: 'psep', 'aria-hidden': 'true' }, '-') : null, h('span', { class: p.keep ? 'pt keep' : 'pt' }, p.t)]));
+  // The names are one run of text that wraps over at most two rows (the box clamps it); the episode code is its own piece beside them, so it is never cut or wrapped.
+  const dash = () => h('span', { class: 'psep', 'aria-hidden': 'true' }, '-');
+  const title = h('h1', { class: 'ptitle', 'aria-label': playerTitleText(m) },
+    h('span', { class: 'pnames' }, parts.filter((p) => !p.keep).map((p) => p.t).join(' - ')),
+    ...parts.filter((p) => p.keep).flatMap((p) => [dash(), h('span', { class: 'pt keep' }, p.t)]));
   const clockL = h('span', { class: 'pclk', 'aria-hidden': 'true' }, '0:00'), clockR = h('span', { class: 'pclk', 'aria-hidden': 'true' }, '');
   const scrub = h('div', { class: 'pscrub', role: 'slider', tabindex: '0', 'aria-label': 'Where you are in the video', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0' }, h('i', { class: 'pbuf' }), h('i', { class: 'pfill' }), h('i', { class: 'pthumb' }));
   const air = airplayBtn(path, 'pbtn pair');
