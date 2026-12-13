@@ -1,0 +1,2 @@
+# Connection 3 of 3 (20:40, the Projector, asleep): the final small client, pyatv's full connect sequence (probe_runs.py, 1 run)
+{"run":1,"exit":0,"wall_s":3.182,"phases":{"import":0.65,"find":0.04,"connect":0.25,"apps":0.02},"answer":{"ok":true,"stopped_after":"apps","state":"asleep","apps":51,"infuse":true,"detail":{"connect_session":0.086,"connect_sessionStart":0.008,"connect_systemInfo":0.041,"connect_tcp":0.012,"connect_text":0.006,"connect_touch":0.014,"connect_tvrc":0.015,"connect_verify":0.143,"lookup":0.039,"state":0.01},"peak_rss_kb":24896},"stderr_lines":1}

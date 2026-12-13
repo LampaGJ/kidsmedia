@@ -1,0 +1,2 @@
+# Connection 1 of 3 (2026-12-12 20:37, the Projector, asleep): the small client with a short introduction (_systemInfo, _sessionStart, TVRCSessionStart), before the sequence was matched to pyatv's
+{"run":1,"exit":0,"wall_s":6.273,"phases":{"import":0.44,"connect":3.25,"apps":0.07},"answer":{"ok":true,"stopped_after":"apps","state":"asleep","apps":51,"infuse":true,"detail":{"connect_session":0.576,"connect_tcp":0.024,"connect_verify":0.158,"state":2.496},"peak_rss_kb":24264},"stderr_lines":1}

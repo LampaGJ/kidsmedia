@@ -10,13 +10,15 @@ This page is the box side (Part A). The screens are in [web-ui.md](web-ui.md).
 
 ```
 iPad page --GET /state/v1/atv/devices--> nginx --> tools/state_service.py   (answers from a cache, at once)
-          --POST /state/v1/atv/play----> nginx --> state_service.py --nice -n 19--> tools/atv_bridge.py (venv, pyatv)
+          --POST /state/v1/atv/play----> nginx --> state_service.py --nice -n 19--> tools/atv_bridge.py (venv)
+                                                                                      |  tools/companion_min.py first, pyatv as the fallback
                                                                                       |  Companion protocol
 Apple TV: Infuse opens http://<box address>/media/<path>  <------- launch ------------+
 ```
 
-Importing pyatv costs 11 to 14 s of CPU on the Pi Zero W, so the bridge avoids it where it can (issue #106, "Slimming" below): a
-scan imports nothing from pyatv, and a play imports only the Companion part.
+Importing pyatv costs 11 to 14 s of CPU on the Pi Zero W, so the bridge avoids it where it can: a scan imports nothing from pyatv
+(issue #106, "Slimming" below), and a play runs first on a small Companion client of its own that imports only `cryptography`
+(issue #111, "The small Companion client" below). pyatv is the fallback, and it is still what pairs.
 
 - `tools/atv_bridge.py` runs under its own venv, `/opt/kidsmedia-atv/venv` (pyatv 0.18.0 and its 29 dependencies, all prebuilt
   wheels from piwheels, pinned in `tools/atv-requirements.txt`). The venv is outside `/opt/kidsmedia` because `deploy.sh` rsyncs
@@ -82,11 +84,14 @@ Raw numbers: `claudedocs/research/2026-12-12-apple-tv-handoff/` (the install, th
 | the same import on a busier box | 15.8, 20.1 and 18.3 s in three runs a few minutes earlier (the owner had just played a film to another Apple TV from the box; the cause was not established) |
 | the service itself | 20 MB resident; a play process adds about 46 MB while it runs |
 | the imports a small Companion client would need (#111) | 0.48 to 0.51 s, 15 MB: X25519, Ed25519, ChaCha20-Poly1305 and HKDF-SHA512 from `cryptography` (`probe_crypto.py`) |
+| a play on the small client, by phase, the Projector asleep (1 run, #111) | import 0.65 s (the module and `cryptography`; compile included, no `.pyc` yet), find 0.04 s, connect 0.25 s (sleep state 0.01 s), app list 0.02 s: 0.96 s up to the launch. The same process, start to end: 3.18 s. Peak resident 24.9 MB. Wake and launch not measured |
+| pyatv, same Apple TV, same state, two minutes earlier (#111) | import 11.15 s, find 0.21 s, connect 0.44 s (sleep state included), app list 0.03 s: 11.9 s up to the launch; peak resident 50.3 MB |
+| what every play pays besides its steps (no device, #111) | Python start 0.3 s, compile of `atv_bridge.py` 0.35 s (a main script is compiled on every run), `import asyncio` 1.2 s |
 
 So a tap on a film takes about 10 s to reach the launch step, and that is the import and nothing else: connect and app
 list together take about 0.3 s, and the find takes 0.1 s (not the 4 s of `FIND_SECONDS`: pyatv's lookup of one address returns when
-the host answers, and the constant is only its ceiling). Issue #111 (a small Companion client that imports only `cryptography`) is
-the planned fix for the import. The page shows a spinner meanwhile. A play request cancels a running
+the host answers, and the constant is only its ceiling). Issue #111 is the fix for the import: a small Companion client that imports
+only `cryptography`. The page shows a spinner meanwhile. A play request cancels a running
 scan, because one core cannot import pyatv twice and still answer in time. The two limits are `ATV_SCAN_TIMEOUT_S` (40) and
 `ATV_PLAY_TIMEOUT_S` (45) in `tools/state_service.py`. They stay where they were because they have to cover the fallbacks (the pyatv
 scan, and the play with the full import), which cost what they always cost.
@@ -111,6 +116,86 @@ atv: play to 7E:B5:15:82:42:13 refused: infuse_missing (exit 1) after 10.2 s (im
 and exit. Read it with `journalctl -u kidsmedia-state | grep "atv: play"`. The first real play after this lands shows where the
 wake and the launch put their time.
 
+## The small Companion client (issue #111)
+
+The owner asked: "could we just rewrite what we need from pyatv instead of using the entire library?" `tools/companion_min.py` is
+that: the Companion steps one play needs, ported from pyatv 0.18.0 (MIT; the notice, and which pyatv file each part follows, are at
+the top of the module). It imports the standard library, and `cryptography` through `load_crypto()`. Pairing stays with pyatv.
+
+**What a play needs, in order** (the pyatv file is in the module's header):
+
+| step | on the wire |
+| --- | --- |
+| open the connection | TCP to the Companion port the scan found |
+| pair-verify | `PV_Start` / `PV_Next` frames, X25519 and Ed25519 with the stored credentials, then ChaCha20-Poly1305 keys (HKDF-SHA512) for every later frame |
+| introduce | `_systemInfo`, `_touchStart`, `_sessionStart`, `TVRCSessionStart`, `_tiStart` and the `_iMC` interest event: the same requests, in the same order, as pyatv's `connect()` |
+| sleep state | `FetchAttentionState` (1 is asleep) |
+| app list | `FetchLaunchableApplicationsEvent`: is `com.firecore.infuse` there |
+| wake, only when asleep | `_hidC` with the wake button (13), then ask the sleep state every 0.5 s for up to `WAKE_SECONDS` |
+| launch | `_launchApp` with `_urlS`: the same deep link as before (`deep_link`), byte for byte |
+| close | `_sessionStop`, `_touchStop`, `_tiStop`, then the socket |
+
+Why the introduction is pyatv's whole sequence: the first version sent only `_systemInfo`, `_sessionStart` and `TVRCSessionStart`, and
+the Projector (asleep) took 2.5 s to answer `FetchAttentionState` (connect 3.25 s). With pyatv's whole sequence the same read took
+0.01 s (connect 0.25 s). `claudedocs/research/2026-12-12-atv-minimal-client/raw/` has both runs.
+
+**The fallback rule.** The small client runs first when the lookup by address (`lean_lookup`) found the Apple TV and its Companion
+port, and the pairing file has credentials for it. Any failure **before the launch frame is written** starts the old paths: pyatv
+with only Companion, then the full pyatv. That covers a refused pair-verify, a timeout, a credential string it cannot read, an
+answer it does not understand, and a module that does not load. pyatv then gives the verdict (`not_paired` and the others), so a
+refusal costs the old time. One answer comes from the small client itself: an app list without Infuse is `infuse_missing`.
+
+**No double launch.** Once the launch frame is written there is no fallback and no second send after a timeout or a lost connection,
+because the film may already have started. An explicit error reply from the Apple TV (it answered, nothing launched) is sent again
+once after 3 s. After that:
+
+| what happened after the launch frame | answer |
+| --- | --- |
+| error reply twice | `unreachable`, "the Apple TV refused the link twice" |
+| no reply in 10 s | `timeout` |
+| the connection dropped | `unreachable` |
+| the 42 s budget ends | `timeout` |
+
+The client sets `launch_written` just before the frame goes to the socket (`tools/companion_min.py:543`), the bridge refuses a
+fallback after that even if the module asks for one (`tools/atv_bridge.py:789`), and the tests count the launch frames the fake Apple TV
+receives. The old path still retries the launch on a timeout; that is how #105 shipped and it was left alone.
+
+**Which path ran.** Read the phase line (`journalctl -u kidsmedia-state | grep "atv: play"`): `import` near 0.5 s means the small
+client, near 10 s means pyatv (the small client stepped aside, or the lookup found no Companion port).
+
+**Numbers (Pi Zero W, the Projector asleep, quiet box, 2026-12-12).** In the cost table above. Up to the launch the play costs about
+1 s in its own phases and 3.2 s as a whole process, against 11.9 s and about 14 s (adding the same 2 s of start, compile and
+`import asyncio`) with pyatv. Of the 3.2 s, `import asyncio` is 1.2 s and compiling the bridge 0.35 s. Only the real wake and the
+real launch are unmeasured. Only one run of the final version was made: the brief allowed 3 connections to a real Apple TV in
+total, and they went to the first version, to pyatv in the same state (the A/B) and to the final version.
+
+**Run the read-only probe** (connects, reads the sleep state and the app list, closes; the code has no path to a wake or a launch):
+
+```
+# from the Mac: a scratch copy on the box, so nothing is deployed
+ssh <box> 'sudo -n mkdir -p /srv/state/atv-min-spike'
+scp tools/companion_min.py tools/atv_bridge.py <box>:/tmp/
+ssh <box> 'sudo -n install -o kidsmediastate -m 644 /tmp/companion_min.py /tmp/atv_bridge.py /srv/state/atv-min-spike/'
+ssh <box> 'sudo -n -u kidsmediastate nice -n 19 /opt/kidsmedia-atv/venv/bin/python -I /srv/state/atv-min-spike/atv_bridge.py probe --id <id> --address <ip>'
+ssh <box> 'sudo -n rm -rf /srv/state/atv-min-spike /tmp/companion_min.py /tmp/atv_bridge.py'
+```
+
+It prints one JSON line (`state`, `apps`, `infuse`, `detail` seconds, `peak_rss_kb`) and the phase line on stderr; after a deploy use
+`/opt/kidsmedia/tools/atv_bridge.py`. `claudedocs/research/2026-12-12-atv-minimal-client/probe_runs.py` repeats it and times the
+whole process. Each run is one connection to the Apple TV.
+
+**Run the first real launch** (with the owner present and saying go: it wakes the Apple TV if it sleeps and starts the film). After
+a deploy, tap play on the page, or on the box:
+
+```
+sudo -n -u kidsmediastate nice -n 19 /opt/kidsmedia-atv/venv/bin/python -I /opt/kidsmedia/tools/atv_bridge.py play \
+  --id <id> --address <ip> --url http://<box address>/media/<encoded path to a real film>.mp4 --position 0
+```
+
+Read the phase line it writes on stderr: `import` near 0.5 s and a `wake` number show the small client did the wake and the launch.
+If the Apple TV does not wake or the launch is refused, nothing falls back (the frame was sent): the answer says so, and the fix is in
+the small client's wake or launch frames (they are byte-identical to pyatv's in the tests; a real Apple TV has not yet seen them).
+
 ## The warm launcher was built, measured and removed (issue #108)
 
 The idea: start one helper process when the popup opens, so the 10 s import happens while the person is still choosing. It was built
@@ -123,8 +208,8 @@ The idea: start one helper process when the popup opens, so the 10 s import happ
 - It costs 10 s of niced CPU on the core that also streams the film, and 47 MB while it waits, every time a popup opens after a quiet 45 s.
 
 So it helps only a slow tap and costs a process and a pipe protocol that must never double-launch. A small Companion client that
-imports only `cryptography` (about 0.5 s, 15 MB: issue #111) removes the import for every tap, so the launcher was dropped in its
-favour. The numbers are in `claudedocs/research/2026-12-12-atv-play-latency/`.
+imports only `cryptography` (issue #111, built: 0.65 s measured, 25 MB) removes the import for every tap, so the launcher was dropped in
+its favour. The numbers are in `claudedocs/research/2026-12-12-atv-play-latency/`.
 
 ## Skipping the find was measured and not built (issue #108)
 
@@ -143,8 +228,8 @@ protobuf, zeroconf, requests and pyatv's own protocol modules.
   the same JSON as the pyatv scan, field for field and in the same order (`raw/lean-scan-real-lan-*.json`, run twice). It listens at
   least 2.5 s, at most 4 s, and stops once the list has not changed for 1.5 s. A pairing file in another format, or any socket
   error, falls back to the pyatv scan.
-- **Play, Companion only.** The bridge finds the Apple TV with a unicast question to the address the service sends (`--address`), then
-  imports only the Companion protocol through a stand-in parent package. Any failure before the connect falls back to the full
+- **Play, Companion only** (now the second step: the small client of #111 runs first). The bridge finds the Apple TV with a unicast
+  question to the address the service sends (`--address`), then imports only the Companion protocol through a stand-in parent package. Any failure before the connect falls back to the full
   import. This saves about 1 s of the import (12.0 s to 10.9 s, median of five interleaved runs). The bridge also ends with
   `os._exit` after flushing its output, so the process no longer spends about 3 s winding down after the launch (about 1.8 s now).
 - **Not proven:** a real play. The launch path is tested against a stub only. The box has pairings for the Projector and Basement
@@ -200,7 +285,13 @@ Apple TV must be on the same network as the box. The URL uses the box's own addr
 
 ## Tests and checks
 
-- `python3 -I tools/test_atv_bridge.py` (the bridge, a stub in place of pyatv) and `python3 -I tools/test_state_atv.py` (paths,
+- `python3 -I tools/test_companion_min.py` (the small client: OPACK, TLV8, frames and the pair-verify frames against golden fixtures
+  from pyatv 0.18.0, every command frame, every fallback, no second launch; against `tools/fake_apple_tv.py` on loopback). It needs
+  only `cryptography`; without it the crypto tests skip with a message. `tools/test_companion_min_live.py` needs pyatv 0.18.0
+  (a venv: `uv pip install pyatv==0.18.0 srptools==1.0.1 cryptography`) and checks the client against pyatv itself: 3000 seeded OPACK
+  values, the fixtures rebuilt by `claudedocs/research/2026-12-12-atv-minimal-client/gen_fixtures.py`, and the client against pyatv's
+  own `server_auth`.
+- `python3 -I tools/test_atv_bridge.py` (the bridge, a stub in place of pyatv, and the small client against the fake Apple TV) and `python3 -I tools/test_state_atv.py` (paths,
   ids, the URL, every error code, the cache, the lock, descriptors, HTTP). `bash tools/atv-credentials.test.sh` (fake files and a
   fake ssh only).
 - `verify/check-all.sh` has an "apple tv hand-off" section (read-only).
@@ -216,6 +307,10 @@ path ran (Companion-only or the full fallback) for that play; the phase line abo
 
 Still open:
 
+- **The small client has not woken or launched a real Apple TV** (#111). Its pair-verify, sleep-state read and app list were read
+  against the Projector (3 connections, no wake, no launch), and its wake and launch frames equal pyatv's byte for byte, but the
+  first real wake and launch is still to be done with the owner present ("Run the first real launch" above), one Apple TV after the
+  other (the Projector, then the Bedroom, which is also #110).
 - **The wake and the launch were never timed** (the probe stops after the app list; nothing may wake or launch a real Apple TV in a
   probe). The wake can take up to 12 s. The first real play after the phase line is deployed shows both.
 - **A film the iPad had not played, sent to the Bedroom Apple TV, did not start** (issue #110): the service logged "play sent", Infuse

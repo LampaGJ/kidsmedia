@@ -1,0 +1,2 @@
+# Connection 2 of 3 (20:38, the Projector, asleep): pyatv 0.18.0 doing the same read-only steps (probe_pyatv_state.py), the A/B for the sleep-state read
+{"phases":{"import":11.153,"find":0.206,"connect":0.436,"apps":0.031},"state":"Off","apps":51,"infuse":true,"total_s":11.896,"peak_rss_kb":50332}
