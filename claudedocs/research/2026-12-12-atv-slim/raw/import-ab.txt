@@ -1,0 +1,12 @@
+load at start: 0.29 0.65 0.73 2/105 18524
+round1 full marks [('import pyatv', 11.93)] modules 812 heavy ['aiohttp', 'pydantic', 'pydantic_core', 'zeroconf', 'google.protobuf', 'requests', 'urllib3', 'miniaudio', 'cryptography', 'asyncio', 'srptools', 'chacha20poly1305_reuseable'
+round1 lean marks [('const+exceptions', 0.23), ('interface', 9.59), ('core', 9.64), ('protocols.companion', 10.93), ('core.facade', 10.98), ('storage.file_storage', 11.01), ('conf', 11.01)] modules 673 heavy ['aiohttp', 'pydantic', 'pyda
+round2 full marks [('import pyatv', 13.6)] modules 812 heavy ['aiohttp', 'pydantic', 'pydantic_core', 'zeroconf', 'google.protobuf', 'requests', 'urllib3', 'miniaudio', 'cryptography', 'asyncio', 'srptools', 'chacha20poly1305_reuseable',
+round2 lean marks [('const+exceptions', 0.19), ('interface', 9.25), ('core', 9.31), ('protocols.companion', 10.53), ('core.facade', 10.59), ('storage.file_storage', 10.62), ('conf', 10.62)] modules 673 heavy ['aiohttp', 'pydantic', 'pyda
+round3 full marks [('import pyatv', 12.15)] modules 812 heavy ['aiohttp', 'pydantic', 'pydantic_core', 'zeroconf', 'google.protobuf', 'requests', 'urllib3', 'miniaudio', 'cryptography', 'asyncio', 'srptools', 'chacha20poly1305_reuseable'
+round3 lean marks [('const+exceptions', 0.23), ('interface', 9.49), ('core', 9.54), ('protocols.companion', 10.83), ('core.facade', 10.88), ('storage.file_storage', 10.91), ('conf', 10.91)] modules 673 heavy ['aiohttp', 'pydantic', 'pyda
+round4 full marks [('import pyatv', 12.03)] modules 812 heavy ['aiohttp', 'pydantic', 'pydantic_core', 'zeroconf', 'google.protobuf', 'requests', 'urllib3', 'miniaudio', 'cryptography', 'asyncio', 'srptools', 'chacha20poly1305_reuseable'
+round4 lean marks [('const+exceptions', 0.19), ('interface', 10.42), ('core', 10.47), ('protocols.companion', 11.73), ('core.facade', 11.78), ('storage.file_storage', 11.81), ('conf', 11.81)] modules 673 heavy ['aiohttp', 'pydantic', 'py
+round5 full marks [('import pyatv', 11.86)] modules 812 heavy ['aiohttp', 'pydantic', 'pydantic_core', 'zeroconf', 'google.protobuf', 'requests', 'urllib3', 'miniaudio', 'cryptography', 'asyncio', 'srptools', 'chacha20poly1305_reuseable'
+round5 lean marks [('const+exceptions', 0.19), ('interface', 9.47), ('core', 9.53), ('protocols.companion', 10.7), ('core.facade', 10.76), ('storage.file_storage', 10.8), ('conf', 10.8)] modules 673 heavy ['aiohttp', 'pydantic', 'pydanti
+load at end: 0.98 0.81 0.78 1/105 18612

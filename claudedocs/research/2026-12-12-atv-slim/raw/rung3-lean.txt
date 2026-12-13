@@ -1,0 +1,4 @@
+lean marks [('const+exceptions', 0.23), ('interface', 9.61), ('core', 9.67), ('protocols.companion', 10.91), ('core.facade', 10.97), ('storage.file_storage', 11.0), ('conf', 11.0)] modules 672 heavy ['aiohttp', 'pydantic', 'pydantic_core', 'zeroconf', 'google.protobuf', 'requests', 'urllib3', 'miniaudio', 'cryptography', 'asyncio', 'srptools', 'chacha20poly1305_reuseable']
+PEAK rc=0 wall=12.4s maxrss=44.9MB
+lean marks [('const+exceptions', 0.2), ('interface', 9.47), ('core', 9.53), ('protocols.companion', 10.72), ('core.facade', 10.77), ('storage.file_storage', 10.8), ('conf', 10.8)] modules 672 heavy ['aiohttp', 'pydantic', 'pydantic_core', 'zeroconf', 'google.protobuf', 'requests', 'urllib3', 'miniaudio', 'cryptography', 'asyncio', 'srptools', 'chacha20poly1305_reuseable']
+PEAK rc=0 wall=12.2s maxrss=44.9MB

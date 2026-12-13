@@ -1,0 +1,4 @@
+{"ok":true,"devices":[{"id":"46:E4:CE:F7:C7:4A","name":"Basement Apple TV","model":"Apple TV 4","address":"192.168.68.81","ready":false,"reason":"not_paired"},{"id":"8A:43:EA:33:BE:68","name":"Bedroom Apple TV","model":"Apple TV 4K (gen 3)","address":"192.168.68.92","ready":false,"reason":"not_paired"},{"id":"7E:B5:15:82:42:13","name":"Projector Apple TV","model":"Apple TV 4K (gen 2)","address":"192.168.68.80","ready":false,"reason":"not_paired"}]}
+PEAK rc=0 wall=5.2s maxrss=11.5MB
+{"ok":true,"devices":[{"id":"46:E4:CE:F7:C7:4A","name":"Basement Apple TV","model":"Apple TV 4","address":"192.168.68.81","ready":false,"reason":"not_paired"},{"id":"8A:43:EA:33:BE:68","name":"Bedroom Apple TV","model":"Apple TV 4K (gen 3)","address":"192.168.68.92","ready":false,"reason":"not_paired"},{"id":"7E:B5:15:82:42:13","name":"Projector Apple TV","model":"Apple TV 4K (gen 2)","address":"192.168.68.80","ready":false,"reason":"not_paired"}]}
+PEAK rc=0 wall=5.2s maxrss=11.5MB

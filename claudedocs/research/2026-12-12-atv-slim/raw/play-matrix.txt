@@ -1,0 +1,12 @@
+before-cold {"mode": "before", "result": {"ok": true, "device": "Projector Apple TV"}, "marks": {"import_full_s": 13.42, "connect_at": 13.95, "connected_to": "Projector Apple TV", "launch_at": 13.96, "link_ok": true}, "protocols_loaded": ["airplay", "companion", "dmap", "mrp", "raop"], "modules": 815}
+before-cold PEAK rc=0 wall=17.1s maxrss=47.7MB
+before-warm1 {"mode": "before", "result": {"ok": true, "device": "Projector Apple TV"}, "marks": {"import_full_s": 10.64, "connect_at": 11.02, "connected_to": "Projector Apple TV", "launch_at": 11.02, "link_ok": true}, "protocols_loaded": ["airplay", "companion", "dmap", "mrp", "raop"], "modules": 815}
+before-warm1 PEAK rc=0 wall=13.9s maxrss=48.0MB
+before-warm2 {"mode": "before", "result": {"ok": true, "device": "Projector Apple TV"}, "marks": {"import_full_s": 11.77, "connect_at": 12.15, "connected_to": "Projector Apple TV", "launch_at": 12.15, "link_ok": true}, "protocols_loaded": ["airplay", "companion", "dmap", "mrp", "raop"], "modules": 815}
+before-warm2 PEAK rc=0 wall=15.0s maxrss=48.0MB
+after-cold {"mode": "after", "result": {"ok": true, "device": "Projector Apple TV"}, "marks": {"lookup_s": 0.02, "import_lean_s": 11.71, "connect_at": 12.39, "connected_to": "Projector Apple TV", "launch_at": 12.39, "link_ok": true}, "protocols_loaded": ["companion"], "modules": 676}
+after-cold PEAK rc=0 wall=14.3s maxrss=45.4MB
+after-warm1 {"mode": "after", "result": {"ok": true, "device": "Projector Apple TV"}, "marks": {"lookup_s": 0.02, "import_lean_s": 9.41, "connect_at": 9.73, "connected_to": "Projector Apple TV", "launch_at": 9.73, "link_ok": true}, "protocols_loaded": ["companion"], "modules": 676}
+after-warm1 PEAK rc=0 wall=11.4s maxrss=45.6MB
+after-warm2 {"mode": "after", "result": {"ok": true, "device": "Projector Apple TV"}, "marks": {"lookup_s": 0.02, "import_lean_s": 9.4, "connect_at": 9.73, "connected_to": "Projector Apple TV", "launch_at": 9.73, "link_ok": true}, "protocols_loaded": ["companion"], "modules": 676}
+after-warm2 PEAK rc=0 wall=11.4s maxrss=45.6MB

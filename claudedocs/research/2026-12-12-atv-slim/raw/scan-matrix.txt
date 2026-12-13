@@ -1,0 +1,12 @@
+before-cold {"ok":true,"devices":[{"id":"46:E4:CE:F7:C7:4A","name":"Basement Apple TV","model":"Apple TV 4","address":"1
+before-cold PEAK rc=0 wall=22.8s maxrss=47.8MB
+before-warm1 {"ok":true,"devices":[{"id":"46:E4:CE:F7:C7:4A","name":"Basement Apple TV","model":"Apple TV 4","address":"
+before-warm1 PEAK rc=0 wall=19.7s maxrss=48.1MB
+before-warm2 {"ok":true,"devices":[{"id":"46:E4:CE:F7:C7:4A","name":"Basement Apple TV","model":"Apple TV 4","address":"
+before-warm2 PEAK rc=0 wall=20.1s maxrss=48.1MB
+after-cold {"ok":true,"devices":[{"id":"46:E4:CE:F7:C7:4A","name":"Basement Apple TV","model":"Apple TV 4","address":"19
+after-cold PEAK rc=0 wall=3.7s maxrss=11.4MB
+after-warm1 {"ok":true,"devices":[{"id":"46:E4:CE:F7:C7:4A","name":"Basement Apple TV","model":"Apple TV 4","address":"1
+after-warm1 PEAK rc=0 wall=4.2s maxrss=11.3MB
+after-warm2 {"ok":true,"devices":[{"id":"46:E4:CE:F7:C7:4A","name":"Basement Apple TV","model":"Apple TV 4","address":"1
+after-warm2 PEAK rc=0 wall=3.6s maxrss=11.4MB

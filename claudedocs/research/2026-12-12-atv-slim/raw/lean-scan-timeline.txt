@@ -1,0 +1,8 @@
+run 0 final=3 TVs answer complete at 0.17 s; TV count first reached at {0: 0.02, 1: 0.03, 2: 0.15, 3: 0.17}
+run 1 final=3 TVs answer complete at 0.68 s; TV count first reached at {0: 0.01, 1: 0.1, 2: 0.31, 3: 0.68}
+run 2 final=3 TVs answer complete at 0.49 s; TV count first reached at {0: 0.03, 1: 0.04, 2: 0.19, 3: 0.49}
+run 3 final=3 TVs answer complete at 0.5 s; TV count first reached at {0: 0.02, 1: 0.03, 2: 0.44, 3: 0.5}
+run 4 final=3 TVs answer complete at 0.19 s; TV count first reached at {0: 0.01, 1: 0.02, 2: 0.15, 3: 0.19}
+run 5 final=3 TVs answer complete at 0.24 s; TV count first reached at {0: 0.01, 1: 0.02, 2: 0.2, 3: 0.24}
+run 6 final=3 TVs answer complete at 0.35 s; TV count first reached at {0: 0.02, 1: 0.04, 2: 0.26, 3: 0.35}
+run 7 final=3 TVs answer complete at 0.2 s; TV count first reached at {0: 0.01, 1: 0.02, 2: 0.18, 3: 0.2}

@@ -1,0 +1,5 @@
+found ['Basement Apple TV', 'Bedroom Apple TV', 'Projector Apple TV']
+mix lean 2.5s pyatv 16.7s EQUAL
+ lean  [["Basement Apple TV", "46:E4:CE:F7:C7:4A", "Apple TV 4", "192.168.68.81", true], ["Bedroom Apple TV", "8A:43:EA:33:BE:68", "Apple TV 4K (gen 3)", "192.168.68.92", false], ["Projector Apple TV", "7E:B5:15:82:42:13", "Apple TV 4K (gen 2)", "192.168.68.80", true]]
+none lean 2.8s pyatv 6.1s EQUAL
+ lean  [["Basement Apple TV", "46:E4:CE:F7:C7:4A", "Apple TV 4", "192.168.68.81", false], ["Bedroom Apple TV", "8A:43:EA:33:BE:68", "Apple TV 4K (gen 3)", "192.168.68.92", false], ["Projector Apple TV", "7E:B5:15:82:42:13", "Apple TV 4K (gen 2)", "192.168.68.80", false]]

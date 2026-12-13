@@ -1,0 +1,2 @@
+py_files=1096 pyc_files=1096 py_without_pyc=0
+drwxr-xr-x 2 root root 4096 Dec 12 17:52 /opt/kidsmedia-atv/venv/lib/python3.13/site-packages/pyatv/__pycache__

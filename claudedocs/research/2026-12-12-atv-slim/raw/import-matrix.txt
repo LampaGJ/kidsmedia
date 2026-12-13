@@ -1,0 +1,11 @@
+load at start: 0.27 0.70 0.74 1/105 18295
+full-import PEAK rc=0 wall=13.8s maxrss=47.2MB
+full-import PEAK rc=0 wall=13.3s maxrss=47.2MB
+full-import PEAK rc=0 wall=13.4s maxrss=47.2MB
+lean-import lean marks [('const+exceptions', 0.23), ('interface', 10.48), ('core', 10.53), ('protocols.companion', 11.67), ('core.facade', 11.73), ('storage.file_storage', 11.76), ('conf', 11.76)] mod
+lean-import PEAK rc=0 wall=13.2s maxrss=44.9MB
+lean-import lean marks [('const+exceptions', 0.23), ('interface', 9.5), ('core', 9.54), ('protocols.companion', 10.79), ('core.facade', 10.85), ('storage.file_storage', 10.88), ('conf', 10.88)] module
+lean-import PEAK rc=0 wall=12.2s maxrss=44.9MB
+lean-import lean marks [('const+exceptions', 0.2), ('interface', 9.47), ('core', 9.52), ('protocols.companion', 10.76), ('core.facade', 10.81), ('storage.file_storage', 10.84), ('conf', 10.84)] module
+lean-import PEAK rc=0 wall=12.3s maxrss=44.9MB
+load at end: 0.85 0.79 0.77 1/105 18343
