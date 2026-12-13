@@ -52,11 +52,12 @@ class Bridge:
         self.scan_error = None
         self.play_reply = (0, b'{"ok":true,"device":"Living Room"}\n')
         self.play_error = None
+        self.play_err = b""                  # what the bridge writes on stderr: its phase line (#108)
         self.hold = None                     # an Event: the scan waits until it is set (or cancelled)
         self.started = threading.Event()
         self.on_play = None
 
-    def __call__(self, argv, timeout, cancel=None):
+    def __call__(self, argv, timeout, cancel=None, stderr=False):
         self.calls.append((list(argv), timeout))
         if argv[6] == "scan":
             self.started.set()
@@ -70,7 +71,7 @@ class Bridge:
             self.on_play()
         if self.play_error:
             raise self.play_error
-        return self.play_reply
+        return (*self.play_reply, self.play_err)
 
     def scans(self):
         return [c for c in self.calls if c[0][6] == "scan"]
@@ -350,6 +351,80 @@ class PlayFlow(Base):
         self.assertNotIn("/media/", text)
         self.assertNotIn("pyatv.conf", text)
         self.assertNotIn(self.tmp, text)
+
+
+class PhaseLog(Base):
+    """The bridge's phase line becomes one log line per play (issue #108)."""
+    LINE = b'{"phases":{"import":10.93,"find":4.61,"connect":2.14,"apps":1.2,"wake":0.0,"launch":0.42}}\n'
+
+    def setUp(self):
+        super().setUp()
+        self.seed()
+
+    def play_logged(self, **kw):
+        self.logs.clear()
+        status, doc = self.play(**kw)
+        return status, doc, [m for m in self.logs if m.startswith("atv: play")]
+
+    def test_a_play_logs_one_line_with_the_total_and_every_phase(self):
+        self.bridge.play_err = self.LINE
+        self.bridge.on_play = lambda: setattr(self.clock, "t", self.clock.t + 19.3)
+        status, doc, lines = self.play_logged()
+        self.assertEqual((status, doc["ok"]), (200, True))
+        self.assertEqual(lines, ["atv: play sent to %s in 19.3 s (import 10.9, find 4.6, connect 2.1, apps 1.2, wake 0.0, launch 0.4)"
+                                 % LIVING["id"]])
+
+    def test_a_refusal_logs_the_split_up_to_where_it_stopped(self):
+        self.bridge.play_reply = (1, b'{"ok":false,"error":"infuse_missing","message":"x"}\n')
+        self.bridge.play_err = b'{"phases":{"import":11.0,"find":4.2,"connect":2.0,"apps":1.1}}\n'
+        self.bridge.on_play = lambda: setattr(self.clock, "t", self.clock.t + 18.5)
+        status, doc, lines = self.play_logged()
+        self.assertEqual(doc["error"], "infuse_missing")
+        self.assertEqual(lines, ["atv: play to %s refused: infuse_missing (exit 1) after 18.5 s (import 11.0, find 4.2, connect 2.0, apps 1.1)"
+                                 % LIVING["id"]])
+
+    def test_a_warm_play_says_warm(self):
+        self.bridge.play_err = b'{"phases":{"find":4.2,"connect":2.0},"warm":true}\n'
+        _s, _d, lines = self.play_logged()
+        self.assertTrue(lines[0].endswith("(find 4.2, connect 2.0, warm)"), lines)
+
+    def test_no_phase_line_means_the_old_log_line_with_the_total(self):
+        _s, _d, lines = self.play_logged()
+        self.assertEqual(lines, ["atv: play sent to %s in 0.0 s" % LIVING["id"]])
+
+    def test_only_the_six_phase_names_with_plain_numbers_reach_the_log(self):
+        hostile = (b'Traceback: http://192.168.68.54/media/x.mp4 /srv/state/pyatv.conf\n'
+                   b'{"phases":{"import":1.5,"find":"http://192.168.68.54/media/x","connect":true,"apps":-3,"wake":1e999,'
+                   b'"launch":2.5,"secret":"abc","url":"http://x"},"warm":"yes"}\n')
+        self.bridge.play_err = hostile
+        _s, _d, lines = self.play_logged()
+        self.assertEqual(lines, ["atv: play sent to %s in 0.0 s (import 1.5, launch 2.5)" % LIVING["id"]])
+        for private in ("192.168", "/media/", "pyatv.conf", "secret", "http"):
+            self.assertNotIn(private, lines[0])
+
+    def test_a_broken_or_foreign_stderr_is_ignored_not_fatal(self):
+        for junk in (b"", b"\xff\xfe not json\n", b"[1,2]\n", b'{"phases":[1]}\n', b'{"phases":null}\n', b"x" * 100000):
+            self.bridge.play_err = junk
+            status, doc, lines = self.play_logged()
+            self.assertEqual((status, doc["ok"]), (200, True), junk[:20])
+            self.assertEqual(lines, ["atv: play sent to %s in 0.0 s" % LIVING["id"]], junk[:20])
+
+    def test_the_last_phase_line_wins_when_the_child_printed_more_than_one(self):
+        self.bridge.play_err = b'{"phases":{"import":1.0}}\n{"phases":{"import":2.0,"find":3.0}}\n'
+        _s, _d, lines = self.play_logged()
+        self.assertTrue(lines[0].endswith("(import 2.0, find 3.0)"), lines)
+
+    def test_the_real_runner_hands_back_the_end_of_stderr_for_a_play_and_drops_it_for_a_scan(self):
+        child = os.path.join(self.tmp, "child.py")
+        with open(child, "w") as fh:
+            fh.write("import sys\n"
+                     "sys.stdout.write('{}')\n"
+                     "sys.stderr.write('x' * 9000 + chr(10) + '{\"phases\": {\"find\": 1.5}}' + chr(10))\n")
+        rc, out, err = S.atv_run_bridge([sys.executable, "-I", child], 10, stderr=True)
+        self.assertEqual((rc, out), (0, b"{}"))
+        self.assertLessEqual(len(err), S.ATV_STDERR_KEEP)
+        self.assertEqual(S.atv_phases(err), ({"find": 1.5}, False))
+        self.assertEqual(S.atv_run_bridge([sys.executable, "-I", child], 10)[2], b"")
 
 
 class BusyLock(Base):

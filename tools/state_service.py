@@ -1053,6 +1053,7 @@ ATV_REFRESH_MIN_S = 20            # ?refresh=1 within this long of a finished sc
 ATV_SCAN_TIMEOUT_S = 40           # hard limit on one scan subprocess. A scan takes about 4 s (#106); the limit is for the fallback to the
                                   # pyatv scan, which imports pyatv first (measured on the Zero W: 10 to 14 s warm, 13 to 19 s cold)
 ATV_PLAY_TIMEOUT_S = 45           # hard limit on one launch subprocess (the full-import path is the worst case); nginx waits 60 s for /state/v1/atv/
+ATV_STDERR_KEEP = 4096            # how much of the end of a play's stderr is read for the phase line (#108)
 ATV_MAX_DEVICES = 16
 ATV_MAX_PATH = 1024
 ATV_MAX_POSITION = 10_000_000.0   # seconds (about 115 days): a runaway number is clamped, not refused
@@ -1061,6 +1062,7 @@ ATV_DEFAULT_PYTHON = "/opt/kidsmedia-atv/venv/bin/python"   # outside /opt/kidsm
 ATV_DEFAULT_STORAGE = "/srv/state/pyatv.conf"               # pairing credentials, mode 600, never read by this file
 ATV_DEFAULT_MEDIA_ROOT = "/srv/media"                       # what nginx serves at /media/ (alias in the site file)
 ATV_ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9:._-]{3,63}")
+ATV_PHASES = ("import", "find", "connect", "apps", "wake", "launch")   # the bridge's phase names, in the order a play runs them (#108)
 ATV_ENV = {"PATH": "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin", "LANG": "C.UTF-8", "PYTHONUNBUFFERED": "1"}
 ATV_MESSAGES = {
     "bad_request": "That request is not valid.",
@@ -1147,12 +1149,14 @@ class AtvCancelled(Exception):
     """A scan was stopped because a play request needs the one CPU."""
 
 
-def atv_run_bridge(argv: list, timeout: float, cancel: threading.Event | None = None):
-    """Run one bridge process; (exit code, stdout bytes). Kills its whole process group on timeout or cancel.
+def atv_run_bridge(argv: list, timeout: float, cancel: threading.Event | None = None, stderr: bool = False):
+    """Run one bridge process; (exit code, stdout bytes, the end of stderr bytes). Kills its whole process group on timeout or cancel.
 
+    stderr is kept only when asked for (a play: the bridge's one line of phase times, #108); a scan's stderr is dropped.
     close_fds keeps the play lock and the listening socket out of the child, so a long-lived child can
     never hold either (the lock bug in home-control docs/thx-clip.md)."""
-    p = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+    p = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                         stderr=subprocess.PIPE if stderr else subprocess.DEVNULL,
                          close_fds=True, start_new_session=True, env=ATV_ENV, shell=False)
     deadline = time.monotonic() + timeout
     try:
@@ -1161,7 +1165,7 @@ def atv_run_bridge(argv: list, timeout: float, cancel: threading.Event | None = 
             if left <= 0:
                 raise subprocess.TimeoutExpired(argv, timeout)
             try:
-                out, _ = p.communicate(timeout=min(0.5, left))
+                out, err = p.communicate(timeout=min(0.5, left))
                 break
             except subprocess.TimeoutExpired:
                 if cancel is not None and cancel.is_set():
@@ -1173,7 +1177,29 @@ def atv_run_bridge(argv: list, timeout: float, cancel: threading.Event | None = 
             p.kill()
         p.communicate()
         raise
-    return p.returncode, out[:65536]
+    return p.returncode, out[:65536], (err or b"")[-ATV_STDERR_KEEP:]
+
+
+def atv_phases(err: bytes) -> tuple:
+    """The bridge's phase line from the end of its stderr: ({phase: seconds}, warm launcher used). Only the six known phase names
+    with plain numbers get through, so nothing else the child printed can reach the log."""
+    for raw in reversed(err.decode("utf-8", "replace").splitlines()):
+        try:
+            doc = json.loads(raw)
+        except ValueError:
+            continue
+        if not isinstance(doc, dict) or not isinstance(doc.get("phases"), dict):
+            continue
+        phases = {k: float(v) for k in ATV_PHASES if isinstance((v := doc["phases"].get(k)), (int, float))
+                  and not isinstance(v, bool) and math.isfinite(v) and 0 <= v < 1000}
+        return phases, doc.get("warm") is True
+    return {}, False
+
+
+def atv_phase_text(phases: dict, warm: bool = False) -> str:
+    """'import 10.9, find 4.6, connect 2.1' (the phases that ran), plus ', warm' when the library was loaded ahead of the request."""
+    parts = ["%s %.1f" % (k, phases[k]) for k in ATV_PHASES if k in phases]
+    return ", ".join(parts + (["warm"] if warm and parts else []))
 
 
 def _atv_text(s, limit: int) -> str:
@@ -1203,7 +1229,7 @@ def atv_clean_devices(raw) -> list:
 class AtvHub:
     """The scan cache and the play guard. Every method is safe to call from any thread.
 
-    runner(argv, timeout, cancel=None) -> (exit code, stdout bytes) and route_src(addr) -> box address are
+    runner(argv, timeout, cancel=None, stderr=False) -> (exit code, stdout bytes[, stderr bytes]) and route_src(addr) -> box address are
     injectable so the tests use a stub in place of pyatv and open no network. A play request cancels a scan
     in flight: one Zero W core cannot import pyatv twice at once and still answer in time."""
 
@@ -1259,8 +1285,8 @@ class AtvHub:
         try:
             if not os.path.exists(self.python):
                 raise OSError("the Apple TV helper is not installed (%s)" % self.python)
-            rc, out = self.runner(self._argv("scan", "--json", "--storage", self.storage), ATV_SCAN_TIMEOUT_S,
-                                  cancel=self._cancel_scan)
+            rc, out, *_ = self.runner(self._argv("scan", "--json", "--storage", self.storage), ATV_SCAN_TIMEOUT_S,
+                                      cancel=self._cancel_scan)
             doc = json.loads(out.decode("utf-8", "replace")) if rc == 0 else None
             if isinstance(doc, dict) and doc.get("ok") is True:
                 found = atv_clean_devices(doc.get("devices"))
@@ -1322,11 +1348,13 @@ class AtvHub:
         url = atv_media_url(src, rel, int(self.wall()) if self.cache_bust else None)
         fd = self._take_lock()
         self._cancel_scan.set()
+        started = self.clock()
         try:
             argv = self._argv("play", "--id", dev_id, "--address", dev["address"], "--url", url,
                               "--position", "%.3f" % position, "--storage", self.storage)
             try:
-                rc, out = self.runner(argv, ATV_PLAY_TIMEOUT_S)
+                rc, out, *rest = self.runner(argv, ATV_PLAY_TIMEOUT_S, stderr=True)
+                err = rest[0] if rest else b""
             except subprocess.TimeoutExpired:
                 self.log("atv: play killed after %d s (%s)" % (ATV_PLAY_TIMEOUT_S, dev_id))
                 raise AtvRefusal("timeout") from None
@@ -1335,16 +1363,19 @@ class AtvHub:
                 raise AtvRefusal("unreachable") from None
         finally:
             self._drop_lock(fd)
+        took = max(self.clock() - started, 0.0)
+        split = atv_phase_text(*atv_phases(err))
         try:
             doc = json.loads(out.decode("utf-8", "replace"))
         except ValueError:
             doc = None
         if rc == 0 and isinstance(doc, dict) and doc.get("ok") is True:
-            self.log("atv: play sent to %s" % dev_id)
+            self.log("atv: play sent to %s in %.1f s%s" % (dev_id, took, " (%s)" % split if split else ""))
             return {"ok": True, "device": dev["name"]}
         code = doc.get("error") if isinstance(doc, dict) else None
         code = code if code in ATV_MESSAGES and code != "busy" else "unreachable"
-        self.log("atv: play to %s refused: %s (exit %s)" % (dev_id, code, rc))
+        self.log("atv: play to %s refused: %s (exit %s) after %.1f s%s" % (dev_id, code, rc, took,
+                                                                           " (%s)" % split if split else ""))
         raise AtvRefusal(code)
 
     def _take_lock(self) -> int:
