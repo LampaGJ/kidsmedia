@@ -1053,6 +1053,7 @@ ATV_REFRESH_MIN_S = 20            # ?refresh=1 within this long of a finished sc
 ATV_SCAN_TIMEOUT_S = 40           # hard limit on one scan subprocess. A scan takes about 4 s (#106); the limit is for the fallback to the
                                   # pyatv scan, which imports pyatv first (measured on the Zero W: 10 to 14 s warm, 13 to 19 s cold)
 ATV_PLAY_TIMEOUT_S = 45           # hard limit on one launch subprocess (the full-import path is the worst case); nginx waits 60 s for /state/v1/atv/
+ATV_WARM_READY_S = 30             # a warm launcher that has not said ready by now is killed; its import takes 11 s (15 to 17 s measured under load)
 ATV_STDERR_KEEP = 4096            # how much of the end of a play's stderr is read for the phase line (#108)
 ATV_MAX_DEVICES = 16
 ATV_MAX_PATH = 1024
@@ -1202,6 +1203,141 @@ def atv_phase_text(phases: dict, warm: bool = False) -> str:
     return ", ".join(parts + (["warm"] if warm and parts else []))
 
 
+class AtvWarmUnavailable(Exception):
+    """The warm launcher could not take the play request (it was not ready, had died, or its input was closed): nothing was sent."""
+
+
+class AtvWarm:
+    """One warm bridge process (issue #108): `atv_bridge.py warm`, started while the Apple TV list is open.
+
+    It imports the Companion-only library, says ready, and waits for blank lines (keepalives) or for the one play request; see the
+    warm launcher section of tools/atv_bridge.py. Its stdin, stdout and stderr are pipes read by two small threads, so a child that
+    prints a lot or hangs can never block the service. close_fds and a session of its own, as for every bridge process: the child
+    holds neither the play lock nor the listening socket. Every method is safe to call from any thread."""
+
+    def __init__(self, argv: list, clock=time.monotonic, popen=subprocess.Popen):
+        self.clock = clock
+        self.started = clock()
+        self.import_s: float | None = None     # what the child says its import took
+        self._cv = threading.Condition()
+        self._ready = False
+        self._done = False
+        self._out: list = []
+        self._err = bytearray()
+        self._write = threading.Lock()
+        self.proc = popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, close_fds=True,
+                          start_new_session=True, env=ATV_ENV, shell=False)
+        self._readers = [threading.Thread(target=self._read_out, name="atv-warm-out", daemon=True),
+                         threading.Thread(target=self._read_err, name="atv-warm-err", daemon=True)]
+        for t in self._readers:
+            t.start()
+
+    def _read_out(self) -> None:
+        try:
+            first = True
+            for raw in iter(lambda: self.proc.stdout.readline(65537), b""):
+                if first:
+                    first = False
+                    try:
+                        doc = json.loads(raw)
+                    except ValueError:
+                        doc = None
+                    if isinstance(doc, dict) and doc.get("ready") is True:
+                        imp = doc.get("import")
+                        with self._cv:
+                            self._ready = True
+                            self.import_s = float(imp) if isinstance(imp, (int, float)) and not isinstance(imp, bool) \
+                                and math.isfinite(imp) and 0 <= imp < 1000 else None
+                            self._cv.notify_all()
+                        continue
+                if len(self._out) < 16:
+                    self._out.append(raw)
+        except (OSError, ValueError):
+            pass
+        try:
+            self.proc.wait()
+        except Exception:   # noqa: BLE001 - the reader must always end by saying it is done
+            pass
+        with self._cv:
+            self._done = True
+            self._cv.notify_all()
+
+    def _read_err(self) -> None:
+        try:
+            for chunk in iter(lambda: self.proc.stderr.read(4096), b""):
+                self._err += chunk
+                del self._err[:-ATV_STDERR_KEEP]
+        except (OSError, ValueError):
+            pass
+
+    def alive(self) -> bool:
+        return self.proc.poll() is None
+
+    def is_ready(self) -> bool:
+        with self._cv:
+            return self._ready and not self._done
+
+    def wait_ready(self, timeout: float) -> bool:
+        """True once the child has said ready; False at the deadline or when it ended first."""
+        with self._cv:
+            self._cv.wait_for(lambda: self._ready or self._done, timeout)
+            return self._ready and not self._done
+
+    def wait_exit(self) -> None:
+        with self._cv:
+            self._cv.wait_for(lambda: self._done)
+
+    def keepalive(self) -> bool:
+        """A blank line: the list was asked for again, so the child's idle limit starts over. False if the child cannot be reached."""
+        try:
+            with self._write:
+                self.proc.stdin.write(b"\n")
+                self.proc.stdin.flush()
+            return True
+        except (OSError, ValueError):
+            return False
+
+    def play(self, request: dict, timeout: float) -> tuple:
+        """Send the one request and wait for the answer: (exit code, stdout bytes, stderr bytes). AtvWarmUnavailable when the child
+        could not take it (nothing was sent); subprocess.TimeoutExpired, after killing it, when it does not answer in time."""
+        if not self.is_ready():
+            raise AtvWarmUnavailable()
+        try:
+            with self._write:
+                self.proc.stdin.write((json.dumps(request, separators=(",", ":")) + "\n").encode("utf-8"))
+                self.proc.stdin.flush()
+                self.proc.stdin.close()
+        except (OSError, ValueError):
+            raise AtvWarmUnavailable() from None
+        with self._cv:
+            finished = self._cv.wait_for(lambda: self._done, timeout)
+        if not finished:
+            self.kill()
+            raise subprocess.TimeoutExpired("warm launcher", timeout)
+        for t in self._readers:
+            t.join(2)
+        return self.proc.returncode, b"".join(self._out)[:65536], bytes(self._err)
+
+    def kill(self) -> None:
+        """End the child and everything it started, and reap it."""
+        try:
+            os.killpg(self.proc.pid, signal.SIGKILL)
+        except OSError:
+            try:
+                self.proc.kill()
+            except OSError:
+                pass
+        for stream in (self.proc.stdin, self.proc.stdout, self.proc.stderr):
+            try:
+                stream.close()
+            except (OSError, ValueError):
+                pass
+        try:
+            self.proc.wait(5)
+        except (OSError, subprocess.SubprocessError):
+            pass
+
+
 def _atv_text(s, limit: int) -> str:
     return "".join(ch for ch in str(s) if ch.isprintable())[:limit].strip()
 
@@ -1235,7 +1371,7 @@ class AtvHub:
 
     def __init__(self, media_root=ATV_DEFAULT_MEDIA_ROOT, python=ATV_DEFAULT_PYTHON, bridge=None,
                  storage=ATV_DEFAULT_STORAGE, lock_path=None, runner=None, route_src=None, clock=time.monotonic,
-                 wall=time.time, log=None, cache_bust=False):
+                 wall=time.time, log=None, cache_bust=False, warm=True, warm_factory=None, warm_ready_s=ATV_WARM_READY_S):
         self.media_root = media_root
         self.python = python
         self.bridge = bridge or os.path.join(os.path.dirname(os.path.abspath(__file__)), "atv_bridge.py")
@@ -1254,6 +1390,13 @@ class AtvHub:
         self._scanning = False
         self._finished: float | None = None     # monotonic time the last good scan ended
         self._cancel_scan = threading.Event()
+        self.warm_enabled = warm                # issue #108: the warm launcher, started while the list is open
+        self.warm_factory = warm_factory or AtvWarm
+        self.warm_ready_s = warm_ready_s
+        self._warm = None                       # the one warm launcher, or None
+        self._warm_starting = False             # a thread is starting one
+        self._playing = False                   # a play holds the lock: no launcher starts meanwhile
+        self._closed = False
 
     def _argv(self, *args) -> list:
         return ["nice", "-n", "19", self.python, "-I", self.bridge, *args]
@@ -1271,13 +1414,96 @@ class AtvHub:
                 self._scanning = True
                 self._attempt = now
                 threading.Thread(target=self._scan, name="atv-scan", daemon=True).start()
+            self._warm_touch()
             at = None if self._scanned_at is None else time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(self._scanned_at))
             return {"ok": True, "scanning": self._scanning, "scanned_at": at, "devices": [dict(d) for d in self._devices]}
 
     def wait_idle(self, timeout: float = 10.0) -> bool:
-        """Block until no scan runs (tests, and nothing else)."""
+        """Block until no scan runs and no warm launcher is being started (tests, and nothing else)."""
         with self._cv:
-            return self._cv.wait_for(lambda: not self._scanning, timeout)
+            return self._cv.wait_for(lambda: not self._scanning and not self._warm_starting, timeout)
+
+    # --- the warm launcher (#108) ---
+    # The page asks for the list while the popup is open. That is the moment to import the library (11 s or more on the Zero W), so
+    # the tap finds it loaded. One child at most; each list request is a keepalive to it, and it leaves by itself 45 s after the
+    # last one. A play takes it, or kills it when it is not ready yet (the ordinary path needs the one core to itself). It never
+    # touches an Apple TV before a play request arrives. No child starts while a play runs, when the helper or the pairing file is
+    # missing (nothing could be played), or after close().
+
+    def _warm_touch(self) -> None:
+        """Called on every list request, with the lock held: keep the launcher alive, or start one."""
+        if not self.warm_enabled or self._playing or self._closed:
+            return
+        child = self._warm
+        if child is not None:
+            if child.alive() and child.keepalive():
+                return
+            self._warm = None
+            threading.Thread(target=child.kill, name="atv-warm-kill", daemon=True).start()
+        if self._warm_starting or not os.path.exists(self.python) or not os.path.exists(self.storage):
+            return
+        self._warm_starting = True
+        threading.Thread(target=self._warm_start, name="atv-warm", daemon=True).start()
+
+    def _warm_start(self) -> None:
+        child = None
+        try:
+            child = self.warm_factory(self._argv("warm"))
+        except (OSError, subprocess.SubprocessError) as e:
+            self.log("atv: warm launcher could not start: %s" % type(e).__name__)
+        except Exception:   # a thread must never die silently with the flag set
+            self.log("atv: internal error starting the warm launcher:\n" + traceback.format_exc())
+        with self._cv:
+            self._warm_starting = False
+            keep = child is not None and not self._playing and not self._closed and self._warm is None
+            if keep:
+                self._warm = child
+            self._cv.notify_all()
+        if child is None:
+            return
+        if not keep:
+            child.kill()
+            return
+        started = self.clock()
+        if not child.wait_ready(self.warm_ready_s):
+            with self._cv:
+                mine = self._warm is child
+                if mine:
+                    self._warm = None
+            if mine:
+                self.log("atv: warm launcher not ready after %d s, killed" % self.warm_ready_s)
+            child.kill()
+            return
+        self.log("atv: warm launcher ready in %.1f s" % max(self.clock() - started, 0.0))
+        child.wait_exit()
+        with self._cv:
+            mine = self._warm is child
+            if mine:
+                self._warm = None
+        if mine:
+            self.log("atv: warm launcher left unused")
+        child.kill()
+
+    def _take_warm(self):
+        """For a play, with the lock held: stop new launchers, and hand back the warm one if it is ready and alive. A launcher that is
+        still importing, or has died, is ended: the ordinary path needs the core to itself."""
+        with self._cv:
+            self._playing = True
+            child, self._warm = self._warm, None
+        if child is None:
+            return None
+        if child.is_ready() and child.alive():
+            return child
+        child.kill()
+        return None
+
+    def close(self) -> None:
+        """The service is stopping: end the warm launcher and start no other."""
+        with self._cv:
+            self._closed = True
+            child, self._warm = self._warm, None
+        if child is not None:
+            child.kill()
 
     def _scan(self) -> None:
         found = None
@@ -1350,19 +1576,36 @@ class AtvHub:
         self._cancel_scan.set()
         started = self.clock()
         try:
-            argv = self._argv("play", "--id", dev_id, "--address", dev["address"], "--url", url,
-                              "--position", "%.3f" % position, "--storage", self.storage)
-            try:
-                rc, out, *rest = self.runner(argv, ATV_PLAY_TIMEOUT_S, stderr=True)
-                err = rest[0] if rest else b""
-            except subprocess.TimeoutExpired:
-                self.log("atv: play killed after %d s (%s)" % (ATV_PLAY_TIMEOUT_S, dev_id))
-                raise AtvRefusal("timeout") from None
-            except (OSError, subprocess.SubprocessError) as e:
-                self.log("atv: play could not run: %s" % type(e).__name__)
-                raise AtvRefusal("unreachable") from None
+            warm = self._take_warm()
+            res = None
+            if warm is not None:
+                request = {"id": dev_id, "address": dev["address"], "url": url, "position": float("%.3f" % position),
+                           "storage": self.storage}
+                try:
+                    res = warm.play(request, ATV_PLAY_TIMEOUT_S)
+                except AtvWarmUnavailable:
+                    warm.kill()      # it could not take the request, so nothing was sent: the ordinary path runs
+                    self.log("atv: warm launcher could not take the play, playing the ordinary way")
+                except subprocess.TimeoutExpired:
+                    self.log("atv: play killed after %d s (%s, warm)" % (ATV_PLAY_TIMEOUT_S, dev_id))
+                    raise AtvRefusal("timeout") from None
+            if res is None:
+                argv = self._argv("play", "--id", dev_id, "--address", dev["address"], "--url", url,
+                                  "--position", "%.3f" % position, "--storage", self.storage)
+                try:
+                    res = self.runner(argv, ATV_PLAY_TIMEOUT_S, stderr=True)
+                except subprocess.TimeoutExpired:
+                    self.log("atv: play killed after %d s (%s)" % (ATV_PLAY_TIMEOUT_S, dev_id))
+                    raise AtvRefusal("timeout") from None
+                except (OSError, subprocess.SubprocessError) as e:
+                    self.log("atv: play could not run: %s" % type(e).__name__)
+                    raise AtvRefusal("unreachable") from None
+            rc, out, *rest = res
+            err = rest[0] if rest else b""
         finally:
             self._drop_lock(fd)
+            with self._cv:
+                self._playing = False
         took = max(self.clock() - started, 0.0)
         split = atv_phase_text(*atv_phases(err))
         try:
@@ -1669,7 +1912,10 @@ def main(argv=None) -> int:
     signal.signal(signal.SIGTERM, lambda *_: threading.Thread(target=server.shutdown).start())
     store.log("kidsmedia-state listening on %s:%d, state in %s, %d profiles"
               % (args.host, args.port, args.state_dir, len(store._profiles)))
-    server.serve_forever()
+    try:
+        server.serve_forever()
+    finally:
+        atv.close()     # the warm launcher must not outlive the service
     return 0
 
 
