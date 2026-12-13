@@ -1048,9 +1048,11 @@ class Store:
 
 ATV_CACHE_S = 120                 # a scan is fresh for this long; an older one is refreshed in the background
 ATV_REFRESH_MIN_S = 20            # ?refresh=1 within this long of a finished scan just returns the cache: the page asks on every
-                                  # press of the button, and each scan costs about 20 s of the one CPU that is also streaming the film
-ATV_SCAN_TIMEOUT_S = 40           # hard limit on one scan subprocess (measured on the Zero W: importing pyatv alone takes 14 s)
-ATV_PLAY_TIMEOUT_S = 45           # hard limit on one launch subprocess; nginx waits 60 s for /state/v1/atv/
+                                  # press of the button. A scan used to cost 20 s of the one CPU that is also streaming the film; the
+                                  # scan without pyatv (#106) costs about 4 s, but this is part of the contract in docs/apple-tv.md
+ATV_SCAN_TIMEOUT_S = 40           # hard limit on one scan subprocess. A scan takes about 4 s (#106); the limit is for the fallback to the
+                                  # pyatv scan, which imports pyatv first (measured on the Zero W: 10 to 14 s warm, 13 to 19 s cold)
+ATV_PLAY_TIMEOUT_S = 45           # hard limit on one launch subprocess (the full-import path is the worst case); nginx waits 60 s for /state/v1/atv/
 ATV_MAX_DEVICES = 16
 ATV_MAX_PATH = 1024
 ATV_MAX_POSITION = 10_000_000.0   # seconds (about 115 days): a runaway number is clamped, not refused

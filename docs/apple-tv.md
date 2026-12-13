@@ -15,11 +15,16 @@ iPad page --GET /state/v1/atv/devices--> nginx --> tools/state_service.py   (ans
 Apple TV: Infuse opens http://<box address>/media/<path>  <------- launch ------------+
 ```
 
+Importing pyatv costs 11 to 14 s of CPU on the Pi Zero W, so the bridge avoids it where it can (issue #106, "Slimming" below): a
+scan imports nothing from pyatv, and a play imports only the Companion part.
+
 - `tools/atv_bridge.py` runs under its own venv, `/opt/kidsmedia-atv/venv` (pyatv 0.18.0 and its 29 dependencies, all prebuilt
   wheels from piwheels, pinned in `tools/atv-requirements.txt`). The venv is outside `/opt/kidsmedia` because `deploy.sh` rsyncs
   that folder with `--delete`.
 - `scan --json` lists the Apple TVs (model, not tvOS, decides: a HomePod also says tvOS). `ready` is true only when the pairing
-  file holds Companion credentials for that device.
+  file holds Companion credentials for that device. It asks the network itself with the standard library (the same multicast DNS
+  questions pyatv asks, the same id, name and model rules, and a plain read of the pairing file's JSON), so it never imports pyatv.
+  Anything it does not understand (another pairing-file format, a socket error) makes it fall back to the pyatv scan.
 - `play` finds the device, checks that Infuse (`com.firecore.infuse`) is installed, wakes a sleeping Apple TV and waits for it
   (a sleeping Apple TV refuses the link: home-control, 2026-12-02), then sends
   `infuse://x-callback-url/play?url=<the film's http URL, percent-encoded>&position=<whole seconds>`. It retries the launch once.
@@ -39,8 +44,9 @@ Apple TV: Infuse opens http://<box address>/media/<path>  <------- launch ------
 - `reason` is `"not_paired"` when `ready` is false. The id is opaque; the page sends it back unchanged.
 - The cache lives 120 s. An empty or older cache starts one background scan, and the old list is served meanwhile.
 - `?refresh=1` asks for a new scan. A refresh while a scan runs returns that same scan (never two at once). A refresh within 20 s of
-  a finished scan returns the cache with `scanning` false, because each scan costs about 20 s of the box's one core, and the page asks
-  on every press of the button. `scanning` goes false in the same instant the list is replaced.
+  a finished scan returns the cache with `scanning` false, because the page asks on every press of the button and a scan still holds
+  the box's one core (about 4 s now, about 20 s before #106, and about 20 s again if the scan falls back to pyatv). `scanning` goes
+  false in the same instant the list is replaced.
 - Any other `refresh` value is HTTP 400. A page on another site (`Sec-Fetch-Site: cross-site`) may not ask for a refresh (403).
 
 `POST /state/v1/atv/play` with exactly `{ "id": "...", "path": "<the app's media path>", "position": 123.4 }` (`position` may be left
@@ -69,15 +75,34 @@ Raw numbers: `claudedocs/research/2026-12-12-apple-tv-handoff/`.
 | | |
 | --- | --- |
 | install (one time) | 30 wheels, no compile; venv 75 s, `pip install` 391 s (peak 142 MB), 63 MB on disk |
-| importing pyatv | 14 s, 48 MB peak (aiohttp, pydantic and the protocol modules) |
-| one scan | 21 s as a bare process, about 26 s through the service |
-| one play | 14 s import, up to 4 s to find the device, connect, up to 12 s to wake it, launch: expect 20 to 35 s |
+| importing pyatv | 11 to 14 s, 47 MB peak (aiohttp, pydantic and the protocol modules); 17 s with a cold page cache |
+| one scan | about 4 s as a bare process, 11 MB peak (was 20 to 23 s, 48 MB, before #106); the pyatv fallback still costs 20 s |
+| one play | up to the launch: 11 to 14 s with the Companion-only import (was 14 to 17 s). Add the connect, up to 12 s to wake a sleeping Apple TV, and the launch. The old estimate was 20 to 35 s; expect about 3 s less (not measured end to end: that needs a real Apple TV) |
 | the service itself | 20 MB |
 
 So a tap on a film takes a while to reach the Apple TV, and the page shows a spinner meanwhile. A play request cancels a running
 scan, because one core cannot import pyatv twice and still answer in time. The two limits are `ATV_SCAN_TIMEOUT_S` (40) and
-`ATV_PLAY_TIMEOUT_S` (45) in `tools/state_service.py`. A persistent bridge process would cut a play to about 5 s but would hold
-about 50 MB all the time; that is not built.
+`ATV_PLAY_TIMEOUT_S` (45) in `tools/state_service.py`. They stay where they were because they have to cover the fallbacks (the pyatv
+scan, and the play with the full import), which cost what they always cost. A persistent bridge process would cut a play to about 5 s
+but would hold about 50 MB all the time; that is not built (rung 4 of #106, the owner's call).
+
+## Slimming (issue #106, measured 2026-12-12)
+
+Evidence and method: `claudedocs/research/2026-12-12-atv-slim/`. Where the 14 s goes: it is CPU on a 1 GHz ARMv6 core, not disk.
+All 1096 `.py` files in pyatv's venv have a `.pyc`, and Python reads them. About 767 modules load, mostly aiohttp, pydantic,
+protobuf, zeroconf, requests and pyatv's own protocol modules.
+
+- **Scan, no pyatv.** `atv_bridge.py` sends the same multicast DNS questions as pyatv, parses the answers with the standard library,
+  applies the same id, name and model rules, and reads the pairing file's JSON for `ready`. The three real Apple TVs came back as
+  the same JSON as the pyatv scan, field for field and in the same order (`raw/lean-scan-real-lan-*.json`, run twice). It listens at
+  least 2.5 s, at most 4 s, and stops once the list has not changed for 1.5 s. A pairing file in another format, or any socket
+  error, falls back to the pyatv scan.
+- **Play, Companion only.** The bridge finds the Apple TV with a unicast question to the address the service sends (`--address`), then
+  imports only the Companion protocol through a stand-in parent package. Any failure before the connect falls back to the full
+  import. This saves about 1 s of the import (12.0 s to 10.9 s, median of five interleaved runs). The bridge also ends with
+  `os._exit` after flushing its output, so the process no longer spends about 3 s winding down after the launch (about 1.8 s now).
+- **Not proven:** a real play. The launch path is tested against a stub only, because the box has no pairing file yet. The owner's
+  first real play shows whether the Companion-only path connects; if it does not, the fallback runs the old path.
 
 ## Turning it on (the owner, two commands)
 
