@@ -1057,7 +1057,7 @@ test('css (#113): the movie page and the show page share one header grid and one
   assert.ok(/\.dhead\s*\{[^}]*--pw: clamp\(120px, 15vw, 190px\); display: grid; grid-template-columns: var\(--pw\) minmax\(0, 1fr\);[^}]*column-gap: calc\(var\(--u\) \* 2\); row-gap: var\(--u\)/.test(CSS), 'one grid, one unit');
   assert.ok(/grid-template-areas: "art info" "art act"/.test(CSS), 'the poster beside the info column and the action row');
   assert.ok(/#movie \.dhead \{ --pw: min\(31vw,/.test(CSS) && /@media \(orientation: landscape\) \{ #movie \.dhead \{ --pw: min\(34vw,/.test(CSS), 'the movie poster is the larger, under the top row');
-  assert.ok(/@media \(orientation: portrait\) and \(max-width: 520px\) \{\s*\.dhead, #movie \.dhead \{ --pw: 25%; grid-template-areas: "art info" "act act";/.test(CSS), 'a phone: the action row takes the whole width under the poster and the title');
+  assert.ok(/@media \(orientation: portrait\) and \(max-width: 520px\) \{\s*\.dhead, #movie \.dhead \{ --pw: 24%; grid-template-areas: "art info" "act act";/.test(CSS), 'a phone: the action row takes the whole width under the poster and the title');
   assert.ok(!/\.moviehead|\.showhead|\.movieinfo|\.showinfo/.test(CSS) && !/moviehead|showhead|movieinfo|showinfo/.test(readCss(new URL('../web/app.js', import.meta.url), 'utf8')), 'the old two heads are gone');
 });
 test('player (#29): one row and the video; nothing of the movie page is in it', () => {

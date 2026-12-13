@@ -1058,7 +1058,7 @@ function openMovie(rec) {
   page.replaceChildren(backBtn(), h('div', { class: 'dhead' }, hero(rec),
     h('div', { class: 'dinfo' }, titleWithHeart(rec), factLine([...scoreParts(rec.score, rec.rt), rec.year, runtime(f0.durationMin), rec.rating])),
     h('div', { class: 'dact' }, actions,
-      more.length ? h('div', { class: 'alts' }, ...more.map((f) => h('div', { class: 'altrow' },      // one compact row each, in the info column under the actions: the file's name, then its button; only this list scrolls, never the page (#75)
+      more.length ? h('div', { class: 'alts' }, ...more.map((f) => h('div', { class: 'altrow' },      // one compact row each, in the info column under the actions: the file's name, then its button; only this list scrolls, never the page
         h('p', { class: 'fname' }, f.path.split('/').pop().replace(/\.[^.]+$/, '')),
         h('a', { class: 'alt', href: playHash(f.path) + '?resume=1' }, icon('play'), 'Play this one')))) : null)));
   paint(); S.paintDetail = paint;
@@ -1122,7 +1122,7 @@ function openShow(rec, firstSeason) {
   page.replaceChildren(backBtn(),
     h('div', { class: 'dhead' }, hero(rec),      // the movie page's header: poster, the info column (title, facts), the action row (Resume | Random)
       h('div', { class: 'dinfo' }, titleWithHeart(rec),
-        factLine([...scoreParts(rec.score, rec.rt), `${n} ${n === 1 ? 'season' : 'seasons'}`, `${eps} ${eps === 1 ? 'episode' : 'episodes'}`])),   // #76: score and Rotten Tomatoes lead the line as plain text, no pills
+        factLine([...scoreParts(rec.score, rec.rt), `${n} ${n === 1 ? 'season' : 'seasons'}`, `${eps} ${eps === 1 ? 'episode' : 'episodes'}`])),   // score and Rotten Tomatoes lead the line as plain text, no pills
       h('div', { class: 'dact' }, srow)),
     h('div', { class: 'ctrl' }, pills, sorts),      // the season buttons (left) and the sort control (right): one full-width row directly above the episode grid
     list);
