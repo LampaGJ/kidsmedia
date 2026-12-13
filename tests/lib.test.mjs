@@ -4356,8 +4356,8 @@ const APP105 = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
 test('apple tv (#105): the button is the fourth in the group, after the wand, always shown, with its own glyph, and it opens on the press', () => {
   assert.ok(/h\('div', \{ class: 'pbtns' \}, cutBtn, wand, tvBtn, air, mute, fsBtn\)/.test(APP105), 'order: cutBtn, wand, Apple TV, air, mute, full screen');
   const b = APP105.slice(APP105.indexOf("const tvBtn = h('button'"), APP105.indexOf("const tvBtn = h('button'") + 360);
-  assert.ok(/class: 'pbtn ptv'/.test(b) && /'aria-label': 'Apple TV'/.test(b) && /icon\('tv'\)/.test(b) && !/hidden/.test(b), 'class, label, glyph, not hidden');
-  assert.ok(/tv: \['fill', '/.test(APP105), 'the glyph is in the icon table, solid-filled like the wand');
+  assert.ok(/class: 'pbtn ptv'/.test(b) && /'aria-label': 'Apple TV'/.test(b) && /icon\('appletv'\)/.test(b) && !/hidden/.test(b), 'class, label, glyph, not hidden');
+  assert.ok(/appletv: \['fill', '/.test(APP105), 'the glyph is in the icon table, solid-filled like the wand (#109: the Apple TV box, not the generic screen)');
   assert.ok(/btn\.addEventListener\('pointerdown', \(e\) => \{[^}]*toggle\(\)/.test(APP105.slice(APP105.indexOf('function atvPicker('))), 'the press opens it on the first frame, not the click after');
   assert.ok(!/video\.play\(|enterFullscreen/.test(APP105.slice(APP105.indexOf('function atvPicker('), APP105.indexOf('function openPlayer('))), 'the picker itself never starts or fullscreens the video');
 });
@@ -4380,3 +4380,19 @@ test('apple tv (#105): the popup and the button have no blur, no entrance, never
   assert.ok(/@media \(prefers-reduced-motion: reduce\) \{[^}]*\.patv-spin \{ animation: none; \}/.test(CSS), 'the spinner stops under reduced motion; the words stay');
   assert.ok(/\.patv\[hidden\], \.patv-scrim\[hidden\] \{ display: none; \}/.test(CSS), 'hidden means gone, not an invisible blocker');
 });
+
+// ======================================================================= #109 (build 5.64.0)
+// #109-C1: the glyphs
+test('#109 icons: the Apple TV button and the AirPlay buttons use the new glyphs; the generic screen and the screen-with-triangle are gone from the table', () => {
+  const src = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
+  const T = new Function('playPath', 'return ' + src.slice(src.indexOf('const ICONS = {') + 14, src.indexOf('};\nconst icon = ') + 1))(() => '');
+  for (const [name, subpaths] of [['appletv', 2], ['airplayaudio', 4]]) {
+    assert.equal(T[name][0], 'fill', name + ' is a filled shape (the buttons force a stroke width that only strokes would feel)');
+    assert.ok(T[name][1].startsWith('M') && (T[name][1].match(/Z/g) || []).length === subpaths, name + ': ' + subpaths + ' closed sub-paths (the box and its light hole; the dot, two rings and the triangle)');
+  }
+  assert.ok(!('tv' in T) && !('airplay' in T), 'nothing else used the old two: they are out of the table');
+  assert.ok(!/icon\('tv'\)|icon\('airplay'\)/.test(src), 'no call asks for them');
+  assert.ok(/'aria-label': 'Apple TV'[^;]*icon\('appletv'\)/.test(src), 'the player\'s Apple TV button draws the Apple TV box');
+  assert.ok(/icon\('airplayaudio'\), label \?/.test(src), 'airplayBtn (the player bar, the movie row, the episode cards) draws AirPlay Audio');
+});
+

@@ -87,7 +87,8 @@ const ICONS = {
   restart: ['', 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5'],
   dice: ['fill', 'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM8.5 6a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3zM15.5 6a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3zM8.5 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3zM15.5 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3zM8.5 15a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3zM15.5 15a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3z'],   // #81: a filled rounded square with six pips cut out as holes (one path; the pips run the other way round and the CSS sets fill-rule: evenodd, so they are holes under either fill rule)
   check: ['', 'M5 12.5l4.5 4.5L19 7'],
-  airplay: ['', 'M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1M12 15l5 6H7z'],
+  // #109: AirPlay Audio, the glyph of the AirPlay buttons (the player bar, the movie row, the episode cards): a dot, two open rings and the triangle under them, filled like its neighbours
+  airplayaudio: ['fill', 'M14 11.7A2 2 0 1 1 10 11.7A2 2 0 1 1 14 11.7ZM7.9 15.94A5.9 5.9 0 1 1 16.1 15.94A1.1 1.1 0 0 1 14.57 14.36A3.7 3.7 0 1 0 9.43 14.36A1.1 1.1 0 0 1 7.9 15.94ZM5.26 18.68A9.7 9.7 0 1 1 18.74 18.68A1.1 1.1 0 0 1 17.21 17.1A7.5 7.5 0 1 0 6.79 17.1A1.1 1.1 0 0 1 5.26 18.68ZM12.6 15.92L16 21.08Q16.6 22 15.5 22H8.5Q7.4 22 8 21.08L11.4 15.92Q12 15 12.6 15.92Z'],
   heart: ['', 'M12 20.5s-8-4.9-8-11a4.5 4.5 0 018-2.8 4.5 4.5 0 018 2.8c0 6.1-8 11-8 11z'],
   // the player's controls layer
   pause: ['fill', 'M6 4.5h4v15H6zM14 4.5h4v15h-4z'],
@@ -97,8 +98,8 @@ const ICONS = {
   shrink: ['', 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5'],
   // magic mode: a solid wand (a rounded stick, its tip at the upper right) with three sparkles (four-point stars with curved sides); and the cutout controls' sliders (three thin lines with a round knob on each)
   wand: ['fill', 'M2.975 18.975L12.575 9.375A1.45 1.45 0 0 1 14.625 11.425L5.025 21.025A1.45 1.45 0 0 1 2.975 18.975ZM18 1.8Q18.6 5.4 22.2 6 18.6 6.6 18 10.2 17.4 6.6 13.8 6 17.4 5.4 18 1.8ZM7.2 2.4Q7.5 4.7 9.8 5 7.5 5.3 7.2 7.6 6.9 5.3 4.6 5 6.9 4.7 7.2 2.4ZM20.4 13.4Q20.65 15.35 22.6 15.6 20.65 15.85 20.4 17.8 20.15 15.85 18.2 15.6 20.15 15.35 20.4 13.4Z'],
-  // the Apple TV button (#105): a solid screen with its stand a hair below it, the same weight as the wand
-  tv: ['fill', 'M5.1 3.4H18.9A3.1 3.1 0 0 1 22 6.5V14.5A3.1 3.1 0 0 1 18.9 17.6H5.1A3.1 3.1 0 0 1 2 14.5V6.5A3.1 3.1 0 0 1 5.1 3.4ZM7.8 19.4H16.2A1.1 1.1 0 0 1 16.2 21.6H7.8A1.1 1.1 0 0 1 7.8 19.4Z'],
+  // the Apple TV button (#105, redrawn #109): the Apple TV box, a solid rounded slab 12 units tall (the first draft was 10 and read as a bare bar at 38 px) with its status light cut out as a hole (drawn the other way round), the same weight as the wand
+  appletv: ['fill', 'M5.4 6H18.6A3.4 3.4 0 0 1 22 9.4V14.6A3.4 3.4 0 0 1 18.6 18H5.4A3.4 3.4 0 0 1 2 14.6V9.4A3.4 3.4 0 0 1 5.4 6ZM14 13.6H10A1 1 0 0 0 10 15.6H14A1 1 0 0 0 14 13.6Z'],
   sliders: ['fill', 'M4.2 4.4h15.6a1.1 1.1 0 0 1 0 2.2H4.2a1.1 1.1 0 0 1 0-2.2ZM12.1 5.5a2.9 2.9 0 1 1 5.8 0 2.9 2.9 0 1 1-5.8 0ZM4.2 10.9h15.6a1.1 1.1 0 0 1 0 2.2H4.2a1.1 1.1 0 0 1 0-2.2ZM5.1 12a2.9 2.9 0 1 1 5.8 0 2.9 2.9 0 1 1-5.8 0ZM4.2 17.4h15.6a1.1 1.1 0 0 1 0 2.2H4.2a1.1 1.1 0 0 1 0-2.2ZM11.1 18.5a2.9 2.9 0 1 1 5.8 0 2.9 2.9 0 1 1-5.8 0Z'],
 };
 const icon = (name) => {
@@ -583,7 +584,7 @@ function openPlayer(m, path, link) {
   // magic mode (#87): the wand (always there while a video is in the player) and, only while magic runs, the button that opens the cutout controls, side by side at the start of the buttons group
   const wand = h('button', { class: 'pbtn pwand', type: 'button', 'aria-label': 'Magic', 'aria-pressed': 'false', 'data-state': 'off' }, icon('wand'));
   const cutBtn = h('button', { class: 'pbtn pcutbtn', type: 'button', 'aria-label': 'Magic controls', hidden: true }, icon('sliders'));
-  const tvBtn = h('button', { class: 'pbtn ptv', type: 'button', 'aria-label': 'Apple TV', 'aria-haspopup': 'true', 'aria-expanded': 'false' }, icon('tv'));   // #105: after the wand, always shown; it never fires on its own
+  const tvBtn = h('button', { class: 'pbtn ptv', type: 'button', 'aria-label': 'Apple TV', 'aria-haspopup': 'true', 'aria-expanded': 'false' }, icon('appletv'));   // #105: after the wand, always shown; it never fires on its own
   const ctl = h('div', { class: 'pctl', 'data-show': '1' }, close, title, big, err,
     h('div', { class: 'pbar' }, h('div', { class: 'pseek' }, clockL, scrub, clockR), h('div', { class: 'pbtns' }, cutBtn, wand, tvBtn, air, mute, fsBtn)));
   const cam = h('div', { class: 'pcam', hidden: true, 'aria-hidden': 'true', 'data-slot': 'camera' });   // the camera layer: hidden and empty until the first wand tap, pointer-events none; the cut-out child is drawn here
@@ -934,7 +935,7 @@ function airplay(path) {
 }
 function airplayBtn(path, cls, label) {
   const b = h('button', { type: 'button', class: 'air ' + cls, 'data-path': path, 'aria-label': 'Show on a TV with AirPlay', hidden: !AIR.ok },
-    icon('airplay'), label ? h('span', { class: 'bl' }, label) : null);
+    icon('airplayaudio'), label ? h('span', { class: 'bl' }, label) : null);
   b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); airplay(b.dataset.path); });
   return b;
 }
