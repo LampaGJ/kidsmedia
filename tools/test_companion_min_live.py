@@ -135,8 +135,8 @@ class Live(unittest.TestCase):
                 ours.setdefault(C.unpack(p)[0]["_i"], p.hex())
         for c in pyatv_run["commands"]:
             theirs.setdefault(c["name"], c["payload"])
-        for name in ("_systemInfo", "_sessionStart", "TVRCSessionStart", "FetchAttentionState", "FetchLaunchableApplicationsEvent",
-                     "_hidC", "_launchApp", "_sessionStop"):
+        for name in ("_systemInfo", "_touchStart", "_sessionStart", "TVRCSessionStart", "_tiStart", "_interest", "FetchAttentionState",
+                     "FetchLaunchableApplicationsEvent", "_hidC", "_launchApp", "_sessionStop", "_touchStop", "_tiStop"):
             with self.subTest(name):
                 self.assertEqual(ours[name], theirs[name])
         auth_ours = [(d, t, p.hex()) for d, t, p in server.log[:4]]

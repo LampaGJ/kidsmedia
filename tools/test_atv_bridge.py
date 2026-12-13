@@ -1021,7 +1021,7 @@ class FakeMin:
             def __init__(c, address, port, credentials, rp_id=None):
                 outer.created.append((address, port, credentials, rp_id))
                 c.launch_written = False
-                c.timings = {"tcp": 0.01, "verify": 0.02, "session": 0.03}
+                c.timings = {"tcp": 0.01, "verify": 0.02, "session": 0.03, "tvrc": 0.04}
 
             def step(c, name):
                 outer.calls.append(name)
@@ -1221,7 +1221,7 @@ class PlayMin(unittest.TestCase):
         args = types.SimpleNamespace(address="192.168.68.20", id="x", storage="s", url=URL, position=0.0)
         with mock.patch.object(B, "_load_companion_min", mock.Mock(return_value=fake)):
             asyncio.run(B._play_min(args, MIN_DEVICE, timer))
-        self.assertEqual({"connect_tcp", "connect_verify", "connect_session", "state"} - set(timer.detail), set())
+        self.assertEqual({"connect_tcp", "connect_verify", "connect_session", "connect_tvrc", "state"} - set(timer.detail), set())
 
 
 class Probe(unittest.TestCase):
@@ -1249,6 +1249,7 @@ class Probe(unittest.TestCase):
             self.assertEqual(fake.calls, ["connect", "state", "apps"])
             self.assertEqual(fake.links, [])
             self.assertEqual(fake.closed, 1)
+            self.assertEqual(list(json.loads(run_cli.err)["phases"]), ["import", "find", "connect", "apps"])
             self.assertTrue(all(type(v) in (int, float) for v in doc["detail"].values()))
             for private in (SECRET, "7E:B5", "192.168", "Living Room"):
                 self.assertNotIn(private, raw + run_cli.err)
@@ -1421,7 +1422,8 @@ class PlayMinEndToEnd(unittest.TestCase):
         self.assertEqual((rc, doc), (0, {"ok": True, "device": "Living Room"}))
         self.assertEqual(server.launch_links, [B.deep_link(URL, 123.9)])
         names = [n for n, _ in server.commands]
-        self.assertEqual(names[:5], ["_systemInfo", "_sessionStart", "TVRCSessionStart", "FetchAttentionState", "FetchLaunchableApplicationsEvent"])
+        self.assertEqual(names[:7], ["_systemInfo", "_touchStart", "_sessionStart", "TVRCSessionStart", "_tiStart", "FetchAttentionState",
+                                     "FetchLaunchableApplicationsEvent"])
         self.assertIn("_hidC", names)
         self.assertLess(names.index("_hidC"), names.index("_launchApp"))
         self.lean_loader.assert_not_called()

@@ -340,12 +340,12 @@ class Commands(unittest.TestCase):
         ours = {}
         for d, t, p in server.log:
             if d == "in" and t == C.FRAME_E_OPACK:
-                ours.setdefault(C.unpack(p)[0]["_i"], p.hex())
+                ours.setdefault(C.unpack(p)[0]["_i"], p.hex())      # the first frame of each name; _interest is the _iMC one
         recorded = {}
         for c in SESSION["commands"]:
             recorded.setdefault(c["name"], c["payload"])
-        for name in ("_systemInfo", "_sessionStart", "TVRCSessionStart", "FetchAttentionState", "FetchLaunchableApplicationsEvent",
-                     "_hidC", "_launchApp", "_sessionStop"):
+        for name in ("_systemInfo", "_touchStart", "_sessionStart", "TVRCSessionStart", "_tiStart", "_interest", "FetchAttentionState",
+                     "FetchLaunchableApplicationsEvent", "_hidC", "_launchApp", "_sessionStop", "_touchStop", "_tiStop"):
             with self.subTest(name):
                 self.assertEqual(ours[name], recorded[name])
 
@@ -361,8 +361,8 @@ class Commands(unittest.TestCase):
             await server.stop()
             return [name for name, _ in server.commands]
         names = run(go())
-        self.assertEqual(names, ["_systemInfo", "_sessionStart", "TVRCSessionStart", "FetchLaunchableApplicationsEvent", "_launchApp",
-                                 "_sessionStop"])
+        self.assertEqual(names, ["_systemInfo", "_touchStart", "_sessionStart", "TVRCSessionStart", "_tiStart",
+                                 "FetchLaunchableApplicationsEvent", "_launchApp", "_sessionStop", "_touchStop", "_tiStop"])
 
     def test_the_launch_link_arrives_byte_for_byte(self):
         async def go():
@@ -500,8 +500,10 @@ class Fallbacks(unittest.TestCase):
             await c.connect()
             await c.wake()
         self.fails({"_systemInfo"}, connect, "session")
+        self.fails({"_touchStart"}, connect, "session")
         self.fails({"_sessionStart"}, connect, "session")
         self.fails({"TVRCSessionStart"}, connect, "session")
+        self.fails({"_tiStart"}, connect, "session")
         self.fails({"FetchLaunchableApplicationsEvent"}, apps, "apps")
         self.fails({"FetchAttentionState"}, state, "state")
         self.fails({"_hidC"}, wake, "wake")

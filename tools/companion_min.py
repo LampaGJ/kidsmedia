@@ -450,6 +450,7 @@ class CompanionClient:
     CompanionClient(address, port, credentials, rp_id=None, entropy=os.urandom): `credentials` is the pairing file's string, `rp_id`
     the one stored with it (or None: a random one, as pyatv does). `entropy(n)` gives n random bytes; tests pass a scripted one.
     Call connect(), then the commands, then aclose(). launch_written is True from the moment the launch frame goes to the socket.
+    timings holds the seconds of each step of connect() (tcp, verify, systemInfo, touch, sessionStart, tvrc, text, session).
     """
 
     def __init__(self, address: str, port: int, credentials: str, rp_id: str | None = None, entropy=None):
@@ -466,7 +467,7 @@ class CompanionClient:
         self._reader = self._writer = None
         self._queue: list = []
         self.launch_written = False
-        self.timings: dict = {}          # seconds of the steps of connect(): tcp, verify, session (numbers only)
+        self.timings: dict = {}          # seconds of the steps of connect() (numbers only)
 
     # -- plumbing --
 
@@ -550,6 +551,26 @@ class CompanionClient:
             raise _ErrorReply
         return reply
 
+    async def _step(self, name: str, identifier: str, content: dict, forgive_error: bool = False):
+        """One request of connect(), its seconds kept in `timings`. An error reply is passed over when `forgive_error` (as pyatv
+        does for TVRCSessionStart); a timeout or a lost connection is not."""
+        start = time.monotonic()
+        try:
+            return await self._call(identifier, content)
+        except _ErrorReply:
+            if not forgive_error:
+                raise
+            return {}
+        finally:
+            self.timings[name] = time.monotonic() - start
+
+    async def _send_event(self, identifier: str, content: dict) -> None:
+        """An event frame (_t 1): no reply is awaited (pyatv's _send_event)."""
+        try:
+            await self._write(self._opack_frame(FRAME_E_OPACK, {"_i": identifier, "_t": MESSAGE_EVENT, "_c": content}))
+        except OSError:
+            raise _Lost from None
+
     # -- the steps before anything can start a film --
 
     async def connect(self) -> None:
@@ -570,19 +591,22 @@ class CompanionClient:
             raise CompanionFallback("verify") from None
         self.timings["verify"] = clock() - mark
         mark = clock()
+        # The same requests, in the same order, as pyatv's CompanionAPI.connect() sends up to the sleep state (api.py): a sleeping
+        # Apple TV took 2.5 s to answer FetchAttentionState after a shorter introduction (measured 2026-12-12), pyatv's whole connect 0.4 s.
         try:
-            await self._call("_systemInfo", {
+            await self._step("systemInfo", "_systemInfo", {
                 "_bf": 0, "_cf": 512, "_clFl": 128, "_i": self._rp_id, "_idsID": self._creds.client_id, "_pubID": INFO_DEVICE_ID,
                 "_sf": 256, "_sv": "170.18", "model": INFO_MODEL, "name": INFO_NAME})
-            reply = await self._call("_sessionStart", {"_srvT": "com.apple.tvremoteservices", "_sid": self._sid})
+            await self._step("touch", "_touchStart", {"_height": 1000.0, "_tFl": 0, "_width": 1000.0}, forgive_error=True)
+            reply = await self._step("sessionStart", "_sessionStart", {"_srvT": "com.apple.tvremoteservices", "_sid": self._sid})
             remote = reply.get("_c", {}).get("_sid") if isinstance(reply.get("_c"), dict) else None
             if type(remote) is not int:
                 raise CompanionFallback("session")
             self._sid = (remote << 32) | self._sid
-            try:    # without this session tvOS does not answer FetchAttentionState; pyatv ignores a failure here
-                await self._call("TVRCSessionStart", {"ProtocolVersionKey": "1.2"})
-            except _ErrorReply:
-                pass
+            # without this session tvOS does not answer FetchAttentionState; pyatv ignores a failure here
+            await self._step("tvrc", "TVRCSessionStart", {"ProtocolVersionKey": "1.2"}, forgive_error=True)
+            await self._step("text", "_tiStart", {}, forgive_error=True)
+            await self._send_event("_interest", {"_regEvents": ["_iMC"]})
         except _Failed:
             raise CompanionFallback("session") from None
         self.timings["session"] = clock() - mark
@@ -692,14 +716,15 @@ class CompanionClient:
             raise
 
     async def aclose(self) -> None:
-        """Say goodbye (_sessionStop, no reply awaited) and close. Never raises."""
+        """Say goodbye (_sessionStop, _touchStop, _tiStop, as pyatv's disconnect; no reply awaited) and close. Never raises."""
         writer, self._writer = self._writer, None
         if writer is None:
             return
         try:
             if not writer.is_closing() and self._codec.encrypted:
-                writer.write(self._opack_frame(FRAME_E_OPACK, {
-                    "_i": "_sessionStop", "_t": MESSAGE_REQUEST, "_c": {"_srvT": "com.apple.tvremoteservices", "_sid": self._sid}}))
+                for identifier, content in (("_sessionStop", {"_srvT": "com.apple.tvremoteservices", "_sid": self._sid}),
+                                            ("_touchStop", {"_i": 1}), ("_tiStop", {})):
+                    writer.write(self._opack_frame(FRAME_E_OPACK, {"_i": identifier, "_t": MESSAGE_REQUEST, "_c": content}))
             writer.close()
             await asyncio.wait_for(writer.wait_closed(), 2)
         except Exception:  # noqa: BLE001 - closing must not turn a good play into an error

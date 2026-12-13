@@ -898,7 +898,8 @@ async def do_probe(args, timer: PhaseTimer) -> dict:
     No wake and no launch: _play_min is given stop_after="apps", and the launch is never reached. The answer holds numbers and words only."""
     import asyncio
     args.stop_after = "apps"
-    record = lean_lookup(args)
+    with timer.phase("find", "lookup"):
+        record = lean_lookup(args)
     if record is None:
         raise Refusal("not_found", "the Apple TV did not answer the lookup or has no credentials")
     try:
