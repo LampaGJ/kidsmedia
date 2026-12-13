@@ -1,0 +1,32 @@
+{
+ "label": "after",
+ "base": "http://127.0.0.1:8762",
+ "cases": {
+  "movie-top": {
+   "scrollBefore": 0,
+   "scrollAfterClose": 0,
+   "whilePlaying": {
+    "bodyTop": "0px",
+    "bodyClass": "playing",
+    "backVisibility": "hidden",
+    "pageVisibility": "hidden",
+    "topAtBackCentre": "in #player",
+    "scrollY": 0
+   },
+   "differingPixelsBeforeVsAfterClose": 6936
+  },
+  "show-scrolled": {
+   "scrollBefore": 300,
+   "scrollAfterClose": 0,
+   "whilePlaying": {
+    "bodyTop": "-300px",
+    "bodyClass": "playing",
+    "backVisibility": "hidden",
+    "pageVisibility": "hidden",
+    "topAtBackCentre": "in #player",
+    "scrollY": 0
+   },
+   "differingPixelsBeforeVsAfterClose": 655507
+  }
+ }
+}

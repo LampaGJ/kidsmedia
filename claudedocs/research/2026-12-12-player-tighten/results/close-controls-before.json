@@ -1,0 +1,3491 @@
+{
+ "label": "before",
+ "base": "http://127.0.0.1:8763",
+ "states": {
+  "page-before-play-movie-1024x768": {
+   "closeLike": [
+    {
+     "tag": "button",
+     "cls": "s-x",
+     "label": "Close search",
+     "glyph": null,
+     "inPlayer": false,
+     "rect": [
+      1016,
+      32,
+      68,
+      68
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#sx [inert] [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": "main.page (page)"
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": true,
+     "topAtCentre": "svg (page)"
+    }
+   ],
+   "seenAndHittable": [
+    "page: Go back"
+   ],
+   "seenInPlayer": [],
+   "player": {
+    "position": "fixed",
+    "zIndex": "100",
+    "background": "rgb(0, 0, 0)",
+    "stageBackground": null,
+    "rect": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "inertAncestors": false
+   },
+   "underPlayer": [
+    {
+     "id": "movie",
+     "hidden": false,
+     "inert": false,
+     "visibility": "visible",
+     "zIndex": "auto",
+     "backBtn": {
+      "rect": [
+       14,
+       26,
+       80,
+       80
+      ],
+      "visibility": "visible",
+      "topAtCentre": "svg.[object (page)",
+      "covered": false
+     }
+    }
+   ],
+   "video": null,
+   "fullscreen": {
+    "webkitFullscreenEnabled": null,
+    "fullscreenElement": false
+   },
+   "bodyClass": "",
+   "ctlShown": null
+  },
+  "playing-controls-shown-movie-1024x768": {
+   "closeLike": [
+    {
+     "tag": "button",
+     "cls": "s-x",
+     "label": "Close search",
+     "glyph": null,
+     "inPlayer": false,
+     "rect": [
+      1016,
+      32,
+      68,
+      68
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#sx [inert] [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": "div.pctl (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": false,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round close",
+     "label": "Close the player",
+     "glyph": "close",
+     "inPlayer": true,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": true,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "pbtn pfs",
+     "label": "Full screen",
+     "glyph": "expand",
+     "inPlayer": true,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "button.pbtn [hidden] [display:none]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    }
+   ],
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ],
+   "player": {
+    "position": "fixed",
+    "zIndex": "100",
+    "background": "rgb(0, 0, 0)",
+    "stageBackground": "rgb(0, 0, 0)",
+    "rect": [
+     0,
+     0,
+     1024,
+     768
+    ],
+    "inertAncestors": false
+   },
+   "underPlayer": [
+    {
+     "id": "movie",
+     "hidden": false,
+     "inert": false,
+     "visibility": "visible",
+     "zIndex": "auto",
+     "backBtn": {
+      "rect": [
+       14,
+       26,
+       80,
+       80
+      ],
+      "visibility": "visible",
+      "topAtCentre": "path.[object (in #player)",
+      "covered": true
+     }
+    }
+   ],
+   "video": {
+    "controls": false,
+    "controlslist": "nofullscreen",
+    "disablePictureInPicture": true,
+    "playsinline": true,
+    "paused": false,
+    "webkitDisplayingFullscreen": false,
+    "webkitPresentationMode": "inline"
+   },
+   "fullscreen": {
+    "webkitFullscreenEnabled": null,
+    "fullscreenElement": false
+   },
+   "bodyClass": "playing",
+   "ctlShown": "1"
+  },
+  "playing-controls-hidden-movie-1024x768": {
+   "closeLike": [
+    {
+     "tag": "button",
+     "cls": "s-x",
+     "label": "Close search",
+     "glyph": null,
+     "inPlayer": false,
+     "rect": [
+      1016,
+      32,
+      68,
+      68
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#sx [inert] [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": "div.pctl (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": false,
+     "topAtCentre": "div.pctl (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round close",
+     "label": "Close the player",
+     "glyph": "close",
+     "inPlayer": true,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "button.round [visibility:hidden]",
+      "div.pctl [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": "div.pctl (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "pbtn pfs",
+     "label": "Full screen",
+     "glyph": "expand",
+     "inPlayer": true,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "button.pbtn [hidden] [display:none] [visibility:hidden]",
+      "div.pbtns [visibility:hidden]",
+      "div.pbar [visibility:hidden]",
+      "div.pctl [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    }
+   ],
+   "seenAndHittable": [],
+   "seenInPlayer": [],
+   "player": {
+    "position": "fixed",
+    "zIndex": "100",
+    "background": "rgb(0, 0, 0)",
+    "stageBackground": "rgb(0, 0, 0)",
+    "rect": [
+     0,
+     0,
+     1024,
+     768
+    ],
+    "inertAncestors": false
+   },
+   "underPlayer": [
+    {
+     "id": "movie",
+     "hidden": false,
+     "inert": false,
+     "visibility": "visible",
+     "zIndex": "auto",
+     "backBtn": {
+      "rect": [
+       14,
+       26,
+       80,
+       80
+      ],
+      "visibility": "visible",
+      "topAtCentre": "div.pctl (in #player)",
+      "covered": true
+     }
+    }
+   ],
+   "video": {
+    "controls": false,
+    "controlslist": "nofullscreen",
+    "disablePictureInPicture": true,
+    "playsinline": true,
+    "paused": false,
+    "webkitDisplayingFullscreen": false,
+    "webkitPresentationMode": "inline"
+   },
+   "fullscreen": {
+    "webkitFullscreenEnabled": null,
+    "fullscreenElement": false
+   },
+   "bodyClass": "playing",
+   "ctlShown": "0"
+  },
+  "paused-movie-1024x768": {
+   "closeLike": [
+    {
+     "tag": "button",
+     "cls": "s-x",
+     "label": "Close search",
+     "glyph": null,
+     "inPlayer": false,
+     "rect": [
+      1016,
+      32,
+      68,
+      68
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#sx [inert] [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": "div.pctl (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": false,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round close",
+     "label": "Close the player",
+     "glyph": "close",
+     "inPlayer": true,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": true,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "pbtn pfs",
+     "label": "Full screen",
+     "glyph": "expand",
+     "inPlayer": true,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "button.pbtn [hidden] [display:none]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    }
+   ],
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ],
+   "player": {
+    "position": "fixed",
+    "zIndex": "100",
+    "background": "rgb(0, 0, 0)",
+    "stageBackground": "rgb(0, 0, 0)",
+    "rect": [
+     0,
+     0,
+     1024,
+     768
+    ],
+    "inertAncestors": false
+   },
+   "underPlayer": [
+    {
+     "id": "movie",
+     "hidden": false,
+     "inert": false,
+     "visibility": "visible",
+     "zIndex": "auto",
+     "backBtn": {
+      "rect": [
+       14,
+       26,
+       80,
+       80
+      ],
+      "visibility": "visible",
+      "topAtCentre": "path.[object (in #player)",
+      "covered": true
+     }
+    }
+   ],
+   "video": {
+    "controls": false,
+    "controlslist": "nofullscreen",
+    "disablePictureInPicture": true,
+    "playsinline": true,
+    "paused": true,
+    "webkitDisplayingFullscreen": false,
+    "webkitPresentationMode": "inline"
+   },
+   "fullscreen": {
+    "webkitFullscreenEnabled": null,
+    "fullscreenElement": false
+   },
+   "bodyClass": "playing",
+   "ctlShown": "1"
+  },
+  "apple-tv-popup-open-movie-1024x768": {
+   "closeLike": [
+    {
+     "tag": "button",
+     "cls": "s-x",
+     "label": "Close search",
+     "glyph": null,
+     "inPlayer": false,
+     "rect": [
+      1016,
+      32,
+      68,
+      68
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#sx [inert] [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": "div.patv-scrim (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": false,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round close",
+     "label": "Close the player",
+     "glyph": "close",
+     "inPlayer": true,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": true,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "pbtn pfs",
+     "label": "Full screen",
+     "glyph": "expand",
+     "inPlayer": true,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "button.pbtn [hidden] [display:none]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    }
+   ],
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ],
+   "player": {
+    "position": "fixed",
+    "zIndex": "100",
+    "background": "rgb(0, 0, 0)",
+    "stageBackground": "rgb(0, 0, 0)",
+    "rect": [
+     0,
+     0,
+     1024,
+     768
+    ],
+    "inertAncestors": false
+   },
+   "underPlayer": [
+    {
+     "id": "movie",
+     "hidden": false,
+     "inert": false,
+     "visibility": "visible",
+     "zIndex": "auto",
+     "backBtn": {
+      "rect": [
+       14,
+       26,
+       80,
+       80
+      ],
+      "visibility": "visible",
+      "topAtCentre": "path.[object (in #player)",
+      "covered": true
+     }
+    }
+   ],
+   "video": {
+    "controls": false,
+    "controlslist": "nofullscreen",
+    "disablePictureInPicture": true,
+    "playsinline": true,
+    "paused": false,
+    "webkitDisplayingFullscreen": false,
+    "webkitPresentationMode": "inline"
+   },
+   "fullscreen": {
+    "webkitFullscreenEnabled": null,
+    "fullscreenElement": false
+   },
+   "bodyClass": "playing",
+   "ctlShown": "1"
+  },
+  "after-fullscreen-request-movie-1024x768": {
+   "closeLike": [
+    {
+     "tag": "button",
+     "cls": "s-x",
+     "label": "Close search",
+     "glyph": null,
+     "inPlayer": false,
+     "rect": [
+      1016,
+      32,
+      68,
+      68
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#sx [inert] [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": "div.pctl (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": false,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round close",
+     "label": "Close the player",
+     "glyph": "close",
+     "inPlayer": true,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": true,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "pbtn pfs",
+     "label": "Full screen",
+     "glyph": "expand",
+     "inPlayer": true,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "button.pbtn [hidden] [display:none]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    }
+   ],
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ],
+   "player": {
+    "position": "fixed",
+    "zIndex": "100",
+    "background": "rgb(0, 0, 0)",
+    "stageBackground": "rgb(0, 0, 0)",
+    "rect": [
+     0,
+     0,
+     1024,
+     768
+    ],
+    "inertAncestors": false
+   },
+   "underPlayer": [
+    {
+     "id": "movie",
+     "hidden": false,
+     "inert": false,
+     "visibility": "visible",
+     "zIndex": "auto",
+     "backBtn": {
+      "rect": [
+       14,
+       26,
+       80,
+       80
+      ],
+      "visibility": "visible",
+      "topAtCentre": "path.[object (in #player)",
+      "covered": true
+     }
+    }
+   ],
+   "video": {
+    "controls": false,
+    "controlslist": "nofullscreen",
+    "disablePictureInPicture": true,
+    "playsinline": true,
+    "paused": false,
+    "webkitDisplayingFullscreen": false,
+    "webkitPresentationMode": "inline"
+   },
+   "fullscreen": {
+    "webkitFullscreenEnabled": null,
+    "fullscreenElement": false
+   },
+   "bodyClass": "playing",
+   "ctlShown": "1"
+  },
+  "page-before-play-show-1024x768": {
+   "closeLike": [
+    {
+     "tag": "button",
+     "cls": "s-x",
+     "label": "Close search",
+     "glyph": null,
+     "inPlayer": false,
+     "rect": [
+      1016,
+      32,
+      68,
+      68
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#sx [inert] [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": "main.page (page)"
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#movie [hidden] [display:none]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": true,
+     "topAtCentre": "svg (page)"
+    }
+   ],
+   "seenAndHittable": [
+    "page: Go back"
+   ],
+   "seenInPlayer": [],
+   "player": {
+    "position": "fixed",
+    "zIndex": "100",
+    "background": "rgb(0, 0, 0)",
+    "stageBackground": null,
+    "rect": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "inertAncestors": false
+   },
+   "underPlayer": [
+    {
+     "id": "show",
+     "hidden": false,
+     "inert": false,
+     "visibility": "visible",
+     "zIndex": "auto",
+     "backBtn": {
+      "rect": [
+       14,
+       26,
+       80,
+       80
+      ],
+      "visibility": "visible",
+      "topAtCentre": "svg.[object (page)",
+      "covered": false
+     }
+    }
+   ],
+   "video": null,
+   "fullscreen": {
+    "webkitFullscreenEnabled": null,
+    "fullscreenElement": false
+   },
+   "bodyClass": "",
+   "ctlShown": null
+  },
+  "playing-controls-shown-show-1024x768": {
+   "closeLike": [
+    {
+     "tag": "button",
+     "cls": "s-x",
+     "label": "Close search",
+     "glyph": null,
+     "inPlayer": false,
+     "rect": [
+      1016,
+      32,
+      68,
+      68
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#sx [inert] [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": "div.pctl (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#movie [hidden] [display:none]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": false,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round close",
+     "label": "Close the player",
+     "glyph": "close",
+     "inPlayer": true,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": true,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "pbtn pfs",
+     "label": "Full screen",
+     "glyph": "expand",
+     "inPlayer": true,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "button.pbtn [hidden] [display:none]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    }
+   ],
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ],
+   "player": {
+    "position": "fixed",
+    "zIndex": "100",
+    "background": "rgb(0, 0, 0)",
+    "stageBackground": "rgb(0, 0, 0)",
+    "rect": [
+     0,
+     0,
+     1024,
+     768
+    ],
+    "inertAncestors": false
+   },
+   "underPlayer": [
+    {
+     "id": "show",
+     "hidden": false,
+     "inert": false,
+     "visibility": "visible",
+     "zIndex": "auto",
+     "backBtn": {
+      "rect": [
+       14,
+       26,
+       80,
+       80
+      ],
+      "visibility": "visible",
+      "topAtCentre": "path.[object (in #player)",
+      "covered": true
+     }
+    }
+   ],
+   "video": {
+    "controls": false,
+    "controlslist": "nofullscreen",
+    "disablePictureInPicture": true,
+    "playsinline": true,
+    "paused": false,
+    "webkitDisplayingFullscreen": false,
+    "webkitPresentationMode": "inline"
+   },
+   "fullscreen": {
+    "webkitFullscreenEnabled": null,
+    "fullscreenElement": false
+   },
+   "bodyClass": "playing",
+   "ctlShown": "1"
+  },
+  "playing-controls-hidden-show-1024x768": {
+   "closeLike": [
+    {
+     "tag": "button",
+     "cls": "s-x",
+     "label": "Close search",
+     "glyph": null,
+     "inPlayer": false,
+     "rect": [
+      1016,
+      32,
+      68,
+      68
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#sx [inert] [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": "div.pctl (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#movie [hidden] [display:none]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": false,
+     "topAtCentre": "div.pctl (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round close",
+     "label": "Close the player",
+     "glyph": "close",
+     "inPlayer": true,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "button.round [visibility:hidden]",
+      "div.pctl [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": "div.pctl (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "pbtn pfs",
+     "label": "Full screen",
+     "glyph": "expand",
+     "inPlayer": true,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "button.pbtn [hidden] [display:none] [visibility:hidden]",
+      "div.pbtns [visibility:hidden]",
+      "div.pbar [visibility:hidden]",
+      "div.pctl [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    }
+   ],
+   "seenAndHittable": [],
+   "seenInPlayer": [],
+   "player": {
+    "position": "fixed",
+    "zIndex": "100",
+    "background": "rgb(0, 0, 0)",
+    "stageBackground": "rgb(0, 0, 0)",
+    "rect": [
+     0,
+     0,
+     1024,
+     768
+    ],
+    "inertAncestors": false
+   },
+   "underPlayer": [
+    {
+     "id": "show",
+     "hidden": false,
+     "inert": false,
+     "visibility": "visible",
+     "zIndex": "auto",
+     "backBtn": {
+      "rect": [
+       14,
+       26,
+       80,
+       80
+      ],
+      "visibility": "visible",
+      "topAtCentre": "div.pctl (in #player)",
+      "covered": true
+     }
+    }
+   ],
+   "video": {
+    "controls": false,
+    "controlslist": "nofullscreen",
+    "disablePictureInPicture": true,
+    "playsinline": true,
+    "paused": false,
+    "webkitDisplayingFullscreen": false,
+    "webkitPresentationMode": "inline"
+   },
+   "fullscreen": {
+    "webkitFullscreenEnabled": null,
+    "fullscreenElement": false
+   },
+   "bodyClass": "playing",
+   "ctlShown": "0"
+  },
+  "paused-show-1024x768": {
+   "closeLike": [
+    {
+     "tag": "button",
+     "cls": "s-x",
+     "label": "Close search",
+     "glyph": null,
+     "inPlayer": false,
+     "rect": [
+      1016,
+      32,
+      68,
+      68
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#sx [inert] [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": "div.pctl (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#movie [hidden] [display:none]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": false,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round close",
+     "label": "Close the player",
+     "glyph": "close",
+     "inPlayer": true,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": true,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "pbtn pfs",
+     "label": "Full screen",
+     "glyph": "expand",
+     "inPlayer": true,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "button.pbtn [hidden] [display:none]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    }
+   ],
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ],
+   "player": {
+    "position": "fixed",
+    "zIndex": "100",
+    "background": "rgb(0, 0, 0)",
+    "stageBackground": "rgb(0, 0, 0)",
+    "rect": [
+     0,
+     0,
+     1024,
+     768
+    ],
+    "inertAncestors": false
+   },
+   "underPlayer": [
+    {
+     "id": "show",
+     "hidden": false,
+     "inert": false,
+     "visibility": "visible",
+     "zIndex": "auto",
+     "backBtn": {
+      "rect": [
+       14,
+       26,
+       80,
+       80
+      ],
+      "visibility": "visible",
+      "topAtCentre": "path.[object (in #player)",
+      "covered": true
+     }
+    }
+   ],
+   "video": {
+    "controls": false,
+    "controlslist": "nofullscreen",
+    "disablePictureInPicture": true,
+    "playsinline": true,
+    "paused": true,
+    "webkitDisplayingFullscreen": false,
+    "webkitPresentationMode": "inline"
+   },
+   "fullscreen": {
+    "webkitFullscreenEnabled": null,
+    "fullscreenElement": false
+   },
+   "bodyClass": "playing",
+   "ctlShown": "1"
+  },
+  "apple-tv-popup-open-show-1024x768": {
+   "closeLike": [
+    {
+     "tag": "button",
+     "cls": "s-x",
+     "label": "Close search",
+     "glyph": null,
+     "inPlayer": false,
+     "rect": [
+      1016,
+      32,
+      68,
+      68
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#sx [inert] [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": "div.patv-scrim (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#movie [hidden] [display:none]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": false,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round close",
+     "label": "Close the player",
+     "glyph": "close",
+     "inPlayer": true,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": true,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "pbtn pfs",
+     "label": "Full screen",
+     "glyph": "expand",
+     "inPlayer": true,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "button.pbtn [hidden] [display:none]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    }
+   ],
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ],
+   "player": {
+    "position": "fixed",
+    "zIndex": "100",
+    "background": "rgb(0, 0, 0)",
+    "stageBackground": "rgb(0, 0, 0)",
+    "rect": [
+     0,
+     0,
+     1024,
+     768
+    ],
+    "inertAncestors": false
+   },
+   "underPlayer": [
+    {
+     "id": "show",
+     "hidden": false,
+     "inert": false,
+     "visibility": "visible",
+     "zIndex": "auto",
+     "backBtn": {
+      "rect": [
+       14,
+       26,
+       80,
+       80
+      ],
+      "visibility": "visible",
+      "topAtCentre": "path.[object (in #player)",
+      "covered": true
+     }
+    }
+   ],
+   "video": {
+    "controls": false,
+    "controlslist": "nofullscreen",
+    "disablePictureInPicture": true,
+    "playsinline": true,
+    "paused": false,
+    "webkitDisplayingFullscreen": false,
+    "webkitPresentationMode": "inline"
+   },
+   "fullscreen": {
+    "webkitFullscreenEnabled": null,
+    "fullscreenElement": false
+   },
+   "bodyClass": "playing",
+   "ctlShown": "1"
+  },
+  "after-fullscreen-request-show-1024x768": {
+   "closeLike": [
+    {
+     "tag": "button",
+     "cls": "s-x",
+     "label": "Close search",
+     "glyph": null,
+     "inPlayer": false,
+     "rect": [
+      1016,
+      32,
+      68,
+      68
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#sx [inert] [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": "div.pctl (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#movie [hidden] [display:none]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": false,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round close",
+     "label": "Close the player",
+     "glyph": "close",
+     "inPlayer": true,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": true,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "pbtn pfs",
+     "label": "Full screen",
+     "glyph": "expand",
+     "inPlayer": true,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "button.pbtn [hidden] [display:none]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    }
+   ],
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ],
+   "player": {
+    "position": "fixed",
+    "zIndex": "100",
+    "background": "rgb(0, 0, 0)",
+    "stageBackground": "rgb(0, 0, 0)",
+    "rect": [
+     0,
+     0,
+     1024,
+     768
+    ],
+    "inertAncestors": false
+   },
+   "underPlayer": [
+    {
+     "id": "show",
+     "hidden": false,
+     "inert": false,
+     "visibility": "visible",
+     "zIndex": "auto",
+     "backBtn": {
+      "rect": [
+       14,
+       26,
+       80,
+       80
+      ],
+      "visibility": "visible",
+      "topAtCentre": "path.[object (in #player)",
+      "covered": true
+     }
+    }
+   ],
+   "video": {
+    "controls": false,
+    "controlslist": "nofullscreen",
+    "disablePictureInPicture": true,
+    "playsinline": true,
+    "paused": false,
+    "webkitDisplayingFullscreen": false,
+    "webkitPresentationMode": "inline"
+   },
+   "fullscreen": {
+    "webkitFullscreenEnabled": null,
+    "fullscreenElement": false
+   },
+   "bodyClass": "playing",
+   "ctlShown": "1"
+  },
+  "page-before-play-movie-768x1024": {
+   "closeLike": [
+    {
+     "tag": "button",
+     "cls": "s-x",
+     "label": "Close search",
+     "glyph": null,
+     "inPlayer": false,
+     "rect": [
+      760,
+      32,
+      68,
+      68
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#sx [inert] [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": "main.page (page)"
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": true,
+     "topAtCentre": "svg (page)"
+    }
+   ],
+   "seenAndHittable": [
+    "page: Go back"
+   ],
+   "seenInPlayer": [],
+   "player": {
+    "position": "fixed",
+    "zIndex": "100",
+    "background": "rgb(0, 0, 0)",
+    "stageBackground": null,
+    "rect": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "inertAncestors": false
+   },
+   "underPlayer": [
+    {
+     "id": "movie",
+     "hidden": false,
+     "inert": false,
+     "visibility": "visible",
+     "zIndex": "auto",
+     "backBtn": {
+      "rect": [
+       14,
+       26,
+       80,
+       80
+      ],
+      "visibility": "visible",
+      "topAtCentre": "svg.[object (page)",
+      "covered": false
+     }
+    }
+   ],
+   "video": null,
+   "fullscreen": {
+    "webkitFullscreenEnabled": null,
+    "fullscreenElement": false
+   },
+   "bodyClass": "",
+   "ctlShown": null
+  },
+  "playing-controls-shown-movie-768x1024": {
+   "closeLike": [
+    {
+     "tag": "button",
+     "cls": "s-x",
+     "label": "Close search",
+     "glyph": null,
+     "inPlayer": false,
+     "rect": [
+      760,
+      32,
+      68,
+      68
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#sx [inert] [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": "div.pctl (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": false,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round close",
+     "label": "Close the player",
+     "glyph": "close",
+     "inPlayer": true,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": true,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "pbtn pfs",
+     "label": "Full screen",
+     "glyph": "expand",
+     "inPlayer": true,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "button.pbtn [hidden] [display:none]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    }
+   ],
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ],
+   "player": {
+    "position": "fixed",
+    "zIndex": "100",
+    "background": "rgb(0, 0, 0)",
+    "stageBackground": "rgb(0, 0, 0)",
+    "rect": [
+     0,
+     0,
+     768,
+     1024
+    ],
+    "inertAncestors": false
+   },
+   "underPlayer": [
+    {
+     "id": "movie",
+     "hidden": false,
+     "inert": false,
+     "visibility": "visible",
+     "zIndex": "auto",
+     "backBtn": {
+      "rect": [
+       14,
+       26,
+       80,
+       80
+      ],
+      "visibility": "visible",
+      "topAtCentre": "path.[object (in #player)",
+      "covered": true
+     }
+    }
+   ],
+   "video": {
+    "controls": false,
+    "controlslist": "nofullscreen",
+    "disablePictureInPicture": true,
+    "playsinline": true,
+    "paused": false,
+    "webkitDisplayingFullscreen": false,
+    "webkitPresentationMode": "inline"
+   },
+   "fullscreen": {
+    "webkitFullscreenEnabled": null,
+    "fullscreenElement": false
+   },
+   "bodyClass": "playing",
+   "ctlShown": "1"
+  },
+  "playing-controls-hidden-movie-768x1024": {
+   "closeLike": [
+    {
+     "tag": "button",
+     "cls": "s-x",
+     "label": "Close search",
+     "glyph": null,
+     "inPlayer": false,
+     "rect": [
+      760,
+      32,
+      68,
+      68
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#sx [inert] [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": "div.pctl (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": false,
+     "topAtCentre": "div.pctl (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round close",
+     "label": "Close the player",
+     "glyph": "close",
+     "inPlayer": true,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "button.round [visibility:hidden]",
+      "div.pctl [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": "div.pctl (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "pbtn pfs",
+     "label": "Full screen",
+     "glyph": "expand",
+     "inPlayer": true,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "button.pbtn [hidden] [display:none] [visibility:hidden]",
+      "div.pbtns [visibility:hidden]",
+      "div.pbar [visibility:hidden]",
+      "div.pctl [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    }
+   ],
+   "seenAndHittable": [],
+   "seenInPlayer": [],
+   "player": {
+    "position": "fixed",
+    "zIndex": "100",
+    "background": "rgb(0, 0, 0)",
+    "stageBackground": "rgb(0, 0, 0)",
+    "rect": [
+     0,
+     0,
+     768,
+     1024
+    ],
+    "inertAncestors": false
+   },
+   "underPlayer": [
+    {
+     "id": "movie",
+     "hidden": false,
+     "inert": false,
+     "visibility": "visible",
+     "zIndex": "auto",
+     "backBtn": {
+      "rect": [
+       14,
+       26,
+       80,
+       80
+      ],
+      "visibility": "visible",
+      "topAtCentre": "div.pctl (in #player)",
+      "covered": true
+     }
+    }
+   ],
+   "video": {
+    "controls": false,
+    "controlslist": "nofullscreen",
+    "disablePictureInPicture": true,
+    "playsinline": true,
+    "paused": false,
+    "webkitDisplayingFullscreen": false,
+    "webkitPresentationMode": "inline"
+   },
+   "fullscreen": {
+    "webkitFullscreenEnabled": null,
+    "fullscreenElement": false
+   },
+   "bodyClass": "playing",
+   "ctlShown": "0"
+  },
+  "paused-movie-768x1024": {
+   "closeLike": [
+    {
+     "tag": "button",
+     "cls": "s-x",
+     "label": "Close search",
+     "glyph": null,
+     "inPlayer": false,
+     "rect": [
+      760,
+      32,
+      68,
+      68
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#sx [inert] [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": "div.pctl (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": false,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round close",
+     "label": "Close the player",
+     "glyph": "close",
+     "inPlayer": true,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": true,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "pbtn pfs",
+     "label": "Full screen",
+     "glyph": "expand",
+     "inPlayer": true,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "button.pbtn [hidden] [display:none]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    }
+   ],
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ],
+   "player": {
+    "position": "fixed",
+    "zIndex": "100",
+    "background": "rgb(0, 0, 0)",
+    "stageBackground": "rgb(0, 0, 0)",
+    "rect": [
+     0,
+     0,
+     768,
+     1024
+    ],
+    "inertAncestors": false
+   },
+   "underPlayer": [
+    {
+     "id": "movie",
+     "hidden": false,
+     "inert": false,
+     "visibility": "visible",
+     "zIndex": "auto",
+     "backBtn": {
+      "rect": [
+       14,
+       26,
+       80,
+       80
+      ],
+      "visibility": "visible",
+      "topAtCentre": "path.[object (in #player)",
+      "covered": true
+     }
+    }
+   ],
+   "video": {
+    "controls": false,
+    "controlslist": "nofullscreen",
+    "disablePictureInPicture": true,
+    "playsinline": true,
+    "paused": true,
+    "webkitDisplayingFullscreen": false,
+    "webkitPresentationMode": "inline"
+   },
+   "fullscreen": {
+    "webkitFullscreenEnabled": null,
+    "fullscreenElement": false
+   },
+   "bodyClass": "playing",
+   "ctlShown": "1"
+  },
+  "apple-tv-popup-open-movie-768x1024": {
+   "closeLike": [
+    {
+     "tag": "button",
+     "cls": "s-x",
+     "label": "Close search",
+     "glyph": null,
+     "inPlayer": false,
+     "rect": [
+      760,
+      32,
+      68,
+      68
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#sx [inert] [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": "div.patv-scrim (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": false,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round close",
+     "label": "Close the player",
+     "glyph": "close",
+     "inPlayer": true,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": true,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "pbtn pfs",
+     "label": "Full screen",
+     "glyph": "expand",
+     "inPlayer": true,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "button.pbtn [hidden] [display:none]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    }
+   ],
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ],
+   "player": {
+    "position": "fixed",
+    "zIndex": "100",
+    "background": "rgb(0, 0, 0)",
+    "stageBackground": "rgb(0, 0, 0)",
+    "rect": [
+     0,
+     0,
+     768,
+     1024
+    ],
+    "inertAncestors": false
+   },
+   "underPlayer": [
+    {
+     "id": "movie",
+     "hidden": false,
+     "inert": false,
+     "visibility": "visible",
+     "zIndex": "auto",
+     "backBtn": {
+      "rect": [
+       14,
+       26,
+       80,
+       80
+      ],
+      "visibility": "visible",
+      "topAtCentre": "path.[object (in #player)",
+      "covered": true
+     }
+    }
+   ],
+   "video": {
+    "controls": false,
+    "controlslist": "nofullscreen",
+    "disablePictureInPicture": true,
+    "playsinline": true,
+    "paused": false,
+    "webkitDisplayingFullscreen": false,
+    "webkitPresentationMode": "inline"
+   },
+   "fullscreen": {
+    "webkitFullscreenEnabled": null,
+    "fullscreenElement": false
+   },
+   "bodyClass": "playing",
+   "ctlShown": "1"
+  },
+  "after-fullscreen-request-movie-768x1024": {
+   "closeLike": [
+    {
+     "tag": "button",
+     "cls": "s-x",
+     "label": "Close search",
+     "glyph": null,
+     "inPlayer": false,
+     "rect": [
+      760,
+      32,
+      68,
+      68
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#sx [inert] [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": "div.pctl (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": false,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round close",
+     "label": "Close the player",
+     "glyph": "close",
+     "inPlayer": true,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": true,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "pbtn pfs",
+     "label": "Full screen",
+     "glyph": "expand",
+     "inPlayer": true,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "button.pbtn [hidden] [display:none]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    }
+   ],
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ],
+   "player": {
+    "position": "fixed",
+    "zIndex": "100",
+    "background": "rgb(0, 0, 0)",
+    "stageBackground": "rgb(0, 0, 0)",
+    "rect": [
+     0,
+     0,
+     768,
+     1024
+    ],
+    "inertAncestors": false
+   },
+   "underPlayer": [
+    {
+     "id": "movie",
+     "hidden": false,
+     "inert": false,
+     "visibility": "visible",
+     "zIndex": "auto",
+     "backBtn": {
+      "rect": [
+       14,
+       26,
+       80,
+       80
+      ],
+      "visibility": "visible",
+      "topAtCentre": "path.[object (in #player)",
+      "covered": true
+     }
+    }
+   ],
+   "video": {
+    "controls": false,
+    "controlslist": "nofullscreen",
+    "disablePictureInPicture": true,
+    "playsinline": true,
+    "paused": false,
+    "webkitDisplayingFullscreen": false,
+    "webkitPresentationMode": "inline"
+   },
+   "fullscreen": {
+    "webkitFullscreenEnabled": null,
+    "fullscreenElement": false
+   },
+   "bodyClass": "playing",
+   "ctlShown": "1"
+  },
+  "page-before-play-show-768x1024": {
+   "closeLike": [
+    {
+     "tag": "button",
+     "cls": "s-x",
+     "label": "Close search",
+     "glyph": null,
+     "inPlayer": false,
+     "rect": [
+      760,
+      32,
+      68,
+      68
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#sx [inert] [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": "main.page (page)"
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#movie [hidden] [display:none]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": true,
+     "topAtCentre": "svg (page)"
+    }
+   ],
+   "seenAndHittable": [
+    "page: Go back"
+   ],
+   "seenInPlayer": [],
+   "player": {
+    "position": "fixed",
+    "zIndex": "100",
+    "background": "rgb(0, 0, 0)",
+    "stageBackground": null,
+    "rect": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "inertAncestors": false
+   },
+   "underPlayer": [
+    {
+     "id": "show",
+     "hidden": false,
+     "inert": false,
+     "visibility": "visible",
+     "zIndex": "auto",
+     "backBtn": {
+      "rect": [
+       14,
+       26,
+       80,
+       80
+      ],
+      "visibility": "visible",
+      "topAtCentre": "svg.[object (page)",
+      "covered": false
+     }
+    }
+   ],
+   "video": null,
+   "fullscreen": {
+    "webkitFullscreenEnabled": null,
+    "fullscreenElement": false
+   },
+   "bodyClass": "",
+   "ctlShown": null
+  },
+  "playing-controls-shown-show-768x1024": {
+   "closeLike": [
+    {
+     "tag": "button",
+     "cls": "s-x",
+     "label": "Close search",
+     "glyph": null,
+     "inPlayer": false,
+     "rect": [
+      760,
+      32,
+      68,
+      68
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#sx [inert] [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": "div.pctl (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#movie [hidden] [display:none]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": false,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round close",
+     "label": "Close the player",
+     "glyph": "close",
+     "inPlayer": true,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": true,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "pbtn pfs",
+     "label": "Full screen",
+     "glyph": "expand",
+     "inPlayer": true,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "button.pbtn [hidden] [display:none]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    }
+   ],
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ],
+   "player": {
+    "position": "fixed",
+    "zIndex": "100",
+    "background": "rgb(0, 0, 0)",
+    "stageBackground": "rgb(0, 0, 0)",
+    "rect": [
+     0,
+     0,
+     768,
+     1024
+    ],
+    "inertAncestors": false
+   },
+   "underPlayer": [
+    {
+     "id": "show",
+     "hidden": false,
+     "inert": false,
+     "visibility": "visible",
+     "zIndex": "auto",
+     "backBtn": {
+      "rect": [
+       14,
+       26,
+       80,
+       80
+      ],
+      "visibility": "visible",
+      "topAtCentre": "path.[object (in #player)",
+      "covered": true
+     }
+    }
+   ],
+   "video": {
+    "controls": false,
+    "controlslist": "nofullscreen",
+    "disablePictureInPicture": true,
+    "playsinline": true,
+    "paused": false,
+    "webkitDisplayingFullscreen": false,
+    "webkitPresentationMode": "inline"
+   },
+   "fullscreen": {
+    "webkitFullscreenEnabled": null,
+    "fullscreenElement": false
+   },
+   "bodyClass": "playing",
+   "ctlShown": "1"
+  },
+  "playing-controls-hidden-show-768x1024": {
+   "closeLike": [
+    {
+     "tag": "button",
+     "cls": "s-x",
+     "label": "Close search",
+     "glyph": null,
+     "inPlayer": false,
+     "rect": [
+      760,
+      32,
+      68,
+      68
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#sx [inert] [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": "div.pctl (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#movie [hidden] [display:none]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": false,
+     "topAtCentre": "div.pctl (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round close",
+     "label": "Close the player",
+     "glyph": "close",
+     "inPlayer": true,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "button.round [visibility:hidden]",
+      "div.pctl [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": "div.pctl (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "pbtn pfs",
+     "label": "Full screen",
+     "glyph": "expand",
+     "inPlayer": true,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "button.pbtn [hidden] [display:none] [visibility:hidden]",
+      "div.pbtns [visibility:hidden]",
+      "div.pbar [visibility:hidden]",
+      "div.pctl [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    }
+   ],
+   "seenAndHittable": [],
+   "seenInPlayer": [],
+   "player": {
+    "position": "fixed",
+    "zIndex": "100",
+    "background": "rgb(0, 0, 0)",
+    "stageBackground": "rgb(0, 0, 0)",
+    "rect": [
+     0,
+     0,
+     768,
+     1024
+    ],
+    "inertAncestors": false
+   },
+   "underPlayer": [
+    {
+     "id": "show",
+     "hidden": false,
+     "inert": false,
+     "visibility": "visible",
+     "zIndex": "auto",
+     "backBtn": {
+      "rect": [
+       14,
+       26,
+       80,
+       80
+      ],
+      "visibility": "visible",
+      "topAtCentre": "div.pctl (in #player)",
+      "covered": true
+     }
+    }
+   ],
+   "video": {
+    "controls": false,
+    "controlslist": "nofullscreen",
+    "disablePictureInPicture": true,
+    "playsinline": true,
+    "paused": false,
+    "webkitDisplayingFullscreen": false,
+    "webkitPresentationMode": "inline"
+   },
+   "fullscreen": {
+    "webkitFullscreenEnabled": null,
+    "fullscreenElement": false
+   },
+   "bodyClass": "playing",
+   "ctlShown": "0"
+  },
+  "paused-show-768x1024": {
+   "closeLike": [
+    {
+     "tag": "button",
+     "cls": "s-x",
+     "label": "Close search",
+     "glyph": null,
+     "inPlayer": false,
+     "rect": [
+      760,
+      32,
+      68,
+      68
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#sx [inert] [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": "div.pctl (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#movie [hidden] [display:none]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": false,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round close",
+     "label": "Close the player",
+     "glyph": "close",
+     "inPlayer": true,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": true,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "pbtn pfs",
+     "label": "Full screen",
+     "glyph": "expand",
+     "inPlayer": true,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "button.pbtn [hidden] [display:none]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    }
+   ],
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ],
+   "player": {
+    "position": "fixed",
+    "zIndex": "100",
+    "background": "rgb(0, 0, 0)",
+    "stageBackground": "rgb(0, 0, 0)",
+    "rect": [
+     0,
+     0,
+     768,
+     1024
+    ],
+    "inertAncestors": false
+   },
+   "underPlayer": [
+    {
+     "id": "show",
+     "hidden": false,
+     "inert": false,
+     "visibility": "visible",
+     "zIndex": "auto",
+     "backBtn": {
+      "rect": [
+       14,
+       26,
+       80,
+       80
+      ],
+      "visibility": "visible",
+      "topAtCentre": "path.[object (in #player)",
+      "covered": true
+     }
+    }
+   ],
+   "video": {
+    "controls": false,
+    "controlslist": "nofullscreen",
+    "disablePictureInPicture": true,
+    "playsinline": true,
+    "paused": true,
+    "webkitDisplayingFullscreen": false,
+    "webkitPresentationMode": "inline"
+   },
+   "fullscreen": {
+    "webkitFullscreenEnabled": null,
+    "fullscreenElement": false
+   },
+   "bodyClass": "playing",
+   "ctlShown": "1"
+  },
+  "apple-tv-popup-open-show-768x1024": {
+   "closeLike": [
+    {
+     "tag": "button",
+     "cls": "s-x",
+     "label": "Close search",
+     "glyph": null,
+     "inPlayer": false,
+     "rect": [
+      760,
+      32,
+      68,
+      68
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#sx [inert] [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": "div.patv-scrim (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#movie [hidden] [display:none]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": false,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round close",
+     "label": "Close the player",
+     "glyph": "close",
+     "inPlayer": true,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": true,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "pbtn pfs",
+     "label": "Full screen",
+     "glyph": "expand",
+     "inPlayer": true,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "button.pbtn [hidden] [display:none]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    }
+   ],
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ],
+   "player": {
+    "position": "fixed",
+    "zIndex": "100",
+    "background": "rgb(0, 0, 0)",
+    "stageBackground": "rgb(0, 0, 0)",
+    "rect": [
+     0,
+     0,
+     768,
+     1024
+    ],
+    "inertAncestors": false
+   },
+   "underPlayer": [
+    {
+     "id": "show",
+     "hidden": false,
+     "inert": false,
+     "visibility": "visible",
+     "zIndex": "auto",
+     "backBtn": {
+      "rect": [
+       14,
+       26,
+       80,
+       80
+      ],
+      "visibility": "visible",
+      "topAtCentre": "path.[object (in #player)",
+      "covered": true
+     }
+    }
+   ],
+   "video": {
+    "controls": false,
+    "controlslist": "nofullscreen",
+    "disablePictureInPicture": true,
+    "playsinline": true,
+    "paused": false,
+    "webkitDisplayingFullscreen": false,
+    "webkitPresentationMode": "inline"
+   },
+   "fullscreen": {
+    "webkitFullscreenEnabled": null,
+    "fullscreenElement": false
+   },
+   "bodyClass": "playing",
+   "ctlShown": "1"
+  },
+  "after-fullscreen-request-show-768x1024": {
+   "closeLike": [
+    {
+     "tag": "button",
+     "cls": "s-x",
+     "label": "Close search",
+     "glyph": null,
+     "inPlayer": false,
+     "rect": [
+      760,
+      32,
+      68,
+      68
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#sx [inert] [opacity:0]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": "div.pctl (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "#movie [hidden] [display:none]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    },
+    {
+     "tag": "button",
+     "cls": "round back",
+     "label": "Go back",
+     "glyph": "back",
+     "inPlayer": false,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": false,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "round close",
+     "label": "Close the player",
+     "glyph": "close",
+     "inPlayer": true,
+     "rect": [
+      14,
+      26,
+      80,
+      80
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [],
+     "seen": true,
+     "hittable": true,
+     "topAtCentre": "path (in #player)"
+    },
+    {
+     "tag": "button",
+     "cls": "pbtn pfs",
+     "label": "Full screen",
+     "glyph": "expand",
+     "inPlayer": true,
+     "rect": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "pointerEvents": "auto",
+     "hiddenBy": [
+      "button.pbtn [hidden] [display:none]"
+     ],
+     "seen": false,
+     "hittable": false,
+     "topAtCentre": null
+    }
+   ],
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ],
+   "player": {
+    "position": "fixed",
+    "zIndex": "100",
+    "background": "rgb(0, 0, 0)",
+    "stageBackground": "rgb(0, 0, 0)",
+    "rect": [
+     0,
+     0,
+     768,
+     1024
+    ],
+    "inertAncestors": false
+   },
+   "underPlayer": [
+    {
+     "id": "show",
+     "hidden": false,
+     "inert": false,
+     "visibility": "visible",
+     "zIndex": "auto",
+     "backBtn": {
+      "rect": [
+       14,
+       26,
+       80,
+       80
+      ],
+      "visibility": "visible",
+      "topAtCentre": "path.[object (in #player)",
+      "covered": true
+     }
+    }
+   ],
+   "video": {
+    "controls": false,
+    "controlslist": "nofullscreen",
+    "disablePictureInPicture": true,
+    "playsinline": true,
+    "paused": false,
+    "webkitDisplayingFullscreen": false,
+    "webkitPresentationMode": "inline"
+   },
+   "fullscreen": {
+    "webkitFullscreenEnabled": null,
+    "fullscreenElement": false
+   },
+   "bodyClass": "playing",
+   "ctlShown": "1"
+  }
+ },
+ "notes": {
+  "fullscreen-movie-1024x768": {
+   "routes": [],
+   "res": "no route",
+   "fullscreenElement": false,
+   "pfsHidden": true
+  },
+  "fullscreen-show-1024x768": {
+   "routes": [],
+   "res": "no route",
+   "fullscreenElement": false,
+   "pfsHidden": true
+  },
+  "fullscreen-movie-768x1024": {
+   "routes": [],
+   "res": "no route",
+   "fullscreenElement": false,
+   "pfsHidden": true
+  },
+  "fullscreen-show-768x1024": {
+   "routes": [],
+   "res": "no route",
+   "fullscreenElement": false,
+   "pfsHidden": true
+  },
+  "magicBundle": {
+   "files": 1,
+   "closeLikeStrings": [],
+   "note": "magic mode needs a camera (getUserMedia); Playwright WebKit cannot fake one, so the panel itself was not rendered. This is a text search of the vendored source only."
+  }
+ },
+ "quiet-1024x768": {
+  "active": true,
+  "blockedConnects": 19,
+  "mutedPlays": 4,
+  "spokenPrompts": 0
+ },
+ "quiet-768x1024": {
+  "active": true,
+  "blockedConnects": 20,
+  "mutedPlays": 4,
+  "spokenPrompts": 0
+ },
+ "summary": {
+  "page-before-play-movie-1024x768": {
+   "seenAndHittable": [
+    "page: Go back"
+   ],
+   "seenInPlayer": []
+  },
+  "playing-controls-shown-movie-1024x768": {
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ]
+  },
+  "playing-controls-hidden-movie-1024x768": {
+   "seenAndHittable": [],
+   "seenInPlayer": []
+  },
+  "paused-movie-1024x768": {
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ]
+  },
+  "apple-tv-popup-open-movie-1024x768": {
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ]
+  },
+  "after-fullscreen-request-movie-1024x768": {
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ]
+  },
+  "page-before-play-show-1024x768": {
+   "seenAndHittable": [
+    "page: Go back"
+   ],
+   "seenInPlayer": []
+  },
+  "playing-controls-shown-show-1024x768": {
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ]
+  },
+  "playing-controls-hidden-show-1024x768": {
+   "seenAndHittable": [],
+   "seenInPlayer": []
+  },
+  "paused-show-1024x768": {
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ]
+  },
+  "apple-tv-popup-open-show-1024x768": {
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ]
+  },
+  "after-fullscreen-request-show-1024x768": {
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ]
+  },
+  "page-before-play-movie-768x1024": {
+   "seenAndHittable": [
+    "page: Go back"
+   ],
+   "seenInPlayer": []
+  },
+  "playing-controls-shown-movie-768x1024": {
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ]
+  },
+  "playing-controls-hidden-movie-768x1024": {
+   "seenAndHittable": [],
+   "seenInPlayer": []
+  },
+  "paused-movie-768x1024": {
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ]
+  },
+  "apple-tv-popup-open-movie-768x1024": {
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ]
+  },
+  "after-fullscreen-request-movie-768x1024": {
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ]
+  },
+  "page-before-play-show-768x1024": {
+   "seenAndHittable": [
+    "page: Go back"
+   ],
+   "seenInPlayer": []
+  },
+  "playing-controls-shown-show-768x1024": {
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ]
+  },
+  "playing-controls-hidden-show-768x1024": {
+   "seenAndHittable": [],
+   "seenInPlayer": []
+  },
+  "paused-show-768x1024": {
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ]
+  },
+  "apple-tv-popup-open-show-768x1024": {
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ]
+  },
+  "after-fullscreen-request-show-768x1024": {
+   "seenAndHittable": [
+    "player: Close the player"
+   ],
+   "seenInPlayer": [
+    "Close the player"
+   ]
+  }
+ }
+}

@@ -1,0 +1,40 @@
+measure                                                                       before 5.64.0             after 5.65.0
+20 cycles (movie 1-10 | episode 11-20), listenersWindow                     35->35 | 35->35          35->35 | 35->35
+20 cycles (movie 1-10 | episode 11-20), listenersDocument                   30->30 | 30->30          30->30 | 30->30
+20 cycles (movie 1-10 | episode 11-20), listenersOther                          2->2 | 2->2              2->2 | 2->2
+20 cycles (movie 1-10 | episode 11-20), listenersElement                    28->28 | 61->61          28->28 | 61->61
+20 cycles (movie 1-10 | episode 11-20), listenersDetached                43->430 | 473->860              0->0 | 0->0
+20 cycles (movie 1-10 | episode 11-20), intervals                               1->1 | 1->1              1->1 | 1->1
+20 cycles (movie 1-10 | episode 11-20), timeouts                                2->1 | 1->1              2->1 | 1->1
+20 cycles (movie 1-10 | episode 11-20), rafs                                    0->0 | 0->0              0->0 | 0->0
+20 cycles (movie 1-10 | episode 11-20), resizeObservers                      3->12 | 13->22              2->2 | 2->2
+20 cycles (movie 1-10 | episode 11-20), nodes                           173->173 | 425->425      174->174 | 432->432
+20 cycles (movie 1-10 | episode 11-20), videos                                  1->1 | 1->1              1->1 | 1->1
+5 send-to-TV cycles, listenersWindow (first -> last)                               35 -> 35                 35 -> 35
+5 send-to-TV cycles, listenersDocument (first -> last)                             30 -> 30                 30 -> 30
+5 send-to-TV cycles, listenersOther (first -> last)                                  2 -> 2                   2 -> 2
+5 send-to-TV cycles, listenersElement (first -> last)                              28 -> 28                 28 -> 28
+5 send-to-TV cycles, listenersDetached (first -> last)                            49 -> 245                   0 -> 0
+5 send-to-TV cycles, resizeObservers (first -> last)                                 3 -> 7                   2 -> 2
+5 send-to-TV cycles, nodes (first -> last)                                       173 -> 173               174 -> 174
+5 send-to-TV cycles, timeouts (first -> last)                                        2 -> 1                   2 -> 1
+5 send-to-TV cycles, intervals (first -> last)                                       1 -> 1                   1 -> 1
+under: home, idle (no sensor events)                               raf 0/s, 2 sensor listeners raf 0/s, 2 sensor listeners
+under: home, sensor events at 60 Hz                                raf 50/s, 2 sensor listeners raf 50.4/s, 2 sensor listeners
+under: player open and playing, idle                               raf 0/s, 2 sensor listeners raf 0/s, 0 sensor listeners
+under: player open and playing, sensor events at 60 Hz             raf 50.3/s, 2 sensor listeners raf 0/s, 0 sensor listeners
+under: home again after close, sensor events at 60 Hz              raf 50/s, 2 sensor listeners raf 50.4/s, 2 sensor listeners
+tap to state change (median / p95 ms), playPause                                      2 / 4                    1 / 3
+tap to state change (median / p95 ms), seekBar                                        0 / 1                    0 / 1
+tap to state change (median / p95 ms), appleTvButton                                  2 / 5                    2 / 3
+tap to state change (median / p95 ms), mute                                           1 / 3                    1 / 2
+tap to next frame (median / p95 ms), playPause                                        3 / 5                    1 / 4
+tap to next frame (median / p95 ms), seekBar                                          1 / 4                    1 / 8
+tap to next frame (median / p95 ms), appleTvButton                                   3 / 11                   3 / 13
+tap to next frame (median / p95 ms), mute                                             2 / 4                    1 / 2
+close button to player hidden, 20 cycles (median / p95 ms)                           4 / 11                   8 / 13
+Apple TV popup, first open, slow Pi 900 ms: popup opens (ms)                          3 / 5                    4 / 7
+Apple TV popup, first open, slow Pi 900 ms: rows visible (ms)                   1816 / 1822                    4 / 7
+32 s of playback: fetches to the box while playing                                        4                        0
+32 s of playback: localStorage writes while playing                                      14                        8
+32 s of playback: DOM change records in the player per second                          16.9                     16.3
