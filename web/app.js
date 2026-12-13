@@ -430,12 +430,13 @@ function settleStage() {
  * from and the file it sends. The PRESS opens the popup (the cached list first, then one scan asked for and polled by the rule in lib.js (atvPollDelay)); nothing else on the page ever asks for a scan. A tap on a ready row
  * posts { id, path, position } to the box. Only an ok answer calls played; a refusal leaves the popup open with the box's own words on that row. Returns { toggle, open, close, place, stop, isOpen }.
  */
+const atvKnown = { devices: [] };   // the last Apple TV list the box gave, shared by every popup of this page: a popup opens with these rows at once and the box's answer replaces them
 function atvPicker({ id, mount, place: placeAt, hold = () => {}, position, canSend, played, scrimOn = 'pointerdown' }) {
   const msg = h('p', { class: 'patv-msg', role: 'status' }), rowsEl = h('div', { class: 'patv-list' }), more = h('p', { class: 'patv-more' });
   const pop = h('div', { class: 'patv', id, role: 'group', 'aria-label': 'Apple TVs', hidden: true }, msg, rowsEl, more);
   const scrim = h('div', { class: 'patv-scrim', hidden: true });                   // an outside press closes the popup and goes no further
   mount(pop, scrim);
-  const st = { open: false, loaded: false, failed: false, scanning: false, gaveUp: false, devices: [], sending: null, sent: null, fails: {} };
+  const st = { open: false, loaded: false, failed: false, scanning: false, gaveUp: false, devices: atvKnown.devices, sending: null, sent: null, fails: {} };
   let gen = 0, timer = 0, abort = null, sig = '', target = null, beat = 0;
   const spin = () => h('i', { class: 'patv-spin', 'aria-hidden': 'true' });
   const place = () => { if (st.open && target) placeAt(pop, target); };
@@ -466,13 +467,15 @@ function atvPicker({ id, mount, place: placeAt, hold = () => {}, position, canSe
     if (my !== gen) return false;
     const d = parseAtvDevices(r.json);
     if (!d) { st.scanning = false; st.failed = !st.devices.length; return false; }
-    st.loaded = true; st.failed = false; st.devices = d.devices; st.scanning = d.scanning; return true;
+    st.loaded = true; st.failed = false; st.devices = d.devices; atvKnown.devices = d.devices; st.scanning = d.scanning; return true;
   };
   const run = async () => {
     const my = ++gen; abort = new AbortController();
-    Object.assign(st, { loaded: false, failed: false, scanning: false, gaveUp: false, sent: null, fails: st.sending ? st.fails : {} });
+    if (!st.devices.length) st.devices = atvKnown.devices;
+    Object.assign(st, { loaded: false, failed: false, scanning: st.devices.length > 0, gaveUp: false, sent: null, fails: st.sending ? st.fails : {} });   // rows from the last list show at once with the 'looking for more' line under them
     sig = ''; paint();
-    await load(false, my); if (my !== gen) return;                                   // 1. the cached list, at once; a failure is not shown yet: the scan may still answer
+    const cached = await load(false, my); if (my !== gen) return;                    // 1. the cached list, at once; a failure is not shown yet: the scan may still answer
+    if (cached) paint();                                                             // the rows show now, not after the scan's answer too
     const t0 = performance.now();
     await load(true, my); if (my !== gen) return;                                    // 2. one scan, asked for by this press and by nothing else
     paint();
@@ -523,6 +526,10 @@ function pressToggle(btn, toggle) {
  * the file (0 when there is none). A success keeps the page, says "Playing on <name>" in the row, makes the player's success sound and closes the popup after a short beat (ATV_DONE_BEAT_MS).
  */
 let pageAtv = null;
+/** One plain read of the box's cached list a few seconds after the page is up (never a scan), so the first popup of the visit opens with rows. */
+function warmAtv() {
+  fetchT(ATV_DEVICES_URL, { headers: { accept: 'application/json' }, cache: 'no-store' }, ATV_GET_TIMEOUT_MS).then((r) => (r.ok ? r.json() : null)).then((j) => { const d = parseAtvDevices(j); if (d && d.devices.length && !atvKnown.devices.length) atvKnown.devices = d.devices; }).catch(() => {});
+}
 function pageAtvPicker() {
   if (pageAtv) return pageAtv;
   const root = document.documentElement;
@@ -556,9 +563,10 @@ function atvPageBtn(getPath, cls, label) {
 function openPlayer(m, path, link) {
   stopPrompt();
   const box = $('#player');
-  if (S.player) { S.player.stop(); S.player.video.pause(); }  // a second play link while one is open: the first video must not play on behind the new one
+  if (S.player) { if (S.flushPos) S.flushPos(); S.player.stop(); S.player.video.pause(); }  // a second play link while one is open: the first video must not play on behind the new one
   // The media layer (#73): the video with NO native controls (no `controls` attribute, ever), playsinline on every device (iOS must never take it to its own
   // full-screen player), no picture-in-picture and no native fullscreen button. Our controls layer is the only player UI, for every way a video starts.
+  const session = new AbortController();                       // one per player: the listeners it puts on window and document take its signal, so the one abort in stop() removes them on every way out
   const video = h('video', { playsinline: '', preload: 'metadata', disablepictureinpicture: '', controlslist: 'nofullscreen', 'x-webkit-airplay': 'allow', 'aria-label': m.title });   // x-webkit-airplay: prefer video receivers (#74); never muted or audio-only by us
   video.disablePictureInPicture = true;
   if (link.autoplay) video.autoplay = true;
@@ -623,7 +631,7 @@ function openPlayer(m, path, link) {
   const cam = h('div', { class: 'pcam', hidden: true, 'aria-hidden': 'true', 'data-slot': 'camera' });   // the camera layer: hidden and empty until the first wand tap, pointer-events none; the cut-out child is drawn here
   const stage = h('div', { class: 'pstage in' }, h('div', { class: 'pmedia' }, video, pic), cam, ctl);
   box.replaceChildren(stage);
-  const magic = magicMode({ cam, wand, cutBtn, video, path });
+  const magic = magicMode({ cam, wand, cutBtn, video, path, signal: session.signal });
   wand.addEventListener('click', () => magic.tap());
   cutBtn.addEventListener('click', () => { sfx('menu-choose'); magic.openControls(); });
   video.addEventListener('ended', () => magic.stop('ended'));
@@ -677,7 +685,8 @@ function openPlayer(m, path, link) {
   tvBtn.setAttribute('aria-controls', 'patv');
   pressToggle(tvBtn, () => atv.toggle(atvTarget));
   bar.addEventListener('keydown', (e) => { if (e.key === 'Escape' && atv.isOpen()) { e.preventDefault(); atv.close(); tvBtn.focus(); } });
-  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => atv.place()).observe(stage);   // a turn, a resize or a full-screen change moves the bar: the popup follows it
+  const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => atv.place()) : null;   // a turn, a resize or a full-screen change moves the bar: the popup follows it
+  if (ro) ro.observe(stage);
   ctl.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') step('tap'); });                                       // a Mac pointer moving shows them too
   const paintPlay = () => { const on = !video.paused && !video.ended; big.dataset.state = on ? 'playing' : 'paused'; big.setAttribute('aria-label', on ? 'Pause' : 'Play'); };
   video.addEventListener('play', paintPlay);
@@ -728,9 +737,9 @@ function openPlayer(m, path, link) {
     if (video.paused) { if (video.readyState >= 1) toggle(); else video.addEventListener('loadedmetadata', () => { if (video.paused) toggle(); }, { once: true }); }
   });
   for (const t of ['loadedmetadata', 'playing']) video.addEventListener(t, () => { if (video.webkitCurrentPlaybackTargetIsWireless) airReport(video, t); });
-  S.player = { video, path, toggle, seekBy: (dir) => { video.currentTime = keySeek(video.currentTime, dir, video.duration); }, poke: () => step('tap'), stop: () => { clearTimeout(hideT); magic.stop('close'); atv.stop(); }, magic };
+  S.player = { video, path, toggle, seekBy: (dir) => { video.currentTime = keySeek(video.currentTime, dir, video.duration); }, poke: () => step('tap'), stop: () => { clearTimeout(hideT); magic.stop('close'); atv.stop(); if (ro) ro.disconnect(); session.abort(); }, magic };
   if (m.rec) S.lastRand = { key: m.kind + ':' + m.rec.id, path };            // the surprise never repeats what was just played (#38)
-  box.hidden = false; S.playing = true; S.cb = { link, done: false }; lockPage();
+  box.hidden = false; S.playing = true; S.cb = { link, done: false }; lockPage(); applyWobble();
   video.src = mediaPath(path);
   if (!link.autoplay) return;                                // autoplay=0: wait for the Play button, paused, controls on
   const pr = video.play();                                   // inside the tap: the video starts with sound, inline, on every device
@@ -758,7 +767,7 @@ function closePlayer() {
   if (S.player) { S.player.stop(); S.player = null; }
   if (fsActive()) leaveFullscreen();
   if (video) { video.dataset.closed = '1'; video.pause(); video.removeAttribute('src'); video.load(); }     // release the connection; for a cast this ends it too: the casting element is torn down and has no source (#74)
-  box.hidden = true; box.replaceChildren(); S.playing = false; unlockPage();
+  box.hidden = true; box.replaceChildren(); S.playing = false; unlockPage(); applyWobble();
   renderStrip(); if (S.paintDetail) S.paintDetail();       // bars and the big PLAY follow what was just watched
 }
 
@@ -823,7 +832,7 @@ const MAGIC_PANEL_CSS = `
 @media (orientation: portrait) { .panel[data-placement="sheet"] { top: 0 !important; left: 0 !important; inline-size: 100vw !important; height: 52vh !important; max-height: 52vh !important; border-radius: 0 0 22px 22px; } }`;
 const SAVE_GLYPH = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 17.2l-5.3 2.9 1.1-6-4.4-4.2 6-.8z"/></svg>';
 /** One player's magic: the wand's state, the camera layer and the stop paths. Returns { tap, openControls, stop(why) }; the player's close, the video's end, hidden and pagehide call stop. */
-function magicMode({ cam, wand, cutBtn, video, path }) {
+function magicMode({ cam, wand, cutBtn, video, path, signal }) {
   let st = 'off', run = 0, live = null, sink = null, slot = null, handle = null, ro = null, rateT = 0, rs = magicRateState(), last = null, applied = null, saveBtn = null, vfc = 0;
   const paint = () => { const lk = magicLook(st); wand.setAttribute('aria-pressed', String(lk.pressed)); wand.dataset.state = st; cutBtn.hidden = !lk.cutVisible; };
   const seed = () => {                                      // the child's frame: bottom centre, 45 percent of the stage's height, in the camera's own aspect (again when the camera answers and when the stage turns)
@@ -853,7 +862,7 @@ function magicMode({ cam, wand, cutBtn, video, path }) {
     } else { sfx('error'); if (saveBtn) burst(saveBtn, 'nope', 700); }   // a full list (64) or a look that does not parse: one shake
   };
   const arm = () => {
-    window.addEventListener(MAGIC_SAVE_EVENT, onSave); video.addEventListener('timeupdate', watch); video.addEventListener('seeked', watch);
+    window.addEventListener(MAGIC_SAVE_EVENT, onSave, { signal }); video.addEventListener('timeupdate', watch, { signal }); video.addEventListener('seeked', watch, { signal });
     if (video.requestVideoFrameCallback) vfc = video.requestVideoFrameCallback(frame);
   };
   function disarm() {
@@ -915,14 +924,15 @@ function magicMode({ cam, wand, cutBtn, video, path }) {
       arm(); await scenes; if (my === run) apply(true);     // the scene for this moment goes on as soon as the list is here
     } catch (e) { console.debug('magic', e); if (my === run) go('fail'); }
   }
-  window.__kmMagic = { get state() { return st; }, get live() { return live; }, get rate() { return rs.rate; }, sample };
+  const debug = { get state() { return st; }, get live() { return live; }, get rate() { return rs.rate; }, sample };
+  window.__kmMagic = debug;                                 // debug state, not on screen; it lets go of this player when the player closes, so the closed player is not kept alive by it
   return {
     tap() {
       const was = st; go('tap');
       if (was === 'off') { sfx('favorite-on'); burst(wand, 'pop-on', 700); start(); } else { sfx('favorite-off'); burst(wand, 'pop-off', 700); }
     },
     openControls() { if (st === 'on' && handle && slot) handle.open(slot); },
-    stop(why) { go(why); },
+    stop(why) { go(why); if (why === 'close' && window.__kmMagic === debug) window.__kmMagic = null; },
   };
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && S.player) S.player.magic.stop('hidden'); });
@@ -1511,7 +1521,7 @@ function paintWobbleDbg() {
 function applyWobble() {
   W.mode = wobbleOf(S.ps && S.ps.get(UI_KEY));
   W.mv = mvNow();                                                  // read here (boot, every return to the page): the reduced-motion setting can only change while the page is away
-  const want = W.mode > 0 && wobbleCapable();
+  const want = W.mode > 0 && wobbleCapable() && !S.playing;       // the sensors are let go while a player is open: nothing under it leans or shakes, so nothing listens
   if (want && !W.on) {
     addEventListener('deviceorientation', onOrient);
     for (const ev of ['touchstart', 'touchend', 'pointerdown']) addEventListener(ev, onTouchStamp, { capture: true, passive: true });
@@ -1740,8 +1750,9 @@ function initPull() {
 
 // ------------------------------------------------------------------- sync --
 const SYNC = { fails: 0, timer: null, deb: null };
+const streaming = () => !!(S.playing && S.player && !S.player.video.paused && !S.player.video.ended);   // a film is playing: the box's link is busy carrying it
 async function runSync() {
-  if (!S.ps) return;
+  if (!S.ps || streaming()) return;                          // no sync while a film streams; a pause, the end and the close each save a place, which asks for one (kick), and the 30 s tick comes again
   scenesRetry();                                             // saved scenes the Pi has not confirmed go again on every tick (#89)
   if (S.ps.guest) { identify(); return; }                    // not yet known: ask the Pi again instead of syncing
   clearTimeout(SYNC.timer);
@@ -1917,6 +1928,7 @@ async function boot() {
   requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => revealToggle('go'), TOGGLE_POP_DELAY_MS)));   // the first screen has been drawn: the toggle pops 250 ms later (a first load only: the attribute is 'wait' only then)
   if (calmOn) { scrollTo(0, 0); }      // a refresh comes back from the top; the page just appears, drawn (no fade: a body fade would hide the top band at first paint, #46)
   startSync(); identify();                                   // behind the running app: who is this device, then sync
+  wait(3000, warmAtv);                                       // then the box's Apple TV list, once, so the first popup has rows
 }
 // A boot that throws must never leave the page blank: say so with the page's own error panel (Try again reloads).
 boot().catch((e) => {

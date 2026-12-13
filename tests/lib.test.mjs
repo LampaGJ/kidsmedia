@@ -2264,7 +2264,8 @@ test('wobble wiring (#38): off until a grown-up allows it, https needed, permiss
   assert.ok(!/addEventListener\('devicemotion'[^;]*\);[^]{0,200}W\.on = true/.test(block) && /W\.mv = mvNow\(\)/.test(block) && /mv: W\.mv,/.test(block), 'the motion listener is out of the on/off branches; the reduced-motion factor is read once per applyWobble');
   assert.ok(/if \(x !== W\.lastWx \|\| y !== W\.lastWy\) \{ grid\.style\.setProperty\('--wx', x\)/.test(block) && (block.match(/W\.lastWx = W\.lastWy = null;/g) || []).length === 2, 'the lean is written only when it changed, and the cache is reset wherever the properties are removed');
   assert.ok(/if \(W\.on && W\.mode === 2 && sfxWarm\) \{ try \{ sfxWarm\(\); \}/.test(block) && /if \(W\.mode === 2\) \{ try \{ m\.warmShake\(\); \}/.test(app), 'the shake clips are warmed at level 2 whichever of the sound module and the preference arrives last, and on a change of level, not on the on/off edge');
-  assert.ok(/const want = W\.mode > 0 && wobbleCapable\(\);/.test(block), 'only when on and the page is secure with both sensors');
+  assert.ok(/const want = W\.mode > 0 && wobbleCapable\(\) && !S\.playing;/.test(block), 'only when on, the page is secure with both sensors, and no player is open');
+  assert.ok(/lockPage\(\); applyWobble\(\);/.test(app) && /unlockPage\(\); applyWobble\(\);/.test(app), 'opening and closing a player re-decide the sensors');
   assert.equal((block.match(/requestAnimationFrame\(/g) || []).length, 1, 'one animation loop'); assert.ok(/W\.raf = 0;[\s\S]*tiltAllowed\(wobbleCtx\(\)\)/.test(block), 'the loop stops when the lean is not allowed');
   assert.ok(/function requestMotionPermission\(\)[\s\S]*\.requestPermission\(\)/.test(block) && /return requestMotionPermission\(\)\.then/.test(block), 'the iOS permission is asked in the tap that chose the level');
   assert.ok(/addEventListener\('pointerup', ask, true\)/.test(block), 'a later visit asks from a tap, never on its own');
@@ -3991,10 +3992,10 @@ test('magic (#87): nothing under /vendor/magic/ is asked for before the first wa
   assert.ok(!/magic|wand/i.test(APPJS.slice(APPJS.indexOf('function openPlayer('), APPJS.indexOf('const wand = h(')).replace(/\/\/[^\n]*/g, '')), 'nothing of magic runs while the player is built, before the wand exists');
 });
 test('magic (#87): every stop path lets go of the camera: wand off, player closed (also a second player opening), video ended, hidden, pagehide', () => {
-  assert.ok(/stop: \(\) => \{ clearTimeout\(hideT\); magic\.stop\('close'\); atv\.stop\(\); \}, magic \}/.test(APPJS), 'the player\'s stop stops magic as "close"');
+  assert.ok(/stop: \(\) => \{ clearTimeout\(hideT\); magic\.stop\('close'\); atv\.stop\(\); if \(ro\) ro\.disconnect\(\); session\.abort\(\); \}, magic \}/.test(APPJS), 'the player\'s stop stops magic as "close", lets go of the resize observer and aborts the session');
   const close = APPJS.slice(APPJS.indexOf('function closePlayer('), APPJS.indexOf('const backBtn'));
   assert.ok(/if \(S\.player\) \{ S\.player\.stop\(\); S\.player = null; \}/.test(close), 'closePlayer calls it');
-  assert.ok(/if \(S\.player\) \{ S\.player\.stop\(\); S\.player\.video\.pause\(\); \}/.test(APPJS), 'so does a second player opening over the first');
+  assert.ok(/if \(S\.player\) \{ if \(S\.flushPos\) S\.flushPos\(\); S\.player\.stop\(\); S\.player\.video\.pause\(\); \}/.test(APPJS), 'so does a second player opening over the first (the first one\'s place is saved before it goes)');
   assert.ok(/video\.addEventListener\('ended', \(\) => magic\.stop\('ended'\)\)/.test(APPJS));
   assert.ok(/document\.addEventListener\('visibilitychange', \(\) => \{ if \(document\.hidden && S\.player\) S\.player\.magic\.stop\('hidden'\); \}\)/.test(APPJS));
   assert.ok(/window\.addEventListener\('pagehide', \(\) => \{ if \(S\.player\) S\.player\.magic\.stop\('pagehide'\); \}\)/.test(APPJS));
@@ -4120,14 +4121,14 @@ test('scenes (#89): a preset is put on the cutout the way cutout\'s own apply do
 test('scenes (#89): the page wires them: the list is read when magic turns on, applied on timeupdate, every frame where there is one, and seeked; sent through fetchT; retried on the sync tick; nothing runs while magic is off', () => {
   const m = APPJS.slice(APPJS.indexOf('function magicMode('), APPJS.indexOf("document.addEventListener('visibilitychange'"));
   assert.ok(/const scenes = sceneLoad\(path, m\)/.test(m) && /await scenes; if \(my === run\) apply\(true\)/.test(m), 'start() reads the list while the camera comes up and applies the scene for this moment');
-  assert.ok(/addEventListener\('timeupdate', watch\)/.test(m) && /addEventListener\('seeked', watch\)/.test(m) && /requestVideoFrameCallback\(frame\)/.test(m), 'timeupdate, seeked and requestVideoFrameCallback when present');
+  assert.ok(/addEventListener\('timeupdate', watch, \{ signal \}\)/.test(m) && /addEventListener\('seeked', watch, \{ signal \}\)/.test(m) && /requestVideoFrameCallback\(frame\)/.test(m), 'timeupdate, seeked and requestVideoFrameCallback when present (the listeners take the player session\'s signal)');
   assert.ok(/removeEventListener\('timeupdate', watch\)/.test(m) && /removeEventListener\('seeked', watch\)/.test(m) && /cancelVideoFrameCallback\(vfc\)/.test(m), 'all of them are removed when the camera is released');
   assert.ok(/if \(st !== 'on' \|\| !live \|\| !sink\) return;/.test(m), 'apply does nothing while magic is off');
   assert.ok(/sceneStep\(sceneRec\(path\)\.list, video\.currentTime, force \? undefined : applied\)/.test(m));
   const net = APPJS.slice(APPJS.indexOf('const SCENES = new Map()'), APPJS.indexOf('const MAGIC_PANEL_CSS'));
   assert.equal((net.match(/fetchT\(/g) || []).length, 2, 'one GET and one PUT, both through the app\'s own timed fetch'); assert.ok(!/[^a-zA-Z]fetch\(/.test(net), 'no second fetch layer');
   assert.ok(/method: 'PUT'/.test(net) && /JSON\.stringify\(\{ keyframes: rec\.list \}\)/.test(net), 'the whole list goes in one PUT');
-  assert.ok(/async function runSync\(\) \{\s*if \(!S\.ps\) return;\s*scenesRetry\(\);/.test(APPJS), 'the profile sync tick retries what the Pi has not confirmed');
+  assert.ok(/async function runSync\(\) \{\s*if \(!S\.ps(?: \|\| streaming\(\))?\) return;[^\n]*\s*scenesRetry\(\);/.test(APPJS), 'the profile sync tick retries what the Pi has not confirmed (it waits while a film streams)');
   assert.ok(/if \(!rec\.loaded\) \{ const got = await sceneRead/.test(net), 'a list never read is read before the first PUT, so a save made offline cannot wipe the others');
   assert.ok(/r\.status >= 400 && r\.status < 500/.test(net), 'a refusal that can never succeed is not retried forever');
   assert.ok(/sfx\('favorite-on'\); if \(saveBtn\) burst\(saveBtn, 'pop-on', 700\)/.test(m) && /sfx\('error'\); if \(saveBtn\) burst\(saveBtn, 'nope', 700\)/.test(m), 'feedback is the app\'s own sparkle and a pop, or one shake: no text');
@@ -4539,4 +4540,19 @@ test('#109 the episode card: an opaque fill at least 1.3 times as far from the p
   assert.ok(/\.eplink \{[^}]*background: var\(--card-bg\); box-shadow: var\(--card-shadow\);/.test(css) && !/\.eplink \{[^}]*backdrop-filter/.test(css), 'no blur on the card');
   assert.ok(/\.ep \{ padding: var\(--ep-pad\); margin: calc\(-1 \* var\(--ep-pad\)\); pointer-events: none; \}/.test(css) && /\.eplink \{ pointer-events: auto; \}/.test(css), 'the wider box takes no tap: its neighbours\' cards stay tappable to their edges');
   assert.ok(/border-radius: var\(--rep\)/.test(css) && /--rep: clamp\(20px, 3\.4vw, 28px\)/.test(css), 'the corner radius is as it was');
+});
+
+// ======================================================================= #112 (build 5.65.0)
+test('#112 the player: nothing under it paints, listens or syncs while it plays; its own listeners and observer go with it; the Apple TV popup opens with the last list', () => {
+  const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8'), css = readFileSync(new URL('../web/app.css', import.meta.url), 'utf8');
+  assert.ok(/body\.playing > :not\(\.player\):not\(\.airv\) \{ visibility: hidden; \}/.test(css), 'the page under the player is visibility: hidden while body.playing (the player and the AirPlay probe stay)');
+  assert.ok(/const want = W\.mode > 0 && wobbleCapable\(\) && !S\.playing;/.test(app), 'the tilt and shake sensors are off while a player is open');
+  assert.ok(/const streaming = \(\) => !!\(S\.playing && S\.player && !S\.player\.video\.paused && !S\.player\.video\.ended\);/.test(app) && /async function runSync\(\) \{\n  if \(!S\.ps \|\| streaming\(\)\) return;/.test(app), 'no profile sync while a film streams');
+  const open = app.slice(app.indexOf('function openPlayer('), app.indexOf("/** The player's keys"));
+  assert.ok(/const session = new AbortController\(\);/.test(open) && /magicMode\(\{ cam, wand, cutBtn, video, path, signal: session\.signal \}\)/.test(open) && /if \(ro\) ro\.disconnect\(\); session\.abort\(\);/.test(open), 'one session signal for the window listeners of magic, one resize observer that is disconnected, one abort in stop');
+  assert.ok(!/\bwindow\.addEventListener\(|\bdocument\.addEventListener\(/.test(open), 'openPlayer puts no listener on window or document of its own');
+  const picker = app.slice(app.indexOf('const atvKnown'), app.indexOf('function pressToggle('));
+  assert.ok(/devices: atvKnown\.devices/.test(picker) && /atvKnown\.devices = d\.devices/.test(picker) && /if \(!st\.devices\.length\) st\.devices = atvKnown\.devices;/.test(picker) && /scanning: st\.devices\.length > 0/.test(picker), 'a popup starts from the last list the box gave and refreshes it');
+  assert.ok(/const cached = await load\(false, my\); if \(my !== gen\) return;[^\n]*\n    if \(cached\) paint\(\);/.test(picker), 'the cached list is painted as soon as it answers, before the scan\'s answer');
+  assert.ok(/wait\(3000, warmAtv\)/.test(app) && !/refresh=1/.test(app.slice(app.indexOf('function warmAtv'), app.indexOf('function pageAtvPicker'))), 'one plain read of the cached list after boot, never a scan');
 });
